@@ -700,6 +700,29 @@ export interface GetSurveysStatisticsRequest {
     id: number;
 }
 
+// 콘텐츠 관리 - 메뉴 관리
+export interface CreateMenuRequest {
+    upMenuId: number;
+    menuName: string;
+    accessAuthedFlag: string;
+    activeFlag: string;
+    menuUrl: string | null;
+    content: string | null;
+}
+
+export interface UpdateMenuRequest extends CreateMenuRequest {
+    menuId: number;
+}
+
+export interface DeleteMenuRequest {
+    menuId: number;
+}
+
+export interface UpdateMenuDisplayOrderRequest {
+    menuId: number;
+    displayOrder: number;
+}
+
 // 콘텐츠 관리 - 메인관리
 export interface GetMainManagersRequest {
     type: number | null;
@@ -744,4 +767,26 @@ export interface UpdatePolicyRequest {
 
 export interface DeletePolicyRequest {
     policyId: number;
+}
+
+export interface CreateCodeRequest {
+    codeName: string;
+    upCodeId: number;
+    activeFlag: string;
+}
+
+export interface UpdateCodeRequest {
+    codeId: number;
+    codeName: string;
+    upCodeId: number;
+    activeFlag: string;
+}
+
+export interface DeleteCodeRequest {
+    codeId: number;
+}
+
+export interface UpdateCodeDisplayOrderRequest {
+    codeId: number;
+    displayOrder: number;
 }

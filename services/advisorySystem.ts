@@ -71,7 +71,9 @@ import {
     GetMainManagersResponse,
     GetMainManagerResponse,
     GetPoliciesResponse,
-    GetPolicyResponse
+    GetPolicyResponse,
+    GetCodesResponse,
+    GetMenusResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -189,6 +191,14 @@ import {
     CreatePolicyRequest,
     DeletePolicyRequest,
     UpdatePolicyRequest,
+    UpdateCodeDisplayOrderRequest,
+    DeleteCodeRequest,
+    CreateCodeRequest,
+    UpdateCodeRequest,
+    DeleteMenuRequest,
+    UpdateMenuRequest,
+    CreateMenuRequest,
+    UpdateMenuDisplayOrderRequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -1045,6 +1055,33 @@ export const useApiAdvisorySystem = () => {
         return postData<GetSurveysStatisticsResponse>(url, request);
     };
 
+    // 콘텐츠관리 - 메뉴 관리
+    const getMenus = async (): Promise<GetMenusResponse> => {
+        const url = `/api/v1/cnsut/cms/menus/auth/get-menus`;
+        return postData<GetMenusResponse>(url, {});
+    };
+
+    const createMenu = async (request: CreateMenuRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/menus/auth/create-menu`;
+        return postData<any>(url, request);
+    };
+
+    const updateMenu = async (request: UpdateMenuRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/menus/auth/update-menu`;
+        return postData<any>(url, request);
+    };
+
+    const deleteMenu = async (request: DeleteMenuRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/menus/auth/delete-menu`;
+        return postData<any>(url, request);
+    };
+
+    const updateMenuDisplayOrder = async (request: UpdateMenuDisplayOrderRequest[]): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/menus/auth/update-menu-display-order`;
+        return postData<any>(url, request);
+    };
+
+
     // 콘텐츠관리 - 메인관리
     const getMainManagers = async (request: GetMainManagersRequest, page = 0, size = 20): Promise<GetMainManagersResponse> => {
         const url = `/api/v1/cnsut/cms/main/get-mains?page=${page}&size=${size}`;
@@ -1091,6 +1128,33 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/policys/delete-policy`;
         return postData<any>(url, request);
     };
+
+    // 시스템관리 - 공통코드관리
+    const getCodes = async (): Promise<GetCodesResponse[]> => {
+        const url = `/api/v1/cnsut/cms/codes/get-codes`;
+        return postData<GetCodesResponse[]>(url, {});
+    };
+
+    const createCode = async (request: CreateCodeRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/create-code`;
+        return postData<any>(url, request);
+    };
+
+    const updateCode = async (request: UpdateCodeRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-code`;
+        return postData<any>(url, request);
+    };
+    
+    const deleteCode = async (request: DeleteCodeRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/delete-code`;
+        return postData<any>(url, request);
+    };
+
+    const updateCodeDisplayOrder = async (request: UpdateCodeDisplayOrderRequest[]): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-code-display-order`;
+        return postData<any>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -1243,6 +1307,11 @@ export const useApiAdvisorySystem = () => {
         postDownloadCnsuts,
         getCnsutsStatistics,
         getSurveysStatistics,
+        getMenus,
+        createMenu,
+        updateMenu,
+        deleteMenu,
+        updateMenuDisplayOrder,
         getMainManagers,
         getMainManager,
         deleteMainManager,
@@ -1252,5 +1321,10 @@ export const useApiAdvisorySystem = () => {
         createPolicy,
         updatePolicy,
         deletePolicy,
+        getCodes,
+        createCode,
+        updateCode,
+        deleteCode,
+        updateCodeDisplayOrder,
     };
 };

@@ -960,7 +960,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 error={errors.content}
                                                 required
                                                 className="!gap-12"
-                                                site=""
+                                                site="cnsut"
                                                 editorConfig={{
                                                     id: 'content',
                                                     initData: formData.content,

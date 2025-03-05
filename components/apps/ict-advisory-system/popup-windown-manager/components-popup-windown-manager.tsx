@@ -597,33 +597,28 @@ const PopupWindownManagerListTable = () => {
                                             required
                                         />
                                         {/* {isEditMode ? <h1 className="mt-6 text-center text-2xl font-bold">팝업창 수정</h1> : <h1 className="mt-6 text-center text-2xl font-bold">팝업창 등록</h1>} */}
-                                        <div className="mb-4 mt-10 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">제목</label>
-                                            <input
-                                                type="text"
-                                                className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                placeholder="팝업창 이름 입력"
-                                                value={formData.title}
-                                                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                            />
-                                        </div>
-
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">링크 URL</label>
-                                            <input
-                                                type="text"
-                                                className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                placeholder="팝업창 클릭시 이동할 URL 입력"
-                                                value={formData.url}
-                                                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                                            />
-                                        </div>
+                                        <FormField.Input
+                                            label="제목"
+                                            id="title"
+                                            value={formData.title}
+                                            placeholder="팝업창 이름 입력"
+                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                            required
+                                        />
+                                        <FormField.Input
+                                            label="링크 URL"
+                                            id="url"
+                                            value={formData.url}
+                                            placeholder="팝업창 클릭시 이동할 URL 입력"
+                                            onChange={(e) => setFormData({ ...formData, url: e.target.value })}
+                                            required
+                                        />
 
                                         <div className="mb-4 items-start justify-between gap-4 sm:flex">
                                             <label className="min-w-[6.25rem] shrink-0 md:pt-2">팝업창 위치</label>
                                             <div className="grid flex-1 grid-cols-4 gap-4">
                                                 <div className="col-span-2 flex gap-2">
-                                                    <div className="flex items-center rounded border bg-gray-100 px-2">X</div>
+                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100">X</div>
                                                     <input
                                                         type="number"
                                                         className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
@@ -633,7 +628,7 @@ const PopupWindownManagerListTable = () => {
                                                     />
                                                 </div>
                                                 <div className="col-span-2 flex gap-2">
-                                                    <div className="flex items-center rounded border bg-gray-100 px-2">Y</div>
+                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100 ">Y</div>
                                                     <input
                                                         type="number"
                                                         className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
@@ -649,7 +644,7 @@ const PopupWindownManagerListTable = () => {
                                             <label className="min-w-[6.25rem] shrink-0 md:pt-2">팝업창 크기</label>
                                             <div className="grid flex-1 grid-cols-4 gap-4">
                                                 <div className="col-span-2 flex gap-2">
-                                                    <div className="flex items-center rounded border bg-gray-100 px-2">W</div>
+                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100">W</div>
                                                     <input
                                                         type="number"
                                                         className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
@@ -659,7 +654,7 @@ const PopupWindownManagerListTable = () => {
                                                     />
                                                 </div>
                                                 <div className="col-span-2 flex gap-2">
-                                                    <div className="flex items-center rounded border bg-gray-100 px-2">H</div>
+                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100">H</div>
                                                     <input
                                                         type="number"
                                                         className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"

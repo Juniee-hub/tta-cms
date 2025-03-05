@@ -1231,6 +1231,26 @@ export interface GetSurveysStatisticsResponse {
     }[];
 }
 
+
+// 콘텐츠 관리 - 메뉴 관리
+export interface GetMenusResponse {
+    cmsMenuList: Menus[];
+    userMenuList: Menus[];
+}
+
+export interface Menus {
+    menuId: number;
+    upMenuId: number;
+    menuName: string;
+    accessAuthedFlag: string;
+    displayOrder: number;
+    activeFlag: string;
+    menuUrl: string | null;
+    contentFlag: string;
+    content: string | null;
+}
+
+// 콘텐츠 관리 - 메인관리
 export interface GetMainManagersResponse extends PageableResponse {
     content: GetMainManagerContent[];
 }
@@ -1280,4 +1300,13 @@ export interface GetPolicyResponse {
     displayOrder: number;
     startDate: string;
     endDate: string;
+}
+
+export interface GetCodesResponse {
+    codeId: number;
+    upCodeId: number;
+    codeName: string;
+    displayOrder: number;
+    activeFlag: string;
+    codeLevel: number;
 }
