@@ -987,7 +987,7 @@ const AppConsultManagerListTable = () => {
                         {/* 오른쪽 통계표 영역 (2) */}
                         <div className="flex-1">
                             <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                                <div className="mb-4 text-center text-xl font-semibold">{filters.cnsutDate ? filters.cnsutDate + '년' : '전체년도'} 자문 현황</div>
+                                <div className="mb-4 text-center text-xl font-bold">{filters.cnsutDate ? filters.cnsutDate + '년' : '전체년도'} 자문 현황</div>
                                 <table className="mb-6 w-full table-auto border-collapse border">
                                     <tbody>
                                         <tr>
