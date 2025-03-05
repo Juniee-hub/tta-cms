@@ -10,13 +10,12 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { FormField } from '@/components/common/form/FormField';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
-
 
 type RowData = {
     id: number;
@@ -288,7 +287,14 @@ const CodeManagerListTable = () => {
             // width: 200,
             render: (record) => (
                 <div className="flex justify-center whitespace-normal break-words text-left">
-                    <button
+                    <UnderlineButton
+                        onClick={() => {
+                            setModal2(true);
+                            setModal3(false);
+                        }}
+                        text={record.classifycode_name as ReactNode}
+                    />
+                    {/* <button
                         onClick={() => {
                             setModal2(true);
                             setModal3(false);
@@ -296,7 +302,7 @@ const CodeManagerListTable = () => {
                         className="text-blue-500 underline"
                     >
                         {record.classifycode_name as ReactNode}
-                    </button>
+                    </button> */}
                 </div>
             ),
         },
@@ -409,7 +415,7 @@ const CodeManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseModal3} />
-                                        
+
                                         {isEdit ? <ModalTitle title="분류코드 수정" /> : <ModalTitle title="분류코드 등록" />}
 
                                         <div className="pt-4">
@@ -440,16 +446,8 @@ const CodeManagerListTable = () => {
                                                 onChange={(e) => setFormData((prev) => ({ ...prev, classifycode_desc: e.target.value }))}
                                             />
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="목록"
-                                                    onClick={handleCloseModal3}
-                                                />
-                                                <CreateFormButton
-                                                    type="button"
-                                                    text="등록"
-                                                    onClick={handleCloseModal3}
-                                                />
+                                                <ListFormButton type="button" text="목록" onClick={handleCloseModal3} />
+                                                <CreateFormButton type="button" text="등록" onClick={handleCloseModal3} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -486,7 +484,7 @@ const CodeManagerListTable = () => {
                                         <ModalCloseButton handleCloseModal={handleCloseModal2} />
 
                                         <ModalTitle title="분류코드 상세" />
-                                        
+
                                         <div className="pt-4">
                                             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                                 <SearchConditionFilter
@@ -587,16 +585,8 @@ const CodeManagerListTable = () => {
                                                 onChange={(e) => setFormData2((prev) => ({ ...prev, codeDesc: e.target.value }))}
                                             />
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="목록"
-                                                    onClick={handleCloseModal1}
-                                                />
-                                                <CreateFormButton
-                                                    type="button"
-                                                    text="등록"
-                                                    onClick={handleCloseModal1}
-                                                />
+                                                <ListFormButton type="button" text="목록" onClick={handleCloseModal1} />
+                                                <CreateFormButton type="button" text="등록" onClick={handleCloseModal1} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
