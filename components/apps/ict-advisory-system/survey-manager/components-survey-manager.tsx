@@ -1197,7 +1197,7 @@ const ServeyManagerListTable = () => {
                                                     />
                                                     <div className="mb-4 items-center justify-start gap-4 sm:flex">
                                                         <label htmlFor="date" className="w-[6.25rem] shrink-0">
-                                                            생성일
+                                                            게시기간
                                                         </label>
                                                         <div className="flex gap-2">
                                                             <Flatpickr

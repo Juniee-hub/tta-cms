@@ -490,6 +490,14 @@ export interface DeleteBannerRequestDTO {
     bannerId: number;
 }
 
+// 정보관리 - 통계조회
+export interface GetCnsutStatisticsRequestDTO {
+    year: number | null;
+    type: string;
+}
+
+
+
 // 자문관리-설문관리
 export interface GetSurveysRequestDTO {
     title: string;

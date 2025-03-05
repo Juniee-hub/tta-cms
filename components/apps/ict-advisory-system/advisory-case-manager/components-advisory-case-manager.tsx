@@ -1,30 +1,24 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconCaretsDown from '@/components/icon/icon-carets-down';
-import IconX from '@/components/icon/icon-x';
-import { IRootState } from '@/store';
-import { Dialog, Transition } from '@headlessui/react';
-import { Card } from '@mantine/core';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { CaseManagement, GetCaseResponse } from '@/types/advisorySystem/types';
-import { el } from '@fullcalendar/core/internal-common';
-import Flatpickr from 'react-flatpickr';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DEXT5Editor } from 'dext5editor-react';
-import { UpdateCaseRequestDTO } from '@/types/advisorySystem/parameters';
-import { FormField } from '@/components/common/form/FormField';
-import { z } from 'zod';
-import { createCaseRequestSchema, updateCaseRequestSchema } from '@/types/apps/ict-advisory-system/advisory-case-manager/schema';
+import RegisterButton from '@/components/common/datatable/register-button';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import RegisterButton from '@/components/common/datatable/register-button';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { IRootState } from '@/store';
+import { UpdateCaseRequestDTO } from '@/types/advisorySystem/parameters';
+import { CaseManagement, GetCaseResponse } from '@/types/advisorySystem/types';
+import { createCaseRequestSchema, updateCaseRequestSchema } from '@/types/apps/ict-advisory-system/advisory-case-manager/schema';
+import { Dialog, Transition } from '@headlessui/react';
+import { Pagination } from '@mantine/core';
+import 'flatpickr/dist/flatpickr.css';
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import Flatpickr from 'react-flatpickr';
+import { useSelector } from 'react-redux';
+import { z } from 'zod';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -531,66 +525,40 @@ const AdvisoryCaseManagerListTable = () => {
                 ))}
             </div>
 
-            <div className="mb-5">
-                <div className="flex w-full flex-col justify-center">
-                    <ul className="m-auto mb-4 inline-flex flex-wrap items-center justify-center gap-1 px-2">
-                        <li>
-                            <button
-                                type="button"
-                                onClick={goToFirstPage}
-                                disabled={page === 1}
-                                className="flex justify-center rounded border border-gray-200 bg-white p-2 font-semibold text-black transition hover:bg-gray-100 disabled:opacity-50"
-                            >
-                                <IconCaretsDown className="rotate-90 rtl:-rotate-90" />
-                            </button>
-                        </li>
-                        <li>
-                            <button
-                                type="button"
-                                onClick={prevPage}
-                                disabled={page === 1}
-                                className="flex justify-center rounded border border-gray-200 bg-white p-2 font-semibold text-black transition hover:bg-gray-100 disabled:opacity-50"
-                            >
-                                <IconCaretDown className="h-5 w-5 rotate-90 rtl:-rotate-90" />
-                            </button>
-                        </li>
+            <div className="mb-4 flex items-center justify-end gap-2 px-4">
+                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
+                    등록
+                </button>
+            </div>
 
-                        {getPageNumbers().map((pageNum) => (
-                            <li key={pageNum}>
-                                <button
-                                    type="button"
-                                    onClick={() => goToPage(pageNum)}
-                                    className={`flex justify-center rounded border px-3.5 py-2 font-semibold transition ${
-                                        pageNum === page ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-black hover:bg-gray-100'
-                                    }`}
-                                >
-                                    {pageNum}
-                                </button>
-                            </li>
-                        ))}
-
-                        <li>
-                            <button
-                                type="button"
-                                onClick={nextPage}
-                                disabled={page === totalPages}
-                                className="flex justify-center rounded border border-gray-200 bg-white p-2 font-semibold text-black transition hover:bg-gray-100 disabled:opacity-50"
-                            >
-                                <IconCaretDown className="h-5 w-5 -rotate-90 rtl:rotate-90" />
-                            </button>
-                        </li>
-                        <li className="hidden sm:block">
-                            <button
-                                type="button"
-                                onClick={goToLastPage}
-                                disabled={page === totalPages}
-                                className="flex justify-center rounded border border-gray-200 bg-white p-2 font-semibold text-black transition hover:bg-gray-100 disabled:opacity-50"
-                            >
-                                <IconCaretsDown className="-rotate-90 text-black rtl:rotate-90" />
-                            </button>
-                        </li>
-                    </ul>
-                </div>
+            <div className="mb-5 flex w-full flex-col justify-center items-center">
+                <Pagination
+                    total={totalPages}
+                    value={page}
+                    onChange={setPage}
+                    withEdges
+                    getItemProps={(pageNum) => ({
+                        component: 'button',
+                        onClick: () => goToPage(pageNum),
+                        style: pageNum === page ? { backgroundColor: '#1c7ed6', color: 'white' } : { border: '1px solid #dee2e6' },
+                    })}
+                    getControlProps={(control) => {
+                        const commonStyles = { border: '1px solid #dee2e6' };
+                        if (control === 'first') {
+                          return { component: 'button', onClick: goToFirstPage, style: commonStyles };
+                        }
+                        if (control === 'last') {
+                          return { component: 'button', onClick: goToLastPage, style: commonStyles };
+                        }
+                        if (control === 'next') {
+                          return { component: 'button', onClick: nextPage, disabled: page === totalPages, style: commonStyles};
+                        }
+                        if (control === 'previous') {
+                          return { component: 'button', onClick: prevPage, disabled: page === 1, style: commonStyles };
+                        }
+                        return {};
+                      }}
+                />
             </div>
 
             <Transition appear show={isDialogOpen} as={Fragment}>
