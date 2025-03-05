@@ -629,22 +629,7 @@ const RoadmapStrategyMapList = () => {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmaps} type="delete" />
 
-                <style jsx>{`
-                    :global(.flatpickr-current-month) {
-                        display: flex !important;
-                        flex-direction: row !important;
-                        align-items: center !important;
-                        gap: 8px !important;
-                    }
-
-                    :global(.flatpickr-current-month .cur-month) {
-                        order: 2 !important;
-                    }
-
-                    :global(.flatpickr-current-month .numInputWrapper) {
-                        order: 1 !important;
-                    }
-                `}</style>
+                
             </div>
         </>
     );

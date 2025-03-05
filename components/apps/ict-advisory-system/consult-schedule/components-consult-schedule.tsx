@@ -1680,22 +1680,7 @@ const ConsultScheduleListTable = () => {
             </Transition>
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSchedule} type="create" />
 
-            <style jsx>{`
-                :global(.flatpickr-current-month) {
-                    display: flex !important;
-                    flex-direction: row !important;
-                    align-items: center !important;
-                    gap: 8px !important;
-                }
-
-                :global(.flatpickr-current-month .cur-month) {
-                    order: 2 !important;
-                }
-
-                :global(.flatpickr-current-month .numInputWrapper) {
-                    order: 1 !important;
-                }
-            `}</style>
+            
         </div>
     );
 };

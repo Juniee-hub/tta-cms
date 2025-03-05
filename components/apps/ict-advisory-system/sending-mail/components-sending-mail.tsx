@@ -610,35 +610,7 @@ const SendingMailTable = () => {
                     </div>
                 </Dialog>
             </Transition>
-            <style jsx>{`
-                :global(.flatpickr-current-month) {
-                    display: flex !important;
-                    flex-direction: row !important;
-                    align-items: center !important;
-                    gap: 8px !important;
-                }
-
-                :global(.flatpickr-current-month .cur-month) {
-                    order: 2 !important;
-                }
-
-                :global(.flatpickr-current-month .numInputWrapper) {
-                    order: 1 !important;
-                }
-
-                .search-field-container {
-                    @apply transition-all duration-300;
-                }
-
-                .form-checkbox:checked {
-                    background-color: #4361ee;
-                    border-color: #4361ee;
-                }
-
-                .form-checkbox:focus {
-                    box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.3);
-                }
-            `}</style>
+            
         </div>
     );
 };
