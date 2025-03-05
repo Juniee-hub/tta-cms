@@ -1526,7 +1526,7 @@ const AppConsultResultManagerListTable = () => {
                                                 <div className="pt-4">
                                                     <form>
                                                         <FormField.Select
-                                                            label="배너그룹"
+                                                            label="담당 관리자"
                                                             name="type"
                                                             options={adminManagers.map((col) => ({
                                                                 label: col.memberId,
