@@ -113,6 +113,11 @@
 }
 
 @layer components {
+    *,
+    :after,
+    :before {
+        border-color: #ccd8e0;
+    }
     html {
         @apply scroll-smooth;
     }
