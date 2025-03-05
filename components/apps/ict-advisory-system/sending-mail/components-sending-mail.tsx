@@ -460,13 +460,14 @@ const SendingMailTable = () => {
                         </div>
                     </div>
                 </SearchFilter>
-                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handleClickSendMail()}>
                         메일발송예약
                     </button>
                 </div>
+
+                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => handleCloseSendMail()}>
