@@ -540,7 +540,7 @@ const UtilizationMap = () => {
 
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />                                                    
-                                                    {isEdit ? <UpdateFormButton type="submit" onClick={handleEditUtilizationmaps}/> : <CreateFormButton type="submit" onClick={handleCreate}/>}
+                                                    {isEdit ? <UpdateFormButton type="submit"/> : <CreateFormButton type="submit"/>}
                                                 </div>
                                             </form>
                                         </div>
@@ -551,8 +551,8 @@ const UtilizationMap = () => {
                     </Dialog>
                 </Transition>
 
-                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" /> */}
-                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditUtilizationmaps} type="update" /> */}
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditUtilizationmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteUtilizationmaps} type="delete" />
             </div>
         </>

@@ -515,7 +515,7 @@ const EmployeeAccessListTable = () => {
                                             </div>
                                             <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton text="목록" onClick={handleCloseAuthDetailModal} />
-                                                <UpdateFormButton text="수정" onClick={handleEditPermission} />
+                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
                                             </div>
                                         </>
                                     </Dialog.Panel>
@@ -526,7 +526,7 @@ const EmployeeAccessListTable = () => {
                 </Transition>
 
                 {/* 수정 확인 모달 */}
-                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditPermission} type="update" /> */}
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditPermission} type="update" />
 
             </>
         </div>

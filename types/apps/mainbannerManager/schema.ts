@@ -53,7 +53,6 @@ export const MainBannerFormSchema = z.object({
         .min(1, "콘텐츠는 필수 입력 항목입니다"),
 
     file: z.custom<File>((val) => {
-        console.log("val", val);
         return val !== null && val !== undefined && val !== '' && val instanceof File || 
         (val instanceof FileList && val.length > 0 && val[0] instanceof File);
     }, "이미지는 필수 입력 항목입니다"),

@@ -155,12 +155,9 @@ const TTAStaffManagerListTable = () => {
 
     const openEditValidModal = () => {
         const isValid = validateForm(UpdateUserInfoSchema, formData);
-        console.log(isValid);
-        console.log(formData);
         if (!isValid) return;
 
-        handleUpdateUser();
-        // setIsUpdateModalOpen(true);
+        setIsUpdateModalOpen(true);
     };
 
     const handleUpdateUser = async () => {
@@ -627,7 +624,7 @@ const TTAStaffManagerListTable = () => {
             </>
 
             {/* 수정 확인 모달 */}
-            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateUser} type="update" /> */}
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateUser} type="update" />
 
             {/* 삭제 확인 모달 */}
             <CheckModal

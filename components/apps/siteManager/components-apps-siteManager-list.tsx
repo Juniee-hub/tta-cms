@@ -324,21 +324,21 @@ const SiteManagerListTable = () => {
                                                     />
                                                 </div>
                                             )}
-                                        </form>
-                                        <div className="flex flex-wrap justify-end gap-2">
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setSiteManageModal(false);
-                                                        setError(false);
-                                                        setFormData(defaultValue);
-                                                    }}
-                                                />
-                                                <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
-                                                <UpdateFormButton type="submit" onClick={handleUpdateContent} />
+                                            <div className="flex flex-wrap justify-end gap-2">
+                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                    <ListFormButton
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setSiteManageModal(false);
+                                                            setError(false);
+                                                            setFormData(defaultValue);
+                                                        }}
+                                                        />
+                                                    <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
+                                                    <UpdateFormButton type="submit" />
+                                                </div>
                                             </div>
-                                        </div>
+                                        </form>
 
                                         <ModalTitle title='이전버전 불러오기'/>
                                         <DataTableWrapper data={contentVersions} columns={version_columns} paginationBool={false} />
@@ -502,7 +502,7 @@ const SiteManagerListTable = () => {
                     </Dialog>
                 </Transition>
 
-                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" /> */}
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" />
             </div>
         </>
     );

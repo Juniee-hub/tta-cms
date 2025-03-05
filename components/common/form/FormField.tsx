@@ -737,7 +737,7 @@ export const FormField = {
                                 readOnly
                                 className={`form-input rounded-md rounded-r-md ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
                             />
-                            {!readOnly && (files || imagePreview) && <FileDeleteButton text="삭제" onClick={handleRemoveFile} />}
+                            {/* {!readOnly && (files || imagePreview) && <FileDeleteButton text="삭제" onClick={handleRemoveFile} />} */}
                         </div>
                     </div>
                     {error && <ErrorMessage message={error} />}
