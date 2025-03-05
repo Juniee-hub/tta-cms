@@ -455,7 +455,8 @@
     }
 
     .form-input:read-only {
-        @apply border-[#888EA8] bg-[#C4C7D4] text-[#888EA8];
+        @apply border-[#888EA8] bg-[#C4C7D4] text-[#000000];
+        /* @apply border-[#888EA8] bg-[#C4C7D4] text-[#888EA8]; */
     }
 
     .form-input,
@@ -672,7 +673,8 @@
         direction: ltr;
     }
     button:disabled {
-        @apply cursor-not-allowed select-none border-[#888EA8] bg-[#C4C7D4] text-[#888EA8] hover:bg-[#C4C7D4];
+        @apply cursor-not-allowed select-none border-[#888EA8] bg-[#C4C7D4] text-[#000000] hover:bg-[#C4C7D4];
+        /* @apply cursor-not-allowed select-none border-[#888EA8] bg-[#C4C7D4] text-[#888EA8] hover:bg-[#C4C7D4]; */
     }
 }
 

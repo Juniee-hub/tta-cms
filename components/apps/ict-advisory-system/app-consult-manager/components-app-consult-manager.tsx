@@ -45,6 +45,10 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { z } from 'zod';
+import { CreateCmsScheduleSchema, CreateCnsutMngSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 export interface TableRecord {
@@ -257,7 +261,176 @@ const AppConsultManagerListTable = () => {
     const [expertSearch, setExpertSearch] = useState('');
     const [recognizedExpertSearchType, setRecognizedExpertSearchType] = useState<any>('');
     const [recognizedExpertSearch, setRecognizedExpertSearch] = useState('');
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    const field = e.path
+                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                        .join('')
+                        .replace(/^\./, '');
+                    acc[field] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+            }
+            return false;
+        }
+    };
+
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '자문주제',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'startDate',
+            title: '자문일정',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cnsutTime',
+            title: '자문시간',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'place',
+            title: '자문장소',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'expertName',
+            title: '전문가',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'progressStatusName',
+            title: '진행상황',
+            sortable: false,
+            textAlign: 'center',
+        },
+    ];
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'compName',
+            title: '기업명',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
+                    {row.compName as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'applicationTitle',
+            title: <div style={{ textAlign: 'center' }}>신청주제</div>,
+            width: 150,
+            textAlign: 'left',
+        },
+        {
+            accessor: 'createdDate',
+            title: '신청일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'startDate',
+            title: '자문일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'statusNm',
+            title: '신청상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'progressStatusNm',
+            title: '진행상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'scheduleCnt',
+            title: '자문횟수',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cateNm',
+            title: '구분',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+        },
+        {
+            accessor: 'etc',
+            title: '비고',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div
+                    className={row.status === 390 ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}
+                    onClick={() => {
+                        handleClickAppReject(row);
+                    }}
+                >
+                    {row.status === 390 ? ('비고' as ReactNode) : ''}
+                </div>
+            ),
+        },
+        // {
+        //     accessor: 'activate',
+        //     title: '선택',
+        //     width: 50,
+        //     textAlign: 'center',
+        //     render: (row) => (
+        //         <div className="flex items-center justify-center">
+        //             <input
+        //                 type="checkbox"
+        //                 className="h-4 w-4 cursor-pointer"
+        //                 checked={checkedCnsutApps.includes(row.cnsutId)}
+        //                 onChange={() => {
+        //                     if (checkedCnsutApps.includes(row.cnsutId)) {
+        //                         setCheckedCnsutApps(checkedCnsutApps.filter((cnsutId) => cnsutId !== row.cnsutId));
+        //                     } else {
+        //                         setCheckedCnsutApps([...checkedCnsutApps, row.cnsutId]);
+        //                     }
+        //                 }}
+        //             />
+        //         </div>
+        //     ),
+        // },
+    ];
     const fetchCnsutAppData = async () => {
         let reqDTO: GetCnsutAppRequestDTO = {
             compName: fixedFilters.compName,
@@ -363,7 +536,6 @@ const AppConsultManagerListTable = () => {
                 handleInitCnsutMngRequest(cnsutId);
                 setCnsutMngCreate(true);
             }
-            console.log(cnsutMngCreate);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -381,8 +553,6 @@ const AppConsultManagerListTable = () => {
                 subCateId: null,
             }));
         }
-
-        console.log(reqDTO);
 
         try {
             const response = await postGetCnsutExperts(reqDTO, pageExpertsList - 1, pageSizeExpertsList);
@@ -405,8 +575,6 @@ const AppConsultManagerListTable = () => {
                 subCateId: null,
             }));
         }
-
-        console.log(reqDTO);
 
         try {
             const response = await postGetRecognizedExperts(reqDTO, pageRecognizedExpertsList - 1, pageSizeRecognizedExpertsList);
@@ -442,7 +610,10 @@ const AppConsultManagerListTable = () => {
 
     const createCnsutMng = async (file: File) => {
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
-
+        const isValid = validateForm(CreateCnsutMngSchema, {
+            ...reqDTO,
+        });
+        if (!isValid) return;
         try {
             const response = await postCreateCnsutMng(file, reqDTO);
             setCnsutMngCreate(false);
@@ -453,12 +624,17 @@ const AppConsultManagerListTable = () => {
 
     const CreateSchedule = async () => {
         let reqDTO: CreateScheduleRequestDTO = cnsutScheduleRequest;
-
+        const isValid = validateForm(CreateCmsScheduleSchema, {
+            ...reqDTO,
+        });
+        if (!isValid) return;
         try {
             const response = await postCreateSchedule(reqDTO);
         } catch (error) {
             console.error('Error:', error);
         }
+        setModal3(false);
+        setSelectedExpert(null);
     };
 
     const updateCnsutStatus = async (cnsutId: number, status: number, rejectReason: string | null) => {
@@ -574,6 +750,7 @@ const AppConsultManagerListTable = () => {
 
     const handleCloseAppDetail = () => {
         setModal(false);
+        setErrors({});
         setSelectedCnsutApp(null);
         setCnsutAppDetail(null);
         setCnsutSchedules([]);
@@ -621,7 +798,6 @@ const AppConsultManagerListTable = () => {
         setSelectedCnsutApp(cnsutApp);
         // 반려사유 api 추가? 있을 것 같음
         setModal4(true);
-        console.log(cnsutApp);
     };
 
     const handleCloseAppReject = () => {
@@ -632,15 +808,13 @@ const AppConsultManagerListTable = () => {
 
     const handleCreateSchedule = async () => {
         await CreateSchedule();
-        console.log(cnsutScheduleRequest);
         fetchCnsutSchedules(selectedCnsutApp.cnsutId);
-        setModal3(false);
         handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
-        setSelectedExpert(null);
     };
 
     const handleCloseCreateSchedule = () => {
         setModal3(false);
+        setErrors({});
         handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
         setSelectedExpert(null);
     };
@@ -847,135 +1021,7 @@ const AppConsultManagerListTable = () => {
                             다운로드
                         </button>
                     </div>
-                    <div className="datatables">
-                        <DataTable<CnsutApps>
-                            className="table-hover whitespace-nowrap"
-                            withTableBorder={true}
-                            withColumnBorders
-                            striped
-                            highlightOnHover
-                            records={cnsutAppList}
-                            noRecordsText="등록된 데이터가 없습니다."
-                            columns={[
-                                {
-                                    accessor: 'rowNum',
-                                    title: '번호',
-                                    width: 50,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'compName',
-                                    title: '기업명',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => (
-                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
-                                            {row.compName as ReactNode}
-                                        </div>
-                                    ),
-                                },
-                                {
-                                    accessor: 'applicationTitle',
-                                    title: <div style={{ textAlign: 'center' }}>신청주제</div>,
-                                    width: 150,
-                                    textAlign: 'left',
-                                },
-                                {
-                                    accessor: 'createdDate',
-                                    title: '신청일',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
-                                },
-                                {
-                                    accessor: 'startDate',
-                                    title: '자문일',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
-                                },
-                                {
-                                    accessor: 'statusNm',
-                                    title: '신청상태',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'progressStatusNm',
-                                    title: '진행상태',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'scheduleCnt',
-                                    title: '자문횟수',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'cateNm',
-                                    title: '구분',
-                                    width: 100,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
-                                },
-                                {
-                                    accessor: 'etc',
-                                    title: '비고',
-                                    width: 50,
-                                    textAlign: 'center',
-                                    render: (row) => (
-                                        <div
-                                            className={row.status === 390 ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}
-                                            onClick={() => {
-                                                handleClickAppReject(row);
-                                            }}
-                                        >
-                                            {row.status === 390 ? ('비고' as ReactNode) : ''}
-                                        </div>
-                                    ),
-                                },
-                                // {
-                                //     accessor: 'activate',
-                                //     title: '선택',
-                                //     width: 50,
-                                //     textAlign: 'center',
-                                //     render: (row) => (
-                                //         <div className="flex items-center justify-center">
-                                //             <input
-                                //                 type="checkbox"
-                                //                 className="h-4 w-4 cursor-pointer"
-                                //                 checked={checkedCnsutApps.includes(row.cnsutId)}
-                                //                 onChange={() => {
-                                //                     if (checkedCnsutApps.includes(row.cnsutId)) {
-                                //                         setCheckedCnsutApps(checkedCnsutApps.filter((cnsutId) => cnsutId !== row.cnsutId));
-                                //                     } else {
-                                //                         setCheckedCnsutApps([...checkedCnsutApps, row.cnsutId]);
-                                //                     }
-                                //                 }}
-                                //             />
-                                //         </div>
-                                //     ),
-                                // },
-                            ]}
-                            totalRecords={totalRecords}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={setPage}
-                            minHeight={250}
-                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                            paginationWithEdges
-                            paginationActiveBackgroundColor="blue"
-                            getPaginationControlProps={(control) => ({
-                                onClick: () => {
-                                    if (control === 'first') setPage(1);
-                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                    else if (control === 'previous') setPage(page - 1);
-                                    else if (control === 'next') setPage(page + 1);
-                                },
-                            })}
-                        />
-                    </div>
+                    <DataTableWrapper columns={columns} data={cnsutAppList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>
             </div>
             <div className="mt-6 overflow-x-auto">
@@ -1373,6 +1419,7 @@ const AppConsultManagerListTable = () => {
                                                                                             value={rejectReason}
                                                                                             onChange={(e) => setRejectReason(e.target.value)}
                                                                                         />
+                                                                                        {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
 
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
                                                                                             <button
@@ -1382,6 +1429,7 @@ const AppConsultManagerListTable = () => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 389, rejectReason);
                                                                                                     setModal2(false);
                                                                                                 }}
+                                                                                                disabled={rejectReason.length > 300}
                                                                                             >
                                                                                                 저장
                                                                                             </button>
@@ -1397,7 +1445,7 @@ const AppConsultManagerListTable = () => {
                                                                                             value={rejectReason}
                                                                                             onChange={(e) => setRejectReason(e.target.value)}
                                                                                         />
-
+                                                                                        {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
                                                                                             <button
                                                                                                 type="button"
@@ -1406,6 +1454,7 @@ const AppConsultManagerListTable = () => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 390, rejectReason);
                                                                                                     setModal2(false);
                                                                                                 }}
+                                                                                                disabled={rejectReason.length > 300}
                                                                                             >
                                                                                                 저장
                                                                                             </button>
@@ -1543,34 +1592,39 @@ const AppConsultManagerListTable = () => {
                                                                     <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                                         자문구분
                                                                     </label>
-                                                                    {[
-                                                                        {
-                                                                            label: '자문구분',
-                                                                            options: ['집중자문', '표준특허자문', '단기자문', '기타'],
-                                                                            codes: [788, 789, 790, 791],
-                                                                            name: 'cate',
-                                                                            value: cnsutMngRequest,
-                                                                        },
-                                                                    ].map((item, idx) => (
-                                                                        <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
-                                                                            <div className="flex flex-wrap gap-4">
-                                                                                {item.options.map((option, index) => {
-                                                                                    return (
-                                                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
-                                                                                            <input
-                                                                                                type="radio"
-                                                                                                name={item.name}
-                                                                                                className="form-radio"
-                                                                                                checked={item.value?.cate === item.codes[index]}
-                                                                                                onChange={() => setCnsutMngRequest({ ...cnsutMngRequest, cate: item.codes[index] })}
-                                                                                            />
-                                                                                            <span className="ml-2">{option}</span>
-                                                                                        </label>
-                                                                                    );
-                                                                                })}
-                                                                            </div>
+                                                                    <div className="flex flex-col">
+                                                                        <div>
+                                                                            {[
+                                                                                {
+                                                                                    label: '자문구분',
+                                                                                    options: ['집중자문', '표준특허자문', '단기자문', '기타'],
+                                                                                    codes: [788, 789, 790, 791],
+                                                                                    name: 'cate',
+                                                                                    value: cnsutMngRequest,
+                                                                                },
+                                                                            ].map((item, idx) => (
+                                                                                <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
+                                                                                    <div className="flex flex-wrap gap-4">
+                                                                                        {item.options.map((option, index) => {
+                                                                                            return (
+                                                                                                <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                                                                    <input
+                                                                                                        type="radio"
+                                                                                                        name={item.name}
+                                                                                                        className="form-radio"
+                                                                                                        checked={item.value?.cate === item.codes[index]}
+                                                                                                        onChange={() => setCnsutMngRequest({ ...cnsutMngRequest, cate: item.codes[index] })}
+                                                                                                    />
+                                                                                                    <span className="ml-2">{option}</span>
+                                                                                                </label>
+                                                                                            );
+                                                                                        })}
+                                                                                    </div>
+                                                                                </div>
+                                                                            ))}
                                                                         </div>
-                                                                    ))}
+                                                                        <ErrorMessage message={errors.cate} />
+                                                                    </div>
                                                                 </div>
 
                                                                 <FormField.Input
@@ -1578,18 +1632,23 @@ const AppConsultManagerListTable = () => {
                                                                     id="policyName"
                                                                     value={cnsutMngRequest.adminNotes}
                                                                     maxLength={100}
+                                                                    error={errors.adminNotes}
                                                                     placeholder="관리자 기술사항 입력"
                                                                     onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminNotes: e.target.value })}
                                                                 />
+
                                                                 <FormField.Select
                                                                     label="담당관리자"
                                                                     name="type"
+                                                                    error={errors.adminId}
                                                                     options={adminManagers.map((col) => ({
-                                                                        label: col.memberId,
-                                                                        value: col.name,
+                                                                        label: col.name,
+                                                                        value: col.memberId,
                                                                     }))}
                                                                     value={cnsutMngRequest.adminId}
-                                                                    onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminId: e.target.value })}
+                                                                    onChange={(value) => {
+                                                                        setCnsutMngRequest({ ...cnsutMngRequest, adminId: value });
+                                                                    }}
                                                                 />
 
                                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">
@@ -1622,6 +1681,7 @@ const AppConsultManagerListTable = () => {
                                                                         }}
                                                                         placeholder="자문일정 선택"
                                                                     />
+                                                                    <ErrorMessage message={errors.cate} />
                                                                 </div>
                                                                 <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
                                                                     <label htmlFor="image" className="w-[6.25rem] shrink-0 pt-2 text-left">
@@ -1741,82 +1801,19 @@ const AppConsultManagerListTable = () => {
                                                         )}
                                                         <div className="mb-2 rounded border bg-black p-2 text-white">자문일정</div>
                                                         <div className="mb-4 flex items-center justify-end gap-2">
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal3(true)}>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal3(true)} disabled={cnsutMngCreate}>
                                                                 자문일정추가
                                                             </button>
                                                         </div>
-                                                        <div className="datatables">
-                                                            <DataTable
-                                                                className="table-hover whitespace-nowrap"
-                                                                records={cnsutSchedules}
-                                                                noRecordsText="등록된 데이터가 없습니다."
-                                                                columns={[
-                                                                    {
-                                                                        accessor: 'rowNum',
-                                                                        title: '번호',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'title',
-                                                                        title: '자문주제',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'startDate',
-                                                                        title: '자문일정',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'cnsutTime',
-                                                                        title: '자문시간',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'place',
-                                                                        title: '자문장소',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'expertName',
-                                                                        title: '전문가',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'progressStatusName',
-                                                                        title: '진행상황',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    // {
-                                                                    //     accessor: 'select',
-                                                                    //     title: '선택',
-                                                                    //     sortable: false,
-                                                                    //     render: () => (
-                                                                    //         <div className="flex justify-center">
-                                                                    //             <input type="checkbox" />
-                                                                    //         </div>
-                                                                    //     ),
-                                                                    // },
-                                                                ]}
-                                                                highlightOnHover
-                                                                totalRecords={cnsutSchedulesTotalRecords}
-                                                                recordsPerPage={cnsutSchedulesPageSize}
-                                                                page={cnsutSchedulesPage}
-                                                                onPageChange={(p) => setCnsutSchedulesPage(p)}
-                                                                onRecordsPerPageChange={setCnsutSchedulesPageSize}
-                                                                recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                                sortStatus={sortStatus}
-                                                                onSortStatusChange={setSortStatus}
-                                                                minHeight={200}
-                                                                withTableBorder={true}
-                                                            />
-                                                        </div>
+                                                        <DataTableWrapper
+                                                            columns={columns2}
+                                                            data={cnsutSchedules}
+                                                            totalRecords={totalRecords}
+                                                            pageSize={pageSize}
+                                                            page={page}
+                                                            onPageChange={(newPage) => setPage(newPage)}
+                                                        />
+
                                                         <div className="mb-4 mt-4 flex items-center justify-end gap-1">
                                                             {/* <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)}>
                                                                 다운로드
@@ -1888,6 +1885,7 @@ const AppConsultManagerListTable = () => {
                                                                                             <FormField.Input
                                                                                                 label=" 자문주제"
                                                                                                 id="title"
+                                                                                                error={errors.title}
                                                                                                 value={cnsutScheduleRequest.title}
                                                                                                 maxLength={100}
                                                                                                 placeholder="주제를 입력하세요"
@@ -1898,7 +1896,7 @@ const AppConsultManagerListTable = () => {
                                                                                                 <label htmlFor="date" className="w-[6.25rem] shrink-0 font-medium">
                                                                                                     생성일
                                                                                                 </label>
-                                                                                                <div className="flex gap-2">
+                                                                                                <div className="flex flex-col gap-2">
                                                                                                     <Flatpickr
                                                                                                         value={selectedDate}
                                                                                                         options={{
@@ -1927,6 +1925,7 @@ const AppConsultManagerListTable = () => {
                                                                                                         }}
                                                                                                         placeholder="자문일정 선택"
                                                                                                     />
+                                                                                                    <ErrorMessage message={errors.stdScheduleStart} />
                                                                                                 </div>
                                                                                             </div>
 
@@ -2021,35 +2020,40 @@ const AppConsultManagerListTable = () => {
                                                                                                         />
                                                                                                         <div className="flex items-center text-sm text-red-500">점심시간(1시간) 포함 시 체크</div>
                                                                                                     </div>
+                                                                                                    <ErrorMessage message={errors.startTime} />
+                                                                                                    <ErrorMessage message={errors.endTime} />
                                                                                                 </div>
                                                                                             </div>
                                                                                             <FormField.Input
                                                                                                 label=" 자문장소"
                                                                                                 id="place"
-                                                                                                value={cnsutScheduleRequest.title}
+                                                                                                value={cnsutScheduleRequest.place}
                                                                                                 maxLength={100}
-                                                                                                placeholder=""
-                                                                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
+                                                                                                error={errors.place}
                                                                                                 placeholder="자문장소를 입력하세요"
+                                                                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
                                                                                             />
 
                                                                                             <div className="flex items-center gap-4">
                                                                                                 <label className="w-[6.25rem] shrink-0 font-medium">전문가</label>
-                                                                                                <div className="flex flex-grow items-center space-x-2">
-                                                                                                    <input
-                                                                                                        type="text"
-                                                                                                        className="form-input"
-                                                                                                        placeholder="전문가 찾기"
-                                                                                                        value={selectedExpert?.expertName || ''}
-                                                                                                        disabled={true}
-                                                                                                    />
-                                                                                                    <button
-                                                                                                        type="button"
-                                                                                                        className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
-                                                                                                        onClick={() => handleSearchExpertsList()}
-                                                                                                    >
-                                                                                                        찾아보기
-                                                                                                    </button>
+                                                                                                <div className="flex w-full flex-col">
+                                                                                                    <div className="flex flex-grow items-center space-x-2">
+                                                                                                        <input
+                                                                                                            type="text"
+                                                                                                            className="form-input"
+                                                                                                            placeholder="전문가 찾기"
+                                                                                                            value={selectedExpert?.expertName || ''}
+                                                                                                            disabled={true}
+                                                                                                        />
+                                                                                                        <button
+                                                                                                            type="button"
+                                                                                                            className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
+                                                                                                            onClick={() => handleSearchExpertsList()}
+                                                                                                        >
+                                                                                                            찾아보기
+                                                                                                        </button>
+                                                                                                    </div>
+                                                                                                    <ErrorMessage message={errors.expertId} />
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>

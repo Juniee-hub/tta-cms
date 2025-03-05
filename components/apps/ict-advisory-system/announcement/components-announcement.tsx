@@ -17,6 +17,10 @@ import { CreateNoticeRequestSchema, UpdateNoticeRequestSchema } from '@/types/ap
 import { FormField } from '@/components/common/form/FormField';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -58,10 +62,7 @@ const AnnouncementListTable = () => {
     const [recordsData, setRecordsData] = useState<Notices[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [showFilters, setShowFilters] = useState(false);
-    const [filters, setFilters] = useState({
-        searchType: cols[0].accessor,
-        keyword: '',
-    });
+    const [filters, setFilters] = useState(defaultFilter);
     const [modal, setModal] = useState(false);
     // const [isReadOnly, setIsReadOnly] = useState(true);
     const [isAnswerEditing, setIsAnswerEditing] = useState(false);
@@ -73,13 +74,44 @@ const AnnouncementListTable = () => {
 
     const { postGetNotices, postGetNotice, postCreateNotice, postUpdateNotice, postDeleteNotice } = useApiAdvisorySystem();
 
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
-            fixedFilter = filters;
-            setPage(1);
-            fetchGetNotices();
-        }
-    };
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 200,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'creator',
+            title: '작성자',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div>{row.createdDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'potShowFlag',
+            title: '게시여부',
+            width: 75,
+            textAlign: 'center',
+        },
+    ];
 
     const validateForm = (schema, data) => {
         try {
@@ -100,19 +132,6 @@ const AnnouncementListTable = () => {
                 console.log(formattedErrors);
             }
             return false;
-        }
-    };
-
-    const handleSearch = () => {
-        fixedFilter = {
-            searchType: filters.searchType,
-            keyword: filters.keyword,
-        };
-
-        if (page === 1) {
-            fetchGetNotices();
-        } else {
-            setPage(1);
         }
     };
 
@@ -263,6 +282,33 @@ const AnnouncementListTable = () => {
         console.log(files);
     }, [files]);
 
+    const handleSearch = () => {
+        fixedFilter = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+        };
+
+        if (page === 1) {
+            fetchGetNotices();
+        } else {
+            setPage(1);
+        }
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilter);
+        fixedFilter = { ...defaultFilter };
+        setPage(1);
+        fetchGetNotices();
+    };
+
     // useEffect(() => {
     //     let previousContent = '';
     //     // Function to capture value on changes
@@ -286,23 +332,26 @@ const AnnouncementListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                            />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilter}>
+                    <ButtonFilter
+                        label="허용/차단"
+                        value={filters.searchType}
+                        options={[
+                            { label: '제목', value: 'title' },
+                            { label: '내용', value: 'content' },
+                        ]}
+                        onChange={(value: string) => setFilters({ ...filters, searchType: value })}
+                    />
 
+                    <TextFilter
+                        label="분류코드명"
+                        value={filters.keyword}
+                        onChange={(value) => setFilters({ ...filters, keyword: value })}
+                        placeholder="분류코드명 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
+                </SearchFilter>
+                <div className="mb-4 flex flex-wrap gap-4">
                     {showFilters && (
                         <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
                             <div className="space-y-6 p-6">
@@ -349,75 +398,12 @@ const AnnouncementListTable = () => {
                         </div>
                     )}
                 </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                <div className="datatables">
-                    <DataTable<Notices>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 200,
-                                textAlign: 'left',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'creator',
-                                title: '작성자',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '등록일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div>{row.createdDate.split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'potShowFlag',
-                                title: '게시여부',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                    <div className="mb-5 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
-                            등록
-                        </button>
-                    </div>
+                <div className="mb-5 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
+                        등록
+                    </button>
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
@@ -453,7 +439,7 @@ const AnnouncementListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"> */}
-                                    <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton
                                             handleCloseModal={() => {
                                                 setModal(false);
@@ -466,7 +452,7 @@ const AnnouncementListTable = () => {
                                                 type="button"
                                                 onClick={() => {
                                                     setModal(false);
-                                                    setErrors({})
+                                                    setErrors({});
                                                     handleResetForm();
                                                 }}
                                                 className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
@@ -475,176 +461,169 @@ const AnnouncementListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            {/* <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1> */}
-                                            <form className="">
-                                                <FormField.Input
-                                                    label="제목"
-                                                    id="author"
-                                                    value={formData.title}
-                                                    count={false}
-                                                    className="!gap-[3.25rem]"
-                                                    placeholder="공지사항 제목"
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                    required
-                                                    error={errors.title}
-                                                />
+                                            <div className="px-4 pt-4">
+                                                <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
+                                                <form className="">
+                                                    <FormField.Input
+                                                        label="제목"
+                                                        id="author"
+                                                        value={formData.title}
+                                                        count={false}
+                                                        className="!gap-[3.25rem]"
+                                                        placeholder="공지사항 제목"
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                        required
+                                                        error={errors.title}
+                                                    />
 
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-28">
-                                                        등록일
-                                                    </label>
-                                                    <input id="programCode" type="text" className="form-input" value={formData.createdDate ? formData.createdDate.split('T')[0] : ''} readOnly={true} />
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-20">
-                                                        작성자
-                                                    </label>
-                                                    <input id="programCode" type="text" className="form-input" value={formData.creator} readOnly={true} />
-                                                </div>
-
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-28">게시 여부</label>
-                                                    <div className="flex items-center gap-4">
-                                                        {/* Y 체크박스 */}
-                                                        <label className="flex items-center gap-2 font-normal">
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio hover:border-tta-bg/primary"
-                                                                checked={formData.showFlag === 'Y'}
-                                                                onChange={() => setFormData({ ...formData, showFlag: 'Y' })}
-                                                            />
-                                                            <span>예</span>
+                                                    <div className="mb-4 items-center gap-4 sm:flex ">
+                                                        <label htmlFor="programCode" className="w-[6.25rem] shrink-0">
+                                                            등록일
                                                         </label>
-                                                        {/* N 체크박스 */}
-                                                        <label className="flex items-center gap-2 font-normal">
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio hover:border-tta-bg/primary"
-                                                                checked={formData.showFlag === 'N'}
-                                                                onChange={() => setFormData({ ...formData, showFlag: 'N' })}
-                                                            />
-                                                            <span>아니오</span>
-                                                        </label>
-                                                        <ErrorMessage message={errors.showFlag} />
-                                                    </div>
-                                                </div>
-
-                                                <div className="mb-5 gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-28">
-                                                        공지사항 상세
-                                                    </label>
-                                                    <div className="flex-1 bg-white">
-                                                        <DEXT5Editor
-                                                            id="content"
-                                                            initData={formData.content}
-                                                            config={{
-                                                                HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                                ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                            }}
+                                                        <input
+                                                            id="programCode"
+                                                            type="text"
+                                                            className="form-input"
+                                                            value={formData.createdDate ? formData.createdDate.split('T')[0] : ''}
+                                                            readOnly={true}
                                                         />
-                                                        <ErrorMessage message={errors.content} />
+                                                        <label htmlFor="programCode" className="w-[6.25rem] shrink-0">
+                                                            작성자
+                                                        </label>
+                                                        <input id="programCode" type="text" className="form-input" value={formData.creator} readOnly={true} />
                                                     </div>
-                                                </div>
 
-                                                <div className="mb-5 gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-28">
-                                                        첨부파일
-                                                    </label>
-                                                    <div className="flex w-full flex-col gap-4">
-                                                        {formData.fileInfoResDTOs &&
-                                                            formData.fileInfoResDTOs.length > 0 &&
-                                                            formData.fileInfoResDTOs.map((file, index) => (
-                                                                <div key={index} className="flex w-full items-center gap-4">
-                                                                    <input
-                                                                        type="text"
-                                                                        className="form-input w-full max-w-[85%]" // 입력 필드 너비 제한
-                                                                        value={file.fileName}
-                                                                        readOnly
-                                                                    />
-                                                                    <button
-                                                                        type="button"
-                                                                        className="tta-btn tta-btn--md tta-btn-delete w-" // 버튼 너비 제한
-                                                                        onClick={() => {
-                                                                            setFormData((prev) => ({
-                                                                                ...prev,
-                                                                                deleteFileIds: [...prev.deleteFileIds, file.fileId],
-                                                                                fileInfoResDTOs: prev.fileInfoResDTOs.filter((f) => f.fileId !== file.fileId),
-                                                                            }));
-                                                                            setFiles((prev) =>
-                                                                                prev.filter((f, index) => index !== files.findIndex((existingFile) => existingFile.fileId === file.fileId))
-                                                                            );
-                                                                        }}
-                                                                    >
-                                                                        삭제
-                                                                    </button>
-                                                                </div>
-                                                            ))}
+                                                    <FormField.Radio
+                                                        label="게시 여부"
+                                                        name="showFlag"
+                                                        options={[
+                                                            { label: '활성화', value: 'Y' },
+                                                            { label: '비활성화', value: 'N' },
+                                                        ]}
+                                                        value={formData.showFlag as 'Y' | 'N'}
+                                                        onChange={(value) => setFormData((prev) => ({ ...prev, showFlag: value }))}
+                                                        error={errors.showFlag}
+                                                    />
 
-                                                        <div className="flex items-center gap-2">
-                                                            <input
-                                                                type="file"
-                                                                id="image"
-                                                                className="hidden"
-                                                                accept="image/*"
-                                                                multiple
-                                                                ref={fileInputRef}
-                                                                onChange={(e) => {
-                                                                    const files = e.target.files;
-                                                                    if (files) {
-                                                                        const newFiles = Array.from(files).map((file) => ({
-                                                                            file,
-                                                                            fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`,
-                                                                        }));
-
-                                                                        setFormData((prev) => ({
-                                                                            ...prev,
-                                                                            fileInfoResDTOs: [
-                                                                                ...(prev.fileInfoResDTOs || []),
-                                                                                ...newFiles.map(({ file, fileId }) => ({
-                                                                                    fileId: Number(fileId),
-                                                                                    fileName: file.name,
-                                                                                })),
-                                                                            ],
-                                                                        }));
-
-                                                                        // 새 파일들을 기존 파일 배열에 추가
-                                                                        setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
-                                                                    }
-                                                                    e.target.value = '';
+                                                    <div className="mb-4 gap-4 sm:flex">
+                                                        <label htmlFor="codeDesc" className="w-[6.25rem] shrink-0">
+                                                            공지사항 상세
+                                                        </label>
+                                                        <div className="flex-1 bg-white">
+                                                            <DEXT5Editor
+                                                                id="content"
+                                                                initData={formData.content}
+                                                                config={{
+                                                                    HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
                                                                 }}
                                                             />
+                                                            <ErrorMessage message={errors.content} />
+                                                        </div>
+                                                    </div>
 
-                                                            <div className="flex flex-col">
-                                                                <div className="flex items-center gap-2">
-                                                                    <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
-                                                                        파일 선택
-                                                                    </label>
-                                                                    {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
-                                                                        <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
-                                                                    )}
+                                                    <div className="mb-4 gap-4 sm:flex">
+                                                        <label htmlFor="codeDesc" className="w-[6.25rem] shrink-0 ">
+                                                            첨부파일
+                                                        </label>
+                                                        <div className="flex w-full flex-col gap-4">
+                                                            {formData.fileInfoResDTOs &&
+                                                                formData.fileInfoResDTOs.length > 0 &&
+                                                                formData.fileInfoResDTOs.map((file, index) => (
+                                                                    <div key={index} className="flex w-full items-center gap-4">
+                                                                        <input
+                                                                            type="text"
+                                                                            className="form-input w-full max-w-[85%]" // 입력 필드 너비 제한
+                                                                            value={file.fileName}
+                                                                            readOnly
+                                                                        />
+                                                                        <button
+                                                                            type="button"
+                                                                            className="tta-btn tta-btn--md tta-btn-delete w-" // 버튼 너비 제한
+                                                                            onClick={() => {
+                                                                                setFormData((prev) => ({
+                                                                                    ...prev,
+                                                                                    deleteFileIds: [...prev.deleteFileIds, file.fileId],
+                                                                                    fileInfoResDTOs: prev.fileInfoResDTOs.filter((f) => f.fileId !== file.fileId),
+                                                                                }));
+                                                                                setFiles((prev) =>
+                                                                                    prev.filter((f, index) => index !== files.findIndex((existingFile) => existingFile.fileId === file.fileId))
+                                                                                );
+                                                                            }}
+                                                                        >
+                                                                            삭제
+                                                                        </button>
+                                                                    </div>
+                                                                ))}
+
+                                                            <div className="flex items-center gap-2">
+                                                                <input
+                                                                    type="file"
+                                                                    id="image"
+                                                                    className="hidden"
+                                                                    accept="image/*"
+                                                                    multiple
+                                                                    ref={fileInputRef}
+                                                                    onChange={(e) => {
+                                                                        const files = e.target.files;
+                                                                        if (files) {
+                                                                            const newFiles = Array.from(files).map((file) => ({
+                                                                                file,
+                                                                                fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`,
+                                                                            }));
+
+                                                                            setFormData((prev) => ({
+                                                                                ...prev,
+                                                                                fileInfoResDTOs: [
+                                                                                    ...(prev.fileInfoResDTOs || []),
+                                                                                    ...newFiles.map(({ file, fileId }) => ({
+                                                                                        fileId: Number(fileId),
+                                                                                        fileName: file.name,
+                                                                                    })),
+                                                                                ],
+                                                                            }));
+
+                                                                            // 새 파일들을 기존 파일 배열에 추가
+                                                                            setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
+                                                                        }
+                                                                        e.target.value = '';
+                                                                    }}
+                                                                />
+
+                                                                <div className="flex flex-col">
+                                                                    <div className="flex items-center gap-2">
+                                                                        <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
+                                                                            파일 선택
+                                                                        </label>
+                                                                        {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
+                                                                            <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
+                                                                        )}
+                                                                    </div>
+                                                                    <ErrorMessage message={errors.files} />
                                                                 </div>
-                                                                <ErrorMessage message={errors.files} />
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
 
-                                                <div className="mt-8 flex items-center justify-end gap-2">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditNotice}>
-                                                        수정
-                                                    </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteNotice}>
-                                                        삭제
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="tta-btn tta-btn--md tta-btn-tertiary"
-                                                        onClick={() => {
-                                                            setModal(false), setErrors({});
-                                                        }}
-                                                    >
-                                                        목록
-                                                    </button>
-                                                </div>
-                                            </form>
+                                                    <div className="mt-8 flex items-center justify-end gap-2">
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditNotice}>
+                                                            수정
+                                                        </button>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteNotice}>
+                                                            삭제
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="tta-btn tta-btn--md tta-btn-tertiary"
+                                                            onClick={() => {
+                                                                setModal(false), setErrors({});
+                                                            }}
+                                                        >
+                                                            목록
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
                                         </>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -686,11 +665,10 @@ const AnnouncementListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20"> */}
-                                    <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 py-6 text-black dark:text-white-dark md:px-10 lg:px-20">
                                         <ModalCloseButton
                                             handleCloseModal={() => {
                                                 setIsAnswerEditing(false);
-                                                setErrors({});
                                                 handleResetForm();
                                             }}
                                         />
@@ -747,35 +725,20 @@ const AnnouncementListTable = () => {
                                                     </div>
                                                 </div> */}
 
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
-                                                    <div className="flex items-center gap-4">
-                                                        {/* Y 체크박스 */}
-                                                        <label className="flex items-center gap-2 font-normal">
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio hover:border-tta-bg/primary"
-                                                                checked={formData.showFlag === 'Y'}
-                                                                onChange={() => setFormData({ ...formData, showFlag: 'Y' })}
-                                                            />
-                                                            <span>예</span>
-                                                        </label>
-                                                        <ErrorMessage message={errors.showFlag} />
-                                                        {/* N 체크박스 */}
-                                                        <label className="flex items-center gap-2 font-normal">
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio hover:border-tta-bg/primary"
-                                                                checked={formData.showFlag === 'N'}
-                                                                onChange={() => setFormData({ ...formData, showFlag: 'N' })}
-                                                            />
-                                                            <span>아니오</span>
-                                                        </label>
-                                                    </div>
-                                                </div>
+                                                <FormField.Radio
+                                                    label="게시 여부"
+                                                    name="showFlag"
+                                                    options={[
+                                                        { label: '활성화', value: 'Y' },
+                                                        { label: '비활성화', value: 'N' },
+                                                    ]}
+                                                    value={formData.showFlag as 'Y' | 'N'}
+                                                    onChange={(value) => setFormData((prev) => ({ ...prev, showFlag: value }))}
+                                                    error={errors.showFlag}
+                                                />
 
-                                                <div className="mb-5 gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
+                                                <div className="mb-4 gap-4 sm:flex">
+                                                    <label htmlFor="codeDesc" className="w-[6.25rem] shrink-0">
                                                         공지사항 상세
                                                     </label>
                                                     <div className="flex-1 bg-white">
@@ -791,8 +754,8 @@ const AnnouncementListTable = () => {
                                                     </div>
                                                 </div>
 
-                                                <div className="mb-5 gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
+                                                <div className="mb-4 gap-4 sm:flex">
+                                                    <label htmlFor="codeDesc" className="w-[6.25rem] shrink-0">
                                                         첨부파일
                                                     </label>
                                                     <div className="flex w-full flex-col gap-4">

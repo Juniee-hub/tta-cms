@@ -18,6 +18,7 @@ import { FormField } from '@/components/common/form/FormField';
 import IconFile from '@/components/icon/icon-file';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
@@ -47,6 +48,56 @@ const AutoSendEmailHistoryListTable = () => {
     const [modal, setModal] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'statusNm',
+            title: '상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'sender',
+            title: '발신자',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'receiver',
+            title: '수신자',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '제목',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'sendDate',
+            title: '발송일자',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="text-center">
+                    {/* {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`} */}
+                    {`${row.sendDate?.split('T')[0]}`}
+                </div>
+            ),
+        },
+    ];
 
     const { postGetAutoSendingMails, postGetAutoSendingMail, postDeleteAutoMail } = useApiAdvisorySystem();
 
@@ -156,82 +207,7 @@ const AutoSendEmailHistoryListTable = () => {
 
                     <TextFilter label=" 이메일 주소" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="이메일 주소 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
-
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={mailsList}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'statusNm',
-                                title: '상태',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'sender',
-                                title: '발신자',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'receiver',
-                                title: '수신자',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: '제목',
-                                width: 200,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'sendDate',
-                                title: '발송일자',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {/* {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`} */}
-                                        {`${row.sendDate?.split('T')[0]}`}
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper columns={columns} data={mailsList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
@@ -270,6 +246,64 @@ const AutoSendEmailHistoryListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
+                                            {/* <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1> */}
+
+                                            <form className="py-10">
+                                                <>
+                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
+                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
+                                                            발신인
+                                                        </label>
+                                                        <input id="sender" type="text" className="form-input" value={mailDetail?.sender} placeholder="" readOnly={true} />
+                                                    </div>
+                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
+                                                            수신인
+                                                        </label>
+                                                        <input id="receiver" type="text" className="form-input" value={mailDetail?.receiver} placeholder="관리자" readOnly={true} />
+                                                    </div>
+                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
+                                                            제목
+                                                        </label>
+                                                        <input id="title" type="text" className="form-input" value={mailDetail?.title} placeholder="등록일자 표출" readOnly={true} />
+                                                    </div>
+                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
+                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
+                                                            발송결과
+                                                        </label>
+                                                        <input id="statusNm" type="text" className="form-input" value={mailDetail?.statusNm} placeholder="" readOnly={true} />
+                                                    </div>
+                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
+                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
+                                                            XML 메일 보기
+                                                        </label>
+                                                        <input type="text" className="form-input" value="" placeholder="" readOnly={true} />
+                                                    </div>
+                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
+                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
+                                                            첨부파일
+                                                        </label>
+                                                        <div className="w-full flex-1">
+                                                            {mailDetail.mailFileInfoList?.length > 0 ? (
+                                                                <div className="flex flex-wrap gap-3">
+                                                                    {mailDetail.mailFileInfoList.map((mailFile, index) => (
+                                                                        <div
+                                                                            key={index}
+                                                                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 hover:bg-gray-100"
+                                                                        >
+                                                                            <IconFile className="h-5 w-5 text-red-500" />
+                                                                            <span className="text-sm text-gray-700">{mailFile.fileName}</span>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            ) : (
+                                                                <div className="text-sm text-gray-500">첨부된 파일이 없습니다.</div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            </form>
                                             <div className="px-4 pt-4">
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1> */}
                                                 <form>

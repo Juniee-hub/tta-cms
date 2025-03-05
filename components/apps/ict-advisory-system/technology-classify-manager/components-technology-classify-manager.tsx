@@ -39,6 +39,7 @@ import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
@@ -123,6 +124,202 @@ const TechnologyClassifyManagerListTable = () => {
     const [techCatesSearchType, setTechCatesSearchType] = useState<string | null>(cols[0].accessor);
     const [techCatesSearchCopy, setTechCatesSearchCopy] = useState<string>('');
     const [techCatesSearchTypeCopy, setTechCatesSearchTypeCopy] = useState<string | null>(cols[0].accessor);
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'codeNameKr',
+            title: '기술분류명',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                    {row.codeNameKr as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'startDate',
+            title: '시작일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.startDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'endDate',
+            title: '종료일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.endDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'activeFlag',
+            title: '표출여부',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'manager',
+            title: '관리(대분류)',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickCodeCateManage(row)}>
+                    {'관리' as ReactNode}
+                </div>
+            ),
+        },
+    ];
+
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'codeNameKr',
+            title: '기술분류명',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'startDate',
+            title: '시작일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'endDate',
+            title: '종료일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.endDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'activeFlag',
+            title: '복사 적용',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="text-center">
+                    <input
+                        type="radio"
+                        className="h-4 w-4 cursor-pointer"
+                        checked={createCodeRequest?.copyTechCateId === row.codeId}
+                        onChange={() =>
+                            setCreateCodeRequest({
+                                ...createCodeRequest,
+                                copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
+                            })
+                        }
+                    />
+                </div>
+            ),
+        },
+    ];
+
+    const columns3 = [
+        {
+            accessor: 'displayOrder',
+            title: '번호',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'codeNameKr',
+            title: '대분류명',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateDetail(row)}>
+                    {row.codeNameKr as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'activeFlag',
+            title: '표출여부',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'management',
+            title: '관리(중분류)',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateManage(row)}>
+                    {'관리' as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'changeOrder',
+            title: '순번지정',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, 'up')}>
+                        {'↓' as ReactNode}
+                    </div>
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, 'down')}>
+                        {'↑' as ReactNode}
+                    </div>
+                </div>
+            ),
+        },
+    ];
+
+    const columns4 = [
+        {
+            accessor: 'displayOrder',
+            title: '번호',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'codeNameKr',
+            title: '중분류명',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSubCateDetail(row)}>
+                    {row.codeNameKr as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'activeFlag',
+            title: '표출여부',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'changeOrder',
+            title: '순번지정',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'up')}>
+                        {'↓' as ReactNode}
+                    </div>
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'down')}>
+                        {'↑' as ReactNode}
+                    </div>
+                </div>
+            ),
+        },
+    ];
 
     const fetchTechCatesData = async () => {
         let reqDTO: GetTechCatesRequestDTO = {
@@ -569,81 +766,12 @@ const TechnologyClassifyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        records={techCatesList}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'codeNameKr',
-                                title: '기술분류명',
-                                width: 200,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                                        {row.codeNameKr as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'startDate',
-                                title: '시작일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div className="text-center">{row.startDate.split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'endDate',
-                                title: '종료일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div className="text-center">{row.endDate.split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'activeFlag',
-                                title: '표출여부',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'manager',
-                                title: '관리(대분류)',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickCodeCateManage(row)}>
-                                        {'관리' as ReactNode}
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        highlightOnHover
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={200}
-                        withTableBorder={true}
-                    />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreate()}>
-                            신규 등록
-                        </button>
-                    </div>
+                <DataTableWrapper columns={columns} data={techCatesList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreate()}>
+                        신규 등록
+                    </button>
                 </div>
-
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog
                         as="div"
@@ -885,71 +1013,14 @@ const TechnologyClassifyManagerListTable = () => {
                                                                         검색
                                                                     </button>
                                                                 </div>
-                                                                <div className="datatables w-full">
-                                                                    <DataTable
-                                                                        className="table-hover whitespace-nowrap"
-                                                                        records={techCatesListCopy}
-                                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                                        columns={[
-                                                                            {
-                                                                                accessor: 'rowNum',
-                                                                                title: '번호',
-                                                                                width: 50,
-                                                                                textAlign: 'center',
-                                                                            },
-                                                                            {
-                                                                                accessor: 'codeNameKr',
-                                                                                title: '기술분류명',
-                                                                                width: 150,
-                                                                                textAlign: 'center',
-                                                                            },
-                                                                            {
-                                                                                accessor: 'startDate',
-                                                                                title: '시작일',
-                                                                                width: 75,
-                                                                                textAlign: 'center',
-                                                                                render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
-                                                                            },
-                                                                            {
-                                                                                accessor: 'endDate',
-                                                                                title: '종료일',
-                                                                                width: 75,
-                                                                                textAlign: 'center',
-                                                                                render: (row) => <div className="text-center">{new Date(row.endDate).toISOString().split('T')[0]}</div>,
-                                                                            },
-                                                                            {
-                                                                                accessor: 'activeFlag',
-                                                                                title: '복사 적용',
-                                                                                width: 50,
-                                                                                textAlign: 'center',
-                                                                                render: (row) => (
-                                                                                    <div className="text-center">
-                                                                                        <input
-                                                                                            type="radio"
-                                                                                            className="h-4 w-4 cursor-pointer"
-                                                                                            checked={createCodeRequest?.copyTechCateId === row.codeId}
-                                                                                            onChange={() =>
-                                                                                                setCreateCodeRequest({
-                                                                                                    ...createCodeRequest,
-                                                                                                    copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
-                                                                                                })
-                                                                                            }
-                                                                                        />
-                                                                                    </div>
-                                                                                ),
-                                                                            },
-                                                                        ]}
-                                                                        highlightOnHover
-                                                                        totalRecords={totalRecordsCopy}
-                                                                        recordsPerPage={pageSizeCopy}
-                                                                        page={pageCopy}
-                                                                        onPageChange={(p) => setPageCopy(p)}
-                                                                        onRecordsPerPageChange={setPageSizeCopy}
-                                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                                        sortStatus={sortStatus}
-                                                                        onSortStatusChange={setSortStatus}
-                                                                        minHeight={200}
-                                                                        withTableBorder={true}
+                                                                <div className="w-full">
+                                                                    <DataTableWrapper
+                                                                        className="w-full"
+                                                                        columns={columns2}
+                                                                        data={techCatesListCopy}
+                                                                        totalRecords={totalRecords}
+                                                                        pageSize={pageSize}
+                                                                        page={page}
                                                                     />
                                                                 </div>
                                                             </div>
@@ -1032,76 +1103,15 @@ const TechnologyClassifyManagerListTable = () => {
                                                     placeholder="게시기간 표출"
                                                     disabled
                                                 />
-                                                <div className="datatables">
-                                                    <DataTable
-                                                        className="table-hover whitespace-nowrap"
-                                                        records={mainCateList}
-                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                        columns={[
-                                                            {
-                                                                accessor: 'displayOrder',
-                                                                title: '번호',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'codeNameKr',
-                                                                title: '대분류명',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateDetail(row)}>
-                                                                        {row.codeNameKr as ReactNode}
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                            {
-                                                                accessor: 'activeFlag',
-                                                                title: '표출여부',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'management',
-                                                                title: '관리(중분류)',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateManage(row)}>
-                                                                        {'관리' as ReactNode}
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                            {
-                                                                accessor: 'changeOrder',
-                                                                title: '순번지정',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, 'up')}>
-                                                                            {'↓' as ReactNode}
-                                                                        </div>
-                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, 'down')}>
-                                                                            {'↑' as ReactNode}
-                                                                        </div>
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                        ]}
-                                                        highlightOnHover
-                                                        totalRecords={totalRecordsMainCate}
-                                                        recordsPerPage={pageSizeMainCate}
-                                                        page={pageMainCate}
-                                                        onPageChange={(p) => setPageMainCate(p)}
-                                                        onRecordsPerPageChange={setPageSizeMainCate}
-                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                        sortStatus={sortStatus}
-                                                        onSortStatusChange={setSortStatus}
-                                                        minHeight={200}
-                                                        withTableBorder={true}
-                                                    />
-                                                </div>
+
+                                                <DataTableWrapper
+                                                    columns={columns3}
+                                                    data={mainCateList}
+                                                    totalRecords={totalRecords}
+                                                    pageSize={pageSize}
+                                                    page={page}
+                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                />
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={() => handleClickCreateMainCate()}>
                                                         등록
@@ -1157,66 +1167,15 @@ const TechnologyClassifyManagerListTable = () => {
                                         <>
                                             <div className="px-4 pt-4">
                                                 <FormField.Input label="대분류명" id="place" value={`${selectedCodeMainCate?.codeNameKr}`} maxLength={100} placeholder="대분류명" disabled />
+                                                <DataTableWrapper
+                                                    columns={columns4}
+                                                    data={subCateList}
+                                                    totalRecords={totalRecords}
+                                                    pageSize={pageSize}
+                                                    page={page}
+                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                />
 
-                                                <div className="datatables">
-                                                    <DataTable
-                                                        className="table-hover whitespace-nowrap"
-                                                        records={subCateList}
-                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                        columns={[
-                                                            {
-                                                                accessor: 'displayOrder',
-                                                                title: '번호',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'codeNameKr',
-                                                                title: '중분류명',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSubCateDetail(row)}>
-                                                                        {row.codeNameKr as ReactNode}
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                            {
-                                                                accessor: 'activeFlag',
-                                                                title: '표출여부',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'changeOrder',
-                                                                title: '순번지정',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'up')}>
-                                                                            {'↓' as ReactNode}
-                                                                        </div>
-                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'down')}>
-                                                                            {'↑' as ReactNode}
-                                                                        </div>
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                        ]}
-                                                        highlightOnHover
-                                                        totalRecords={totalRecordsSubCate}
-                                                        recordsPerPage={pageSizeSubCate}
-                                                        page={pageSubCate}
-                                                        onPageChange={(p) => setPageSubCate(p)}
-                                                        onRecordsPerPageChange={setPageSizeSubCate}
-                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                        sortStatus={sortStatus}
-                                                        onSortStatusChange={setSortStatus}
-                                                        minHeight={200}
-                                                        withTableBorder={true}
-                                                    />
-                                                </div>
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSubCate()}>
                                                         등록

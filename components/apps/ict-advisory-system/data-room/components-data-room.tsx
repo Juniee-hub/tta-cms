@@ -22,6 +22,10 @@ import { z } from 'zod';
 import { CreateRepositoryRequestSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 
 const menuTabs = [
     {
@@ -135,6 +139,94 @@ const DataRoomListTable = () => {
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'mainCateName',
+            title: '분류',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 200,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => {
+                return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
+            },
+        },
+        {
+            accessor: 'files',
+            title: '첨부파일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => {
+                // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
+                return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
+            },
+        },
+    ];
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'mainCateName',
+            title: '분류',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 200,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => {
+                return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
+            },
+        },
+        {
+            accessor: 'files',
+            title: '첨부파일',
+            width: 75,
+            render: (row) => {
+                // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
+                return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
+            },
+            textAlign: 'center',
+        },
+    ];
     const validateForm = (schema, data) => {
         try {
             schema.parse(data);
@@ -477,286 +569,66 @@ const DataRoomListTable = () => {
 
                         <TabPanels>
                             <TabPanel>
-                                <div className="mb-4 mt-6 flex flex-wrap gap-4">
-                                    <button
-                                        type="button"
-                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                                        onClick={() => setShowFilters(!showFilters)}
-                                    >
-                                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                                            />
-                                        </svg>
-                                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                                    </button>
+                                <div className="mt-6">
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                        <ButtonFilter
+                                            label="검색 조건"
+                                            value={filters.searchType}
+                                            options={[
+                                                { label: '제목', value: 'title' },
+                                                { label: '내용', value: 'content' },
+                                            ]}
+                                            onChange={(value: string) => setFilters({ ...filters, searchType: value })}
+                                        />
 
-                                    {showFilters && (
-                                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
-                                            <div className="space-y-6 p-6">
-                                                <div className="flex flex-col gap-4">
-                                                    <div className="flex items-center">
-                                                        <label className="w-32 text-sm font-medium">검색 조건</label>
-                                                        <select
-                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                            value={filters.searchType}
-                                                            onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
-                                                        >
-                                                            {cols.map((col, i) => (
-                                                                <option key={i} value={col.accessor}>
-                                                                    {col.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        <input
-                                                            type="text"
-                                                            className="form-input flex-1"
-                                                            value={filters.keyword}
-                                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                                            onKeyPress={handleKeyPress}
-                                                            placeholder="검색어 입력"
-                                                        />
-                                                    </div>
-                                                </div>
+                                        <TextFilter
+                                            label="분류코드명"
+                                            value={filters.keyword}
+                                            onChange={(value) => setFilters({ ...filters, keyword: value })}
+                                            placeholder="분류코드명 검색어 입력"
+                                            onKeyPress={handleKeyPress}
+                                        />
+                                    </SearchFilter>
+                                    <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                                                <div className="flex justify-end gap-3 pt-4">
-                                                    <button type="button" className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2" onClick={resetFilters}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                                        </svg>
-                                                        초기화
-                                                    </button>
-                                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleSearch}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                        </svg>
-                                                        검색
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="datatables">
-                                    <DataTable<DataRoom>
-                                        className="table-hover whitespace-nowrap"
-                                        withTableBorder={true}
-                                        withColumnBorders
-                                        striped
-                                        highlightOnHover
-                                        records={recordsData}
-                                        noRecordsText="등록된 데이터가 없습니다."
-                                        columns={[
-                                            {
-                                                accessor: 'rowNum',
-                                                title: '번호',
-                                                width: 50,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'mainCateName',
-                                                title: '분류',
-                                                width: 100,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'title',
-                                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                                width: 200,
-                                                textAlign: 'left',
-                                                render: (row) => (
-                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                                        {row.title}
-                                                    </div>
-                                                ),
-                                            },
-                                            {
-                                                accessor: 'publishedDate',
-                                                title: '발행일',
-                                                width: 75,
-                                                textAlign: 'center',
-                                                render: (row) => {
-                                                    return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
-                                                },
-                                            },
-                                            {
-                                                accessor: 'files',
-                                                title: '첨부파일',
-                                                width: 75,
-                                                textAlign: 'center',
-                                                render: (row) => {
-                                                    // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
-                                                    return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
-                                                },
-                                            },
-                                        ]}
-                                        totalRecords={totalRecords}
-                                        recordsPerPage={pageSize}
-                                        page={page}
-                                        onPageChange={setPage}
-                                        minHeight={250}
-                                        paginationWithEdges
-                                        paginationActiveBackgroundColor="blue"
-                                        getPaginationControlProps={(control) => ({
-                                            onClick: () => {
-                                                if (control === 'first') setPage(1);
-                                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                                else if (control === 'previous') setPage(page - 1);
-                                                else if (control === 'next') setPage(page + 1);
-                                            },
-                                        })}
-                                    />
-                                </div>
-                                <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                    {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
-                                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
-                                        등록
-                                    </button>
+                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                        {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
+                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
+                                            등록
+                                        </button>
+                                    </div>
                                 </div>
                             </TabPanel>
 
                             <TabPanel>
-                                <div className="mb-4 mt-6 flex flex-wrap gap-4">
-                                    <button
-                                        type="button"
-                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                                        onClick={() => setShowFilters(!showFilters)}
-                                    >
-                                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                                            />
-                                        </svg>
-                                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                                    </button>
+                                <div className="mt-6">
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                        <ButtonFilter
+                                            label="검색 조건"
+                                            value={filters.searchType}
+                                            options={[
+                                                { label: '제목', value: 'title' },
+                                                { label: '내용', value: 'content' },
+                                            ]}
+                                            onChange={(value: string) => setFilters({ ...filters, searchType: value })}
+                                        />
 
-                                    {showFilters && (
-                                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
-                                            <div className="space-y-6 p-6">
-                                                <div className="flex flex-col gap-4">
-                                                    <div className="flex items-center">
-                                                        <label className="w-32 text-sm font-medium">검색 조건</label>
-                                                        <select
-                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                            value={filters.searchType}
-                                                            onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
-                                                        >
-                                                            {cols.map((col, i) => (
-                                                                <option key={i} value={col.accessor}>
-                                                                    {col.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        <input
-                                                            type="text"
-                                                            className="form-input flex-1"
-                                                            value={filters.keyword}
-                                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                                            onKeyPress={handleKeyPress}
-                                                            placeholder="검색어 입력"
-                                                        />
-                                                    </div>
-                                                </div>
+                                        <TextFilter
+                                            label="분류코드명"
+                                            value={filters.keyword}
+                                            onChange={(value) => setFilters({ ...filters, keyword: value })}
+                                            placeholder="분류코드명 검색어 입력"
+                                            onKeyPress={handleKeyPress}
+                                        />
+                                    </SearchFilter>
+                                    <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                                                <div className="flex justify-end gap-3 pt-4">
-                                                    <button type="button" className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2" onClick={resetFilters}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                                        </svg>
-                                                        초기화
-                                                    </button>
-                                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleSearch}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                        </svg>
-                                                        검색
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="datatables">
-                                    <DataTable<DataRoom>
-                                        className="table-hover whitespace-nowrap"
-                                        withTableBorder={true}
-                                        withColumnBorders
-                                        striped
-                                        highlightOnHover
-                                        records={recordsData}
-                                        noRecordsText="등록된 데이터가 없습니다."
-                                        columns={[
-                                            {
-                                                accessor: 'rowNum',
-                                                title: '번호',
-                                                width: 50,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'mainCateName',
-                                                title: '분류',
-                                                width: 100,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'title',
-                                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                                width: 200,
-                                                textAlign: 'left',
-                                                render: (row) => (
-                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                                        {row.title}
-                                                    </div>
-                                                ),
-                                            },
-                                            {
-                                                accessor: 'publishedDate',
-                                                title: '발행일',
-                                                width: 75,
-                                                textAlign: 'center',
-                                                render: (row) => {
-                                                    return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
-                                                },
-                                            },
-                                            {
-                                                accessor: 'files',
-                                                title: '첨부파일',
-                                                width: 75,
-                                                render: (row) => {
-                                                    // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
-                                                    return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
-                                                },
-                                                textAlign: 'center',
-                                            },
-                                        ]}
-                                        totalRecords={totalRecords}
-                                        recordsPerPage={pageSize}
-                                        page={page}
-                                        onPageChange={setPage}
-                                        minHeight={250}
-                                        paginationWithEdges
-                                        paginationActiveBackgroundColor="blue"
-                                        getPaginationControlProps={(control) => ({
-                                            onClick: () => {
-                                                if (control === 'first') setPage(1);
-                                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                                else if (control === 'previous') setPage(page - 1);
-                                                else if (control === 'next') setPage(page + 1);
-                                            },
-                                        })}
-                                    />
-                                </div>
-                                <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                    {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
-                                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
-                                        등록
-                                    </button>
+                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                        {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
+                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
+                                            등록
+                                        </button>
+                                    </div>
                                 </div>
                             </TabPanel>
 
@@ -900,24 +772,20 @@ const DataRoomListTable = () => {
                                     <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
                                         <ModalCloseButton handleCloseModal={handleResetForm} />
                                         <ModalTitle title={isEditing ? '자료실 수정' : '자료실 등록'} />
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={handleResetForm}
-                                                className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
-                                            >
+                                        {/* <div className="flex justify-end">
+                                            <button type="button" onClick={handleResetForm} className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4">
                                                 <IconX />
                                             </button>
-                                        </div>
-                                        <form className="">
+                                        </div> */}
+                                        <form className="py-10">
                                             <>
                                                 {/* {isEditing ? (
-                                                    <h1 className="mb-6 text-center text-2xl font-bold">자료실 수정</h1>
+                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 수정</h1>
                                                 ) : (
-                                                    <h1 className="mb-6 text-center text-2xl font-bold">자료실 등록</h1>
+                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 등록</h1>
                                                 )} */}
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
-                                                    <div className="flex gap-9">
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <div className="flex gap-10">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">구분</div>
                                                         {/* <select id="mainCode" className="form-select w-40" value={mainCateId} onChange={(e) => setMainCateId(Number(e.target.value))}> */}
 

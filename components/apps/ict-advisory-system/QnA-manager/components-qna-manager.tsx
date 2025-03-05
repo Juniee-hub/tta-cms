@@ -1,5 +1,6 @@
 'use client';
 
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
 import { FormField } from '@/components/common/form/FormField';
 import { ButtonFilter } from '@/components/common/search/button-filter';
@@ -92,6 +93,57 @@ const QnAManagerListTable = () => {
     const [editFormData, setEditFormData] = useState<EditFormData>({} as EditFormData);
 
     const { postGetQnAs, postDownloadQnAs, postGetQnA, postCreateQnA, postUpdateQnA, postDeleteQnA } = useApiAdvisorySystem();
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'processStatusName',
+            title: '처리상태',
+            width: 75,
+            textAlign: 'center',
+            render: (row) =>
+                row.processStatusName === '답변완료' ? (
+                    <div className="text-center text-blue-600">{row.processStatusName as ReactNode}</div>
+                ) : (
+                    <div className="text-center text-red-600">{row.processStatusName as ReactNode}</div>
+                ),
+        },
+        {
+            accessor: 'qnaTypeName',
+            title: '분야',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '제목',
+            width: 250,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'creatorName',
+            title: '작성자',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0],
+        },
+    ];
 
     const fetchQnAsData = async () => {
         let reqDTO: GetQnAsRequest = {
@@ -358,83 +410,7 @@ const QnAManagerListTable = () => {
                         질문 목록 다운로드
                     </button>
                 </div>
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'processStatusName',
-                                title: '처리상태',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) =>
-                                    row.processStatusName === '답변완료' ? (
-                                        <div className="text-center text-blue-600">{row.processStatusName as ReactNode}</div>
-                                    ) : (
-                                        <div className="text-center text-red-600">{row.processStatusName as ReactNode}</div>
-                                    ),
-                            },
-                            {
-                                accessor: 'qnaTypeName',
-                                title: '분야',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: '제목',
-                                width: 250,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'creatorName',
-                                title: '작성자',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '등록일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0],
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog
                         as="div"
@@ -474,7 +450,6 @@ const QnAManagerListTable = () => {
                                             }}
                                         />
                                         <ModalTitle title="Q&amp;A 관리" />
-
                                         {/* <div className="flex justify-end">
                                             <button
                                                 type="button"

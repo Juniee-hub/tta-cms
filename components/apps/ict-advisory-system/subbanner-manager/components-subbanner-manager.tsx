@@ -1,6 +1,7 @@
 'use client';
 
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
@@ -46,6 +47,51 @@ const SubbannerManagerListTable = () => {
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const { postGetBanners, postGetBanner, postCreateBanner, postUpdateBanner, postDeleteBanner } = useApiAdvisorySystem();
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            textAlign: 'center',
+            width: 50,
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>배너명</div>,
+            textAlign: 'left',
+            width: 200,
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        // {
+        //     accessor: 'bannerType',
+        //     title: '배너타입',
+        //     textAlign: 'center',
+        // width: 75,
+        // },
+        {
+            accessor: 'url',
+            title: 'URL',
+            textAlign: 'center',
+            width: 75,
+            render: (row) => <div className="break-words text-center">{row.url}</div>,
+        },
+        {
+            accessor: 'displayOrder',
+            title: '표출 순서',
+            textAlign: 'center',
+            width: 75,
+        },
+        {
+            accessor: 'activeFlag',
+            title: '표시 여부',
+            textAlign: 'center',
+            width: 75,
+        },
+    ];
 
     const validateForm = (schema, data) => {
         try {
@@ -333,76 +379,8 @@ const SubbannerManagerListTable = () => {
                         )}
                     </div>
                 </div>
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                textAlign: 'center',
-                                width: 50,
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>배너명</div>,
-                                textAlign: 'left',
-                                width: 200,
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            // {
-                            //     accessor: 'bannerType',
-                            //     title: '배너타입',
-                            //     textAlign: 'center',
-                            // width: 75,
-                            // },
-                            {
-                                accessor: 'url',
-                                title: 'URL',
-                                textAlign: 'center',
-                                width: 75,
-                                render: (row) => <div className="break-words text-center">{row.url}</div>,
-                            },
-                            {
-                                accessor: 'displayOrder',
-                                title: '표출 순서',
-                                textAlign: 'center',
-                                width: 75,
-                            },
-                            {
-                                accessor: 'activeFlag',
-                                title: '표시 여부',
-                                textAlign: 'center',
-                                width: 75,
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleCreate}>
                         등록

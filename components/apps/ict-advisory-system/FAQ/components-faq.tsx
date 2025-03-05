@@ -1,5 +1,6 @@
 'use client';
 
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
@@ -60,6 +61,50 @@ const FAQListTable = () => {
     let fixedFilters = {
         keyword: '',
     };
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '제목',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'createdDate',
+            title: '작성일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'viewCount',
+            title: '조회수',
+            width: 50,
+            textAlign: 'center',
+        },
+        // {
+        //     accessor: 'attachment',
+        //     title: '첨부파일',
+        //     width: 75,
+        //     textAlign: 'center',
+        //     render: (row) => {
+        //         return row.files && row.files.length > 0 ? (
+        //             <IconPdf className="!mx-auto" />
+        //         ) : null;
+        //     },
+        // },
+    ];
 
     const fetchFAQsdata = async () => {
         let reqDTO = {
@@ -210,82 +255,13 @@ const FAQListTable = () => {
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
-                <div className="datatables">
-                    <DataTable<FAQs>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: '제목',
-                                width: 200,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '작성일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
-                            },
-                            {
-                                accessor: 'viewCount',
-                                title: '조회수',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            // {
-                            //     accessor: 'attachment',
-                            //     title: '첨부파일',
-                            //     width: 75,
-                            //     textAlign: 'center',
-                            //     render: (row) => {
-                            //         return row.files && row.files.length > 0 ? (
-                            //             <IconPdf className="!mx-auto" />
-                            //         ) : null;
-                            //     },
-                            // },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
-                            등록
-                        </button>
-                    </div>
-                </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
+                        등록
+                    </button>
+                </div>
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
                         <Transition.Child
@@ -323,56 +299,61 @@ const FAQListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
-                                                {/* <h1 className="mb-4 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1> */}
-                                                <form>
-                                                    <FormField.Input
-                                                        label="제목"
-                                                        id="title"
-                                                        value={formData.title}
-                                                        maxLength={100}
-                                                        placeholder="FAQ 질문 입력 (입력폼)"
-                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                                        readOnly={isEditMode}
-                                                    />
-                                                    <FormField.Input
-                                                        label="작성자"
-                                                        id="updater"
-                                                        value={formData.updater}
-                                                        maxLength={100}
-                                                        placeholder="관리자"
-                                                        onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
-                                                        readOnly={isEditMode}
-                                                    />
-                                                    <DatePickerFilter
-                                                        label="등록일"
-                                                        value={selectedDate ? selectedDate.toISOString() : ''}
-                                                        onChange={(dateString) => setSelectedDate(new Date(dateString))}
-                                                    />
-                                                    <FormField.TextArea
-                                                        label="내용"
-                                                        id="content"
-                                                        value={formData.content || ''}
-                                                        maxLength={300}
-                                                        onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                                                        placeholder="공지 직접입력 시 사용, 웹 에디터"
-                                                    />
+                                            <div>
+                                                <>{/* <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1> */}</>
+                                                <form className="py-10">
+                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                        <label className="w-24 shrink-0 sm:w-32">제목</label>
+                                                        <input
+                                                            type="text"
+                                                            name="title"
+                                                            className="form-input"
+                                                            value={formData.title}
+                                                            maxLength={100}
+                                                            placeholder="FAQ 질문 입력 (입력폼)"
+                                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                                            readOnly={isEditMode}
+                                                        />
+                                                        <FormField.Input
+                                                            label="작성자"
+                                                            id="updater"
+                                                            value={formData.updater}
+                                                            maxLength={100}
+                                                            placeholder="관리자"
+                                                            onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
+                                                            readOnly={isEditMode}
+                                                        />
+                                                        <DatePickerFilter
+                                                            label="등록일"
+                                                            value={selectedDate ? selectedDate.toISOString() : ''}
+                                                            onChange={(dateString) => setSelectedDate(new Date(dateString))}
+                                                        />
+                                                        <FormField.TextArea
+                                                            label="내용"
+                                                            id="content"
+                                                            value={formData.content || ''}
+                                                            maxLength={300}
+                                                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                                            placeholder="공지 직접입력 시 사용, 웹 에디터"
+                                                        />
 
-                                                    {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                        {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="btn btn-primary text-nowrap text-white">
                                                         첨부파일 업로드
                                                     </button>
                                                 </div> */}
-                                                    <div className="mt-6 flex items-center justify-center gap-2">
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
-                                                            {isEditMode ? `수정` : '등록'}
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
-                                                            삭제
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
-                                                            목록
-                                                        </button>
+
+                                                        <div className="mt-6 flex items-center justify-center gap-2">
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
+                                                                {isEditMode ? `수정` : '등록'}
+                                                            </button>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
+                                                                삭제
+                                                            </button>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                                목록
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </form>
                                             </div>

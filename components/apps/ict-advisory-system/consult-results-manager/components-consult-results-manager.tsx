@@ -36,6 +36,10 @@ import { useReactToPrint } from 'react-to-print';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import { UpdateFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
+import { useToast } from '@/hooks/use-toast';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const menuTabs = [
@@ -149,14 +153,12 @@ const AppConsultResultManagerListTable = () => {
         scheduleId: 0,
     });
 
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
     const [modal, setModal] = useState(false); // 자문결과 상세
     const [modal2, setModal2] = useState(false); // 자문결과 작성
     const [modal3, setModal3] = useState(false); // 설문조사
+
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [expertIdCnsut, setExpertIdCnsut] = useState(null);
 
     const contentRef = useRef<HTMLDivElement>(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
@@ -197,12 +199,123 @@ const AppConsultResultManagerListTable = () => {
         { accessor: 'adminNm', title: '담당관리자' },
     ];
 
+    const { toast } = useToast();
+
     const [cnsutResultSearch, setCnsutResultSearch] = useState<string>('');
     const [cnsutResultSearchType, setCnsutResultSearchType] = useState<string | null>(cols[0].accessor);
     const [cnsutResultYear, setCnsutResultYear] = useState<string>('');
 
     const [regionStatistics, setRegionStatistics] = useState<GetRegionStatisticsResponse>(defaultStats);
     const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse>(defaultCnsutsAppStatistics);
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'compName',
+            title: '업체명',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
+                    {row.compName as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>자문주제</div>,
+            width: 150,
+            textAlign: 'left',
+        },
+        {
+            accessor: 'name',
+            title: '전문가',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'progressStatusNm',
+            title: '진행상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'startDate',
+            title: '자문일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'cateNm',
+            title: '자문구분',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+        },
+        {
+            accessor: 'corpStatusNm',
+            title: '결과작성 (기업)',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
+        },
+        {
+            accessor: 'expertStatusNm',
+            title: '결과작성 (전문가)',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
+        },
+        // {
+        //     accessor: 'activate',
+        //     title: '선택',
+        //     width: 50,
+        //     textAlign: 'center',
+        //     render: (row) => (
+        //         <div className="flex items-center justify-center">
+        //             <input
+        //                 type="checkbox"
+        //                 className="h-4 w-4 cursor-pointer"
+        //                 checked={checkedCnsutResult.includes(row.scheduleId)}
+        //                 onChange={() => {
+        //                     if (checkedCnsutResult.includes(row.scheduleId)) {
+        //                         setCheckedCnsutResult(checkedCnsutResult.filter((cnsutId) => cnsutId !== row.scheduleId));
+        //                     } else {
+        //                         setCheckedCnsutResult([...checkedCnsutResult, row.scheduleId]);
+        //                     }
+        //                 }}
+        //             />
+        //         </div>
+        //     ),
+        // },
+    ];
+
+    const columns2 = [
+        {
+            accessor: 'name',
+            title: '이름',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'memberId',
+            title: '아이디',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'updatedDate',
+            title: '변경일자',
+            sortable: false,
+            textAlign: 'center',
+        },
+    ];
 
     const fetchCnsutResultData = async () => {
         let reqDTO: GetCnsutResultRequestDTO = {
@@ -372,7 +485,7 @@ const AppConsultResultManagerListTable = () => {
         };
 
         try {
-            const response = await postUpdateExpertsCnsutStatus(reqDTO);
+            await postUpdateExpertsCnsutStatus(reqDTO);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -538,9 +651,18 @@ const AppConsultResultManagerListTable = () => {
         handleInitAdminOpinionRequest();
     };
 
-    const handleUpdateCnsutExpertsRsltStatus = async (expertRsltId: number) => {
-        await updateCnsutExpertsRsltStatus(expertRsltId);
-        handleCloseAppDetail();
+    const handleUpdateCnsutExpertsRsltStatus = async () => {
+        if (!expertIdCnsut) return;
+        try {
+            await updateCnsutExpertsRsltStatus(expertIdCnsut);
+            handleCloseAppDetail();
+            toast({
+                title: 'Update Success',
+            });
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        setIsUpdateModalOpen(false);
     };
 
     const handleUpdateCnsutCompRsltStatus = async (corpRsltId: number) => {
@@ -726,120 +848,7 @@ const AppConsultResultManagerListTable = () => {
                             다운로드
                         </button>
                     </div>
-                    <div className="datatables">
-                        <DataTable<CnsutResult>
-                            className="table-hover whitespace-nowrap"
-                            withTableBorder={true}
-                            withColumnBorders
-                            striped
-                            highlightOnHover
-                            records={cnsutResultList}
-                            noRecordsText="등록된 데이터가 없습니다."
-                            columns={[
-                                {
-                                    accessor: 'rowNum',
-                                    title: '번호',
-                                    width: 50,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'compName',
-                                    title: '업체명',
-                                    width: 100,
-                                    textAlign: 'center',
-                                    render: (row) => (
-                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
-                                            {row.compName as ReactNode}
-                                        </div>
-                                    ),
-                                },
-                                {
-                                    accessor: 'title',
-                                    title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-                                    width: 150,
-                                    textAlign: 'left',
-                                },
-                                {
-                                    accessor: 'name',
-                                    title: '전문가',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'progressStatusNm',
-                                    title: '진행상태',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'startDate',
-                                    title: '자문일',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
-                                },
-                                {
-                                    accessor: 'cateNm',
-                                    title: '자문구분',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
-                                },
-                                {
-                                    accessor: 'corpStatusNm',
-                                    title: '결과작성 (기업)',
-                                    width: 100,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
-                                },
-                                {
-                                    accessor: 'expertStatusNm',
-                                    title: '결과작성 (전문가)',
-                                    width: 100,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
-                                },
-                                // {
-                                //     accessor: 'activate',
-                                //     title: '선택',
-                                //     width: 50,
-                                //     textAlign: 'center',
-                                //     render: (row) => (
-                                //         <div className="flex items-center justify-center">
-                                //             <input
-                                //                 type="checkbox"
-                                //                 className="h-4 w-4 cursor-pointer"
-                                //                 checked={checkedCnsutResult.includes(row.scheduleId)}
-                                //                 onChange={() => {
-                                //                     if (checkedCnsutResult.includes(row.scheduleId)) {
-                                //                         setCheckedCnsutResult(checkedCnsutResult.filter((cnsutId) => cnsutId !== row.scheduleId));
-                                //                     } else {
-                                //                         setCheckedCnsutResult([...checkedCnsutResult, row.scheduleId]);
-                                //                     }
-                                //                 }}
-                                //             />
-                                //         </div>
-                                //     ),
-                                // },
-                            ]}
-                            totalRecords={totalRecords}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={setPage}
-                            minHeight={250}
-                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                            paginationWithEdges
-                            paginationActiveBackgroundColor="blue"
-                            getPaginationControlProps={(control) => ({
-                                onClick: () => {
-                                    if (control === 'first') setPage(1);
-                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                    else if (control === 'previous') setPage(page - 1);
-                                    else if (control === 'next') setPage(page + 1);
-                                },
-                            })}
-                        />
-                    </div>
+                    <DataTableWrapper columns={columns} data={cnsutResultList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>
             </div>
 
@@ -1241,14 +1250,23 @@ const AppConsultResultManagerListTable = () => {
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => reactToPrintFn()} disabled={!cnsutExpertsRslt}>
                                                             인쇄
                                                         </button>
-                                                        <button
+                                                        {/* <button
                                                             type="button"
                                                             className="tta-btn tta-btn--md tta-btn-primary"
                                                             onClick={() => handleUpdateCnsutExpertsRsltStatus(cnsutExpertsRslt?.expertRsltId)}
                                                             disabled={!cnsutExpertsRslt}
                                                         >
                                                             승인
-                                                        </button>
+                                                        </button> */}
+                                                        <UpdateFormButton
+                                                            type="button"
+                                                            text="승인"
+                                                            onClick={() => {
+                                                                setExpertIdCnsut(cnsutExpertsRslt?.expertRsltId);
+                                                                setIsUpdateModalOpen(true);
+                                                            }}
+                                                            disabled={!cnsutExpertsRslt}
+                                                        />
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                             목록
                                                         </button>
@@ -1599,7 +1617,15 @@ const AppConsultResultManagerListTable = () => {
                                                                         </div> */}
                                                                         <>
                                                                             <div className="px-4 pt-4">
-                                                                                {/* <h1 className="mb-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1> */}
+                                                                                <h1 className="mb-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1>
+                                                                                <DataTableWrapper
+                                                                                    columns={columns}
+                                                                                    data={cnsutChangeManager}
+                                                                                    totalRecords={totalRecords}
+                                                                                    pageSize={pageSize}
+                                                                                    page={page}
+                                                                                />
+
                                                                                 <DataTable<GetCnsutChangeManagerResponse>
                                                                                     className="table-hover whitespace-nowrap"
                                                                                     withTableBorder={true}
@@ -1656,6 +1682,8 @@ const AppConsultResultManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateCnsutExpertsRsltStatus} type="update" />
         </>
     );
 };

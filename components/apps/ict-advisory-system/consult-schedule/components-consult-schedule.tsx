@@ -917,8 +917,8 @@ const ConsultScheduleListTable = () => {
                                     <>
                                         {/* {' '} */}
                                         <div className="px-4 pt-4">
-                                            {/* <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div> */}
-                                            <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1>
+                                            <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div>
+                                            {/* <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1> */}
                                             <table className="w-full table-auto border-collapse border border-gray-400 bg-white">
                                                 <thead>
                                                     <tr className="bg-gray-200">

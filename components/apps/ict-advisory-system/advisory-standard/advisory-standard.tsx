@@ -12,6 +12,7 @@ import { IconSearch } from '@tabler/icons-react';
 import HeaderPreview from '@/components/layouts/headerPreview';
 import { FormField } from '@/components/common/form/FormField';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const defaultValue = {
     cateId: 0,
@@ -49,6 +50,7 @@ const AdvisoryStandard = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
 
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
@@ -58,6 +60,31 @@ const AdvisoryStandard = () => {
     const [modalKey, setModalKey] = useState(0);
 
     const { postCreateContent, postGetContents, postGetContent } = useApiAdvisorySystem();
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cateNm',
+            title: '카테고리명',
+            textAlign: 'center',
+        },
+        {
+            accessor: 'edit',
+            title: '수정',
+            textAlign: 'center',
+            render: (record: GetContentsResponse) => (
+                <div className="flex h-full items-center justify-center">
+                    <button onClick={() => onOpenDetailContent(record.cateId)} type="button" className="tta-btn tta-btn--sm tta-btn-primary">
+                        수정
+                    </button>
+                </div>
+            ),
+        },
+    ];
 
     const fetchContentCodes = async () => {
         try {
@@ -121,39 +148,8 @@ const AdvisoryStandard = () => {
     return (
         <>
             <div className="panel mt-6">
-                <div className="datatables mt-6">
-                    <DataTable<GetContentsResponse>
-                        className="table-hover whitespace-nowrap"
-                        records={contentCodes}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'cateNm',
-                                title: '카테고리명',
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'edit',
-                                title: '수정',
-                                textAlign: 'center',
-                                render: (record: GetContentsResponse) => (
-                                    <div className="flex h-full items-center justify-center">
-                                        <button onClick={() => onOpenDetailContent(record.cateId)} type="button" className="tta-btn tta-btn--sm tta-btn-primary">
-                                            수정
-                                        </button>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        highlightOnHover
-                        minHeight={250}
-                        withTableBorder={true}
-                    />
+                <div className="mt-6">
+                    <DataTableWrapper columns={columns} data={contentCodes} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                     <Transition appear show={modal1} as={Fragment}>
                         <Dialog
