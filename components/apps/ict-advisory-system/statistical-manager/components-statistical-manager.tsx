@@ -141,14 +141,13 @@ const StatisticalManagerListTable = () => {
                         }}
                     />
 
-                    <SelectFilter
+                    <ButtonFilter
                         label="구분"
-                        value={filters.type.toString()}
+                        value={filters.type}
                         options={statistics_type_year_or_month.map((item) => ({ label: item.label, value: item.accessor }))}
                         onChange={(value) => {
                             setFilters({ ...filters, type: value });
                         }}
-                        selectMinWidth="sm:w-[220px]"
                     />
 
                     <SelectFilter
