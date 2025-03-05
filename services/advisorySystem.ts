@@ -71,7 +71,8 @@ import {
     GetMainManagersResponse,
     GetMainManagerResponse,
     GetPoliciesResponse,
-    GetPolicyResponse
+    GetPolicyResponse,
+    GetCodesResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -189,6 +190,10 @@ import {
     CreatePolicyRequest,
     DeletePolicyRequest,
     UpdatePolicyRequest,
+    UpdateCodeDisplayOrderRequest,
+    DeleteCodeRequest,
+    CreateCodeRequest,
+    UpdateCodeRequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -1091,6 +1096,33 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/policys/delete-policy`;
         return postData<any>(url, request);
     };
+
+    // 시스템관리 - 공통코드관리
+    const getCodes = async (): Promise<GetCodesResponse[]> => {
+        const url = `/api/v1/cnsut/cms/codes/get-codes`;
+        return postData<GetCodesResponse[]>(url, {});
+    };
+
+    const createCode = async (request: CreateCodeRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/create-code`;
+        return postData<any>(url, request);
+    };
+
+    const updateCode = async (request: UpdateCodeRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-code`;
+        return postData<any>(url, request);
+    };
+    
+    const deleteCode = async (request: DeleteCodeRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/delete-code`;
+        return postData<any>(url, request);
+    };
+
+    const updateCodeDisplayOrder = async (request: UpdateCodeDisplayOrderRequest[]): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-code-display-order`;
+        return postData<any>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -1252,5 +1284,10 @@ export const useApiAdvisorySystem = () => {
         createPolicy,
         updatePolicy,
         deletePolicy,
+        getCodes,
+        createCode,
+        updateCode,
+        deleteCode,
+        updateCodeDisplayOrder,
     };
 };
