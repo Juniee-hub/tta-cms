@@ -1,17 +1,21 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@headlessui/react';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
+
 
 interface ColorPickerDialogProps {
     isOpen: boolean;
     onClose: () => void;
     onColorSelect: (color: string) => void;
     currentColor: string;
+    errors: any;
 }
 
 interface ColorPickerProps {
     value: string;
     onChange: (color: string) => void;
     showButton?: boolean;
+    errors: any;
 }
 
 interface Position {
@@ -19,7 +23,7 @@ interface Position {
     y: number;
 }
 
-const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, onColorSelect, currentColor }) => {
+const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, onColorSelect, currentColor, errors={} }) => {
     const [selectedColor, setSelectedColor] = useState(currentColor || '#FF0000');
     const [opacity, setOpacity] = useState(100);
     const [isDragging, setIsDragging] = useState(false);
@@ -272,7 +276,7 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
                     <span>{opacity}%</span>
                 </div>
     
-                <div className="mb-4 flex items-center gap-2">
+                <div className={`flex items-center gap-2 ${errors.color ? 'mb-1' : 'mb-4'}`}>
                     <div
                         className="h-8 w-8 rounded border"
                         style={{ backgroundColor: selectedColor }}
@@ -286,6 +290,7 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
                         onClick={(e) => e.stopPropagation()} // 전파 중단
                     />
                 </div>
+                {errors.color && <div className="mb-4 flex justify-end"><ErrorMessage message={errors.color} /></div>}
     
                 <div className="flex justify-end gap-2">
                     <button className="rounded bg-gray-200 px-4 py-2 hover:bg-gray-300" onClick={onClose}>
@@ -306,7 +311,7 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
     ) : null;
 };
 
-const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, showButton = true }) => {
+const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, showButton = true, errors={} }) => {
     const [showColorPicker, setShowColorPicker] = useState(false);
 
     return (
@@ -329,6 +334,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, showButton =
                 onClose={() => setShowColorPicker(false)}
                 onColorSelect={onChange}
                 currentColor={value} 
+                errors={errors}
             />
         </>
     );
