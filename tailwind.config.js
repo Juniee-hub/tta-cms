@@ -100,6 +100,7 @@ module.exports = {
                     light: '#D1E9FF',
                 },
                 gray: {
+                    100: '#F3F4F6',
                     200: '#CDD7E1',
                 },
                 tta: {

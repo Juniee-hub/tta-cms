@@ -1,22 +1,18 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, ReactNode } from 'react';
-import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
-import IconX from '@/components/icon/icon-x';
+import { DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetInterruptionCnsutResponse, GetInterruptionCnsutDetailResponse, GetAllMainCateResponse, InterruptionCnsuts } from '@/types/advisorySystem/types';
-import { GetInterruptionCnsutRequestDTO, CnsutIdRequestDTO, GetAllMainCateRequestDTO } from '@/types/advisorySystem/parameters';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { CnsutIdRequestDTO, GetInterruptionCnsutRequestDTO } from '@/types/advisorySystem/parameters';
+import { GetInterruptionCnsutDetailResponse, InterruptionCnsuts } from '@/types/advisorySystem/types';
 
 interface TableRecord {
     no: number;
@@ -366,14 +362,14 @@ const CompanyListTable = () => {
                                                 <IconX />
                                             </button>
                                         </div> */}
-                                        <>
-                                            <div className="px-4 pt-4">
-                                                <div className="rounded border">
+                                        <div className="max-w-full overflow-x-auto">
+                                            <div className="w-[910px]">
+                                                <div className="border">
                                                     <div className="grid grid-cols-1 divide-y">
                                                         <div className="flex">
-                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2">신청사항</div>
+                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-bold">신청사항</div>
                                                             <div className="w-full flex-1">
-                                                                <div className="grid grid-cols-1 divide-x divide-y">
+                                                                <div className="grid grid-cols-1 divide-y">
                                                                     {[
                                                                         { label: '문서번호', value: cnsutDetail?.cnsutDocumentNumber || '' },
                                                                         { label: '신청주제', value: cnsutDetail?.applicationTitle || '' },
@@ -389,7 +385,7 @@ const CompanyListTable = () => {
                                                                         },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
-                                                                            <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
+                                                                            <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-bold">{label}</div>
                                                                             <div
                                                                                 className="flex-1 whitespace-pre-line break-words p-2"
                                                                                 style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
@@ -402,9 +398,9 @@ const CompanyListTable = () => {
                                                             </div>
                                                         </div>
                                                         <div className="flex">
-                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2">기업정보</div>
+                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
                                                             <div className="w-full flex-1">
-                                                                <div className="grid grid-cols-1 divide-x divide-y">
+                                                                <div className="grid grid-cols-1 divide-y">
                                                                     {[
                                                                         {
                                                                             label: '자문희망일',
@@ -422,7 +418,7 @@ const CompanyListTable = () => {
                                                                         { label: '관련하여 추진중인 정부사업', value: cnsutDetail?.ongoingGovProjects || '' },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
-                                                                            <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
+                                                                            <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-bold">{label}</div>
                                                                             <div
                                                                                 className="flex-1 whitespace-pre-line break-words p-2"
                                                                                 style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
@@ -435,9 +431,9 @@ const CompanyListTable = () => {
                                                             </div>
                                                         </div>
                                                         <div className="flex">
-                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2">자문전문가</div>
+                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-bold">자문전문가</div>
                                                             <div className="w-full flex-1">
-                                                                <div className="grid grid-cols-1 divide-x divide-y">
+                                                                <div className="grid grid-cols-1 divide-y">
                                                                     {[
                                                                         {
                                                                             label: '자문전문가',
@@ -447,7 +443,7 @@ const CompanyListTable = () => {
                                                                         },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
-                                                                            <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
+                                                                            <div className="w-72 border-r bg-gray-100 p-2 font-bold">{label}</div>
                                                                             <div className="flex-1 p-2">{value}</div>
                                                                         </div>
                                                                     ))}
@@ -456,20 +452,20 @@ const CompanyListTable = () => {
                                                         </div>
 
                                                         <div className="flex">
-                                                            <div className="w-48 bg-gray-100 p-2">중단사유</div>
+                                                            <div className="w-48 border-r bg-gray-100 p-2 font-bold">중단사유</div>
                                                             <div className="col-span-4 p-2">
                                                                 <p>{cnsutDetail?.interruptReason || ''}</p>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="mt-8 flex items-center justify-center gap-2">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
-                                                        목록
-                                                    </button>
-                                                </div>
                                             </div>
-                                        </>
+                                        </div>
+                                        <div className="mt-8 flex items-center justify-end gap-2">
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
+                                                목록
+                                            </button>
+                                        </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
