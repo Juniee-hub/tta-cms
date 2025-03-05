@@ -1084,7 +1084,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className={`mt-4 flex items-center justify-end gap-2`}>
+                                                        <div className={`mt-8 flex items-center justify-end`}>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                                 목록
                                                             </button>

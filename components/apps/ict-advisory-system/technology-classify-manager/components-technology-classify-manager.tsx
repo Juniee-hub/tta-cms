@@ -324,7 +324,7 @@ const TechnologyClassifyManagerListTable = () => {
 
     const fetchTechCatesData = async () => {
         let reqDTO: GetTechCatesRequestDTO = {
-            searchType: fixedFilters.keyword ? 'CODE_NAME_KR' : '',
+            searchType: 'CODE_NAME_KR',
             keyword: fixedFilters.keyword ? fixedFilters.keyword : '',
         };
 
