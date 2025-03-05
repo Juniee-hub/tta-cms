@@ -48,7 +48,7 @@ const DatePicker = ({ value, onChange, placeholder = '날짜 선택', dateFormat
                         onChange(selectedDate);
                     }
                 }}
-                className={`form-input ${className || 'w-full pr-10'} ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
+                className={`form-input text-center ${className || 'w-full pr-10'} ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : 'cursor-pointer'}`}
                 placeholder={placeholder}
             />
             <style jsx global>{`
@@ -65,6 +65,10 @@ const DatePicker = ({ value, onChange, placeholder = '날짜 선택', dateFormat
                 
                 .flatpickr-current-month .numInputWrapper {
                     order: 1 !important;
+                }
+                
+                .form-input.text-center {
+                    text-align: center;
                 }
             `}</style>
         </>

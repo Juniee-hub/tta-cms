@@ -16,17 +16,16 @@ const UnderlineButton = ({ onClick, text = '수정', className = '', span_classN
 };
 
 
-interface UnderlineButtonProps2 {
+interface SecondaryButtonProps {
     onClick: () => void;
     className?: string;
     text?: string;
-    span_className?: string;
 }
 
-const UnderlineButton2 = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-tertiary', span_className = '' }: UnderlineButtonProps2) => {
+const SecondaryButton = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-secondary' }: SecondaryButtonProps) => {
     return (
         <button onClick={onClick} className={className}>
-            <span className={span_className}>{text}</span>
+            <span>{text}</span>
         </button>
     );
 };
@@ -61,4 +60,4 @@ const DeleteButton = ({ onClick, text = '삭제', className = 'tta-btn tta-btn--
     );
 };
 
-export { UnderlineButton, DeleteButton, EditButton };
+export { UnderlineButton, DeleteButton, EditButton, SecondaryButton };
