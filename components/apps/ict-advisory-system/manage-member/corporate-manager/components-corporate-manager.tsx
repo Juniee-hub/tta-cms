@@ -17,6 +17,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 const defaultFilters = {
     name: '',
@@ -232,9 +233,14 @@ const ComponentsCorporateManager = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`} onClick={() => handleRowClick(row)}>
-                    {row.name as ReactNode}
-                </div>
+                <UnderlineButton
+                    onClick={() => handleRowClick(row)}
+                    text={row.name as ReactNode}
+                    span_className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`}
+                />
+                // <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`} onClick={() => handleRowClick(row)}>
+                //     {row.name as ReactNode}
+                // </div>
             ),
         },
         {

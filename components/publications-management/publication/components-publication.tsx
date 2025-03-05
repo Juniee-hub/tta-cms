@@ -22,8 +22,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { FormField } from '@/components/common/form/FormField';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteFormButton } from '@/components/common/button/form';
-import { DeleteButton, EditButton } from '@/components/common/datatable/button';
-
+import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
 
 interface Category {
     accessor: string;
@@ -91,7 +90,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [deletecPubId, setDeletecPubId] = useState<number|null>(null);
+    const [deletecPubId, setDeletecPubId] = useState<number | null>(null);
 
     const validateForm = (schema, data) => {
         try {
@@ -314,13 +313,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handleCloseModal = () => {
-
         setModal(false);
 
         setTimeout(() => {
             resetData();
         }, 200); // 애니메이션 시간(200ms) 후에 실행
-
     };
 
     const resetData = () => {
@@ -362,14 +359,12 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             // width: 250,
             textAlign: 'left',
             render: (record: Publication) => (
-                <button
-                    className="text-primary underline"
+                <UnderlineButton
                     onClick={() => {
                         handlePublicationDetail(record);
                     }}
-                >
-                    {record.title}
-                </button>
+                    text={record.title}
+                />
             ),
         },
         {
@@ -405,10 +400,13 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             textAlign: 'center',
             render: (record: Publication) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {
-                        setDeletecPubId(record.publicationId);
-                        setIsDeleteModalOpen(true);
-                    }} />
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setDeletecPubId(record.publicationId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
                 </div>
             ),
         },
@@ -461,15 +459,14 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    
                                     <ModalCloseButton handleCloseModal={() => handleCloseModal()} />
-                                    
-                                    <ModalTitle title={editmode ? `${titleModal} 상세` : `${titleModal} 등록`}/>
-                                    
+
+                                    <ModalTitle title={editmode ? `${titleModal} 상세` : `${titleModal} 등록`} />
+
                                     <div className="">
                                         <div>
                                             {category_list.length > 0 && (
-                                                <FormField.Select 
+                                                <FormField.Select
                                                     label="구분"
                                                     name="category"
                                                     value={params.category || ''}
@@ -489,7 +486,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 format="Y-m-d"
                                             />
 
-                                            <FormField.Input 
+                                            <FormField.Input
                                                 label="제목"
                                                 name="title"
                                                 value={params.title || ''}
@@ -499,7 +496,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 maxLength={300}
                                             />
 
-                                            <FormField.Input 
+                                            <FormField.Input
                                                 label="저자"
                                                 name="writer"
                                                 value={params.writer || ''}
@@ -509,7 +506,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 maxLength={100}
                                             />
 
-                                            <FormField.Input 
+                                            <FormField.Input
                                                 label="소속"
                                                 name="department"
                                                 value={params.department || ''}
@@ -519,7 +516,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 maxLength={100}
                                             />
 
-                                            
                                             <FormField.FileAttachmentForm
                                                 files={files}
                                                 setFiles={setFiles}
@@ -530,7 +526,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 required={true}
                                             />
 
-                                            <FormField.TextArea 
+                                            <FormField.TextArea
                                                 label="요약 (키워드)"
                                                 name="summary"
                                                 value={params.summary || ''}

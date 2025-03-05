@@ -18,7 +18,6 @@ import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-ti
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 
-
 interface Data {
     id: number;
     category: string;
@@ -280,9 +279,10 @@ const CodeManagerICT = () => {
             title: '정책명',
             // width: 250,
             render: (row) => (
-                <div className="cursor-pointer text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
-                    {row.policyName}
-                </div>
+                <UnderlineButton onClick={() => openEditDialog(row)} text={row.policyName} />
+                // <div className="cursor-pointer text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
+                //     {row.policyName}
+                // </div>
             ),
             textAlign: 'center',
         },
@@ -299,10 +299,13 @@ const CodeManagerICT = () => {
             textAlign: 'center',
             render: (row: Data) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {
-                        setRowIdDel(row.id);
-                        setIsDeleteModalOpen(true);
-                    }} />
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setRowIdDel(row.id);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
                     <EditButton text="수정" onClick={() => openEditDialog(row)} />
                 </div>
             ),
@@ -355,7 +358,7 @@ const CodeManagerICT = () => {
                                         <ModalCloseButton handleCloseModal={handleCloseDialog} />
 
                                         <ModalTitle title="정책명" />
-                                        
+
                                         <form>
                                             <FormField.Select
                                                 label="구분"
@@ -379,7 +382,7 @@ const CodeManagerICT = () => {
                                                 readOnly
                                             />
                                         </form>
-                                        
+
                                         <div className="h-8"></div>
                                         <div className="mx-auto w-full">
                                             <ModalTitle title="하위 카테고리" />
@@ -444,11 +447,12 @@ const CodeManagerICT = () => {
                                                 </table>
                                             </div>
                                             <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton type="button" 
-                                                    onClick={handleCloseDialog} 
-                                                    text={isEdit ? '목록' : '취소'}
-                                                />
-                                                {isEdit ? <UpdateFormButton type="submit" onClick={handleCloseDialog} text='수정'/> : <CreateFormButton type="submit" onClick={handleCloseDialog} text='등록'/>}
+                                                <ListFormButton type="button" onClick={handleCloseDialog} text={isEdit ? '목록' : '취소'} />
+                                                {isEdit ? (
+                                                    <UpdateFormButton type="submit" onClick={handleCloseDialog} text="수정" />
+                                                ) : (
+                                                    <CreateFormButton type="submit" onClick={handleCloseDialog} text="등록" />
+                                                )}
                                             </div>
                                         </div>
                                     </Dialog.Panel>
