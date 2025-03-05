@@ -610,104 +610,96 @@ const EnterpriseListTable = () => {
                                                 setSelectedCompany(null);
                                             }}
                                         />
-
-                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                            <div className="grid grid-cols-1 gap-4">
-                                                <div className="rounded border p-4">
-                                                    <ModalTitle title="기업 정보" />
-                                                    <div className="space-y-3">
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">기업명</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.compName || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">사업자등록번호</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.compNum || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">대표자</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.ceoName || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">설립연도</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.estbYear || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">상시종업원수</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.employeeStatusNm || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">주요제품/서비스</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.service || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">홈페이지</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.url || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">우편번호</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.zipCode || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">주소</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.addr || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-start">
-                                                            <label className="item w-32">사업자등록증</label>
-                                                            <div className="flex flex-1 justify-center bg-[#F0F0F0] p-2">
-                                                                <Image src="/assets/images/image2.png" alt="사업자등록증" className="object-cover" width={129} height={195} />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="grid grid-cols-1 gap-4">
-                                                <div className="rounded border p-4">
-                                                    <ModalTitle title="담당자 정보" />
-                                                    <div className="space-y-3">
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">ID</label>
-                                                            <input type="memberId" className="form-input flex-1" value={compApp?.memberId || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">이름</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.name || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">부서</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.department || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">직위</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.position || ''} readOnly />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">유선전화</label>
-                                                            <input
-                                                                type="text"
-                                                                className="form-input flex-1"
-                                                                value={`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`}
-                                                                readOnly
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">휴대전화</label>
-                                                            <input
-                                                                type="text"
-                                                                className="form-input flex-1"
-                                                                value={`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`}
-                                                                readOnly
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center">
-                                                            <label className="w-32">이메일 주소</label>
-                                                            <input type="text" className="form-input flex-1" value={compApp?.email || ''} readOnly />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                        <ModalTitle title={'기업 상세'} />
+                                        <div className="w-full overflow-x-auto">
+                                            <table className="w-full table-fixed border">
+                                                <colgroup>
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 'auto', minWidth: 200 }} />
+                                                </colgroup>
+                                                <tbody>
+                                                    <tr>
+                                                        <th rowSpan={10} className="border-r bg-gray-100 px-4 text-left">
+                                                            기업 정보
+                                                        </th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">기업명</th>
+                                                        <td>{compApp?.compName || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">사업자등록번호</th>
+                                                        <td>{compApp?.compNum || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">대표자</th>
+                                                        <td>{compApp?.ceoName || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">설립연도</th>
+                                                        <td>{compApp?.estbYear || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">상시종업원수</th>
+                                                        <td>{compApp?.employeeStatusNm || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">주요제품/서비스</th>
+                                                        <td>{compApp?.service || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">홈페이지</th>
+                                                        <td>{compApp?.url || ''}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">우편번호</th>
+                                                        <td>{compApp?.zipCode || ''}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">주소</th>
+                                                        <td>{compApp?.addr || ''}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">사업자등록증</th>
+                                                        <td>
+                                                            {' '}
+                                                            <Image src="/assets/images/image2.png" alt="사업자등록증" className="object-cover" width={129} height={195} />
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-left">
+                                                            담당자 정보
+                                                        </th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">ID</th>
+                                                        <td>{compApp?.memberId || ''}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">이름</th>
+                                                        <td>{compApp?.name || ''}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">부서</th>
+                                                        <td>{compApp?.department || ''}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">직위</th>
+                                                        <td>{compApp?.position || ''}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">유선전화</th>
+                                                        <td>{`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">휴대전화</th>
+                                                        <td>{`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">이메일 주소</th>
+                                                        <td>{compApp?.email || ''}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
+
                                         <div className="mt-4 flex justify-end gap-2">
                                             <ListFormButton
                                                 type="button"

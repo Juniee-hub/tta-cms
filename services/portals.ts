@@ -60,6 +60,9 @@ import {
     GetSystemErrorLogRequest,
     GetSystemErrorLogsRequest,
     GetManagersAuthsRequest,
+    DeletePopupRequest,
+    DeletePrivacyRequest,
+    DeleteIpInfoRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -210,6 +213,10 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/popups/update-popup', formData, 'multipart/form-data');
     };
 
+    const postDeletePopup = async (data: DeletePopupRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/popups/delete-popup', data);
+    };
+
     //get-GetStdScheduleSites
     const postGetStdScheduleSites = async (): Promise<StdScheduleSite[]> => {
         return postData<StdScheduleSite[]>('/api/v1/portal/cms/schedules/get-std-schedule-sites', {});
@@ -283,6 +290,11 @@ export const useApiPortals = () => {
     //postUpdatePrivacy
     const postUpdatePrivacy = async (data: UpdatePrivacyRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/privacys/update-privacy', data);
+    };
+
+    //postDeletePrivacy
+    const postDeletePrivacy = async (data: DeletePrivacyRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/privacys/delete-privacy', data);
     };
 
     // postGetPublications
@@ -512,6 +524,10 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/ips/update-ip-info', data);
     };
 
+    const postDeleteIpInfo = async (data: DeleteIpInfoRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/ips/delete-ip-info', data);
+    };
+
     const postUserInfoAuditLogs = async (params: UserInfoAuditLogRequest, page = 0, size = 20): Promise<UserInfoAuditLogResponse> => {
         const url = `/api/v1/portal/cms/logs/get-user-info-audit-logs?page=${page}&size=${size}`;
         return postData<UserInfoAuditLogResponse>(url, params);
@@ -691,6 +707,7 @@ export const useApiPortals = () => {
         postGetPopup,
         postCreatePopup,
         postUpdatePopup,
+        postDeletePopup,
         postCreatePublication,
         postUpdatePublication,
         postDeletePublication,
@@ -710,6 +727,7 @@ export const useApiPortals = () => {
         postGetPrivacy,
         postCreatePrivacy,
         postUpdatePrivacy,
+        postDeletePrivacy,
         postUserInfos,
         postUserInfoDetail,
         postUserInfosAll,
@@ -741,6 +759,7 @@ export const useApiPortals = () => {
         postGetIps,
         postCreateIpInfo,
         postUpdateIpInfo,
+        postDeleteIpInfo,
         postGetIp,
         postUserInfoAuditLogs,
         postMasterInfos,

@@ -532,7 +532,7 @@ const AdvisoryCaseManagerListTable = () => {
             </div>
 
             <div className="mb-5 flex w-full flex-col justify-center items-center">
-                <Pagination
+            <Pagination
                     total={totalPages}
                     value={page}
                     onChange={setPage}
@@ -543,21 +543,41 @@ const AdvisoryCaseManagerListTable = () => {
                         style: pageNum === page ? { backgroundColor: '#1c7ed6', color: 'white' } : { border: '1px solid #dee2e6' },
                     })}
                     getControlProps={(control) => {
-                        const commonStyles = { border: '1px solid #dee2e6' };
+                        const commonStyles = {
+                            border: '1px solid #dee2e6',
+                        };
+
                         if (control === 'first') {
-                          return { component: 'button', onClick: goToFirstPage, style: commonStyles };
+                            return { 
+                                component: 'button', 
+                                onClick: goToFirstPage, 
+                                style: page === 1? { ...commonStyles, width: '25px', height: '28px' } : commonStyles 
+                            };
                         }
                         if (control === 'last') {
-                          return { component: 'button', onClick: goToLastPage, style: commonStyles };
+                            return {
+                                component: 'button',
+                                onClick: goToLastPage,
+                                style: page === totalPages ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles
+                            };
                         }
                         if (control === 'next') {
-                          return { component: 'button', onClick: nextPage, disabled: page === totalPages, style: commonStyles};
+                            return {
+                                component: 'button',
+                                onClick: nextPage,
+                                disabled: page === totalPages,
+                                style: page === totalPages ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles
+                            };
                         }
                         if (control === 'previous') {
-                          return { component: 'button', onClick: prevPage, disabled: page === 1, style: commonStyles };
+                            return { 
+                                component: 'button', 
+                                onClick: prevPage, disabled: page === 1, 
+                                style: page === 1? { ...commonStyles, width: '25px', height: '28px' } : commonStyles 
+                            };
                         }
                         return {};
-                      }}
+                    }}
                 />
             </div>
 

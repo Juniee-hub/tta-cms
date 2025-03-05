@@ -1508,8 +1508,10 @@ const AppConsultManagerListTable = () => {
                                                                             <div className="grid grid-cols-5 divide-x border-t">
                                                                                 <div className="row-span-2 flex items-center bg-gray-100 p-2 font-bold">대표담당자</div>
                                                                                 <div className="col-span-4 divide-y">
-                                                                                    <div className="flex divide-x">
-                                                                                        <div className="flex w-24 flex-shrink-0 items-center bg-gray-100 p-2 text-center font-bold">인적사항</div>
+                                                                                    <div className="flex">
+                                                                                        <div className="flex w-24 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-bold">
+                                                                                            인적사항
+                                                                                        </div>
                                                                                         <div className="col-span-4 w-full flex-grow divide-y">
                                                                                             {[
                                                                                                 { label: '성명', value: cnsutCompDetail?.name || '' },
@@ -1536,8 +1538,10 @@ const AppConsultManagerListTable = () => {
                                                                                             ))}
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div className="flex items-stretch divide-x">
-                                                                                        <div className="flex w-48 flex-shrink-0 items-center bg-gray-100 p-2 font-bold">제품/서비스 설명자료</div>
+                                                                                    <div className="flex items-stretch">
+                                                                                        <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-bold">
+                                                                                            제품/서비스 설명자료
+                                                                                        </div>
                                                                                         <div className="w-full p-2">
                                                                                             {cnsutCompDetail?.productServiceList?.length ? (
                                                                                                 cnsutCompDetail.productServiceList.map((item, index) => (

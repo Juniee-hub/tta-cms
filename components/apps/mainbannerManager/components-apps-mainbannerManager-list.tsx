@@ -401,7 +401,8 @@ const MainBannerListTable = () => {
         setImagePreview('');
         setDeleteIds([]);
         setValue('file', ''); // 파일 필드 초기화
-        reset();
+        setEditmode(false)
+        reset(defaultData);
     };
 
     const columns = [

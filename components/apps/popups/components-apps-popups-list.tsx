@@ -1,11 +1,8 @@
 'use client';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
-import DatePicker from '@/components/common/datepicker/date-picker';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
@@ -14,12 +11,11 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { CreatePopupSchema, CreatePopupType, UpdatePopupSchema, UpdatePopupType } from '@/types/apps/popups/schema';
-import { PopupRequestDTO, PopupRequestEditDTO } from '@/types/parameters';
+import { DeletePopupRequest, PopupRequestDTO, PopupRequestEditDTO } from '@/types/parameters';
 import { PopupGetInfo, PopupInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
-import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -51,7 +47,7 @@ let fixedFilters = defaultFilters;
 const PopUpsListTable = () => {
     // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [popups, setPopups] = useState<PopupInfo[]>([]);
-    const { postGetPopups, postGetPopup, postCreatePopup, postUpdatePopup, getBannerImage } = useApiPortals();
+    const { postGetPopups, postGetPopup, postCreatePopup, postUpdatePopup, postDeletePopup, getBannerImage } = useApiPortals();
 
     // show/hide
     const { toast } = useToast();
@@ -269,9 +265,24 @@ const PopUpsListTable = () => {
     };
 
     const handleDelete = async (popupId: number) => {
-        setIsDeleteModalOpen(true);
-        console.log(popupId);
-        setSelectedPopupId(popupId);
+        const requestData: DeletePopupRequest = {
+            popupId: popupId,
+        };
+
+        try {
+            const response = await postDeletePopup(requestData);
+            console.log(response);
+            toast({
+                title: 'Delete Success',
+            });
+        } catch (error) {
+            console.error('Error deleting Popup:', error);
+            toast({
+                title: 'Delete Failed',
+            });
+        }
+
+        fetchPopupInfos(page);
     };
 
     const onSubmit = handleSubmit(async (data) => {
@@ -402,11 +413,11 @@ const PopUpsListTable = () => {
         {
             accessor: 'edit',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center gap-2">
-                    {/* <DeleteButton text="삭제 API 필요" onClick={() => handleDelete(record.popupId)} /> */}
+                    <DeleteButton text="삭제" onClick={() => {setSelectedPopupId(record.popupId); setIsDeleteModalOpen(true)}} />
                     <EditButton text="수정" onClick={() => handleOpenModalEdit(record)} />
                 </div>
             ),

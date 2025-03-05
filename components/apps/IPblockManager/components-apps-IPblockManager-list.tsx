@@ -18,6 +18,9 @@ import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { z } from 'zod';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { DeleteIpInfoRequest } from '@/types/parameters';
+import { toast } from '@/hooks/use-toast';
+import CheckModal from '@/components/common/modal/check-modal';
 
 const cols = [
     { accessor: 'name', title: '관리용 이름' },
@@ -49,7 +52,7 @@ const IPblockManagerListTable = () => {
     const [permitFlag, setPermitFlag] = useState<null | 'Y' | 'N'>(null);
     const [idIPs, setIdIPs] = useState<number>(0);
 
-    const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo } = useApiPortals();
+    const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo, postDeleteIpInfo } = useApiPortals();
 
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
@@ -60,6 +63,13 @@ const IPblockManagerListTable = () => {
         name: '',
         permitFlag: '',
     });
+
+    const [deleteIpId, setDeleteIpId] = useState<number>(0);
+
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
     const validateForm = (schema, data) => {
         try {
             schema.parse(data);
@@ -169,8 +179,26 @@ const IPblockManagerListTable = () => {
         }
     };
 
-    const handleDelete = async (record: GetIpsItem) => {
-        console.log(record);
+    const handleDelete = async () => {
+
+        const requestData: DeleteIpInfoRequest = {
+            ipId: deleteIpId,
+        };
+
+        try {
+            await postDeleteIpInfo(requestData);
+            fetchIpData(permitFlag);
+            toast({
+                title: 'Delete Success',
+            });
+        } catch (error) {
+            console.error('Error:', error);
+            toast({
+                title: 'Delete Failed',
+            });
+        };
+        setIsDeleteModalOpen(false);
+
     };
 
     const handleCloseModal = () => {
@@ -256,7 +284,7 @@ const IPblockManagerListTable = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center gap-2">
-                    {/* <DeleteButton text="삭제API필요" onClick={() => handleDelete(record)} /> */}
+                    <DeleteButton text="삭제" onClick={() => {setDeleteIpId(record.ipId); setIsDeleteModalOpen(true)}} />
                     <EditButton text="수정" onClick={() => handleRowClick(record.ipId)} />
                 </div>
             ),
@@ -367,7 +395,7 @@ const IPblockManagerListTable = () => {
                                                     setErrors({});
                                                 }}
                                             />
-                                            {isEdit ? <UpdateFormButton type="button" onClick={handleUpdateClick} /> : <CreateFormButton type="button" onClick={handleCreateClick} />}
+                                            {isEdit ? <UpdateFormButton type="button" onClick={() => setIsUpdateModalOpen(true)} /> : <CreateFormButton type="button" onClick={() => setIsCreateModalOpen(true)} />}
                                         </div>
                                     </div>
                                 </Dialog.Panel>
@@ -376,7 +404,17 @@ const IPblockManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            {/* 등록 확인 모달 */}
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateClick} type="create" />
+    
+            {/* 수정 확인 모달 */}
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateClick} type="update" />
+    
+            {/* 삭제 확인 모달 */}
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
         </div>
+
     );
 };
 

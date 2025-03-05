@@ -10,13 +10,14 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { useApiPortals } from '@/services/portals';
 import { CreatePrivacyPolicySchema, UpdatePrivacyPolicySchema } from '@/types/apps/termsManager/schema';
-import { PrivacyRequest, PrivacysRequest } from '@/types/parameters';
+import { DeletePrivacyRequest, PrivacyRequest, PrivacysRequest } from '@/types/parameters';
 import { PrivacyPolicy } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { z } from 'zod';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { toast } from '@/hooks/use-toast';
 
 
 const defaultValue = {
@@ -55,7 +56,7 @@ const TermsManagerListTable = () => {
 
     const [formData, setFormData] = useState(defaultValue);
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy } = useApiPortals();
+    const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy, postDeletePrivacy } = useApiPortals();
     const [filters, setFilters] = useState(defaultFilters);
 
     // 확인 모달 상태 추가
@@ -172,10 +173,6 @@ const TermsManagerListTable = () => {
         setIsUpdateModalOpen(true);
     };
 
-    const openDeleteValidModal = () => {
-        setIsDeleteModalOpen(true);
-    };
-
     const handleCreatePrivacy = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
@@ -227,17 +224,23 @@ const TermsManagerListTable = () => {
     };
 
     const handleDeletePrivacy = async () => {
-        const requestData = {
-            privacyPolicyId: delPrivacyId,
+        const requestData: DeletePrivacyRequest = {
+            privacyPolicyId: delPrivacyId as number,
         };
 
         try {
-            // const response = await postDeletePrivacy(requestData);
+            await postDeletePrivacy(requestData);
             
             setDelPrivacyId(null);
             fetchPrivacys();
+            toast({
+                title: 'Delete Success',
+            });
         } catch (error) {
             console.error('Error updating privacy policy:', error);
+            toast({
+                title: 'Delete Failed',
+            });
         }
 
         setIsDeleteModalOpen(false);
@@ -291,10 +294,10 @@ const TermsManagerListTable = () => {
             textAlign: 'center',
             render: (record: PrivacyPolicy) => (
                 <div className="flex justify-center gap-2">
-                    {/* <DeleteButton text="삭제" onClick={() => {
+                    <DeleteButton text="삭제" onClick={() => {
                         setDelPrivacyId(record.privacyPolicyId);
-                        openDeleteValidModal();
-                    }} /> */}
+                        setIsDeleteModalOpen(true);
+                    }} />
                     <EditButton text="수정" onClick={() => handleRowClick(record.privacyPolicyId)} />
                 </div>
             ),

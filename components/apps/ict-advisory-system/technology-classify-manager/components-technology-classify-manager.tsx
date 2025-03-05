@@ -210,18 +210,21 @@ const TechnologyClassifyManagerListTable = () => {
             width: 50,
             textAlign: 'center',
             render: (row) => (
-                <div className="text-center">
-                    <input
-                        type="radio"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={createCodeRequest?.copyTechCateId === row.codeId}
-                        onChange={() =>
-                            setCreateCodeRequest({
-                                ...createCodeRequest,
-                                copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
-                            })
-                        }
-                    />
+                <div className="flex justify-center">
+                    <label className="tta-radio -mt-3">
+                        <input
+                            type="radio"
+                            className="h-4 w-4 cursor-pointer"
+                            checked={createCodeRequest?.copyTechCateId === row.codeId}
+                            onChange={() =>
+                                setCreateCodeRequest({
+                                    ...createCodeRequest,
+                                    copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
+                                })
+                            }
+                        />
+                        <span className="tta-radio--checkmark"></span>
+                    </label>
                 </div>
             ),
         },
@@ -839,7 +842,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
                                                 <form>
                                                     <FormField.Input
-                                                        label="자문장소"
+                                                        label="기술분류 제목"
                                                         id="policyName"
                                                         value={isEdit ? updateCodeRequest?.codeNameKr ?? '' : createCodeRequest?.codeNameKr ?? ''}
                                                         onChange={(e) => {
@@ -865,7 +868,8 @@ const TechnologyClassifyManagerListTable = () => {
 
                                                     <div className="mb-4 items-center justify-start gap-4 sm:flex">
                                                         <label htmlFor="date" className="w-[6.25rem] shrink-0">
-                                                            생성일
+                                                            게시기간
+                                                            <span className="text-red-500"> *</span>
                                                         </label>
                                                         <div className="flex gap-2">
                                                             <Flatpickr
@@ -950,7 +954,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         </div>
                                                     </div>
                                                     <FormField.Radio
-                                                        label="표출여부"
+                                                        label="상태"
                                                         name="activeFlag"
                                                         options={[
                                                             { label: '사용', value: 'Y' },
@@ -970,11 +974,12 @@ const TechnologyClassifyManagerListTable = () => {
                                                                 }));
                                                             }
                                                         }}
+                                                        required
                                                     />
                                                     {!isEdit && (
                                                         <div className="mb-4 gap-4 sm:flex">
                                                             <label htmlFor="active" className="w-[6.25rem] shrink-0">
-                                                                기존데이터 복사
+                                                                기존데이터 복사 여부
                                                             </label>
                                                             <div className="flex w-full flex-wrap gap-4">
                                                                 <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
@@ -1234,7 +1239,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 }
                                             }}
                                         />
-                                        <ModalTitle title={isEdit ? '대분류명 수정' : '대분류명 등록'} />
+                                        <ModalTitle title={isEdit ? '대분류명 수정' : '중분류명 등록'} />
                                         {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
@@ -1247,7 +1252,7 @@ const TechnologyClassifyManagerListTable = () => {
                                         <>
                                             <div className="pt-4">
                                                 <FormField.Input
-                                                    label="대분류명"
+                                                    label="중분류명"
                                                     id="mainCateName"
                                                     value={isEdit ? updateCodeRequestMainCate?.codeNameKr ?? '' : createCodeRequestMainCate?.codeNameKr ?? ''}
                                                     onChange={(e) => {
@@ -1273,8 +1278,9 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="표출여부"
+                                                    label="상태"
                                                     name="activeFlag"
+                                                    required
                                                     options={[
                                                         { label: '사용', value: 'Y' },
                                                         { label: '미사용', value: 'N' },
@@ -1360,7 +1366,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 <FormField.Input
                                                     label="중분류명"
                                                     id="mainCateName"
