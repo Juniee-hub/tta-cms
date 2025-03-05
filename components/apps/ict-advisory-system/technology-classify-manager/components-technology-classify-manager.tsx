@@ -210,18 +210,21 @@ const TechnologyClassifyManagerListTable = () => {
             width: 50,
             textAlign: 'center',
             render: (row) => (
-                <div className="text-center">
-                    <input
-                        type="radio"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={createCodeRequest?.copyTechCateId === row.codeId}
-                        onChange={() =>
-                            setCreateCodeRequest({
-                                ...createCodeRequest,
-                                copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
-                            })
-                        }
-                    />
+                <div className="flex justify-center">
+                    <label className="tta-radio -mt-3">
+                        <input
+                            type="radio"
+                            className="h-4 w-4 cursor-pointer"
+                            checked={createCodeRequest?.copyTechCateId === row.codeId}
+                            onChange={() =>
+                                setCreateCodeRequest({
+                                    ...createCodeRequest,
+                                    copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
+                                })
+                            }
+                        />
+                        <span className="tta-radio--checkmark"></span>
+                    </label>
                 </div>
             ),
         },
@@ -1363,7 +1366,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 <FormField.Input
                                                     label="중분류명"
                                                     id="mainCateName"
