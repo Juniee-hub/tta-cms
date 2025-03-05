@@ -5,7 +5,7 @@ import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
 
-import { ListFormButton } from '@/components/common/button/form';
+import { ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -19,11 +19,12 @@ import {
     UpdateExpertStatusRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
-import { DEXT5Editor } from 'dext5editor-react';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { UnderlineButton } from '@/components/common/datatable/button';
+import { z } from 'zod';
+
 
 const defaultFilters = {
     name: '',
@@ -137,6 +138,8 @@ const ExpertListTable = () => {
     const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel } = useApiAdvisorySystem();
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
 
     // const quillModules = {
     //     toolbar: [
@@ -203,6 +206,23 @@ const ExpertListTable = () => {
         },
     ];
 
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+            }
+            return false;
+        }
+    };
+
     const validateFields = () => {
         const newErrors: Record<string, string> = {};
 
@@ -210,12 +230,12 @@ const ExpertListTable = () => {
         if (!expertsAdditionalInfo.type) newErrors.type = '전문가 분류를 선택해주세요.';
         if (!expertsAdditionalInfo.cate) newErrors.cate = '구분을 선택해주세요.';
 
-        if (!expertsAdditionalInfo.recognizedExpert.trim()) {
-            newErrors.recognizedExpert = '우수전문가 내용을 입력해주세요.';
+        if (expertsAdditionalInfo.recognizedExpert && expertsAdditionalInfo.recognizedExpert.trim().length > 300) {
+            newErrors.recognizedExpert = '우수전문가 내용은 300자 이하로 입력해주세요.';
         }
 
-        if (!expertsAdditionalInfo.others.trim()) {
-            newErrors.others = '기타 내용을 입력해주세요.';
+        if (expertsAdditionalInfo.others && expertsAdditionalInfo.others.trim().length > 300) {
+            newErrors.others = '기타 내용은 300자 이하로 입력해주세요.';
         }
 
         setErrorsCustom(newErrors);
@@ -223,9 +243,11 @@ const ExpertListTable = () => {
     };
 
     const handleSave = () => {
-        if (validateFields()) {
-            setIsUpdateModalOpen(true);
-        }
+        // const isValid = validateForm(UpdateCmsExpertInfoSchema, expertsAdditionalInfo);
+        const isValid = validateFields();
+        if (!isValid) return;
+
+        handleUpdateExpertAdditionalInfo();
     };
 
     const handleInputChange = (e: any) => {
@@ -337,7 +359,16 @@ const ExpertListTable = () => {
     };
 
     const updateExpertAdditionalInfo = async () => {
-        let reqDTO: UpdateExpertAdditionalInfoRequestDTO = expertsAdditionalInfo;
+        let reqDTO: UpdateExpertAdditionalInfoRequestDTO = {
+            expertId: expertsAdditionalInfo.expertId,
+            publicFlag: expertsAdditionalInfo.publicFlag,
+            type: expertsAdditionalInfo.type,
+            cate: expertsAdditionalInfo.cate,
+            additionalInfo: expertsAdditionalInfo.additionalInfo,
+            recognizedExpert: expertsAdditionalInfo.recognizedExpert || null,
+            others: expertsAdditionalInfo.others || null,
+        };
+        console.log(reqDTO);
 
         try {
             const response = await postUpdateExpertAdditionalInfo(reqDTO);
@@ -374,12 +405,12 @@ const ExpertListTable = () => {
     };
 
     const handleUpdateExpertAdditionalInfo = async () => {
-        setIsUpdateModalOpen(false);
+        // setIsUpdateModalOpen(false);
         await updateExpertAdditionalInfo();
         await fetchExpertsData();
         await fetchExpertAppData(selectedExpert.username);
         // setSelectedExpert(null);
-        // setShowDetails(false);
+        setShowDetails(false);
     };
 
     const handleDownload = async () => {
@@ -893,7 +924,7 @@ const ExpertListTable = () => {
                                                         <div className="mb-4 h-10 items-center gap-4 sm:flex" key={idx}>
                                                             <label className="shrink-0 font-bold md:w-[6.25rem]">
                                                                 {item.label}
-                                                                {item.name !== 'cate' && <span className="ml-2 text-red-500">*</span>}
+                                                                {item.name !== '' && <span className="ml-2 text-red-500">*</span>}
                                                             </label>
                                                             <div className="flex flex-wrap gap-4">
                                                                 {item.options.map((option, index) => (
@@ -921,18 +952,14 @@ const ExpertListTable = () => {
 
                                                 <FormField.WebEditor
                                                     label="추가정보"
-                                                    value={expertApp?.additionalInfo}
                                                     onChange={(e) => {
                                                         setExpertApp((prev) => ({ ...prev, additionalInfo: e.target.value }));
                                                     }}
                                                     error={errorsCustom.content}
+                                                    site="advisory"
                                                     editorConfig={{
                                                         id: 'content',
-                                                        initData: expertApp?.additionalInfo,
-                                                        config: {
-                                                            HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                            ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                        },
+                                                        initData: expertApp?.additionalInfo || '',
                                                     }}
                                                 />
 
@@ -944,9 +971,9 @@ const ExpertListTable = () => {
                                                             setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }));
                                                             setErrorsCustom((prev) => ({ ...prev, recognizedExpert: '' }));
                                                         }}
-                                                        required
                                                         maxLength={100}
                                                         placeholder="설문항목 입력"
+                                                        error={errorsCustom.recognizedExpert}
                                                     />
 
                                                     <FormField.Input
@@ -956,17 +983,14 @@ const ExpertListTable = () => {
                                                             setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }));
                                                             setErrorsCustom((prev) => ({ ...prev, others: '' }));
                                                         }}
-                                                        required
                                                         maxLength={100}
                                                         placeholder="설문항목 입력"
+                                                        error={errorsCustom.others}
                                                     />
                                                 </div>
                                             </div>
                                             <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleSave}>
-                                                    저장
-                                                </button>
-
+                                                <UpdateFormButton type="button" text="저장" onClick={handleSave} />
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {

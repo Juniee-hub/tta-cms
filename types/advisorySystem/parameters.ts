@@ -71,8 +71,8 @@ export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequest
     type: number;
     cate: number;
     additionalInfo: string;
-    recognizedExpert: string;
-    others: string;
+    recognizedExpert: string | null;
+    others: string | null;
 }
 
 export interface DownloadExcelExpertRequestDTO extends GetExpertsRequestDTO {
