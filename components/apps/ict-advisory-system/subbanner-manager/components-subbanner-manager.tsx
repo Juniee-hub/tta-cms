@@ -5,12 +5,12 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
 import { GetBannersRequestDTO, UpdateBannerRequestDTO } from '@/types/advisorySystem/parameters';
 import { Banners, GetBannerResponse } from '@/types/advisorySystem/types';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { CreateSubBannerSchema, UpdateSubBannerSchema } from '@/types/apps/ict-advisory-system/subbanner-manager/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
@@ -437,9 +437,9 @@ const SubbannerManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
 
-                                        <h3 className="mb-4 text-heading-md font-bold md:mb-6">{isEditMode ? '배너 상세' : '배너 등록'}</h3> */}
+                                        {/* <h3 className="mb-4 text-heading-md font-bold md:mb-6">{isEditMode ? '배너 상세' : '배너 등록'}</h3> */}
 
                                         <div className="flex flex-col gap-4">
                                             <div className="flex flex-col gap-4">

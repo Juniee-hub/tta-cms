@@ -624,7 +624,14 @@ const ServeyManagerListTable = () => {
                                                     placeholder="게시기간 표출"
                                                     readOnly
                                                 />
-                                                <DataTableWrapper columns={columns2} data={surveyItemsList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+                                                <DataTableWrapper
+                                                    columns={columns2}
+                                                    data={surveyItemsList}
+                                                    totalRecords={totalRecords}
+                                                    pageSize={pageSize}
+                                                    page={page}
+                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                />
 
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSurveyItem()}>
@@ -1147,7 +1154,7 @@ const ServeyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={() => setModal1(false)} />
+                                        <ModalCloseButton handleCloseModal={handleCloseSurveyDetail} />
                                         <ModalTitle title={isEdit ? '설문관리 수정' : '설문관리 등록'} />
                                         {/* <div className="flex justify-end">
                                             <button

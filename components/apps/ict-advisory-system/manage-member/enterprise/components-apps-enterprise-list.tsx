@@ -19,7 +19,6 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { UnderlineButton } from '@/components/common/datatable/button';
 
-
 const defaultStats = {
     seoul: 0,
     busan: 0,
@@ -393,9 +392,7 @@ const EnterpriseListTable = () => {
             title: '이력관리',
             width: 100,
             textAlign: 'center',
-            render: (row) => (
-                <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />
-            ),
+            render: (row) => <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />,
         },
         {
             accessor: 'statusNm',
@@ -410,18 +407,18 @@ const EnterpriseListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                        <input
-                            type="checkbox"
-                            className="h-4 w-4 cursor-pointer"
-                            checked={checkedComps.includes(row.compId)}
-                            onChange={() => {
-                                if (checkedComps.includes(row.compId)) {
-                                    setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
-                                } else {
-                                    setCheckedComps([...checkedComps, row.compId]);
-                                }
-                            }}
-                        />
+                    <input
+                        type="checkbox"
+                        className="h-4 w-4 cursor-pointer"
+                        checked={checkedComps.includes(row.compId)}
+                        onChange={() => {
+                            if (checkedComps.includes(row.compId)) {
+                                setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
+                            } else {
+                                setCheckedComps([...checkedComps, row.compId]);
+                            }
+                        }}
+                    />
                 </div>
             ),
         },
@@ -438,9 +435,7 @@ const EnterpriseListTable = () => {
             accessor: 'title',
             title: '자문주제',
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-normal break-words">{row.title}</div>
-            ),
+            render: (row) => <div className="whitespace-normal break-words">{row.title}</div>,
         },
         {
             accessor: 'name',
@@ -460,13 +455,15 @@ const EnterpriseListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div>{row.cnsutDate?.split('~').map((line, index) => (
-                    <div key={index}>
-                        {line}
-                        {index === 0 && <br />}
-                        {index === 0 && '~ '}
-                    </div>
-                ))}</div>
+                <div>
+                    {row.cnsutDate?.split('~').map((line, index) => (
+                        <div key={index}>
+                            {line}
+                            {index === 0 && <br />}
+                            {index === 0 && '~ '}
+                        </div>
+                    ))}
+                </div>
             ),
         },
         {
@@ -475,11 +472,11 @@ const EnterpriseListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (row) => (
-                <div>{row.cateList?.map((item, index) => (
-                    <div key={index}>
-                        {item.cateNm}
-                    </div>
-                ))}</div>
+                <div>
+                    {row.cateList?.map((item, index) => (
+                        <div key={index}>{item.cateNm}</div>
+                    ))}
+                </div>
             ),
         },
     ] as DataTableColumn[];
@@ -488,13 +485,7 @@ const EnterpriseListTable = () => {
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter
-                        label="기업명"
-                        value={filters.compName}
-                        onChange={(value) => setFilters({ ...filters, compName: value })}
-                        placeholder="제목 검색어 입력"
-                        onKeyPress={handleKeyPress}
-                    />
+                    <TextFilter label="기업명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                     <TextFilter
                         label="사업자등록번호"
                         value={filters.compNum}
@@ -515,14 +506,7 @@ const EnterpriseListTable = () => {
                     <SecondaryFormButton text="다운로드" onClick={handleDownload} />
                 </div>
 
-                        <DataTableWrapper
-                            columns={columns}
-                            data={comps}
-                            totalRecords={totalRecords}
-                            pageSize={pageSize}
-                            page={page}
-                            onPageChange={setPage}
-                        />
+                <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
                 <div className="mt-6 overflow-x-auto">
                     <ModalTitle title="지역별 통계" />
@@ -575,15 +559,11 @@ const EnterpriseListTable = () => {
                                     <Dialog.Panel className="panel w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleInitCompLog} />
                                         <ModalTitle title="이력관리" />
-                                        
+
                                         <DataTableWrapper columns={columns2} data={compLog} totalRecords={totalRecordsLog} pageSize={logPageSize} page={logPage} onPageChange={setLogPage} />
 
                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                            <ListFormButton
-                                                type="button"
-                                                text="닫기"
-                                                onClick={handleInitCompLog}
-                                            />
+                                            <ListFormButton type="button" text="닫기" onClick={handleInitCompLog} />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -593,10 +573,14 @@ const EnterpriseListTable = () => {
                 </Transition>
 
                 <Transition appear show={showDetails} as={Fragment}>
-                    <Dialog as="div" open={showDetails} onClose={() => {
-                        setShowDetails(false);
-                        setSelectedCompany(null);
-                    }}>
+                    <Dialog
+                        as="div"
+                        open={showDetails}
+                        onClose={() => {
+                            setShowDetails(false);
+                            setSelectedCompany(null);
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -627,7 +611,7 @@ const EnterpriseListTable = () => {
                                             }}
                                         />
 
-                                        <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                             <div className="grid grid-cols-1 gap-4">
                                                 <div className="rounded border p-4">
                                                     <ModalTitle title="기업 정보" />
@@ -669,7 +653,7 @@ const EnterpriseListTable = () => {
                                                             <input type="text" className="form-input flex-1" value={compApp?.addr || ''} readOnly />
                                                         </div>
                                                         <div className="flex items-start">
-                                                            <label className="w-32 item">사업자등록증</label>
+                                                            <label className="item w-32">사업자등록증</label>
                                                             <div className="flex flex-1 justify-center bg-[#F0F0F0] p-2">
                                                                 <Image src="/assets/images/image2.png" alt="사업자등록증" className="object-cover" width={129} height={195} />
                                                             </div>
@@ -700,11 +684,21 @@ const EnterpriseListTable = () => {
                                                         </div>
                                                         <div className="flex items-center">
                                                             <label className="w-32">유선전화</label>
-                                                            <input type="text" className="form-input flex-1" value={`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`} readOnly />
+                                                            <input
+                                                                type="text"
+                                                                className="form-input flex-1"
+                                                                value={`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`}
+                                                                readOnly
+                                                            />
                                                         </div>
                                                         <div className="flex items-center">
                                                             <label className="w-32">휴대전화</label>
-                                                            <input type="text" className="form-input flex-1" value={`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`} readOnly />
+                                                            <input
+                                                                type="text"
+                                                                className="form-input flex-1"
+                                                                value={`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`}
+                                                                readOnly
+                                                            />
                                                         </div>
                                                         <div className="flex items-center">
                                                             <label className="w-32">이메일 주소</label>
@@ -741,10 +735,14 @@ const EnterpriseListTable = () => {
                 </Transition>
 
                 <Transition appear show={modal2} as={Fragment}>
-                    <Dialog as="div" open={modal2} onClose={() => {
-                        setModal2(false);
-                        setErrors({});
-                    }}>
+                    <Dialog
+                        as="div"
+                        open={modal2}
+                        onClose={() => {
+                            setModal2(false);
+                            setErrors({});
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -778,7 +776,7 @@ const EnterpriseListTable = () => {
                                         <ModalTitle title="반려사유 입력" />
 
                                         <textarea
-                                            className="form-input flex flex-col gap-3 rounded border h-32"
+                                            className="form-input flex h-32 flex-col gap-3 rounded border"
                                             placeholder="반려사유를 입력하세요."
                                             value={rejectReason || ''}
                                             onChange={(e) => setRejectReason(e.target.value)}

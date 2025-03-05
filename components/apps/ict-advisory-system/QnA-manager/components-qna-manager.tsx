@@ -6,6 +6,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
@@ -16,7 +17,6 @@ import { DEXT5Editor } from 'dext5editor-react';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 interface RegisterFormData {
     boardId: number;

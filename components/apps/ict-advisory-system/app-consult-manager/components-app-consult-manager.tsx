@@ -611,7 +611,7 @@ const AppConsultManagerListTable = () => {
     const createCnsutMng = async (file: File) => {
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
         const isValid = validateForm(CreateCnsutMngSchema, {
-            ...reqDTO
+            ...reqDTO,
         });
         if (!isValid) return;
         try {
@@ -625,7 +625,7 @@ const AppConsultManagerListTable = () => {
     const CreateSchedule = async () => {
         let reqDTO: CreateScheduleRequestDTO = cnsutScheduleRequest;
         const isValid = validateForm(CreateCmsScheduleSchema, {
-            ...reqDTO
+            ...reqDTO,
         });
         if (!isValid) return;
         try {
@@ -750,7 +750,7 @@ const AppConsultManagerListTable = () => {
 
     const handleCloseAppDetail = () => {
         setModal(false);
-        setErrors({})
+        setErrors({});
         setSelectedCnsutApp(null);
         setCnsutAppDetail(null);
         setCnsutSchedules([]);
@@ -814,7 +814,7 @@ const AppConsultManagerListTable = () => {
 
     const handleCloseCreateSchedule = () => {
         setModal3(false);
-        setErrors({})
+        setErrors({});
         handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
         setSelectedExpert(null);
     };
@@ -1592,38 +1592,38 @@ const AppConsultManagerListTable = () => {
                                                                     <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                                         자문구분
                                                                     </label>
-                                                                    <div className='flex flex-col'>
-                                                                    <div>
-                                                                    {[
-                                                                        {
-                                                                            label: '자문구분',
-                                                                            options: ['집중자문', '표준특허자문', '단기자문', '기타'],
-                                                                            codes: [788, 789, 790, 791],
-                                                                            name: 'cate',
-                                                                            value: cnsutMngRequest,
-                                                                        },
-                                                                    ].map((item, idx) => (
-                                                                        <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
-                                                                            <div className="flex flex-wrap gap-4">
-                                                                                {item.options.map((option, index) => {
-                                                                                    return (
-                                                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
-                                                                                            <input
-                                                                                                type="radio"
-                                                                                                name={item.name}
-                                                                                                className="form-radio"
-                                                                                                checked={item.value?.cate === item.codes[index]}
-                                                                                                onChange={() => setCnsutMngRequest({ ...cnsutMngRequest, cate: item.codes[index] })}
-                                                                                            />
-                                                                                            <span className="ml-2">{option}</span>
-                                                                                        </label>
-                                                                                    );
-                                                                                })}
-                                                                            </div>
+                                                                    <div className="flex flex-col">
+                                                                        <div>
+                                                                            {[
+                                                                                {
+                                                                                    label: '자문구분',
+                                                                                    options: ['집중자문', '표준특허자문', '단기자문', '기타'],
+                                                                                    codes: [788, 789, 790, 791],
+                                                                                    name: 'cate',
+                                                                                    value: cnsutMngRequest,
+                                                                                },
+                                                                            ].map((item, idx) => (
+                                                                                <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
+                                                                                    <div className="flex flex-wrap gap-4">
+                                                                                        {item.options.map((option, index) => {
+                                                                                            return (
+                                                                                                <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                                                                    <input
+                                                                                                        type="radio"
+                                                                                                        name={item.name}
+                                                                                                        className="form-radio"
+                                                                                                        checked={item.value?.cate === item.codes[index]}
+                                                                                                        onChange={() => setCnsutMngRequest({ ...cnsutMngRequest, cate: item.codes[index] })}
+                                                                                                    />
+                                                                                                    <span className="ml-2">{option}</span>
+                                                                                                </label>
+                                                                                            );
+                                                                                        })}
+                                                                                    </div>
+                                                                                </div>
+                                                                            ))}
                                                                         </div>
-                                                                    ))}
-                                                                    </div>
-                                                                    <ErrorMessage message={errors.cate} />
+                                                                        <ErrorMessage message={errors.cate} />
                                                                     </div>
                                                                 </div>
 
@@ -2036,22 +2036,22 @@ const AppConsultManagerListTable = () => {
 
                                                                                             <div className="flex items-center gap-4">
                                                                                                 <label className="w-[6.25rem] shrink-0 font-medium">전문가</label>
-                                                                                                <div className="flex flex-col w-full">
-                                                                                                    <div className='flex flex-grow items-center space-x-2'>
-                                                                                                    <input
-                                                                                                        type="text"
-                                                                                                        className="form-input"
-                                                                                                        placeholder="전문가 찾기"
-                                                                                                        value={selectedExpert?.expertName || ''}
-                                                                                                        disabled={true}
-                                                                                                    />
-                                                                                                    <button
-                                                                                                        type="button"
-                                                                                                        className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
-                                                                                                        onClick={() => handleSearchExpertsList()}
-                                                                                                    >
-                                                                                                        찾아보기
-                                                                                                    </button>    
+                                                                                                <div className="flex w-full flex-col">
+                                                                                                    <div className="flex flex-grow items-center space-x-2">
+                                                                                                        <input
+                                                                                                            type="text"
+                                                                                                            className="form-input"
+                                                                                                            placeholder="전문가 찾기"
+                                                                                                            value={selectedExpert?.expertName || ''}
+                                                                                                            disabled={true}
+                                                                                                        />
+                                                                                                        <button
+                                                                                                            type="button"
+                                                                                                            className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
+                                                                                                            onClick={() => handleSearchExpertsList()}
+                                                                                                        >
+                                                                                                            찾아보기
+                                                                                                        </button>
                                                                                                     </div>
                                                                                                     <ErrorMessage message={errors.expertId} />
                                                                                                 </div>

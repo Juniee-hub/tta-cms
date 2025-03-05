@@ -382,11 +382,11 @@ const ComponentsCorporateManager = () => {
                                             }}
                                         />
                                         <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '반려 사유' : '활동중지 사유'} />
-                                        
+
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (
                                             <div className="">
                                                 <textarea
-                                                    className="form-input flex flex-col gap-3 rounded border h-32"
+                                                    className="form-input flex h-32 flex-col gap-3 rounded border"
                                                     placeholder="반려 사유를 입력하세요."
                                                     value={rejectReason}
                                                     onChange={(e) => setRejectReason(e.target.value)}
@@ -398,7 +398,7 @@ const ComponentsCorporateManager = () => {
                                                         text="취소"
                                                         onClick={() => {
                                                             setModal1(false);
-                                                            setRejectReason("");
+                                                            setRejectReason('');
                                                         }}
                                                     />
                                                     <DeleteFormButton
@@ -414,7 +414,7 @@ const ComponentsCorporateManager = () => {
                                         ) : (
                                             <div className="">
                                                 <textarea
-                                                    className="form-input flex flex-col gap-3 rounded border h-32"
+                                                    className="form-input flex h-32 flex-col gap-3 rounded border"
                                                     placeholder="활동중지 사유를 입력하세요."
                                                     value={rejectReason}
                                                     onChange={(e) => setRejectReason(e.target.value)}
@@ -426,7 +426,7 @@ const ComponentsCorporateManager = () => {
                                                         text="취소"
                                                         onClick={() => {
                                                             setModal1(false);
-                                                            setRejectReason("");
+                                                            setRejectReason('');
                                                         }}
                                                     />
                                                     <DeleteFormButton
@@ -473,33 +473,28 @@ const ComponentsCorporateManager = () => {
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleInitCompManager} />
-                                        
-                                        <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '담당자변경신청' : '기업 담당자 상세'} />
-                                        
-                                        {/* <div className="space-y-3"> */}
-                                            {[
-                                                {label: "기관명", value: compManager?.compName},
-                                                {label: "사업자등록번호", value: compManager?.compNum},
-                                                {label: "대표자", value: compManager?.ceoName}, 
-                                                {label: "설립년도", value: compManager?.estbYear},
-                                                {label: "담당자 성명", value: compManager?.name}, 
-                                                {label: "담당자 부서", value: compManager?.department}, 
-                                                {label: "담당자 연락처", value: `${compManager?.phoneHead}-${compManager?.phoneMid}-${compManager?.phoneTail}`},
-                                                {label: "담당자 이메일", value: `${compManager?.emailHead}@${compManager?.emailTail}`},
-                                                {label: "활동상태", value: compManager?.activeStatusNm}
-                                            ].map((item, index) => (
-                                                <FormField.Input
-                                                    label={item.label}
-                                                    value={item.value}
-                                                    readOnly={true}
-                                                    minWidth = 'min-w-[7.00rem]'
-                                                />
 
-                                                // <div className="flex items-center">
-                                                //     <label key={`label-${index}`} className="w-32">{item.label}</label>
-                                                //     <input key={`value-${index}`} type="text" className="form-input flex-1 bg-white" value={item.value} readOnly />
-                                                // </div>
-                                            ))}
+                                        <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '담당자변경신청' : '기업 담당자 상세'} />
+
+                                        {/* <div className="space-y-3"> */}
+                                        {[
+                                            { label: '기관명', value: compManager?.compName },
+                                            { label: '사업자등록번호', value: compManager?.compNum },
+                                            { label: '대표자', value: compManager?.ceoName },
+                                            { label: '설립년도', value: compManager?.estbYear },
+                                            { label: '담당자 성명', value: compManager?.name },
+                                            { label: '담당자 부서', value: compManager?.department },
+                                            { label: '담당자 연락처', value: `${compManager?.phoneHead}-${compManager?.phoneMid}-${compManager?.phoneTail}` },
+                                            { label: '담당자 이메일', value: `${compManager?.emailHead}@${compManager?.emailTail}` },
+                                            { label: '활동상태', value: compManager?.activeStatusNm },
+                                        ].map((item, index) => (
+                                            <FormField.Input label={item.label} value={item.value} readOnly={true} minWidth="min-w-[7.00rem]" />
+
+                                            // <div className="flex items-center">
+                                            //     <label key={`label-${index}`} className="w-32">{item.label}</label>
+                                            //     <input key={`value-${index}`} type="text" className="form-input flex-1 bg-white" value={item.value} readOnly />
+                                            // </div>
+                                        ))}
                                         {/* </div> */}
 
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (

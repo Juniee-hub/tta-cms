@@ -7,6 +7,7 @@ import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { useToast } from '@/hooks/use-toast';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
@@ -19,7 +20,6 @@ import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 

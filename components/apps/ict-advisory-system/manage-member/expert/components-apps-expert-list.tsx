@@ -26,7 +26,6 @@ import { UnderlineButton } from '@/components/common/datatable/button';
 import { z } from 'zod';
 
 
-
 const defaultFilters = {
     name: '',
     userId: '',
@@ -178,9 +177,7 @@ const ExpertListTable = () => {
             title: '자문주제',
             // width: 200,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-normal break-words">{row.cnsutTitle}</div>
-            ),
+            render: (row) => <div className="whitespace-normal break-words">{row.cnsutTitle}</div>,
         },
         {
             accessor: 'statusNm',
@@ -200,13 +197,12 @@ const ExpertListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (row) => (
-                <div>{row.cateList?.map((item, index) => (
-                    <div key={index}>
-                        {item.cateNm}
-                    </div>
-                ))}</div>
+                <div>
+                    {row.cateList?.map((item, index) => (
+                        <div key={index}>{item.cateNm}</div>
+                    ))}
+                </div>
             ),
-            
         },
     ];
 
@@ -537,12 +533,7 @@ const ExpertListTable = () => {
             title: '성명',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <UnderlineButton
-                    text={row.name}
-                    onClick={() => handleRowClick(row)}
-                />
-            ),
+            render: (row) => <UnderlineButton text={row.name} onClick={() => handleRowClick(row)} />,
         },
         {
             accessor: 'username',
@@ -652,13 +643,7 @@ const ExpertListTable = () => {
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter label="성명" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="성명 검색어 입력" onKeyPress={handleKeyPress} />
 
-                    <TextFilter
-                        label="아이디"
-                        value={filters.userId}
-                        onChange={(value) => setFilters({ ...filters, userId: value })}
-                        placeholder="아이디 검색어 입력"
-                        onKeyPress={handleKeyPress}
-                    />
+                    <TextFilter label="아이디" value={filters.userId} onChange={(value) => setFilters({ ...filters, userId: value })} placeholder="아이디 검색어 입력" onKeyPress={handleKeyPress} />
 
                     <TextFilter
                         label="소속"
@@ -719,16 +704,9 @@ const ExpertListTable = () => {
                                             }}
                                         />
                                         <ModalTitle title="이력관리 상세" />
-                                                                                    
-                                        <DataTableWrapper
-                                            columns={columns1}
-                                            data={expertLog}
-                                            totalRecords={totalRecordsLog}
-                                            pageSize={logPageSize}
-                                            page={logPage}
-                                            onPageChange={setLogPage}
-                                        />
-                                        
+
+                                        <DataTableWrapper columns={columns1} data={expertLog} totalRecords={totalRecordsLog} pageSize={logPageSize} page={logPage} onPageChange={setLogPage} />
+
                                         <div className="mt-4 flex items-center justify-end gap-2">
                                             <ListFormButton
                                                 type="button"
@@ -747,10 +725,14 @@ const ExpertListTable = () => {
                 </Transition>
 
                 <Transition appear show={showDetails} as={Fragment}>
-                    <Dialog as="div" open={showDetails} onClose={() => {
-                        handleInitExpert();
-                        setShowDetails(false);
-                    }}>
+                    <Dialog
+                        as="div"
+                        open={showDetails}
+                        onClose={() => {
+                            handleInitExpert();
+                            setShowDetails(false);
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -781,9 +763,8 @@ const ExpertListTable = () => {
                                             }}
                                         />
                                         <ModalTitle title="전문가 정보 수정" />
-                                        
-                                    
-                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 mb-4">
+
+                                        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                                             <div className="w-full">
                                                 <div className="rounded border p-3 md:p-4">
                                                     <ModalTitle title="기본정보" />
@@ -792,59 +773,49 @@ const ExpertListTable = () => {
                                                             label="유선전화"
                                                             value={`${expertApp?.phoneHead || ''} - ${expertApp?.phoneMid || ''} - ${expertApp?.phoneTail || ''}`}
                                                             readOnly
-                                                            minWidth='min-w-[7.25rem]'
+                                                            minWidth="min-w-[7.25rem]"
                                                         />
                                                         <FormField.Input
                                                             label="휴대폰"
                                                             value={`${expertApp?.mobileHead || ''} - ${expertApp?.mobileMid || ''} - ${expertApp?.mobileTail || ''}`}
                                                             readOnly
-                                                            minWidth='min-w-[7.25rem]'
+                                                            minWidth="min-w-[7.25rem]"
                                                         />
-                                                        <FormField.Input
-                                                            label="현 근무처"
-                                                            value={expertApp?.currentWorkplace || ''}
-                                                            readOnly
-                                                            minWidth='min-w-[7.25rem]'
-                                                        />
-                                                        <FormField.Input
-                                                            label="직위"
-                                                            value={expertApp?.position || ''}
-                                                            readOnly
-                                                            minWidth='min-w-[7.25rem]'
-                                                        />
+                                                        <FormField.Input label="현 근무처" value={expertApp?.currentWorkplace || ''} readOnly minWidth="min-w-[7.25rem]" />
+                                                        <FormField.Input label="직위" value={expertApp?.position || ''} readOnly minWidth="min-w-[7.25rem]" />
 
-                                                        <div className="flex flex-col md:flex-row gap-4">
+                                                        <div className="flex flex-col gap-4 md:flex-row">
                                                             <label className="min-w-[7.25rem] shrink-0 md:pt-2">전공분야</label>
                                                             <div className="w-full rounded-md border">
                                                                 <div className="space-y-3 p-3 md:p-4">
                                                                     {expertApp?.expertAppEduReqDTOList?.map((degree, index) => (
                                                                         <div key={`edu-${index}`} className="flex flex-col md:flex-row md:items-center">
                                                                             <div className="grid w-full grid-cols-5 gap-2 md:flex-1 md:gap-4">
-                                                                                <label className="font-normal col-span-1 mb-1 md:mb-0">{degree.typeNm}</label>
-                                                                                <label className="font-normal col-span-1 mb-1 md:mb-0">{degree.schoolName}</label>
-                                                                                <label className="font-normal col-span-3 mb-1 text-right md:mb-0">{`${degree.enrollmentDate} ~ ${degree.graduationDate}`}</label>
+                                                                                <label className="col-span-1 mb-1 font-normal md:mb-0">{degree.typeNm}</label>
+                                                                                <label className="col-span-1 mb-1 font-normal md:mb-0">{degree.schoolName}</label>
+                                                                                <label className="col-span-3 mb-1 text-right font-normal md:mb-0">{`${degree.enrollmentDate} ~ ${degree.graduationDate}`}</label>
                                                                             </div>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="flex flex-col md:flex-row gap-4">
+                                                        <div className="flex flex-col gap-4 md:flex-row">
                                                             <label className="min-w-[7.25rem] shrink-0 md:pt-2">경력</label>
                                                             <div className="w-full rounded-md border">
                                                                 <div className="space-y-3 p-3 md:p-4">
                                                                     {expertApp?.expertAppCareerReqDTOList?.map((career, index) => (
                                                                         <div key={`career-${index}`} className="flex flex-col md:flex-row md:items-center">
-                                                                            <label className="font-normal mb-1 w-full md:mb-0 md:w-28">{career.compName}</label>
+                                                                            <label className="mb-1 w-full font-normal md:mb-0 md:w-28">{career.compName}</label>
                                                                             <div className="grid w-full grid-cols-1 gap-2 md:flex-1 md:gap-4">
-                                                                                <label className="font-normal mb-1 w-full text-right md:mb-0">{`${career.resignationDate} ~ ${career.resignationDate}`}</label>
+                                                                                <label className="mb-1 w-full text-right font-normal md:mb-0">{`${career.resignationDate} ~ ${career.resignationDate}`}</label>
                                                                             </div>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="flex flex-col md:flex-row gap-4">
+                                                        <div className="flex flex-col gap-4 md:flex-row">
                                                             <label className="min-w-[7.25rem] shrink-0 md:pt-2">전문가 기술분류</label>
                                                             <div className="w-full rounded-md border">
                                                                 <div className="w-full space-y-2 px-4 pb-2">
@@ -862,8 +833,13 @@ const ExpertListTable = () => {
                                                                                     const isChecked = expertApp?.expertAppTechMainCateReqDTOList?.some((item) => item.mainCateNm === cate.mainCateNm);
                                                                                     return (
                                                                                         <label key={`${cate.mainCateNm}-${idx}`} className="flex min-w-[120px] items-center gap-2">
-                                                                                            <input type="checkbox" name={`tech_${cate.mainCateNm}`} className="form-checkbox cursor-default" checked={isChecked} />
-                                                                                            <span className="font-normal text-xs md:text-sm">{cate.mainCateNm}</span>
+                                                                                            <input
+                                                                                                type="checkbox"
+                                                                                                name={`tech_${cate.mainCateNm}`}
+                                                                                                className="form-checkbox cursor-default"
+                                                                                                checked={isChecked}
+                                                                                            />
+                                                                                            <span className="text-xs font-normal md:text-sm">{cate.mainCateNm}</span>
                                                                                         </label>
                                                                                     );
                                                                                 })}
@@ -872,12 +848,7 @@ const ExpertListTable = () => {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <FormField.Input
-                                                            label="자문가능분야"
-                                                            value={expertApp?.cnsutAreas || ''}
-                                                            readOnly
-                                                            minWidth='min-w-[7.25rem]'
-                                                        />
+                                                        <FormField.Input label="자문가능분야" value={expertApp?.cnsutAreas || ''} readOnly minWidth="min-w-[7.25rem]" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -885,22 +856,24 @@ const ExpertListTable = () => {
                                                 <div className="rounded border p-3 md:p-4">
                                                     <div className="">
                                                         <ModalTitle title="승인정보" />
-                                                        {[{ label: '승인여부', options: ['미승인', '승인', '반려'], codes: [295, 296, 297], name: 'approval', value: expertApp?.statusCd || 0 }].map((item, idx) => (
-                                                            <div className="h-10 mb-4 items-center gap-4 sm:flex" key={idx}>
-                                                                <label className="font-bold md:w-[6.25rem] shrink-0">{item.label}</label>
-                                                                <div className="flex flex-wrap gap-4">
-                                                                    {item.options.map((option, index) => {
-                                                                        return (
-                                                                            <label key={index} className="tta-radio">
-                                                                                {option}
-                                                                                <input type="radio" name={item.name} checked={item.value === item.codes[index]} readOnly={true} />
-                                                                                <span className="tta-radio--checkmark"></span>
-                                                                            </label>
-                                                                        );
-                                                                    })}
+                                                        {[{ label: '승인여부', options: ['미승인', '승인', '반려'], codes: [295, 296, 297], name: 'approval', value: expertApp?.statusCd || 0 }].map(
+                                                            (item, idx) => (
+                                                                <div className="mb-4 h-10 items-center gap-4 sm:flex" key={idx}>
+                                                                    <label className="shrink-0 font-bold md:w-[6.25rem]">{item.label}</label>
+                                                                    <div className="flex flex-wrap gap-4">
+                                                                        {item.options.map((option, index) => {
+                                                                            return (
+                                                                                <label key={index} className="tta-radio">
+                                                                                    {option}
+                                                                                    <input type="radio" name={item.name} checked={item.value === item.codes[index]} readOnly={true} />
+                                                                                    <span className="tta-radio--checkmark"></span>
+                                                                                </label>
+                                                                            );
+                                                                        })}
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        ))}
+                                                            )
+                                                        )}
                                                     </div>
 
                                                     <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
@@ -923,7 +896,11 @@ const ExpertListTable = () => {
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     {expertApp.statusCd === 295 && (
                                                         <>
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}>
+                                                            <button
+                                                                type="button"
+                                                                className="tta-btn tta-btn--md tta-btn-primary"
+                                                                onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}
+                                                            >
                                                                 승인
                                                             </button>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => setModal2(true)}>
@@ -944,8 +921,8 @@ const ExpertListTable = () => {
                                                         { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type' },
                                                         { label: '구분', options: ['산업계', '학계', '연구소'], codes: [305, 306, 307], name: 'cate' },
                                                     ].map((item, idx) => (
-                                                        <div className="h-10 mb-4 items-center gap-4 sm:flex" key={idx}>
-                                                            <label className="font-bold md:w-[6.25rem] shrink-0">
+                                                        <div className="mb-4 h-10 items-center gap-4 sm:flex" key={idx}>
+                                                            <label className="shrink-0 font-bold md:w-[6.25rem]">
                                                                 {item.label}
                                                                 {item.name !== '' && <span className="ml-2 text-red-500">*</span>}
                                                             </label>
@@ -1031,73 +1008,73 @@ const ExpertListTable = () => {
                 </Transition>
 
                 <Transition appear show={modal2} as={Fragment}>
-                <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
-                        <div className="fixed inset-0" />
-                    </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton
-                                        handleCloseModal={() => {
-                                            setModal2(false);
-                                        }}
-                                    />
-                                    <ModalTitle title="반려사유 입력" />
-                                    <div className="p-4 sm:p-6">
-                                        {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
-                                        <textarea
-                                            className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
-                                            placeholder="반려사유를 입력하세요."
-                                            value={rejectReason}
-                                            onChange={(e) => setRejectReason(e.target.value)}
+                    <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal2(false);
+                                            }}
                                         />
-                                        <div className="mt-4 flex justify-center sm:mt-6">
-                                            <button
-                                                type="button"
-                                                className="tta-btn tta-btn--md tta-btn-primary"
-                                                onClick={() => {
-                                                    handleUpdateExpertStatus(expertApp.expertId, 297, rejectReason);
-                                                    setModal2(false);
-                                                }}
-                                            >
-                                                저장
-                                            </button>
+                                        <ModalTitle title="반려사유 입력" />
+                                        <div className="p-4 sm:p-6">
+                                            {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
+                                            <textarea
+                                                className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
+                                                placeholder="반려사유를 입력하세요."
+                                                value={rejectReason}
+                                                onChange={(e) => setRejectReason(e.target.value)}
+                                            />
+                                            <div className="mt-4 flex justify-center sm:mt-6">
+                                                <button
+                                                    type="button"
+                                                    className="tta-btn tta-btn--md tta-btn-primary"
+                                                    onClick={() => {
+                                                        handleUpdateExpertStatus(expertApp.expertId, 297, rejectReason);
+                                                        setModal2(false);
+                                                    }}
+                                                >
+                                                    저장
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
                         </div>
-                    </div>
-                </Dialog>
-            </Transition>
+                    </Dialog>
+                </Transition>
 
-            <CheckModal
-                isOpen={isUpdateModalOpen}
-                onClose={() => setIsUpdateModalOpen(false)}
-                onConfirm={() => {
-                    handleUpdateExpertAdditionalInfo();
-                    setShowDetails(false);
-                }}
-                type="update"
-            />
+                <CheckModal
+                    isOpen={isUpdateModalOpen}
+                    onClose={() => setIsUpdateModalOpen(false)}
+                    onConfirm={() => {
+                        handleUpdateExpertAdditionalInfo();
+                        setShowDetails(false);
+                    }}
+                    type="update"
+                />
             </>
         </div>
     );

@@ -5,6 +5,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
@@ -18,7 +19,6 @@ import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { z } from 'zod';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     title: '',
@@ -572,7 +572,7 @@ const PopupWindownManagerListTable = () => {
                                                 <IconX />
                                             </button>
                                         </div>
-                                        <h3 className="mb-4 pt-4 text-heading-md font-bold md:mb-6">{isEditMode ? '팝업창 수정' : '팝업창 등록'}</h3>
+                                        <h3 className="mb-4 pt-4 text-heading-md font-bold md:mb-6">{isEditMode ? '팝업창 수정' : '팝업창 등록'}</h3> */}
 
                                         <FormField.Input
                                             label="제목"
@@ -830,9 +830,9 @@ const PopupWindownManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
 
-                                        <h1 className="mb-10 mt-6 text-center text-2xl font-bold">팝업 미리보기</h1> */}
+                                        {/* <h1 className="mb-10 mt-6 text-center text-2xl font-bold">팝업 미리보기</h1> */}
                                         <div className="flex flex-col gap-4">
                                             <div className="flex items-center justify-center rounded border p-2">{formData.title}</div>
                                             <div className="mb-10 flex flex-col rounded border p-4">
