@@ -496,7 +496,7 @@ const SendingMailTable = () => {
                                             <IconX />
                                         </button>
                                     </div> */}
-                                    <form className="px-4 pt-4">
+                                    <form className="pt-4">
                                         {/* Form Groups */}
                                         <FormField.Select
                                             label="보낸 메일:"

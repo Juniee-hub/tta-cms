@@ -356,7 +356,7 @@ const SurveyDataTab = () => {
                                             <IconX />
                                         </button>
                                     </div> */}
-                                    <div className="px-4 pt-4">
+                                    <div className="pt-4">
                                         {/* <h5 className="mb-5 text-2xl font-semibold">설문 검색</h5> */}
 
                                         <div className="flex items-center justify-between">

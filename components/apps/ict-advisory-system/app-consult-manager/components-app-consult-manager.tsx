@@ -1890,7 +1890,7 @@ const AppConsultManagerListTable = () => {
                                                                                 </div> */}
                                                                                 <form className="">
                                                                                     <>
-                                                                                        <div className="space-y-4 px-4 pt-4">
+                                                                                        <div className="space-y-4 pt-4">
                                                                                             <FormField.Input
                                                                                                 label=" 자문주제"
                                                                                                 id="title"
@@ -2133,7 +2133,7 @@ const AppConsultManagerListTable = () => {
                                         </button>
                                     </div> */}
                                     <>
-                                        <div className="space-y-6 px-4 pt-4">
+                                        <div className="space-y-6 pt-4">
                                             <div>
                                                 <h3 className="mb-4 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
                                                 <div className="mb-4 flex justify-end gap-2">

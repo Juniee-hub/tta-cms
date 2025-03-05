@@ -918,7 +918,7 @@ const ConsultScheduleListTable = () => {
                                     </div> */}
                                     <>
                                         {/* {' '} */}
-                                        <div className="px-4 pt-4">
+                                        <div className="pt-4">
                                             <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div>
                                             {/* <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1> */}
                                             <table className="w-full table-auto border-collapse border bg-white">
@@ -996,7 +996,7 @@ const ConsultScheduleListTable = () => {
                                         </button>
                                     </div> */}
                                     <>
-                                        <div className="px-4 pt-4">
+                                        <div className="pt-4">
                                             {/* <h1 className="mb-6 text-center text-2xl font-bold">자문 일정 추가</h1> */}
                                             <form onSubmit={onSubmit}>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
@@ -1218,7 +1218,7 @@ const ConsultScheduleListTable = () => {
                                         </button>
                                     </div> */}
                                     <>
-                                        <div className="px-4 pt-4">
+                                        <div className="pt-4">
                                             <h3 className="mb-2 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
                                             <div className="mb-2 flex justify-end">
                                                 <select
@@ -1480,7 +1480,7 @@ const ConsultScheduleListTable = () => {
                                         </button>
                                     </div> */}
                                     <>
-                                        <div className="px-4 pt-4">
+                                        <div className="pt-4">
                                             <div>
                                                 <h3 className="mb-4 text-center text-2xl font-bold">기업 목록에서 선택하기</h3>
                                                 <div className="mb-2 flex justify-end">
@@ -1616,7 +1616,7 @@ const ConsultScheduleListTable = () => {
                                         </button>
                                     </div> */}
                                     <>
-                                        <div className="px-4 pt-4">
+                                        <div className="pt-4">
                                             <h3 className="mb-4 text-center text-2xl font-bold">자문주제 선택하기</h3>
                                             <div className="datatables">
                                                 <DataTable

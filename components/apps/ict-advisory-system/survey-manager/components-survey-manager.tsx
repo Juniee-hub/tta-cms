@@ -617,7 +617,7 @@ const ServeyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 <FormField.Input label="설문제목" id="programCode" value={`${selectedSurveys?.title}`} maxLength={100} placeholder="설문제목" readOnly />
                                                 <FormField.Input
                                                     label="게시기간"
@@ -689,7 +689,7 @@ const ServeyManagerListTable = () => {
                                                 <IconX />
                                             </button>
                                         </div> */}
-                                        <div className="px-4 pt-4">
+                                        <div className="pt-4">
                                             {isEdit ? (
                                                 <>
                                                     <div className="flex flex-col gap-10 md:flex-row md:items-start">
@@ -1169,7 +1169,7 @@ const ServeyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 <form>
                                                     <FormField.Input
                                                         label="설문제목"
