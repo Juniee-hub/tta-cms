@@ -20,6 +20,7 @@ import { Fragment, ReactNode, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -255,13 +256,15 @@ const FAQListTable = () => {
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
-                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
+                    {/* <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
                         등록
-                    </button>
+                    </button> */}
+                    <RegisterButton onClick={handleRegisterClick} />
                 </div>
+
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
                         <Transition.Child
@@ -301,14 +304,12 @@ const FAQListTable = () => {
                                         <>
                                             <div>
                                                 <>{/* <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1> */}</>
-                                                <form className="py-10">
-                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label className="w-24 shrink-0 sm:w-32">제목</label>
-                                                        <input
-                                                            type="text"
-                                                            name="title"
-                                                            className="form-input"
-                                                            value={formData.title}
+                                                <form>
+                                                    <div className="px-4 pt-4">
+                                                        <FormField.Input
+                                                            label="제목"
+                                                            id="title"
+                                                            value={formData?.title}
                                                             maxLength={100}
                                                             placeholder="FAQ 질문 입력 (입력폼)"
                                                             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -343,7 +344,7 @@ const FAQListTable = () => {
                                                     </button>
                                                 </div> */}
 
-                                                        <div className="mt-6 flex items-center justify-center gap-2">
+                                                        <div className="mt-6 flex items-center justify-end gap-2">
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
                                                                 {isEditMode ? `수정` : '등록'}
                                                             </button>

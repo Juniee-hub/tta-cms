@@ -17,6 +17,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const defaultFilters = {
     name: '',
@@ -257,17 +258,12 @@ const RejectionManagerListTable = () => {
                     >
                         엑셀 다운로드
                     </button>
-                </div>
-                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateUnsubscribe}>
-                        등록
-                    </button>
+                    <RegisterButton onClick={handleUpdateUnsubscribe} />
                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateSubscribe}>
                         해제
                     </button>
                 </div>
+                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>
         </div>
     );
