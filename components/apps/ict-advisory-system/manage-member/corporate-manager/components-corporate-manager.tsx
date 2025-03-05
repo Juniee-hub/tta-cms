@@ -476,26 +476,61 @@ const ComponentsCorporateManager = () => {
 
                                         <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '담당자변경신청' : '기업 담당자 상세'} />
 
-                                        {/* <div className="space-y-3"> */}
-                                        {[
-                                            { label: '기관명', value: compManager?.compName },
-                                            { label: '사업자등록번호', value: compManager?.compNum },
-                                            { label: '대표자', value: compManager?.ceoName },
-                                            { label: '설립년도', value: compManager?.estbYear },
-                                            { label: '담당자 성명', value: compManager?.name },
-                                            { label: '담당자 부서', value: compManager?.department },
-                                            { label: '담당자 연락처', value: `${compManager?.phoneHead}-${compManager?.phoneMid}-${compManager?.phoneTail}` },
-                                            { label: '담당자 이메일', value: `${compManager?.emailHead}@${compManager?.emailTail}` },
-                                            { label: '활동상태', value: compManager?.activeStatusNm },
-                                        ].map((item, index) => (
-                                            <FormField.Input label={item.label} value={item.value} readOnly={true} minWidth="min-w-[7.00rem]" />
+                                        <div className="w-full overflow-x-auto">
+                                            <table className="w-full table-fixed border">
+                                                <colgroup>
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 'auto', minWidth: 200 }} />
+                                                </colgroup>
+                                                <tbody>
+                                                    <tr>
+                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-left">
+                                                            기업 정보
+                                                        </th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">기관명</th>
+                                                        <td>{compManager?.compName}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">사업자등록번호</th>
+                                                        <td>{compManager?.compNum || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">대표자</th>
+                                                        <td>{compManager?.ceoName || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">설립연도</th>
+                                                        <td>{compManager?.estbYear || '-'}</td>
+                                                    </tr>
 
-                                            // <div className="flex items-center">
-                                            //     <label key={`label-${index}`} className="w-32">{item.label}</label>
-                                            //     <input key={`value-${index}`} type="text" className="form-input flex-1 bg-white" value={item.value} readOnly />
-                                            // </div>
-                                        ))}
-                                        {/* </div> */}
+                                                    <tr>
+                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-left">
+                                                            담당자 정보
+                                                        </th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 성명</th>
+                                                        <td>{compManager?.name || '-'}</td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 부서</th>
+                                                        <td>{compManager?.department || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 연락처</th>
+                                                        <td>{`${compManager?.phoneHead}-${compManager?.phoneMid}-${compManager?.phoneTail}`}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 이메일</th>
+                                                        <td>{`${compManager?.emailHead}@${compManager?.emailTail}`}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">활동상태</th>
+                                                        <td>{compManager?.activeStatusNm || '-'}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
 
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (
                                             <div className="mt-4 flex justify-end gap-2">
