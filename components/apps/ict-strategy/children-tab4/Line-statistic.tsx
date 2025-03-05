@@ -14,11 +14,11 @@ interface ChartData {
 }
 
 let startYear = 2018;
-
-const YEAR_OPTIONS = Array.from({ length: 8 }, (_, i) => {
-    const year = startYear + i;
-    return { value: year.toString(), label: year.toString() };
-});
+const YEAR_OPTIONS: { value: string; label: string }[] = [];
+const currentYear = new Date().getFullYear();
+for (let year = currentYear; year >= startYear; year--) {
+    YEAR_OPTIONS.push({ value: year.toString(), label: year.toString() });
+}
 
 const DEFAULT_CHART_OPTIONS: ApexOptions = {
     chart: {

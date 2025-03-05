@@ -73,7 +73,10 @@ import {
     GetPoliciesResponse,
     GetPolicyResponse,
     GetCodesResponse,
-    GetMenusResponse
+    GetMenusResponse,
+    GetCnsutUserStatisticsResponse,
+    GetCnsutVisitStatisticsResponse,
+    GetCnsutMenuStatisticsResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -199,6 +202,7 @@ import {
     UpdateMenuRequest,
     CreateMenuRequest,
     UpdateMenuDisplayOrderRequest,
+    GetCnsutStatisticsRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -794,6 +798,23 @@ export const useApiAdvisorySystem = () => {
         return postData<GetContentResponse>(url, request);
     };
 
+    // 정보관리 - 통계조회
+    const postGetCnsutUserStatistics = async (request: GetCnsutStatisticsRequestDTO): Promise<GetCnsutUserStatisticsResponse[]> => {
+        const url = `/api/v1/cnsut/cms/data/get-cnsut-user-statistics`;
+        return postData<GetCnsutUserStatisticsResponse[]>(url, request);
+    };
+
+    const postGetCnsutVisitStatistics = async (request: GetCnsutStatisticsRequestDTO): Promise<GetCnsutVisitStatisticsResponse[]> => {
+        const url = `/api/v1/cnsut/cms/data/get-cnsut-visit-statistics`;
+        return postData<GetCnsutVisitStatisticsResponse[]>(url, request);
+    };
+
+    const postGetCnsutMenuStatistics = async (request: GetCnsutStatisticsRequestDTO): Promise<GetCnsutMenuStatisticsResponse[]> => {
+        const url = `/api/v1/cnsut/cms/data/get-cnsut-menu-statistics`;
+        return postData<GetCnsutMenuStatisticsResponse[]>(url, request);
+    };
+
+
     const postUploadImageContent = async (file: File): Promise<any> => {
         const formData = new FormData();
         if (file) {
@@ -1261,6 +1282,9 @@ export const useApiAdvisorySystem = () => {
         postCreateContent,
         postGetContents,
         postGetContent,
+        postGetCnsutUserStatistics,
+        postGetCnsutVisitStatistics,
+        postGetCnsutMenuStatistics,
         postUploadImageContent,
         postGetSurveys,
         postGetSurvey,

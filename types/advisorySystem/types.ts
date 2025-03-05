@@ -882,6 +882,28 @@ export interface GetContentResponse {
     updater: string;
 }
 
+// 정보관리 - 통계조회
+export interface GetCnsutUserStatisticsResponse {
+    date: string;
+    compMemberCnt: number;
+    expertMemberCnt: number;
+    totalMemberCnt: number;
+}
+
+export interface GetCnsutVisitStatisticsResponse {
+    visitDate: string;
+    totalVisits: number;
+    avgDailyVisits: number;
+}
+
+export interface GetCnsutMenuStatisticsResponse {
+    parentMenuNm: string;
+    menuNm: string;
+    date: string;
+    totalAccessCnt: number;
+    avgDailyAccess: number;
+}
+
 // 정보관리 - 자문사례관리
 export interface CaseManagement extends PageableResponse {
     caseId: number;
