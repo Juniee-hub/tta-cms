@@ -16,6 +16,8 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { ListFormButton, CreateFormButton } from '@/components/common/button/form';
+
 
 const defaultFilters = {
     adminId: '',
@@ -68,31 +70,31 @@ const ManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '성명',
-            width: 75,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'adminId',
             title: '아이디',
-            width: 75,
+            // width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서명',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'mobile',
             title: '연락처',
-            width: 100,
+            width: 200,
             textAlign: 'center',
             render: (row) => {
                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
@@ -101,25 +103,22 @@ const ManagerListTable = () => {
         {
             accessor: 'select',
             title: '선택',
-            width: 75,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
-                        <input
-                            type="checkbox"
-                            className="form-checkbox h-4 w-4 cursor-pointer"
-                            checked={selectedAdmin === row}
-                            onChange={() => {
-                                if (selectedAdmin === row) {
-                                    setSelectedAdmin(null);
-                                } else {
-                                    setSelectedAdmin(row);
-                                }
-                            }}
-                        />
-                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
-                    </label>
+                    <input
+                        type="checkbox"
+                        className="h-4 w-4 cursor-pointer"
+                        checked={selectedAdmin === row}
+                        onChange={() => {
+                            if (selectedAdmin === row) {
+                                setSelectedAdmin(null);
+                            } else {
+                                setSelectedAdmin(row);
+                            }
+                        }}
+                    />
                 </div>
             ),
         },
@@ -129,31 +128,31 @@ const ManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '성명',
-            width: 75,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'adminId',
             title: '아이디',
-            width: 75,
+            // width: 75,
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서명',
-            width: 75,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'mobile',
             title: '연락처',
-            width: 125,
+            width: 200,
             textAlign: 'center',
             render: (row) => {
                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
@@ -162,7 +161,7 @@ const ManagerListTable = () => {
         {
             accessor: 'select',
             title: '선택',
-            width: 50,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
@@ -380,21 +379,20 @@ const ManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
+
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <CreateFormButton text="담당관리자 이관" onClick={() => setModal(true)} disabled={!selectedAdmin} />
+                </div>
+
                 <DataTableWrapper
                     columns={columns}
                     data={admins}
                     totalRecords={totalRecords}
                     pageSize={pageSize}
                     page={page}
-                    onPageChange={(newPage) => setPage(newPage)}
-                    onPageChange={(newPage) => setPage(newPage)}
+                    onPageChange={setPage}
                 />
 
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal(true)} disabled={!selectedAdmin}>
-                        담당관리자 이관
-                    </button>
-                </div>
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
                         <Transition.Child
@@ -422,15 +420,17 @@ const ManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCancelCreateAdminTransfer} />
                                         <ModalTitle title="관리자 이관" />
-                                        {/* <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
-                                            <h1 className="text-center text-3xl font-bold">관리자 이관</h1>
-                                        </div> */}
-                                        <div className="mb-8 flex items-center gap-2">
-                                            <h1 className="text-base">현재 관리자 : </h1>
-                                            {/* <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">{selectedAdmin?.name}</div> */}
-                                            <div className="px-5 py-0.5 text-center text-base font-bold">{selectedAdmin?.name}</div>
+
+                                        <div className={"mb-4 items-start justify-start gap-4 sm:flex"}>
+                                            <label className={`min-w-[6.25rem] shrink-0`} >
+                                                현재 관리자 : 
+                                            </label>
+                                            <label className={`shrink-0`} >
+                                                {selectedAdmin?.name}
+                                            </label>
                                         </div>
-                                        <h1 className="mb-4 text-center text-xl font-bold">이관할 관리자 선택</h1>
+
+                                        <ModalTitle title="이관할 관리자 선택" />
                                         <>
                                             <SearchFilter onSearch={handleSearchTarget} onReset={resetFiltersTarget} initialFilters={defaultFilters}>
                                                 <TextFilter
@@ -459,33 +459,24 @@ const ManagerListTable = () => {
                                             </SearchFilter>
 
                                             <DataTableWrapper
-                                                columns={columns}
+                                                columns={columns2}
                                                 data={targetAdmins}
-                                                totalRecords={totalRecords}
-                                                pageSize={pageSize}
-                                                page={page}
-                                                onPageChange={(newPage) => setPage(newPage)}
+                                                totalRecords={targetTotalRecords}
+                                                pageSize={targetPageSize}
+                                                page={targetPage}
+                                                onPageChange={setTargetPage}
                                             />
                                         </>
-                                        <div className="my-4 flex items-center justify-center gap-2">
-                                            <button
-                                                type="button"
-                                                className="tta-btn tta-btn--md tta-btn-primary"
-                                                onClick={() => {
+                                        <div className="mb-4 mt-4 flex items-center justify-end gap-2">
+                                            <ListFormButton text="목록" onClick={() => {
+                                                handleCancelCreateAdminTransfer();
+                                            }} />
+
+                                            <CreateFormButton text="저장" onClick={() => {
                                                     handleCreateAdminTransfer();
-                                                }}
-                                            >
-                                                저장
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="tta-btn tta-btn--md tta-btn-tertiary"
-                                                onClick={() => {
-                                                    handleCancelCreateAdminTransfer();
-                                                }}
-                                            >
-                                                목록
-                                            </button>
+                                                }} 
+                                                disabled={!targetAdmin || selectedAdmin?.adminId === targetAdmin?.adminId}
+                                            />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
