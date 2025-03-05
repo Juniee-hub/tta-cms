@@ -24,6 +24,7 @@ import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -413,6 +414,15 @@ const AdvisoryCaseManagerListTable = () => {
                     onKeyPress={handleKeyPress}
                 />
             </SearchFilter>
+            {/* <div className="mb-4 flex items-center justify-end gap-2 px-4">
+                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
+                    등록
+                </button>
+            </div> */}
+
+            <div className="px-4">
+                <RegisterButton onClick={handleRegisterClick} />
+            </div>
 
             <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 {caseManagementData.map((caseItem) => (
@@ -519,12 +529,6 @@ const AdvisoryCaseManagerListTable = () => {
                         </div>
                     </div>
                 ))}
-            </div>
-
-            <div className="mb-4 flex items-center justify-end gap-2 px-4">
-                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
-                    등록
-                </button>
             </div>
 
             <div className="mb-5">
@@ -679,7 +683,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="mt-8 flex flex-col items-center justify-center gap-2 sm:flex-row">
+                                        <div className="mt-4 flex flex-col items-center justify-end gap-2 sm:flex-row">
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={closeDialog}>
                                                 목록
                                             </button>
@@ -963,7 +967,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 }}
                                             />
 
-                                            <div className="mt-8 flex items-center justify-center gap-2">
+                                            <div className="mt-4 flex items-center justify-end gap-2">
                                                 <button
                                                     type="button"
                                                     className="tta-btn tta-btn--md tta-btn-secondary"
@@ -1052,7 +1056,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         </div>
                                     </div>
 
-                                    <div className="mt-4 flex justify-center">
+                                    <div className="mt-4 flex items-center justify-end">
                                         <button type="button" className="btn btn-primary" onClick={() => setPreviewModal(false)}>
                                             닫기
                                         </button>

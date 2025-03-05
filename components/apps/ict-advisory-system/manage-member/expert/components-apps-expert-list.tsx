@@ -25,7 +25,6 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { z } from 'zod';
 
-
 const defaultFilters = {
     name: '',
     userId: '',
@@ -139,7 +138,6 @@ const ExpertListTable = () => {
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
-
 
     // const quillModules = {
     //     toolbar: [
@@ -989,7 +987,7 @@ const ExpertListTable = () => {
                                                     />
                                                 </div>
                                             </div>
-                                            <div className="mb-4 mt-4 flex items-center justify-end gap-2">
+                                            <div className="mt-4 flex items-center justify-end gap-2">
                                                 <UpdateFormButton type="button" text="저장" onClick={handleSave} />
                                                 <ListFormButton
                                                     type="button"

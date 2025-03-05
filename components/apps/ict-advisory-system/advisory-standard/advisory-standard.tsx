@@ -208,7 +208,7 @@ const AdvisoryStandard = () => {
                                                     )}
                                                 </div>
                                                 <div className="flex flex-wrap justify-end gap-2">
-                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                    <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={onOpenPreviewContentVersion}>
                                                             미리보기
                                                         </button>

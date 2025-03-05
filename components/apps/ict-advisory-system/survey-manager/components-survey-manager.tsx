@@ -28,6 +28,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const respTypeList = {
     0: { respTypeNm: '드랍다운', respType: 0 },
@@ -571,12 +572,14 @@ const ServeyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-                <div className="mb-4 flex items-center justify-end gap-2">
+                {/* <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={(row) => handleClickCreateSurvey()}>
                         등록
                     </button>
-                </div>
+                </div> */}
+                <RegisterButton onClick={() => handleClickCreateSurvey()} />
+
+                <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <Transition appear show={modal1} as={Fragment}>
                     <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
                         <Transition.Child
@@ -633,7 +636,7 @@ const ServeyManagerListTable = () => {
                                                     onPageChange={(newPage) => setPage(newPage)}
                                                 />
 
-                                                <div className="mt-6 flex items-center justify-end gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSurveyItem()}>
                                                         등록
                                                     </button>
@@ -1104,7 +1107,7 @@ const ServeyManagerListTable = () => {
                                                 </>
                                             )}
                                             {isEdit ? (
-                                                <div className="mt-8 flex items-center justify-center gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurveyItem()}>
                                                         수정
                                                     </button>
@@ -1113,7 +1116,7 @@ const ServeyManagerListTable = () => {
                                                     </button>
                                                 </div>
                                             ) : (
-                                                <div className="mt-8 flex items-center justify-center gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurveyItem()}>
                                                         등록
                                                     </button>
@@ -1341,7 +1344,7 @@ const ServeyManagerListTable = () => {
                                                         </div>
                                                     )}
                                                     {isEdit ? (
-                                                        <div className="mt-6 flex items-center justify-end gap-2">
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurvey()}>
                                                                 수정
                                                             </button>
@@ -1350,7 +1353,7 @@ const ServeyManagerListTable = () => {
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <div className="mt-6 flex items-center justify-end gap-2">
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurvey()}>
                                                                 등록
                                                             </button>

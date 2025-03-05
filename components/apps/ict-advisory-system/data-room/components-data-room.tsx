@@ -26,6 +26,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const menuTabs = [
     {
@@ -589,14 +590,14 @@ const DataRoomListTable = () => {
                                             onKeyPress={handleKeyPress}
                                         />
                                     </SearchFilter>
-                                    <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-
-                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                        {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
+                                    {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                        <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1>
                                         <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
                                             등록
                                         </button>
-                                    </div>
+                                    </div> */}
+                                    <RegisterButton onClick={handleCreateClick} />
+                                    <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                                 </div>
                             </TabPanel>
 
@@ -621,14 +622,14 @@ const DataRoomListTable = () => {
                                             onKeyPress={handleKeyPress}
                                         />
                                     </SearchFilter>
-                                    <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-
-                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                        {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
+                                    {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                        <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1>
                                         <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
                                             등록
                                         </button>
-                                    </div>
+                                    </div> */}
+                                    <RegisterButton onClick={handleCreateClick} />
+                                    <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                                 </div>
                             </TabPanel>
 
@@ -1052,7 +1053,7 @@ const DataRoomListTable = () => {
                                                     </div>
                                                 </div>
 
-                                                <div className="mb-4 mt-6 flex items-center justify-center gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     {isEditing ? (
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdate}>
                                                             수정

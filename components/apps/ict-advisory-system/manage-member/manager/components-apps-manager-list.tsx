@@ -18,7 +18,6 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { ListFormButton, CreateFormButton } from '@/components/common/button/form';
 
-
 const defaultFilters = {
     adminId: '',
     department: '',
@@ -384,14 +383,7 @@ const ManagerListTable = () => {
                     <CreateFormButton text="담당관리자 이관" onClick={() => setModal(true)} disabled={!selectedAdmin} />
                 </div>
 
-                <DataTableWrapper
-                    columns={columns}
-                    data={admins}
-                    totalRecords={totalRecords}
-                    pageSize={pageSize}
-                    page={page}
-                    onPageChange={setPage}
-                />
+                <DataTableWrapper columns={columns} data={admins} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
@@ -421,13 +413,9 @@ const ManagerListTable = () => {
                                         <ModalCloseButton handleCloseModal={handleCancelCreateAdminTransfer} />
                                         <ModalTitle title="관리자 이관" />
 
-                                        <div className={"mb-4 items-start justify-start gap-4 sm:flex"}>
-                                            <label className={`min-w-[6.25rem] shrink-0`} >
-                                                현재 관리자 : 
-                                            </label>
-                                            <label className={`shrink-0`} >
-                                                {selectedAdmin?.name}
-                                            </label>
+                                        <div className={'mb-4 items-start justify-start gap-4 sm:flex'}>
+                                            <label className={`min-w-[6.25rem] shrink-0`}>현재 관리자 :</label>
+                                            <label className={`shrink-0`}>{selectedAdmin?.name}</label>
                                         </div>
 
                                         <ModalTitle title="이관할 관리자 선택" />
@@ -467,14 +455,19 @@ const ManagerListTable = () => {
                                                 onPageChange={setTargetPage}
                                             />
                                         </>
-                                        <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                            <ListFormButton text="목록" onClick={() => {
-                                                handleCancelCreateAdminTransfer();
-                                            }} />
+                                        <div className="mt-4 flex items-center justify-end gap-2">
+                                            <ListFormButton
+                                                text="목록"
+                                                onClick={() => {
+                                                    handleCancelCreateAdminTransfer();
+                                                }}
+                                            />
 
-                                            <CreateFormButton text="저장" onClick={() => {
+                                            <CreateFormButton
+                                                text="저장"
+                                                onClick={() => {
                                                     handleCreateAdminTransfer();
-                                                }} 
+                                                }}
                                                 disabled={!targetAdmin || selectedAdmin?.adminId === targetAdmin?.adminId}
                                             />
                                         </div>

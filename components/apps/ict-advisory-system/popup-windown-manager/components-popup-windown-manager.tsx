@@ -2,6 +2,7 @@
 
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
@@ -287,7 +288,7 @@ const PopupWindownManagerListTable = () => {
         }
     };
 
-    const handleCreateClick = (row) => {
+    const handleCreateClick = () => {
         setFormData(defaultFormData);
         setIsEditMode(false);
         setModal2(true);
@@ -513,13 +514,13 @@ const PopupWindownManagerListTable = () => {
                         )}
                     </div>
                 </div>
-                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-
-                <div className="mb-4 flex items-center justify-end gap-2">
+                {/* <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleCreateClick}>
                         등록
                     </button>
-                </div>
+                </div> */}
+                <RegisterButton onClick={handleCreateClick} />
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal2} as={Fragment}>
                     <Dialog
@@ -595,7 +596,6 @@ const PopupWindownManagerListTable = () => {
                                             error={errors.url}
                                             required
                                         />
-                                        </div> */}
                                         {/* {isEditMode ? <h1 className="mt-6 text-center text-2xl font-bold">팝업창 수정</h1> : <h1 className="mt-6 text-center text-2xl font-bold">팝업창 등록</h1>} */}
                                         <FormField.Input
                                             label="제목"
@@ -752,7 +752,7 @@ const PopupWindownManagerListTable = () => {
                                             </div>
                                         </div>
 
-                                        <div className="mt-8 flex items-center justify-end gap-2">
+                                        <div className="mt-4 flex items-center justify-end gap-2">
                                             <ListFormButton
                                                 type="button"
                                                 onClick={() => {
