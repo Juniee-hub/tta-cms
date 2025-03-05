@@ -1281,3 +1281,12 @@ export interface GetPolicyResponse {
     startDate: string;
     endDate: string;
 }
+
+export interface GetCodesResponse {
+    codeId: number;
+    upCodeId: number;
+    codeName: string;
+    displayOrder: number;
+    activeFlag: string;
+    codeLevel: number;
+}

@@ -745,3 +745,25 @@ export interface UpdatePolicyRequest {
 export interface DeletePolicyRequest {
     policyId: number;
 }
+
+export interface CreateCodeRequest {
+    codeName: string;
+    upCodeId: number;
+    activeFlag: string;
+}
+
+export interface UpdateCodeRequest {
+    codeId: number;
+    codeName: string;
+    upCodeId: number;
+    activeFlag: string;
+}
+
+export interface DeleteCodeRequest {
+    codeId: number;
+}
+
+export interface UpdateCodeDisplayOrderRequest {
+    codeId: number;
+    displayOrder: number;
+}
