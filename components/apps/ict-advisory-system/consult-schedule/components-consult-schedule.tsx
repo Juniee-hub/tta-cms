@@ -651,45 +651,47 @@ const ConsultScheduleListTable = () => {
         <div>
             <div className="panel mb-5">
                 <div className="flex w-full flex-col gap-4 md:flex-row md:gap-6">
-                    <div className="w-full">
+                    <div className="md:w-3/4">
                         <div className="flex gap-2">
                             <button className="tta-btn tta-btn--md tta-btn-primary">담당관리자</button>
                             <button className="tta-btn tta-btn--md tta-btn-tertiary">연도별</button>
                             <button className="tta-btn tta-btn--md tta-btn-tertiary">월별</button>
                         </div>
                     </div>
-                    <div className="flex-1 rounded-lg lg:min-w-[17rem]">
-                        <table className="table-auto border-collapse border bg-white">
-                            <div className="ml-2 flex items-center justify-end whitespace-nowrap py-2 text-lg font-bold">
+                    <div className="flex-1">
+                        <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
+                            <div className="mb-4 whitespace-nowrap text-center text-xl font-bold">
                                 {selectedDate ? getYear(selectedDate) : year}년 {selectedDate ? getMonth(selectedDate) : month}월 자문횟수요약
                             </div>
-                            <tbody>
-                                <tr>
-                                    <td className="w-2/5 border px-4 font-bold">업체수</td>
-                                    <td className="border px-4 text-left">{statistics?.companies}</td>
-                                </tr>
-                                <tr>
-                                    <td className="border px-4 font-bold">자문완료</td>
-                                    <td className="border px-4 text-left">{statistics?.completion}</td>
-                                </tr>
-                                <tr>
-                                    <td className="border px-4 font-bold">집중자문</td>
-                                    <td className="border px-4 text-left">{statistics?.intensive}</td>
-                                </tr>
-                                <tr>
-                                    <td className="border px-4 font-bold">표준특허자문</td>
-                                    <td className="border px-4 text-left">{statistics?.standard}</td>
-                                </tr>
-                                <tr>
-                                    <td className="border px-4 font-bold">단기자문</td>
-                                    <td className="border px-4 text-left">{statistics?.shortTerm}</td>
-                                </tr>
-                                <tr>
-                                    <td className="border px-4 font-bold">기타</td>
-                                    <td className="border px-4 text-left">{statistics?.etc}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                            <table className="table-auto border-collapse border bg-white">
+                                <tbody>
+                                    <tr>
+                                        <td className="w-2/5 border bg-gray-100 px-4 py-2 font-bold">업체수</td>
+                                        <td className="border px-4 py-2 text-center">{statistics?.companies}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="border bg-gray-100 px-4 py-2 font-bold">자문완료</td>
+                                        <td className="border px-4 py-2 text-center">{statistics?.completion}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="border bg-gray-100 px-4 py-2 font-bold">집중자문</td>
+                                        <td className="border px-4 py-2 text-center">{statistics?.intensive}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="border bg-gray-100 px-4 py-2 font-bold">표준특허자문</td>
+                                        <td className="border px-4 py-2 text-center">{statistics?.standard}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="border bg-gray-100 px-4 py-2 font-bold">단기자문</td>
+                                        <td className="border px-4 py-2 text-center">{statistics?.shortTerm}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="border bg-gray-100 px-4 py-2 font-bold">기타</td>
+                                        <td className="border px-4 py-2 text-center">{statistics?.etc}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
                 <div className="my-4">
