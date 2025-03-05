@@ -40,6 +40,8 @@ const DatePicker = ({ value, onChange, placeholder = '날짜 선택', dateFormat
                     },
                     maxDate: maxDate,
                     minDate: minDate,
+                    clickOpens: !readOnly,
+                    allowInput: !readOnly,
                 }}
                 onChange={(dates) => {
                     if (dates.length > 0) {

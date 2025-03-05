@@ -12,7 +12,7 @@ import Image from 'next/image';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '../common/button/form';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '../common/button/form';
 import RegisterButton from '../common/datatable/register-button';
 import { FormField } from '../common/form/FormField';
 import CheckModal from '../common/modal/check-modal';
@@ -45,7 +45,7 @@ const ComponentsStandardVideoList = () => {
         videoId: 1,
         title: '',
         videoType: '',
-        publishedDate: '',
+        publishedDate: new Date().toISOString(),
         activeFlag: 'Y',
         url: '',
     };
@@ -201,6 +201,8 @@ const ComponentsStandardVideoList = () => {
         } catch (error) {
             console.error('Error deleting video:', error);
         }
+
+        setIsDeleteModalOpen(false);
     };
 
     const fetchVideos = async (page: number) => {
@@ -478,6 +480,7 @@ const ComponentsStandardVideoList = () => {
 
                                             <div className="mt-4 flex justify-end gap-2">
                                                 <ListFormButton type="button" onClick={() => setModalOpen(false)} text={editmode ? '목록' : '취소'} />
+                                                {editmode ? <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} text="삭제" /> : null}
                                                 {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>

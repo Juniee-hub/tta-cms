@@ -357,19 +357,21 @@ const EmployeeAccessListTable = () => {
                         FetchTooltipContent(record);
                     }}
                 >
-                    {record.auths?.length > 0 ? (
-                        <UnderlineButton
-                            onClick={() => handleOpenDetail(record.loginId)}
-                            text={record.auths?.map((auth) => auth.authName).join(', ')}
-                            span_className="underline cursor-pointer text-blue-500 hover:text-blue-700 block truncate"
-                        />
-                    ) : (
-                        <UnderlineButton
-                            onClick={() => handleOpenDetail(record.loginId)}
-                            text="부여된 권한이 없습니다"
-                            span_className="underline cursor-pointer text-black hover:text-black/50 block truncate"
-                        />
-                    )}
+                    <span>
+                        {record.auths?.length > 0 ? (
+                            <UnderlineButton
+                                onClick={() => handleOpenDetail(record.loginId)}
+                                text={record.auths?.map((auth) => auth.authName).join(', ')}
+                                span_className="underline cursor-pointer text-blue-500 hover:text-blue-700 block truncate"
+                            />
+                        ) : (
+                            <UnderlineButton
+                                onClick={() => handleOpenDetail(record.loginId)}
+                                text="부여된 권한이 없습니다"
+                                span_className="underline cursor-pointer text-black hover:text-black/50 block truncate"
+                            />
+                        )}
+                    </span>
                 </Tippy>
             ),
         },
@@ -472,18 +474,20 @@ const EmployeeAccessListTable = () => {
                                                 <FormField.Input label="부서" id="department" value={formData.department} className="pointer-events-none" required maxLength={100} />
                                                 <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">
                                                     <label className="min-w-[6.25rem] shrink-0 font-bold md:pt-2">선택된 권한</label>
-                                                    <div className="mb-8 h-20 w-full rounded-md border border-tta-color/border-input-fill p-2 md:flex-1">
+                                                    <div className="mb-8 min-h-[5rem] w-full rounded-md border border-tta-color/border-input-fill p-2 md:flex-1">
                                                         {manageAuths2.length === 0 ? (
                                                             <p>선택된 권한이 없습니다.</p>
                                                         ) : (
-                                                            manageAuths2.map((auth, idx) => (
-                                                                <div key={idx} className="mb-2 mr-2 inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
-                                                                    {auth.authName}
-                                                                    <button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
-                                                                        X
-                                                                    </button>
-                                                                </div>
-                                                            ))
+                                                            <div className="flex flex-wrap gap-2">
+                                                                {manageAuths2.map((auth, idx) => (
+                                                                    <div key={idx} className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
+                                                                        {auth.authName}
+                                                                        <button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
+                                                                            X
+                                                                        </button>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
                                                         )}
                                                     </div>
                                                 </div>

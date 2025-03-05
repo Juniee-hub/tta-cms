@@ -86,6 +86,10 @@ export interface PopupRequestEditDTO {
     deleteFileIds: number[];
 }
 
+export interface DeletePopupRequest {
+    popupId: number;
+}
+
 export interface StdScheduleSiteRequest {
     showFlagId: number;
 }
@@ -223,6 +227,10 @@ export interface UpdatePrivacyRequest {
     content: string; // Updated content of the privacy policy (rich text)
     activeFlag: string; // Whether the privacy policy is active
     displayOrder: number | string; // Display order of the privacy policy
+}
+
+export interface DeletePrivacyRequest {
+    privacyPolicyId: number; // ID of the privacy policy being deleted
 }
 
 export interface GetUserInfosRequest {
@@ -665,6 +673,10 @@ export interface UpdateIpInfoRequest {
     name: string;
     ipAddr: string;
     permitFlag: string;
+}
+
+export interface DeleteIpInfoRequest {
+    ipId: number;
 }
 
 export interface SurveysRequest {
