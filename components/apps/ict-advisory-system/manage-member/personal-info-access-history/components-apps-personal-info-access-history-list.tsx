@@ -40,31 +40,31 @@ const PersonalInfoAccessHistoryTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'targetUserId',
             title: '정보주체 ID',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'targetUserName',
             title: '정보주체 이름',
-            width: 75,
+            // width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'creatorId',
             title: '취급자 ID',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'creatorName',
             title: '취급자 이름',
-            width: 75,
+            // width: 100,
             textAlign: 'center',
         },
         {
@@ -76,19 +76,19 @@ const PersonalInfoAccessHistoryTable = () => {
         {
             accessor: 'purpose',
             title: '열람 목적',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'taskUserIp',
             title: '접속지',
-            width: 75,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'createdDate',
             title: '접속일시',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (row) => {
                 const date = row.createdDate.split(' ')[0];
