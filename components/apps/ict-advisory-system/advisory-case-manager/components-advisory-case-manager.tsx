@@ -24,6 +24,9 @@ import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { Group, Pagination } from '@mantine/core';
+import { ClassNames } from '@emotion/react';
+import { size } from 'lodash';
 import RegisterButton from '@/components/common/datatable/register-button';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
@@ -531,6 +534,40 @@ const AdvisoryCaseManagerListTable = () => {
                 ))}
             </div>
 
+            <div className="mb-4 flex items-center justify-end gap-2 px-4">
+                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
+                    등록
+                </button>
+            </div>
+
+            <div className="mb-5 flex w-full flex-col justify-center items-center">
+                <Pagination
+                    total={totalPages}
+                    value={page}
+                    onChange={setPage}
+                    withEdges
+                    getItemProps={(pageNum) => ({
+                        component: 'button',
+                        onClick: () => goToPage(pageNum),
+                        style: pageNum === page ? { backgroundColor: '#1c7ed6', color: 'white' } : { border: '1px solid #dee2e6' },
+                    })}
+                    getControlProps={(control) => {
+                        const commonStyles = { border: '1px solid #dee2e6' };
+                        if (control === 'first') {
+                          return { component: 'button', onClick: goToFirstPage, style: commonStyles };
+                        }
+                        if (control === 'last') {
+                          return { component: 'button', onClick: goToLastPage, style: commonStyles };
+                        }
+                        if (control === 'next') {
+                          return { component: 'button', onClick: nextPage, disabled: page === totalPages, style: commonStyles};
+                        }
+                        if (control === 'previous') {
+                          return { component: 'button', onClick: prevPage, disabled: page === 1, style: commonStyles };
+                        }
+                        return {};
+                      }}
+                />
             <div className="mb-5">
                 <div className="flex w-full flex-col justify-center">
                     <ul className="m-auto mb-4 inline-flex flex-wrap items-center justify-center gap-1 px-2">
