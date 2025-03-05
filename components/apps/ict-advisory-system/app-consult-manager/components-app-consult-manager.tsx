@@ -1331,7 +1331,7 @@ const AppConsultManagerListTable = () => {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="mt-4 flex items-center justify-end gap-1">
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                             <button
                                                                 type="button"
                                                                 className="tta-btn tta-btn--md tta-btn-secondary"
@@ -1554,7 +1554,7 @@ const AppConsultManagerListTable = () => {
                                                         </div>
                                                     </div>
 
-                                                    <div className="mt-4 flex items-center justify-end gap-1">
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
                                                         <button
                                                             type="button"
                                                             className="tta-btn tta-btn--md tta-btn-secondary"
@@ -1814,7 +1814,7 @@ const AppConsultManagerListTable = () => {
                                                             onPageChange={(newPage) => setPage(newPage)}
                                                         />
 
-                                                        <div className="mb-4 mt-4 flex items-center justify-end gap-1">
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                             {/* <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)}>
                                                                 다운로드
                                                             </button>
@@ -2058,7 +2058,7 @@ const AppConsultManagerListTable = () => {
                                                                                             </div>
                                                                                         </div>
 
-                                                                                        <div className="mt-4 flex items-center justify-center gap-1">
+                                                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                                                             <button
                                                                                                 type="button"
                                                                                                 className="tta-btn tta-btn--md tta-btn-primary"
@@ -2321,7 +2321,7 @@ const AppConsultManagerListTable = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="flex justify-center">
+                                            <div className="mt-4 flex items-center justify-end">
                                                 <button
                                                     className="tta-btn tta-btn--md tta-btn-tertiary"
                                                     onClick={() => {
@@ -2366,7 +2366,7 @@ const AppConsultManagerListTable = () => {
                                             value={selectedCnsutApp?.rejctReason || ''}
                                             disabled={true}
                                         />
-                                        <div className="mt-4 flex justify-center sm:mt-6">
+                                        <div className="mt-4 flex items-center justify-end sm:mt-6">
                                             <button
                                                 type="button"
                                                 className="btn btn-success px-6 py-2 text-white"

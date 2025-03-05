@@ -41,6 +41,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const defaultFilters = {
     keyword: '',
@@ -766,12 +767,13 @@ const TechnologyClassifyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <DataTableWrapper columns={columns} data={techCatesList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-                <div className="mb-4 flex items-center justify-end gap-2">
+                {/* <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreate()}>
                         신규 등록
                     </button>
-                </div>
+                </div> */}
+                <RegisterButton onClick={() => handleClickCreate()} />
+                <DataTableWrapper columns={columns} data={techCatesList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog
                         as="div"
@@ -1027,7 +1029,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         </div>
                                                     )}
                                                     {isEdit ? (
-                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateTechCate()}>
                                                                 수정
                                                             </button>
@@ -1036,7 +1038,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateTechCate()}>
                                                                 등록
                                                             </button>
@@ -1112,7 +1114,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                     page={page}
                                                     onPageChange={(newPage) => setPage(newPage)}
                                                 />
-                                                <div className="mt-6 flex items-center justify-end gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={() => handleClickCreateMainCate()}>
                                                         등록
                                                     </button>
@@ -1176,7 +1178,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                     onPageChange={(newPage) => setPage(newPage)}
                                                 />
 
-                                                <div className="mt-6 flex items-center justify-end gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSubCate()}>
                                                         등록
                                                     </button>
@@ -1294,7 +1296,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 {isEdit ? (
-                                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateMainCate()}>
                                                             수정
                                                         </button>
@@ -1303,7 +1305,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateMainCate()}>
                                                             등록
                                                         </button>
@@ -1407,7 +1409,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                     }}
                                                 />
                                                 {isEdit ? (
-                                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSubCate()}>
                                                             수정
                                                         </button>
@@ -1416,7 +1418,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSubCate()}>
                                                             등록
                                                         </button>

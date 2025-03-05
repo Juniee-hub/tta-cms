@@ -21,6 +21,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -351,6 +352,12 @@ const AnnouncementListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
+                {/* <div className="mb-5 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
+                        등록
+                    </button>
+                </div> */}
+                <RegisterButton onClick={handleRegisterClick} />
                 <div className="mb-4 flex flex-wrap gap-4">
                     {showFilters && (
                         <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
@@ -399,12 +406,6 @@ const AnnouncementListTable = () => {
                     )}
                 </div>
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-
-                <div className="mb-5 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
-                        등록
-                    </button>
-                </div>
 
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog
@@ -605,7 +606,7 @@ const AnnouncementListTable = () => {
                                                         </div>
                                                     </div>
 
-                                                    <div className="mt-8 flex items-center justify-end gap-2">
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditNotice}>
                                                             수정
                                                         </button>
@@ -835,7 +836,7 @@ const AnnouncementListTable = () => {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="mt-8 flex items-center justify-center gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     {/* <button
                                                         type="button"
                                                         className="btn btn-primary text-nowrap"

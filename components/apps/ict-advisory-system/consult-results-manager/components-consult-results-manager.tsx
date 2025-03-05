@@ -1074,7 +1074,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className={`mt-8 flex items-center justify-end`}>
+                                                        <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                                 목록
                                                             </button>
@@ -1238,7 +1238,7 @@ const AppConsultResultManagerListTable = () => {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                    <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                         <button
                                                             type="button"
                                                             className="tta-btn tta-btn--md tta-btn-secondary"
@@ -1354,7 +1354,7 @@ const AppConsultResultManagerListTable = () => {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                    <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                         <button
                                                             type="button"
                                                             className="tta-btn tta-btn--md tta-btn-secondary"
@@ -1562,7 +1562,7 @@ const AppConsultResultManagerListTable = () => {
                                                             onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value })}
                                                         />
 
-                                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                        <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                             <button
                                                                 type="button"
                                                                 className="tta-btn tta-btn--md tta-btn-primary"
@@ -1660,7 +1660,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                     onPageChange={(p) => setCnsutChangeManagerPage(p)}
                                                                                     minHeight={250}
                                                                                 />
-                                                                                <div className={`mt-4 flex items-center justify-center`}>
+                                                                                <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal2(false)}>
                                                                                         닫기
                                                                                     </button>

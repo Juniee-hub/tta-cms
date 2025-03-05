@@ -1172,7 +1172,7 @@ const ConsultScheduleListTable = () => {
                                                         찾아보기
                                                     </button>
                                                 </div>
-                                                <div className="flex items-center justify-center gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <CreateFormButton type="submit" onClick={() => setIsSubmitted(true)} />
                                                     <ListFormButton type="button" onClick={handleCreateCancelSchedule} />
                                                 </div>
@@ -1429,7 +1429,7 @@ const ConsultScheduleListTable = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="flex justify-center">
+                                            <div className="mt-4 flex items-center justify-end">
                                                 <button
                                                     className="tta-btn tta-btn--md tta-btn-primary"
                                                     onClick={() => {
