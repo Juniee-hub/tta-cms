@@ -446,7 +446,7 @@ const EnterpriseListTable = () => {
         {
             accessor: 'progressStatusNm',
             title: '진행상태',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
