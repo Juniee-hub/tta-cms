@@ -979,7 +979,7 @@ const ExpertListTable = () => {
                                                         setExpertApp((prev) => ({ ...prev, additionalInfo: e.target.value }));
                                                     }}
                                                     error={errorsCustom.content}
-                                                    site="advisory"
+                                                    site="cnsut"
                                                     editorConfig={{
                                                         id: 'content',
                                                         initData: expertApp?.additionalInfo || '',

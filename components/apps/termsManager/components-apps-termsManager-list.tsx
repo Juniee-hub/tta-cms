@@ -409,6 +409,7 @@ const TermsManagerListTable = () => {
                                                     value={formData.content}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
                                                     required
+                                                    site="portal"
                                                     error={errors.content}
                                                     editorConfig={{
                                                         id: 'content',

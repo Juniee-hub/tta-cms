@@ -181,6 +181,7 @@ const ComponentsAnnouncementsEdit = ({ isOpen, onClose, onSubmit, initialData, o
                                     id: 'content',
                                     initData: formData.content || '',
                                 }}
+                                site="portal"
                                 minWidth="min-w-[7.00rem]"
                             />
                         );

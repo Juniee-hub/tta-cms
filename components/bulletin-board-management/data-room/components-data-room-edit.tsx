@@ -125,6 +125,7 @@ const ComponentsDataRoomEdit = ({ isOpen, onClose, onSubmit, initialData, onDele
                             <FormField.WebEditor
                                 label="내용"
                                 id="content"
+                                site="portal"
                                 value={formData.content || ''}
                                 editorConfig={{
                                     id: 'content',
