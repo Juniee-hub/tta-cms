@@ -67,6 +67,31 @@ const ManagerListTable = () => {
 
     const columns = [
         {
+            accessor: 'select',
+            title: '선택',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5 ml-2">
+                        <input
+                            type="checkbox"
+                            className="h-4 w-4 cursor-pointer"
+                            checked={selectedAdmin === row}
+                            onChange={() => {
+                                if (selectedAdmin === row) {
+                                    setSelectedAdmin(null);
+                                } else {
+                                    setSelectedAdmin(row);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
+                </div>
+            ),
+        },
+        {
             accessor: 'rowNum',
             title: '번호',
             width: 100,
@@ -99,31 +124,34 @@ const ManagerListTable = () => {
                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
             },
         },
-        {
-            accessor: 'select',
-            title: '선택',
-            width: 100,
-            textAlign: 'center',
-            render: (row) => (
-                <div className="flex items-center justify-center">
-                    <input
-                        type="checkbox"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={selectedAdmin === row}
-                        onChange={() => {
-                            if (selectedAdmin === row) {
-                                setSelectedAdmin(null);
-                            } else {
-                                setSelectedAdmin(row);
-                            }
-                        }}
-                    />
-                </div>
-            ),
-        },
     ];
 
     const columns2 = [
+        {
+            accessor: 'select',
+            title: '선택',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5 ml-2">
+                        <input
+                            type="checkbox"
+                            className="h-4 w-4 cursor-pointer"
+                            checked={targetAdmin === row}
+                            onChange={() => {
+                                if (targetAdmin === row) {
+                                    setTargetAdmin(null);
+                                } else {
+                                    setTargetAdmin(row);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
+                </div>
+            ),
+        },
         {
             accessor: 'rowNum',
             title: '번호',
@@ -156,28 +184,6 @@ const ManagerListTable = () => {
             render: (row) => {
                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
             },
-        },
-        {
-            accessor: 'select',
-            title: '선택',
-            width: 100,
-            textAlign: 'center',
-            render: (row) => (
-                <div className="flex items-center justify-center">
-                    <input
-                        type="checkbox"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={targetAdmin === row}
-                        onChange={() => {
-                            if (targetAdmin === row) {
-                                setTargetAdmin(null);
-                            } else {
-                                setTargetAdmin(row);
-                            }
-                        }}
-                    />
-                </div>
-            ),
         },
     ];
 

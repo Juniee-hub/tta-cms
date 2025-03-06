@@ -349,7 +349,7 @@ const EnterpriseListTable = () => {
         {
             accessor: 'select',
             title: '선택',
-            width: 100,
+            width: 75,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
@@ -423,7 +423,11 @@ const EnterpriseListTable = () => {
             title: '이력관리',
             width: 100,
             textAlign: 'center',
-            render: (row) => <SecondaryButton text="이력보기" onClick={() => handleRowClickLog(row)} />,
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <SecondaryButton text="이력보기" onClick={() => handleRowClickLog(row)} />
+                </div>
+            ),
         },
     ] as DataTableColumn[];
 

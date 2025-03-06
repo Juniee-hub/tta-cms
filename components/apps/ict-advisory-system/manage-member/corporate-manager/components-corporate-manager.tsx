@@ -159,9 +159,9 @@ const ComponentsCorporateManager = () => {
     };
 
     const handleRowClick = async (row) => {
-        setModal2(true);
         await setSelectedCompManager(row);
         await fetchCompManagerData(row.memberId);
+        setModal2(true);
         // setActivePage1(true);
     };
 
@@ -171,9 +171,21 @@ const ComponentsCorporateManager = () => {
         setModal2(true);
     };
 
-    const handleInitCompManager = () => {
+    const handleCloseModal2 = () => {
         setModal2(false);
+        setTimeout(() => {
+            setSelectedCompManager(null);
+            setCompManager(null);
+        }, 100);
     };
+
+    // const handleInitCompManager = () => {
+    //     setModal2(false);
+    //     setTimeout(() => {
+    //         setSelectedCompManager(null);
+    //         setCompManager(null);
+    //     }, 100);
+    // };
 
     const handleConfirmReject = () => {
         if (!selectedCompManager) return;
@@ -222,6 +234,31 @@ const ComponentsCorporateManager = () => {
 
     const columns = [
         {
+            accessor: 'activate',
+            title: '선택',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5 ml-2">
+                        <input
+                            type="checkbox"
+                            className="h-4 w-4 cursor-pointer"
+                            checked={checkedManagers.some((manager) => manager.memberId === row.memberId)}
+                            onChange={() => {
+                                if (checkedManagers.some((manager) => manager.memberId === row.memberId)) {
+                                    setCheckedManagers(checkedManagers.filter((manager) => manager.memberId !== row.memberId));
+                                } else {
+                                    setCheckedManagers([...checkedManagers, { memberId: row.memberId }]);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
+                </div>
+            ),
+        },
+        {
             accessor: 'rowNum',
             title: '번호',
             width: 100,
@@ -235,12 +272,8 @@ const ComponentsCorporateManager = () => {
             render: (row) => (
                 <UnderlineButton
                     onClick={() => handleRowClick(row)}
-                    text={row.name as ReactNode}
-                    span_className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`}
+                    text={row.name}
                 />
-                // <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`} onClick={() => handleRowClick(row)}>
-                //     {row.name as ReactNode}
-                // </div>
             ),
         },
         {
@@ -255,12 +288,16 @@ const ComponentsCorporateManager = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div
-                    className={`${row.statusNm === '담당자변경신청' ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}`}
-                    onClick={() => row.statusNm === '담당자변경신청' && handleRowClickChangeManager(row)}
-                >
-                    {row.statusNm}
-                </div>
+                <>
+                    {row.statusNm === '담당자변경신청' ? (
+                        <UnderlineButton
+                            onClick={() => handleRowClickChangeManager(row)}
+                            text={row.statusNm}
+                        />
+                    ) : (
+                        row.statusNm
+                    )}
+                </>
             ),
         },
         {
@@ -269,28 +306,6 @@ const ComponentsCorporateManager = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => <div>{row.updatedDate.split('T')[0]}</div>,
-        },
-        {
-            accessor: 'activate',
-            title: '선택',
-            width: 100,
-            textAlign: 'center',
-            render: (row) => (
-                <div className="flex items-center justify-center">
-                    <input
-                        type="checkbox"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={checkedManagers.some((manager) => manager.memberId === row.memberId)}
-                        onChange={() => {
-                            if (checkedManagers.some((manager) => manager.memberId === row.memberId)) {
-                                setCheckedManagers(checkedManagers.filter((manager) => manager.memberId !== row.memberId));
-                            } else {
-                                setCheckedManagers([...checkedManagers, { memberId: row.memberId }]);
-                            }
-                        }}
-                    />
-                </div>
-            ),
         },
     ];
 
@@ -455,7 +470,7 @@ const ComponentsCorporateManager = () => {
                 </Transition>
 
                 <Transition appear show={modal2} as={Fragment}>
-                    <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                    <Dialog as="div" open={modal2} onClose={handleCloseModal2}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -479,20 +494,20 @@ const ComponentsCorporateManager = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={handleInitCompManager} />
+                                        <ModalCloseButton handleCloseModal={handleCloseModal2} />
 
                                         <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '담당자변경신청' : '기업 담당자 상세'} />
 
                                         <div className="w-full overflow-x-auto">
                                             <table className="w-full table-fixed border">
                                                 <colgroup>
-                                                    <col style={{ width: 160, minWidth: 160 }} />
-                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 120, minWidth: 120 }} />
+                                                    <col style={{ width: 140, minWidth: 140 }} />
                                                     <col style={{ width: 'auto', minWidth: 200 }} />
                                                 </colgroup>
                                                 <tbody>
                                                     <tr>
-                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-left">
+                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-center">
                                                             기업 정보
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left">기관명</th>
@@ -512,7 +527,7 @@ const ComponentsCorporateManager = () => {
                                                     </tr>
 
                                                     <tr>
-                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-left">
+                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-center">
                                                             담당자 정보
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left">담당자 성명</th>
@@ -541,7 +556,7 @@ const ComponentsCorporateManager = () => {
 
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (
                                             <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton type="button" onClick={handleInitCompManager} />
+                                                <ListFormButton type="button" onClick={handleCloseModal2} />
                                                 <DeleteFormButton text="반려" type="button" onClick={() => setModal1(true)} />
                                                 <UpdateFormButton
                                                     type="button"
@@ -555,7 +570,7 @@ const ComponentsCorporateManager = () => {
                                             </div>
                                         ) : compManager?.statusNm === '활동정지' ? (
                                             <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton type="button" onClick={handleInitCompManager} />
+                                                <ListFormButton type="button" onClick={handleCloseModal2} />
                                                 <UpdateFormButton
                                                     type="button"
                                                     text="활동재개"
@@ -568,7 +583,7 @@ const ComponentsCorporateManager = () => {
                                             </div>
                                         ) : (
                                             <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton type="button" onClick={handleInitCompManager} />
+                                                <ListFormButton type="button" onClick={handleCloseModal2} />
                                                 <DeleteFormButton
                                                     type="button"
                                                     text="활동중지"
@@ -579,7 +594,7 @@ const ComponentsCorporateManager = () => {
                                                             handleConfirmAction(359, '');
                                                             handleUpdateCompManagerStatus(359, '');
                                                         } else {
-                                                            setModal2(false);
+                                                            handleCloseModal2();
                                                         }
                                                     }}
                                                 />
@@ -601,7 +616,7 @@ const ComponentsCorporateManager = () => {
                             onClose={() => setIsDeleteModalOpen(false)}
                             onConfirm={() => {
                                 handleUpdateChangeManagerStatus(numberStatus, rejectReason);
-                                setModal2(false);
+                                handleCloseModal2();
                             }}
                             title="요청 확인"
                             message="반려하시겠습니까?"
@@ -618,7 +633,7 @@ const ComponentsCorporateManager = () => {
                             onClose={() => setIsDeleteModalOpen(false)}
                             onConfirm={() => {
                                 handleUpdateCompManagerStatus(numberStatus, rejectReason);
-                                setModal2(false);
+                                handleCloseModal2();
                             }}
                             title="요청 확인"
                             message="활동중지하시겠습니까?"
