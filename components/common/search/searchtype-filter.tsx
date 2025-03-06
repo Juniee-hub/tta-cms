@@ -1,6 +1,7 @@
 import Select from 'react-select';
 import DatePicker from '../datepicker/date-picker';
 import { OptionSelectItem, selectStyles } from '@/utils/select';
+import { DatePickerPeriodFilter } from './datepicker-filter';
 
 interface SearchConditionOption {
     accessor: string;
@@ -16,7 +17,12 @@ interface SearchConditionFilterProps {
     onKeywordChange: (value: string) => void;
     onKeyPress?: (e: React.KeyboardEvent) => void;
     placeholder?: string;
+    className?: string;
     DateParams?: string[];
+    startDate?: string;
+    endDate?: string;
+    onStartDateChange?: (value: string) => void;
+    onEndDateChange?: (value: string) => void;
 }
 
 export const SearchConditionFilter = ({
@@ -28,7 +34,12 @@ export const SearchConditionFilter = ({
     onKeywordChange,
     onKeyPress,
     placeholder = '검색어 입력',
+    className = 'relative z-10',
     DateParams,
+    startDate,
+    endDate,
+    onStartDateChange,
+    onEndDateChange,
 }: SearchConditionFilterProps) => {
     const handleSelectChange = (selectedOption: OptionSelectItem | null) => {
         if (selectedOption) {
@@ -37,7 +48,7 @@ export const SearchConditionFilter = ({
     };
 
     return (
-        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+        <div className={`flex flex-col gap-4 md:flex-row md:items-center ${className}`}>
             <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">{label}</label>
             <Select
                 className="tta-select"
@@ -47,13 +58,22 @@ export const SearchConditionFilter = ({
                 styles={selectStyles}
                 components={{ IndicatorSeparator: () => null }}
                 onChange={handleSelectChange}
-                defaultValue={{ label: options[0].title, value: options[0].accessor }}
-                // isDisabled={true}
+                value={{ label: options.find(opt => opt.accessor === searchType)?.title || options[0].title, 
+                        value: searchType || options[0].accessor }}
             />
             {!DateParams?.includes(searchType) && (
                 <input type="text" className="tta-input tta-input--md md:flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
             )}
-            {DateParams?.includes(searchType) && <DatePicker value={keyword} onChange={(date) => onKeywordChange(date.toISOString())} />}
+            {DateParams?.includes(searchType) && 
+                <DatePickerPeriodFilter 
+                    label={label} 
+                    startDate={startDate || new Date().toISOString()}
+                    endDate={endDate || new Date().toISOString()}
+                    startDateChange={(date) => onStartDateChange?.(date)}
+                    endDateChange={(date) => onEndDateChange?.(date)}
+                    noLabel={true}
+                />
+            }
         </div>
     );
 };

@@ -312,7 +312,7 @@ const CodeManagerListTable = () => {
             // width: 200,
             textAlign: 'center',
             hidden: hideCols.includes('classifycode_desc'),
-            render: (record) => <div className="whitespace-normal break-words text-left">{record.classifycode_desc}</div>,
+            // render: (record) => <div className="whitespace-normal break-words text-left">{record.classifycode_desc}</div>,
         },
         {
             accessor: 'manage',
@@ -321,8 +321,8 @@ const CodeManagerListTable = () => {
             textAlign: 'center',
             render: (record: RowData) => (
                 <div className="flex justify-center gap-4">
-                    <EditButton text="수정" onClick={() => handleRowClick(record as RowData)} />
                     <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
+                    <EditButton text="수정" onClick={() => handleRowClick(record as RowData)} />
                 </div>
             ),
         },

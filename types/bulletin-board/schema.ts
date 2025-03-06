@@ -18,7 +18,9 @@ const FileTypeSchema =z.object({
 export const AnnouncementFormSchema = z.object({
     // registDate: z.string().min(1, { message: '등록일을 선택해주세요' }).metadata({ label: '등록일' }),
      
-    title: z.string()
+    title: z.string({
+        required_error: '제목을 입력해주세요',
+    })
         .min(1, { message: '제목을 입력해주세요' })
         .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
@@ -28,10 +30,10 @@ export const AnnouncementFormSchema = z.object({
         required_error: '표출여부를 선택해주세요',
     }).describe('표출여부'),
 
-    content: z.string()
+    content: z.string({
+        required_error: '내용을 입력해주세요',
+    })
         .min(1, { message: '내용을 입력해주세요' })
-        // .max(2000, { message: '내용은 최대 2000자까지 입력 가능합니다' })
-        // .refine(oracleMaxLength(6000), { message: '내용은 최대 2000자까지 입력 가능합니다' })
         .describe('내용'),
 
     files: z.array(FileTypeSchema)
@@ -46,29 +48,31 @@ export const AnnouncementFormSchema = z.object({
 export const AnnouncementUpdateFormSchema = z.object({
     boardId: z.number()
         .describe('boardId'),
+    siteCodeId: z.number()
+        .describe('siteCodeId'),
     title: z.string()
         .min(1, { message: '제목을 입력해주세요' })
         .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
-
     createdDate: z.string()
-        .describe('등록일'),
+    .describe('등록일'),
     updatedDate: z.string()
-        .describe('수정일'),
+    .describe('수정일'),
     creator: z.string()
-        .describe('작성자'),
+    .describe('작성자'),
     creatorNm: z.string()
-        .describe('작성자명'),
+    .describe('작성자명'),
 
     potShowFlag: z.enum(['Y', 'N'], {
         required_error: '표출여부를 선택해주세요',
     }).describe('표출여부'),
 
-    content: z.string()
-        .min(1, { message: '내용을 입력해주세요' })
-        .describe('내용'),
-
+    content: z.string({
+            required_error: '내용을 입력해주세요',
+        })
+    .min(1, { message: '내용을 입력해주세요' })
+    .describe('내용'),
     files: z.array(FileTypeSchema)
     .optional()
     .describe('첨부파일'),

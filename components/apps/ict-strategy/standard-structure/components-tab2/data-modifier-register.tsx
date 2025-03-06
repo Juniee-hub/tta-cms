@@ -45,13 +45,13 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     const [modelvalueForRegister, setModelvalueForRegister] = useState<number>(0);
 
     // LevelDropDownResponse
-    const [level1DropDown, setLevel1DropDown] = useState<any[]>([{ levelId: 0, name: '1차 분류값 선택', hidden: true }]);
-    const [level2DropDown, setLevel2DropDown] = useState<any[]>([{ levelId: 0, name: '2차 분류값 선택', hidden: true }]);
-    const [level3DropDown, setLevel3DropDown] = useState<any[]>([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
-    const [level4DropDown, setLevel4DropDown] = useState<any[]>([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
-    const [level5DropDown, setLevel5DropDown] = useState<any[]>([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
-    const [level6DropDown, setLevel6DropDown] = useState<any[]>([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
-    const [level7DropDown, setLevel7DropDown] = useState<any[]>([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+    const [level1DropDown, setLevel1DropDown] = useState<any[]>([]);
+    const [level2DropDown, setLevel2DropDown] = useState<any[]>([]);
+    const [level3DropDown, setLevel3DropDown] = useState<any[]>([]);
+    const [level4DropDown, setLevel4DropDown] = useState<any[]>([]);
+    const [level5DropDown, setLevel5DropDown] = useState<any[]>([]);
+    const [level6DropDown, setLevel6DropDown] = useState<any[]>([]);
+    const [level7DropDown, setLevel7DropDown] = useState<any[]>([]);
 
     const [level1Value, setLevel1Value] = useState<number | null>(null);
     const [level2Value, setLevel2Value] = useState<number | null>(null);
@@ -119,42 +119,42 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                 case 1:
                     setLevel1DropDown((prev) => [...prev, ...response]);
                     // 상위 레벨이 변경되면 하위 레벨 초기화
-                    setLevel2DropDown([{ levelId: 0, name: '2차 분류값 선택', hidden: true }]);
-                    setLevel3DropDown([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
-                    setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
-                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
-                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
-                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+                    setLevel2DropDown([]);
+                    setLevel3DropDown([]);
+                    setLevel4DropDown([]);
+                    setLevel5DropDown([]);
+                    setLevel6DropDown([]);
+                    setLevel7DropDown([]);
                     break;
                 case 2:
                     setLevel2DropDown((prev) => [...prev, ...response]);
-                    setLevel3DropDown([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
-                    setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
-                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
-                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
-                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+                    setLevel3DropDown([]);
+                    setLevel4DropDown([]);
+                    setLevel5DropDown([]);
+                    setLevel6DropDown([]);
+                    setLevel7DropDown([]);
                     break;
                 case 3:
                     setLevel3DropDown((prev) => [...prev, ...response]);
-                    setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
-                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
-                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
-                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+                    setLevel4DropDown([]);
+                    setLevel5DropDown([]);
+                    setLevel6DropDown([]);
+                    setLevel7DropDown([]);
                     break;
                 case 4:
                     setLevel4DropDown((prev) => [...prev, ...response]);
-                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
-                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
-                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+                    setLevel5DropDown([]);
+                    setLevel6DropDown([]);
+                    setLevel7DropDown([]);
                     break;
                 case 5:
                     setLevel5DropDown((prev) => [...prev, ...response]);
-                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
-                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+                    setLevel6DropDown([]);
+                    setLevel7DropDown([]);
                     break;
                 case 6:
                     setLevel6DropDown((prev) => [...prev, ...response]);
-                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+                    setLevel7DropDown([]);
                     break;
                 case 7:
                     setLevel7DropDown((prev) => [...prev, ...response]);
@@ -253,13 +253,13 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         setLevel5Value(0);
         setLevel6Value(0);
         setLevel7Value(0);
-        setLevel1DropDown([{ levelId: 0, name: '1차 분류값 선택', hidden: true }]);
-        setLevel2DropDown([{ levelId: 0, name: '2차 분류값 선택', hidden: true }]);
-        setLevel3DropDown([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
-        setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
-        setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
-        setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
-        setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+        setLevel1DropDown([]);
+        setLevel2DropDown([]);
+        setLevel3DropDown([]);
+        setLevel4DropDown([]);
+        setLevel5DropDown([]);
+        setLevel6DropDown([]);
+        setLevel7DropDown([]);
     };
 
     useEffect(() => {
@@ -338,7 +338,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }));
                                                         setLevel1Value(Number(value));
                                                     }}
-                                                    disabled={!level1DropDown || level1DropDown?.length === 1 || modelvalueForRegister === 0}
+                                                    disabled={!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -358,7 +358,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }));
                                                         setLevel2Value(Number(value));
                                                     }}
-                                                    disabled={!level2DropDown || level2DropDown?.length === 1 || level1Value === (0 || null)}
+                                                    disabled={!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -378,7 +378,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }));
                                                         setLevel3Value(Number(value));
                                                     }}
-                                                    disabled={!level3DropDown || level3DropDown?.length === 1 || level2Value === (0 || null)}
+                                                    disabled={!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -398,7 +398,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }));
                                                         setLevel4Value(Number(value));
                                                     }}
-                                                    disabled={!level4DropDown || level4DropDown?.length === 1 || level3Value === (0 || null)}
+                                                    disabled={!level4DropDown || level4DropDown?.length === 0 || level3Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -418,7 +418,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }));
                                                         setLevel5Value(Number(value));
                                                     }}
-                                                    disabled={!level5DropDown || level5DropDown?.length === 1 || level4Value === (0 || null)}
+                                                    disabled={!level5DropDown || level5DropDown?.length === 0 || level4Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -438,7 +438,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }));
                                                         setLevel6Value(Number(value));
                                                     }}
-                                                    disabled={!level6DropDown || level6DropDown?.length == 1 || level5Value === (0 || null)}
+                                                    disabled={!level6DropDown || level6DropDown?.length === 0 || level5Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -458,7 +458,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }));
                                                         setLevel7Value(Number(value));
                                                     }}
-                                                    disabled={!level7DropDown || level7DropDown?.length === 1 || level6Value === (0 || null)}
+                                                    disabled={!level7DropDown || level7DropDown?.length === 0 || level6Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 

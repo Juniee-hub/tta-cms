@@ -1,6 +1,6 @@
 'use client';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { UnderlineButton, DeleteButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -325,11 +325,11 @@ const TTAStaffManagerListTable = () => {
             title: '이름',
             // width: 100,
             textAlign: 'center',
-            render: (record: UserInfo) => (
-                <div className="flex justify-center">
-                    <UnderlineButton onClick={() => openUserDetail(record.loginId)} text={record.name} />
-                </div>
-            ),
+            // render: (record: UserInfo) => (
+            //     <div className="flex justify-center">
+            //         <UnderlineButton onClick={() => openUserDetail(record.loginId)} text={record.name} />
+            //     </div>
+            // ),
         },
         {
             accessor: 'company',
@@ -370,18 +370,18 @@ const TTAStaffManagerListTable = () => {
         {
             accessor: 'delete',
             title: '관리',
-            width: 100,
+            width: 150,
             // hidden: hideCols.includes('delete'),
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="flex justify-center">
-                    <DeleteFormButton
-                        className="tta-btn tta-btn--sm tta-btn-delete"
+                <div className="flex justify-center items-center gap-2">
+                    <DeleteButton
                         onClick={() => {
                             setIsDeleteModalOpen(true);
                             setLoginId(record.loginId);
                         }}
                     />
+                    <EditButton text="수정" onClick={() => openUserDetail(record.loginId)} />
                 </div>
             ),
         },
@@ -394,8 +394,11 @@ const TTAStaffManagerListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="flex justify-center">
-                    <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5 ml-2">
+                        <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
                 </div>
             ),
         },

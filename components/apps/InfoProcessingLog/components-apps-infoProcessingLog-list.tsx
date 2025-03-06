@@ -38,7 +38,7 @@ const InfoProcessingLogListTable = () => {
     const [auditShowLogs, setShowAuditLogs] = useState<AuditLog[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [page, setPage] = useState(1);
-    const pageSize = 20;
+    const pageSize = 10;
 
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);

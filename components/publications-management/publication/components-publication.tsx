@@ -349,7 +349,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         {
             accessor: 'category',
             title: '구분',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             hidden: category_list.length === 0,
         },
@@ -358,14 +358,14 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             // width: 250,
             textAlign: 'left',
-            render: (record: Publication) => (
-                <UnderlineButton
-                    onClick={() => {
-                        handlePublicationDetail(record);
-                    }}
-                    text={record.title}
-                />
-            ),
+            // render: (record: Publication) => (
+            //     <UnderlineButton
+            //         onClick={() => {
+            //             handlePublicationDetail(record);
+            //         }}
+            //         text={record.title}
+            //     />
+            // ),
         },
         {
             accessor: 'publishedDate',
@@ -396,7 +396,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         {
             accessor: 'edit',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record: Publication) => (
                 <div className="flex justify-center gap-2">
@@ -405,6 +405,12 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                         onClick={() => {
                             setDeletecPubId(record.publicationId);
                             setIsDeleteModalOpen(true);
+                        }}
+                    />
+                    <EditButton
+                        text="수정"
+                        onClick={() => {
+                            handlePublicationDetail(record);
                         }}
                     />
                 </div>

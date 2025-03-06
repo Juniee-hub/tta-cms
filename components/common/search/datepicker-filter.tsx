@@ -22,11 +22,12 @@ interface DatePickerPeriodFilterProps {
     endDate: string;
     startDateChange: (value: string) => void;
     endDateChange: (value: string) => void;
+    noLabel?: boolean;
 }
 
-export const DatePickerPeriodFilter = ({ label, startDate, endDate, startDateChange, endDateChange }: DatePickerPeriodFilterProps) => (
+export const DatePickerPeriodFilter = ({ label, startDate, endDate, startDateChange, endDateChange, noLabel }: DatePickerPeriodFilterProps) => (
     <div className="flex items-center gap-4">
-        <label className="w-[6.25rem] font-bold">{label}</label>
+        {!noLabel && <label className="w-[6.25rem] font-bold">{label}</label>}
         <div className="flex items-center justify-center gap-2">
             <DatePicker value={startDate || ''} onChange={(date) => startDateChange(date.toISOString())} placeholder="시작일" />
             <span>~</span>

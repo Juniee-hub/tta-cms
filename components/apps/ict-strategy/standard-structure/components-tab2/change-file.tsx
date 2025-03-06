@@ -4,31 +4,24 @@ import { DataModelsResponse } from '@/types/icts/types';
 import { ManageData } from '../makeDataTab2';
 import { generateUUID } from '../components-tab2';
 import LoadingDialog from '../../loadding';
+import { FormField } from '@/components/common/form/FormField';
+import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 
 type ChangeFileProp = {
     onBack: () => void;
     modelId: number | undefined;
     setData: React.Dispatch<React.SetStateAction<any[]>>;
+    existFileName?: string;
 }
 
-const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
+const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [file, setFile] = useState<File | null>(null);
+    const [file, setFile] = useState<any>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+
     const { updateCSVFile, getModels } = useApiPortals();
     const [isLoading, setIsLoading] = useState(false);
     const [errors, setErrors] = useState<any>();
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const uploadedFile = e.target.files?.[0];
-        
-        if (uploadedFile) {
-            setFile(uploadedFile);
-        }
-    };
-
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
-    };
 
     const handleBackCurrent = async () => {
         if (!file || !modelId) {
@@ -80,13 +73,31 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
             onBack();
         }
     };
-    
+
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFile((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
 
     return (
         <div className="pt-5">
             <h2 className="mb-4 text-lg font-semibold">데이터 파일 변경</h2>
-            <form className="flex items-center gap-4">
-                <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
+            <div className="w-1/2 items-center">
+                <FormField.FileAttachmentForm
+                    files={file}
+                    setFiles={setFile}
+                    activeDeleteFile={activeDeleteFile}
+                    setActiveDeleteFile={setActiveDeleteFile}
+                    handleSetFileDeleteIds={handleSetFileDeleteIds}
+                    error={errors}
+                    placeholder={existFileName ? existFileName : '파일을 선택해주세요.'}
+                    showFileName={true}
+                    onlyOneFile={true}
+                    accept=".csv, .xlsx, .xls"
+                />
+                {/* <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
                     첨부파일
                 </label>
                 <button
@@ -114,12 +125,11 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
                     accept=".csv"
                     onChange={handleFileChange}
                     className="hidden"
-                />
-            </form>
-            <div className="mt-5 flex justify-center">
-                <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleBackCurrent}>
-                    확인
-                </button>
+                /> */}
+            </div>
+            <div className="mt-5 flex justify-center gap-2">
+                <ListFormButton text="목록" onClick={onBack} />
+                <UpdateFormButton text="변경" onClick={handleBackCurrent} />
             </div>
             <LoadingDialog isOpen={isLoading} />
         </div>

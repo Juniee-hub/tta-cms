@@ -6,13 +6,14 @@ interface SearchFilterProps {
     onReset: () => void;
     initialFilters: any;
     children: React.ReactNode;
+    className?: string;
 }
 
-const SearchFilter = ({ onSearch, onReset, initialFilters, children }: SearchFilterProps) => {
+const SearchFilter = ({ onSearch, onReset, initialFilters, children, className = 'relative z-10' }: SearchFilterProps) => {
     const [showFilters, setShowFilters] = useState(false);
 
     return (
-        <div className="mb-4 flex flex-wrap gap-4">
+        <div className={`mb-4 flex flex-wrap gap-4 ${className}`}>
             <button type="button" className={`tta-btn tta-btn--md ${showFilters ? 'tta-btn-open' : 'tta-btn-secondary'}`} onClick={() => setShowFilters(!showFilters)}>
                 <IconFilter />
                 {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}

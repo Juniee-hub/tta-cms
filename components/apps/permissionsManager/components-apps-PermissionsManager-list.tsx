@@ -1,7 +1,7 @@
 'use client';
 
 import { CreateFormButton, ListFormButton, UpdateFormButton, DeleteFormButton } from '@/components/common/button/form';
-import { UnderlineButton, DeleteButton } from '@/components/common/datatable/button';
+import { UnderlineButton, DeleteButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -413,42 +413,42 @@ const PermissionsManagerListTable = () => {
         {
             accessor: 'authName',
             title: '권한명',
-            width: 200,
+            // width: 200,
             textAlign: 'center',
-            render: (record: AuthInfo) => (
-                <div className="flex justify-center">
-                    <UnderlineButton
-                        onClick={() => {
-                            setExistMenuIds([]);
-                            openUserDetail(record.authId);
-                            setEditmode(true);
-                        }}
-                        text={record.authName}
-                    />
-                </div>
-            ),
+            // render: (record: AuthInfo) => (
+            //     <div className="flex justify-center">
+            //         <UnderlineButton
+            //             onClick={() => {
+            //                 setExistMenuIds([]);
+            //                 openUserDetail(record.authId);
+            //                 setEditmode(true);
+            //             }}
+            //             text={record.authName}
+            //         />
+            //     </div>
+            // ),
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'updatedDate',
             title: '수정일',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'delete',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record: AuthInfo) => (
-                <div className="item-center flex justify-center">
+                <div className="flex items-center justify-center gap-2">
                     <DeleteButton
                         text="삭제"
                         onClick={() => {
@@ -456,6 +456,11 @@ const PermissionsManagerListTable = () => {
                             setIsDeleteModalOpen(true);
                         }}
                     />
+                    <EditButton text="수정" onClick={() => {
+                        setExistMenuIds([]);
+                        openUserDetail(record.authId);
+                        setEditmode(true);
+                    }} />
                 </div>
             ),
         },
