@@ -14,7 +14,6 @@ import { UpdateCmsContentSchema, UpdateCmsContentType } from '@/types/apps/siteM
 import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DEXT5Editor } from 'dext5editor-react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { Form, useForm } from 'react-hook-form';
@@ -71,7 +70,9 @@ const SiteManagerListTable = () => {
     const [formData, setFormData] = useState(defaultValue);
     const [modalKey, setModalKey] = useState(0);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isLoadModalOpen, setIsLoadModalOpen] = useState(false);
     const [error, setError] = useState(false);
+    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
 
     const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail } = useApiPortals();
 
@@ -117,16 +118,19 @@ const SiteManagerListTable = () => {
     };
 
     const onOpenDetailContentVersion = async (contentId: number) => {
-        setPastVersionLoadModal(true);
         try {
             const response = await postContentDetail({ contentId });
             setContentDetail(response);
         } catch (error) {
             console.error('Error GetContentDetail:', error);
         }
+        setPastVersionLoadModal(true);
     };
 
     const onUpdateDetailContentVersion = async (contentId: number) => {
+        setIsLoadModalOpen(false);
+        handleClosePastVersionLoadModal();
+
         try {
             const response = await postContentDetail({ contentId });
             setContentDetail(response);
@@ -150,7 +154,9 @@ const SiteManagerListTable = () => {
             .replace(/&nbsp;/g, '')
             .trim();
 
-        if (validContent) {
+        if (previewModal) {
+
+        } else if (validContent) {
             setError(false);
             setIsUpdateModalOpen(true);
         } else {
@@ -487,11 +493,12 @@ const SiteManagerListTable = () => {
                                             <UpdateFormButton text="불러오기" type="button" onClick={() => {
                                                     // contentDetail.contentId 유효한지 확인
                                                     if (contentDetail?.contentId) {
-                                                            onUpdateDetailContentVersion(contentDetail.contentId);
-                                                        } else {
-                                                            console.error('Invalid contentId');
+                                                        setIsLoadModalOpen(true);
+                                                        // onUpdateDetailContentVersion(contentDetail.contentId);
+                                                    } else {
+                                                        console.error('Invalid contentId');
+                                                        handleClosePastVersionLoadModal();
                                                     }
-                                                    handleClosePastVersionLoadModal();
                                                 }}
                                             />
                                         </div>
@@ -502,6 +509,8 @@ const SiteManagerListTable = () => {
                     </Dialog>
                 </Transition>
 
+                <CheckModal isOpen={isLoadModalOpen} onClose={() => setIsLoadModalOpen(false)} onConfirm={() => onUpdateDetailContentVersion(contentDetail?.contentId || 0)} type="etc" title="불러오기 요청 확인" typeText="불러오기 요청 확인"/>
+                
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" />
             </div>
         </>

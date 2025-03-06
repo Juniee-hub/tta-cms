@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const ContentSchema = z.object({
     contentId: z.number().nullable(),
-    contentName: z.string(),
+    contentName: z.string().nullable(),
     contentOrder: z.number()
 });
 

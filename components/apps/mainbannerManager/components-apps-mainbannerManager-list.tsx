@@ -269,8 +269,6 @@ const MainBannerListTable = () => {
         if (record.imageUrl) {
             const response = await getBannerImage(record.imageUrl);
             const blobFile = URL.createObjectURL(response);
-
-            // setImagePreview(process.env.NEXT_PUBLIC_BASE_URL + record.imageUrl);
             setImagePreview(blobFile);
             setFile(record.imageUrl);
         }
@@ -307,26 +305,11 @@ const MainBannerListTable = () => {
         setValue('file', ''); // form validation을 위해 file 값도 null로 설정
     };
 
-    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files.length > 0) {
-            const uploadedFile = e.target.files[0];
-            setFile(uploadedFile);
-            setImagePreview(URL.createObjectURL(uploadedFile));
-            setValue('file', uploadedFile);
-        }
-    };
-
     const handleRadioChange = (value: string) => {
         setFormData((prev) => ({
             ...prev,
             activeFlag: value,
         }));
-    };
-
-    const handleUploadClick = (e: React.MouseEvent) => {
-        e.preventDefault(); // 추가: 이벤트 전파 방지
-        e.stopPropagation(); // 추가: 이벤트 버블링 방지
-        fileInputRef.current?.click();
     };
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>, index: number) => {
@@ -385,6 +368,8 @@ const MainBannerListTable = () => {
         } else {
             setIsCreateModalOpen(true);
         }
+    }, (errors) => {
+        console.log('Validation 에러 발생:', errors);
     });
 
     const handleCloseModal = () => {
@@ -663,7 +648,11 @@ const MainBannerListTable = () => {
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                {editmode ? (
+                                                    <UpdateFormButton type="submit" />
+                                                ) : (
+                                                    <CreateFormButton type="submit" />
+                                                )}
                                             </div>
                                         </form>
                                     </div>

@@ -7,7 +7,8 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 import { useApiPortals } from '@/services/icts';
 import { CreateMaintenanceRequest } from '@/types/parameters';
-
+import { CreateFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 const minuteOptions = Array.from({ length: 60 }, (_, i) => ({
     value: i.toString().padStart(2, '0'),
     label: i.toString().padStart(2, '0'),
@@ -27,6 +28,7 @@ const defaultFormData = {
 const ComponentsTab6 = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [formData, setFormData] = useState<CreateMaintenanceRequest>(defaultFormData);
+    const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
     const { postCreateMaintenance } = useApiPortals();
 
@@ -178,16 +180,19 @@ const ComponentsTab6 = () => {
                     </div>
                 </form>
                 <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
-                    <button 
-                        type="button" 
-                        className="tta-btn tta-btn--md tta-btn-primary"
-                        onClick={handleSubmit}
-                    >
-                        등록
-                    </button>
+                    <CreateFormButton text="등록" onClick={() => setIsRegisterModalOpen(true)} />
                 </div>
                 
             </div>
+
+            <CheckModal
+                isOpen={isRegisterModalOpen}
+                onClose={() => setIsRegisterModalOpen(false)}
+                onConfirm={handleSubmit}
+                type="update"
+                title="점검 등록"
+                message="점검 등록을 진행하시겠습니까?"
+            />
         </>
     );
 };

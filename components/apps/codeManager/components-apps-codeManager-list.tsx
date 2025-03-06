@@ -223,15 +223,24 @@ const CodeManagerListTable = () => {
     };
 
     const handleCreate = () => {
-        setModal1(true);
+        setIsCreateModalOpen(false);
+        setModal1(false);
+        setModal2(false);
+        setModal3(false);
     };
 
     const handleUpdate = () => {
-        setModal1(true);
+        setIsUpdateModalOpen(false);
+        setModal1(false);
+        setModal2(false);
+        setModal3(false);
     };
 
     const handleDelete = () => {
-        setModal1(true);
+        setIsDeleteModalOpen(false);
+        setModal1(false);
+        setModal2(false);
+        setModal3(false);
     };
 
     const handleCloseModal3 = () => {
@@ -447,7 +456,7 @@ const CodeManagerListTable = () => {
                                             />
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" text="목록" onClick={handleCloseModal3} />
-                                                <CreateFormButton type="button" text="등록" onClick={handleCloseModal3} />
+                                                <CreateFormButton type="button" text="등록" onClick={() => setIsCreateModalOpen(true)} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -586,7 +595,7 @@ const CodeManagerListTable = () => {
                                             />
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" text="목록" onClick={handleCloseModal1} />
-                                                <CreateFormButton type="button" text="등록" onClick={handleCloseModal1} />
+                                                <CreateFormButton type="button" text="등록" onClick={() => setIsCreateModalOpen(true)} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>

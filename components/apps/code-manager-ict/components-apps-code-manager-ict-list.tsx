@@ -120,6 +120,8 @@ const CodeManagerICT = () => {
     const [handler2, setHandler2] = useState(items1);
     const [deleteId, setDeleteId] = useState<number | null>(null);
 
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [rowIdDel, setRowIdDel] = useState<number | null>(null);
 
@@ -179,6 +181,11 @@ const CodeManagerICT = () => {
     };
 
     const handleCloseDialog = () => {
+
+        setIsCreateModalOpen(false);
+        setIsUpdateModalOpen(false);
+        setIsDeleteModalOpen(false);
+        
         setShowDialog(false);
         setTimeout(() => {
             setIsEdit(false);
@@ -449,9 +456,9 @@ const CodeManagerICT = () => {
                                             <div className="mt-4 flex justify-end gap-2">
                                                 <ListFormButton type="button" onClick={handleCloseDialog} text={isEdit ? '목록' : '취소'} />
                                                 {isEdit ? (
-                                                    <UpdateFormButton type="submit" onClick={handleCloseDialog} text="수정" />
+                                                    <UpdateFormButton type="submit" onClick={() => {setIsUpdateModalOpen(true);}} text="수정" />
                                                 ) : (
-                                                    <CreateFormButton type="submit" onClick={handleCloseDialog} text="등록" />
+                                                    <CreateFormButton type="submit" onClick={() => {setIsCreateModalOpen(true);}} text="등록" />
                                                 )}
                                             </div>
                                         </div>
@@ -462,6 +469,8 @@ const CodeManagerICT = () => {
                     </Dialog>
                 </Transition>
 
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCloseDialog} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleCloseDialog} type="update" />
                 <CheckModal isOpen={modalDel} onClose={() => setModalDel(false)} onConfirm={() => handleDelete(deleteId)} type="delete" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRow} type="delete" />
             </>

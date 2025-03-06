@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@headlessui/react';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ListFormButton, UpdateFormButton } from './common/button/form';
+import CheckModal from './common/modal/check-modal';
 
 
 interface ColorPickerDialogProps {
@@ -34,6 +35,8 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
 
     const pickerRef = useRef<HTMLDivElement>(null);
     const sliderRef = useRef<HTMLDivElement>(null);
+
+    const [isChangeColorModalOpen, setIsChangeColorModalOpen] = useState(false);
 
     useEffect(() => {
         if (isOpen) {
@@ -222,104 +225,117 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
     };
 
     return isOpen ? (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
-            onClick={handleOverlayClick} // 모달 외부 클릭 시 닫기
-        >
+        <>
             <div
-                className="rounded-lg bg-white p-4 shadow-lg"
-                onClick={(e) => e.stopPropagation()} // 내부 클릭 시 닫히지 않도록 방지
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                onClick={handleOverlayClick} // 모달 외부 클릭 시 닫기
             >
-                <div className="relative">
-                    <div
-                        ref={pickerRef}
-                        className="mb-4 h-48 w-48 cursor-crosshair rounded shadow-inner"
-                        style={{
-                            background: `
-                                linear-gradient(to bottom, transparent 0%, black 100%),
-                                linear-gradient(to right, white 0%, ${selectedColor} 100%)
-                            `,
-                        }}
-                        onMouseDown={(e) => {
-                            e.stopPropagation(); // 클릭 이벤트 전파 중단
-                            handleMouseDown(e, 'picker');
-                        }}
-                    >
-                        {/* Color picker pointer */}
+                <div
+                    className="rounded-lg bg-white p-4 shadow-lg"
+                    onClick={(e) => e.stopPropagation()} // 내부 클릭 시 닫히지 않도록 방지
+                >
+                    <div className="relative">
                         <div
-                            className="absolute h-4 w-4 -translate-x-2 -translate-y-2 transform cursor-pointer rounded-full border-2 border-white shadow-lg"
+                            ref={pickerRef}
+                            className="mb-4 h-48 w-48 cursor-crosshair rounded shadow-inner"
                             style={{
-                                left: pointerPosition.x,
-                                top: pointerPosition.y,
-                                backgroundColor: selectedColor,
+                                background: `
+                                    linear-gradient(to bottom, transparent 0%, black 100%),
+                                    linear-gradient(to right, white 0%, ${selectedColor} 100%)
+                                `,
                             }}
-                            onMouseDown={(e) => e.stopPropagation()} // 추가적으로 전파 방지
+                            onMouseDown={(e) => {
+                                e.stopPropagation(); // 클릭 이벤트 전파 중단
+                                handleMouseDown(e, 'picker');
+                            }}
+                        >
+                            {/* Color picker pointer */}
+                            <div
+                                className="absolute h-4 w-4 -translate-x-2 -translate-y-2 transform cursor-pointer rounded-full border-2 border-white shadow-lg"
+                                style={{
+                                    left: pointerPosition.x,
+                                    top: pointerPosition.y,
+                                    backgroundColor: selectedColor,
+                                }}
+                                onMouseDown={(e) => e.stopPropagation()} // 추가적으로 전파 방지
+                            />
+                        </div>
+                    </div>
+        
+                    <div className="relative">
+                        <div
+                            ref={sliderRef}
+                            className="mb-4 h-4 w-full cursor-pointer rounded"
+                            style={{
+                                background: 'linear-gradient(to right, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000)',
+                            }}
+                            onMouseDown={(e) => {
+                                e.stopPropagation(); // 클릭 이벤트 전파 중단
+                                handleMouseDown(e, 'hue');
+                            }}
+                        >
+                            {/* Hue slider pointer */}
+                            <div
+                                className="absolute -top-1 h-6 w-2 -translate-x-1 transform cursor-pointer rounded border-2 border-white shadow-lg"
+                                style={{
+                                    left: huePosition,
+                                    backgroundColor: 'white',
+                                }}
+                                onMouseDown={(e) => e.stopPropagation()} // 추가적으로 전파 방지
+                            />
+                        </div>
+                    </div>
+        
+                    <div className="mb-4 flex items-center gap-2">
+                        <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={opacity}
+                            onChange={(e) => setOpacity(Number(e.target.value))}
+                            className="w-full"
+                            onClick={(e) => e.stopPropagation()} // 전파 중단
+                        />
+                        <span>{opacity}%</span>
+                    </div>
+        
+                    <div className={`flex items-center gap-2 ${errors.color ? 'mb-1' : 'mb-4'}`}>
+                        <div
+                            className="h-8 w-8 rounded border"
+                            style={{ backgroundColor: selectedColor }}
+                            onClick={(e) => e.stopPropagation()} // 전파 방지
+                        />
+                        <input
+                            type="text"
+                            value={selectedColor.toUpperCase()}
+                            onChange={(e) => setSelectedColor(e.target.value)}
+                            className="rounded border px-2 py-1 uppercase"
+                            onClick={(e) => e.stopPropagation()} // 전파 중단
                         />
                     </div>
-                </div>
-    
-                <div className="relative">
-                    <div
-                        ref={sliderRef}
-                        className="mb-4 h-4 w-full cursor-pointer rounded"
-                        style={{
-                            background: 'linear-gradient(to right, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000)',
-                        }}
-                        onMouseDown={(e) => {
-                            e.stopPropagation(); // 클릭 이벤트 전파 중단
-                            handleMouseDown(e, 'hue');
-                        }}
-                    >
-                        {/* Hue slider pointer */}
-                        <div
-                            className="absolute -top-1 h-6 w-2 -translate-x-1 transform cursor-pointer rounded border-2 border-white shadow-lg"
-                            style={{
-                                left: huePosition,
-                                backgroundColor: 'white',
-                            }}
-                            onMouseDown={(e) => e.stopPropagation()} // 추가적으로 전파 방지
-                        />
+                    {errors.color && <div className="mb-4 flex justify-end"><ErrorMessage message={errors.color} /></div>}
+        
+                    <div className="flex justify-end gap-2">
+                        <ListFormButton text="취소" onClick={onClose} />
+                        <UpdateFormButton text="변경" onClick={() => {
+                            setIsChangeColorModalOpen(true);
+                        }} />
                     </div>
-                </div>
-    
-                <div className="mb-4 flex items-center gap-2">
-                    <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={opacity}
-                        onChange={(e) => setOpacity(Number(e.target.value))}
-                        className="w-full"
-                        onClick={(e) => e.stopPropagation()} // 전파 중단
-                    />
-                    <span>{opacity}%</span>
-                </div>
-    
-                <div className={`flex items-center gap-2 ${errors.color ? 'mb-1' : 'mb-4'}`}>
-                    <div
-                        className="h-8 w-8 rounded border"
-                        style={{ backgroundColor: selectedColor }}
-                        onClick={(e) => e.stopPropagation()} // 전파 방지
-                    />
-                    <input
-                        type="text"
-                        value={selectedColor.toUpperCase()}
-                        onChange={(e) => setSelectedColor(e.target.value)}
-                        className="rounded border px-2 py-1 uppercase"
-                        onClick={(e) => e.stopPropagation()} // 전파 중단
-                    />
-                </div>
-                {errors.color && <div className="mb-4 flex justify-end"><ErrorMessage message={errors.color} /></div>}
-    
-                <div className="flex justify-end gap-2">
-                    <ListFormButton text="취소" onClick={onClose} />
-                    <UpdateFormButton text="변경" onClick={() => {
-                        onColorSelect(selectedColor);
-                        onClose();
-                    }} />
                 </div>
             </div>
-        </div>
+
+            <CheckModal
+                isOpen={isChangeColorModalOpen}
+                onClose={() => setIsChangeColorModalOpen(false)}
+                onConfirm={() => {
+                    onColorSelect(selectedColor);
+                    onClose();
+                }}
+                type="update"
+                title="색상 변경"
+                message="색상을 변경하시겠습니까?"
+            />
+        </>
     ) : null;
 };
 

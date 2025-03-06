@@ -80,6 +80,7 @@ const TTAStaffManagerListTable = () => {
     const [filters2, setFilters2] = useState(defaultFilters2);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -178,7 +179,9 @@ const TTAStaffManagerListTable = () => {
         setIsUpdateModalOpen(false);
     };
 
-    const handleUpdateUser_To_ttaStaffFlag_Y = async (selectedUsers) => {
+    const handleUpdateUser_To_ttaStaffFlag_Y = async () => {
+        setIsRegisterModalOpen(false);
+
         if (!selectedUsers || selectedUsers.length === 0) return handleBackToList();
 
         try {
@@ -198,13 +201,15 @@ const TTAStaffManagerListTable = () => {
             });
             setRegisterModal(false);
             setPage(1);
-            fetchUserData(page);
             setSelectedUsers([]); // 초기화
             setFormData(defaultValue);
         } catch (error) {
             console.error('Error updating users:', error);
             handleBackToList();
         }
+        
+        fetchUserData(page);
+
     };
 
     const handleCloseRegisterModal = () => {
@@ -517,7 +522,7 @@ const TTAStaffManagerListTable = () => {
                                                         handleBackToList();
                                                     }}
                                                 />
-                                                <CreateFormButton type="button" onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)} />
+                                                <CreateFormButton type="button" onClick={() => setIsRegisterModalOpen(true)} />
                                             </div>
                                         </Dialog.Panel>
                                     </Transition.Child>
@@ -564,7 +569,7 @@ const TTAStaffManagerListTable = () => {
                                                 <FormField.Input
                                                     label="회원 ID"
                                                     name="targetLoginId"
-                                                    value={formData.targetLoginId}
+                                                    value={formData.targetLoginId || ''}
                                                     count={false}  
                                                     readOnly
                                                     required
@@ -625,6 +630,9 @@ const TTAStaffManagerListTable = () => {
                     </Dialog>
                 </Transition>
             </>
+
+            {/* 등록 확인 모달 */}
+            <CheckModal isOpen={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)} onConfirm={handleUpdateUser_To_ttaStaffFlag_Y} type="create" />
 
             {/* 수정 확인 모달 */}
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateUser} type="update" />

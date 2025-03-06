@@ -6,6 +6,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { FormField } from '@/components/common/form/FormField';
 import { UpdateFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 interface Menu {
     cmsMenuId: number;
@@ -33,7 +34,7 @@ export default function TreeMenu() {
     const [menuName, setMenuName] = useState('');
     const [parentMenu, setParentMenu] = useState('');
     const [activeFlag, setActiveFlag] = useState<ActiveFlagType>('Y');
-
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const toggleDropdown = useCallback((section: number) => {
         setOpenSections((prev) => ({
             ...prev,
@@ -70,6 +71,9 @@ export default function TreeMenu() {
     };
 
     const handleUpdateMenu = async () => {
+        
+        setIsUpdateModalOpen(false);
+
         if (!selectedMenu) return;
 
         const upMenuId = parseInt(parentMenu);
@@ -179,7 +183,7 @@ export default function TreeMenu() {
 
                     {/* Save Button */}
                     <div className="mt-4 flex justify-end">
-                        <UpdateFormButton disabled={!parentMenu} text="수정" onClick={handleUpdateMenu} />
+                        <UpdateFormButton disabled={!parentMenu} text="수정" onClick={() => setIsUpdateModalOpen(true)} />
                     </div>
                 </div>
             ) : (
@@ -189,6 +193,9 @@ export default function TreeMenu() {
                     </div>
                 </div>
             )}
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="etc" title="수정 요청 확인" typeText="수정 요청 확인"/>
+                
         </div>
     );
 }

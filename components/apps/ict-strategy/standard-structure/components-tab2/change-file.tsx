@@ -6,6 +6,7 @@ import { generateUUID } from '../components-tab2';
 import LoadingDialog from '../../loadding';
 import { FormField } from '@/components/common/form/FormField';
 import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 type ChangeFileProp = {
     onBack: () => void;
@@ -15,7 +16,7 @@ type ChangeFileProp = {
 }
 
 const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp) => {
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
     const [file, setFile] = useState<any>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
 
@@ -23,16 +24,38 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
     const [isLoading, setIsLoading] = useState(false);
     const [errors, setErrors] = useState<any>();
 
-    const handleBackCurrent = async () => {
-        if (!file || !modelId) {
-            setErrors("유효한 파일을 선택하거나 모델 ID를 확인하세요!");
+    const [isChangeFileModalOpen, setIsChangeFileModalOpen] = useState(false);
+
+    const CheckValidataion = () => {
+        if (!file || file.length === 0) {
+            setErrors("새롭게 변경하고자 하는 파일을 선택해주세요.");
             return;
         }
+
+        if (file) {
+            if (!file[0].name.includes(".csv")) {
+                setFile([]);
+                setErrors("CSV 파일만 선택해주세요.");
+                return;
+            }
+        }
+
+        if (!modelId) {
+            setErrors("유효한 모델 ID를 확인하세요!");
+            return;
+        }
+
+        setIsChangeFileModalOpen(true);
+    }
+
+    const handleBackCurrent = async () => {
+
+        setIsChangeFileModalOpen(false);
 
         try {
             setIsLoading(true);
     
-            const reqDTO = { modelId };
+            const reqDTO = { modelId: modelId as number };
             const response = await updateCSVFile(file, reqDTO);
     
             if (!response || response.status === 400) {
@@ -95,43 +118,23 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
                     placeholder={existFileName ? existFileName : '파일을 선택해주세요.'}
                     showFileName={true}
                     onlyOneFile={true}
-                    accept=".csv, .xlsx, .xls"
-                />
-                {/* <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
-                    첨부파일
-                </label>
-                <button
-                    type="button"
-                    className="tta-btn tta-btn--md tta-btn-primary w-32"
-                    onClick={handleUploadClick}
-                >
-                    파일첨부
-                </button>
-                <div className="grid grid-cols-1 w-full items-center">
-                    <input
-                        type="text"
-                        id="attachment"
-                        placeholder="파일을 선택해주세요."
-                        value={file ? file.name : ''}
-                        readOnly
-                        className={`form-input grow px-4 py-2 text-sm border rounded ${errors?"!border-red-500 mt-6":""}`}
-                    />
-                    {errors && <span className="mt-1 text-sm justify-start text-red-500">{errors}</span>}
-                </div>
-                <input
-                    type="file"
-                    ref={fileInputRef}
-                    id="fileInput"
                     accept=".csv"
-                    onChange={handleFileChange}
-                    className="hidden"
-                /> */}
+                />
             </div>
             <div className="mt-5 flex justify-center gap-2">
                 <ListFormButton text="목록" onClick={onBack} />
-                <UpdateFormButton text="변경" onClick={handleBackCurrent} />
+                <UpdateFormButton text="변경" onClick={CheckValidataion} />
             </div>
             <LoadingDialog isOpen={isLoading} />
+
+            <CheckModal
+                isOpen={isChangeFileModalOpen}
+                onClose={() => setIsChangeFileModalOpen(false)}
+                title="파일 변경"
+                message="파일을 변경하시겠습니까?"
+                onConfirm={handleBackCurrent}
+                type="etc"
+            />  
         </div>
     );
 };

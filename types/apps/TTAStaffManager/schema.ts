@@ -2,7 +2,13 @@ import { z } from 'zod';
 
 //#region TTA 직원 관리 수정
 export const UpdateUserInfoSchema = z.object({
-    targetLoginId: z.string().min(1, '변경 대상 유저의 로그인 아이디는 필수 입력 항목입니다').max(100, '변경 대상 유저의 로그인 아이디는 1 ~ 100 자 까지 가능합니다.'),
+    targetLoginId: z.string({
+        required_error: '변경 대상 유저의 로그인 아이디가 존재하지 않습니다',
+        invalid_type_error: '변경 대상 유저의 로그인 아이디가 존재하지 않습니다',
+    })
+        // .min(1, '변경 대상 유저의 로그인 아이디는 필수 입력 항목입니다')
+        .min(1, '변경 대상 유저의 로그인 아이디가 존재하지 않습니다')
+        .max(100, '변경 대상 유저의 로그인 아이디는 1 ~ 100 자 까지 가능합니다.'),
 
     ttaStaffFlag: z
         .string()
