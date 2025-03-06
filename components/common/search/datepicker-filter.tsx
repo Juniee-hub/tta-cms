@@ -5,11 +5,12 @@ interface DatePickerFilterProps {
     value: string;
     onChange: (value: string) => void;
     readOnly?: boolean;
+    minWidth?: string;
 }
 
-export const DatePickerFilter = ({ label, value, onChange, readOnly }: DatePickerFilterProps) => (
+export const DatePickerFilter = ({ label, value, onChange, readOnly, minWidth='min-w-[6.25rem]' }: DatePickerFilterProps) => (
     <div className="mb-4 flex items-center gap-4">
-        <label className="w-[6.25rem] font-bold">{label}</label>
+        <label className={`w-[6.25rem] font-bold ${minWidth}`}>{label}</label>
         <div className="flex gap-2">
             <DatePicker value={value || ''} onChange={(date) => onChange(date.toISOString())} readOnly={readOnly} className="!bg-[#fff]" />
         </div>
@@ -23,11 +24,12 @@ interface DatePickerPeriodFilterProps {
     startDateChange: (value: string) => void;
     endDateChange: (value: string) => void;
     noLabel?: boolean;
+    minWidth?: string;
 }
 
-export const DatePickerPeriodFilter = ({ label, startDate, endDate, startDateChange, endDateChange, noLabel }: DatePickerPeriodFilterProps) => (
+export const DatePickerPeriodFilter = ({ label, startDate, endDate, startDateChange, endDateChange, noLabel, minWidth='min-w-[6.25rem]' }: DatePickerPeriodFilterProps) => (
     <div className="flex items-center gap-4">
-        {!noLabel && <label className="w-[6.25rem] font-bold">{label}</label>}
+        {!noLabel && <label className={`w-[6.25rem] font-bold ${minWidth}`}>{label}</label>}
         <div className="flex items-center justify-center gap-2">
             <DatePicker value={startDate || ''} onChange={(date) => startDateChange(date.toISOString())} placeholder="시작일" />
             <span>~</span>

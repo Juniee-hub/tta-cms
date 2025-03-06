@@ -17,7 +17,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { SecondaryButton } from '@/components/common/datatable/button';
 
 const defaultStats = {
     seoul: 0,
@@ -347,6 +347,31 @@ const EnterpriseListTable = () => {
 
     const columns = [
         {
+            accessor: 'select',
+            title: '선택',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5 ml-2">
+                        <input
+                            type="checkbox"
+                            className="h-4 w-4 cursor-pointer"
+                            checked={checkedComps.includes(row.compId)}
+                            onChange={() => {
+                                if (checkedComps.includes(row.compId)) {
+                                    setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
+                                } else {
+                                    setCheckedComps([...checkedComps, row.compId]);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
+                </div>
+            ),
+        },
+        {
             accessor: 'rowNum',
             title: '번호',
             width: 100,
@@ -384,15 +409,8 @@ const EnterpriseListTable = () => {
         {
             accessor: 'createDate',
             title: '등록일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
-        },
-        {
-            accessor: 'historyManagement',
-            title: '이력관리',
-            width: 100,
-            textAlign: 'center',
-            render: (row) => <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />,
         },
         {
             accessor: 'statusNm',
@@ -401,26 +419,11 @@ const EnterpriseListTable = () => {
             textAlign: 'center',
         },
         {
-            accessor: 'select',
-            title: '선택',
+            accessor: 'historyManagement',
+            title: '이력관리',
             width: 100,
             textAlign: 'center',
-            render: (row) => (
-                <div className="flex items-center justify-center">
-                    <input
-                        type="checkbox"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={checkedComps.includes(row.compId)}
-                        onChange={() => {
-                            if (checkedComps.includes(row.compId)) {
-                                setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
-                            } else {
-                                setCheckedComps([...checkedComps, row.compId]);
-                            }
-                        }}
-                    />
-                </div>
-            ),
+            render: (row) => <SecondaryButton text="보기" onClick={() => handleRowClickLog(row)} />,
         },
     ] as DataTableColumn[];
 
@@ -485,13 +488,21 @@ const EnterpriseListTable = () => {
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter label="기업명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter
+                        label="기업명"
+                        value={filters.compName}
+                        onChange={(value) => setFilters({ ...filters, compName: value })}
+                        placeholder="제목 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                        minWidth="min-w-[7.00rem]"
+                    />
                     <TextFilter
                         label="사업자등록번호"
                         value={filters.compNum}
                         onChange={(value) => setFilters({ ...filters, compNum: value })}
                         placeholder="제목 검색어 입력"
                         onKeyPress={handleKeyPress}
+                        minWidth="min-w-[7.00rem]"
                     />
                 </SearchFilter>
 

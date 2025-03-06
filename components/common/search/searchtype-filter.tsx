@@ -23,6 +23,7 @@ interface SearchConditionFilterProps {
     endDate?: string;
     onStartDateChange?: (value: string) => void;
     onEndDateChange?: (value: string) => void;
+    minWidth?: string;
 }
 
 export const SearchConditionFilter = ({
@@ -40,6 +41,7 @@ export const SearchConditionFilter = ({
     endDate,
     onStartDateChange,
     onEndDateChange,
+    minWidth='min-w-[6.25rem]',
 }: SearchConditionFilterProps) => {
     const handleSelectChange = (selectedOption: OptionSelectItem | null) => {
         if (selectedOption) {
@@ -49,7 +51,7 @@ export const SearchConditionFilter = ({
 
     return (
         <div className={`flex flex-col gap-4 md:flex-row md:items-center ${className}`}>
-            <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">{label}</label>
+            <label className={`mb-0 ${minWidth} text-body-sm md:text-body-md`}>{label}</label>
             <Select
                 className="tta-select"
                 classNamePrefix="react-select"
