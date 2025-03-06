@@ -1,25 +1,20 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, ReactNode } from 'react';
-import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
-import IconX from '@/components/icon/icon-x';
+import { DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetAutoSendingMailsResponse, AutoSendingMails, GetAutoSendingMailResponse } from '@/types/advisorySystem/types';
-import { GetAutoSendingMailsRequestDTO, GetAutoSendingMailRequestDTO } from '@/types/advisorySystem/parameters';
-import IconPdf from '@/components/icon/icon-pdf';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
-import IconFile from '@/components/icon/icon-file';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import IconFile from '@/components/icon/icon-file';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { GetAutoSendingMailRequestDTO, GetAutoSendingMailsRequestDTO } from '@/types/advisorySystem/parameters';
+import { AutoSendingMails, GetAutoSendingMailResponse } from '@/types/advisorySystem/types';
 
 const defaultFilters = {
     title: '',
@@ -236,122 +231,48 @@ const AutoSendEmailHistoryListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseDetail} />
                                         <ModalTitle title="발송메일 내역" />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCloseDetail()}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
+                                        <div className="w-full overflow-x-auto">
+                                            <table className="w-full table-fixed border">
+                                                <colgroup>
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 'auto', minWidth: 450 }} />
+                                                </colgroup>
+                                                <tbody>
+                                                    <tr>
+                                                        <th rowSpan={6} className="border-r bg-gray-100 px-4 text-left">
+                                                            내역
+                                                        </th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">발신인</th>
+                                                        <td>{mailDetail?.sender || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">수신인</th>
+                                                        <td>{mailDetail?.receiver || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">제목</th>
+                                                        <td>{mailDetail?.title || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">발송결과</th>
+                                                        <td>{mailDetail?.statusNm || '-'}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">XML 메일 보기</th>
+                                                        <td>-</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div className="mt-6 flex items-center justify-end gap-2">
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
+                                                목록
                                             </button>
-                                        </div> */}
-                                        <>
-                                            {/* <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1> */}
-
-                                            <form className="py-10">
-                                                <>
-                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
-                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                            발신인
-                                                        </label>
-                                                        <input id="sender" type="text" className="form-input" value={mailDetail?.sender} placeholder="" readOnly={true} />
-                                                    </div>
-                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                            수신인
-                                                        </label>
-                                                        <input id="receiver" type="text" className="form-input" value={mailDetail?.receiver} placeholder="관리자" readOnly={true} />
-                                                    </div>
-                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                            제목
-                                                        </label>
-                                                        <input id="title" type="text" className="form-input" value={mailDetail?.title} placeholder="등록일자 표출" readOnly={true} />
-                                                    </div>
-                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
-                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                            발송결과
-                                                        </label>
-                                                        <input id="statusNm" type="text" className="form-input" value={mailDetail?.statusNm} placeholder="" readOnly={true} />
-                                                    </div>
-                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
-                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                            XML 메일 보기
-                                                        </label>
-                                                        <input type="text" className="form-input" value="" placeholder="" readOnly={true} />
-                                                    </div>
-                                                    <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
-                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                            첨부파일
-                                                        </label>
-                                                        <div className="w-full flex-1">
-                                                            {mailDetail.mailFileInfoList?.length > 0 ? (
-                                                                <div className="flex flex-wrap gap-3">
-                                                                    {mailDetail.mailFileInfoList.map((mailFile, index) => (
-                                                                        <div
-                                                                            key={index}
-                                                                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 hover:bg-gray-100"
-                                                                        >
-                                                                            <IconFile className="h-5 w-5 text-red-500" />
-                                                                            <span className="text-sm text-gray-700">{mailFile.fileName}</span>
-                                                                        </div>
-                                                                    ))}
-                                                                </div>
-                                                            ) : (
-                                                                <div className="text-sm text-gray-500">첨부된 파일이 없습니다.</div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </>
-                                            </form>
-                                            <div className="px-4 pt-4">
-                                                {/* <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1> */}
-                                                <form>
-                                                    <>
-                                                        <FormField.Input label="발신인" id="title" value={mailDetail?.sender} maxLength={100} readOnly />
-                                                        <FormField.Input label="수신인" id="receiver" value={mailDetail?.receiver} maxLength={100} readOnly />
-
-                                                        <FormField.Input label="제목" id="title" value={mailDetail?.title} maxLength={100} readOnly />
-
-                                                        <FormField.Input label="발송결과" id="statusNm" value={mailDetail?.statusNm} maxLength={100} readOnly />
-
-                                                        <FormField.Input label=" XML 메일 보기" id="statusNm" value={''} maxLength={100} readOnly />
-
-                                                        <div className="mb-4 items-center gap-4 sm:flex">
-                                                            <label htmlFor="programCode" className="w-[6.25rem] shrink-0">
-                                                                첨부파일
-                                                            </label>
-                                                            <div className="w-full flex-1">
-                                                                {mailDetail.mailFileInfoList?.length > 0 ? (
-                                                                    <div className="flex flex-wrap gap-3">
-                                                                        {mailDetail.mailFileInfoList.map((mailFile, index) => (
-                                                                            <div
-                                                                                key={index}
-                                                                                className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 hover:bg-gray-100"
-                                                                            >
-                                                                                <IconFile className="h-5 w-5 text-red-500" />
-                                                                                <span className="text-sm text-gray-700">{mailFile.fileName}</span>
-                                                                            </div>
-                                                                        ))}
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="text-sm text-gray-500">첨부된 파일이 없습니다.</div>
-                                                                )}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="mt-6 flex items-center justify-end gap-2">
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => handleDeleteMail()}>
-                                                                삭제
-                                                            </button>
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
-                                                                목록
-                                                            </button>
-                                                        </div>
-                                                    </>
-                                                </form>
-                                            </div>
-                                        </>
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleDeleteMail()}>
+                                                삭제
+                                            </button>
+                                        </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

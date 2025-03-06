@@ -7,14 +7,12 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
 import { CreateQnARequest, DeleteQnARequest, GetQnARequest, GetQnAsRequest, UpdateQnARequest } from '@/types/advisorySystem/parameters';
 import { GetQnAResponse, QnAs } from '@/types/advisorySystem/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
-import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -450,121 +448,87 @@ const QnAManagerListTable = () => {
                                             }}
                                         />
                                         <ModalTitle title="Q&amp;A 관리" />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setModal(false);
-                                                    resetDataformat();
-                                                }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
-                                        <>
-                                            <div className="pt-4">
-                                                <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1>
+                                        <div className="pt-2">
+                                            <h3 className="mb-4 text-heading-md font-bold">질문</h3>
+                                            <div className="mb-8 w-full overflow-x-auto">
+                                                <table className="w-full table-fixed border">
+                                                    <colgroup>
+                                                        <col style={{ width: 160, minWidth: 160 }} />
 
-                                                <form>
-                                                    {/* Question Section */}
-                                                    <FormField.Input
-                                                        label="제목"
-                                                        id="title"
-                                                        value={formData?.title}
-                                                        maxLength={100}
-                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                                        readOnly={isReadOnly}
-                                                    />
-                                                    <FormField.Input
-                                                        label="등록일"
-                                                        id="createdDate"
-                                                        value={formData?.createdDate?.split('T')[0]}
-                                                        maxLength={100}
-                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                                        readOnly={isReadOnly}
-                                                    />
-                                                    <FormField.Input
-                                                        label="작성자"
-                                                        id="createdDate"
-                                                        value={formData?.creator}
-                                                        maxLength={100}
-                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                                        readOnly={isReadOnly}
-                                                    />
+                                                        <col style={{ width: 'auto', minWidth: 450 }} />
+                                                    </colgroup>
+                                                    <tbody>
+                                                        <tr>
+                                                            <th className="border-r bg-gray-100 px-4 text-left">제목</th>
+                                                            <td>{formData?.title}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th className="border-r bg-gray-100 px-4 text-left">등록일</th>
+                                                            <td>{formData?.createdDate?.split('T')[0]}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th className="border-r bg-gray-100 px-4 text-left">작성자</th>
+                                                            <td>{formData?.creator}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th className="border-r bg-gray-100 px-4 text-left">질문 내용</th>
+                                                            <td>{formData?.content}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
 
-                                                    <div className="mb-4 items-center gap-4 sm:flex">
-                                                        <label htmlFor="content" className="w-[6.25rem] shrink-0">
-                                                            질문 내용
-                                                        </label>
-                                                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                                                            <DEXT5Editor
-                                                                id="content"
-                                                                initData={formData.content}
-                                                                config={{
-                                                                    HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </div>
+                                            <div>
+                                                <h3 className="mb-4 text-heading-md font-bold">답변</h3>
+                                                <FormField.Input
+                                                    label="답변일"
+                                                    id="answerDate"
+                                                    value={formData.createdDate?.split('T')[0] || new Date().toISOString().split('T')[0]}
+                                                    readOnly={isReadOnly}
+                                                />
 
-                                                    <h1 className="mb-4 mt-10 justify-center gap-10 text-2xl font-bold sm:flex md:gap-10">답변 사항</h1>
-                                                    <FormField.Input
-                                                        label="답변일"
-                                                        id="answerDate"
-                                                        value={formData.createdDate?.split('T')[0] || new Date().toISOString().split('T')[0]}
-                                                        readOnly={isReadOnly}
-                                                    />
+                                                <FormField.WebEditor
+                                                    label="답변내용"
+                                                    id="content"
+                                                    value={formData?.answerList?.[formData?.answerList?.length - 1]?.answer || registerFormData.answer}
+                                                    site="cnsut"
+                                                    editorConfig={{
+                                                        id: 'content',
+                                                        initData: formData?.answerList?.[formData?.answerList?.length - 1]?.answer || registerFormData.answer,
+                                                    }}
+                                                />
+                                                <FileAttachmentForm files={files} setFiles={setFiles} activeDeleteFile={false} required={true} isView={true} />
+                                            </div>
 
-                                                    <div className="mb-4 items-center gap-4 sm:flex">
-                                                        <label htmlFor="answerContent" className="w-[6.25rem] shrink-0">
-                                                            답변내용
-                                                        </label>
-                                                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                                                            <DEXT5Editor
-                                                                id="answerContent"
-                                                                initData={formData?.answerList?.[formData?.answerList?.length - 1]?.answer || registerFormData.answer}
-                                                                config={{
-                                                                    HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                    <FileAttachmentForm files={files} setFiles={setFiles} activeDeleteFile={false} required={true} isView={true} />
-                                                </form>
+                                            <div className="mt-8 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
+                                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
+                                                        인쇄
+                                                    </button>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
+                                                        답글 이메일 발송
+                                                    </button>
+                                                </div>
 
-                                                <div className="mt-8 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
-                                                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
-                                                            인쇄
+                                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                    {formData?.answerList?.length > 0 ? (
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAnswerEdit}>
+                                                            답변수정
                                                         </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
-                                                            답글 이메일 발송
+                                                    ) : (
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleCreateQnA}>
+                                                            답변등록
                                                         </button>
-                                                    </div>
-
-                                                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                        {formData?.answerList?.length > 0 ? (
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAnswerEdit}>
-                                                                답변수정
-                                                            </button>
-                                                        ) : (
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleCreateQnA}>
-                                                                답변등록
-                                                            </button>
-                                                        )}
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleAnswerDelete}>
-                                                            답변삭제
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
-                                                            목록
-                                                        </button>
-                                                    </div>
+                                                    )}
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleAnswerDelete}>
+                                                        답변삭제
+                                                    </button>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                        목록
+                                                    </button>
                                                 </div>
                                             </div>
-                                        </>
+                                        </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

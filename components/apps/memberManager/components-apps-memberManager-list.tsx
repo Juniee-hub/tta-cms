@@ -17,7 +17,6 @@ import { UnderlineButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
-
 const cols = [
     { accessor: 'name', title: '이름' },
     { accessor: 'login_id', title: 'ID' },
@@ -287,87 +286,74 @@ const MemberManagerListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleClose} />
-                                    
+
                                     {/* Section 1 */}
                                     <div className="pt-4">
                                         <ModalTitle title="TTA 통합회원정보" />
-                                        <form onSubmit={onSubmit}>
-                                            <FormField.Input
-                                                label="회원ID"
-                                                value={userDetail?.loginId}
-                                                count={false}
-                                                readOnly
-                                            />
-                                            <FormField.Input
-                                                label="성명"
-                                                value={userDetail?.username}
-                                                count={false}
-                                                readOnly
-                                            />
-                                            <FormField.Input
-                                                label="이메일"
-                                                value={userDetail?.email}
-                                                count={false}
-                                                bgColor="bg-gray-300"
-                                                readOnly
-                                            />
-                                            <FormField.Input
-                                                label="업종"
-                                                value={userDetail?.industry}
-                                                count={false}
-                                                bgColor="bg-gray-300"
-                                                readOnly
-                                            />
-                                            <FormField.Input
-                                                label="업무분야"
-                                                value={userDetail?.bizCategory}
-                                                count={false}
-                                                bgColor="bg-gray-300"
-                                                readOnly
-                                            />
+                                        <div className="w-full overflow-x-auto">
+                                            <table className="w-full table-fixed border">
+                                                <colgroup>
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 'auto', minWidth: 300 }} />
+                                                </colgroup>
+                                                <tbody>
+                                                    <tr>
+                                                        <th rowSpan={5} className="border-r bg-gray-100 px-4 text-left">
+                                                            TTA 통합회원정보
+                                                        </th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">회원ID</th>
+                                                        <td>{userDetail?.loginId}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">성명</th>
+                                                        <td>{userDetail?.username}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">이메일</th>
+                                                        <td>{userDetail?.email || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">업종</th>
+                                                        <td>{userDetail?.industry || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">업무분야</th>
+                                                        <td>{userDetail?.bizCategory || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                    </tr>
 
-                                            <hr className="my-4 border-t border-gray-300" />
-
-                                            {/* Section 2 */}
-                                            <ModalTitle title="표준화 포탈 회원정보" />
-                                            <FormField.Input
-                                                label="연락처"
-                                                value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
-                                                count={false}
-                                                bgColor="bg-gray-300"
-                                                readOnly
-                                            />
-
-                                            <FormField.Input
-                                                label="소속"
-                                                value={userDetail?.company}
-                                                count={false}
-                                                readOnly
-                                            />
-
-                                            <FormField.Input
-                                                label="부서"
-                                                value={userDetail?.department}
-                                                count={false}
-                                                bgColor="bg-gray-300"
-                                                readOnly
-                                            />
-
-                                            <FormField.Input
-                                                label="직위"
-                                                value={userDetail?.position}
-                                                count={false}
-                                                bgColor="bg-gray-300"
-                                                readOnly
-                                            />
-
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" onClick={handleClose} />
-                                                <SecondaryFormButton onClick={handleOpenAuditLog} text="마스킹 해제" />
-                                            </div>
-                                        </form>
+                                                    <tr>
+                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-left">
+                                                            표준화 포탈
+                                                            <br /> 회원정보
+                                                        </th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">연락처</th>
+                                                        <td>
+                                                            {(userDetail?.telephoneHead && `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}`) || (
+                                                                <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">소속</th>
+                                                        <td>{userDetail?.company || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">부서</th>
+                                                        <td>{userDetail?.department || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">직위</th>
+                                                        <td>{userDetail?.position || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <ListFormButton type="button" onClick={handleClose} />
+                                            <SecondaryFormButton type="button" onClick={handleOpenAuditLog} text="마스킹 해제" />
+                                        </div>
                                     </div>
-
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -380,7 +366,7 @@ const MemberManagerListTable = () => {
                     as="div"
                     open={modal2}
                     onClose={() => {
-                        handleCloseModal2()
+                        handleCloseModal2();
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -403,33 +389,31 @@ const MemberManagerListTable = () => {
                                         <div className="pt-4">
                                             <ModalTitle title="개인정보 열람 사유 입력" />
                                             <form onSubmit={onSubmit}>
-                                            <FormField.Select
-                                                label="작업유형"
-                                                name="type"
-                                                options={[
-                                                    { label: '조회', value: '조회' },
-                                                ]}
-                                                value={formData.taskType}
-                                                onChange={(value) => {
-                                                    setFormData({ ...formData, taskType: value.target.value });
-                                                    setValue('taskType', value.target.value);
-                                                }}
-                                                error={errors.taskType?.message}
-                                                required
-                                                // placeholder=""
-                                            />
-                                            <FormField.Input
-                                                label="열람사유"
-                                                id="purpose"
-                                                value={formData.purpose}
-                                                onChange={(e) => {
-                                                    setFormData({ ...formData, purpose: e.target.value });
-                                                    setValue('purpose', e.target.value);
-                                                }}
-                                                error={errors.purpose?.message}
-                                                required
-                                                // maxLength={100}
-                                            />
+                                                <FormField.Select
+                                                    label="작업유형"
+                                                    name="type"
+                                                    options={[{ label: '조회', value: '조회' }]}
+                                                    value={formData.taskType}
+                                                    onChange={(value) => {
+                                                        setFormData({ ...formData, taskType: value.target.value });
+                                                        setValue('taskType', value.target.value);
+                                                    }}
+                                                    error={errors.taskType?.message}
+                                                    required
+                                                    // placeholder=""
+                                                />
+                                                <FormField.Input
+                                                    label="열람사유"
+                                                    id="purpose"
+                                                    value={formData.purpose}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, purpose: e.target.value });
+                                                        setValue('purpose', e.target.value);
+                                                    }}
+                                                    error={errors.purpose?.message}
+                                                    required
+                                                    // maxLength={100}
+                                                />
                                             </form>
                                         </div>
 
