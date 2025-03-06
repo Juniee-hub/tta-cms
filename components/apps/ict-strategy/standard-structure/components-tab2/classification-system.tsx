@@ -587,36 +587,41 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'fusionService',
             title: '융합서비스', 
             textAlign: 'center',
-            render: (row: LevelEntry) => {
-                return (
-                    <select
-                        className="form-select min-w-[200px]"
-                        value={mainCodeList && mainCodeList.length > 0 ? 
-                            mainCodeList.find(code => code.codeId === row.fusionService)?.codeNameKR || 
-                            row.fusionService || '' : ''}
-                        onChange={(e) => {
-                            const selectedCode = mainCodeList.find(code => code.codeNameKR === e.target.value);
-                            const updatedRecords = recordsData.map((record) =>
-                                record.entryId === row.entryId ? 
-                                { ...record, fusionService: selectedCode?.codeId || null } : 
-                                record
-                            );
-                            setRecordsData(updatedRecords);
-                        }}
-                    >
-                        <option value="" hidden={true}>융합서비스 선택</option>
-                        {mainCodeList && mainCodeList.length > 0 ? (
-                            mainCodeList.map((code) => (
-                                <option key={code.codeNameKR} value={code.codeNameKR}>
-                                    {code.codeNameKR}
-                                </option>
-                            ))
-                        ) : (
-                            <option value="" disabled>...</option>
-                        )}
-                    </select>
-                );
-            }
+            render: (row: LevelEntry) => (
+                <> 
+                    <div className="flex items-center justify-center border">
+                        <select
+                            className={`form-select min-w-[200px] ${
+                                errors[row.entryId]?.fusionService ? 'border-red-500' : 'border-none'
+                            }`}
+                            value={mainCodeList && mainCodeList.length > 0 ? 
+                                mainCodeList.find(code => code.codeId === row.fusionService)?.codeNameKR || 
+                                row.fusionService || '' : ''}
+                            onChange={(e) => {
+                                const selectedCode = mainCodeList.find(code => code.codeNameKR === e.target.value);
+                                const updatedRecords = recordsData.map((record) =>
+                                    record.entryId === row.entryId ? 
+                                    { ...record, fusionService: selectedCode?.codeId || null } : 
+                                    record
+                                );
+                                setRecordsData(updatedRecords);
+                            }}
+                        >
+                            <option value="" hidden={true}>융합서비스 선택</option>
+                            {mainCodeList && mainCodeList.length > 0 ? (
+                                mainCodeList.map((code) => (
+                                    <option key={code.codeNameKR} value={code.codeNameKR}>
+                                        {code.codeNameKR}
+                                    </option>
+                                ))
+                            ) : (
+                                <option value="" disabled>...</option>
+                            )}
+                        </select>
+                    </div>
+                    {errors[row.entryId]?.fusionService && <span className="mt-1 text-sm text-red-500">융합서비스 선택은 필수입니다.</span>}
+                </>
+            )
         },
         {
             accessor: 'order',

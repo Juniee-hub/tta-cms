@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@headlessui/react';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { ListFormButton, UpdateFormButton } from './common/button/form';
 
 
 interface ColorPickerDialogProps {
@@ -33,6 +34,24 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
 
     const pickerRef = useRef<HTMLDivElement>(null);
     const sliderRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (isOpen) {
+            setSelectedColor(currentColor || '#FF0000');
+            if (pickerRef.current) {
+                const rect = pickerRef.current.getBoundingClientRect();
+                setPointerPosition({ 
+                    x: rect.width,
+                    y: 0
+                });
+            }
+            if (sliderRef.current) {
+                const rect = sliderRef.current.getBoundingClientRect();
+                const hue = getHueFromRGB(currentColor || '#FF0000');
+                setHuePosition((hue / 360) * rect.width);
+            }
+        }
+    }, [isOpen, currentColor]);
 
     const hexToRgb = (hex: string): { r: number; g: number; b: number } => {
         const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -293,18 +312,11 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
                 {errors.color && <div className="mb-4 flex justify-end"><ErrorMessage message={errors.color} /></div>}
     
                 <div className="flex justify-end gap-2">
-                    <button className="rounded bg-gray-200 px-4 py-2 hover:bg-gray-300" onClick={onClose}>
-                        취소
-                    </button>
-                    <button
-                        className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
-                        onClick={() => {
-                            onColorSelect(selectedColor);
-                            onClose();
-                        }}
-                    >
-                        확인
-                    </button>
+                    <ListFormButton text="취소" onClick={onClose} />
+                    <UpdateFormButton text="변경" onClick={() => {
+                        onColorSelect(selectedColor);
+                        onClose();
+                    }} />
                 </div>
             </div>
         </div>
@@ -319,9 +331,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, showButton =
             {showButton ? (
                 <div className="flex w-full items-center justify-between gap-2">
                     <div className="h-4 w-4" style={{ backgroundColor: value || '#FF0000' }} />
-                    <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => setShowColorPicker(true)}>
-                        변경
-                    </Button>
+                    <UpdateFormButton text="변경" onClick={() => setShowColorPicker(true)} />
                 </div>
             ) : (
                 <div className="flex justify-center">
