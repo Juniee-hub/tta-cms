@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import { DataTable, DataTableColumn } from 'mantine-datatable';
 import React, { Fragment, useEffect, useState } from 'react';
 import ClassificationSystem from './classification-system';
@@ -45,7 +45,7 @@ type ModifierDataProp = {
 };
 
 const ModifierData = ({ onBack }: ModifierDataProp) => {
-    const { deleteEntry,getEntry, updateEntry, getFusionCodeId } = useApiPortals();
+    const { deleteEntry, getEntry, updateEntry, getFusionCodeId } = useApiPortals();
 
     // const [page, setPage] = useState(1);
     // const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -68,7 +68,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
     const validateForm = (schema, data, rowId) => {
         try {
             schema.parse(data);
-            d(prevErrors => {
+            d((prevErrors) => {
                 const newErrors = { ...prevErrors };
                 delete newErrors[rowId];
                 return newErrors;
@@ -80,12 +80,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                     acc[e.path[0]] = e.message;
                     return acc;
                 }, {});
-                d(prevErrors => ({ ...prevErrors, [rowId]: formattedErrors }));
+                d((prevErrors) => ({ ...prevErrors, [rowId]: formattedErrors }));
             }
             return false;
         }
     };
-    
 
     const handleSearch = async (key: string) => {
         if (key.trim() === '') {
@@ -94,10 +93,10 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         } else {
             // Otherwise, filter the data based on the search key
             const response = await getEntry({
-                keyword: key
+                keyword: key,
             });
-            console.log('response api get entry', response)
-            
+            console.log('response api get entry', response);
+
             setRecordsData(response);
         }
         setSearch(key); // Update the search state
@@ -117,22 +116,20 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
 
         setIsUpdateModalOpen(false);
         const currentRecord = recordsData.find((record: EntryData) => record.entryId === row.entryId);
-        
+
         if (!currentRecord) return;
 
         let fusionServiceValue = currentRecord.fusionService;
-        if (mainCodeList && mainCodeList.length > 0 && 
-            typeof currentRecord.fusionService === 'string' && 
-            isNaN(Number(currentRecord.fusionService))) {
-            const selectedCode = mainCodeList.find(code => code.codeNameKR === currentRecord.fusionService);
+        if (mainCodeList && mainCodeList.length > 0 && typeof currentRecord.fusionService === 'string' && isNaN(Number(currentRecord.fusionService))) {
+            const selectedCode = mainCodeList.find((code) => code.codeNameKR === currentRecord.fusionService);
             fusionServiceValue = selectedCode?.codeId || null;
         }
 
         const cleanValue = (value: string | null | undefined) => {
-            if (!value || value.trim() === "" || value.trim() === "\n") return "";
+            if (!value || value.trim() === '' || value.trim() === '\n') return '';
             return value.trim();
         };
-        
+
         const request: UpdateEntryRequest = {
             entryId: currentRecord.entryId,
             stdOrg1: cleanValue(currentRecord.stdOrg1),
@@ -160,9 +157,9 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
     const handleDeleteEntry = async (row: EntryData) => {
         setIsDeleteModalOpen(false);
         const response = await deleteEntry({
-            entryId: row.entryId
+            entryId: row.entryId,
         });
-        console.log('response api delete entry', response)
+        console.log('response api delete entry', response);
         handleSearch(search);
         setRowData(undefined);
     };
@@ -171,7 +168,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         const requestData = {
             upCodeId: 119,
         };
-        
+
         try {
             const data = await getFusionCodeId(requestData);
             setMainCodeList(data);
@@ -184,7 +181,6 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         fetchFusionCodeList();
     }, [recordsData]);
 
-
     const columns = [
         {
             accessor: 'entryId',
@@ -196,13 +192,13 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                     {row.levelInfos && row.levelInfos.length > 0 && (
                         <div className="mt-2">
                             {row.levelInfos
-                                .filter(item => item.flag === 'N')
+                                .filter((item) => item.flag === 'N')
                                 .map((item, index) => (
                                     <div key={index} className="mb-1">
-                                        {index === row.levelInfos.filter(item => item.flag === 'N').length - 1 ? item.name : `${item.name} >`}
+                                        {index === row.levelInfos.filter((item) => item.flag === 'N').length - 1 ? item.name : `${item.name} >`}
                                     </div>
                                 ))}
-                                {errors.entryId && <span className="mt-1 text-sm text-red-500">{errors.entryId}</span>}
+                            {errors.entryId && <span className="mt-1 text-sm text-red-500">{errors.entryId}</span>}
                         </div>
                     )}
                 </div>
@@ -218,10 +214,10 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                     {row.levelInfos && row.levelInfos.length > 0 && (
                         <div className="mt-2">
                             {row.levelInfos
-                                .filter(item => item.flag === 'Y')
+                                .filter((item) => item.flag === 'Y')
                                 .map((item, index) => (
                                     <div key={index} className="mb-1">
-                                        {index === row.levelInfos.filter(item => item.flag === 'Y').length - 1 ? item.name : `${item.name} >`}
+                                        {index === row.levelInfos.filter((item) => item.flag === 'Y').length - 1 ? item.name : `${item.name} >`}
                                     </div>
                                 ))}
                         </div>
@@ -240,7 +236,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                     {row.stdOrg || ''}
                     {errors.stdOrg && <span className="mt-1 text-sm text-red-500">{errors.stdOrg}</span>}
                 </div>
-            )
+            ),
         },
         {
             accessor: 'stdOrg1',
@@ -251,17 +247,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                 return (
                     <div className="w-full">
                         <div
-                            className={`overflow-auto border p-1 ${
-                                rowError ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`overflow-auto border p-1 ${rowError ? 'border-red-500' : 'border-none'}`}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId
-                                        ? { ...record, stdOrg1: e.target.innerText || null }
-                                        : record
-                                );
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg1: e.target.innerText || null } : record));
                                 setRecordsData(updatedRecords);
                             }}
                         >
@@ -270,7 +260,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                         {rowError && <span className="mt-1 text-sm text-red-500">{rowError}</span>}
                     </div>
                 );
-            }
+            },
         },
         {
             accessor: 'stdOrg2',
@@ -278,27 +268,25 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             textAlign: 'center',
             render: (row: EntryData) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdOrg2 ? 'border-red-500' : 'border-none'
-                    }`}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) => {
-                            if (record.entryId === row.entryId) {
-                                return { ...record, stdOrg2: e.target.innerText || null };
-                            }
-                            return record;
-                        });
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdOrg2 || ''}
-                </div>
-                {errors[row.entryId]?.stdOrg2 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg2}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdOrg2 ? 'border-red-500' : 'border-none'}`}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => {
+                                if (record.entryId === row.entryId) {
+                                    return { ...record, stdOrg2: e.target.innerText || null };
+                                }
+                                return record;
+                            });
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdOrg2 || ''}
+                    </div>
+                    {errors[row.entryId]?.stdOrg2 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg2}</span>}
                 </>
-            )
+            ),
         },
         {
             accessor: 'stdOrg3',
@@ -306,190 +294,170 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             textAlign: 'center',
             render: (row: EntryData) => (
                 <>
-                <div
-                className={`w-full overflow-auto border p-1 ${
-                    errors[row.entryId]?.stdOrg3 ? 'border-red-500' : 'border-none'
-                }`}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) => {
-                            if (record.entryId === row.entryId) {
-                                return { ...record, stdOrg3: e.target.innerText || null };
-                            }
-                            return record;
-                        });
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdOrg3 || ''}
-                </div>
-                {errors[row.entryId]?.stdOrg3 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg3}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdOrg3 ? 'border-red-500' : 'border-none'}`}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => {
+                                if (record.entryId === row.entryId) {
+                                    return { ...record, stdOrg3: e.target.innerText || null };
+                                }
+                                return record;
+                            });
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdOrg3 || ''}
+                    </div>
+                    {errors[row.entryId]?.stdOrg3 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg3}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'stdNum',
             title: '표준번호',
             textAlign: 'center',
             render: (row: EntryData) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdNum ? 'border-red-500' : 'border-none'
-                    }`}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdNum || ''}
-                </div>
-                {errors[row.entryId]?.stdNum && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdNum}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdNum ? 'border-red-500' : 'border-none'}`}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdNum || ''}
+                    </div>
+                    {errors[row.entryId]?.stdNum && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdNum}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'stdName',
             title: '표준명',
             textAlign: 'center',
             render: (row: EntryData) => (
                 <>
-                <div 
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdName ? 'border-red-500' : 'border-none'
-                    }`}
-                    style={{ lineHeight: '1.5', minWidth: '150px' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, stdName: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdName || ''}
-                </div>
-                {errors[row.entryId]?.stdName && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdName}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdName ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5', minWidth: '150px' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdName: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdName || ''}
+                    </div>
+                    {errors[row.entryId]?.stdName && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdName}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'stdDesc',
             title: '주요내용',
             textAlign: 'center',
             render: (row: EntryData) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdDesc ? 'border-red-500' : 'border-none'
-                    }`}
-                    style={{ lineHeight: '1.5', minWidth: '150px' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdDesc || ''}
-                </div>
-                {errors[row.entryId]?.stdDesc && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdDesc}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdDesc ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5', minWidth: '150px' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdDesc || ''}
+                    </div>
+                    {errors[row.entryId]?.stdDesc && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdDesc}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'url',
             title: '표준URL',
             textAlign: 'center',
             render: (row: EntryData) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.url ? 'border-red-500' : 'border-none'
-                    }`}
-                    style={{ lineHeight: '1.5' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, url: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.url || ''}
-                </div>
-                {errors[row.entryId]?.url && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.url}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.url ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, url: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.url || ''}
+                    </div>
+                    {errors[row.entryId]?.url && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.url}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'acceptedYear',
             title: '채택연도',
             textAlign: 'center',
             render: (row: EntryData) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.acceptedYear ? 'border-red-500' : 'border-none'
-                    }`}
-                    style={{ lineHeight: '1.5' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.acceptedYear || ''}
-                </div>
-                {errors[row.entryId]?.acceptedYear && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.acceptedYear}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.acceptedYear ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.acceptedYear || ''}
+                    </div>
+                    {errors[row.entryId]?.acceptedYear && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.acceptedYear}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'fusionService',
-            title: '융합서비스', 
+            title: '융합서비스',
             textAlign: 'center',
             render: (row: EntryData) => {
                 return (
                     <>
-                    <select
-                        className="form-select min-w-[200px]"
-                        value={mainCodeList && mainCodeList.length > 0 ? mainCodeList.find(code => code.codeId === row.fusionService)?.codeNameKR || row.fusionService || '' : ''}
-                        onChange={(e) => {
-                            const selectedCode = mainCodeList.find(code => code.codeNameKR === e.target.value);
-                            const updatedRecords = recordsData.map((record) =>
-                                record.entryId === row.entryId ? { ...record, fusionService: selectedCode?.codeId || null } : record
-                            );
-                            setRecordsData(updatedRecords);
-                        }}
-                    >
-                        <option value="" hidden={true}>융합서비스 선택</option>
-                        {mainCodeList && mainCodeList.length > 0 ? (
-                            mainCodeList.map((code) => (
-                                <option key={code.codeNameKR} value={code.codeNameKR}>
-                                    {code.codeNameKR}
+                        <select
+                            className="form-select min-w-[200px]"
+                            value={mainCodeList && mainCodeList.length > 0 ? mainCodeList.find((code) => code.codeId === row.fusionService)?.codeNameKR || row.fusionService || '' : ''}
+                            onChange={(e) => {
+                                const selectedCode = mainCodeList.find((code) => code.codeNameKR === e.target.value);
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, fusionService: selectedCode?.codeId || null } : record));
+                                setRecordsData(updatedRecords);
+                            }}
+                        >
+                            <option value="" hidden={true}>
+                                융합서비스 선택
+                            </option>
+                            {mainCodeList && mainCodeList.length > 0 ? (
+                                mainCodeList.map((code) => (
+                                    <option key={code.codeNameKR} value={code.codeNameKR}>
+                                        {code.codeNameKR}
+                                    </option>
+                                ))
+                            ) : (
+                                <option value="" disabled>
+                                    ...
                                 </option>
-                            ))
-                        ) : (
-                            <option value="" disabled>...</option>
-                        )}
-                    </select>
-                    {errors[row.entryId]?.fusionService && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.fusionService}</span>}
+                            )}
+                        </select>
+                        {errors[row.entryId]?.fusionService && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.fusionService}</span>}
                     </>
                 );
-            }
+            },
         },
         {
             accessor: 'actions',
@@ -502,7 +470,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             ),
             textAlign: 'center',
         },
-    ] as DataTableColumn<EntryData>[]
+    ] as DataTableColumn<EntryData>[];
 
     return (
         <>
@@ -519,7 +487,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                 className="form-input max-w-52 rounded-md"
                                 placeholder="검색어 입력"
                                 value={search}
-                                onChange={(e) => setSearch(e.target.value)} 
+                                onChange={(e) => setSearch(e.target.value)}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                         handleSearch(search);
@@ -527,10 +495,12 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                 }}
                             />
 
-                            <button 
-                                type="button" 
+                            <button
+                                type="button"
                                 className="tta-btn tta-btn--md tta-btn-primary"
-                                onClick={() => { handleSearch(search); }}
+                                onClick={() => {
+                                    handleSearch(search);
+                                }}
                             >
                                 검색
                             </button>
@@ -540,7 +510,15 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                 표준번호로 검색
                             </button>
                             {/* <button type="button" className="btn btn-dark" onClick={() => { setActiveClassification(true); handleGetLevel() }}> */}
-                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => { setSearch(''); setRecordsData([]); setActiveClassification(true) }}>
+                            <button
+                                type="button"
+                                className="tta-btn tta-btn--md tta-btn-secondary"
+                                onClick={() => {
+                                    setSearch('');
+                                    setRecordsData([]);
+                                    setActiveClassification(true);
+                                }}
+                            >
                                 분류체계 선택
                             </button>
                         </div>
@@ -552,12 +530,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                             }}
                         />
                     </div>
-                    
-                    <DataTableWrapper
-                        columns={columns}
-                        data={recordsData}
-                        paginationBool={false}
-                    />
+
+                    <DataTableWrapper columns={columns} data={recordsData} paginationBool={false} />
 
                     <div className="mt-5 flex justify-center">
                         <button className="btn btn-primary" onClick={onBack}>

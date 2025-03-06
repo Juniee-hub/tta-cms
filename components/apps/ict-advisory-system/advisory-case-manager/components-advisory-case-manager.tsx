@@ -3,8 +3,8 @@
 import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import RegisterButton from '@/components/common/datatable/register-button';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
@@ -12,15 +12,16 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
 import { UpdateCaseRequestDTO } from '@/types/advisorySystem/parameters';
 import { CaseManagement, GetCaseResponse } from '@/types/advisorySystem/types';
-import { createCaseRequestSchema, updateCaseRequestSchema } from '@/types/apps/ict-advisory-system/advisory-case-manager/schema';
+import { createCaseRequestDTO, createCaseRequestSchema, updateCaseRequestDTO, updateCaseRequestSchema } from '@/types/apps/ict-advisory-system/advisory-case-manager/schema';
 import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Pagination } from '@mantine/core';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
+import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import { z } from 'zod';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -84,29 +85,70 @@ const AdvisoryCaseManagerListTable = () => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    // const [errors, setErrors] = useState<Record<string, string>>({});
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    const field = e.path
-                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-                        .join('')
-                        .replace(/^\./, '');
-                    acc[field] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-                console.log(formattedErrors);
-            }
-            return false;
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<createCaseRequestDTO | updateCaseRequestDTO>({
+        resolver: zodResolver(isEdit ? (updateCaseRequestSchema as any) : (createCaseRequestSchema as any)),
+        defaultValues: defaultFormData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
         }
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
     };
+
+    const handleRemoveFile = () => {
+        setFile(null);
+        setFormData((prev) => ({
+            ...prev,
+            fileName: '',
+        }));
+        setValue('file', null as unknown as File | string);
+    };
+
+    const handleUploadClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    // const validateForm = (schema, data) => {
+    //     try {
+    //         schema.parse(data);
+    //         setErrors({});
+    //         return true;
+    //     } catch (err) {
+    //         if (err instanceof z.ZodError) {
+    //             const formattedErrors = err.errors.reduce((acc, e) => {
+    //                 const field = e.path
+    //                     .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+    //                     .join('')
+    //                     .replace(/^\./, '');
+    //                 acc[field] = e.message;
+    //                 return acc;
+    //             }, {});
+    //             setErrors(formattedErrors);
+    //             console.log(formattedErrors);
+    //         }
+    //         return false;
+    //     }
+    // };
 
     const fetchCaseManagement = async (page: number) => {
         const request = {
@@ -186,13 +228,8 @@ const AdvisoryCaseManagerListTable = () => {
             content: formData.content,
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        console.log('request', request);
-        console.log('file', file);
-        const isValid = validateForm(createCaseRequestSchema, {
-            ...request,
-            file: file,
-        });
-        if (!isValid) return;
+        setIsCreateModalOpen(false);
+
         try {
             const response = await postCreateCase(file, request);
             fetchCaseManagement(page);
@@ -218,13 +255,8 @@ const AdvisoryCaseManagerListTable = () => {
             createdDate: formData.updatedDate ? new Date(formData.updatedDate).toISOString() : '',
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        console.log('request', request);
-        console.log('file', file);
-        const isValid = validateForm(updateCaseRequestSchema, {
-            ...request,
-            file: formData.fileName ? undefined : file,
-        });
-        if (!isValid) return;
+        setIsUpdateModalOpen(false);
+
         try {
             const response = await postUpdateCase(file, request);
             fetchCaseManagement(page);
@@ -274,29 +306,24 @@ const AdvisoryCaseManagerListTable = () => {
         setSelectedCard(0);
     };
 
-    const handleCreateClick = () => {
-        createCase();
-    };
-
-    const handleUpdateClick = () => {
-        updateCase();
-    };
-
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const uploadedFile = e.target.files?.[0];
-        if (uploadedFile) {
-            setFile(uploadedFile);
-            setFormData((prev) => ({
-                ...prev,
-                fileName: uploadedFile.name,
-                filePath: '', // 새 파일이 업로드되면 기존 filePath는 초기화
-            }));
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+            if (!allowedTypes.includes(selectedFile.type)) {
+                alert('PDF 또는 DOCX 파일만 업로드 가능합니다.');
+                e.target.value = ''; // Reset file input
+                return;
+            }
+
+            setFile(selectedFile);
+            setValue('file', selectedFile, { shouldValidate: true });
         }
     };
 
     const handleResetData = () => {
         setFormData(defaultFormData);
-        setErrors({});
         setFile(null);
         setSelectedCard(0);
     };
@@ -706,24 +733,23 @@ const AdvisoryCaseManagerListTable = () => {
                                     
                                     <>
                                         {/* <h1 className="mb-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1> */}
-                                        <form className="">
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="companyName" className="w-24 shrink-0 sm:w-28">
-                                                    기업명
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <input
-                                                        id="companyName"
-                                                        type="text"
-                                                        className="form-input w-full"
-                                                        value={formData.compName}
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, compName: e.target.value }))}
-                                                        required
-                                                    />
-                                                    <ErrorMessage message={errors.compName} />
-                                                </div>
-                                                <label htmlFor="registrationDate" className="w-24 shrink-0 sm:w-20">
+
+                                        <form onSubmit={onSubmit}>
+                                            <div className="items-start gap-5 sm:flex md:gap-10">
+                                                <FormField.Input
+                                                    label="기업명"
+                                                    id="compName"
+                                                    value={formData.compName}
+                                                    onChange={(e) => {
+                                                        handleInputChange(e);
+                                                        setValue('compName', e.target.value);
+                                                    }}
+                                                    error={errors.compName?.message}
+                                                    required
+                                                    maxLength={100}
+                                                />
+
+                                                <label htmlFor="registrationDate" className="w-24 shrink-0 pt-2 sm:w-20">
                                                     등록일
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
@@ -749,39 +775,38 @@ const AdvisoryCaseManagerListTable = () => {
                                                         className="form-input w-full pr-10"
                                                         placeholder="2024.10.10"
                                                     />
-                                                    <ErrorMessage message={errors.createdDate} />
                                                 </div>
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="version" className="w-24 shrink-0 sm:w-28">
-                                                    사례연도
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <select
-                                                        id="version"
-                                                        className="form-select w-full"
-                                                        value={formData.cnsutYear.toString() || ''}
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, cnsutYear: parseInt(e.target.value, 10) }))}
-                                                        required
-                                                    >
-                                                        <option value="" hidden={true}>
-                                                            선택
-                                                        </option>
-                                                        <option value="2025">2025</option>
-                                                        <option value="2024">2024</option>
-                                                        <option value="2023">2023</option>
-                                                        <option value="2022">2022</option>
-                                                        <option value="2021">2021</option>
-                                                        <option value="2020">2020</option>
-                                                        <option value="2019">2019</option>
-                                                        <option value="2018">2018</option>
-                                                        <option value="2017">2017</option>
-                                                        <option value="2016">2016</option>
-                                                    </select>
-                                                    <ErrorMessage message={errors.cnsutYear} />
-                                                </div>
+                                                <FormField.Select
+                                                    label="사례연도"
+                                                    name="cnsutYear"
+                                                    options={[
+                                                        { label: '2025', value: 2025 },
+                                                        { label: '2024', value: 2024 },
+                                                        { label: '2023', value: 2023 },
+                                                        { label: '2022', value: 2022 },
+                                                        { label: '2021', value: 2021 },
+                                                        { label: '2020', value: 2020 },
+                                                        { label: '2019', value: 2019 },
+                                                        { label: '2018', value: 2018 },
+                                                        { label: '2017', value: 2017 },
+                                                        { label: '2016', value: 2016 },
+                                                    ]}
+                                                    value={formData.cnsutYear ?? ''}
+                                                    onChange={(value) => {
+                                                        console.log('Selected Value:', value);
+                                                        if (typeof value === 'number' && value > 0) {
+                                                            setFormData((prev) => ({ ...prev, cnsutYear: value }));
+                                                            setValue('cnsutYear', value, { shouldValidate: true });
+                                                        }
+                                                    }}
+                                                    error={errors.cnsutYear?.message}
+                                                    required
+                                                    placeholder="연도 선택"
+                                                    className="!mb-0"
+                                                />
 
                                                 <label htmlFor="viewType" className="w-24 shrink-0 sm:w-20">
                                                     구분
@@ -838,7 +863,6 @@ const AdvisoryCaseManagerListTable = () => {
                                                             <span className="text-sl ml-1 text-nowrap font-normal">동향파악</span>
                                                         </label>
                                                     </div>
-                                                    <ErrorMessage message={errors.caseCateReqDTOList} />
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -896,36 +920,28 @@ const AdvisoryCaseManagerListTable = () => {
                                                                         type="button"
                                                                         className="tta-btn tta-btn--md tta-btn-delete"
                                                                         onClick={() => {
-                                                                            setFormData((prev) => ({ ...prev, fileName: '', filePath: '' }));
-                                                                            setFile(null);
-                                                                            if (fileInputRef.current) {
-                                                                                fileInputRef.current.value = '';
-                                                                            }
+                                                                            handleRemoveFile();
                                                                         }}
-                                                                    >
-                                                                        삭제
-                                                                    </button>
+                                                                    />
                                                                 )}
                                                             </div>
-                                                        )}
+
+                                                            {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
+                                                        </div>
                                                     </div>
-                                                    <ErrorMessage message={errors.file} />
                                                 </div>
                                             </div>
                                             <FormField.WebEditor
                                                 label="본문 입력"
                                                 name="content"
                                                 value={formData.content}
-                                                error={errors.content}
                                                 required
-                                                className="!gap-12"
                                                 site="cnsut"
                                                 editorConfig={{
                                                     id: 'content',
                                                     initData: formData.content,
                                                 }}
                                             />
-
                                             <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton
                                                     type="button"
