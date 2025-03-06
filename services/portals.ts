@@ -308,7 +308,7 @@ export const useApiPortals = () => {
         return postData<Publication>('/api/v1/portal/cms/publications/get-publication', data);
     };
 
-    const createFormData = (file: File | File[], reqDTO: any, paramName: string = 'files'): FormData => {
+    const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files'): FormData => {
         const formData = new FormData();
 
         // Append the file(s)
@@ -420,13 +420,13 @@ export const useApiPortals = () => {
     };
 
     //postCreateBoard
-    const postCreateBoard = async (file: File, reqDTO: CreateBoardRequest): Promise<any> => {
+    const postCreateBoard = async (file: File | File[] | null, reqDTO: CreateBoardRequest): Promise<any> => {
         const formData = createFormData(file, reqDTO, 'file');
 
         return postData<any>('/api/v1/portal/cms/boards/create-board', formData, 'multipart/form-data');
     };
 
-    const postUpdateBoard = async (file: File[], reqDTO: UpdateBoardRequest): Promise<any> => {
+    const postUpdateBoard = async (file: File | File[], reqDTO: UpdateBoardRequest): Promise<any> => {
         const formData = createFormData(file, reqDTO, 'file');
 
         return postData<any>('/api/v1/portal/cms/boards/update-board', formData, 'multipart/form-data');

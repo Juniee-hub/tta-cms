@@ -633,8 +633,8 @@ export interface CreateBoardRequest {
     boardType: number;
     title: string;
     content: string;
-    faqClass: number;
-    processStatus: number;
+    faqClass: number | null;
+    processStatus: number | null;
     activeFlag: string;
     potShowFlag: string;
 }
