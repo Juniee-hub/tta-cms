@@ -11,10 +11,14 @@ import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { DeleteFormButton, ListFormButton } from '@/components/common/button/form';
+import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import IconFile from '@/components/icon/icon-file';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetAutoSendingMailRequestDTO, GetAutoSendingMailsRequestDTO } from '@/types/advisorySystem/parameters';
 import { AutoSendingMails, GetAutoSendingMailResponse } from '@/types/advisorySystem/types';
+import CheckModal from '@/components/common/modal/check-modal';
+
 
 const defaultFilters = {
     title: '',
@@ -43,6 +47,9 @@ const AutoSendEmailHistoryListTable = () => {
     const [modal, setModal] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deleteMail, setDeleteMail] = useState<AutoSendingMails|null>(null);
 
     const columns = [
         {
@@ -89,6 +96,23 @@ const AutoSendEmailHistoryListTable = () => {
                 <div className="text-center">
                     {/* {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`} */}
                     {`${row.sendDate?.split('T')[0]}`}
+                </div>
+            ),
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton 
+                        text="삭제" 
+                        onClick={() => {
+                            setDeleteMail(row); 
+                            setIsDeleteModalOpen(true);
+                            }} 
+                    />
                 </div>
             ),
         },
@@ -149,9 +173,12 @@ const AutoSendEmailHistoryListTable = () => {
     };
 
     const handleDeleteMail = async () => {
-        await deleteAutoSendingMail(selectedMails.receiverId);
-        await fetchAutoSendingMails();
-        handleCloseDetail();
+        if (deleteMail) {
+            await deleteAutoSendingMail(deleteMail.receiverId);
+            await fetchAutoSendingMails();
+            setDeleteMail(null);
+            setIsDeleteModalOpen(false);
+        }
     };
 
     const handleMailsSearch = () => {
@@ -200,8 +227,9 @@ const AutoSendEmailHistoryListTable = () => {
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 입력" onKeyPress={handleKeyPress} />
 
-                    <TextFilter label=" 이메일 주소" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="이메일 주소 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter label="이메일 주소" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="이메일 주소 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
+
                 <DataTableWrapper columns={columns} data={mailsList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal} as={Fragment}>
@@ -266,12 +294,7 @@ const AutoSendEmailHistoryListTable = () => {
                                             </table>
                                         </div>
                                         <div className="mt-6 flex items-center justify-end gap-2">
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
-                                                목록
-                                            </button>
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleDeleteMail()}>
-                                                삭제
-                                            </button>
+                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseDetail()} />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -279,6 +302,8 @@ const AutoSendEmailHistoryListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMail} type="delete" />
             </>
         </div>
     );

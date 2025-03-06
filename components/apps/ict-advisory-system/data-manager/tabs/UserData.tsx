@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { SecondaryFormButton } from '@/components/common/button/form';
 
 const UserDataTab = () => {
     const [downloadOptions, setDownloadOptions] = useState({
@@ -69,9 +70,10 @@ const UserDataTab = () => {
                     </label>
                 </div>
             </div>
-            <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
+            {/* <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
                 다운로드
-            </button>
+            </button> */}
+            <SecondaryFormButton type="button" text="다운로드" />
         </form>
     );
 };

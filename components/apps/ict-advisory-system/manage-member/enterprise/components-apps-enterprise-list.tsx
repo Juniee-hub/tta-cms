@@ -423,7 +423,7 @@ const EnterpriseListTable = () => {
             title: '이력관리',
             width: 100,
             textAlign: 'center',
-            render: (row) => <SecondaryButton text="보기" onClick={() => handleRowClickLog(row)} />,
+            render: (row) => <SecondaryButton text="이력보기" onClick={() => handleRowClickLog(row)} />,
         },
     ] as DataTableColumn[];
 

@@ -556,6 +556,19 @@ const TermsConditionsManagerTab = () => {
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
+
+                                                {isEdit && (
+                                                    <DeleteFormButton
+                                                        type="button"
+                                                        text="삭제"
+                                                        onClick={() => {
+                                                            setSelectedPolicyId(formData.policyId);
+                                                            setIsDeleteModalOpen(true);
+                                                        }}
+                                                    />
+                                                )}
+
                                                 {!isEdit && (
                                                     <CreateFormButton
                                                         type="button"
@@ -575,19 +588,6 @@ const TermsConditionsManagerTab = () => {
                                                         }}
                                                     />
                                                 )}
-
-                                                {isEdit && (
-                                                    <DeleteFormButton
-                                                        type="button"
-                                                        text="삭제"
-                                                        onClick={() => {
-                                                            setSelectedPolicyId(formData.policyId);
-                                                            setIsDeleteModalOpen(true);
-                                                        }}
-                                                    />
-                                                )}
-
-                                                <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
                                             </div>
 
                                             <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>

@@ -1,5 +1,6 @@
 'use client';
 
+import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import RegisterButton from '@/components/common/datatable/register-button';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
@@ -531,8 +532,8 @@ const AdvisoryCaseManagerListTable = () => {
                 </button>
             </div>
 
-            <div className="mb-5 flex w-full flex-col justify-center items-center">
-            <Pagination
+            <div className="mb-5 flex w-full flex-col items-center justify-center">
+                <Pagination
                     total={totalPages}
                     value={page}
                     onChange={setPage}
@@ -548,17 +549,17 @@ const AdvisoryCaseManagerListTable = () => {
                         };
 
                         if (control === 'first') {
-                            return { 
-                                component: 'button', 
-                                onClick: goToFirstPage, 
-                                style: page === 1? { ...commonStyles, width: '25px', height: '28px' } : commonStyles 
+                            return {
+                                component: 'button',
+                                onClick: goToFirstPage,
+                                style: page === 1 ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles,
                             };
                         }
                         if (control === 'last') {
                             return {
                                 component: 'button',
                                 onClick: goToLastPage,
-                                style: page === totalPages ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles
+                                style: page === totalPages ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles,
                             };
                         }
                         if (control === 'next') {
@@ -566,14 +567,15 @@ const AdvisoryCaseManagerListTable = () => {
                                 component: 'button',
                                 onClick: nextPage,
                                 disabled: page === totalPages,
-                                style: page === totalPages ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles
+                                style: page === totalPages ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles,
                             };
                         }
                         if (control === 'previous') {
-                            return { 
-                                component: 'button', 
-                                onClick: prevPage, disabled: page === 1, 
-                                style: page === 1? { ...commonStyles, width: '25px', height: '28px' } : commonStyles 
+                            return {
+                                component: 'button',
+                                onClick: prevPage,
+                                disabled: page === 1,
+                                style: page === 1 ? { ...commonStyles, width: '25px', height: '28px' } : commonStyles,
                             };
                         }
                         return {};
@@ -672,7 +674,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             </div>
                                         </div>
                                         <div className="mt-4 flex flex-col items-center justify-end gap-2 sm:flex-row">
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={closeDialog}>
+                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={closeDialog}>
                                                 목록
                                             </button>
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditClick}>
@@ -680,7 +682,10 @@ const AdvisoryCaseManagerListTable = () => {
                                             </button>
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteClick}>
                                                 삭제
-                                            </button>
+                                            </button> */}
+                                            <ListFormButton type="button" text="목록" onClick={closeDialog} />
+                                            <DeleteFormButton type="button" onClick={handleDeleteClick} />
+                                            <UpdateFormButton type="button" onClick={handleEditClick} />
                                         </div>
                                     </>
                                 </Dialog.Panel>
@@ -956,7 +961,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             />
 
                                             <div className="mt-4 flex items-center justify-end gap-2">
-                                                <button
+                                                {/* <button
                                                     type="button"
                                                     className="tta-btn tta-btn--md tta-btn-secondary"
                                                     onClick={() => {
@@ -976,7 +981,22 @@ const AdvisoryCaseManagerListTable = () => {
                                                     }}
                                                 >
                                                     취소
-                                                </button>
+                                                </button> */}
+                                                <ListFormButton
+                                                    type="button"
+                                                    text="취소"
+                                                    onClick={() => {
+                                                        setModal(false);
+                                                    }}
+                                                />
+
+                                                <SecondaryFormButton
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setPreviewModal(true);
+                                                    }}
+                                                />
+                                                {isEdit ? <UpdateFormButton type="button" onClick={handleUpdateClick} /> : <CreateFormButton type="button" onClick={handleCreateClick} />}
                                             </div>
                                         </form>
                                     </>
@@ -1045,9 +1065,10 @@ const AdvisoryCaseManagerListTable = () => {
                                     </div>
 
                                     <div className="mt-4 flex items-center justify-end">
-                                        <button type="button" className="btn btn-primary" onClick={() => setPreviewModal(false)}>
+                                        {/* <button type="button" className="btn btn-primary" onClick={() => setPreviewModal(false)}>
                                             닫기
-                                        </button>
+                                        </button> */}
+                                        <ListFormButton type="button" text="닫기" onClick={() => setPreviewModal(false)} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -1055,7 +1076,6 @@ const AdvisoryCaseManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
-            
         </div>
     );
 };

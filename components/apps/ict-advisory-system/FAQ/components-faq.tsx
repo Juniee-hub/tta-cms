@@ -21,7 +21,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
-
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -336,7 +336,10 @@ const FAQListTable = () => {
                                                 </button> */}
 
                                                 <div className="mt-6 flex items-center justify-end gap-2">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
+                                                    <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
+                                                    <DeleteFormButton type="button" text="삭제" onClick={handleDeleteFAQs} />
+                                                    {isEditMode ? <UpdateFormButton type="button" onClick={handleUpdateFAQs} /> : <CreateFormButton type="button" onClick={handleCreateFAQs} />}
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
                                                         {isEditMode ? `수정` : '등록'}
                                                     </button>
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
@@ -344,7 +347,7 @@ const FAQListTable = () => {
                                                     </button>
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
                                                         목록
-                                                    </button>
+                                                    </button> */}
                                                 </div>
                                             </div>
                                         </div>

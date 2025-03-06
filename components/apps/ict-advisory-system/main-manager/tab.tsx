@@ -330,6 +330,19 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             <FileAttachmentForm files={files} setFiles={setFiles} activeDeleteFile={false} required={true} downloadHandler={handleFileDownload} isView={true} />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
+
+                                                {isEdit && (
+                                                    <DeleteFormButton
+                                                        type="button"
+                                                        text="삭제"
+                                                        onClick={() => {
+                                                            setSelectedBannerId(formData.bannerId);
+                                                            setIsDeleteModalOpen(true);
+                                                        }}
+                                                    />
+                                                )}
+
                                                 {!isEdit && (
                                                     <CreateFormButton
                                                         type="button"
@@ -349,19 +362,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                         }}
                                                     />
                                                 )}
-
-                                                {isEdit && (
-                                                    <DeleteFormButton
-                                                        type="button"
-                                                        text="삭제"
-                                                        onClick={() => {
-                                                            setSelectedBannerId(formData.bannerId);
-                                                            setIsDeleteModalOpen(true);
-                                                        }}
-                                                    />
-                                                )}
-
-                                                <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>

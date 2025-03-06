@@ -550,9 +550,8 @@ const SubbannerManagerListTable = () => {
                                                     handleResetData();
                                                 }}
                                             />
-                                            {isEditMode ? <UpdateFormButton type="button" onClick={handleUpdateBanner} /> : <CreateFormButton type="button" onClick={handleCreateBanner} />}
-
                                             {isEditMode && <DeleteFormButton type="button" onClick={handleDeleteBanner} />}
+                                            {isEditMode ? <UpdateFormButton type="button" onClick={handleUpdateBanner} /> : <CreateFormButton type="button" onClick={handleCreateBanner} />}
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>

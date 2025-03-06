@@ -9,7 +9,7 @@ import { CompManagerMemberId, DownloadExcelCompManagerRequestDTO, GetCompManager
 import { CompManagers, GetChangeManagerResponse, GetCompManagerResponse } from '@/types/advisorySystem/types';
 import { z } from 'zod';
 import CheckModal from '@/components/common/modal/check-modal';
-import { DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UpdateCmsManagerStatusSchema } from '@/types/apps/ict-advisory-system/manage-member/corporate-manager/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import SearchFilter from '@/components/common/search/search-form';
@@ -350,9 +350,10 @@ const ComponentsCorporateManager = () => {
                 </SearchFilter>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownload}>
+                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownload}>
                         다운로드
-                    </button>
+                    </button> */}
+                    <SecondaryFormButton type="button" text="다운로드" onClick={handleDownload} />
                 </div>
                 <DataTableWrapper columns={columns} data={compManagers} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>

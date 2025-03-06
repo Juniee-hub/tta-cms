@@ -2,6 +2,9 @@
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 import { Fragment } from 'react';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+
+
 
 interface CheckModalProps {
     isOpen: boolean;
@@ -31,14 +34,9 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckM
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                <div className="flex justify-end">
-                                    <button type="button" onClick={onClose} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                        <IconX />
-                                    </button>
-                                </div>
-                                <div className="py-4 text-xl font-bold">
-                                    {title ? title : type === 'create' ? '등록 요청 확인' : type === 'save' ? '저장 요청 확인' : type === 'update' ? '수정 요청 확인' : '삭제 요청 확인'}
-                                </div>
+                                <ModalCloseButton handleCloseModal={onClose} />
+                                <ModalTitle title={title ? title : type === 'create' ? '등록 요청 확인' : type === 'save' ? '저장 요청 확인' : type === 'update' ? '수정 요청 확인' : '삭제 요청 확인'} />
+                                
                                 <div className="">
                                     {message ? (
                                         <p>{message}</p>
