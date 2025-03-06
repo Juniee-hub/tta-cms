@@ -1,27 +1,25 @@
 'use client';
 
-import { useToast } from '@/hooks/use-toast';
-import { useApiPortals } from '@/services/portals';
-import { Answer, GetBoardsItem } from '@/types/portals/types';
-import 'flatpickr/dist/flatpickr.css';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import CheckModal from '@/components/common/modal/check-modal';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import { FaqFormSchema, FaqUpdateFormSchema, FaqFormType, FaqUpdateFormType } from '@/types/bulletin-board/schema';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Dialog } from '@headlessui/react';
-import { Transition } from '@headlessui/react';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { FormField } from '@/components/common/form/FormField';
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { useToast } from '@/hooks/use-toast';
+import { useApiPortals } from '@/services/portals';
+import { FaqFormSchema, FaqFormType, FaqUpdateFormSchema, FaqUpdateFormType } from '@/types/bulletin-board/schema';
 import { CreateFaqRequest, DeleteBoardRequest, UpdateFaqRequest } from '@/types/parameters';
+import { GetBoardsItem } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import 'flatpickr/dist/flatpickr.css';
+import { DataTableColumn } from 'mantine-datatable';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -40,18 +38,16 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsFaqList = () => {
-
     const defaultParams = {
         turn: '',
         // division: '',
         title: '',
         user: '',
         author: '',
-        faqClass: '',
+        faqClass: 0,
         startDate: '',
         endDate: '',
     };
-
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -86,7 +82,7 @@ const ComponentsFaqList = () => {
         formState: { errors },
         setValue,
         reset,
-    } = useForm<FaqFormType | FaqUpdateFormType>({
+    } = useForm<FaqUpdateFormType | FaqFormType>({
         resolver: zodResolver(isEdit ? FaqUpdateFormSchema : FaqFormSchema),
         defaultValues: defaultParams,
         mode: 'onSubmit',
@@ -104,7 +100,6 @@ const ComponentsFaqList = () => {
     };
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = fixedFilters.keyword) => {
-
         if (keyword === '' && searchType !== 'createdDate') {
             searchType = '';
         }
@@ -137,18 +132,16 @@ const ComponentsFaqList = () => {
     };
 
     const handleGetBoard = async (boardId: number) => {
-
         const request = {
             boardId: boardId,
             siteCodeId: 2,
             boardType: 13,
             faqClass: null,
         };
-        
+
         try {
             const response = await postGetBoard(request);
             return response;
-
         } catch (error) {
             console.error('Error fetching board details:', error);
             return null;
@@ -158,15 +151,16 @@ const ComponentsFaqList = () => {
     const handleClickEditButton = useCallback(
         async (boardId: number) => {
             setIsEdit(true);
+
             try {
                 const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
                 setFormData(boardDetails);
 
                 setValue('title', boardDetails?.title || '');
-                setValue('faqClass', boardDetails?.faqClass || '');
+                setValue('faqClass', Number(boardDetails?.faqClass));
                 setValue('question', boardDetails?.content || '');
                 setValue('answer', answersResponse[0]?.answer || '');
-        
+
                 const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
                 if (boardDetails && answersResponse.length > 0) {
                     setFormData({
@@ -190,7 +184,6 @@ const ComponentsFaqList = () => {
         },
         [faqClasses, handleGetBoard, postGetAnswers]
     );
-    
 
     const handleCreate = async () => {
         setIsCreateModalOpen(false);
@@ -200,7 +193,7 @@ const ComponentsFaqList = () => {
             question: formData.content,
             answer: formData.answer,
             faqClass: formData.faqClass,
-        }
+        };
 
         try {
             await postCreateFaq(request);
@@ -213,8 +206,6 @@ const ComponentsFaqList = () => {
     };
 
     const handleUpdate = async () => {
-        setIsUpdateModalOpen(false);
-
         const request: UpdateFaqRequest = {
             boardId: formData.boardId,
             title: formData.title,
@@ -222,7 +213,7 @@ const ComponentsFaqList = () => {
             answer: formData.answer,
             faqClass: formData.faqClass,
             answerId: formData.answerId,
-        }
+        };
 
         try {
             await postUpdateFaq(request);
@@ -232,6 +223,7 @@ const ComponentsFaqList = () => {
 
         fetchBoardData(page);
         handleReset();
+        setIsUpdateModalOpen(false);
     };
 
     const handleDelete = async () => {
@@ -239,7 +231,7 @@ const ComponentsFaqList = () => {
 
         const request: DeleteBoardRequest = {
             boardId: selectedBoardId,
-        }
+        };
 
         try {
             await postDeleteBoard(request);
@@ -252,6 +244,7 @@ const ComponentsFaqList = () => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
+        console.log({ isEdit });
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {
@@ -288,16 +281,11 @@ const ComponentsFaqList = () => {
 
     const handleReset = () => {
         setOpenModal(false);
-        
+
         setTimeout(() => {
             setIsEdit(false);
             setFormData(JSON.parse(JSON.stringify(defaultParams)));
             setSelectedBoardId(0);
-
-            setValue('title', '');
-            setValue('faqClass', '');
-            setValue('question', '');
-            setValue('answer', '');
             reset({});
         }, 200);
     };
@@ -327,7 +315,7 @@ const ComponentsFaqList = () => {
         }
     }, [resetfilters]);
 
-    const columns=[
+    const columns = [
         {
             accessor: 'rowNum',
             title: '번호',
@@ -349,7 +337,9 @@ const ComponentsFaqList = () => {
             width: 250,
             textAlign: 'center',
             render: (row) => (
-                <div className="truncate text-left" title={row.title}>{row.title}</div>
+                <div className="truncate text-left" title={row.title}>
+                    {row.title}
+                </div>
             ),
         },
         {
@@ -390,11 +380,10 @@ const ComponentsFaqList = () => {
                 </div>
             ),
         },
-    ] as DataTableColumn<GetBoardsItem>[]
+    ] as DataTableColumn<GetBoardsItem>[];
 
     return (
         <div className="panel mt-6">
-            
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
@@ -403,7 +392,6 @@ const ComponentsFaqList = () => {
                     onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
                     onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
                     onKeyPress={handleKeyPress}
-
                     DateParams={['createdDate']}
                     startDate={startDate?.toISOString()}
                     endDate={endDate?.toISOString()}
@@ -411,7 +399,6 @@ const ComponentsFaqList = () => {
                     onEndDateChange={(value) => setEndDate(new Date(value))}
                 />
             </SearchFilter>
-
 
             <RegisterButton onClick={() => setOpenModal(true)} />
 
@@ -492,8 +479,8 @@ const ComponentsFaqList = () => {
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {setIsUpdateModalOpen(true)}} />}
-                                            {!isEdit && <CreateFormButton text="등록" type="button" onClick={() => {setIsCreateModalOpen(true)}} />}
+                                            {isEdit && <UpdateFormButton text="수정" type="submit" />}
+                                            {!isEdit && <CreateFormButton text="등록" type="submit" />}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
