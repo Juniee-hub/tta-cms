@@ -6,6 +6,7 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { DownloadCnsutsRequest, DownloadCompRsltsRequest, DownloadExpertRsltsRequest, GetCnsutsStatisticsRequest } from '@/types/advisorySystem/parameters';
 import { GetCnsutsStatisticsResponse } from '@/types/advisorySystem/types';
 import ConsultChart from '../graph/chart';
+import { SecondaryFormButton } from '@/components/common/button/form';
 
 const ConsultDataTab = () => {
     const [startDateData, setStartDateData] = useState<Date>(new Date());
@@ -164,9 +165,10 @@ const ConsultDataTab = () => {
                 </div>
             </div>
 
-            <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
+            {/* <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
                 다운로드
-            </button>
+            </button> */}
+            <SecondaryFormButton type="button" text="다운로드" />
 
             <div className="mt-10">
                 <label className="mb-2 block text-xl font-semibold">통계 조회</label>

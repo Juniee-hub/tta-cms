@@ -20,6 +20,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { DeleteFormButton, ListFormButton } from '@/components/common/button/form';
 
 const defaultFilters = {
     title: '',
@@ -304,7 +305,7 @@ const AutoSendEmailHistoryListTable = () => {
                                                     </div>
                                                 </>
                                             </form>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1> */}
                                                 <form>
                                                     <>
@@ -341,12 +342,14 @@ const AutoSendEmailHistoryListTable = () => {
                                                         </div>
 
                                                         <div className="mt-6 flex items-center justify-end gap-2">
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => handleDeleteMail()}>
+                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => handleDeleteMail()}>
                                                                 삭제
                                                             </button>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
                                                                 목록
-                                                            </button>
+                                                            </button> */}
+                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseDetail()} />
+                                                            <DeleteFormButton type="button" text="삭제" onClick={() => handleDeleteMail()} />
                                                         </div>
                                                     </>
                                                 </form>

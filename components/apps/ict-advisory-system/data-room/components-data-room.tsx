@@ -27,6 +27,7 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 
 const menuTabs = [
     {
@@ -648,13 +649,14 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button
+                                            {/* <button
                                                 type="button"
                                                 className="btn btn-primary text-nowrap text-white"
                                                 onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
                                             >
                                                 적용
-                                            </button>
+                                            </button> */}
+                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
                                         </div>
                                     </>
                                 </form>
@@ -675,13 +677,14 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button
+                                            {/* <button
                                                 type="button"
                                                 className="btn btn-primary text-nowrap text-white"
                                                 onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
                                             >
                                                 적용
-                                            </button>
+                                            </button> */}
+                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
                                         </div>
                                     </>
                                 </form>
@@ -702,13 +705,14 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button
+                                            {/* <button
                                                 type="button"
                                                 className="btn btn-primary text-nowrap text-white"
                                                 onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
                                             >
                                                 적용
-                                            </button>
+                                            </button> */}
+                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
                                         </div>
                                     </>
                                 </form>
@@ -729,13 +733,14 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button
+                                            {/* <button
                                                 type="button"
                                                 className="btn btn-primary text-nowrap text-white"
                                                 onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
                                             >
                                                 적용
-                                            </button>
+                                            </button> */}
+                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
                                         </div>
                                     </>
                                 </form>
@@ -1054,7 +1059,7 @@ const DataRoomListTable = () => {
                                                 </div>
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    {isEditing ? (
+                                                    {/* {isEditing ? (
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdate}>
                                                             수정
                                                         </button>
@@ -1065,7 +1070,10 @@ const DataRoomListTable = () => {
                                                     )}
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-tertỉay" onClick={handleResetForm}>
                                                         취소
-                                                    </button>
+                                                    </button> */}
+                                                    <ListFormButton type="button" text="취소" onClick={handleResetForm} />
+
+                                                    {isEditing ? <UpdateFormButton type="button" onClick={handleUpdate} /> : <CreateFormButton type="button" onClick={handleCreate} />}
                                                 </div>
                                             </>
                                         </form>
@@ -1075,7 +1083,6 @@ const DataRoomListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-                
             </>
         </>
     );

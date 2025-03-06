@@ -1,5 +1,6 @@
 'use client';
 
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
 import { FormField } from '@/components/common/form/FormField';
@@ -546,7 +547,14 @@ const QnAManagerListTable = () => {
                                                     </div>
 
                                                     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                        <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
+                                                        <DeleteFormButton type="button" text="답변삭제" onClick={handleAnswerDelete} />
                                                         {formData?.answerList?.length > 0 ? (
+                                                            <UpdateFormButton type="button" text="답변수정" onClick={handleAnswerEdit} />
+                                                        ) : (
+                                                            <CreateFormButton type="button" text="답변등록" onClick={handleCreateQnA} />
+                                                        )}
+                                                        {/* {formData?.answerList?.length > 0 ? (
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAnswerEdit}>
                                                                 답변수정
                                                             </button>
@@ -554,13 +562,13 @@ const QnAManagerListTable = () => {
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleCreateQnA}>
                                                                 답변등록
                                                             </button>
-                                                        )}
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleAnswerDelete}>
+                                                        )} */}
+                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleAnswerDelete}>
                                                             답변삭제
                                                         </button>
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
                                                             목록
-                                                        </button>
+                                                        </button> */}
                                                     </div>
                                                 </div>
                                             </div>

@@ -14,7 +14,7 @@ import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
-import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
@@ -653,9 +653,12 @@ const ConsultScheduleListTable = () => {
                 <div className="flex w-full flex-col gap-4 md:flex-row md:gap-6">
                     <div className="md:w-3/4">
                         <div className="flex gap-2">
-                            <button className="tta-btn tta-btn--md tta-btn-primary">담당관리자</button>
+                            {/* <button className="tta-btn tta-btn--md tta-btn-primary">담당관리자</button>
                             <button className="tta-btn tta-btn--md tta-btn-tertiary">연도별</button>
-                            <button className="tta-btn tta-btn--md tta-btn-tertiary">월별</button>
+                            <button className="tta-btn tta-btn--md tta-btn-tertiary">월별</button> */}
+                            <CreateFormButton type="button" text="담당관리자" />
+                            <ListFormButton type="button" text="연도별" />
+                            <ListFormButton type="button" text="월별" />
                         </div>
                     </div>
                     <div className="flex-1">
@@ -695,9 +698,10 @@ const ConsultScheduleListTable = () => {
                     </div>
                 </div>
                 <div className="my-4">
-                    <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setViewList(!viewList)}>
+                    {/* <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setViewList(!viewList)}>
                         {viewList ? '캘린더로 보기' : '리스트로 보기'}
-                    </button>
+                    </button> */}
+                    <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
                 </div>
 
                 {viewList && (
@@ -858,7 +862,7 @@ const ConsultScheduleListTable = () => {
                     </div>
                 )}
                 <div className="mt-4 flex justify-end gap-2">
-                    <button
+                    {/* <button
                         className="tta-btn tta-btn--md tta-btn-primary"
                         onClick={() => {
                             setModal(true);
@@ -869,7 +873,16 @@ const ConsultScheduleListTable = () => {
                     </button>
                     <button className="tta-btn tta-btn--md tta-btn-secondary" onClick={viewList ? handleDownloadExcel : handleDownloadPDF}>
                         다운로드
-                    </button>
+                    </button> */}
+                    <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
+                    <CreateFormButton
+                        type="button"
+                        text="자문 일정 추가"
+                        onClick={() => {
+                            setModal(true);
+                            handleInitCnsutSchedule();
+                        }}
+                    />
                 </div>
             </div>
 
@@ -1009,16 +1022,24 @@ const ConsultScheduleListTable = () => {
                                                         maxLength={500}
                                                         className="pointer-events-none w-full"
                                                     />
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList}>
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList}>
                                                         찾아보기
-                                                    </button>
+                                                    </button> */}
+                                                    <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList} />
                                                 </div>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input label="신청주제" id="policyName" value={selectCompCnst?.applicationTitle} maxLength={500} className="pointer-events-none w-full" />
 
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCompCnstList} disabled={!selectedCnsutComp}>
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCompCnstList} disabled={!selectedCnsutComp}>
                                                         찾아보기
-                                                    </button>
+                                                    </button> */}
+                                                    <CreateFormButton
+                                                        type="button"
+                                                        text="찾아보기"
+                                                        className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
+                                                        onClick={handleSearchCnstCompList}
+                                                        disabled={!selectedCnsutComp}
+                                                    />
                                                 </div>
                                                 <FormField.Input
                                                     label="자문주제"
@@ -1170,13 +1191,14 @@ const ConsultScheduleListTable = () => {
                                                         className="pointer-events-none w-full"
                                                     />
 
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchExpertsList}>
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchExpertsList}>
                                                         찾아보기
-                                                    </button>
+                                                    </button> */}
+                                                    <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchExpertsList} />
                                                 </div>
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <CreateFormButton type="submit" onClick={() => setIsSubmitted(true)} />
                                                     <ListFormButton type="button" onClick={handleCreateCancelSchedule} />
+                                                    <CreateFormButton type="submit" onClick={() => setIsSubmitted(true)} />
                                                 </div>
                                             </form>
                                         </div>
@@ -1432,14 +1454,21 @@ const ConsultScheduleListTable = () => {
                                             </div>
 
                                             <div className="mt-4 flex items-center justify-end">
-                                                <button
+                                                {/* <button
                                                     className="tta-btn tta-btn--md tta-btn-primary"
                                                     onClick={() => {
                                                         handleSelectCancelExpert();
                                                     }}
                                                 >
                                                     취소
-                                                </button>
+                                                </button> */}
+                                                <ListFormButton
+                                                    type="button"
+                                                    text="취소"
+                                                    onClick={() => {
+                                                        handleSelectCancelExpert();
+                                                    }}
+                                                />
                                             </div>
                                         </div>
                                     </>
@@ -1679,8 +1708,6 @@ const ConsultScheduleListTable = () => {
                 </Dialog>
             </Transition>
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSchedule} type="create" />
-
-            
         </div>
     );
 };

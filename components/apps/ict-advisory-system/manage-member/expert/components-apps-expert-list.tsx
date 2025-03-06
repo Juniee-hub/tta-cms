@@ -5,7 +5,7 @@ import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
 
-import { ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -653,7 +653,7 @@ const ExpertListTable = () => {
                 </SearchFilter>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button
+                    {/* <button
                         type="button"
                         className={`tta-btn tta-btn--md tta-btn-secondary`}
                         onClick={() => {
@@ -665,7 +665,16 @@ const ExpertListTable = () => {
                     </button>
                     <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownload}>
                         다운로드
-                    </button>
+                    </button> */}
+                    <SecondaryFormButton
+                        type="button"
+                        text={notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
+                        onClick={() => {
+                            setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
+                            setPage(1);
+                        }}
+                    />
+                    <SecondaryFormButton type="button" text="다운로드" onClick={handleDownload} />
                 </div>
 
                 <DataTableWrapper columns={columns} data={experts} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
@@ -894,7 +903,7 @@ const ExpertListTable = () => {
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     {expertApp.statusCd === 295 && (
                                                         <>
-                                                            <button
+                                                            {/* <button
                                                                 type="button"
                                                                 className="tta-btn tta-btn--md tta-btn-primary"
                                                                 onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}
@@ -903,7 +912,9 @@ const ExpertListTable = () => {
                                                             </button>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => setModal2(true)}>
                                                                 반려
-                                                            </button>
+                                                            </button> */}
+                                                            <CreateFormButton type="button" text="승인" onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')} />
+                                                            <SecondaryFormButton type="button" text="반려" onClick={() => setModal2(true)} />
                                                         </>
                                                     )}
                                                 </div>
@@ -988,7 +999,6 @@ const ExpertListTable = () => {
                                                 </div>
                                             </div>
                                             <div className="mt-4 flex items-center justify-end gap-2">
-                                                <UpdateFormButton type="button" text="저장" onClick={handleSave} />
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
@@ -996,6 +1006,7 @@ const ExpertListTable = () => {
                                                         setShowDetails(false);
                                                     }}
                                                 />
+                                                <UpdateFormButton type="button" text="저장" onClick={handleSave} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -1045,7 +1056,7 @@ const ExpertListTable = () => {
                                                 onChange={(e) => setRejectReason(e.target.value)}
                                             />
                                             <div className="mt-4 flex justify-center sm:mt-6">
-                                                <button
+                                                {/* <button
                                                     type="button"
                                                     className="tta-btn tta-btn--md tta-btn-primary"
                                                     onClick={() => {
@@ -1054,7 +1065,15 @@ const ExpertListTable = () => {
                                                     }}
                                                 >
                                                     저장
-                                                </button>
+                                                </button> */}
+                                                <CreateFormButton
+                                                    type="button"
+                                                    text="저장"
+                                                    onClick={() => {
+                                                        handleUpdateExpertStatus(expertApp.expertId, 297, rejectReason);
+                                                        setModal2(false);
+                                                    }}
+                                                />
                                             </div>
                                         </div>
                                     </Dialog.Panel>

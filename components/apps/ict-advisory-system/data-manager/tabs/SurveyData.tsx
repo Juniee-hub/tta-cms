@@ -14,6 +14,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recha
 import { FIXED_COLORS } from '@/components/common/color/color';
 import IconX from '@/components/icon/icon-x';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { CreateFormButton, SecondaryFormButton } from '@/components/common/button/form';
 
 const defaultFilters = {
     title: '',
@@ -249,9 +250,10 @@ const SurveyDataTab = () => {
                         <label className="mb-1 w-full font-medium md:mb-0 md:w-[6.25rem]">설문 제목</label>
                         <div className="flex w-full gap-4 rounded border-gray-300 bg-gray-100 md:w-1/2">
                             <input type="text" className="form-input flex-1" value={selectedSurveyTitle} readOnly placeholder="설문을 선택해주세요" />
-                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setShowSurveyModal(true)}>
+                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setShowSurveyModal(true)}>
                                 찾기
-                            </button>
+                            </button> */}
+                            <CreateFormButton type="button" text="찾기" onClick={() => setShowSurveyModal(true)} />
                         </div>
                     </div>
 
@@ -305,9 +307,10 @@ const SurveyDataTab = () => {
                         </div>
                     </div>
                     <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownloadSurveyResponse}>
+                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownloadSurveyResponse}>
                             엑셀로 다운로드
-                        </button>
+                        </button> */}
+                        <SecondaryFormButton type="button" text="엑셀로 다운로드" onClick={handleDownloadSurveyResponse} />
                     </div>
                 </form>
             </div>

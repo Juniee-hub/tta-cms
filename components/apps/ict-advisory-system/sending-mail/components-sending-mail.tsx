@@ -21,6 +21,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { selectStyles } from '@/utils/select';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
 
 const defaultFilters = {
     isCompany: '',
@@ -596,12 +597,14 @@ const SendingMailTable = () => {
                                             </div>
                                         </div>
                                         <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
+                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                                                 발송
                                             </button>
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSendMail()}>
                                                 닫기
-                                            </button>
+                                            </button> */}
+                                            <ListFormButton type="button" text="닫기" onClick={() => handleCloseSendMail()} />
+                                            <CreateFormButton type="button" text="발송" />
                                         </div>
                                     </form>
                                 </Dialog.Panel>
@@ -610,7 +613,6 @@ const SendingMailTable = () => {
                     </div>
                 </Dialog>
             </Transition>
-            
         </div>
     );
 };

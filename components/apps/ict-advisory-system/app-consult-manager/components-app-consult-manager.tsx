@@ -50,6 +50,7 @@ import { z } from 'zod';
 import { CreateCmsScheduleSchema, CreateCnsutMngSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 
 export interface TableRecord {
     id: number;
@@ -1336,7 +1337,7 @@ const AppConsultManagerListTable = () => {
                                                             </div>
                                                         </div>
                                                         <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-                                                            <button
+                                                            {/* <button
                                                                 type="button"
                                                                 className="tta-btn tta-btn--md tta-btn-secondary"
                                                                 onClick={() => cnsutAppDetail?.cnsutId && downloadCnsutUnitExcel(cnsutAppDetail.cnsutId)}
@@ -1373,13 +1374,42 @@ const AppConsultManagerListTable = () => {
                                                                 disabled={selectedCnsutApp?.progressStatus !== 822}
                                                             >
                                                                 자문중단
-                                                            </button>
+                                                            </button> */}
                                                             {/* <button type="button" className="btn btn-outline-dark text-nowrap">
                                                                 수정저장
                                                             </button> */}
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
+                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                                 목록
-                                                            </button>
+                                                            </button> */}
+                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
+                                                            <SecondaryFormButton
+                                                                type="button"
+                                                                text="다운로드"
+                                                                onClick={() => cnsutAppDetail?.cnsutId && downloadCnsutUnitExcel(cnsutAppDetail.cnsutId)}
+                                                            />
+                                                            <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
+                                                            <UpdateFormButton
+                                                                type="button"
+                                                                text="자문승인"
+                                                                onClick={() => cnsutAppDetail?.cnsutId && handleUpdateCnsutStatus(cnsutAppDetail.cnsutId, 387, null)}
+                                                            />
+                                                            <CreateFormButton
+                                                                type="button"
+                                                                text="자문반려"
+                                                                onClick={() => {
+                                                                    setRejectType(0);
+                                                                    setModal2(true);
+                                                                }}
+                                                            />
+                                                            <CreateFormButton
+                                                                type="button"
+                                                                text="자문중단"
+                                                                onClick={() => {
+                                                                    setRejectType(1);
+                                                                    setModal2(true);
+                                                                }}
+                                                                disabled={selectedCnsutApp?.progressStatus !== 822}
+                                                            />
                                                         </div>
                                                     </div>
                                                     <Transition appear show={modal2} as={Fragment}>
@@ -1426,7 +1456,7 @@ const AppConsultManagerListTable = () => {
                                                                                         {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
 
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
-                                                                                            <button
+                                                                                            {/* <button
                                                                                                 type="button"
                                                                                                 className="tta-btn tta-btn--md tta-btn-primary"
                                                                                                 onClick={() => {
@@ -1436,7 +1466,16 @@ const AppConsultManagerListTable = () => {
                                                                                                 disabled={rejectReason.length > 300}
                                                                                             >
                                                                                                 저장
-                                                                                            </button>
+                                                                                            </button> */}
+                                                                                            <UpdateFormButton
+                                                                                                type="button"
+                                                                                                text="저장"
+                                                                                                onClick={() => {
+                                                                                                    handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 389, rejectReason);
+                                                                                                    setModal2(false);
+                                                                                                }}
+                                                                                                disabled={rejectReason.length > 300}
+                                                                                            />
                                                                                         </div>
                                                                                     </>
                                                                                 ) : rejectType === 1 ? (
@@ -1451,7 +1490,7 @@ const AppConsultManagerListTable = () => {
                                                                                         />
                                                                                         {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
-                                                                                            <button
+                                                                                            {/* <button
                                                                                                 type="button"
                                                                                                 className="tta-btn tta-btn--md tta-btn-primary"
                                                                                                 onClick={() => {
@@ -1461,7 +1500,16 @@ const AppConsultManagerListTable = () => {
                                                                                                 disabled={rejectReason.length > 300}
                                                                                             >
                                                                                                 저장
-                                                                                            </button>
+                                                                                            </button> */}
+                                                                                            <UpdateFormButton
+                                                                                                type="button"
+                                                                                                text="저장"
+                                                                                                onClick={() => {
+                                                                                                    handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 390, rejectReason);
+                                                                                                    setModal2(false);
+                                                                                                }}
+                                                                                                disabled={rejectReason.length > 300}
+                                                                                            />
                                                                                         </div>
                                                                                     </>
                                                                                 ) : (
@@ -1569,7 +1617,7 @@ const AppConsultManagerListTable = () => {
                                                     </div>
 
                                                     <div className="mt-4 flex items-center justify-end gap-2">
-                                                        <button
+                                                        {/* <button
                                                             type="button"
                                                             className="tta-btn tta-btn--md tta-btn-secondary"
                                                             onClick={() => cnsutAppDetaildownloadCnsutCompExcel(cnsutAppDetail?.cnsutId)}
@@ -1579,7 +1627,7 @@ const AppConsultManagerListTable = () => {
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => reactToPrintFn()}>
                                                             인쇄
                                                         </button>
-                                                        {/* <button type="button" className="btn btn-outline-dark text-nowrap">
+                                                        <button type="button" className="btn btn-outline-dark text-nowrap">
                                                             자문승인
                                                         </button>
                                                         <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal2(true)}>
@@ -1590,10 +1638,13 @@ const AppConsultManagerListTable = () => {
                                                         </button>
                                                         <button type="button" className="btn btn-outline-dark text-nowrap">
                                                             수정저장
-                                                        </button> */}
+                                                        </button>
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                             목록
-                                                        </button>
+                                                        </button> */}
+                                                        <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
+                                                        <SecondaryFormButton type="button" text="다운로드" onClick={() => cnsutAppDetaildownloadCnsutCompExcel(cnsutAppDetail?.cnsutId)} />
+                                                        <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                     </div>
                                                 </div>
                                             </TabPanel>
@@ -1737,7 +1788,7 @@ const AppConsultManagerListTable = () => {
                                                                 </div>
 
                                                                 <div className="mb-4 mt-4 flex items-center justify-end gap-1">
-                                                                    <button
+                                                                    {/* <button
                                                                         type="button"
                                                                         className="tta-btn tta-btn--md tta-btn-primary"
                                                                         onClick={() => {
@@ -1745,7 +1796,8 @@ const AppConsultManagerListTable = () => {
                                                                         }}
                                                                     >
                                                                         저장
-                                                                    </button>
+                                                                    </button> */}
+                                                                    <CreateFormButton type="button" text="저장" onClick={() => handleCreateCnsutMng()} />
                                                                 </div>
                                                             </>
                                                         ) : (
@@ -1814,9 +1866,10 @@ const AppConsultManagerListTable = () => {
                                                         )}
                                                         <div className="mb-2 mt-8 rounded border bg-black p-2 text-white">자문일정</div>
                                                         <div className="mb-4 flex items-center justify-end gap-2">
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal3(true)} disabled={cnsutMngCreate}>
+                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal3(true)} disabled={cnsutMngCreate}>
                                                                 자문일정추가
-                                                            </button>
+                                                            </button> */}
+                                                            <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate} />
                                                         </div>
                                                         <DataTableWrapper
                                                             columns={columns2}
@@ -2072,7 +2125,7 @@ const AppConsultManagerListTable = () => {
                                                                                         </div>
 
                                                                                         <div className="mt-4 flex items-center justify-center gap-1">
-                                                                                            <button
+                                                                                            {/* <button
                                                                                                 type="button"
                                                                                                 className="tta-btn tta-btn--md tta-btn-primary"
                                                                                                 onClick={() => handleCreateSchedule()}
@@ -2085,7 +2138,9 @@ const AppConsultManagerListTable = () => {
                                                                                                 onClick={() => handleCloseCreateSchedule()}
                                                                                             >
                                                                                                 취소
-                                                                                            </button>
+                                                                                            </button> */}
+                                                                                            <CreateFormButton type="button" text="추가" onClick={() => handleCreateSchedule()} />
+                                                                                            <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
                                                                                         </div>
                                                                                     </>
                                                                                 </form>
@@ -2335,14 +2390,15 @@ const AppConsultManagerListTable = () => {
                                             </div>
 
                                             <div className="flex justify-center">
-                                                <button
+                                                {/* <button
                                                     className="tta-btn tta-btn--md tta-btn-tertiary"
                                                     onClick={() => {
                                                         handleSelectCancelExpert();
                                                     }}
                                                 >
                                                     취소
-                                                </button>
+                                                </button> */}
+                                                <ListFormButton type="button" text="취소" onClick={() => handleSelectCancelExpert()} />
                                             </div>
                                         </div>
                                     </>
@@ -2397,7 +2453,6 @@ const AppConsultManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
-            
         </>
     );
 };

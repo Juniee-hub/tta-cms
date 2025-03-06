@@ -13,6 +13,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { CnsutIdRequestDTO, GetInterruptionCnsutRequestDTO } from '@/types/advisorySystem/parameters';
 import { GetInterruptionCnsutDetailResponse, InterruptionCnsuts } from '@/types/advisorySystem/types';
+import { ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 
 interface TableRecord {
     no: number;
@@ -320,9 +321,10 @@ const CompanyListTable = () => {
                     <TextFilter label="자문주제" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="자문주제 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <div className="mb-4 flex items-center justify-end">
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => downloadInterruptionCnsutExcel()}>
+                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => downloadInterruptionCnsutExcel()}>
                         다운로드
-                    </button>
+                    </button> */}
+                    <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadInterruptionCnsutExcel()} />
                 </div>
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
@@ -462,9 +464,10 @@ const CompanyListTable = () => {
                                             </div>
                                         </div>
                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
+                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
                                                 목록
-                                            </button>
+                                            </button> */}
+                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseDetail()} />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>

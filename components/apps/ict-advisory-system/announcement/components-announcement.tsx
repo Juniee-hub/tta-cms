@@ -22,6 +22,7 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -538,7 +539,7 @@ const AnnouncementListTable = () => {
                                                                             value={file.fileName}
                                                                             readOnly
                                                                         />
-                                                                        <button
+                                                                        {/* <button
                                                                             type="button"
                                                                             className="tta-btn tta-btn--md tta-btn-delete w-" // 버튼 너비 제한
                                                                             onClick={() => {
@@ -553,7 +554,20 @@ const AnnouncementListTable = () => {
                                                                             }}
                                                                         >
                                                                             삭제
-                                                                        </button>
+                                                                        </button> */}
+                                                                        <DeleteFormButton
+                                                                            type="button"
+                                                                            onClick={() => {
+                                                                                setFormData((prev) => ({
+                                                                                    ...prev,
+                                                                                    deleteFileIds: [...prev.deleteFileIds, file.fileId],
+                                                                                    fileInfoResDTOs: prev.fileInfoResDTOs.filter((f) => f.fileId !== file.fileId),
+                                                                                }));
+                                                                                setFiles((prev) =>
+                                                                                    prev.filter((f, index) => index !== files.findIndex((existingFile) => existingFile.fileId === file.fileId))
+                                                                                );
+                                                                            }}
+                                                                        />
                                                                     </div>
                                                                 ))}
 
@@ -607,7 +621,7 @@ const AnnouncementListTable = () => {
                                                     </div>
 
                                                     <div className="mt-4 flex items-center justify-end gap-2">
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditNotice}>
+                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditNotice}>
                                                             수정
                                                         </button>
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteNotice}>
@@ -621,7 +635,16 @@ const AnnouncementListTable = () => {
                                                             }}
                                                         >
                                                             목록
-                                                        </button>
+                                                        </button> */}
+                                                        <ListFormButton
+                                                            type="button"
+                                                            text="목록"
+                                                            onClick={() => {
+                                                                setModal(false), setErrors({});
+                                                            }}
+                                                        />
+                                                        <DeleteFormButton type="button" onClick={handleDeleteNotice} />
+                                                        <UpdateFormButton type="button" onClick={handleEditNotice} />
                                                     </div>
                                                 </form>
                                             </div>
@@ -846,7 +869,7 @@ const AnnouncementListTable = () => {
                                                     >
                                                         미리보기
                                                     </button> */}
-                                                    <button
+                                                    {/* <button
                                                         type="button"
                                                         className="btn btn-primary"
                                                         onClick={() => {
@@ -865,7 +888,23 @@ const AnnouncementListTable = () => {
                                                         }}
                                                     >
                                                         취소
-                                                    </button>
+                                                    </button> */}
+                                                    <ListFormButton
+                                                        type="button"
+                                                        text="취소"
+                                                        onClick={() => {
+                                                            setIsAnswerEditing(false);
+                                                            setErrors({});
+                                                            handleResetForm();
+                                                        }}
+                                                    />
+                                                    <CreateFormButton
+                                                        type="button"
+                                                        text="저장"
+                                                        onClick={() => {
+                                                            fetchCreateNotice();
+                                                        }}
+                                                    />
                                                 </div>
                                             </form>
                                         </>

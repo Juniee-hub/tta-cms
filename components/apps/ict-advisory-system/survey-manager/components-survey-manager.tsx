@@ -29,6 +29,7 @@ import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import RegisterButton from '@/components/common/datatable/register-button';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 
 const respTypeList = {
     0: { respTypeNm: '드랍다운', respType: 0 },
@@ -637,12 +638,14 @@ const ServeyManagerListTable = () => {
                                                 />
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSurveyItem()}>
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSurveyItem()}>
                                                         등록
                                                     </button>
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyManage()}>
                                                         목록
-                                                    </button>
+                                                    </button> */}
+                                                    <ListFormButton type="button" text="목록" onClick={() => handleClickCreateSurveyItem()} />
+                                                    <CreateFormButton type="button" onClick={() => handleCloseSurveyManage()} />
                                                 </div>
                                             </div>
                                         </>
@@ -1108,21 +1111,25 @@ const ServeyManagerListTable = () => {
                                             )}
                                             {isEdit ? (
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurveyItem()}>
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurveyItem()}>
                                                         수정
                                                     </button>
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyItemDetail()}>
                                                         목록
-                                                    </button>
+                                                    </button> */}
+                                                    <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyItemDetail()} />
+                                                    <UpdateFormButton type="button" onClick={() => handleUpdateSurveyItem()} />
                                                 </div>
                                             ) : (
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurveyItem()}>
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurveyItem()}>
                                                         등록
                                                     </button>
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyItemDetail()}>
                                                         목록
-                                                    </button>
+                                                    </button> */}
+                                                    <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyItemDetail()} />
+                                                    <CreateFormButton type="button" onClick={() => handleCreateSurveyItem()} />
                                                 </div>
                                             )}
                                         </div>
@@ -1345,21 +1352,25 @@ const ServeyManagerListTable = () => {
                                                     )}
                                                     {isEdit ? (
                                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurvey()}>
+                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurvey()}>
                                                                 수정
                                                             </button>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyDetail()}>
                                                                 목록
-                                                            </button>
+                                                            </button> */}
+                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyDetail()} />
+                                                            <UpdateFormButton type="button" onClick={() => handleUpdateSurvey()} />
                                                         </div>
                                                     ) : (
                                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurvey()}>
+                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurvey()}>
                                                                 등록
                                                             </button>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseCreateSurvey()}>
                                                                 목록
-                                                            </button>
+                                                            </button> */}
+                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateSurvey()} />
+                                                            <CreateFormButton type="button" onClick={() => handleCreateSurvey()} />
                                                         </div>
                                                     )}
                                                 </form>
@@ -1372,7 +1383,6 @@ const ServeyManagerListTable = () => {
                     </Dialog>
                 </Transition>
             </>
-            
         </div>
     );
 };
