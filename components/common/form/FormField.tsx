@@ -104,6 +104,10 @@ interface FileAttachmentFormProps {
     downloadHandler?: (any) => void;
     className?: string;
     minWidth?: string;
+    showFileName?: boolean;
+    onlyOneFile?: boolean;
+    placeholder?: string;
+    accept?: string;
 }
 
 interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
@@ -426,8 +430,8 @@ export const FormField = {
                         components={{ IndicatorSeparator: () => null }}
                         onChange={handleChange}
                         value={options.find((option) => option.value === selectedValue) || null}
-                        // isDisabled={true}
-                        // menuPosition="fixed"
+                        isDisabled={disabled}
+                        menuPosition="fixed"
                     />
                     <ErrorMessage message={error} />
                 </div>
@@ -531,6 +535,10 @@ export const FormField = {
         isView,
         downloadHandler,
         minWidth = 'min-w-[6.25rem]',
+        showFileName = false,
+        onlyOneFile = false,
+        placeholder = '선택된 파일이 없습니다.',
+        accept = '.pdf, .docx',
         ...props
     }: FileAttachmentFormProps) => {
         const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -542,6 +550,10 @@ export const FormField = {
         };
 
         const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+            if (onlyOneFile) {
+                setFiles([e.target.files?.[0]]);
+                return;
+            }
             const selectedFiles = e.target.files;
 
             if (selectedFiles && selectedFiles.length > 0) {
@@ -602,12 +614,12 @@ export const FormField = {
                     <div className="flex-1">
                         <div className="flex grow gap-2">
                             {!readOnly && <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />}
-                            <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
+                            <input ref={fileInputRef} id="fileInput" type="file" accept={accept} onChange={handleFileChange} className="hidden" multiple />
                             <input
                                 type="text"
                                 id="attachment"
-                                placeholder="선택된 파일이 없습니다."
-                                value={files.length > 0 ? files.length + '개의 파일이 선택됨' : '선택된 파일이 없습니다.'}
+                                placeholder={placeholder}
+                                value={files.length > 0 ? (showFileName ? files.map((file) => file.fileName || file.name).join(', ') : files.length + '개의 파일이 선택됨') : placeholder}
                                 readOnly
                                 className={`form-input rounded-md rounded-r-md ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
                             />
@@ -618,7 +630,7 @@ export const FormField = {
                 <div className={`mb-4 items-start justify-start gap-4 sm:flex ${className}`}>
                     <div className={`${minWidth} shrink-0 md:pt-2`}></div>
                     <div className="flex flex-wrap items-center gap-2">
-                        {files.length > 0 &&
+                        {files.length > 0 && !showFileName &&
                             files.map((file: any, index: number) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                     {getFileIcon(file.fileName || file.name)}

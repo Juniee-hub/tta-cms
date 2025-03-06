@@ -100,6 +100,8 @@ const ComponentsTab2 = () => {
 
     const { data: initialData, loading } = useDateTable(10);
     const [modelId, setModelId] = useState<number>(0);
+    const [existFileName, setExistFileName] = useState<string>('');
+
     const [viewModels, setViewModels] = useState<GetViewModelsResponse>([]);
 
     const [data, setData] = useState<ManageDataWithId[]>([]);
@@ -682,7 +684,7 @@ const ComponentsTab2 = () => {
                                 <div className="flex items-center justify-between">
                                     <p className="">{row.original.fileName}</p>
                                     <Box className="flex gap-1 pl-1">
-                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setChangeFile(true) }}>
+                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setExistFileName(row.original.fileName); setChangeFile(true) }}>
                                             파일변경
                                         </Button>
                                         <Button className="tta-btn tta-btn--sm tta-btn-secondary" onClick={() => { handleDownloadClick(row) }}>
@@ -1342,7 +1344,7 @@ const ComponentsTab2 = () => {
                     </div>
                 </div>
             )}
-            {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData} />}
+            {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData} existFileName={existFileName}/>}
             {modifierData && <ModifierData onBack={handleBackCurrent} />}
             {openCalssify && <HierarchyLevels onBack={handleBackCurrent} setOpenCalssify={setOpenCalssify} modelId={modelId} techDivName={techDivName} />}
 

@@ -82,6 +82,7 @@ const CreateFocusedStdItemSchema = z.object({
     endPage: z.number()
         .min(1, "끝 페이지는 1보다 작을 수 없습니다."),
 });
+
 export const CreateKeywordStrategyLinkSchema = z.object({
     techFieldId: z.number()
         .min(1, "기술분야ID값은 1보다 작을 수 없습니다.")
@@ -152,6 +153,7 @@ const UpdateFocusedStdItemSchema = z.object({
     startPage: z.number(),
     endPage: z.number()
 });
+
 export const UpdateKeywordStrategyLinkSchema = z.object({
     keywordLinkId: z.number()
         .min(1, "키워드 연결 ID값은 1보다 작을 수 없습니다.")
