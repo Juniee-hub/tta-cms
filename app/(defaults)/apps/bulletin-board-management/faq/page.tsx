@@ -1,4 +1,4 @@
-import ComponentsFaqList from '@/components/bulletin-board-management/components-faq-list';
+import ComponentsFaqList from '@/components/bulletin-board-management/faq/components-faq-list';
 import Link from 'next/link';
 import { Metadata } from 'next';
 

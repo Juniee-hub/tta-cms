@@ -1,4 +1,4 @@
-import ComponentsList from '@/components/bulletin-board-management/announcements/components-site-list';
+import ComponentsList from '@/components/bulletin-board-management/announcements/site/components-site-list';
 import Link from 'next/link';
 import { Metadata } from 'next';
 

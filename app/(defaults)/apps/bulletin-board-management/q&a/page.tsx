@@ -1,4 +1,4 @@
-import ComponentsQAndAList from '@/components/bulletin-board-management/components-qanda-list';
+import ComponentsQAndAList from '@/components/bulletin-board-management/qna/components-qna-list';
 import Link from 'next/link';
 import { Metadata } from 'next';
 
