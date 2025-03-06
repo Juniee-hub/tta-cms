@@ -6,6 +6,8 @@ import { Dialog } from '@headlessui/react';
 import { Transition } from '@headlessui/react';
 import { FormField } from '@/components/common/form/FormField';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import CheckModal from '@/components/common/modal/check-modal';
+import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
 
 const defaultFormData = {
     levelId: 0,
@@ -43,6 +45,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     const [modelDropDown, setModelDropDown] = useState<ModelDropDownResponse>([]);
 
     const [modelvalueForRegister, setModelvalueForRegister] = useState<number>(0);
+
+    const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
     // LevelDropDownResponse
     const [level1DropDown, setLevel1DropDown] = useState<any[]>([]);
@@ -564,19 +568,11 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                         </div>
 
                                         <div className="mt-4 flex items-center justify-center gap-2">
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateEntry()}>
-                                                등록
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="tta-btn tta-btn--md tta-btn-tertiary"
-                                                onClick={() => {
-                                                    setModal(false);
-                                                    resetData();
-                                                }}
-                                            >
-                                                목록
-                                            </button>
+                                            <ListFormButton text="목록" onClick={() => {
+                                                setModal(false);
+                                                resetData();
+                                            }} />
+                                            <CreateFormButton text="등록" onClick={() => setIsRegisterModalOpen(true)} />
                                         </div>
                                     </>
                                 </Dialog.Panel>
@@ -585,6 +581,15 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     </div>
                 </Dialog>
             </Transition>
+
+            <CheckModal
+                isOpen={isRegisterModalOpen}
+                onClose={() => setIsRegisterModalOpen(false)}
+                onConfirm={handleCreateEntry}
+                type="update"
+                title="엔트리 등록"
+                message="엔트리 등록을 진행하시겠습니까?"
+            />
         </>
     );
 };

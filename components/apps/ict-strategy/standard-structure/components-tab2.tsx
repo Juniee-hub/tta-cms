@@ -20,6 +20,8 @@ import HierarchyLevels from './components-tab2/classify-setting';
 import ModifierData from './components-tab2/modifier-data';
 import { ManageData, useDateTable } from './makeDataTab2';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -139,6 +141,12 @@ const ComponentsTab2 = () => {
     const [isLoading, setIsLoading] = useState(false);
     // rowNum을 추적하기 위한 state 추가
     const [lastRowNum, setLastRowNum] = useState(0);
+
+
+    const [isKeywordLinkDeleteModalOpen, setIsKeywordLinkDeleteModalOpen] = useState(false);
+    const [isRowDeleteModalOpen, setIsRowDeleteModalOpen] = useState(false);
+
+    const [isRow, setIsRow] = useState('');
 
     // 컴포넌트 마운트 시 현재 데이터의 최대 rowNum을 설정
     useEffect(() => {
@@ -284,6 +292,9 @@ const ComponentsTab2 = () => {
     };
 
     const handleDelete = async () => {
+
+        setIsKeywordLinkDeleteModalOpen(false);
+
         if (selectedRows.size === 0) return;
 
         const deleteRequest: DeleteKeywordLinkRequest = {
@@ -454,7 +465,13 @@ const ComponentsTab2 = () => {
         setLastRowNum(prev => prev - 1); // rowNum 감소
     };
 
+    const handleCheckDeleteRow = async (rowId: string) => {
+        setIsRow(rowId)
+        setIsRowDeleteModalOpen(true);
+    }
+
     const handleDeleteRow = async (rowId: string) => {
+        setIsRowDeleteModalOpen(false);
         const request: DeleteModelRequest = {
             modelId: Number(rowId)
         };
@@ -462,6 +479,8 @@ const ComponentsTab2 = () => {
         setData((prevData) => prevData.filter((row) => row.id !== rowId));
         setNewRowIds((prev) => prev.filter((id) => id !== rowId));
         fetchGetModels();
+
+        setIsRow('');
     };
 
     const handleCellChange = async (rowIndex: number, columnId: keyof ManageData, value: string) => {
@@ -907,7 +926,8 @@ const ComponentsTab2 = () => {
                                     </Button>
                                     <Button
                                         className="tta-btn tta-btn--sm tta-btn-delete"
-                                        onClick={() => handleDeleteRow(String((row.original as ManageDataWithId).modelId))}
+                                        // onClick={() => setIsRowDeleteModalOpen(true)}
+                                        onClick={() => handleCheckDeleteRow(String((row.original as ManageDataWithId).modelId))}
                                     >
                                         분야삭제
                                     </Button>
@@ -1321,25 +1341,9 @@ const ComponentsTab2 = () => {
                     </div>
                     <div className="flex justify-end items-center mt-4">
                         <div className="flex gap-2">
-                            <div className="flex items-center gap-2">
-                                <button
-                                    className="tta-btn tta-btn--md tta-btn-tertiary"
-                                    onClick={() => setShowRoadMap(false)}
-                                >
-                                    목록
-                                </button>
-                            </div>
-                            <button
-                                onClick={handleDelete}
-                                type="button"
-                                className="tta-btn tta-btn--md tta-btn-delete disabled:bg-red-300 disabled:cursor-not-allowed disabled:border-none"
-                                disabled={selectedRows.size === 0}
-                            >
-                                삭제
-                            </button>
-                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => openAddDialog()}>
-                                등록
-                            </button>
+                            <ListFormButton text="목록" type="button" onClick={() => setShowRoadMap(false)} />
+                            <DeleteFormButton text="삭제" type="button" onClick={() => setIsKeywordLinkDeleteModalOpen(true)} disabled={selectedRows.size === 0}/>
+                            <CreateFormButton text="등록" type="button" onClick={openAddDialog} />
                         </div>
                     </div>
                 </div>
@@ -1374,6 +1378,21 @@ const ComponentsTab2 = () => {
             />
             <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId} />
             <LoadingDialog isOpen={isLoading} />
+
+            <CheckModal
+                isOpen={isKeywordLinkDeleteModalOpen}
+                onClose={() => setIsKeywordLinkDeleteModalOpen(false)}
+                onConfirm={handleDelete}
+                type="delete"
+            />
+
+            <CheckModal
+                isOpen={isRowDeleteModalOpen}
+                onClose={() => setIsRowDeleteModalOpen(false)}
+                onConfirm={() => handleDeleteRow(isRow)}
+                type="delete"
+            />
+
         </>
     );
 };

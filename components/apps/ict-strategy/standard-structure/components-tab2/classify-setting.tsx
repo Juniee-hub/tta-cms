@@ -10,6 +10,8 @@ import { getClassificationLevelsRequest, updateClassificationRequest } from '@/t
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 import { z } from 'zod';
 import { ClassificationLevelsResponseSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2/classify-setting/schema';
+import CheckModal from '@/components/common/modal/check-modal';
+import { ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 
 type HierarchyLevelsProps = {
     setOpenCalssify: (value: boolean) => void;
@@ -51,6 +53,13 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     const [lastDisplayOrder, setLastDisplayOrder] = useState(0);
     const [deleteList, setDeleteList] = useState<number[]>([]);
     const [errors, setErrors] = useState<Record<string, string>>({});
+
+
+    const [isUpdateItemModalOpen, setIsUpdateItemModalOpen] = useState(false);
+    const [isAddItemModalOpen, setIsAddItemModalOpen] = useState(false);
+    const [isUpdateClassificationModalOpen, setIsUpdateClassificationModalOpen] = useState(false);
+    const [isDeleteItemModalOpen, setIsDeleteItemModalOpen] = useState(false);
+    let deleteItem = {} as ClassificationLevelsResponseWithChildren;
 
     const validateForm = (schema, data) => {
         try {
@@ -98,6 +107,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     const handleUpdateClassification = async () => {
+
+        setIsUpdateClassificationModalOpen(false);
+
         // 하위 항목이 있는 경우 isClassification을 'N'으로 설정하고
         // 임시 ID를 null로 변경하는 함수
         const processItems = (items: ClassificationLevelsResponseWithChildren[]): any[] => {
@@ -145,30 +157,40 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         setSelectedCell(DefaultCell);
     };
 
-    const handleDeleteItem = (item: ClassificationLevelsResponseWithChildren) => {
-        const collectDeleteIds = (item: ClassificationLevelsResponseWithChildren): number[] => {
-            let ids = [item.levelId];
-            item.children.forEach((child) => {
-                ids = [...ids, ...collectDeleteIds(child)];
-            });
-            return ids;
-        };
+    const handleDeleteClassification = (item: ClassificationLevelsResponseWithChildren) => {
+        deleteItem = item;
+        setIsDeleteItemModalOpen(true)
 
-        const idsToDelete = collectDeleteIds(item);
-        setDeleteList((prev) => [...prev, ...idsToDelete]);
+    }
 
-        setClassificationLevels((prev) => prev.filter((level) => !idsToDelete.includes(level.levelId)));
-
-        setClassificationLevelsWithChildren((prev) => {
-            const removeItem = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
-                return items.filter((level) => {
-                    if (level.levelId === item.levelId) return false;
-                    level.children = removeItem(level.children);
-                    return true;
+    const handleDeleteItem = (item: ClassificationLevelsResponseWithChildren = deleteItem) => {
+        if (item) {
+            const collectDeleteIds = (item: ClassificationLevelsResponseWithChildren): number[] => {
+                let ids = [item.levelId];
+                item.children.forEach((child) => {
+                    ids = [...ids, ...collectDeleteIds(child)];
                 });
+                return ids;
             };
-            return removeItem(prev);
-        });
+
+            const idsToDelete = collectDeleteIds(item);
+            setDeleteList((prev) => [...prev, ...idsToDelete]);
+
+            setClassificationLevels((prev) => prev.filter((level) => !idsToDelete.includes(level.levelId)));
+
+            setClassificationLevelsWithChildren((prev) => {
+                const removeItem = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
+                    return items.filter((level) => {
+                        if (level.levelId === item.levelId) return false;
+                        level.children = removeItem(level.children);
+                        return true;
+                    });
+                };
+                return removeItem(prev);
+            });
+        }
+        
+        deleteItem = {} as ClassificationLevelsResponseWithChildren;
     };
 
     useEffect(() => {
@@ -326,6 +348,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     const addNewItem = async () => {
+
+        setIsAddItemModalOpen(false);
+
         const newItem: ClassificationLevelsResponseWithChildren = {
             modelId: modelId,
             levelId: Date.now(),
@@ -387,6 +412,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     const handleUpdateCell = () => {
+
+        setIsUpdateItemModalOpen(false);
+
         setClassificationLevelsWithChildren((prev) => {
             const updateInChildren = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
                 return items.map((item) => {
@@ -568,216 +596,242 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     return (
-        <div className="p-4">
-            {renderTreeTable()}
+        <>
+            <div className="p-4">
+                {renderTreeTable()}
 
-            <div className="mt-6 flex justify-center gap-2">
-                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={onBack}>
-                    목록
-                </button>
-                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateClassification}>
-                    수정
-                </button>
+                <div className="mt-6 flex justify-center gap-2">
+                    <ListFormButton text="목록" type="button" onClick={onBack} />
+                    <UpdateFormButton text="수정" type="button" onClick={() => setIsUpdateClassificationModalOpen(true)} />
+                </div>
+
+                <Transition appear show={isModalOpen} as={Fragment}>
+                    <Dialog as="div" className="relative z-50" onClose={() => setIsModalOpen(false)}>
+                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                            <div className="fixed inset-0 bg-black bg-opacity-25" />
+                        </Transition.Child>
+
+                        <div className="fixed inset-0 overflow-y-auto">
+                            <div className="flex min-h-full items-center justify-center p-4 text-center">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsModalOpen(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
+                                        <div className="mb-6 text-heading-md font-bold">항목 수정 : {selectedCell.name}</div>
+                                        <div className="p-5 sm:p-8">
+                                            <form>
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                    <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
+                                                    <input type="text" className="form-input" value={selectedCell.name} onChange={(e) => setSelectedCell({ ...selectedCell, name: e.target.value })} />
+                                                </div>
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                    <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
+                                                    <div>
+                                                        <div className="flex gap-5">
+                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                                <input
+                                                                    type="radio"
+                                                                    name="classification"
+                                                                    value="Y"
+                                                                    checked={selectedCell.isClassification === 'Y'}
+                                                                    onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' })}
+                                                                    className="mr-2"
+                                                                    disabled={selectedCell.haveChildren}
+                                                                />
+                                                                예
+                                                            </label>
+                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                                <input
+                                                                    type="radio"
+                                                                    name="classification"
+                                                                    value="N"
+                                                                    checked={selectedCell.isClassification === 'N' || selectedCell.haveChildren}
+                                                                    onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' })}
+                                                                    className="mr-2"
+                                                                    disabled={selectedCell.haveChildren}
+                                                                />
+                                                                아니오
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {selectedCell.haveChildren ? <div className="text-center text-sm text-red-500">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div> : null}
+                                                <div className="mt-8 flex justify-end gap-2">
+                                                    {/* <button type="button" className="btn btn-primary" onClick={handleUpdateCell}>
+                                                        수정
+                                                    </button>
+                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setIsModalOpen(false)}>
+                                                        취소
+                                                    </button> */}
+                                                    <ListFormButton text="취소" type="button" onClick={() => setIsModalOpen(false)} />
+                                                    <UpdateFormButton text="수정" type="button" onClick={() => setIsUpdateItemModalOpen(true)} />
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
+                <Transition appear show={isAddItemModal} as={Fragment}>
+                    <Dialog as="div" className="relative z-50" onClose={() => setIsAddItemModal(false)}>
+                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                            <div className="fixed inset-0 bg-black bg-opacity-25" />
+                        </Transition.Child>
+
+                        <div className="fixed inset-0 overflow-y-auto">
+                            <div className="flex min-h-full items-center justify-center p-4 text-center">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsAddItemModal(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
+                                        <div className="mb-6 text-heading-md font-bold">Level {selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가</div>
+                                        <div className="p-5 sm:p-8">
+                                            <form>
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                    <label htmlFor="parentLevel" className="w-24 shrink-0 sm:w-32">
+                                                        상위 레벨
+                                                    </label>
+                                                    <div className="flex w-full flex-col items-start">
+                                                        <select
+                                                            id="parentLevel"
+                                                            className={`form-select ${errors.upLevelId ? 'border !border-red-500' : ''}`}
+                                                            value={selectedParentId ?? ''}
+                                                            onChange={(e) => setSelectedParentId(Number(e.target.value))}
+                                                        >
+                                                            <option value="" hidden={true}>
+                                                                상위 레벨을 선택하세요
+                                                            </option>
+                                                            {getPreviousLevelItems().map((item) => (
+                                                                <option key={item.id} value={item.id}>
+                                                                    {item.title}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        {errors.upLevelId && <span className="mt-1 justify-start text-sm text-red-500">{errors.upLevelId}</span>}
+                                                    </div>
+                                                </div>
+
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                    <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
+                                                    <div className="flex w-full flex-col items-start">
+                                                        <input
+                                                            type="text"
+                                                            className={`form-input ${errors.name ? 'border !border-red-500' : ''}`}
+                                                            placeholder="새 항목 이름 입력"
+                                                            value={newItemName}
+                                                            onChange={(e) => setNewItemName(e.target.value)}
+                                                        />
+                                                        {errors.name && <span className="mt-1 justify-start text-sm text-red-500">{errors.name}</span>}
+                                                    </div>
+                                                </div>
+
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                    <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
+                                                    <div>
+                                                        <div className="flex gap-5">
+                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                                <input
+                                                                    type="radio"
+                                                                    name="classification"
+                                                                    value="Y"
+                                                                    checked={newItemIsClassification === 'Y'}
+                                                                    onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
+                                                                    className="tta-radio mr-2"
+                                                                />
+                                                                예
+                                                            </label>
+                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                                <input
+                                                                    type="radio"
+                                                                    name="classification"
+                                                                    value="N"
+                                                                    checked={newItemIsClassification === 'N'}
+                                                                    onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
+                                                                    className="tta-radio mr-2"
+                                                                />
+                                                                아니오
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="mt-8 flex justify-end gap-2">
+                                                    <ListFormButton text="취소" type="button" onClick={() => setIsAddItemModal(false)} />
+                                                    <UpdateFormButton text="저장" type="button" onClick={() => setIsAddItemModalOpen(true)} />
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
             </div>
 
-            <Transition appear show={isModalOpen} as={Fragment}>
-                <Dialog as="div" className="relative z-50" onClose={() => setIsModalOpen(false)}>
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-black bg-opacity-25" />
-                    </Transition.Child>
+            <CheckModal
+                isOpen={isAddItemModalOpen}
+                onClose={() => setIsAddItemModalOpen(false)}
+                title="항목 추가"
+                message="항목을 추가하시겠습니까?"
+                onConfirm={addNewItem}
+                type="create"
+            />
 
-                    <div className="fixed inset-0 overflow-y-auto">
-                        <div className="flex min-h-full items-center justify-center p-4 text-center">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsModalOpen(false)}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div>
-                                    <div className="mb-6 text-heading-md font-bold">항목 수정 : {selectedCell.name}</div>
-                                    <div className="p-5 sm:p-8">
-                                        <form>
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
-                                                <input type="text" className="form-input" value={selectedCell.name} onChange={(e) => setSelectedCell({ ...selectedCell, name: e.target.value })} />
-                                            </div>
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
-                                                <div>
-                                                    <div className="flex gap-5">
-                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                            <input
-                                                                type="radio"
-                                                                name="classification"
-                                                                value="Y"
-                                                                checked={selectedCell.isClassification === 'Y'}
-                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' })}
-                                                                className="mr-2"
-                                                                disabled={selectedCell.haveChildren}
-                                                            />
-                                                            예
-                                                        </label>
-                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                            <input
-                                                                type="radio"
-                                                                name="classification"
-                                                                value="N"
-                                                                checked={selectedCell.isClassification === 'N' || selectedCell.haveChildren}
-                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' })}
-                                                                className="mr-2"
-                                                                disabled={selectedCell.haveChildren}
-                                                            />
-                                                            아니오
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            {selectedCell.haveChildren ? <div className="text-center text-sm text-red-500">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div> : null}
-                                            <div className="mt-8 flex justify-end gap-4">
-                                                <button type="button" className="btn btn-primary" onClick={handleUpdateCell}>
-                                                    수정
-                                                </button>
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setIsModalOpen(false)}>
-                                                    취소
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
+            <CheckModal
+                isOpen={isUpdateItemModalOpen}
+                onClose={() => setIsUpdateItemModalOpen(false)}
+                onConfirm={handleUpdateCell}
+                type="update"
+            />
 
-            <Transition appear show={isAddItemModal} as={Fragment}>
-                <Dialog as="div" className="relative z-50" onClose={() => setIsAddItemModal(false)}>
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-black bg-opacity-25" />
-                    </Transition.Child>
+            <CheckModal
+                isOpen={isUpdateClassificationModalOpen}
+                onClose={() => setIsUpdateClassificationModalOpen(false)}
+                onConfirm={handleUpdateClassification}
+                type="update"
+            />
 
-                    <div className="fixed inset-0 overflow-y-auto">
-                        <div className="flex min-h-full items-center justify-center p-4 text-center">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsAddItemModal(false)}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div>
-                                    <div className="mb-6 text-heading-md font-bold">Level {selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가</div>
-                                    <div className="p-5 sm:p-8">
-                                        <form>
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label htmlFor="parentLevel" className="w-24 shrink-0 sm:w-32">
-                                                    상위 레벨
-                                                </label>
-                                                <div className="flex w-full flex-col items-start">
-                                                    <select
-                                                        id="parentLevel"
-                                                        className={`form-select ${errors.upLevelId ? 'border !border-red-500' : ''}`}
-                                                        value={selectedParentId ?? ''}
-                                                        onChange={(e) => setSelectedParentId(Number(e.target.value))}
-                                                    >
-                                                        <option value="" hidden={true}>
-                                                            상위 레벨을 선택하세요
-                                                        </option>
-                                                        {getPreviousLevelItems().map((item) => (
-                                                            <option key={item.id} value={item.id}>
-                                                                {item.title}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    {errors.upLevelId && <span className="mt-1 justify-start text-sm text-red-500">{errors.upLevelId}</span>}
-                                                </div>
-                                            </div>
-
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
-                                                <div className="flex w-full flex-col items-start">
-                                                    <input
-                                                        type="text"
-                                                        className={`form-input ${errors.name ? 'border !border-red-500' : ''}`}
-                                                        placeholder="새 항목 이름 입력"
-                                                        value={newItemName}
-                                                        onChange={(e) => setNewItemName(e.target.value)}
-                                                    />
-                                                    {errors.name && <span className="mt-1 justify-start text-sm text-red-500">{errors.name}</span>}
-                                                </div>
-                                            </div>
-
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
-                                                <div>
-                                                    <div className="flex gap-5">
-                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                            <input
-                                                                type="radio"
-                                                                name="classification"
-                                                                value="Y"
-                                                                checked={newItemIsClassification === 'Y'}
-                                                                onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
-                                                                className="tta-radio mr-2"
-                                                            />
-                                                            예
-                                                        </label>
-                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                            <input
-                                                                type="radio"
-                                                                name="classification"
-                                                                value="N"
-                                                                checked={newItemIsClassification === 'N'}
-                                                                onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
-                                                                className="tta-radio mr-2"
-                                                            />
-                                                            아니오
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="mt-8 flex justify-end gap-4">
-                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={addNewItem}>
-                                                    저장
-                                                </button>
-                                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setIsAddItemModal(false)}>
-                                                    취소
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
-        </div>
+            <CheckModal
+                isOpen={isDeleteItemModalOpen}
+                onClose={() => setIsDeleteItemModalOpen(false)}
+                onConfirm={handleDeleteItem}
+                type="delete"
+            />
+        </>
     );
 };
 

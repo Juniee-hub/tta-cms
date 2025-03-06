@@ -13,6 +13,8 @@ import { Dialog } from '@headlessui/react';
 import { Transition } from '@headlessui/react';
 import { FormField } from '@/components/common/form/FormField';
 import ModifierData_Register from './data-modifier-register';
+import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import CheckModal from '@/components/common/modal/check-modal';
 
 interface LevelInfo {
     levelId: number;
@@ -57,6 +59,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
     const [errors, d] = useState<any>({});
 
     const [modal, setModal] = useState<boolean>(false);
+
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+
+    const [rowData, setRowData] = useState<EntryData>();
     
     const validateForm = (schema, data, rowId) => {
         try {
@@ -95,8 +102,20 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         }
         setSearch(key); // Update the search state
     };
+
+    const handleUpdateModalOpen = (row: EntryData) => {
+        setRowData(row);
+        setIsUpdateModalOpen(true);
+    }
+
+    const handleDeleteModalOpen = (row: EntryData) => {
+        setRowData(row);
+        setIsDeleteModalOpen(true);
+    }
+
     const handleUpdateEntry = async (row: EntryData) => {
 
+        setIsUpdateModalOpen(false);
         const currentRecord = recordsData.find((record: EntryData) => record.entryId === row.entryId);
         
         if (!currentRecord) return;
@@ -131,6 +150,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         if (!isValid) return;
         const response = await updateEntry(request);
         handleSearch(search);
+        setRowData(undefined);
     };
 
     const handleBackCurrent = () => {
@@ -138,11 +158,13 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
     };
 
     const handleDeleteEntry = async (row: EntryData) => {
+        setIsDeleteModalOpen(false);
         const response = await deleteEntry({
             entryId: row.entryId
         });
         console.log('response api delete entry', response)
         handleSearch(search);
+        setRowData(undefined);
     };
 
     const fetchFusionCodeList = async () => {
@@ -473,13 +495,9 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             accessor: 'actions',
             title: '관리',
             render: (row: EntryData) => (
-                <div className="flex gap-1 text-nowrap">
-                    <button type="button" className="tta-btn tta-btn--sm tta-btn-primary mx-auto" onClick={() => { handleUpdateEntry(row) }}>
-                        저장
-                    </button>
-                    <button type="button" className="tta-btn tta-btn--sm tta-btn-delete mx-auto" onClick={() => { handleDeleteEntry(row) }}>
-                        삭제
-                    </button>
+                <div className="flex gap-2 text-nowrap">
+                    <DeleteButton text="삭제" onClick={() => { handleDeleteModalOpen(row) }} />
+                    <EditButton text="수정" onClick={() => { handleUpdateModalOpen(row) }} />
                 </div>
             ),
             textAlign: 'center',
@@ -551,6 +569,21 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             {activeClassification && <ClassificationSystem onBack={onBack} onBackSearch={handleBackCurrent} />}
 
             {modal && <ModifierData_Register fetchData={() => handleSearch(search)} setModal={setModal} modal={modal} />}
+
+            <CheckModal
+                isOpen={isUpdateModalOpen}
+                onClose={() => setIsUpdateModalOpen(false)}
+                onConfirm={() => handleUpdateEntry(rowData)}
+                type="update"
+            />
+
+            <CheckModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={() => handleDeleteEntry(rowData)}
+                type="delete"
+            />
+
         </>
     );
 };

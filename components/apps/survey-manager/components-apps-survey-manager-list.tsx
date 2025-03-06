@@ -75,22 +75,27 @@ const SurveyManager = () => {
     const [deletedQuestionIdList, setDeletedQuestionIdList] = useState<number[]>([]);
     const [deletedOptionIdList, setDeletedOptionIdList] = useState<number[]>([]);
 
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [surveyIdDel, setSurveyIdDel] = useState<number>();
-
+    
     const [surveyName, setSurveyName] = useState('');
     const [guideTextForPreview, setGuideTextForPreview] = useState('');
     const [surveypreviewModal, setSurveyPreviewModal] = useState(false);
     const [surveyCategory, setSurveyCategory] = useState<any[]>([]);
     const [surveyQuestionOptions, setSurveyQuestionOptions] = useState<any>([]);
-
+    
     const [refreshKey, setRefreshKey] = useState(0);
     const [errors, setErrors] = useState<Record<string, string>>({});
-
+    
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+    
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+    const [isCreateDetailModalOpen, setIsCreateDetailModalOpen] = useState<boolean>(false);
+    const [isUpdateDetailModalOpen, setIsUpdateDetailModalOpen] = useState<boolean>(false);
 
     const validateForm = (schema, data) => {
         try {
@@ -192,6 +197,7 @@ const SurveyManager = () => {
     };
 
     const handleCreateSurvey = async () => {
+        setIsCreateModalOpen(false);
         const request = {
             category: category,
             activeFlag: formData.activeFlag,
@@ -216,6 +222,7 @@ const SurveyManager = () => {
     };
 
     const handleUpdateSurvey = async () => {
+        setIsUpdateModalOpen(false);
         const request = {
             surveyId: surveyId,
             category: category?category:formData.category,
@@ -239,6 +246,7 @@ const SurveyManager = () => {
     };
 
     const handleDeleteSurvey = async () => {
+        setIsDeleteModalOpen(false);
         if (!surveyIdDel) return;
         try {
             const response = await postDeleteSurvey({
@@ -359,6 +367,12 @@ const SurveyManager = () => {
     };
 
     const handleUpdateDetailSurvey = async () => {
+        if (isCreateDetailModalOpen) {
+            setIsCreateDetailModalOpen(false);
+        } else {
+            setIsUpdateDetailModalOpen(false);
+        }
+
         try {
             let currentDeletedOptionIds = [...deletedOptionIdList];
 
@@ -846,7 +860,10 @@ const SurveyManager = () => {
 
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton type="button" onClick={handleCancelSurvey} text={isEdit ? '목록' : '취소'} />
-                                                    {isEdit ? <UpdateFormButton type="submit" onClick={handleUpdateSurvey}/> : <CreateFormButton type="submit" onClick={handleCreateSurvey}/>}
+                                                    {isEdit ? 
+                                                        <UpdateFormButton type="submit" onClick={() => {setIsUpdateModalOpen(true);}}/> : 
+                                                        <CreateFormButton type="submit" onClick={() => {setIsCreateModalOpen(true);}}/>
+                                                    }
                                                 </div>
                                             </>
                                         </div>
@@ -1115,7 +1132,10 @@ const SurveyManager = () => {
                                                     text='미리보기'
                                                 />
                                                 <SecondaryFormButton type="button" onClick={() => {addQuestion();}} text='질문추가'/>
-                                                {isEdit ? <UpdateFormButton type="submit" onClick={handleUpdateDetailSurvey} text='수정'/> : <CreateFormButton type="submit" onClick={handleUpdateDetailSurvey} text='등록'/>}
+                                                {isEdit ? 
+                                                    <UpdateFormButton type="submit" onClick={() => {setIsUpdateDetailModalOpen(true);}} text='수정'/> :
+                                                    <CreateFormButton type="submit" onClick={() => {setIsCreateDetailModalOpen(true);}} text='등록'/>
+                                                }
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -1292,9 +1312,7 @@ const SurveyManager = () => {
 
                                             <div className="sticky bottom-0 mt-auto border-t border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
                                                 <div className="flex flex-col items-center justify-center sm:flex-row">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setSurveyPreviewModal(false)}>
-                                                        닫기
-                                                    </button>
+                                                    <ListFormButton type="button" onClick={() => setSurveyPreviewModal(false)} text='닫기'/>
                                                 </div>
                                             </div>
                                         </div>
@@ -1305,9 +1323,13 @@ const SurveyManager = () => {
                     </Dialog>
                 </Transition>
 
-
-
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSurvey} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateSurvey} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteSurvey} type="delete" />
+
+                <CheckModal isOpen={isCreateDetailModalOpen} onClose={() => setIsCreateDetailModalOpen(false)} onConfirm={handleUpdateDetailSurvey} type="create" />
+                <CheckModal isOpen={isUpdateDetailModalOpen} onClose={() => setIsUpdateDetailModalOpen(false)} onConfirm={handleUpdateDetailSurvey} type="update" />
+
             </div>
         </>
     );

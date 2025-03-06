@@ -10,12 +10,13 @@ interface CheckModalProps {
     isOpen: boolean;
     onClose: () => void;
     onConfirm: () => void;
-    type: 'create' | 'update' | 'delete' | 'save';
+    type: 'create' | 'update' | 'delete' | 'save' | 'etc';
+    typeText?: string;
     title?: string;
     message?: React.ReactNode;
 }
 
-const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckModalProps) => {
+const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText }: CheckModalProps) => {
     return (
         <Transition appear show={isOpen} as={Fragment}>
             <Dialog as="div" open={isOpen} onClose={onClose}>
@@ -48,6 +49,8 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckM
                                                 ? '수정을 진행하시겠습니까?'
                                                 : type === 'save'
                                                 ? '저장을 진행하시겠습니까?'
+                                                : type === 'etc'
+                                                ? typeText
                                                 : '삭제를 진행하시겠습니까?'}
                                         </p>
                                     )}
