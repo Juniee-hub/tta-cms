@@ -152,6 +152,16 @@ export const FaqUpdateFormSchema = z.object({
 });
 //#endregion
 
+//#region 수정 - QNA
+export const QnaCreateFormSchema = z.object({
+    answer: z.string()
+        .min(1, { message: 'FAQ 답변 내용을 입력해주세요.' })
+        .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
+        .describe('A 내용'),
+});
+//#endregion
+
 //#region 등록 - 자료실
 export const DataRoomFormSchema = z.object({
     title: z.string()
@@ -196,5 +206,6 @@ export type AnnouncementFormType = z.infer<typeof AnnouncementFormSchema>;
 export type AnnouncementUpdateFormType = z.infer<typeof AnnouncementUpdateFormSchema>;
 export type FaqFormType = z.infer<typeof FaqFormSchema>; 
 export type FaqUpdateFormType = z.infer<typeof FaqUpdateFormSchema>; 
+export type QnaCreateFormType = z.infer<typeof QnaCreateFormSchema>; 
 export type DataRoomFormType = z.infer<typeof DataRoomFormSchema>;
 export type DataRoomUpdateFormType = z.infer<typeof DataRoomUpdateFormSchema>;

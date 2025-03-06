@@ -1,55 +1,47 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
-import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
+import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
+import Flatpickr from 'react-flatpickr';
+import { useSelector } from 'react-redux';
 
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import {
-    CnsutApps,
-    GetCnsutAppDetailResponse,
-    CnsutTechMainCateReqDTOList,
-    CnsutCateReqDTOList,
-    GetAllMainCateResponse,
-    GetCnsutCompDetailResponse,
-    CnsutSchedules,
-    GetAdminManagersResponse,
-    RecognizedExperts,
-    TotalExperts,
-    GetRegionStatisticsResponse,
-    GetCnsutsAppStatisticsResponse,
-} from '@/types/advisorySystem/types';
-import {
-    GetCnsutAppRequestDTO,
-    CnsutIdRequestDTO,
-    UpdateCnsutStatusRequestDTO,
-    GetAllMainCateRequestDTO,
-    CreateCnsutMngRequestDTO,
-    UpdateCnsutSchedulesRequestDTO,
-    CreateScheduleRequestDTO,
-    GetCnsutExpertsRequestDTO,
-    CnsutsExcelRequestDTO,
-} from '@/types/advisorySystem/parameters';
-import { useReactToPrint } from 'react-to-print';
-import { ButtonFilter } from '@/components/common/search/button-filter';
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
-import { FormField } from '@/components/common/form/FormField';
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import DataTableWrapper from '@/components/common/datatable/data-table';
-import { z } from 'zod';
-import { CreateCmsScheduleSchema, CreateCnsutMngSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { FormField } from '@/components/common/form/FormField';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import {
+    CnsutIdRequestDTO,
+    CnsutsExcelRequestDTO,
+    CreateCnsutMngRequestDTO,
+    CreateScheduleRequestDTO,
+    GetAllMainCateRequestDTO,
+    GetCnsutAppRequestDTO,
+    GetCnsutExpertsRequestDTO,
+    UpdateCnsutStatusRequestDTO,
+} from '@/types/advisorySystem/parameters';
+import {
+    CnsutApps,
+    CnsutSchedules,
+    GetAdminManagersResponse,
+    GetAllMainCateResponse,
+    GetCnsutAppDetailResponse,
+    GetCnsutCompDetailResponse,
+    GetCnsutsAppStatisticsResponse,
+    GetRegionStatisticsResponse,
+    RecognizedExperts,
+    TotalExperts,
+} from '@/types/advisorySystem/types';
+import { CreateCmsScheduleSchema, CreateCnsutMngSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
+import { useReactToPrint } from 'react-to-print';
+import { z } from 'zod';
 
 export interface TableRecord {
     id: number;
@@ -2397,7 +2389,6 @@ const AppConsultManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
-            
         </>
     );
 };

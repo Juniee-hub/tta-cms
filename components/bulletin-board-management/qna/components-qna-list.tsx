@@ -11,11 +11,14 @@ import { GetBoardsItem, GetBoardsResponse } from '@/types/portals/types';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
-import { DeleteButton, EditButton } from '../common/datatable/button';
-import CheckModal from '../common/modal/check-modal';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { QnaCreateFormSchema, QnaCreateFormType } from '@/types/bulletin-board/schema';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 
 const cols = [
@@ -35,7 +38,6 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsQAndAList = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const defaultParams = {
         boardId: 0,
@@ -57,11 +59,10 @@ const ComponentsQAndAList = () => {
         fileName: '',
         startDate: '',
         endDate: '',
+        answer: '',
     };
 
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
-
+    
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -69,35 +70,38 @@ const ComponentsQAndAList = () => {
     // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
-    const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
-    const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [updateModal, setUpdateModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11');
-    const [modal2, setModal2] = useState(false);
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const [openModal, setOpenModal] = useState<any>(false);
+    
     const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postCreateAnswers, postUpdateAnswer, postCreateQnaAnswers } = useApiPortals();
-    const [modaldel, setModalDel] = useState(false);
-    const [delBoardId, setDelBoardId] = useState<number>(0);
-    const [checkmodal, setModalCheck] = useState(false);
-    const [deletemode, setDeleteMode] = useState(false);
-    const [createmode, setCreateMode] = useState(false);
-    const [updatemode, setUpdateMode] = useState(false);
-    const [startDate, setStartDate] = useState<Date | null>(new Date());
-    const [endDate, setEndDate] = useState<Date | null>(new Date());
-    const [file, setFile] = useState<any>(null);
-
+    
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
+    
+    const [isEdit, setIsEdit] = useState(false);
+    const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
-    const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
-        setDeleteMode(false);
-        setCreateMode(false);
+    const [formData, setFormData] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<QnaCreateFormType>({
+        resolver: zodResolver(QnaCreateFormSchema),
+        defaultValues: defaultParams as any,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const fetchBoardData = async (page: number, searchType = searchtype, keyword = filters.keyword) => {
 
         if (keyword === null) {
             setSearchType(null);
@@ -108,7 +112,7 @@ const ComponentsQAndAList = () => {
             searchType = null;
         }
 
-        const requestData = {
+        const request = {
             siteCodeId: 2,
             boardType: 14,
             searchType: fixedFilters.searchType,
@@ -118,7 +122,7 @@ const ComponentsQAndAList = () => {
         };
 
         try {
-            const response = await postGetBoards(requestData, page - 1, pageSize);
+            const response = await postGetBoards(request, page - 1, pageSize);
             const sortedResponse = response.content.map((data, index) => ({
                 ...data,
                 order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
@@ -132,145 +136,114 @@ const ComponentsQAndAList = () => {
     };
 
     const handleGetBoard = async (boardId: number) => {
+
+        const request = {
+            boardId: boardId,
+            siteCodeId: 2,
+            boardType: 14,
+            faqClass: null,
+        };
+
         try {
-            const response = await postGetBoard({
-                boardId: boardId,
-                siteCodeId: 2,
-                boardType: 14,
-                faqClass: null,
-            });
+            const response = await postGetBoard(request);
             return response;
         } catch (error) {
             console.error('Error fetching board details:', error);
         }
     };
 
-    const handleDeleteBoard = async (boardId: number) => {
-        try {
-            const response = await postDeleteBoard({
-                boardId: boardId,
-            });
-            fetchBoardData(page);
-        
-            setModalCheck(false);
-            setModalDel(false);
-            setDelBoardId(0);
-        
-            return response;
-        } catch (error) {
-            console.error('Error delete board details:', error);
-        }
-    };
-
-    useEffect(() => {
-        fetchBoardData(page);
-        // }, [page, pageSize, search, sortStatus]);
-    }, [page]);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((cols: any) => cols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
-    const openAddPublication = () => {
-        setParams(JSON.parse(JSON.stringify(defaultParams)));
-        setAddContactModal(true);
-    };
-
-    const closeAddPublication = () => {
-        setAddContactModal(false);
-        setTimeout(() => {
-            setParams({});
-        }, 200);
-    };
-
-    const openCreateNewAws = async () => {
-        setModalCheck(false);
-        const requestData = {
-            boardId: params.boardId,
-            answer: params.description,
-        };
-
-        try {
-            const response = await postCreateAnswers(requestData);
-            // const response = await postCreateQnaAnswers(file, requestData);
-
-            if (response) {
-                openAddPublication();
-                fetchBoardData(page);
-            }
-        } catch (error) {
-            console.error('Error:', error);
-        }
-    };
-
-    const openUpdateNewAws = async () => {
-        // setModalCheck(false);
-        try {
-            console.log(params);
-            if (createmode) {
-                await postCreateAnswers({
-                    boardId: params.boardId,
-                    answer: params.description,
-                });
-                setCreateMode(false);
-            } else {
-                await postUpdateAnswer({
-                    answerId: params.answerId,
-                    answer: params.description,
-                });
-            }
-            
-            fetchBoardData(page);
-            closeAddPublication();
-        } catch (error) {
-            console.error('Error:', error);
-        }
-    };
-
-    const changeValue = (e: any) => {
-        const { value, id } = e.target;
-        setParams((prevParams: any) => ({ ...prevParams, [id]: value }));
-    };
-
-    const handleTitleClick = async (boardId: number) => {
+    const handleClickEditButton = async (boardId: number) => {
         try {
             const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
+            const answer = answersResponse.find((answer) => answer.answerId === Math.max(...answersResponse.map((a) => a.answerId)));
+            setValue('answer', answer?.answer || '');
+
+            console.log(answersResponse);
 
             if (boardDetails && answersResponse.length > 0) {
-                setParams({
+                setFormData({
                     ...defaultParams,
                     ...boardDetails,
                     answerId: answersResponse[0].answerId,
-                    description: answersResponse[0].answer,
+                    answer: answer?.answer || '',
                 });
-                setDate1(new Date(boardDetails.createdDate));
-                setUpdateMode(true);
-            } else if (boardDetails) {
+                setIsEdit(true);
+            } else {
                 // 답변이 없는 경우
-                setParams({
+                setFormData({
                     ...defaultParams,
                     ...boardDetails,
+                    answer: '',
                 });
-                setDate1(new Date(boardDetails.createdDate));
-                setCreateMode(true);
-            } else if (answersResponse.length === 0) {
-                setCreateMode(true);
+                setIsEdit(false);
             }
-            setAddContactModal(true);
+            setOpenModal(true);
         } catch (error) {
             console.error('Error fetching data:', error);
         }
     };
 
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const handleCreate = async () => {
+        setIsCreateModalOpen(false);
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+        const request = {
+            boardId: formData.boardId,
+            answer: formData.answer,
+        };
+
+        try {
+            await postCreateAnswers(request);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+
+        fetchBoardData(page);
+        handleReset();
+    };
+
+    const handleUpdate = async () => {
+        setIsUpdateModalOpen(false);
+
+        const request = {
+            answerId: formData.answerId,
+            answer: formData.answer,
+        };
+
+        try {
+            await postUpdateAnswer(request);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+
+        fetchBoardData(page);
+        handleReset();
+    };
+
+    const handleDelete = async () => {
+        setIsDeleteModalOpen(false);
+
+        const request = {
+            boardId: selectedBoardId,
+        };
+
+        try {
+            await postDeleteBoard(request);
+        } catch (error) {
+            console.error('Error delete board details:', error);
+        }
+
+        fetchBoardData(page);
+        handleReset();
+    };
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
+    });
+
 
     const handleSearch = () => {
         fixedFilters = {
@@ -298,6 +271,38 @@ const ComponentsQAndAList = () => {
         setResetfilters(true);
         fetchBoardData(page);
     };
+
+    const handleReset = () => {
+        setOpenModal(false);
+        
+        setTimeout(() => {
+            setIsEdit(false);
+            setFormData(JSON.parse(JSON.stringify(defaultParams)));
+            setSelectedBoardId(0);
+
+            setValue('answer', '');
+            reset({});
+        }, 200);
+    };
+
+    useEffect(() => {
+        if (filters.searchType === 'createdDate') {
+            setStartDate(new Date());
+            setEndDate(new Date());
+        } else {
+            setStartDate(null);
+            setEndDate(null);
+        }
+    }, [filters.searchType]);
+
+
+    useEffect(() => {
+        fetchBoardData(page);
+    }, [page]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
 
     useEffect(() => {
         if (resetfilters) {
@@ -355,14 +360,13 @@ const ComponentsQAndAList = () => {
             width: 125,
             textAlign: 'center',
             render: (row) => (
-                <EditButton text="답변달기" onClick={() => handleTitleClick(row.boardId)} />
+                <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />
             ),
         },
         {
             accessor: 'action1',
             title: '관리',
             width: 100,
-            hidden: hideCols.includes('action1'),
             textAlign: 'center',
             render: (row) => (
                 <DeleteButton
@@ -374,10 +378,11 @@ const ComponentsQAndAList = () => {
                 />
             ),
         },
-    ]
+    ] as any;
 
     return (
         <div className="panel mt-6">
+            
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
@@ -386,16 +391,23 @@ const ComponentsQAndAList = () => {
                     onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
                     onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
                     onKeyPress={handleKeyPress}
+
+                    DateParams={['createdDate']}
+                    startDate={startDate?.toISOString()}
+                    endDate={endDate?.toISOString()}
+                    onStartDateChange={(value) => setStartDate(new Date(value))}
+                    onEndDateChange={(value) => setEndDate(new Date(value))}
                 />
             </SearchFilter>
 
+
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-            <Transition appear show={addContactModal} as={Fragment}>
+            <Transition appear show={openModal} as={Fragment}>
                 <Dialog
                     as="div"
-                    open={addContactModal}
-                    onClose={closeAddPublication}
+                    open={openModal}
+                    onClose={handleReset}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -412,59 +424,59 @@ const ComponentsQAndAList = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    
-                                    <ModalCloseButton handleCloseModal={closeAddPublication} />
-                                    
+                                    <ModalCloseButton handleCloseModal={handleReset} />
                                     <ModalTitle title='Q&A 관리 상세'/>
 
-                                    <div className="">
+                                    <form onSubmit={onSubmit}>
                                         <FormField.Input
                                             label="등록일"
                                             id="createdDate"
                                             type="text"
-                                            value={params.createdDate?.split('T')[0]}
+                                            value={formData.createdDate?.split('T')[0]}
                                             readOnly
                                         />
                                         <FormField.Input
                                             label="제목"
                                             id="title"
                                             type="text"
-                                            value={params.title}
+                                            value={formData.title}
                                             readOnly
                                         />
                                         <FormField.Input
                                             label="작성자"
                                             id="creator"
                                             type="text"
-                                            value={params.creator}
+                                            value={formData.creator}
                                             readOnly
                                         />
                                         <FormField.TextArea
-                                            label="Q 내용"
+                                            label="Q 질문"
                                             id="content"
-                                            value={params.content}
+                                            value={formData.content}
                                             readOnly
                                         />
 
                                         <FormField.TextArea
-                                            label="A 내용"
+                                            label="A 답변"
                                             id="answer"
-                                            value={params.description}
+                                            value={formData.answer}
                                             placeholder="답변을 입력해주세요"
-                                            onChange={(e) =>
-                                                setParams({
-                                                    ...params,
-                                                    description: e.target.value, // 변경된 값을 params.description에 업데이트
-                                                })
-                                            }
+                                            onChange={(e) => {
+                                                setFormData({
+                                                    ...formData,
+                                                    answer: e.target.value,
+                                                });
+                                                setValue('answer', e.target.value);
+                                            }}
                                             required
                                         />
 
-                                        <div className="mt-8 flex flex-row items-center justify-end gap-2">
-                                            <ListFormButton type="button" onClick={closeAddPublication} />
-                                            <UpdateFormButton type="submit" onClick={openUpdateNewAws} />
+                                        <div className="mt-8 flex items-center justify-end gap-2">
+                                            <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
+                                            {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {setIsUpdateModalOpen(true)}} />}
+                                            {!isEdit && <CreateFormButton text="등록" type="button" onClick={() => {setIsCreateModalOpen(true)}} />}
                                         </div>
-                                    </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -472,14 +484,16 @@ const ComponentsQAndAList = () => {
                 </Dialog>
             </Transition>
 
+
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
             <CheckModal
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={() => {
                     if (selectedBoardId) {
-                        handleDeleteBoard(selectedBoardId);
-                        setSelectedBoardId(null);
-                        setIsDeleteModalOpen(false);
+                        handleDelete();
+                        setSelectedBoardId(0);
                     }
                 }}
                 type="delete"

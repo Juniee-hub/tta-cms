@@ -449,7 +449,7 @@ export interface GetBoardResponse {
     boardType: number;
     title: string;
     content: string;
-    faqClass: number;
+    faqClass: string;
     processStatus: number;
     faqClassName: string;
     processStatusName: string;

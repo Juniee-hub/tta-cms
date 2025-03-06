@@ -1145,9 +1145,9 @@ const ComponentsTab2 = () => {
                                     setCurrentPage(1);
                                     loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, searchtype, search);
                                     if (e.target.value === '162') {
-                                        setSearchType('targetTechName');
+                                        setSearchType('target_tech_name');
                                     } else if (e.target.value === '163') {
-                                        setSearchType('itemName');
+                                        setSearchType('focused_std_item_name');
                                     } else {
                                         setSearchType(e.target.value);
                                     }
@@ -1165,18 +1165,18 @@ const ComponentsTab2 = () => {
                                 value={searchtype}
                                 onChange={(e) => {
                                     if (typetype === '162') {
-                                        setSearchType('targetTechName');
+                                        setSearchType('target_tech_name');
                                     } else if (typetype === '163') {
-                                        setSearchType('itemName');
+                                        setSearchType('focused_std_item_name');
                                     } else {
                                         setSearchType(e.target.value);
                                     }
                                 }}
                             >
                                 {typetype === '162' ? (
-                                    <option value="targetTechName">표준화 대상 기술명</option>
+                                    <option value="target_tech_name">표준화 대상 기술명</option>
                                 ) : typetype === '163' ? (
-                                    <option value="itemName">중점 표준화 항목명</option>
+                                    <option value="focused_std_item_name">중점 표준화 항목명</option>
                                 ) : (
                                     Dropdown_Searchtype.map((col, i) => (
                                         <option key={i} value={col.value} hidden={col.value === ''} disabled style={{ color: '#999' }}>
