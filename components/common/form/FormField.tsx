@@ -399,7 +399,7 @@ export const FormField = {
         </div>
     ),
 
-    Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder, readOnly, disabled, minWidth = 'min-w-[6.25rem]', ...props }: SelectFieldProps) => {
+    Select: ({ label, options, value, name, onChange, error, className = 'relative z-10', required, placeholder, readOnly, disabled, minWidth = 'min-w-[6.25rem]', ...props }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 
         const handleChange = (selectedOption: OptionSelectItem | null) => {
@@ -427,7 +427,7 @@ export const FormField = {
                         onChange={handleChange}
                         value={options.find((option) => option.value === selectedValue) || null}
                         // isDisabled={true}
-                        menuPosition="fixed"
+                        // menuPosition="fixed"
                     />
                     <ErrorMessage message={error} />
                 </div>
@@ -615,8 +615,8 @@ export const FormField = {
                         {files.length === 0 && <ErrorMessage message={error} />}
                     </div>
                 </div>
-                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
-                    <div className="w-24 shrink-0"></div>
+                <div className={`mb-4 items-start justify-start gap-4 sm:flex ${className}`}>
+                    <div className={`${minWidth} shrink-0 md:pt-2`}></div>
                     <div className="flex flex-wrap items-center gap-2">
                         {files.length > 0 &&
                             files.map((file: any, index: number) => (

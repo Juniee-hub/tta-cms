@@ -1,5 +1,5 @@
 'use client';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
@@ -18,6 +18,7 @@ import { SearchConditionFilter } from '@/components/common/search/searchtype-fil
 import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -345,7 +346,7 @@ const EmployeeAccessListTable = () => {
         {
             accessor: 'position',
             title: '부여된 권한명',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
             render: (record: ManagersAuth) => (
                 <Tippy
@@ -359,58 +360,69 @@ const EmployeeAccessListTable = () => {
                 >
                     <span>
                         {record.auths?.length > 0 ? (
-                            <UnderlineButton
-                                onClick={() => handleOpenDetail(record.loginId)}
-                                text={record.auths?.map((auth) => auth.authName).join(', ')}
-                                span_className="underline cursor-pointer text-blue-500 hover:text-blue-700 block truncate"
-                            />
+                            record.auths?.map((auth) => auth.authName).join(', ')
+                            // <UnderlineButton
+                            //     onClick={() => handleOpenDetail(record.loginId)}
+                            //     text={record.auths?.map((auth) => auth.authName).join(', ')}
+                            //     span_className="underline cursor-pointer text-blue-500 hover:text-blue-700 block truncate"
+                            // />
                         ) : (
-                            <UnderlineButton
-                                onClick={() => handleOpenDetail(record.loginId)}
-                                text="부여된 권한이 없습니다"
-                                span_className="underline cursor-pointer text-black hover:text-black/50 block truncate"
-                            />
+                            "부여된 권한이 없습니다"
+                            // <UnderlineButton
+                            //     onClick={() => handleOpenDetail(record.loginId)}
+                            //     text="부여된 권한이 없습니다"
+                            //     span_className="underline cursor-pointer text-black hover:text-black/50 block truncate"
+                            // />
                         )}
                     </span>
                 </Tippy>
+            ),
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 100,
+            textAlign: 'center',
+            render: (record: ManagersAuth) => (
+                <EditButton text="수정" onClick={() => handleOpenDetail(record.loginId)} />
             ),
         },
     ] as DataTableColumn<ManagersAuth>[];
 
     const sub_columns = [
         {
+            accessor: 'permissions',
+            textAlign: 'center',
+            title: '선택',
+            width: 100,
+            render: (record) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5 ml-2">
+                        <input type="checkbox" checked={checkboxState[record.authId]?.checked || false} onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)} />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
+                </div>
+            ),
+        },
+        {
             accessor: 'authName',
             title: '권한명',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'updatedDate',
             title: '수정일',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
-        },
-        {
-            accessor: 'permissions',
-            textAlign: 'center',
-            title: '선택',
-            width: 100,
-            render: (record) => (
-                <div className="flex justify-center">
-                    <label className="tta-checkbox -mt-2">
-                        <input type="checkbox" checked={checkboxState[record.authId]?.checked || false} onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)} />
-                        <span className="tta-checkbox--checkmark"></span>
-                    </label>
-                </div>
-            ),
         },
     ] as DataTableColumn<AuthInfo>[];
 

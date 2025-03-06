@@ -207,7 +207,7 @@ const TopManagerListTable = () => {
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex items-center justify-center">
-                    <label className="tta-checkbox -mt-5">
+                    <label className="tta-checkbox -mt-5 ml-2">
                         <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
                         <span className="tta-checkbox--checkmark"></span>
                     </label>

@@ -337,7 +337,6 @@ const MajorEventListTable = () => {
             title: '표출여부',
             width: 100,
             textAlign: 'center',
-            render: (record) => <span className="font-bold">{record.potShowFlag}</span>,
         },
         {
             accessor: 'details',

@@ -19,9 +19,9 @@ import CheckModal from '../common/modal/check-modal';
 import SearchFilter from '../common/search/search-form';
 import { TextFilter } from '../common/search/text-filter';
 import DataTableWrapper from '../common/datatable/data-table';
-import { UnderlineButton } from '../common/datatable/button';
 import { SelectFilter } from '../common/search/select-filter';
 import { ModalCloseButton, ModalTitle } from '../common/title/modal-title';
+import { EditButton, DeleteButton } from '../common/datatable/button';
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },
@@ -68,6 +68,7 @@ const ComponentsStandardVideoList = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [selectedVideo, setSelectedVideo] = useState<Video|null>(null);
 
     // const [videoDetail, setFormData] = useState<VideoResponse>(defaultVideos);
 
@@ -188,8 +189,9 @@ const ComponentsStandardVideoList = () => {
     };
 
     const deleteVideo = async () => {
+        if (!selectedVideo) return;
         const requestData: VideoRequest = {
-            videoId: formData.videoId,
+            videoId: selectedVideo.videoId,
         };
 
         try {
@@ -202,6 +204,7 @@ const ComponentsStandardVideoList = () => {
             console.error('Error deleting video:', error);
         }
 
+        setSelectedVideo(null);
         setIsDeleteModalOpen(false);
     };
 
@@ -309,11 +312,11 @@ const ComponentsStandardVideoList = () => {
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             // width: 250,
             textAlign: 'left',
-            render: (video: Video) => (
-                <div className="justify-left flex">
-                    <UnderlineButton onClick={() => handleTitleClick(video)} text={video.title} />
-                </div>
-            ),
+            // render: (video: Video) => (
+            //     <div className="justify-left flex">
+            //         <UnderlineButton onClick={() => handleTitleClick(video)} text={video.title} />
+            //     </div>
+            // ),
         },
         {
             accessor: 'activeFlag',
@@ -324,7 +327,7 @@ const ComponentsStandardVideoList = () => {
         {
             accessor: 'url',
             title: '동영상 보기',
-            width: 100,
+            width: 200,
             textAlign: 'center',
             render: (video: Video) => {
                 // YouTube 동영상 ID 추출 함수
@@ -339,6 +342,24 @@ const ComponentsStandardVideoList = () => {
                 const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`; // YouTube 썸네일 URL
                 return <Image className="mx-auto" src={thumbnailUrl} alt="YouTube Thumbnail" width={110} height={62} />;
             },
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (video: Video) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton 
+                        text="삭제" 
+                        onClick={() => {
+                            setSelectedVideo(video);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
+                    <EditButton text="수정" onClick={() => handleTitleClick(video)} />
+                </div>
+            ),
         },
     ] as DataTableColumn<Video>[];
 
@@ -480,7 +501,6 @@ const ComponentsStandardVideoList = () => {
 
                                             <div className="mt-4 flex justify-end gap-2">
                                                 <ListFormButton type="button" onClick={() => setModalOpen(false)} text={editmode ? '목록' : '취소'} />
-                                                {editmode ? <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} text="삭제" /> : null}
                                                 {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
