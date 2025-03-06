@@ -393,11 +393,9 @@ const CodeManagerICT = () => {
                                         <div className="h-8"></div>
                                         <div className="mx-auto w-full">
                                             <ModalTitle title="하위 카테고리" />
-                                            <div className="mb-2 flex justify-end">
-                                                <button className="btn btn-primary" onClick={handleAddRow}>
-                                                    추가
-                                                </button>
-                                            </div>
+
+                                            <RegisterButton onClick={handleAddRow} />
+
                                             <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
                                                 <table className="w-full border-collapse">
                                                     <thead>
@@ -423,7 +421,7 @@ const CodeManagerICT = () => {
                                                         {handler2.map((item) => (
                                                             <tr key={item.id} className="bg-white transition-colors duration-200 hover:bg-slate-50">
                                                                 <td className="border-b border-slate-200 p-3 text-center">
-                                                                    <button className="handle cursor-move rounded p-1 transition-colors duration-200 hover:bg-slate-100">⋮⋮</button>
+                                                                    < button className="handle cursor-move rounded p-1 transition-colors duration-200 hover:bg-slate-100">⋮⋮</button>
                                                                 </td>
                                                                 <td className="border-b border-slate-200 p-3 text-center text-sm text-slate-600">{item.orderIndex}</td>
                                                                 <td className="text-nowrap border-b border-slate-200 p-3 text-center text-sm text-slate-600">

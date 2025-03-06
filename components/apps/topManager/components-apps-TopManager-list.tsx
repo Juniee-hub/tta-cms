@@ -203,7 +203,7 @@ const TopManagerListTable = () => {
         {
             accessor: 'checkbox',
             title: '선택',
-            width: 100,
+            width: 75,
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex items-center justify-center">

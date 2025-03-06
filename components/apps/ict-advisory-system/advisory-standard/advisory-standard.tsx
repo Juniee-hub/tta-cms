@@ -14,7 +14,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
-
+import { EditButton } from '@/components/common/datatable/button';
 const defaultValue = {
     cateId: 0,
     cateNm: '',
@@ -79,9 +79,7 @@ const AdvisoryStandard = () => {
             textAlign: 'center',
             render: (record: GetContentsResponse) => (
                 <div className="flex h-full items-center justify-center">
-                    <button onClick={() => onOpenDetailContent(record.cateId)} type="button" className="tta-btn tta-btn--sm tta-btn-primary">
-                        수정
-                    </button>
+                    <EditButton text="수정" onClick={() => onOpenDetailContent(record.cateId)} />
                 </div>
             ),
         },
@@ -210,15 +208,6 @@ const AdvisoryStandard = () => {
                                                 </div>
                                                 <div className="flex flex-wrap justify-end gap-2">
                                                     <div className={`mt-4 flex items-center justify-end gap-2`}>
-                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={onOpenPreviewContentVersion}>
-                                                            미리보기
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateContent}>
-                                                            수정
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal1(false)}>
-                                                            목록
-                                                        </button> */}
                                                         <ListFormButton type="button" text="목록" onClick={() => setModal1(false)} />
                                                         <SecondaryFormButton type="button" onClick={onOpenPreviewContentVersion} />
                                                         <UpdateFormButton type="button" onClick={handleUpdateContent} />

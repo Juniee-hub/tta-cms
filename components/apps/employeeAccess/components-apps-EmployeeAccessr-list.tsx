@@ -394,7 +394,7 @@ const EmployeeAccessListTable = () => {
             accessor: 'permissions',
             textAlign: 'center',
             title: '선택',
-            width: 100,
+            width: 75,
             render: (record) => (
                 <div className="flex items-center justify-center">
                     <label className="tta-checkbox -mt-5 ml-2">
@@ -494,7 +494,7 @@ const EmployeeAccessListTable = () => {
                                                                 {manageAuths2.map((auth, idx) => (
                                                                     <div key={idx} className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
                                                                         {auth.authName}
-                                                                        <button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
+                                                                        < button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
                                                                             X
                                                                         </button>
                                                                     </div>

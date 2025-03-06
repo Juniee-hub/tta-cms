@@ -303,15 +303,6 @@ const CodeManagerListTable = () => {
                         }}
                         text={record.classifycode_name as ReactNode}
                     />
-                    {/* <button
-                        onClick={() => {
-                            setModal2(true);
-                            setModal3(false);
-                        }}
-                        className="text-blue-500 underline"
-                    >
-                        {record.classifycode_name as ReactNode}
-                    </button> */}
                 </div>
             ),
         },

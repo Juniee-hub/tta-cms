@@ -1,6 +1,7 @@
 'use client';
 
 import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import RegisterButton from '@/components/common/datatable/register-button';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
@@ -409,11 +410,6 @@ const AdvisoryCaseManagerListTable = () => {
                     onKeyPress={handleKeyPress}
                 />
             </SearchFilter>
-            {/* <div className="mb-4 flex items-center justify-end gap-2 px-4">
-                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
-                    등록
-                </button>
-            </div> */}
 
             <div className="px-4">
                 <RegisterButton onClick={handleRegisterClick} />
@@ -437,9 +433,7 @@ const AdvisoryCaseManagerListTable = () => {
                                     }
                                 }}
                             />
-                            <button type="button" className="tta-btn tta-btn--sm tta-btn-tertiary" onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}>
-                                수정
-                            </button>
+                            <EditButton text="수정" onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)} />
                         </div>
 
                         {/* 카드 내용 */}
@@ -527,9 +521,7 @@ const AdvisoryCaseManagerListTable = () => {
             </div>
 
             <div className="mb-4 flex items-center justify-end gap-2 px-4">
-                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
-                    등록
-                </button>
+                <RegisterButton onClick={handleRegisterClick} />
             </div>
 
             <div className="mb-5 flex w-full flex-col items-center justify-center">
@@ -603,13 +595,7 @@ const AdvisoryCaseManagerListTable = () => {
                                 <Dialog.Panel className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
                                     <ModalCloseButton handleCloseModal={closeDialog} />
                                     <ModalTitle title="자문사례관리" />
-                                    {/* <button
-                                        type="button"
-                                        onClick={closeDialog}
-                                        className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
-                                    >
-                                        <IconX />
-                                    </button> */}
+                                    
                                     <>
                                         <div className="mb-6 text-heading-md font-bold">
                                             <div className="mb-4 flex flex-col sm:flex-row">
@@ -674,15 +660,6 @@ const AdvisoryCaseManagerListTable = () => {
                                             </div>
                                         </div>
                                         <div className="mt-4 flex flex-col items-center justify-end gap-2 sm:flex-row">
-                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={closeDialog}>
-                                                목록
-                                            </button>
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditClick}>
-                                                수정
-                                            </button>
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteClick}>
-                                                삭제
-                                            </button> */}
                                             <ListFormButton type="button" text="목록" onClick={closeDialog} />
                                             <DeleteFormButton type="button" onClick={handleDeleteClick} />
                                             <UpdateFormButton type="button" onClick={handleEditClick} />
@@ -726,18 +703,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         }}
                                     />
                                     <ModalTitle title={isEdit ? '자문사례 수정' : '자문사례 등록'} />
-                                    {/* <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setModal(false);
-                                                handleResetData();
-                                            }}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
+                                    
                                     <>
                                         {/* <h1 className="mb-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1> */}
                                         <form className="">
@@ -899,12 +865,12 @@ const AdvisoryCaseManagerListTable = () => {
                                                     <div className="flex items-center gap-2">
                                                         {formData.fileName ? (
                                                             <div className="flex flex-1 items-center gap-2">
-                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
+                                                                < button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
                                                                     파일 변경
                                                                 </button>
                                                                 <input type="text" className="form-input flex-1" value={formData.fileName} readOnly placeholder="이미지 파일 업로드 및 선택" />
                                                                 <input type="file" id="image" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
-                                                                <button
+                                                                < button
                                                                     type="button"
                                                                     className="tta-btn tta-btn--md tta-btn-delete"
                                                                     onClick={() => {
@@ -920,13 +886,13 @@ const AdvisoryCaseManagerListTable = () => {
                                                             </div>
                                                         ) : (
                                                             <div className="flex flex-1 items-center gap-2">
-                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
+                                                                < button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
                                                                     파일 선택
                                                                 </button>
                                                                 <input type="text" className="form-input flex-1" value={file?.name || ''} readOnly placeholder="이미지 파일 업로드 및 선택" />
                                                                 <input type="file" id="image" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
                                                                 {file && (
-                                                                    <button
+                                                                    < button
                                                                         type="button"
                                                                         className="tta-btn tta-btn--md tta-btn-delete"
                                                                         onClick={() => {
@@ -961,27 +927,6 @@ const AdvisoryCaseManagerListTable = () => {
                                             />
 
                                             <div className="mt-4 flex items-center justify-end gap-2">
-                                                {/* <button
-                                                    type="button"
-                                                    className="tta-btn tta-btn--md tta-btn-secondary"
-                                                    onClick={() => {
-                                                        setPreviewModal(true);
-                                                    }}
-                                                >
-                                                    미리보기
-                                                </button>
-                                                <button type="button" className="btn btn-primary text-nowrap" onClick={isEdit ? handleUpdateClick : handleCreateClick}>
-                                                    {isEdit ? '수정' : '등록'}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger"
-                                                    onClick={() => {
-                                                        setModal(false);
-                                                    }}
-                                                >
-                                                    취소
-                                                </button> */}
                                                 <ListFormButton
                                                     type="button"
                                                     text="취소"
@@ -1065,9 +1010,6 @@ const AdvisoryCaseManagerListTable = () => {
                                     </div>
 
                                     <div className="mt-4 flex items-center justify-end">
-                                        {/* <button type="button" className="btn btn-primary" onClick={() => setPreviewModal(false)}>
-                                            닫기
-                                        </button> */}
                                         <ListFormButton type="button" text="닫기" onClick={() => setPreviewModal(false)} />
                                     </div>
                                 </Dialog.Panel>
