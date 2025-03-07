@@ -13,7 +13,7 @@ import { GetNoticeResponse } from '@/types/advisorySystem/types';
 import { CreateNoticeRequestDTO, UpdateNoticeRequestDTO } from '@/types/advisorySystem/parameters';
 import { DEXT5Editor } from 'dext5editor-react';
 import { z } from 'zod';
-import { CreateNoticeRequestSchema, UpdateNoticeRequestSchema } from '@/types/apps/ict-advisory-system/announcement/schema';
+import { CreateNoticeRequestDTOSchema, CreateNoticeRequestSchema, UpdateNoticeRequestDTOSchema, UpdateNoticeRequestSchema } from '@/types/apps/ict-advisory-system/announcement/schema';
 import { FormField } from '@/components/common/form/FormField';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
@@ -23,6 +23,9 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -55,7 +58,7 @@ const defaultFilter = {
 let fixedFilter = defaultFilter;
 
 const AnnouncementListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    const { postGetNotices, postGetNotice, postCreateNotice, postUpdateNotice, postDeleteNotice } = useApiAdvisorySystem();
 
     // show/hide
     const [page, setPage] = useState(1);
@@ -73,7 +76,9 @@ const AnnouncementListTable = () => {
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-    const { postGetNotices, postGetNotice, postCreateNotice, postUpdateNotice, postDeleteNotice } = useApiAdvisorySystem();
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const columns = [
         {
@@ -120,11 +125,22 @@ const AnnouncementListTable = () => {
         formState: { errors },
         setValue,
         reset,
-    } = useForm<CreateNoticeRequestDTO | UpdateNoticeRequestDTO>({
+    } = useForm<UpdateNoticeRequestDTOSchema | CreateNoticeRequestDTOSchema>({
         resolver: zodResolver(isEdit ? (UpdateNoticeRequestSchema as any) : (CreateNoticeRequestSchema as any)),
-        defaultValues: defaultFormData,
+        defaultValues: {
+            ...defaultFormData,
+            files: [],
+        },
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
     });
 
     const handleInputChange = (e: any) => {
@@ -181,6 +197,7 @@ const AnnouncementListTable = () => {
 
         try {
             const response = await postCreateNotice(files, request);
+            setIsCreateModalOpen(false);
             fetchGetNotices();
         } catch (error) {
             console.error('Error updating notice:', error);
@@ -204,6 +221,7 @@ const AnnouncementListTable = () => {
 
         try {
             const response = await postUpdateNotice(files, request);
+            setIsUpdateModalOpen(false);
             fetchGetNotices();
         } catch (error) {
             console.error('Error updating notice:', error);
@@ -219,6 +237,11 @@ const AnnouncementListTable = () => {
 
         try {
             const response = await postDeleteNotice(request);
+            setIsDeleteModalOpen(false);
+            fetchDeleteNotice();
+            setModal(false);
+            handleResetForm();
+            fetchGetNotices();
         } catch (error) {
             console.error('Error deleting notice:', error);
         }
@@ -235,17 +258,6 @@ const AnnouncementListTable = () => {
         setIsAnswerEditing(true);
     };
 
-    const handleEditNotice = () => {
-        fetchUpdateNotice();
-    };
-
-    const handleDeleteNotice = () => {
-        fetchDeleteNotice();
-        setModal(false);
-        handleResetForm();
-        fetchGetNotices();
-    };
-
     const handleResetForm = () => {
         setFormData(defaultFormData);
         setFiles([]);
@@ -256,13 +268,52 @@ const AnnouncementListTable = () => {
         fileInputRef.current?.click();
     };
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
-            setFiles((prev) => [...prev, uploadedFile]);
-        }
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
+
+        const uploadedFiles = Array.from(e.target.files);
+        if (uploadedFiles.length === 0) return;
+
+        const newFiles = uploadedFiles.map((file) => ({
+            file,
+            fileId: Date.now(), // ✅ Đảm bảo fileId là number
+            fileName: file.name,
+        }));
+
+        setFormData((prev) => ({
+            ...prev,
+            fileInfoResDTOs: [
+                ...(prev.fileInfoResDTOs || []),
+                ...newFiles.map(({ fileId, fileName }) => ({
+                    fileId, // ✅ Luôn là number
+                    fileName,
+                })),
+            ],
+        }));
+
+        setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
+
+        setValue('files', [...files, ...uploadedFiles]);
+
+        e.target.value = ''; // Reset input file
     };
 
+    const handleFileDelete = (fileId: number) => {
+        setFormData((prev) => ({
+            ...prev,
+            fileInfoResDTOs: prev.fileInfoResDTOs.filter((file) => file.fileId !== fileId),
+            deleteFileIds: [...prev.deleteFileIds, fileId],
+        }));
+
+        const updatedFiles = files.filter((file) => file.fileId !== fileId);
+        setFiles(updatedFiles);
+
+        setValue('files', updatedFiles);
+
+        console.log('Updated deleteFileIds:', formData.deleteFileIds);
+    };
+
+    console.log('form', formData);
     useEffect(() => {
         fetchGetNotices();
     }, [page, pageSize]);
@@ -456,34 +507,21 @@ const AnnouncementListTable = () => {
                                         <>
                                             <div className="pt-4">
                                                 <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
-                                                <form className="">
+
+                                                <form onSubmit={onSubmit}>
                                                     <FormField.Input
                                                         label="제목"
                                                         id="author"
                                                         value={formData.title}
                                                         count={false}
-                                                        className="!gap-[3.25rem]"
                                                         placeholder="공지사항 제목"
                                                         onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                         required
                                                         error={errors.title?.message}
                                                     />
-
                                                     <div className="mb-4 items-center gap-4 sm:flex ">
-                                                        <label htmlFor="programCode" className="w-[6.25rem] shrink-0">
-                                                            등록일
-                                                        </label>
-                                                        <input
-                                                            id="programCode"
-                                                            type="text"
-                                                            className="form-input"
-                                                            value={formData.createdDate ? formData.createdDate.split('T')[0] : ''}
-                                                            readOnly={true}
-                                                        />
-                                                        <label htmlFor="programCode" className="w-[6.25rem] shrink-0">
-                                                            작성자
-                                                        </label>
-                                                        <input id="programCode" type="text" className="form-input" value={formData.creator} readOnly={true} />
+                                                        <FormField.Input label="등록일" id="createdDate" value={formData.createdDate ? formData.createdDate.split('T')[0] : ''} readOnly />
+                                                        <FormField.Input label="등록일" id="creator" value={formData.creator} readOnly />
                                                     </div>
 
                                                     <FormField.Radio
@@ -545,55 +583,12 @@ const AnnouncementListTable = () => {
                                                                         >
                                                                             삭제
                                                                         </button> */}
-                                                                        <DeleteFormButton
-                                                                            type="button"
-                                                                            onClick={() => {
-                                                                                setFormData((prev) => ({
-                                                                                    ...prev,
-                                                                                    deleteFileIds: [...prev.deleteFileIds, file.fileId],
-                                                                                    fileInfoResDTOs: prev.fileInfoResDTOs.filter((f) => f.fileId !== file.fileId),
-                                                                                }));
-                                                                                setFiles((prev) =>
-                                                                                    prev.filter((f, index) => index !== files.findIndex((existingFile) => existingFile.fileId === file.fileId))
-                                                                                );
-                                                                            }}
-                                                                        />
+                                                                        <DeleteFormButton type="button" onClick={() => handleFileDelete(Number(file.fileId))} />
                                                                     </div>
                                                                 ))}
 
                                                             <div className="flex items-center gap-2">
-                                                                <input
-                                                                    type="file"
-                                                                    id="image"
-                                                                    className="hidden"
-                                                                    accept="image/*"
-                                                                    multiple
-                                                                    ref={fileInputRef}
-                                                                    onChange={(e) => {
-                                                                        const files = e.target.files;
-                                                                        if (files) {
-                                                                            const newFiles = Array.from(files).map((file) => ({
-                                                                                file,
-                                                                                fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`,
-                                                                            }));
-
-                                                                            setFormData((prev) => ({
-                                                                                ...prev,
-                                                                                fileInfoResDTOs: [
-                                                                                    ...(prev.fileInfoResDTOs || []),
-                                                                                    ...newFiles.map(({ file, fileId }) => ({
-                                                                                        fileId: Number(fileId),
-                                                                                        fileName: file.name,
-                                                                                    })),
-                                                                                ],
-                                                                            }));
-
-                                                                            // 새 파일들을 기존 파일 배열에 추가
-                                                                            setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
-                                                                        }
-                                                                        e.target.value = '';
-                                                                    }}
-                                                                />
+                                                                <input type="file" id="image" className="hidden" accept="image/*" multiple ref={fileInputRef} onChange={handleFileChange} />
 
                                                                 <div className="flex flex-col">
                                                                     <div className="flex items-center gap-2">
@@ -629,11 +624,11 @@ const AnnouncementListTable = () => {
                                                             type="button"
                                                             text="목록"
                                                             onClick={() => {
-                                                                setModal(false), setErrors({});
+                                                                setModal(false);
                                                             }}
                                                         />
-                                                        <DeleteFormButton type="button" onClick={handleDeleteNotice} />
-                                                        <UpdateFormButton type="button" onClick={handleEditNotice} />
+                                                        <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
+                                                        <UpdateFormButton type="submit" />
                                                     </div>
                                                 </form>
                                             </div>
@@ -701,18 +696,18 @@ const AnnouncementListTable = () => {
                                         </div> */}
                                         <>
                                             {/* <h1 className="mb-6 text-center text-2xl font-bold">공지사항 등록</h1> */}
-                                            <form className="">
+                                            <form onSubmit={onSubmit}>
                                                 <FormField.Input
                                                     label="제목"
-                                                    id="author"
+                                                    id="title"
                                                     value={formData.title}
-                                                    count={false}
                                                     placeholder="공지사항 제목"
                                                     onChange={(e) => {
                                                         handleInputChange(e);
                                                         setValue('title', e.target.value);
                                                     }}
                                                     required
+                                                    maxLength={100}
                                                     error={errors.title?.message}
                                                 />
 
@@ -811,38 +806,7 @@ const AnnouncementListTable = () => {
                                                             ))}
 
                                                         <div className="flex items-center gap-2">
-                                                            <input
-                                                                type="file"
-                                                                id="image"
-                                                                className="hidden"
-                                                                accept="image/*"
-                                                                multiple
-                                                                ref={fileInputRef}
-                                                                onChange={(e) => {
-                                                                    const files = e.target.files;
-                                                                    if (files) {
-                                                                        const newFiles = Array.from(files).map((file) => ({
-                                                                            file,
-                                                                            fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`,
-                                                                        }));
-
-                                                                        setFormData((prev) => ({
-                                                                            ...prev,
-                                                                            fileInfoResDTOs: [
-                                                                                ...(prev.fileInfoResDTOs || []),
-                                                                                ...newFiles.map(({ file, fileId }) => ({
-                                                                                    fileId: Number(fileId),
-                                                                                    fileName: file.name,
-                                                                                })),
-                                                                            ],
-                                                                        }));
-
-                                                                        // 새 파일들을 기존 파일 배열에 추가
-                                                                        setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
-                                                                    }
-                                                                    e.target.value = '';
-                                                                }}
-                                                            />
+                                                            <input type="file" id="image" className="hidden" accept="image/*" multiple ref={fileInputRef} onChange={handleFileChange} />
                                                             <div className="flex flex-col">
                                                                 <div className="flex items-center gap-2">
                                                                     <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
@@ -852,7 +816,7 @@ const AnnouncementListTable = () => {
                                                                         <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
                                                                     )}
                                                                 </div>
-                                                                <ErrorMessage message={errors.files?.message} />
+                                                                {errors.files && <ErrorMessage message={errors.files.message} />}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -892,17 +856,10 @@ const AnnouncementListTable = () => {
                                                         text="취소"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
-                                                            setErrors({});
                                                             handleResetForm();
                                                         }}
                                                     />
-                                                    <CreateFormButton
-                                                        type="button"
-                                                        text="저장"
-                                                        onClick={() => {
-                                                            fetchCreateNotice();
-                                                        }}
-                                                    />
+                                                    <CreateFormButton type="submit" text="저장" />
                                                 </div>
                                             </form>
                                         </>
@@ -912,6 +869,12 @@ const AnnouncementListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={fetchCreateNotice} type="create" />
+
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={fetchUpdateNotice} type="update" />
+
+                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={fetchDeleteNotice} type="delete" />
             </>
         </div>
     );

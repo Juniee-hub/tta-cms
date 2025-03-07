@@ -27,7 +27,7 @@ export const CreateNoticeRequestSchema = z.object({
         .refine((val) => val.length > 0, {
             message: '약관 내용은 필수값입니다',
         }),
-    files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다'),
+    files: z.array(fileOrImageSchema).min(1, '파일 목록은 비어 있을 수 없습니다'),
 });
 
 // Define the schema for UpdateNoticeRequestDTO
@@ -46,5 +46,5 @@ export const UpdateNoticeRequestSchema = z.object({
 });
 
 // TypeScript types inferred from the schemas
-export type CreateNoticeRequestDTO = z.infer<typeof CreateNoticeRequestSchema>;
-export type UpdateNoticeRequestDTO = z.infer<typeof UpdateNoticeRequestSchema>;
+export type CreateNoticeRequestDTOSchema = z.infer<typeof CreateNoticeRequestSchema>;
+export type UpdateNoticeRequestDTOSchema = z.infer<typeof UpdateNoticeRequestSchema>;

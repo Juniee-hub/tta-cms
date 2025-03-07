@@ -1,5 +1,6 @@
 'use client';
 
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import RegisterButton from '@/components/common/datatable/register-button';
@@ -622,7 +623,7 @@ const AdvisoryCaseManagerListTable = () => {
                                 <Dialog.Panel className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
                                     <ModalCloseButton handleCloseModal={closeDialog} />
                                     <ModalTitle title="자문사례관리" />
-                                    
+
                                     <>
                                         <div className="mb-6 text-heading-md font-bold">
                                             <div className="mb-4 flex flex-col sm:flex-row">
@@ -730,7 +731,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         }}
                                     />
                                     <ModalTitle title={isEdit ? '자문사례 수정' : '자문사례 등록'} />
-                                    
+
                                     <>
                                         {/* <h1 className="mb-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1> */}
 
@@ -778,7 +779,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                            <div className="mb-4 items-center gap-4 sm:flex">
                                                 <FormField.Select
                                                     label="사례연도"
                                                     name="cnsutYear"
@@ -808,12 +809,12 @@ const AdvisoryCaseManagerListTable = () => {
                                                     className="!mb-0"
                                                 />
 
-                                                <label htmlFor="viewType" className="w-24 shrink-0 sm:w-20">
+                                                <label htmlFor="viewType" className="w-[6.25rem] shrink-0 md:ml-12">
                                                     구분
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="w-full flex-1">
-                                                    <div className="flex gap-12">
+                                                    <div className="flex gap-8">
                                                         <label className="inline-flex items-center">
                                                             <input
                                                                 type="checkbox"
@@ -865,60 +866,50 @@ const AdvisoryCaseManagerListTable = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0 sm:w-28">
-                                                    제목
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <input
-                                                        id="title"
-                                                        type="text"
-                                                        className="form-input w-full"
-                                                        value={formData.title}
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                        required
-                                                    />
-                                                    <ErrorMessage message={errors.title} />
-                                                </div>
-                                                <label htmlFor="image" className="w-24 shrink-0 sm:w-20">
-                                                    이미지
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <div className="flex items-center gap-2">
-                                                        {formData.fileName ? (
-                                                            <div className="flex flex-1 items-center gap-2">
-                                                                < button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
-                                                                    파일 변경
-                                                                </button>
-                                                                <input type="text" className="form-input flex-1" value={formData.fileName} readOnly placeholder="이미지 파일 업로드 및 선택" />
-                                                                <input type="file" id="image" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
-                                                                < button
-                                                                    type="button"
-                                                                    className="tta-btn tta-btn--md tta-btn-delete"
-                                                                    onClick={() => {
-                                                                        setFormData((prev) => ({ ...prev, fileName: '', filePath: '' }));
-                                                                        setFile(null);
-                                                                        if (fileInputRef.current) {
-                                                                            fileInputRef.current.value = '';
-                                                                        }
+                                            <div className="items-start gap-5 sm:flex md:gap-10">
+                                                <FormField.Input
+                                                    label="제목"
+                                                    id="title"
+                                                    type="text"
+                                                    value={formData.title}
+                                                    onChange={(e) => {
+                                                        handleInputChange(e);
+                                                        setValue('title', e.target.value);
+                                                    }}
+                                                    error={errors.title?.message}
+                                                    required
+                                                />
+                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                        파일선택
+                                                        <span className="ml-1 text-red-500">*</span>
+                                                    </label>
+                                                    <div className="flex grow flex-col gap-2">
+                                                        {/* 파일 선택 영역 */}
+                                                        <div className="grow flex-col">
+                                                            <div className="flex grow gap-2">
+                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
+                                                                <input
+                                                                    {...register('file')}
+                                                                    ref={(e) => {
+                                                                        register('file').ref(e);
+                                                                        fileInputRef.current = e;
                                                                     }}
-                                                                >
-                                                                    삭제
-                                                                </button>
-                                                            </div>
-                                                        ) : (
-                                                            <div className="flex flex-1 items-center gap-2">
-                                                                < button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
-                                                                    파일 선택
-                                                                </button>
-                                                                <input type="text" className="form-input flex-1" value={file?.name || ''} readOnly placeholder="이미지 파일 업로드 및 선택" />
-                                                                <input type="file" id="image" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+                                                                    type="file"
+                                                                    className="hidden"
+                                                                    onChange={handleFileChange}
+                                                                    accept=".pdf, .docx"
+                                                                />
+                                                                <input
+                                                                    type="text"
+                                                                    placeholder="현재 등록된 파일이 없습니다."
+                                                                    value={file ? file.name : formData?.fileName || '선택된 파일이 없습니다.'}
+                                                                    readOnly
+                                                                    className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
+                                                                />
                                                                 {file && (
-                                                                    < button
-                                                                        type="button"
-                                                                        className="tta-btn tta-btn--md tta-btn-delete"
+                                                                    <FileDeleteButton
+                                                                        text="삭제"
                                                                         onClick={() => {
                                                                             handleRemoveFile();
                                                                         }}
@@ -957,7 +948,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                         setPreviewModal(true);
                                                     }}
                                                 />
-                                                {isEdit ? <UpdateFormButton type="button" onClick={handleUpdateClick} /> : <CreateFormButton type="button" onClick={handleCreateClick} />}
+                                                {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
                                     </>
@@ -1034,6 +1025,9 @@ const AdvisoryCaseManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={createCase} type="create" />
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={updateCase} type="update" />
         </div>
     );
 };
