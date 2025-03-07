@@ -10,7 +10,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
-import { CreateIpSchema, UpdateIpSchema } from '@/types/apps/IPblockManager/schema';
+import { CreateIpSchema, CreateIpType, UpdateIpSchema, UpdateIpType } from '@/types/apps/IPblockManager/schema';
 import { GetIpsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
@@ -21,6 +21,8 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { DeleteIpInfoRequest } from '@/types/parameters';
 import { toast } from '@/hooks/use-toast';
 import CheckModal from '@/components/common/modal/check-modal';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const cols = [
     { accessor: 'name', title: '관리용 이름' },
@@ -38,6 +40,11 @@ let fixedFilters = defaultFilters;
 const IPblockManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
+    const defaultParams = {
+        ipAddr: '',
+        name: '',
+        permitFlag: '',
+    };
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -57,12 +64,7 @@ const IPblockManagerListTable = () => {
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    const [formData, setFormData] = useState({
-        ipAddr: '',
-        name: '',
-        permitFlag: '',
-    });
+    const [formData, setFormData] = useState(defaultParams);
 
     const [deleteIpId, setDeleteIpId] = useState<number>(0);
 
@@ -70,21 +72,29 @@ const IPblockManagerListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-            }
-            return false;
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateIpType | UpdateIpType>({
+        resolver: zodResolver(isEdit ? (UpdateIpSchema as any) : (CreateIpSchema as any)),
+        defaultValues: defaultParams,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
         }
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
     };
 
     const fetchIpData = async (permitFlag: string | null) => {
@@ -131,9 +141,6 @@ const IPblockManagerListTable = () => {
 
     const handleUpdateClick = async () => {
         try {
-            const isValid = validateForm(UpdateIpSchema, {ipId: idIPs, ...formData});
-            if (!isValid) return;
-            
             const response = await postUpdateIpInfo({
                 ipId: idIPs,
                 name: formData.name,
@@ -162,8 +169,6 @@ const IPblockManagerListTable = () => {
 
     const handleCreateClick = async () => {
         try {
-            const isValid = validateForm(CreateIpSchema, formData);
-            if (!isValid) return;
             const response = await postCreateIpInfo({
                 name: formData.name,
                 ipAddr: formData.ipAddr,
@@ -180,7 +185,6 @@ const IPblockManagerListTable = () => {
     };
 
     const handleDelete = async () => {
-
         const requestData: DeleteIpInfoRequest = {
             ipId: deleteIpId,
         };
@@ -196,9 +200,8 @@ const IPblockManagerListTable = () => {
             toast({
                 title: 'Delete Failed',
             });
-        };
+        }
         setIsDeleteModalOpen(false);
-
     };
 
     const handleCloseModal = () => {
@@ -209,7 +212,6 @@ const IPblockManagerListTable = () => {
                 name: '',
                 permitFlag: 'Y',
             });
-            setErrors({});
         }, 200);
     };
 
@@ -284,12 +286,22 @@ const IPblockManagerListTable = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {setDeleteIpId(record.ipId); setIsDeleteModalOpen(true)}} />
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setDeleteIpId(record.ipId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
                     <EditButton text="수정" onClick={() => handleRowClick(record.ipId)} />
                 </div>
             ),
         },
     ] as DataTableColumn<GetIpsItem>[];
+
+    useEffect(() => {
+        setValue('permitFlag', formData.permitFlag);
+    }, [formData.permitFlag, setValue]);
 
     return (
         <div className="panel mt-6">
@@ -323,11 +335,7 @@ const IPblockManagerListTable = () => {
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={IPmanagerModal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={IPmanagerModal}
-                    onClose={handleCloseModal}
-                >
+                <Dialog as="div" open={IPmanagerModal} onClose={handleCloseModal}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -348,27 +356,33 @@ const IPblockManagerListTable = () => {
                                     <ModalTitle title={isEdit ? 'IP 차단 수정' : 'IP 차단 등록'} />
 
                                     <div className="pt-4">
-                                        <div className="">
+                                        <form onSubmit={onSubmit}>
                                             <div className="mb-4 items-start justify-between">
                                                 <FormField.Input
                                                     label="관리용 이름"
-                                                    name="name"
+                                                    id="name"
                                                     value={formData.name}
-                                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                                    maxLength={100}
+                                                    onChange={(e) => {
+                                                        handleInputChange(e);
+                                                        setValue('name', e.target.value);
+                                                    }}
                                                     required
-                                                    error={errors.name}
-                                                    minWidth="min-w-[7.00rem]"
+                                                    error={errors.name?.message}
                                                 />
                                             </div>
                                             <div className="mb-4 items-start justify-between">
                                                 <FormField.Input
                                                     label="IP주소"
-                                                    name="ipAddr"
+                                                    id="ipAddr"
                                                     value={formData.ipAddr}
-                                                    onChange={(e) => setFormData({ ...formData, ipAddr: e.target.value })}
+                                                    maxLength={100}
+                                                    onChange={(e) => {
+                                                        handleInputChange(e);
+                                                        setValue('ipAddr', e.target.value);
+                                                    }}
                                                     required
-                                                    error={errors.ipAddr}
-                                                    minWidth="min-w-[7.00rem]"
+                                                    error={errors.ipAddr?.message}
                                                 />
                                             </div>
                                             <div className="mb-4 items-start justify-between">
@@ -382,21 +396,20 @@ const IPblockManagerListTable = () => {
                                                     ]}
                                                     onChange={(value) => setFormData({ ...formData, permitFlag: value as 'Y' | 'N' })}
                                                     required
-                                                    error={errors.permitFlag}
-                                                    minWidth="min-w-[7.00rem]"
+                                                    error={errors.permitFlag?.message}
                                                 />
                                             </div>
-                                        </div>
-                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                            <ListFormButton
-                                                type="button"
-                                                onClick={() => {
-                                                    setIPmanagerModal(false);
-                                                    setErrors({});
-                                                }}
-                                            />
-                                            {isEdit ? <UpdateFormButton type="button" onClick={() => setIsUpdateModalOpen(true)} /> : <CreateFormButton type="button" onClick={() => setIsCreateModalOpen(true)} />}
-                                        </div>
+
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setIPmanagerModal(false);
+                                                    }}
+                                                />
+                                                {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                            </div>
+                                        </form>
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -407,14 +420,13 @@ const IPblockManagerListTable = () => {
 
             {/* 등록 확인 모달 */}
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateClick} type="create" />
-    
+
             {/* 수정 확인 모달 */}
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateClick} type="update" />
-    
+
             {/* 삭제 확인 모달 */}
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
         </div>
-
     );
 };
 

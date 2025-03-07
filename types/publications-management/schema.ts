@@ -10,9 +10,9 @@ const storedFileSchema = z.object({
 });
 
 export const CreatePublicationSchema = z.object({
-    mainSection: z.number().min(34, '발간물의 자료 구분 정보 코드값는 34,35 이어야 합니다').max(35, '발간물의 자료 구분 정보 코드값는 34,35 이어야 합니다'),
+    // mainSection: z.number().min(34, '발간물의 자료 구분 정보 코드값는 34,35 이어야 합니다').max(35, '발간물의 자료 구분 정보 코드값는 34,35 이어야 합니다'),
 
-    subSection: z.number().min(37, '발간물의 자료 유형 정보 코드값는 37 ~ 39, 41 ~ 45 이어야 합니다').max(45, '발간물의 자료 유형 정보 코드값는 37, 38, 39, 41, 42, 43, 44, 45 이어야 합니다'),
+    // subSection: z.number().min(37, '발간물의 자료 유형 정보 코드값는 37 ~ 39, 41 ~ 45 이어야 합니다').max(45, '발간물의 자료 유형 정보 코드값는 37, 38, 39, 41, 42, 43, 44, 45 이어야 합니다'),
 
     category: z.number().min(47, '발간물 구분은 필수 선택 항목입니다').max(62, '발간물 구분은 필수 선택 항목입니다'),
 
@@ -32,7 +32,7 @@ export const CreatePublicationSchema = z.object({
 });
 
 export const UpdatePublicationSchema = z.object({
-    publicationId: z.number().min(1, '발간물 ID는 1 이상이어야 합니다').max(9223372036854775806, '발간물 ID는 9223372036854775806 이하만 가능합니다'),
+    // publicationId: z.number().min(1, '발간물 ID는 1 이상이어야 합니다').max(9223372036854775806, '발간물 ID는 9223372036854775806 이하만 가능합니다'),
 
     category: z.number().min(47, '발간물 구분은 필수 선택 항목입니다').max(62, '발간물 구분은 필수 선택 항목입니다'),
 
@@ -50,7 +50,10 @@ export const UpdatePublicationSchema = z.object({
 
     deleteFileIds: z.array(z.number()).optional(),
 
-    files: z.array(z.union([fileInstanceSchema, storedFileSchema])).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
+    files: z
+        .array(z.union([fileInstanceSchema, storedFileSchema]))
+        .min(1, '파일 목록은 비어 있을 수 없습니다')
+        .default([]),
 });
 
 export const DeletePublicationSchema = z.object({
@@ -78,14 +81,7 @@ export type DeletePublicationType = z.infer<typeof DeletePublicationSchema>;
 export type GetPublicationType = z.infer<typeof GetPublicationSchema>;
 
 export const CreateCmsVideoSchema = z.object({
-    videoType: z
-        .union([
-            z.number(),
-            z.string()
-                .min(1, '동영상 분류는 필수 선택 항목입니다')
-                .regex(/^\d+$/, '동영상 분류는 필수 선택 항목입니다')
-        ])
-        .transform((val) => (val ? Number(val) : undefined)),
+    videoType: z.union([z.number(), z.string().min(1, '동영상 분류는 필수 선택 항목입니다').regex(/^\d+$/, '동영상 분류는 필수 선택 항목입니다')]).transform((val) => (val ? Number(val) : undefined)),
 
     publishedDate: z.string().optional(),
 

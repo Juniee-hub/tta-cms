@@ -9,13 +9,15 @@ import { SearchConditionFilter } from '@/components/common/search/searchtype-fil
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
-import { UpdateUserInfoSchema } from '@/types/apps/TTAStaffManager/schema';
+import { UpdateUserInfoSchema, UpdateUserInfoType } from '@/types/apps/TTAStaffManager/schema';
 import { UserInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { z } from 'zod';
 import { FormField } from '@/components/common/form/FormField';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const defaultValue = {
     targetLoginId: '',
@@ -78,28 +80,30 @@ const TTAStaffManagerListTable = () => {
 
     const [filters, setFilters] = useState(defaultFilters);
     const [filters2, setFilters2] = useState(defaultFilters2);
-    const [errors, setErrors] = useState<Record<string, string>>({});
 
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-                // console.log('error132: ', formattedErrors);
-            }
-            return false;
-        }
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<UpdateUserInfoType>({
+        resolver: zodResolver(UpdateUserInfoSchema),
+        defaultValues: defaultValue,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        setIsUpdateModalOpen(true);
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
     };
 
     const fetchUserData = async (page: number) => {
@@ -155,9 +159,6 @@ const TTAStaffManagerListTable = () => {
     };
 
     const openEditValidModal = () => {
-        const isValid = validateForm(UpdateUserInfoSchema, formData);
-        if (!isValid) return;
-
         setIsUpdateModalOpen(true);
     };
 
@@ -207,9 +208,8 @@ const TTAStaffManagerListTable = () => {
             console.error('Error updating users:', error);
             handleBackToList();
         }
-        
-        fetchUserData(page);
 
+        fetchUserData(page);
     };
 
     const handleCloseRegisterModal = () => {
@@ -220,7 +220,6 @@ const TTAStaffManagerListTable = () => {
     const handleCloseUserDetailModal = () => {
         setUserDetailModal(false);
         setFormData(defaultValue);
-        setErrors({});
     };
 
     const openUserDetail = async (loginId: string) => {
@@ -379,7 +378,7 @@ const TTAStaffManagerListTable = () => {
             // hidden: hideCols.includes('delete'),
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="flex justify-center items-center gap-2">
+                <div className="flex items-center justify-center gap-2">
                     <DeleteButton
                         onClick={() => {
                             setIsDeleteModalOpen(true);
@@ -443,6 +442,13 @@ const TTAStaffManagerListTable = () => {
             textAlign: 'center',
         },
     ] as DataTableColumn<UserInfo>[];
+    useEffect(() => {
+        console.log('Validation Errors:', errors);
+    }, [errors]);
+
+    useEffect(() => {
+        reset(formData);
+    }, [formData, reset]);
 
     return (
         <div className="panel mt-6">
@@ -464,11 +470,7 @@ const TTAStaffManagerListTable = () => {
 
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <Transition appear show={RegisterModal} as={Fragment}>
-                        <Dialog
-                            as="div"
-                            open={RegisterModal}
-                            onClose={handleCloseRegisterModal}
-                        >
+                        <Dialog as="div" open={RegisterModal} onClose={handleCloseRegisterModal}>
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -533,11 +535,7 @@ const TTAStaffManagerListTable = () => {
                 </div>
 
                 <Transition appear show={UserDetailModal} as={Fragment}>
-                    <Dialog
-                        as="div"
-                        open={UserDetailModal}
-                        onClose={handleCloseUserDetailModal}
-                    >
+                    <Dialog as="div" open={UserDetailModal} onClose={handleCloseUserDetailModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -565,63 +563,51 @@ const TTAStaffManagerListTable = () => {
                                             <ModalCloseButton handleCloseModal={handleCloseUserDetailModal} />
                                             <ModalTitle title="TTA 직원 상세 정보" />
                                             {/* <div className="grid grid-cols-5 gap-px bg-gray-200"> */}
-                                            <div>
-                                                <FormField.Input
-                                                    label="회원 ID"
-                                                    name="targetLoginId"
-                                                    value={formData.targetLoginId || ''}
-                                                    count={false}  
-                                                    readOnly
-                                                    required
-                                                    error={errors.targetLoginId}
-                                                />
+                                            <form onSubmit={onSubmit}>
+                                                <div>
+                                                    <FormField.Input label="회원 ID" name="targetLoginId" value={formData.targetLoginId || 'null'} count={false} readOnly required />
 
-                                                <FormField.Input
-                                                    label="성명"
-                                                    name="name"
-                                                    value={formData.name}
-                                                    count={false}  
-                                                    readOnly
-                                                />
+                                                    <FormField.Input label="성명" name="name" value={formData.name || 'null'} count={false} readOnly />
 
-                                                <FormField.Input
-                                                    label="소속"
-                                                    name="company"
-                                                    value={formData.company}
-                                                    count={false}  
-                                                    readOnly
-                                                />
+                                                    <FormField.Input label="소속" name="company" value={formData.company || 'null'} count={false} readOnly />
 
-                                                <FormField.Input
-                                                    label="부서"
-                                                    name="department"
-                                                    value={formData.department}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
-                                                    maxLength={100}
-                                                    error={errors.department}
-                                                    required
-                                                />
+                                                    <FormField.Input
+                                                        label="부서"
+                                                        id="department"
+                                                        value={formData.department}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('department', e.target.value);
+                                                        }}
+                                                        maxLength={100}
+                                                        error={errors.department?.message}
+                                                        required
+                                                    />
 
-                                                <FormField.Input
-                                                    label="직위"
-                                                    name="position"
-                                                    value={formData.position}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
-                                                    maxLength={100}
-                                                    error={errors.position}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton
-                                                    type="button"
-                                                    onClick={() => {
-                                                        handleCloseUserDetailModal();
-                                                        handleBackToList();
-                                                    }}
-                                                />
-                                                <UpdateFormButton type="button" onClick={openEditValidModal} />
-                                            </div>
+                                                    <FormField.Input
+                                                        label="직위"
+                                                        id="position"
+                                                        value={formData.position}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('position', e.target.value);
+                                                        }}
+                                                        maxLength={100}
+                                                        error={errors.position?.message}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="mt-4 flex justify-end gap-2">
+                                                    <ListFormButton
+                                                        type="button"
+                                                        onClick={() => {
+                                                            handleCloseUserDetailModal();
+                                                            handleBackToList();
+                                                        }}
+                                                    />
+                                                    <UpdateFormButton type="submit" />
+                                                </div>
+                                            </form>
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>

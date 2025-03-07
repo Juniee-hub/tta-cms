@@ -96,7 +96,6 @@ const ComponentsDataRoomList = () => {
         formState: { errors },
         setValue,
         reset,
-        trigger,
     } = useForm<DataRoomFormType | DataRoomUpdateFormType>({
         resolver: zodResolver(isEdit ? (DataRoomUpdateFormSchema as any) : (DataRoomFormSchema as any)),
         defaultValues: defaultParams,

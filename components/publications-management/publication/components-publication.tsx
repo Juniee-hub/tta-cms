@@ -5,7 +5,7 @@ import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { PublicationsRequest } from '@/types/parameters';
 import { Publication, PublicationDeleteRequestDTO, PublicationRequestDTO, PublicationUpdateRequestDTO } from '@/types/portals/types';
-import { CreatePublicationSchema, UpdatePublicationSchema } from '@/types/publications-management/schema';
+import { CreatePublicationSchema, CreatePublicationType, UpdatePublicationSchema, UpdatePublicationType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -23,6 +23,8 @@ import { FormField } from '@/components/common/form/FormField';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 interface Category {
     accessor: string;
@@ -33,8 +35,8 @@ interface Category {
 interface Params {
     mainSection: number;
     subSection: number;
-    category: string;
-    year: string;
+    category: number;
+    year: number;
     publishedDate: string;
     title: string;
     writer: string;
@@ -84,7 +86,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [filters, setFilters] = useState(defaultFilters);
 
     const [publications, setPublications] = useState<Publication[]>([]);
-    const [errors, setErrors] = useState<Record<string, string>>({});
 
     // 상태 관리 추가
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -92,24 +93,29 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deletecPubId, setDeletecPubId] = useState<number | null>(null);
 
-    const validateForm = (schema, data) => {
-        try {
-            // category_list가 비어있으면 category 필드를 제외한 새로운 스키마 생성
-            const finalSchema = category_list.length === 0 ? schema.omit({ category: true }) : schema;
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreatePublicationType | UpdatePublicationType>({
+        resolver: zodResolver(editmode ? (UpdatePublicationSchema as any) : (CreatePublicationSchema as any)),
+        defaultValues: defaultParams,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
 
-            finalSchema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-            }
-            return false;
+    const onSubmit = handleSubmit(async (data) => {
+        if (editmode) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
         }
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setParams((prev) => ({ ...prev, [id]: value }));
     };
 
     const fetchPublications = async (page: number) => {
@@ -136,7 +142,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setEditmode(false);
         setModal(true);
         setParams(defaultParams);
-        setErrors({});
         setFiles([]);
     };
 
@@ -144,7 +149,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setModal(false);
         setDeleteFileIds([]);
         setParams(defaultParams);
-        setErrors({});
         setFiles([]);
     };
 
@@ -155,8 +159,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             year: Number(params.year),
             files,
         };
-        const isValid = validateForm(CreatePublicationSchema, paramsPrefix);
-        if (!isValid) return;
         setIsCreateModalOpen(true);
     };
 
@@ -167,8 +169,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             year: Number(params.year),
             files,
         };
-        const isValid = validateForm(UpdatePublicationSchema, paramsPrefix);
-        if (!isValid) return;
         setIsUpdateModalOpen(true);
     };
 
@@ -324,7 +324,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setParams(defaultParams);
         setFiles([]);
         setDeleteFileIds([]);
-        setErrors({});
         setEditmode(false);
     };
 
@@ -469,7 +468,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
                                     <ModalTitle title={editmode ? `${titleModal} 상세` : `${titleModal} 등록`} />
 
-                                    <div className="">
+                                    <form onSubmit={onSubmit}>
                                         <div>
                                             {category_list.length > 0 && (
                                                 <FormField.Select
@@ -477,7 +476,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                     name="category"
                                                     value={params.category || ''}
                                                     onChange={(value: string) => setParams((prev) => ({ ...prev, category: value }))}
-                                                    error={errors.category}
+                                                    error={errors.category?.message}
                                                     required={true}
                                                     options={category_list.map((col) => ({ value: col.title, label: col.title }))}
                                                 />
@@ -487,37 +486,46 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 label="발행일"
                                                 value={params.publishedDate || ''}
                                                 onChange={(value: string) => setParams((prev) => ({ ...prev, publishedDate: value }))}
-                                                error={errors.publishedDate}
+                                                error={errors.publishedDate?.message}
                                                 required={true}
                                                 format="Y-m-d"
                                             />
 
                                             <FormField.Input
                                                 label="제목"
-                                                name="title"
+                                                id="title"
                                                 value={params.title || ''}
-                                                onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
-                                                error={errors.title}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('title', e.target.value);
+                                                }}
+                                                error={errors.title?.message}
                                                 required={true}
                                                 maxLength={300}
                                             />
 
                                             <FormField.Input
                                                 label="저자"
-                                                name="writer"
+                                                id="writer"
                                                 value={params.writer || ''}
-                                                onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
-                                                error={errors.writer}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('writer', e.target.value);
+                                                }}
+                                                error={errors.writer?.message}
                                                 required={true}
                                                 maxLength={100}
                                             />
 
                                             <FormField.Input
                                                 label="소속"
-                                                name="department"
+                                                id="department"
                                                 value={params.department || ''}
-                                                onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
-                                                error={errors.department}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('department', e.target.value);
+                                                }}
+                                                error={errors.department?.message}
                                                 required={true}
                                                 maxLength={100}
                                             />
@@ -528,16 +536,19 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 activeDeleteFile={activeDeleteFile}
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                                error={errors.files}
+                                                error={errors.files?.message}
                                                 required={true}
                                             />
 
                                             <FormField.TextArea
                                                 label="요약 (키워드)"
-                                                name="summary"
+                                                id="summary"
                                                 value={params.summary || ''}
-                                                onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
-                                                error={errors.summary}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('summary', e.target.value);
+                                                }}
+                                                error={errors.summary?.message}
                                                 required={false}
                                                 rows={3}
                                                 placeholder="요약(키워드)를 입력해주세요"
@@ -549,16 +560,16 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 {editmode ? (
                                                     <div className="flex items-center gap-2">
                                                         {/* <DeleteFormButton onClick={handleDeleteConfirm} /> */}
-                                                        <UpdateFormButton onClick={openEditValidModel} />
+                                                        <UpdateFormButton type="submit" />
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-2">
-                                                        <CreateFormButton onClick={openCreateValidModel} />
+                                                        <CreateFormButton type="submit" />
                                                     </div>
                                                 )}
                                             </div>
                                         </div>
-                                    </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
