@@ -324,6 +324,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     placeholder="모델 선택"
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-200"
                                                 />
 
                                                 <FormField.Select
@@ -344,6 +345,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     disabled={!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0}
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-190"
                                                 />
 
                                                 <FormField.Select
@@ -364,6 +366,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     disabled={!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-180"
                                                 />
 
                                                 <FormField.Select
@@ -384,6 +387,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     disabled={!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-170"
                                                 />
 
                                                 <FormField.Select
@@ -404,6 +408,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     disabled={!level4DropDown || level4DropDown?.length === 0 || level3Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-160"
                                                 />
 
                                                 <FormField.Select
@@ -424,6 +429,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     disabled={!level5DropDown || level5DropDown?.length === 0 || level4Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-150"
                                                 />
 
                                                 <FormField.Select
@@ -444,6 +450,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     disabled={!level6DropDown || level6DropDown?.length === 0 || level5Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-140"
                                                 />
 
                                                 <FormField.Select
@@ -464,6 +471,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     disabled={!level7DropDown || level7DropDown?.length === 0 || level6Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
+                                                    className="relative z-130"
                                                 />
 
                                                 <FormField.Input
@@ -567,7 +575,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                             </div>
                                         </div>
 
-                                        <div className="mt-4 flex items-center justify-center gap-2">
+                                        <div className="mt-4 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" onClick={() => {
                                                 setModal(false);
                                                 resetData();
