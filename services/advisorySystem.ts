@@ -76,7 +76,8 @@ import {
     GetMenusResponse,
     GetCnsutUserStatisticsResponse,
     GetCnsutVisitStatisticsResponse,
-    GetCnsutMenuStatisticsResponse
+    GetCnsutMenuStatisticsResponse,
+    GetStatisticsMenusResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -203,6 +204,13 @@ import {
     CreateMenuRequest,
     UpdateMenuDisplayOrderRequest,
     GetCnsutStatisticsRequestDTO,
+    UpdateMainManagerRequest,
+    CreateMainManagerRequest,
+    GetCnsutStatisticsMenuRequestDTO,
+    DeleteMailTemplateRequest,
+    UpdateMailTemplateRequest,
+    GetMailTemplateRequest,
+    CreateMailTemplateRequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -282,7 +290,7 @@ export const useApiAdvisorySystem = () => {
         return postData<GetExpertAppResponse>(url, request);
     };
 
-    const postGetAllMainCate = async (request: GetAllMainCateRequestDTO): Promise<GetAllMainCateResponse[]> => {
+    const postGetAllMainCate = async (request: GetAllMainCateRequestDTO | {}): Promise<GetAllMainCateResponse[]> => {
         const url = `/api/v1/cnsut/cms/experts/get-all-main-cate`;
         return postData<GetAllMainCateResponse[]>(url, request);
     };
@@ -809,7 +817,7 @@ export const useApiAdvisorySystem = () => {
         return postData<GetCnsutVisitStatisticsResponse[]>(url, request);
     };
 
-    const postGetCnsutMenuStatistics = async (request: GetCnsutStatisticsRequestDTO): Promise<GetCnsutMenuStatisticsResponse[]> => {
+    const postGetCnsutMenuStatistics = async (request: GetCnsutStatisticsMenuRequestDTO): Promise<GetCnsutMenuStatisticsResponse[]> => {
         const url = `/api/v1/cnsut/cms/data/get-cnsut-menu-statistics`;
         return postData<GetCnsutMenuStatisticsResponse[]>(url, request);
     };
@@ -935,9 +943,9 @@ export const useApiAdvisorySystem = () => {
         return postDataBlob<Blob>(url, request);
     };
 
-    const postGetMailTemplates = async (request: GetMailTemplatesRequestDTO, page = 0, size = 20): Promise<GetMailTemplatesResponse> => {
+    const postGetMailTemplates = async (page = 0, size = 10): Promise<GetMailTemplatesResponse> => {
         const url = `/api/v1/cnsut/cms/mail/get-mail-templates?page=${page}&size=${size}`;
-        return postData<GetMailTemplatesResponse>(url, request);
+        return postData<GetMailTemplatesResponse>(url, {});
     };
 
     const getAdminInfo = async (): Promise<GetAdminInfoResponse> => {
@@ -977,6 +985,29 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    // 메일 - 템플릿
+    const postGetMailTemplate = async (request: GetMailTemplateRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/mail/get-mail-template`;
+        return postData<any>(url, request);
+    };
+
+    const postCreateMailTemplate = async (request: CreateMailTemplateRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/mail/create-mail-templates`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateMailTemplate = async (request: UpdateMailTemplateRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/mail/update-mail-template`;
+        return postData<any>(url, request);
+    };
+
+    const postDeleteMailTemplate = async (request: DeleteMailTemplateRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/mail/delete-mail-template`;
+        return postData<any>(url, request);
+    };
+
+
+
     const postGetFAQs = async (request: GetFAQsRequest, page = 0, size = 20): Promise<GetFAQsResponse> => {
         const url = `/api/v1/cnsut/cms/boards/get-faqs?page=${page}&size=${size}`;
         return postData<GetFAQsResponse>(url, request);
@@ -1013,13 +1044,13 @@ export const useApiAdvisorySystem = () => {
         return postData<GetQnAResponse>(url, request);
     };
 
-    const postCreateQnA = async (request: CreateQnARequest, files: File[]): Promise<any> => {
+    const postCreateQnA = async (files: File[], request: CreateQnARequest): Promise<any> => {
         const formData = createFormData(files, request, 'files');
         const url = `/api/v1/cnsut/cms/boards/create-qna-answer`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
 
-    const postUpdateQnA = async (request: UpdateQnARequest, files: File[]): Promise<any> => {
+    const postUpdateQnA = async (files: File[], request: UpdateQnARequest): Promise<any> => {
         const formData = createFormData(files, request, 'files');
         const url = `/api/v1/cnsut/cms/boards/update-qna-answer`;
         return postData<any>(url, formData, 'multipart/form-data');
@@ -1076,6 +1107,11 @@ export const useApiAdvisorySystem = () => {
         return postData<GetSurveysStatisticsResponse>(url, request);
     };
 
+    const getStatisticsMenus = async (): Promise<GetStatisticsMenusResponse[]> => {
+        const url = `/api/v1/cnsut/cms/data/get-menus`;
+        return postData<GetStatisticsMenusResponse[]>(url, {});
+    };
+
     // 콘텐츠관리 - 메뉴 관리
     const getMenus = async (): Promise<GetMenusResponse> => {
         const url = `/api/v1/cnsut/cms/menus/auth/get-menus`;
@@ -1123,6 +1159,18 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/main/file/download/${fileId}`;
         return getImageFile<Blob>(url);
     };  
+
+    const createMainManager = async (files: File[], request: CreateMainManagerRequest): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/main/create-main`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const updateMainManager = async (files: File[], request: UpdateMainManagerRequest): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/main/update-main`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
 
     // 콘텐츠관리 - 약관관리
     const getPolicies = async (request: GetPoliciesRequest, page = 0, size = 20): Promise<GetPoliciesResponse> => {
@@ -1304,6 +1352,10 @@ export const useApiAdvisorySystem = () => {
         postGetAutoSendingMails,
         postGetAutoSendingMail,
         postDeleteAutoMail,
+        postGetMailTemplate,
+        postCreateMailTemplate,
+        postUpdateMailTemplate,
+        postDeleteMailTemplate,
         postGetSchedulesStatistics,
         postSchedulesDownloadPDF,
         postSchedulesDownloadExcel,
@@ -1331,6 +1383,7 @@ export const useApiAdvisorySystem = () => {
         postDownloadCnsuts,
         getCnsutsStatistics,
         getSurveysStatistics,
+        getStatisticsMenus,
         getMenus,
         createMenu,
         updateMenu,
@@ -1340,6 +1393,8 @@ export const useApiAdvisorySystem = () => {
         getMainManager,
         deleteMainManager,
         getDownloadMainFile,
+        createMainManager,
+        updateMainManager,
         getPolicies,
         getPolicy,
         createPolicy,

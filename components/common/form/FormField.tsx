@@ -424,7 +424,7 @@ export const FormField = {
                     <Select
                         className="tta-select"
                         classNamePrefix="react-select"
-                        options={options}
+                        options={options.filter((option) => !option.hidden)}
                         placeholder={''}
                         styles={selectStyles}
                         components={{ IndicatorSeparator: () => null }}

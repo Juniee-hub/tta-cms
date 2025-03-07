@@ -81,10 +81,7 @@ const AutoSendEmailHistoryListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                //     {row.title as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleClickAppDetail(row)} className="text-left" text={row.title as ReactNode} />
+                <UnderlineButton onClick={() => handleClickDetail(row)} className="text-left" text={row.title as ReactNode} />
             ),
         },
         {
@@ -94,7 +91,6 @@ const AutoSendEmailHistoryListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="text-center">
-                    {/* {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`} */}
                     {`${row.sendDate?.split('T')[0]}`}
                 </div>
             ),

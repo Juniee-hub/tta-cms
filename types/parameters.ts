@@ -594,7 +594,7 @@ export interface UpdateKeywordStrategyLinkRequest {
         startPage: number;
         endPage: number;
     }[];
-    deleteFocusedStdItems: number[];
+    deleteFocusedStdItemIds: number[];
 }
 
 export interface FusionServiceEntryRequest {

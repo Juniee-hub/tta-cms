@@ -2,13 +2,13 @@
 
 import StatisticsSearchFilter from '@/components/apps/ict-advisory-system/statistical-manager/search-filter-tab';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetCnsutMenuStatisticsResponse, GetCnsutVisitStatisticsResponse, GetCnsutUserStatisticsResponse } from '@/types/advisorySystem/types';
+import { GetCnsutMenuStatisticsResponse, GetCnsutVisitStatisticsResponse, GetCnsutUserStatisticsResponse, GetStatisticsMenusResponse } from '@/types/advisorySystem/types';
 import { useEffect, useState } from 'react';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import VisitChart from './chart/visit';
 import UserChart from './chart/user';
-// import MenuChart from './chart/menu';
+import MenuChart from './chart/menu';
 
 const statistics_type = [
     {
@@ -50,15 +50,17 @@ const defaultFilters = {
     statistics_type: statistics_type[0].accessor,
     year: null as number | string | null,
     type: statistics_type_year_or_month[0].accessor,
+    menuId: 0 as number | null,
 }
 
 const StatisticalManagerListTable = () => {
     
-    const { postGetCnsutUserStatistics, postGetCnsutVisitStatistics, postGetCnsutMenuStatistics } = useApiAdvisorySystem();
+    const { postGetCnsutUserStatistics, postGetCnsutVisitStatistics, postGetCnsutMenuStatistics, getStatisticsMenus } = useApiAdvisorySystem();
     
     const [userStatistics, setUserStatistics] = useState<GetCnsutUserStatisticsResponse[]>([]);
     const [visitStatistics, setVisitStatistics] = useState<GetCnsutVisitStatisticsResponse[]>([]);
     const [menuStatistics, setMenuStatistics] = useState<GetCnsutMenuStatisticsResponse[]>([]);
+    const [menuList, setMenuList] = useState<GetStatisticsMenusResponse[]>([]);
 
     // let filters = defaultFilters;
     const [filters, setFilters] = useState(defaultFilters);
@@ -100,13 +102,27 @@ const StatisticalManagerListTable = () => {
 
         const request = {
             year: filters.year as number | null,
-            type: filters.type.toString()
+            type: filters.type.toString(),
+            menuId: filters.menuId
         }
 
 
         const response = await postGetCnsutMenuStatistics(request);
         setMenuStatistics(response);
     }
+
+    
+    useEffect(() => {
+        const fetchMenuList = async () => {
+            const response = await getStatisticsMenus();
+            setMenuList(response);
+
+            // default
+            setFilters({ ...filters, menuId: response[0].menuId });
+        }
+        fetchMenuList();
+
+    }, []);
 
     useEffect(() => {
         if (filters.type === "year") {
@@ -160,14 +176,25 @@ const StatisticalManagerListTable = () => {
                             }
                         }}
                         selectMinWidth="sm:w-[220px]"
-                    />
+                        />
 
+                    {filters.statistics_type === "menuCount" && (
+                        <SelectFilter
+                            label="메뉴 선택"
+                            value={filters.menuId?.toString() || ''}
+                            options={menuList.map((item) => ({ label: item.menuNm, value: item.menuId.toString() }))}
+                            onChange={(value) => {
+                                setFilters({ ...filters, menuId: Number(value) });
+                            }}
+                            selectMinWidth="sm:w-[220px]"
+                        />
+                    )}
                 </StatisticsSearchFilter>
                 
                 <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                     {filters.statistics_type === "visitCount" && <VisitChart visitData={visitStatistics} />}
                     {filters.statistics_type === "userCount" && <UserChart userData={userStatistics} />}
-                    {/* {filters.statistics_type === "menuCount" && <MenuChart menuData={menuStatistics} />} */}
+                    {filters.statistics_type === "menuCount" && <MenuChart menuData={menuStatistics} />}
                 </div>
             </>
         </div>

@@ -86,6 +86,7 @@ const TermsConditionsManagerTab = () => {
     const [isEdit, setIsEdit] = useState(false);
     const [formData, setFormData] = useState<GetPolicyResponse>(defaultFormData);
 
+    const [isLoadPrevVersionModalOpen, setIsLoadPrevVersionModalOpen] = useState(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -291,6 +292,9 @@ const TermsConditionsManagerTab = () => {
     };
 
     const handleGetPolicyForPastVersion = async (policyId: number) => {
+        
+        setIsLoadPrevVersionModalOpen(false);
+
         let today = new Date();
         let tomorrow = new Date(today);
         tomorrow.setDate(tomorrow.getDate() + 1);
@@ -435,10 +439,13 @@ const TermsConditionsManagerTab = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center">
-                    {/* <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleGetPolicyForPastVersion(record.policyId)}>
-                        선택
-                    </button> */}
-                    <EditButton text="선택" onClick={() => handleGetPolicyForPastVersion(record.policyId)} />
+                    <EditButton 
+                        text="선택" 
+                        onClick={() => {
+                            setSelectedPolicyId(record.policyId);
+                            setIsLoadPrevVersionModalOpen(true);
+                        }}
+                    />
                 </div>
             ),
         },
@@ -608,6 +615,18 @@ const TermsConditionsManagerTab = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                {/* 이전버전 불러오기 모달 */}
+                <CheckModal
+                    isOpen={isLoadPrevVersionModalOpen}
+                    onClose={() => setIsLoadPrevVersionModalOpen(false)}
+                    onConfirm={() => {
+                        handleGetPolicyForPastVersion(selectedPolicyId);
+                    }}
+                    type="create"
+                    title="이전버전 불러오기"
+                    message="이전버전을 불러오시겠습니까?"
+                />
 
                 {/* 등록 확인 모달 */}
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />

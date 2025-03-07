@@ -1,20 +1,13 @@
 'use client';
 
-import IconPdf from '@/components/icon/icon-pdf';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import IconX from '@/components/icon/icon-x';
 import { toast, useToast } from '@/hooks/use-toast';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
 import { FAQs } from '@/types/advisorySystem/types';
-import { bo } from '@fullcalendar/core/internal-common';
 import { Dialog, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { FormField } from '@/components/common/form/FormField';
@@ -22,7 +15,9 @@ import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { DataTableColumn } from 'mantine-datatable';
+import CheckModal from '@/components/common/modal/check-modal';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -40,7 +35,6 @@ const FAQListTable = () => {
     const { toast } = useToast();
     const { postGetFAQs, postCreateFAQs, postUpdateFAQs, postDeleteFAQs, postGetFAQ } = useApiAdvisorySystem();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -51,12 +45,16 @@ const FAQListTable = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [formData, setFormData] = useState(defaultFormData);
-    const [showFilters, setShowFilters] = useState(false);
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState({
         keyword: '',
     });
-
+    const [isCreateCheckModal, setIsCreateCheckModal] = useState(false);
+    const [isUpdateCheckModal, setIsUpdateCheckModal] = useState(false);
+    const [isDeleteCheckModal, setIsDeleteCheckModal] = useState(false);
+    
+    const [isBoardId, setIsBoardId] = useState(0);
+    
     const defaultFilters = {
         keyword: '',
     };
@@ -91,6 +89,7 @@ const FAQListTable = () => {
             setFormData(defaultFormData);
             console.error('Error fetching FAQ:', error);
         }
+        setModal(true);
     };
 
     useEffect(() => {
@@ -105,14 +104,18 @@ const FAQListTable = () => {
     };
 
     const handleRowClick = (rowData: FAQs) => {
-        fetchFAQdata(rowData);
         setIsEditMode(true);
-        setModal(true);
-        setFormData(defaultFormData);
+        fetchFAQdata(rowData);
         setSelectedDate(new Date(rowData.createdDate));
     };
 
     const handleCreateFAQs = async () => {
+
+        setIsCreateCheckModal(false);
+
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request = {
             title: formData.title,
             content: formData.content,
@@ -134,6 +137,12 @@ const FAQListTable = () => {
     };
 
     const handleUpdateFAQs = async () => {
+
+        setIsUpdateCheckModal(false);
+
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request = {
             boardId: formData.boardId,
             title: formData.title,
@@ -156,16 +165,15 @@ const FAQListTable = () => {
     };
 
     const handleDeleteFAQs = async () => {
-        const request = {
-            boardId: formData.boardId,
-            title: formData.title,
-            content: formData.content,
-        };
 
+        setIsDeleteCheckModal(false);
+        
+        const request = {
+            boardId: isBoardId,
+        };
+        
         try {
             await postDeleteFAQs(request);
-            fetchFAQsdata();
-            setModal(false);
             toast({
                 title: 'FAQs 삭제가 완료되었습니다.',
             });
@@ -175,6 +183,8 @@ const FAQListTable = () => {
             });
             console.error(error);
         }
+        fetchFAQsdata();
+        setModal(false);
     };
 
     useEffect(() => {
@@ -217,19 +227,19 @@ const FAQListTable = () => {
         {
             accessor: 'title',
             title: '제목',
-            // width: 200,
+            width: 250,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                //     {row.title as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleRowClick(row)} className="text-left" text={row.title as ReactNode} />
+                <div className="text-left">
+                    {row.title as ReactNode}
+                </div>
+                // <UnderlineButton onClick={() => handleRowClick(row)} className="text-left" text={row.title as ReactNode} />
             ),
         },
         {
             accessor: 'createdDate',
             title: '작성일',
-            width: 200,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
@@ -238,6 +248,21 @@ const FAQListTable = () => {
             title: '조회수',
             width: 100,
             textAlign: 'center',
+        },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setIsBoardId(row.boardId);
+                        setIsDeleteCheckModal(true);
+                    }} />
+                    <EditButton  text='수정' onClick={() => handleRowClick(row)} />
+                </div>
+            ),
         },
         // {
         //     accessor: 'attachment',
@@ -250,7 +275,7 @@ const FAQListTable = () => {
         //         ) : null;
         //     },
         // },
-    ];
+    ] as DataTableColumn<FAQs>[];
 
     return (
         <div className="panel mt-6">
@@ -271,6 +296,7 @@ const FAQListTable = () => {
                 </div>
 
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
                         <Transition.Child
@@ -306,23 +332,44 @@ const FAQListTable = () => {
                                                     value={formData.title}
                                                     maxLength={100}
                                                     placeholder="FAQ 질문 입력 (입력폼)"
-                                                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, title: e.target.value });
+                                                    }}
                                                     readOnly={isEditMode}
+                                                    count={!isEditMode}
                                                 />
-                                                <FormField.Input
-                                                    label="작성자"
-                                                    id="updater"
-                                                    value={formData.updater}
-                                                    maxLength={100}
-                                                    placeholder="관리자"
-                                                    onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
-                                                    readOnly={isEditMode}
-                                                />
-                                                <DatePickerFilter
+
+                                                {isEditMode && (
+                                                    <FormField.Input
+                                                        label="작성자"
+                                                        id="updater"
+                                                        value={formData.updater}
+                                                        maxLength={100}
+                                                        placeholder="관리자"
+                                                        onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
+                                                        readOnly={isEditMode}
+                                                        count={!isEditMode}
+                                                    />
+                                                )}
+
+                                                <FormField.DatePicker
                                                     label="등록일"
                                                     value={selectedDate ? selectedDate.toISOString() : ''}
                                                     onChange={(dateString) => setSelectedDate(new Date(dateString))}
                                                 />
+
+                                                <FormField.WebEditor
+                                                    label="내용"
+                                                    id="content"
+                                                    site="cnsut"
+                                                    value={formData.content || ''}
+                                                    editorConfig={{
+                                                        id: 'content',
+                                                        initData: formData.content || '',
+                                                    }}
+                                                    required
+                                                />
+{/* 
                                                 <FormField.TextArea
                                                     label="내용"
                                                     id="content"
@@ -330,7 +377,7 @@ const FAQListTable = () => {
                                                     maxLength={300}
                                                     onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                                                     placeholder="공지 직접입력 시 사용, 웹 에디터"
-                                                />
+                                                /> */}
 
                                                 {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                                 <button type="button" className="btn btn-primary text-nowrap text-white">
@@ -339,17 +386,10 @@ const FAQListTable = () => {
 
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
-                                                    <DeleteFormButton type="button" text="삭제" onClick={handleDeleteFAQs} />
-                                                    {isEditMode ? <UpdateFormButton type="button" onClick={handleUpdateFAQs} /> : <CreateFormButton type="button" onClick={handleCreateFAQs} />}
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
-                                                        {isEditMode ? `수정` : '등록'}
-                                                    </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
-                                                        삭제
-                                                    </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
-                                                        목록
-                                                    </button> */}
+                                                    {isEditMode ? 
+                                                        <UpdateFormButton type="button" onClick={() => setIsUpdateCheckModal(true)} /> : 
+                                                        <CreateFormButton type="button" onClick={() => setIsCreateCheckModal(true)} />
+                                                    }
                                                 </div>
                                             </div>
                                         </div>
@@ -359,6 +399,28 @@ const FAQListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <CheckModal
+                    isOpen={isCreateCheckModal}
+                    onClose={() => setIsCreateCheckModal(false)}
+                    onConfirm={handleCreateFAQs}
+                    type="create"
+                />
+
+                <CheckModal
+                    isOpen={isUpdateCheckModal}
+                    onClose={() => setIsUpdateCheckModal(false)}
+                    onConfirm={handleUpdateFAQs}
+                    type="update"
+                />
+
+                <CheckModal
+                    isOpen={isDeleteCheckModal}
+                    onClose={() => setIsDeleteCheckModal(false)}
+                    onConfirm={handleDeleteFAQs}
+                    type="delete"
+                />
+
             </>
         </div>
     );
