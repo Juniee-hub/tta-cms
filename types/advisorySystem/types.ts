@@ -248,13 +248,13 @@ export interface GetExpertAppResponse {
 
 export interface GetAllMainCateResponse {
     codeId: number;
-    mainCatenm: string;
+    mainCateNm: string;
     mainCateCd: number;
     subCateList: SubCateList[];
 }
 
 export interface SubCateList {
-    subMainCateId: number;
+    subMainCateCd: number;
     subCateCd: number;
     subCateNm: string;
 }
@@ -1216,10 +1216,11 @@ export interface GetQnAResponse {
         answerId: number;
         answer: string;
     }[];
-    files: {
-        fileId: number;
-        fileName: string;
-    }[];
+    files: [];
+    // files: {
+    //     fileId: number;
+    //     fileName: string;
+    // }[];
 }
 
 export interface GetCnsutsStatisticsResponse {
@@ -1253,6 +1254,11 @@ export interface GetSurveysStatisticsResponse {
             textRes: string;
         }[];
     }[];
+}
+
+export interface GetStatisticsMenusResponse {
+    menuId: number;
+    menuNm: string;
 }
 
 // 콘텐츠 관리 - 메뉴 관리
@@ -1292,8 +1298,11 @@ export interface GetMainManagerContent {
 export interface GetMainManagerResponse {
     bannerId: number;
     title: string;
+    type: number;
     typeName: string;
-    subTypeName: string;
+    subType: string | null;
+    subTypeName: string | null;
+    displayOrder: number;
     activeFlag: string;
     mainBannerFileInfos: {
         fileId: number;

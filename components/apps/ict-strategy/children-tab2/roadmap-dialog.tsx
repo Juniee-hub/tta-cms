@@ -110,7 +110,7 @@ const RoadmapDialog = ({
     const [ictPlanMasters, setIctPlanMasters] = useState<any>([]);
     const [ictPlanDetails, setIctPlanDetails] = useState<any>([]);
     const [keywordData, setKeywordData] = useState<any>(selectedRow);
-    const [deleteFocusedStdItems, setDeleteFocusedStdItems] = useState<number[]>([]);
+    const [deleteFocusedStdItemIds, setDeleteFocusedStdItemIds] = useState<number[]>([]);
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -301,7 +301,7 @@ const RoadmapDialog = ({
                 endPage: Number(item.pageEnd),
                 focusedStdItemId: typeof item.id === 'number' ? item.id : undefined,
             })),
-            deleteFocusedStdItems: deleteFocusedStdItems,
+            deleteFocusedStdItemIds: deleteFocusedStdItemIds,
         };
 
         try {
@@ -318,6 +318,7 @@ const RoadmapDialog = ({
     };
 
     const handleClose = () => {
+        setDeleteFocusedStdItemIds([]);
         setShowDialog(false);
         setStandardItems([]);
         setTypeType('');
@@ -506,8 +507,8 @@ const RoadmapDialog = ({
         const itemToRemove = selectedRow?.focusedStdItems?.find((item) => item.focusedStdItemId === id);
 
         if (itemToRemove) {
-            // 기존 항목이면 deleteFocusedStdItems에 추가
-            setDeleteFocusedStdItems((prev) => [...prev, itemToRemove.focusedStdItemId]);
+            // 기존 항목이면 deleteFocusedStdItemIds에 추가
+            setDeleteFocusedStdItemIds((prev) => [...prev, itemToRemove.focusedStdItemId]);
         }
 
         // 항목 삭제

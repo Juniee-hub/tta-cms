@@ -145,7 +145,7 @@ export const menuData = [
             {
                 label: '정보관리',
                 subSubmenu: [
-                    { label: 'ICT 표준자문', href: '/apps/ict-advisory-system/advisory-standard' },
+                    // { label: 'ICT 표준자문', href: '/apps/ict-advisory-system/advisory-standard' },
                     { label: '자문사례관리', href: '/apps/ict-advisory-system/advisory-case-manager' },
                     { label: '공지사항', href: '/apps/ict-advisory-system/announcement' },
                     { label: '자료실', href: '/apps/ict-advisory-system/data-room' },

@@ -13,7 +13,6 @@ import { QnaCreateFormSchema, QnaCreateFormType } from '@/types/bulletin-board/s
 import { GetBoardsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -83,6 +82,10 @@ const ComponentsQAndAList = () => {
     const [formData, setFormData] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
+    const [files, setFiles] = useState<File[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
     const {
         handleSubmit,
         formState: { errors },
@@ -138,6 +141,7 @@ const ComponentsQAndAList = () => {
 
         try {
             const response = await postGetBoard(request);
+            setFiles(response.files);
             return response;
         } catch (error) {
             console.error('Error fetching board details:', error);
@@ -184,7 +188,7 @@ const ComponentsQAndAList = () => {
         };
 
         try {
-            await postCreateAnswers(request);
+            await postCreateQnaAnswers(files, request);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -276,6 +280,12 @@ const ComponentsQAndAList = () => {
         }, 200);
     };
 
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
+
     useEffect(() => {
         if (filters.searchType === 'createdDate') {
             setStartDate(new Date());
@@ -351,7 +361,9 @@ const ComponentsQAndAList = () => {
             title: '답변달기',
             width: 125,
             textAlign: 'center',
-            render: (row) => <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />,
+            render: (row) => (
+                <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />
+            ),
         },
         {
             accessor: 'action1',
@@ -411,10 +423,38 @@ const ComponentsQAndAList = () => {
                                     <ModalTitle title="Q&A 관리 상세" />
 
                                     <form onSubmit={onSubmit}>
-                                        <FormField.Input label="등록일" id="createdDate" type="text" value={formData.createdDate?.split('T')[0]} readOnly />
-                                        <FormField.Input label="제목" id="title" type="text" value={formData.title} readOnly />
-                                        <FormField.Input label="작성자" id="creator" type="text" value={formData.creator} readOnly />
-                                        <FormField.TextArea label="Q 질문" id="content" value={formData.content} readOnly />
+                                        <FormField.Input
+                                            label="등록일"
+                                            id="createdDate"
+                                            type="text"
+                                            value={formData.createdDate?.split('T')[0]}
+                                            readOnly
+                                            count={false}
+                                        />
+                                        <FormField.Input
+                                            label="제목"
+                                            id="title"
+                                            type="text"
+                                            value={formData.title}
+                                            readOnly
+                                            count={false}
+                                        />
+                                        <FormField.Input
+                                            label="작성자"
+                                            id="creator"
+                                            type="text"
+                                            value={formData.creator}
+                                            readOnly
+                                            count={false}
+                                        />
+
+                                        <FormField.TextArea
+                                            label="Q 질문"
+                                            id="content"
+                                            value={formData.content}
+                                            readOnly
+                                            count={false}
+                                        />
 
                                         <FormField.TextArea
                                             label="A 답변"
@@ -428,13 +468,21 @@ const ComponentsQAndAList = () => {
                                                 });
                                                 setValue('answer', e.target.value);
                                             }}
-                                            error={errors.answer?.message}
                                             required
+                                        />
+
+                                        <FormField.FileAttachmentForm
+                                            files={files}
+                                            setFiles={setFiles}
+                                            activeDeleteFile={activeDeleteFile}
+                                            setActiveDeleteFile={setActiveDeleteFile}
+                                            handleSetFileDeleteIds={handleSetFileDeleteIds}
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit ? <UpdateFormButton text="수정" type="submit" /> : <CreateFormButton text="등록" type="submit" />}
+                                            {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {setIsUpdateModalOpen(true)}} />}
+                                            {!isEdit && <CreateFormButton text="등록" type="button" onClick={() => {setIsCreateModalOpen(true)}} />}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
@@ -443,6 +491,7 @@ const ComponentsQAndAList = () => {
                     </div>
                 </Dialog>
             </Transition>
+
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />

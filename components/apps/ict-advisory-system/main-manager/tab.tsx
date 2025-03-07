@@ -8,10 +8,10 @@ import { GetMainManagerContent, GetMainManagerResponse } from '@/types/advisoryS
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
-import { DeleteMainManagerRequest, GetMainManagerRequest, GetMainManagersRequest } from '@/types/advisorySystem/parameters';
+import { CreateMainManagerRequest, DeleteMainManagerRequest, GetMainManagerRequest, GetMainManagersRequest, UpdateMainManagerRequest } from '@/types/advisorySystem/parameters';
 import { TextFilter } from '@/components/common/search/text-filter';
 import SearchFilter from '@/components/common/search/search-form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
 import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
 
@@ -30,12 +30,45 @@ const type_config = [
     { label: '메인화면 동영상', value: '1022' },
 ];
 
+const subType_config_1021 = [
+    { label: '전체', value: '', hidden: true },
+    { label: '캐러셀', value: '01' },
+    { label: 'PDF', value: '02' },
+];
+
+// Add this type definition before defaultFormData
+type FormDataType = {
+    bannerId: number;
+    title: string;
+    type: string | number;
+    subType: string | null;
+    typeName?: string;
+    subTypeName?: string;
+    activeFlag: string;
+    displayOrder: number;
+    mainBannerFileInfos: any[];
+    deleteFiles?: number[];
+};
+
+const defaultFormData: FormDataType = {
+    bannerId: 0,
+    title: '',
+    type: '',
+    typeName: '',
+    subType: '',
+    subTypeName: '',
+    activeFlag: 'Y',
+    mainBannerFileInfos: [],
+    displayOrder: 1,
+    deleteFiles: [],
+};
+
 const defaultFilters = {};
 
 let fixedFilters = defaultFilters;
 
 const MainManagerTab = ({ type }: MainManagerTabProps) => {
-    const { getMainManagers, getMainManager, deleteMainManager, getDownloadMainFile } = useApiAdvisorySystem();
+    const { getMainManagers, getMainManager, deleteMainManager, getDownloadMainFile, createMainManager, updateMainManager } = useApiAdvisorySystem();
 
     const [mainManagerData, setMainManagerData] = useState<GetMainManagerContent[]>([]);
     const [totalRecords, setTotalRecords] = useState<number>(0);
@@ -47,18 +80,18 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
 
     const [modal, setModal] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
-    const [formData, setFormData] = useState<GetMainManagerResponse>({} as GetMainManagerResponse);
+    const [formData, setFormData] = useState<FormDataType>(defaultFormData);
     const [files, setFiles] = useState<any>([]);
 
-    // const [activeDeleteFile, setActiveDeleteFile] = useState(false);
-    // const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBannerId, setSelectedBannerId] = useState<number>(0);
 
-    const handleGetMainManagers = async () => {
+    const fetchMainManagers = async () => {
         const request: GetMainManagersRequest = {
             type: type,
         };
@@ -82,21 +115,60 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
 
         try {
             const response = await getMainManager(request);
-            setFormData(response);
+            setFormData(response as FormDataType);
+            setFiles(response.mainBannerFileInfos);
 
-            // mainBannerFileInfos가 존재할 경우 파일 목록 설정
-            if (response.mainBannerFileInfos && response.mainBannerFileInfos.length > 0) {
-                const fileList = response.mainBannerFileInfos.map((file) => ({
-                    fileId: file.fileId,
-                    fileName: file.fileName,
-                }));
-                setFiles(fileList);
-            }
+            // // mainBannerFileInfos가 존재할 경우 파일 목록 설정
+            // if (response.mainBannerFileInfos && response.mainBannerFileInfos.length > 0) {
+            //     const fileList = response.mainBannerFileInfos.map((file) => ({
+            //         fileId: file.fileId,
+            //         fileName: file.fileName,
+            //     }));
+            //     setFiles(fileList);
+            // }
         } catch (error) {
             console.error(error);
         }
 
         setModal(true);
+    };
+
+    const handleCreateMainManager = async () => {
+        const request: CreateMainManagerRequest = {
+            title: (formData as CreateMainManagerRequest).title,
+            type: (formData as CreateMainManagerRequest).type,
+            subType: (formData as CreateMainManagerRequest).subType,
+            displayOrder: formData.displayOrder,
+            activeFlag: formData.activeFlag,
+        };
+
+        try {
+            await createMainManager(files, request);
+        } catch (error) {
+            console.error(error);
+        }
+
+        fetchMainManagers();
+    };
+
+    const handleUpdateMainManager = async () => {
+        const request: UpdateMainManagerRequest = {
+            bannerId: formData.bannerId,
+            title: formData.title,
+            type: formData.type,
+            subType: formData.subType,
+            displayOrder: formData.displayOrder,
+            activeFlag: formData.activeFlag,
+            deleteFiles: deleteFileIds,
+        };
+
+        try {
+            await updateMainManager(files, request);
+        } catch (error) {
+            console.error(error);
+        }
+
+        fetchMainManagers();
     };
 
     const handleDeleteMainManager = async (bannerId: number) => {
@@ -109,13 +181,17 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         } catch (error) {
             console.error(error);
         }
+
         handleCloseModal();
-        handleGetMainManagers();
+        
+        fetchMainManagers();
     };
 
     const handleCloseModal = () => {
         setModal(false);
-        setFormData({} as GetMainManagerResponse);
+        setFormData(defaultFormData);
+        setIsEdit(false);
+        setDeleteFileIds([]);
         setFiles([]);
     };
 
@@ -133,38 +209,44 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         }
     };
 
+    // file
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
+
     const handleCreate = () => {
-        console.log('create');
+        handleCreateMainManager();
         handleCloseModal();
         setIsCreateModalOpen(false);
     };
 
     const handleEditBanner = () => {
-        console.log('edit');
+        handleUpdateMainManager();
         handleCloseModal();
         setIsUpdateModalOpen(false);
         setSelectedBannerId(0); // closeModal에 넣으면 안됨
     };
 
     const handleDeleteBanner = () => {
-        console.log('delete');
         handleCloseModal();
         handleDeleteMainManager(selectedBannerId);
         setIsDeleteModalOpen(false);
         setSelectedBannerId(0);
     };
 
-    // const handleInputChange = (e: any) => {
-    //     const { id, value } = e.target;
-    //     setFormData((prev) => ({ ...prev, [id]: value }));
-    // };
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
+    };
 
-    // const handleRadioChange = (value: string) => {
-    //     setFormData((prev) => ({
-    //         ...prev,
-    //         activeFlag: value,
-    //     }));
-    // };
+    const handleRadioChange = (value: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            activeFlag: value,
+        }));
+    };
 
     // const handleSetFileDeleteIds = (fileId: number) => {
     //     setDeleteFileIds([...deleteFileIds, fileId]);
@@ -172,7 +254,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     // };
 
     useEffect(() => {
-        handleGetMainManagers();
+        fetchMainManagers();
     }, []);
 
     const handleSearch = () => {
@@ -181,7 +263,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         };
 
         if (page === 1) {
-            handleGetMainManagers();
+            fetchMainManagers();
         } else {
             setPage(1);
         }
@@ -199,11 +281,23 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         setPage(1);
     };
 
+    useEffect(() => {
+        if (formData.type.toString() !== '1021') {
+            setFormData((prev) => ({ ...prev, subType: null }));
+        }
+    }, [formData.type]);
+
     const columns = [
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'displayOrder',
+            title: '표출 순서',
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -213,14 +307,15 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             textAlign: 'center',
             render: (record) => (
                 <div className="justify-left flex">
-                    <UnderlineButton onClick={() => handleGetMainManager(record.bannerId)} text={record.title} />
+                    {/* <UnderlineButton onClick={() => handleGetMainManager(record.bannerId)} text={record.title} /> */}
+                    {record.title}
                 </div>
             ),
         },
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -229,6 +324,17 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             width: 100,
             textAlign: 'center',
             render: (record) => <div className="text-center">{record.createdDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 100,
+            textAlign: 'center',
+            render: (record) => <div className="text-center">
+                <EditButton text="수정" onClick={() => {
+                    handleGetMainManager(record.bannerId)
+                }} />
+            </div>,
         },
     ] as DataTableColumn<GetMainManagerContent>[];
 
@@ -249,7 +355,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                     />
                 </SearchFilter> */}
 
-                {/* <RegisterButton onClick={() => setModal(true)} /> */}
+                <RegisterButton onClick={() => setModal(true)} />
 
                 <DataTableWrapper columns={columns} data={mainManagerData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
@@ -278,8 +384,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        
                                         <ModalCloseButton handleCloseModal={handleCloseModal} />
+                                        
                                         <ModalTitle title={isEdit ? '메인관리 수정' : '메인관리 등록'} />
+                                        
                                         {/* <div className="flex justify-end">
                                             <button type="button" onClick={handleCloseModal} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
                                                 <IconX />
@@ -287,30 +396,52 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                         </div> */}
 
                                         <div className="pt-4">
-                                            {/* <FormField.Select
+                                            <FormField.Select
                                                 label="구분값"
                                                 name="type"
                                                 options={type_config}
-                                                // onChange={(e) => {
-                                                //     handleInputChange(e);
-                                                // }}
-                                                value={!isEdit ? type : type_config.find(item => item.label === formData.typeName)?.label}
-                                            /> */}
+                                                onChange={(e) => {
+                                                    setFormData((prev) => ({ ...prev, type: e }));
+                                                }}
+                                                value={!isEdit ? type : formData.type.toString()}
+                                                className={'relative z-20'}
+                                            />
+
+                                            {formData.type.toString() !== '1022' && (
+                                                <FormField.Select
+                                                    label="하위 구분값"
+                                                    name="subType"
+                                                    options={subType_config_1021}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, subType: e }));
+                                                    }}
+                                                    value={formData.subType?.toString()}
+                                                    disabled={formData.type.toString() !== '1021'}
+                                                    readOnly={formData.type.toString() !== '1021'}
+                                                />
+                                            )}
+
                                             <FormField.Input
-                                                label="구분값"
-                                                name="type"
-                                                value={(!isEdit ? type?.toString() : type_config.find((item) => item.label === formData.typeName)?.label) || ''}
-                                                readOnly
+                                                label="표출 순서"
+                                                type="number"
+                                                id="displayOrder"
+                                                value={formData.displayOrder}
+                                                onChange={(e) => {
+                                                    setFormData((prev) => ({ ...prev, displayOrder: parseInt(e.target.value) }));
+                                                }}
+                                                count={false}
+                                                // readOnly
                                             />
 
                                             <FormField.Input
                                                 label="배너명"
                                                 id="title"
                                                 value={formData.title}
-                                                // onChange={(e) => {
-                                                //     handleInputChange(e);
-                                                // }}
-                                                readOnly
+                                                onChange={(e) => {
+                                                    setFormData((prev) => ({ ...prev, title: e.target.value }));
+                                                }}
+                                                count={false}
+                                                // readOnly
                                             />
 
                                             <FormField.Radio
@@ -321,13 +452,23 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     { label: '비활성화', value: 'N' },
                                                 ]}
                                                 value={formData.activeFlag as 'Y' | 'N'}
-                                                // onChange={(e) => {
-                                                //     handleRadioChange(e);
-                                                // }}
-                                                readOnly
+                                                onChange={(e) => {
+                                                    handleRadioChange(e);
+                                                }}
+                                                // readOnly
                                             />
 
-                                            <FileAttachmentForm files={files} setFiles={setFiles} activeDeleteFile={false} required={true} downloadHandler={handleFileDownload} isView={true} />
+                                            <FormField.FileAttachmentForm
+                                                files={files}
+                                                setFiles={setFiles}
+                                                activeDeleteFile={activeDeleteFile}
+                                                setActiveDeleteFile={setActiveDeleteFile}
+                                                handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                required={true}
+                                                downloadHandler={handleFileDownload}
+                                                accept=".jpg, .jpeg, .png, .gif, .bmp, .webp"
+                                                // isView={true}
+                                            />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />

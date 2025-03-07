@@ -1,14 +1,9 @@
 'use client';
-import IconX from '@/components/icon/icon-x';
 import { Dialog, Transition } from '@headlessui/react';
 import 'tippy.js/dist/tippy.css';
-import Flatpickr from 'react-flatpickr';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import Select from 'react-select';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
@@ -22,11 +17,37 @@ import { selectStyles } from '@/utils/select';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import MailTemplateForm from '@/components/apps/ict-advisory-system/sending-mail/template-form';
+import { DataTableColumn } from 'mantine-datatable';
+import CheckModal from '@/components/common/modal/check-modal';
+
+const isCompanyType = [
+    { label: '전체', value: '' },
+    { label: '기업', value: 'Y' },
+    { label: '전문가', value: 'N' },
+];
+
+const sortNmType = [
+    { label: '가입일시', value: 'createdDate' },
+    { label: '아이디', value: 'memberId' },
+    { label: '이름', value: 'name' },
+];
+
+const sortType = [
+    { label: '오름차순', value: 'asc' },
+    { label: '내림차순', value: 'desc' },
+];
+
+const sendType = [
+    { label: '개별발송', value: 'Y' },
+    { label: '동보발송', value: 'N' },
+];
 
 const defaultFilters = {
     isCompany: '',
-    sortNm: '',
-    sort: '',
+    sortNm: sortNmType[0].value,
+    sort: sortType[0].value,
     memberId: '',
     name: '',
     email: '',
@@ -42,7 +63,7 @@ const SendingMailTable = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [membersList, setMembersList] = useState<GetMembersResponse>([]);
+    const [membersList, setMembersList] = useState<Members[]>([]);
     const [selectedMembers, setSelectedMembers] = useState<Members | null>(null);
     const [checkedMembers, setCheckedMembers] = useState<Members[]>([]);
 
@@ -51,8 +72,8 @@ const SendingMailTable = () => {
     const [modal, setModal] = useState(false);
     const [mailTemplates, setMailTemplates] = useState<any>([]);
     const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
-    const [sendType, setSendType] = useState<any>(null);
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+    const [sendtype, setSendType] = useState<any>(null);
+    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
     const [adminInfo, setAdminInfo] = useState<any>(null);
     const [adminInfos, setAdminInfos] = useState<any>([]);
@@ -60,75 +81,20 @@ const SendingMailTable = () => {
 
     const { postGetMembers, postGetAllMainCate, postGetMailTemplates, getAdminInfo, getAdminInfos } = useApiAdvisorySystem();
 
-    const colsSortNm = [
-        { accessor: 'createdDate', title: '가입일시' },
-        { accessor: 'memberId', title: '아이디' },
-        { accessor: 'name', title: '이름' },
-        { accessor: 'email', title: 'email' },
-    ];
-
-    const colsSort = [
-        { accessor: 'asc', title: '오름차순' },
-        { accessor: 'desc', title: '내림차순' },
-    ];
-
-    const colsIsComp = [
-        { accessor: '', title: '전체' },
-        { accessor: 'Y', title: '기업' },
-        { accessor: 'N', title: '전문가' },
-    ];
-
-    const colsSearch = [
-        { accessor: 'memberId', title: '아이디' },
-        { accessor: 'name', title: '이름' },
-        { accessor: 'email', title: 'email' },
-    ];
-
-    const options = [
-        { label: '선택', value: 'select' },
-        { label: '옵션 1', value: 'option1' },
-        { label: '옵션 2', value: 'option2' },
-    ];
-
-    const [search, setSearch] = useState<string>('');
-    const [searchType, setSearchType] = useState<string>(colsSearch[0].accessor);
-    const [sortNm, setSortNm] = useState<string>(colsSortNm[0].accessor);
-    const [sort, setSort] = useState<string>(colsSort[0].accessor);
-    const [isComp, setIsComp] = useState<string>(colsIsComp[0].accessor);
-
     const [mainCateList, setMainCateList] = useState<any[]>([]);
     const [checkedMainCateList, setCheckedMainCateList] = useState<[]>([]);
     const [checkedSubCateList, setCheckedSubCateList] = useState<any[]>([]);
 
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
+    const [templateModal, setTemplateModal] = useState<boolean>(false);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
+
+    const [files, setFiles] = useState<File[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
     const columns = [
-        {
-            accessor: 'memberId',
-            title: '아이디',
-            width: 75,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'name',
-            title: '이름',
-            width: 75,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'email',
-            title: '이메일',
-            width: 125,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'createdDate',
-            title: '상태',
-            width: 75,
-            textAlign: 'center',
-            render: (row) => <div className="text-center">{`${row.createdDate.split('T')[0]} ${row.createdDate.split('T')[1].split('.')[0]}`}</div>,
-        },
         {
             accessor: 'activate',
             title: '선택',
@@ -154,7 +120,37 @@ const SendingMailTable = () => {
                 </div>
             ),
         },
-    ];
+        {
+            accessor: 'memberId',
+            title: '아이디',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '이름',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'email',
+            title: '이메일',
+            width: 125,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '가입일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="text-center">
+                    {/* {`${row.createdDate.split('T')[0]} ${row.createdDate.split('T')[1].split('.')[0]}`} */}
+                    {`${row.createdDate.split('T')[0]}`}
+                </div>
+            ),
+        },
+    ] as DataTableColumn<Members>[];
 
     const fetchMembersData = async () => {
         let reqDTO: GetMembersRequestDTO = {
@@ -164,7 +160,12 @@ const SendingMailTable = () => {
             email: fixedFilters.email,
             sortNm: fixedFilters.sortNm,
             sort: fixedFilters.sort,
-            mainCateInfoList: fixedFilters.mainCateList,
+            mainCateInfoList: fixedFilters.mainCateList.map((mainCate) => ({
+                mainCateId: mainCate.mainCateCd,
+                subCateInfoList: mainCate.subCateInfoList.map((subCate) => ({
+                    subCateId: subCate.subCateId,
+                })),
+            })),
         };
 
         try {
@@ -177,13 +178,21 @@ const SendingMailTable = () => {
     };
 
     const fetchAllMainCateData = async () => {
-        let reqDTO: GetAllMainCateRequestDTO = {
-            codeId: null,
-        };
-
         try {
-            const response = await postGetAllMainCate(reqDTO);
-            setAllMainCateList(response);
+            const response = await postGetAllMainCate({});
+
+            const refineCateList = response.map((item) => ({
+                codeId: item.codeId,
+                mainCateCd: item.mainCateCd,
+                mainCateNm: item.mainCateNm,
+                subCateList: item.subCateList.filter((subCate) => subCate.subCateNm !== "기타").map((subCate) => ({
+                    subMainCateCd: subCate.subCateCd,
+                    subCateCd: subCate.subCateCd,
+                    subCateNm: subCate.subCateNm,
+                })),
+            }));
+
+            setAllMainCateList(refineCateList);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -215,22 +224,30 @@ const SendingMailTable = () => {
         });
     };
 
+    const handleCreate = async () => {
+        console.log('handleCreate');
+        setIsCreateModalOpen(false);
+        setModal(false);
+    };
+
     const handleClickSendMail = async () => {
         try {
-            const request: GetMailTemplatesRequestDTO = {
-                isCompany: '',
-                memberId: '',
-                name: '',
-                email: '',
-                sortNm: '',
-                sort: '',
-                mainCateInfoList: [],
-            };
-            const response = await postGetMailTemplates(request);
-            setMailTemplates(response.content);
 
-            if (response.content && response.content.length > 0) {
-                setSelectedTemplate(response.content[0]);
+            const response = await postGetMailTemplates(page - 1, pageSize);
+            
+            const templates = response.content.map((template) => ({
+                title: template.title.toString(),
+                mailTemplateId: template.mailTemplateId.toString(),
+                content: template.content.toString(),
+            }));
+            console.log('templates', templates);
+
+            setMailTemplates(templates);
+
+
+            if (templates && templates.length > 0) {
+                setSelectedTemplate(templates[0]);
+                console.log('selectedTemplate', templates[0]);
             }
 
             const adminInfoResponse = await getAdminInfo();
@@ -246,11 +263,6 @@ const SendingMailTable = () => {
         setModal(true);
     };
 
-    const handleTemplateChange = (event) => {
-        const selectedTemplateId = event.target.value;
-        const selected = mailTemplates.find((template) => template.mailTemplateId === Number(selectedTemplateId));
-        setSelectedTemplate(selected);
-    };
     const handleChange = (e) => {
         setSelectedEmail(e.target.value);
     };
@@ -265,11 +277,14 @@ const SendingMailTable = () => {
         }
     };
 
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
     useEffect(() => {
-        if (allMainCateList === null) {
-            fetchAllMainCateData();
-        }
-    }, [allMainCateList]);
+        fetchAllMainCateData();
+    }, []);
 
     useEffect(() => {
         fetchMembersData();
@@ -308,97 +323,89 @@ const SendingMailTable = () => {
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                        {/* 구분 선택 */}
-                        <div className="search-field-container">
-                            <label className="mb-2 block font-bold">구분</label>
-                            <Select
-                                className="tta-select"
-                                classNamePrefix="react-select"
-                                options={[
-                                    { label: '전체', value: '전체' },
-                                    { label: '기업', value: 'Y' },
-                                    { label: '전문가', value: 'N' },
-                                ]}
-                                placeholder={''}
-                                components={{ IndicatorSeparator: () => null }}
-                                onChange={(selectedOption) => setFilters({ ...filters, isCompany: selectedOption ? selectedOption.value : '' })}
-                                styles={selectStyles}
-                                value={options.find((option) => option.value === filters.isCompany)} // Ensure the selected value matches
-                                menuPosition="fixed"
-                            />
-                        </div>
+                    <ButtonFilter
+                        label="구분"
+                        value={filters.isCompany}
+                        options={isCompanyType}
+                        onChange={(value: string) => {
+                            setPage(1);
+                            setFilters({ ...filters, isCompany: value });
+                            fixedFilters.isCompany = value;         
+                        }}
+                        onChangeComplete={fetchMembersData}
+                    />
 
-                        {/* 정렬 기준 */}
-                        <div className="search-field-container">
-                            <label className="mb-2 block font-bold">정렬 기준</label>
-                            <Select
-                                className="tta-select"
-                                classNamePrefix="react-select"
-                                options={[
-                                    { label: '전체', value: '전체' },
-                                    { label: '가입일시', value: 'createdDate' },
-                                    { label: '아이디', value: 'memberId' },
-                                    { label: '이름', value: 'name' },
-                                    { label: 'email', value: 'email' },
-                                ]}
-                                placeholder={''}
-                                components={{ IndicatorSeparator: () => null }}
-                                onChange={(selectedOption) => setFilters({ ...filters, sortNm: selectedOption ? selectedOption.value : '' })}
-                                styles={selectStyles}
-                                value={options.find((option) => option.value === filters.sortNm)} // Ensure the selected value matches
-                                menuPosition="fixed"
-                            />
-                        </div>
+                    <ButtonFilter
+                        label="정렬 기준"
+                        value={filters.sortNm}
+                        options={sortNmType}
+                        onChange={(value: string) => {
+                            // setPage(1);
+                            setFilters({ ...filters, sortNm: value });
+                            fixedFilters.sortNm = value;
+                        }}
+                        onChangeComplete={fetchMembersData}
+                    />
 
-                        {/* 정렬 방식 */}
-                        <div className="search-field-container">
-                            <label className="mb-2 block font-bold">정렬 방식</label>
-                            <Select
-                                className="tta-select"
-                                classNamePrefix="react-select"
-                                options={[
-                                    { label: '전체', value: '전체' },
-                                    { label: '오름차순', value: 'asc' },
-                                    { label: '내림차순', value: 'desc' },
-                                ]}
-                                placeholder={''}
-                                components={{ IndicatorSeparator: () => null }}
-                                onChange={(selectedOption) => setFilters({ ...filters, sort: selectedOption ? selectedOption.value : '' })}
-                                styles={selectStyles}
-                                value={options.find((option) => option.value === filters.sort)} // Ensure the selected value matches
-                                menuPosition="fixed"
-                            />
-                        </div>
-                    </div>
+                    <ButtonFilter
+                        label="정렬 방식"
+                        value={filters.sort}
+                        options={sortType}
+                        onChange={(value: string) => {
+                            // setPage(1);
+                            setFilters({ ...filters, sort: value });
+                            fixedFilters.sort = value;
+                        }}
+                        onChangeComplete={fetchMembersData}
+                    />
 
-                    <TextFilter label="아이디" value={filters.memberId} onChange={(value) => setFilters({ ...filters, memberId: value })} placeholder="" onKeyPress={handleKeyPress} />
+                    <TextFilter
+                        label="아이디"
+                        value={filters.memberId}
+                        onChange={(value) => setFilters({ ...filters, memberId: value })}
+                        placeholder="아이디 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
 
-                    <TextFilter label="이름" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="" onKeyPress={handleKeyPress} />
+                    <TextFilter
+                        label="이름"
+                        value={filters.name}
+                        onChange={(value) => setFilters({ ...filters, name: value })}
+                        placeholder="이름 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
 
-                    <TextFilter label="email" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="" onKeyPress={handleKeyPress} />
+                    <TextFilter
+                        label="email"
+                        value={filters.email}
+                        onChange={(value) => setFilters({ ...filters, email: value })}
+                        placeholder="이메일 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
 
                     <div className="flex items-center gap-4">
                         <label className="w-[6.25rem] pt-2 font-bold">활동분야</label>
                         <div className="w-full flex-1">
                             <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
                                 <div className="flex flex-wrap gap-4 md:gap-6">
+
                                     {allMainCateList?.map((item, index) => (
                                         <label key={index} className="tta-checkbox">
                                             {item.mainCateNm}
                                             <input
                                                 type="checkbox"
                                                 className="h-4 w-4 cursor-pointer"
-                                                checked={filters.mainCateList.some((mainCate) => mainCate.mainCateId === item.mainCateCd)}
+                                                checked={filters.mainCateList.some((mainCate) => mainCate.mainCateCd === item.mainCateCd)}
                                                 onChange={(e) => {
                                                     const updatedMainCateList = e.target.checked
-                                                        ? [...filters.mainCateList, { mainCateId: item.mainCateCd, subCateInfoList: [] }]
-                                                        : filters.mainCateList.filter((mainCate) => mainCate.mainCateId !== item.mainCateCd);
+                                                        ? [...filters.mainCateList, { mainCateCd: item.mainCateCd, subCateInfoList: [] }]
+                                                        : filters.mainCateList.filter((mainCate) => mainCate.mainCateCd !== item.mainCateCd);
 
                                                     setFilters((prev) => ({
                                                         ...prev,
                                                         mainCateList: updatedMainCateList,
                                                     }));
+                                                    
                                                 }}
                                             />
 
@@ -412,7 +419,7 @@ const SendingMailTable = () => {
                             {filters.mainCateList.length > 0 && (
                                 <div className="mt-4 space-y-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
                                     {allMainCateList
-                                        ?.filter((mainCate) => filters.mainCateList.some((item) => item.mainCateId === mainCate.mainCateCd))
+                                        ?.filter((mainCate) => filters.mainCateList.some((item) => item.mainCateCd === mainCate.mainCateCd))
                                         .map((mainCate, index) => (
                                             <div key={index} className="space-y-2">
                                                 <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
@@ -425,11 +432,11 @@ const SendingMailTable = () => {
                                                                 className="h-4 w-4 cursor-pointer"
                                                                 checked={
                                                                     filters.mainCateList
-                                                                        .find((item) => item.mainCateId === mainCate.mainCateCd)
+                                                                        .find((item) => item.mainCateCd === mainCate.mainCateCd)
                                                                         ?.subCateInfoList.some((sub) => sub.subCateId === subCate.subCateCd) || false
                                                                 }
                                                                 onChange={(e) => {
-                                                                    const mainCateIndex = filters.mainCateList.findIndex((item) => item.mainCateId === mainCate.mainCateCd);
+                                                                    const mainCateIndex = filters.mainCateList.findIndex((item) => item.mainCateCd === mainCate.mainCateCd);
 
                                                                     const updatedMainCateList = [...filters.mainCateList];
                                                                     if (mainCateIndex !== -1) {
@@ -463,14 +470,13 @@ const SendingMailTable = () => {
                 </SearchFilter>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handleClickSendMail()}>
-                        메일발송예약
-                    </button> */}
-                    <SecondaryFormButton type="button" text="메일발송예약" onClick={() => handleClickSendMail()} />
+                    <SecondaryFormButton type="button" text="메일 템플릿 관리" onClick={() => setTemplateModal(true)} />
+                    <SecondaryFormButton type="button" text="메일 발송 예약" onClick={() => handleClickSendMail()} disabled={checkedMembers?.length === 0} />
                 </div>
 
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>
+
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => handleCloseSendMail()}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -488,134 +494,104 @@ const SendingMailTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    
                                     <ModalCloseButton handleCloseModal={handleCloseSendMail} />
+                                    
                                     <ModalTitle title="메일발송예약" />
-                                    {/* <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCloseSendMail()}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
-                                    <form className="pt-4">
-                                        {/* Form Groups */}
-                                        <FormField.Select
-                                            label="보낸 메일:"
-                                            name="type"
-                                            options={adminInfos.map((admin) => ({
-                                                label: admin.email,
-                                                value: admin.name,
-                                            }))}
-                                            value={selectedEmail}
-                                            onChange={handleChange}
-                                        />{' '}
-                                        <FormField.Select
-                                            label="발송 폼:"
-                                            name="type"
-                                            options={mailTemplates.map((template) => ({
-                                                label: template.mailTemplateId,
-                                                value: template.title,
-                                            }))}
-                                            // value={template?.mailTemplateId}
-                                            onChange={handleTemplateChange}
-                                        />
-                                        <FormField.TextArea
-                                            label="폼 제목:"
-                                            id="content"
-                                            value={selectedTemplate ? selectedTemplate.content : ''}
-                                            maxLength={300}
-                                            placeholder="공지 직접입력 시 사용, 웹 에디터"
-                                            readOnly
-                                        />
-                                        <div className="mb-5">
-                                            <label className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-start">
-                                                <span className="mb-2 w-[6.25rem] whitespace-nowrap sm:mb-0">발송 타입:</span>
-                                                <div className="flex flex-wrap items-center gap-4">
-                                                    <label className="tta-radio">
-                                                        <input type="radio" name="sendType" className="form-radio" />
-                                                        <span className="tta-radio--checkmark"></span>
-                                                        <span className="ml-2">개별발송</span>
-                                                    </label>
-                                                    <label className="tta-radio">
-                                                        <input type="radio" name="sendType" className="form-radio" />
-                                                        <span className="tta-radio--checkmark"></span>
-                                                        <span className="ml-2">동보발송</span>
-                                                    </label>
-                                                </div>
-                                            </label>
-                                        </div>
-                                        <div className="mb-5">
-                                            <label className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-center">
-                                                <span className="mb-2 w-[6.25rem] whitespace-nowrap sm:mb-0">발송 대상:</span>
-                                                <span>0명</span>
-                                            </label>
-                                        </div>
-                                        <div className="flex w-full flex-col gap-2 sm:flex-1 sm:flex-row">
-                                            <DatePickerFilter
-                                                label="발송 일자:"
-                                                value={selectedDate ? selectedDate.toISOString() : ''}
-                                                onChange={(dateString) => setSelectedDate(new Date(dateString))}
-                                            />
-                                            <div className="flex gap-2">
-                                                <Select
-                                                    className="tta-select"
-                                                    classNamePrefix="react-select"
-                                                    options={[{ label: '선택', value: 'select' }]}
-                                                    placeholder={''}
-                                                    components={{ IndicatorSeparator: () => null }}
-                                                    onChange={handleChange}
-                                                    styles={selectStyles}
-                                                    defaultValue={options[0]}
-                                                    // isDisabled={true}
-                                                    menuPosition="fixed"
-                                                />{' '}
-                                                <Select
-                                                    className="tta-select"
-                                                    classNamePrefix="react-select"
-                                                    options={[{ label: '선택', value: 'select' }]}
-                                                    placeholder={''}
-                                                    components={{ IndicatorSeparator: () => null }}
-                                                    onChange={handleChange}
-                                                    styles={selectStyles}
-                                                    defaultValue={options[0]}
-                                                    // isDisabled={true}
-                                                    menuPosition="fixed"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex gap-2">
-                                            <FormField.Input label="파일 선택" maxLength={100} readOnly className="w-full" />
+                                    
+                                    <FormField.Select
+                                        label="발신 메일 주소"
+                                        name="type"
+                                        options={adminInfos.map((admin) => ({
+                                            label: admin.email,
+                                            value: admin.name,
+                                        }))}
+                                        value={selectedEmail}
+                                        onChange={handleChange}
+                                        className="relative z-20"
+                                    />
 
-                                            <div className="flex gap-2">
-                                                {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
-                                                    +
-                                                </button>
-                                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary">
-                                                    -
-                                                </button> */}
-                                                <CreateFormButton type="button" text="+" />
-                                                <ListFormButton type="button" text="-" />
-                                            </div>
-                                        </div>
-                                        <div className="mt-4 flex flex-col justify-end gap-2 sm:flex-row">
-                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
-                                                발송
-                                            </button>
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSendMail()}>
-                                                닫기
-                                            </button> */}
-                                            <ListFormButton type="button" text="닫기" onClick={() => handleCloseSendMail()} />
-                                            <CreateFormButton type="button" text="발송" />
-                                        </div>
-                                    </form>
+                                    <FormField.Select
+                                        label="발송 폼"
+                                        name="type"
+                                        options={mailTemplates.map((template) => ({
+                                            label: template.title,
+                                            value: template.mailTemplateId,
+                                        }))}
+                                        value={selectedTemplate?.mailTemplateId || ''}
+                                        onChange={(selectedValue) => {
+                                            const selected = mailTemplates.find(
+                                                (template) => template.mailTemplateId === selectedValue
+                                            );
+                                            setSelectedTemplate(selected);
+                                        }}
+                                    />
+
+                                    <FormField.TextArea
+                                        label="폼 제목"
+                                        id="content"
+                                        value={selectedTemplate ? selectedTemplate.content : ''}
+                                        placeholder="공지 직접입력 시 사용, 웹 에디터"
+                                        count={false}
+                                        readOnly
+                                    />
+
+                                    <FormField.Radio
+                                        label="발송 타입"
+                                        name="sendType"
+                                        options={sendType}
+                                        value={sendtype}
+                                        onChange={(value) => setSendType(value)}
+                                    />
+
+                                    <FormField.Input
+                                        label="발송 대상"
+                                        name="sendType"
+                                        value={`${checkedMembers?.length || 0}명`}
+                                        readOnly
+                                        count={false}
+                                    />
+
+                                    <FormField.DatePicker
+                                        label="발송 일자"
+                                        value={selectedDate ? selectedDate.toISOString().split('T')[0] : ''}
+                                        required 
+                                        onChange={(date) => {
+                                            setSelectedDate(new Date(date));
+                                        }}
+                                    />
+
+                                    <FormField.FileAttachmentForm
+                                        files={files}
+                                        setFiles={setFiles}
+                                        activeDeleteFile={activeDeleteFile}
+                                        setActiveDeleteFile={setActiveDeleteFile}
+                                        handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                        accept="*.*"
+                                    />
+
+                                    <div className="mt-4 flex flex-col justify-end gap-2 sm:flex-row">
+                                        <ListFormButton type="button" text="닫기" onClick={() => handleCloseSendMail()} />
+                                        <CreateFormButton type="button" text="예약 발송" onClick={() => setIsCreateModalOpen(true)} />
+                                    </div>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
                     </div>
                 </Dialog>
             </Transition>
+
+            <MailTemplateForm templateModal={templateModal} setTemplateModal={setTemplateModal} />
+
+            <CheckModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onConfirm={handleCreate}
+                type="create"
+                title="예약 발송"
+                content="예약 발송 하시겠습니까?"
+            />
+
         </div>
     );
 };

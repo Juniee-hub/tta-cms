@@ -496,6 +496,12 @@ export interface GetCnsutStatisticsRequestDTO {
     type: string;
 }
 
+export interface GetCnsutStatisticsMenuRequestDTO {
+    year: number | null;
+    type: string;
+    menuId: number | null;
+}
+
 // 자문관리-설문관리
 export interface GetSurveysRequestDTO {
     title: string;
@@ -625,6 +631,25 @@ export interface GetAutoSendingMailRequestDTO {
     receiverId: number;
 }
 
+// 메일 - 템플릿
+export interface GetMailTemplateRequest {
+    mailTemplateId: number;
+}
+
+export interface CreateMailTemplateRequest {
+    title: string;
+    content: string;
+}
+
+export interface UpdateMailTemplateRequest extends CreateMailTemplateRequest {
+    mailTemplateId: number;
+}
+
+export interface DeleteMailTemplateRequest {
+    mailTemplateId: number;
+}
+
+
 export interface GetFAQsRequest {
     title: string;
 }
@@ -646,8 +671,6 @@ export interface UpdateFAQsRequest {
 
 export interface DeleteFAQsRequest {
     boardId: number;
-    title: string;
-    content: string;
 }
 
 export interface GetQnAsRequest {
@@ -740,6 +763,19 @@ export interface GetMainManagerRequest {
 
 export interface DeleteMainManagerRequest {
     bannerId: number;
+}
+
+export interface CreateMainManagerRequest {
+    title: string;
+    type: string | number;
+    subType: string | number | null;
+    displayOrder: number;
+    activeFlag: string;
+}
+
+export interface UpdateMainManagerRequest extends CreateMainManagerRequest {
+    bannerId: number;
+    deleteFiles: number[];
 }
 
 export interface GetPoliciesRequest {

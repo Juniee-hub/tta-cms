@@ -48,64 +48,67 @@ const RejectionManagerListTable = () => {
 
     const columns = [
         {
+            accessor: 'select',
+            title: '선택',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex h-full items-center justify-center">
+                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
+                        <input
+                            type="checkbox"
+                            className="form-checkbox h-4 w-4 cursor-pointer appearance-none rounded-md border border-gray-400 checked:border-transparent checked:bg-blue-500"
+                            checked={checkedMembers.some(member => member === row.memberId)}
+                            onChange={() => {
+                                if (checkedMembers.some(member => member === row.memberId)) {
+                                    setCheckedMembers(checkedMembers.filter(member => member !== row.memberId));
+                                } else {
+                                    setCheckedMembers([...checkedMembers, row.memberId]);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
+                    </label>
+                </div>
+            ),
+        },
+        {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '성명',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'memberId',
             title: '아이디',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'memberType',
             title: '회원구분',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'email',
             title: '이메일',
-            width: 125,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'unsubscribeDate',
             title: '수신거부일',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
-        // {
-        //     accessor: 'select',
-        //     title: '선택',
-        //     width: 50,
-        //     textAlign: 'center',
-        //     render: (row) => (
-        //         <div className="flex items-center justify-center">
-        //             <input
-        //                 type="checkbox"
-        //                 className="h-4 w-4 cursor-pointer"
-        //                 checked={checkedMembers.some(member => member === row.memberId)}
-        //                 onChange={() => {
-        //                     if (checkedMembers.some(member => member === row.memberId)) {
-        //                         setCheckedMembers(checkedMembers.filter(member => member !== row.memberId));
-        //                     } else {
-        //                         setCheckedMembers([...checkedMembers, row.memberId]);
-        //                     }
-        //                 }}
-        //             />
-        //         </div>
-        //     ),
-        // },
-    ];
+    ] as const;
 
     const { postGetUnsubscribeMembers, postDownloadUnsubscribeMembersExcel, postUpdateUnsubscribe, postUpdateSubscribe } = useApiAdvisorySystem();
 
@@ -250,15 +253,6 @@ const RejectionManagerListTable = () => {
                 </SearchFilter>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    {/* <button
-                        type="button"
-                        className="tta-btn tta-btn--md tta-btn-secondary"
-                        onClick={() => {
-                            fetchUnsubscribeMembersDownloadExcelData();
-                        }}
-                    >
-                        엑셀 다운로드
-                    </button> */}
                     <SecondaryFormButton
                         type="button"
                         text="엑셀 다운로드"
@@ -268,9 +262,6 @@ const RejectionManagerListTable = () => {
                     />
                     <RegisterButton onClick={handleUpdateUnsubscribe} />
                     <UpdateFormButton type="button" text="해제" onClick={handleUpdateSubscribe} />
-                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateSubscribe}>
-                        해제
-                    </button> */}
                 </div>
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>

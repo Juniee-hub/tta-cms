@@ -158,6 +158,8 @@ const ComponentsTab2 = () => {
     const [lastRowNum, setLastRowNum] = useState(0);
 
     const [isKeywordLinkDeleteModalOpen, setIsKeywordLinkDeleteModalOpen] = useState(false);
+    const [isDataVisualizationModalOpen, setIsDataVisualizationModalOpen] = useState(false);
+    
     const [isRowDeleteModalOpen, setIsRowDeleteModalOpen] = useState(false);
 
     const [isRow, setIsRow] = useState('');
@@ -287,6 +289,7 @@ const ComponentsTab2 = () => {
     };
 
     const handleUpdateViewModel = async () => {
+        setIsDataVisualizationModalOpen(false);
         try {
             const request = viewModels.map((model) => ({
                 codeId: model.codeId,
@@ -370,6 +373,7 @@ const ComponentsTab2 = () => {
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
+
     };
 
     const handleUploadClick = () => {
@@ -531,8 +535,8 @@ const ComponentsTab2 = () => {
 
     const addStandardItem = () => {
         const newItem = {
-            id: null,
-            placeholder: `중점 항목을 입력하세요`,
+            id: Date.now(),
+            title: '',
             pageStart: '',
             pageEnd: '',
         };
@@ -546,9 +550,7 @@ const ComponentsTab2 = () => {
     const handleDownloadClick = async (row) => {
         try {
             // API 호출
-            console.log('csvData');
             const csvData = await DownloadCSVFile(row.original.modelId);
-            console.log('csvData', csvData);
 
             // Blob 생성
             const blob = new Blob([csvData], { type: 'text/csv' });
@@ -740,7 +742,7 @@ const ComponentsTab2 = () => {
                                             {errors.csvfile && <ErrorMessage message={errors.csvfile} />}
                                         </div>
                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
-                                        <Button className="tta-btn tta-btn-md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
+                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
                                             파일첨부
                                         </Button>
                                     </form>
@@ -1089,10 +1091,7 @@ const ComponentsTab2 = () => {
                         </div>
 
                         <div className="mt-6 flex justify-center">
-                            {/* <button className="tta-btn tta-btn--md tta-btn-primary px-12" onClick={handleUpdateViewModel}>
-                                적용
-                            </button> */}
-                            <UpdateFormButton type="button" text="적용" onClick={handleUpdateViewModel} />
+                            <UpdateFormButton type="button" text="적용" onClick={() => setIsDataVisualizationModalOpen(true)} />
                         </div>
                     </div>{' '}
                 </div>
@@ -1322,6 +1321,17 @@ const ComponentsTab2 = () => {
             />
             <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId} />
             <LoadingDialog isOpen={isLoading} />
+
+
+            {/* 데이터 시각화 형태 적용 확인 */}
+            <CheckModal
+                isOpen={isDataVisualizationModalOpen}
+                onClose={() => setIsDataVisualizationModalOpen(false)}
+                onConfirm={handleUpdateViewModel}
+                type="update"
+                title="데이터 시각화 형태 적용"
+                message="데이터 시각화 형태를 적용하시겠습니까?"
+            />
 
             <CheckModal isOpen={isKeywordLinkDeleteModalOpen} onClose={() => setIsKeywordLinkDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
 
