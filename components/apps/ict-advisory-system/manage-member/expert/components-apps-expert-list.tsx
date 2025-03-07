@@ -1,6 +1,6 @@
 'use client';
 
-import { DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
 
@@ -21,7 +21,7 @@ import {
     UpdateExpertAdditionalInfoRequestDTO,
     UpdateExpertStatusRequestDTO,
 } from '@/types/advisorySystem/parameters';
-import { Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
+import { ExpertLog, Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import { z } from 'zod';
 
@@ -117,92 +117,31 @@ const ExpertListTable = () => {
     const [logPage, setLogPage] = useState(1);
     const LOG_PAGE_SIZES = [10, 20, 30, 50, 100];
     const [logPageSize, setLogPageSize] = useState(LOG_PAGE_SIZES[0]);
-    const [expertLog, setExpertLog] = useState<any[]>([]);
+    const [expertLog, setExpertLog] = useState<ExpertLog[]>([]);
     const [totalRecordsLog, setTotalRecordsLog] = useState(0);
 
     const [expertApp, setExpertApp] = useState<GetExpertAppResponse>(defaultExpertApp);
     const [allMainCate, setAllMainCate] = useState<GetAllMainCateResponse[]>([defaultAllMainCate]);
 
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
     const [selectedExpert, setSelectedExpert] = useState<Experts>(defaultSelectedExpert);
     const [showDetails, setShowDetails] = useState(false);
-    const [modal, setModal] = useState(false);
-    const [modal2, setModal2] = useState(false);
+
+    const [isHistoryModal, setIsHistoryModal] = useState(false);
+    const [isRejectModal, setIsRejectModal] = useState(false);
     // const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
 
     const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel } = useApiAdvisorySystem();
 
-    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
-
-    // const quillModules = {
-    //     toolbar: [
-    //         [{ header: '1' }, { header: '2' }, { font: [] }],
-    //         [{ size: [] }],
-    //         ['bold', 'italic', 'underline', 'strike', 'blockquote'],
-    //         [{ align: [] }],
-    //         [{ list: 'ordered' }, { list: 'bullet' }],
-    //         [{ color: [] }, { background: [] }],
-    //         ['link', 'image'],
-    //         ['clean'],
-    //     ],
-    // };
-
-    const cols = [
-        { accessor: 'name', title: '성명' },
-        { accessor: 'userId', title: '아이디' },
-        { accessor: 'currentWorkplace', title: '전문가소속' },
-    ];
-
+    
     const [search, setSearch] = useState('');
-
+    
     const [rejectReason, setRejectReason] = useState('');
     const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
-
-    const columns1 = [
-        {
-            accessor: 'rowNum',
-            title: '번호',
-            width: 100,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'cnsutTitle',
-            title: '자문주제',
-            // width: 200,
-            textAlign: 'center',
-            render: (row) => <div className="whitespace-normal break-words">{row.cnsutTitle}</div>,
-        },
-        {
-            accessor: 'statusNm',
-            title: '진행상태',
-            width: 100,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'cnsutDate',
-            title: '자문일',
-            width: 200,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'cateNm',
-            title: '구분',
-            width: 100,
-            textAlign: 'center',
-            render: (row) => (
-                <div>
-                    {row.cateList?.map((item, index) => (
-                        <div key={index}>{item.cateNm}</div>
-                    ))}
-                </div>
-            ),
-        },
-    ];
+    
+    const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+    const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
 
     const validateForm = (schema, data) => {
         try {
@@ -393,14 +332,14 @@ const ExpertListTable = () => {
     const handleRowClickLog = async (row) => {
         await fetchExpertLogData(row.username);
         setSelectedExpert(row);
-        setModal(true);
+        setIsHistoryModal(true);
     };
 
-    const handelCloseLog = () => {
-        setModal(false);
+    const handelCloseRejectModal = () => {
+        setIsRejectModal(false);
         setTimeout(() => {
-            handleInitExpert();
-            handleInitExpertAdditionalInfo();
+            // handleInitExpert();
+            // handleInitExpertAdditionalInfo();
         }, 100);
     };
 
@@ -413,13 +352,24 @@ const ExpertListTable = () => {
     const handleUpdateExpertStatus = async (expertId: string, status: number, rejectReason: string = '') => {
         await updateExpertStatus(expertId, status, rejectReason);
         await fetchExpertsData();
+
+        setIsApproveModalOpen(false);
         // setRejectReason('');
         // setSelectedExpert(null);
         // setShowDetails(false);
     };
 
+    const handleRejectExpertStatus = async () => {
+        handelCloseRejectModal();
+        setIsRejectModalOpen(false);
+        await updateExpertStatus(expertApp.expertId, 297, rejectReason);
+        await fetchExpertsData();
+        
+        setRejectReason('');
+    };
+
     const handleUpdateExpertAdditionalInfo = async () => {
-        // setIsUpdateModalOpen(false);
+        // setIsRejectModalOpen(false);
         await updateExpertAdditionalInfo();
         await fetchExpertsData();
         await fetchExpertAppData(selectedExpert.username);
@@ -535,7 +485,7 @@ const ExpertListTable = () => {
         return () => clearInterval(interval); // Clean up on unmount
     }, []);
 
-    const columns = [
+    const columns1 = [
         {
             accessor: 'selection',
             title: '선택',
@@ -649,7 +599,48 @@ const ExpertListTable = () => {
                 </div>
             ),
         },
-    ];
+    ] as DataTableColumn<Experts>[];
+
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cnsutTitle',
+            title: '자문주제',
+            // width: 200,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-normal break-words">{row.cnsutTitle}</div>,
+        },
+        {
+            accessor: 'statusNm',
+            title: '진행상태',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cnsutDate',
+            title: '자문일',
+            width: 200,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cateNm',
+            title: '구분',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div>
+                    {row.cateList?.map((item, index) => (
+                        <div key={index}>{item.cateNm}</div>
+                    ))}
+                </div>
+            ),
+        },
+    ] as DataTableColumn<ExpertLog>[];
 
     return (
         <div className="panel mt-6">
@@ -669,7 +660,7 @@ const ExpertListTable = () => {
                 </SearchFilter>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <SecondaryFormButton
+                    <ListFormButton
                         type="button"
                         text={notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
                         onClick={() => {
@@ -680,10 +671,10 @@ const ExpertListTable = () => {
                     <SecondaryFormButton type="button" text="다운로드" onClick={handleDownload} />
                 </div>
 
-                <DataTableWrapper columns={columns} data={experts} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+                <DataTableWrapper columns={columns1} data={experts} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                <Transition appear show={isHistoryModal} as={Fragment}>
+                    <Dialog as="div" open={isHistoryModal} onClose={() => setIsHistoryModal(false)}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -709,20 +700,20 @@ const ExpertListTable = () => {
                                     <Dialog.Panel className="panel w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton
                                             handleCloseModal={() => {
-                                                setModal(false);
+                                                setIsHistoryModal(false);
                                                 handleInitExpert();
                                             }}
                                         />
                                         <ModalTitle title="이력관리 상세" />
 
-                                        <DataTableWrapper columns={columns1} data={expertLog} totalRecords={totalRecordsLog} pageSize={logPageSize} page={logPage} onPageChange={setLogPage} />
+                                        <DataTableWrapper columns={columns2} data={expertLog} totalRecords={totalRecordsLog} pageSize={logPageSize} page={logPage} onPageChange={setLogPage} />
 
                                         <div className="mt-4 flex items-center justify-end gap-2">
                                             <ListFormButton
                                                 type="button"
                                                 text="닫기"
                                                 onClick={() => {
-                                                    setModal(false);
+                                                    setIsHistoryModal(false);
                                                     handleInitExpert();
                                                 }}
                                             />
@@ -924,8 +915,14 @@ const ExpertListTable = () => {
                                                             type="button"
                                                             onClick={handelCloseDetail}
                                                         />
-                                                        <DeleteFormButton type="button" text="반려" disabled={expertApp.statusCd !== 295} onClick={() => setModal2(true)} />
-                                                        <UpdateFormButton type="button" text="승인" disabled={expertApp.statusCd !== 295} onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')} />
+                                                        {expertApp.statusCd === 295 && (
+                                                            <>
+                                                                <DeleteFormButton type="button" text="반려" onClick={() => setIsRejectModal(true)} />
+                                                                <UpdateFormButton type="button" text="승인" onClick={() => setIsApproveModalOpen(true)} />
+                                                            </>
+                                                        )}
+                                                        <DeleteFormButton type="button" text="반려" onClick={() => setIsRejectModal(true)} />
+                                                        <UpdateFormButton type="button" text="승인" onClick={() => setIsApproveModalOpen(true)} />
                                                     </div>
                                                 </TabPanel>
                                             
@@ -1010,7 +1007,7 @@ const ExpertListTable = () => {
                                                                 type="button"
                                                                 onClick={handelCloseDetail}
                                                             />
-                                                            <UpdateFormButton type="button" text="저장" onClick={handleSave} />
+                                                            <UpdateFormButton type="button" text="저장" onClick={() => setIsSaveModalOpen(true)} />
                                                         </div>
                                                     </div>
                                                 </TabPanel>
@@ -1023,8 +1020,18 @@ const ExpertListTable = () => {
                     </Dialog>
                 </Transition>
 
-                <Transition appear show={modal2} as={Fragment}>
-                    <Dialog as="div" open={modal2} onClose={handelCloseLog}>
+                {/* 추가정보 저장 모달 */}
+                <CheckModal
+                    isOpen={isSaveModalOpen}
+                    onClose={() => setIsSaveModalOpen(false)}
+                    onConfirm={() => {
+                        handleSave();
+                    }}
+                    type="save"
+                />
+
+                <Transition appear show={isRejectModal} as={Fragment}>
+                    <Dialog as="div" open={isRejectModal} onClose={handelCloseRejectModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -1049,22 +1056,37 @@ const ExpertListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton
-                                            handleCloseModal={handelCloseLog}
+                                            handleCloseModal={handelCloseRejectModal}
                                         />
-                                        <ModalTitle title="반려사유 입력" />
+                                        <ModalTitle title="반려 사유 입력" />
                                         <div className="p-4 sm:p-6">
                                             {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
-                                            <textarea
+                                            <FormField.TextArea
+                                                label="반려사유"
+                                                value={rejectReason}
+                                                onChange={(e) => setRejectReason(e.target.value)}
+                                                placeholder="반려사유를 입력하세요."
+                                                count={false}
+                                            />
+                                            {/* <textarea
                                                 className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                                 placeholder="반려사유를 입력하세요."
                                                 value={rejectReason}
                                                 onChange={(e) => setRejectReason(e.target.value)}
-                                            />
-                                            <div className="mt-4 flex justify-center sm:mt-6">
-                                                <CreateFormButton
+                                                
+                                            /> */}
+                                            <div className="mt-4 flex justify-center gap-2 sm:mt-6">
+                                                <ListFormButton
                                                     type="button"
-                                                    text="저장"
-                                                    onClick={handelCloseLog}
+                                                    text="취소"
+                                                    onClick={handelCloseRejectModal}
+                                                />
+                                                <DeleteFormButton
+                                                    type="button"
+                                                    text="반려"
+                                                    onClick={() => {
+                                                        setIsRejectModalOpen(true);
+                                                    }}
                                                 />
                                             </div>
                                         </div>
@@ -1074,15 +1096,27 @@ const ExpertListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-
+                
+                {/* 전문가 신청 승인 확인 모달 */}
                 <CheckModal
-                    isOpen={isUpdateModalOpen}
-                    onClose={() => setIsUpdateModalOpen(false)}
-                    onConfirm={() => {
-                        handleUpdateExpertAdditionalInfo();
-                        setShowDetails(false);
-                    }}
+                    isOpen={isApproveModalOpen}
+                    onClose={() => setIsApproveModalOpen(false)}
+                    onConfirm={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}
                     type="update"
+                    buttonText2="승인"
+                    title="전문가 신청 승인 확인"
+                    message="전문가 신청을 승인하시겠습니까?"
+                />
+                
+                {/* 반려 확인 모달 */}
+                <CheckModal
+                    isOpen={isRejectModalOpen}
+                    onClose={() => setIsRejectModalOpen(false)}
+                    onConfirm={handleRejectExpertStatus}
+                    type="delete"
+                    buttonText2="반려"
+                    title="전문가 신청 반려 확인"
+                    message="전문가 신청을 반려하시겠습니까?"
                 />
             </>
         </div>

@@ -94,6 +94,8 @@ export interface GetCompAppResponse {
     salesAmountNm: string;
     fileName: string;
     filePath: string;
+    statusCd: number;
+    statusNm: string;
 }
 
 /// 회원관리 - 기업 담당자

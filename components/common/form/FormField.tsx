@@ -179,12 +179,12 @@ export const FormField = {
                         value={props.value || ''}
                         onChange={handleChange}
                     />
-                    {!props.readOnly && (
-                        <div className="mt-1 flex items-center justify-between">
-                            <ErrorMessage message={error} />
-                            {(props.type === 'text' || !props.type) && count && <CharacterCount current={length} max={maxLength} />}
-                        </div>
-                    )}
+
+                    <div className="mt-1 flex items-center justify-between">
+                        <ErrorMessage message={error} />
+                        {(props.type === 'text' || !props.type) && count && <CharacterCount current={length} max={maxLength} />}
+                    </div>
+                    
                 </div>
             </div>
         );

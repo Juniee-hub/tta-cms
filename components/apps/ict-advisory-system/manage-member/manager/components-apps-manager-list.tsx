@@ -1,12 +1,7 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { useEffect, useState, Fragment } from 'react';
-import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
@@ -17,6 +12,8 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { ListFormButton, CreateFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
+import { EditButton } from '@/components/common/datatable/button';
 
 const defaultFilters = {
     adminId: '',
@@ -42,15 +39,9 @@ const ManagerListTable = () => {
     const [targetAdmin, setTargetAdmin] = useState<Admins | null>(null);
     const [targetTotalRecords, setTargetTotalRecords] = useState(0);
 
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-    const [targetSortStatus, setTargetSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
     const [modal, setModal] = useState(false);
+
+    const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
 
     const { postGetAdmins, postCreateAdminTransfer } = useApiAdvisorySystem();
 
@@ -60,37 +51,35 @@ const ManagerListTable = () => {
         { accessor: 'phoneNumber', title: '연락처' },
     ];
 
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [targetSearchType, setTargetSearchType] = useState<any>(cols[0].accessor);
-    const [search, setSearch] = useState('');
     const [targetSearch, setTargetSearch] = useState('');
 
     const columns = [
-        {
-            accessor: 'select',
-            title: '선택',
-            width: 75,
-            textAlign: 'center',
-            render: (row) => (
-                <div className="flex items-center justify-center">
-                    <label className="tta-checkbox -mt-5 ml-2">
-                        <input
-                            type="checkbox"
-                            className="h-4 w-4 cursor-pointer"
-                            checked={selectedAdmin === row}
-                            onChange={() => {
-                                if (selectedAdmin === row) {
-                                    setSelectedAdmin(null);
-                                } else {
-                                    setSelectedAdmin(row);
-                                }
-                            }}
-                        />
-                        <span className="tta-checkbox--checkmark"></span>
-                    </label>
-                </div>
-            ),
-        },
+        // {
+        //     accessor: 'select',
+        //     title: '선택',
+        //     width: 75,
+        //     textAlign: 'center',
+        //     render: (row) => (
+        //         <div className="flex items-center justify-center">
+        //             <label className="tta-checkbox -mt-5 ml-2">
+        //                 <input
+        //                     type="checkbox"
+        //                     className="h-4 w-4 cursor-pointer"
+        //                     checked={selectedAdmin === row}
+        //                     onChange={() => {
+        //                         if (selectedAdmin === row) {
+        //                             setSelectedAdmin(null);
+        //                         } else {
+        //                             setSelectedAdmin(row);
+        //                         }
+        //                     }}
+        //                 />
+        //                 <span className="tta-checkbox--checkmark"></span>
+        //             </label>
+        //         </div>
+        //     ),
+        // },
         {
             accessor: 'rowNum',
             title: '번호',
@@ -106,7 +95,7 @@ const ManagerListTable = () => {
         {
             accessor: 'adminId',
             title: '아이디',
-            // width: 150,
+            width: 300,
             textAlign: 'center',
         },
         {
@@ -124,7 +113,23 @@ const ManagerListTable = () => {
                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
             },
         },
-    ];
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => {
+                return (
+                    <div className="flex items-center justify-center">
+                        <EditButton text="수정" onClick={() => {
+                            setSelectedAdmin(row);
+                            setModal(true)
+                        }} />
+                    </div>
+                );
+            },
+        }
+    ] as DataTableColumn<Admins>[];
 
     const columns2 = [
         {
@@ -167,7 +172,7 @@ const ManagerListTable = () => {
         {
             accessor: 'adminId',
             title: '아이디',
-            // width: 75,
+            width: 150,
             textAlign: 'center',
         },
         {
@@ -185,7 +190,7 @@ const ManagerListTable = () => {
                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
             },
         },
-    ];
+    ] as DataTableColumn<Admins>[];
 
     const fetchAdminsData = async () => {
         let reqDTO: GetAdminsRequestDTO = {
@@ -240,6 +245,7 @@ const ManagerListTable = () => {
     };
 
     const handleCreateAdminTransfer = async () => {
+        setIsApproveModalOpen(false);
         await updateCreateAdminTransfer();
         setModal(false);
         setSelectedAdmin(null);
@@ -256,7 +262,6 @@ const ManagerListTable = () => {
 
     // 메인 검색 필터
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const handleSearch = () => {
@@ -288,11 +293,6 @@ const ManagerListTable = () => {
         setResetfilters(true);
         setPage(1);
     };
-
-    // // 필터나 페이지 변경 시 API 호출
-    // useEffect(() => {
-    //     fetchAdminsData();
-    // }, []);
 
     useEffect(() => {
         fetchAdminsData();
@@ -366,7 +366,13 @@ const ManagerListTable = () => {
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter label="아이디" value={filters.adminId} onChange={(value) => setFilters({ ...filters, adminId: value })} placeholder="아이디 검색어 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter
+                        label="아이디"
+                        value={filters.adminId}
+                        onChange={(value) => setFilters({ ...filters, adminId: value })}
+                        placeholder="아이디 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
 
                     <TextFilter
                         label="부서명"
@@ -385,9 +391,9 @@ const ManagerListTable = () => {
                     />
                 </SearchFilter>
 
-                <div className="mb-4 flex items-center justify-end gap-2">
+                {/* <div className="mb-4 flex items-center justify-end gap-2">
                     <CreateFormButton text="담당관리자 이관" onClick={() => setModal(true)} disabled={!selectedAdmin} />
-                </div>
+                </div> */}
 
                 <DataTableWrapper columns={columns} data={admins} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
@@ -472,7 +478,7 @@ const ManagerListTable = () => {
                                             <CreateFormButton
                                                 text="저장"
                                                 onClick={() => {
-                                                    handleCreateAdminTransfer();
+                                                    setIsApproveModalOpen(true);
                                                 }}
                                                 disabled={!targetAdmin || selectedAdmin?.adminId === targetAdmin?.adminId}
                                             />
@@ -483,6 +489,17 @@ const ManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                {/* 이관 확인 모달 */}
+                <CheckModal
+                    isOpen={isApproveModalOpen}
+                    onClose={() => setIsApproveModalOpen(false)}
+                    onConfirm={handleCreateAdminTransfer}
+                    type="update"
+                    title="관리자 이관 확인"
+                    message="관리자 이관 작업을 진행하시겠습니까?"
+                    buttonText2="확인"
+                />
             </>
         </div>
     );

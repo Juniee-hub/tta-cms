@@ -11,12 +11,14 @@ interface CheckModalProps {
     onClose: () => void;
     onConfirm: () => void;
     type: 'create' | 'update' | 'delete' | 'save' | 'etc';
+    buttonText1?: string;
+    buttonText2?: string;
     typeText?: string;
     title?: string;
     message?: React.ReactNode;
 }
 
-const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText }: CheckModalProps) => {
+const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText, buttonText1, buttonText2 }: CheckModalProps) => {
     return (
         <Transition appear show={isOpen} as={Fragment}>
             <Dialog as="div" open={isOpen} onClose={onClose}>
@@ -56,15 +58,15 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText
                                     )}
                                     <div className="mt-8 flex items-center justify-end gap-2">
                                         <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={onClose}>
-                                            취소
+                                            {buttonText1 ? buttonText1 : '취소'}
                                         </button>
                                         {type !== 'delete' ? (
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={onConfirm}>
-                                                확인
+                                                {buttonText2 ? buttonText2 : '확인'}
                                             </button>
                                         ) : (
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={onConfirm}>
-                                                삭제
+                                                {buttonText2 ? buttonText2 : '삭제'}
                                             </button>
                                         )}
                                     </div>

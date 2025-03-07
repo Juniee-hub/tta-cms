@@ -91,19 +91,17 @@ const EnterpriseListTable = () => {
 
     const [selectedCompany, setSelectedCompany] = useState<Comps | null>(null);
     const [showDetails, setShowDetails] = useState(false);
-    const [modal, setModal] = useState(false);
-    const [modal2, setModal2] = useState(false);
+    const [isHistoryModal, setIsHistoryModal] = useState(false);
+    const [isRejectModal, setIsRejectModal] = useState(false);
 
     const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, postGetRegionStatistics } = useApiAdvisorySystem();
     const [search, setSearch] = useState('');
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const [rejectReason, setRejectReason] = useState<string>('');
     const [regionStatistics, setRegionStatistics] = useState<any>(defaultStats);
 
-    const [numberStatus, setNumberStatus] = useState<295 | 296>(295);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -233,21 +231,21 @@ const EnterpriseListTable = () => {
     const handleRowClickLog = async (row) => {
         await fetchCompLog(row.compId);
         setSelectedCompany(row);
-        setModal(true);
+        setIsHistoryModal(true);
     };
 
     const handleInitCompLog = () => {
-        setModal(false);
+        setIsHistoryModal(false);
         setSelectedCompany(null);
         setLogPage(1);
         setLogPageSize(LOG_PAGE_SIZES[0]);
     };
 
-    const handleConfirmReject = () => {
+    const handleConfirmReject = (status: 295 | 296 | 297) => {
         if (!selectedCompany) return;
         const params = {
             compId: selectedCompany.compId,
-            status: numberStatus,
+            status: status,
             rejectReason: rejectReason,
         };
         const isValid = validateForm(UpdateCmsCompRejectReasonSchema, params);
@@ -255,20 +253,13 @@ const EnterpriseListTable = () => {
         setIsDeleteModalOpen(true);
     };
 
-    const handleConfirmAction = (status: 295 | 296, message: string) => {
-        setNumberStatus(status);
-        setRejectReason(message);
-        handleUpdateCompAppStatus(status, message);
-    };
-
-    const handleUpdateCompAppStatus = async (status: 295 | 296, message: string) => {
+    const handleUpdateCompAppStatus = async (status: 295 | 296 | 297, message: string) => {
         if (selectedCompany) {
-            // await updateCompAppStatus(selectedCompany.compId, numberStatus, rejectReason);
             await updateCompAppStatus(selectedCompany.compId, status, message);
         }
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
-        setModal2(false);
+        setIsRejectModal(false);
         setRejectReason('');
         fetchCompsData();
         setShowDetails(false);
@@ -357,12 +348,12 @@ const EnterpriseListTable = () => {
                         <input
                             type="checkbox"
                             className="h-4 w-4 cursor-pointer"
-                            checked={checkedComps.includes(row.compId)}
+                            checked={checkedComps.includes(row.compId as number)}
                             onChange={() => {
-                                if (checkedComps.includes(row.compId)) {
-                                    setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
+                                if (checkedComps.includes(row.compId as number)) {
+                                    setCheckedComps(checkedComps.filter((compId) => compId !== row.compId as number));
                                 } else {
-                                    setCheckedComps([...checkedComps, row.compId]);
+                                    setCheckedComps([...checkedComps, row.compId as number]);
                                 }
                             }}
                         />
@@ -429,7 +420,7 @@ const EnterpriseListTable = () => {
                 </div>
             ),
         },
-    ] as DataTableColumn[];
+    ] as DataTableColumn<Comps>[];
 
     const columns2 = [
         {
@@ -442,7 +433,7 @@ const EnterpriseListTable = () => {
             accessor: 'title',
             title: '자문주제',
             textAlign: 'center',
-            render: (row) => <div className="whitespace-normal break-words">{row.title}</div>,
+            render: (row) => <div className="whitespace-normal break-words">{row.title as string}</div>,
         },
         {
             accessor: 'name',
@@ -486,7 +477,7 @@ const EnterpriseListTable = () => {
                 </div>
             ),
         },
-    ] as DataTableColumn[];
+    ] as DataTableColumn<CompLog>[];
 
     return (
         <div className="panel mt-6">
@@ -547,8 +538,8 @@ const EnterpriseListTable = () => {
                     </table>
                 </div>
 
-                <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={handleInitCompLog}>
+                <Transition appear show={isHistoryModal} as={Fragment}>
+                    <Dialog as="div" open={isHistoryModal} onClose={handleInitCompLog}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -724,15 +715,26 @@ const EnterpriseListTable = () => {
                                                     setSelectedCompany(null);
                                                 }}
                                             />
-                                            <DeleteFormButton type="button" text="반려" onClick={() => setModal2(true)} />
-                                            <UpdateFormButton
-                                                type="button"
-                                                text="승인"
-                                                onClick={() => {
-                                                    handleConfirmAction(296, '');
-                                                    // setIsUpdateModalOpen(true);
-                                                }}
-                                            />
+
+                                            {compApp?.statusCd === 295 && (
+                                                <>
+                                                    <DeleteFormButton
+                                                        type="button"
+                                                        text="반려"
+                                                        onClick={() => {
+                                                            setIsRejectModal(true);
+                                                        }}
+                                                    />
+
+                                                    <UpdateFormButton
+                                                        type="button"
+                                                        text="승인"
+                                                        onClick={() => {
+                                                            setIsUpdateModalOpen(true);
+                                                        }}
+                                                    />
+                                                </>
+                                            )}
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -741,12 +743,12 @@ const EnterpriseListTable = () => {
                     </Dialog>
                 </Transition>
 
-                <Transition appear show={modal2} as={Fragment}>
+                <Transition appear show={isRejectModal} as={Fragment}>
                     <Dialog
                         as="div"
-                        open={modal2}
+                        open={isRejectModal}
                         onClose={() => {
-                            setModal2(false);
+                            setIsRejectModal(false);
                             setErrors({});
                         }}
                     >
@@ -775,7 +777,7 @@ const EnterpriseListTable = () => {
                                     <Dialog.Panel className="panel w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton
                                             handleCloseModal={() => {
-                                                setModal2(false);
+                                                setIsRejectModal(false);
                                                 setErrors({});
                                             }}
                                         />
@@ -795,7 +797,7 @@ const EnterpriseListTable = () => {
                                                 type="button"
                                                 text="취소"
                                                 onClick={() => {
-                                                    setModal2(false);
+                                                    setIsRejectModal(false);
                                                     setErrors({});
                                                 }}
                                             />
@@ -803,8 +805,7 @@ const EnterpriseListTable = () => {
                                                 type="button"
                                                 text="반려"
                                                 onClick={() => {
-                                                    setNumberStatus(295);
-                                                    handleConfirmReject();
+                                                    handleConfirmReject(297);
                                                 }}
                                             />
                                         </div>
@@ -816,14 +817,24 @@ const EnterpriseListTable = () => {
                 </Transition>
 
                 {/* 수정 확인 모달 */}
-                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateCompAppStatus} type="update" /> */}
+                <CheckModal
+                    isOpen={isUpdateModalOpen}
+                    onClose={() => setIsUpdateModalOpen(false)}
+                    onConfirm={() => handleUpdateCompAppStatus(296, '')}
+                    title="승인 확인"
+                    message="신청 내역을 승인하시겠습니까?"
+                    type="create"
+                />
+                
                 {/* 삭제 확인 모달 */}
                 <CheckModal
                     isOpen={isDeleteModalOpen}
                     onClose={() => setIsDeleteModalOpen(false)}
-                    onConfirm={() => handleUpdateCompAppStatus(295, rejectReason)}
+                    onConfirm={() => {
+                        handleUpdateCompAppStatus(297, rejectReason)
+                    }}
                     title="반려 확인"
-                    message="반려하시겠습니까?"
+                    message="신청 내역을 반려하시겠습니까?"
                     type="delete"
                 />
             </>
