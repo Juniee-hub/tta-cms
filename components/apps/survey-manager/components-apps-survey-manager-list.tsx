@@ -1,25 +1,24 @@
 'use client';
-import IconX from '@/components/icon/icon-x';
-import { useApiPortals } from '@/services/icts';
-import { SurveysItem } from '@/types/icts/types';
-import { Dialog, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { SurveyDetail, SurveyDetailOptions } from '@/types/icts/types';
-import { z } from 'zod';
-import { CreateCmsSurveySchema, UpdateCmsSurveyDetailSchema, UpdateCmsSurveySchema } from '@/types/apps/survey-manager/schema';
+import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteButton, EditButton, SecondaryButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
-import SearchFilter from '@/components/common/search/search-form';
-import { ButtonFilter } from '@/components/common/search/button-filter';
-import { TextFilter } from '@/components/common/search/text-filter';
-import { SelectFilter } from '@/components/common/search/select-filter';
-import { EditButton, DeleteButton, UnderlineButton, SecondaryButton } from '@/components/common/datatable/button';
-import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
+import SearchFilter from '@/components/common/search/search-form';
+import { SelectFilter } from '@/components/common/search/select-filter';
+import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import IconX from '@/components/icon/icon-x';
+import { useApiPortals } from '@/services/icts';
+import { CreateCmsSurveySchema, CreateCmsSurveyType, UpdateCmsSurveySchema, UpdateCmsSurveyType } from '@/types/apps/survey-manager/schema';
+import { SurveyDetail, SurveyDetailOptions, SurveysItem } from '@/types/icts/types';
+import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import 'flatpickr/dist/flatpickr.css';
+import { DataTableColumn } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 const defaultFormData = {
     surveyId: 0,
@@ -28,6 +27,7 @@ const defaultFormData = {
     guideText: '',
     category: 0,
     categoryName: '',
+    surveyName: '',
 };
 
 const defaultSurveyDetail: SurveyDetail & { etcYnId: number | null } = {
@@ -91,7 +91,6 @@ const SurveyManager = () => {
     const [surveyQuestionOptions, setSurveyQuestionOptions] = useState<any>([]);
 
     const [refreshKey, setRefreshKey] = useState(0);
-    const [errors, setErrors] = useState<Record<string, string>>({});
 
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
@@ -104,26 +103,25 @@ const SurveyManager = () => {
     const [isCreateDetailModalOpen, setIsCreateDetailModalOpen] = useState<boolean>(false);
     const [isUpdateDetailModalOpen, setIsUpdateDetailModalOpen] = useState<boolean>(false);
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    const field = e.path
-                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-                        .join('')
-                        .replace(/^\./, '');
-                    acc[field] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-            }
-            return false;
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateCmsSurveyType | UpdateCmsSurveyType>({
+        resolver: zodResolver(isEdit ? (UpdateCmsSurveySchema as any) : (CreateCmsSurveySchema as any)),
+        defaultValues: defaultFormData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
         }
-    };
+    });
 
     const fetchSurveyData = async (page: number) => {
         const requestData = {
@@ -190,7 +188,7 @@ const SurveyManager = () => {
 
             setFormData({
                 ...formData,
-                title: response.surveyName,
+                surveyName: response.surveyName,
                 surveyId: response.surveyId,
                 activeFlag: response.activeFlag,
                 guideText: response.guideText || '',
@@ -211,9 +209,6 @@ const SurveyManager = () => {
             surveyName: formData.title || '',
             guideText: formData.guideText || '',
         };
-
-        const isValid = validateForm(CreateCmsSurveySchema, request);
-        if (!isValid) return;
 
         try {
             const response = await postCreateSurvey(request);
@@ -236,9 +231,6 @@ const SurveyManager = () => {
             surveyName: formData.title,
             guideText: formData.guideText,
         };
-
-        const isValid = validateForm(UpdateCmsSurveySchema, request);
-        if (!isValid) return;
 
         try {
             const response = await postUpdateSurvey(request);
@@ -273,7 +265,6 @@ const SurveyManager = () => {
             setFormData(defaultFormData);
             setCategory(defaultFormData.category);
             setIsEdit(false);
-            setErrors({});
             fetchSurveyData(page);
         }, 200);
     };
@@ -287,7 +278,8 @@ const SurveyManager = () => {
     };
 
     const openEditDialog = async (row: SurveysItem) => {
-        await getSurveyInfo(row.surveyId);
+        const res = await getSurveyInfo(row.surveyId);
+        console.log(res);
         setIsEdit(true);
         setShowDialog(true);
     };
@@ -367,7 +359,6 @@ const SurveyManager = () => {
             setDeletedOptionIdList([]);
             setIsEdit(false);
             setSurveyId(0);
-            setErrors({});
             setRefreshKey(0);
         }, 200);
     };
@@ -425,9 +416,6 @@ const SurveyManager = () => {
                 surveyId: surveyId,
                 questions: surveyUpdateDetails,
             };
-
-            const isValid = validateForm(UpdateCmsSurveyDetailSchema, updateList);
-            if (!isValid) return;
 
             const response = await postUpdateSurveyDetail({
                 updateList: updateList,
@@ -732,6 +720,12 @@ const SurveyManager = () => {
         },
     ] as DataTableColumn<SurveysItem>[];
 
+    useEffect(() => {
+        if (isEdit) {
+            reset(formData);
+        }
+    }, [formData]);
+
     return (
         <>
             <div className="panel mt-6">
@@ -803,64 +797,75 @@ const SurveyManager = () => {
 
                                         <div className="">
                                             <>
-                                                <FormField.Select
-                                                    label="구분"
-                                                    name="category"
-                                                    placeholder="구분 선택"
-                                                    options={[{ codeId: 0, codeKrName: '구분 선택' }, ...surveyCategory].map((code) => ({
-                                                        label: code.codeKrName,
-                                                        value: code.codeId,
-                                                    }))}
-                                                    value={formData.category}
-                                                    onChange={(value) => {
-                                                        console.log(formData);
-                                                        setFormData((prev) => ({
-                                                            ...prev,
-                                                            categoryName: surveyCategory.find((code) => code.codeId === Number(value))?.codeKrName || '',
-                                                            category: Number(value),
-                                                        }));
-                                                        setCategory(Number(value));
-                                                    }}
-                                                    error={errors.category}
-                                                    required
-                                                />
-                                                <FormField.Input label="설문명" id="title" value={formData.title} onChange={handleInputChange} required error={errors.surveyName} />
-                                                <FormField.Input label="안내문구" id="guideText" value={formData.guideText} onChange={handleInputChange} required error={errors.guideText} />
-                                                <FormField.Radio
-                                                    label="활성화 여부"
-                                                    name="activeFlag"
-                                                    options={[
-                                                        { label: '사용', value: 'Y' },
-                                                        { label: '미사용', value: 'N' },
-                                                    ]}
-                                                    value={formData.activeFlag as 'Y' | 'N'}
-                                                    onChange={(value) => {
-                                                        setFormData((prev) => ({
-                                                            ...prev,
-                                                            activeFlag: value,
-                                                        }));
-                                                    }}
-                                                    error={errors.activeFlag}
-                                                />
+                                                <form onSubmit={onSubmit}>
+                                                    <FormField.Select
+                                                        label="구분"
+                                                        name="category"
+                                                        placeholder="구분 선택"
+                                                        options={[{ codeId: 0, codeKrName: '구분 선택' }, ...surveyCategory].map((code) => ({
+                                                            label: code.codeKrName,
+                                                            value: code.codeId,
+                                                        }))}
+                                                        value={formData.category}
+                                                        onChange={(value) => {
+                                                            const selectedCategory = Number(value);
+                                                            setValue('category', selectedCategory, { shouldValidate: true });
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                categoryName: surveyCategory.find((code) => code.codeId === selectedCategory)?.codeKrName || '',
+                                                                category: selectedCategory,
+                                                            }));
 
-                                                <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton type="button" onClick={handleCancelSurvey} text={isEdit ? '목록' : '취소'} />
-                                                    {isEdit ? (
-                                                        <UpdateFormButton
-                                                            type="submit"
-                                                            onClick={() => {
-                                                                setIsUpdateModalOpen(true);
-                                                            }}
-                                                        />
-                                                    ) : (
-                                                        <CreateFormButton
-                                                            type="submit"
-                                                            onClick={() => {
-                                                                setIsCreateModalOpen(true);
-                                                            }}
-                                                        />
-                                                    )}
-                                                </div>
+                                                            setCategory(selectedCategory);
+                                                        }}
+                                                        error={errors.category?.message}
+                                                        required
+                                                    />
+
+                                                    <FormField.Input
+                                                        label="설문명"
+                                                        id="surveyName"
+                                                        value={formData.surveyName}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('surveyName', e.target.value);
+                                                        }}
+                                                        required
+                                                        error={errors.surveyName?.message}
+                                                    />
+                                                    <FormField.Input
+                                                        label="안내문구"
+                                                        id="guideText"
+                                                        value={formData.guideText}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('guideText', e.target.value);
+                                                        }}
+                                                        required
+                                                        error={errors.guideText?.message}
+                                                    />
+                                                    <FormField.Radio
+                                                        label="활성화 여부"
+                                                        name="activeFlag"
+                                                        options={[
+                                                            { label: '사용', value: 'Y' },
+                                                            { label: '미사용', value: 'N' },
+                                                        ]}
+                                                        value={formData.activeFlag as 'Y' | 'N'}
+                                                        onChange={(value) => {
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                activeFlag: value,
+                                                            }));
+                                                        }}
+                                                        error={errors.activeFlag?.message}
+                                                    />
+
+                                                    <div className="mt-4 flex justify-end gap-2">
+                                                        <ListFormButton type="button" onClick={handleCancelSurvey} text={isEdit ? '목록' : '취소'} />
+                                                        {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                    </div>
+                                                </form>
                                             </>
                                         </div>
                                     </Dialog.Panel>
@@ -1108,7 +1113,6 @@ const SurveyManager = () => {
                                                     onClick={() => {
                                                         setSurveyPreviewModal(false);
                                                         setViewer(false);
-                                                        setErrors({});
                                                     }}
                                                     text="목록"
                                                 />
@@ -1127,23 +1131,7 @@ const SurveyManager = () => {
                                                     }}
                                                     text="질문추가"
                                                 />
-                                                {isEdit ? (
-                                                    <UpdateFormButton
-                                                        type="submit"
-                                                        onClick={() => {
-                                                            setIsUpdateDetailModalOpen(true);
-                                                        }}
-                                                        text="수정"
-                                                    />
-                                                ) : (
-                                                    <CreateFormButton
-                                                        type="submit"
-                                                        onClick={() => {
-                                                            setIsCreateDetailModalOpen(true);
-                                                        }}
-                                                        text="등록"
-                                                    />
-                                                )}
+                                                {isEdit ? <UpdateFormButton type="submit" text="수정" /> : <CreateFormButton type="submit" text="등록" />}
                                             </div>
                                         </div>
                                     </Dialog.Panel>

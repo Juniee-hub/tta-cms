@@ -509,7 +509,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     initData: formData.content || '',
                                                 }}
                                                 required
-                                                error={errors.content?.message}
+                                                // error={errors.content?.message}
                                             />
 
                                             <FormField.FileAttachmentForm

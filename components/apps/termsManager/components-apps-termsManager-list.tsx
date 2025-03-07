@@ -1,24 +1,24 @@
 'use client';
 
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { FormField } from '@/components/common/form/FormField';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { toast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
-import { CreatePrivacyPolicySchema, UpdatePrivacyPolicySchema } from '@/types/apps/termsManager/schema';
 import { DeletePrivacyRequest, PrivacyRequest, PrivacysRequest } from '@/types/parameters';
 import { PrivacyPolicy } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
+import { CreatePrivacyPolicySchema, CreatePrivacyPolicyType, UpdatePrivacyPolicySchema, UpdatePrivacyPolicyType } from '@/types/apps/termsManager/schema';
 import { Fragment, useEffect, useState } from 'react';
-import { z } from 'zod';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { toast } from '@/hooks/use-toast';
-
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const defaultValue = {
     privacyPolicyId: 0,
@@ -55,7 +55,6 @@ const TermsManagerListTable = () => {
     const [searchtype, setSearchType] = useState<any>('title');
 
     const [formData, setFormData] = useState(defaultValue);
-    const [errors, setErrors] = useState<Record<string, string>>({});
     const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy, postDeletePrivacy } = useApiPortals();
     const [filters, setFilters] = useState(defaultFilters);
 
@@ -63,24 +62,31 @@ const TermsManagerListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [delPrivacyId, setDelPrivacyId] = useState<number|null>(null);
+    const [delPrivacyId, setDelPrivacyId] = useState<number | null>(null);
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-                //console.log("error132: ",formattedErrors)
-            }
-            return false;
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreatePrivacyPolicyType | UpdatePrivacyPolicyType>({
+        resolver: zodResolver(showEditForm ? (UpdatePrivacyPolicySchema as any) : (CreatePrivacyPolicySchema as any)),
+        defaultValues: defaultValue,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (showEditForm) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
         }
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
     };
 
     const handleSearch = () => {
@@ -158,8 +164,6 @@ const TermsManagerListTable = () => {
     const openCreateValidModal = () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        const isValid = validateForm(CreatePrivacyPolicySchema, formData);
-        if (!isValid) return;
 
         setIsCreateModalOpen(true);
     };
@@ -167,8 +171,6 @@ const TermsManagerListTable = () => {
     const openEditValidModal = () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        const isValid = validateForm(UpdatePrivacyPolicySchema, formData);
-        if (!isValid) return;
 
         setIsUpdateModalOpen(true);
     };
@@ -230,7 +232,7 @@ const TermsManagerListTable = () => {
 
         try {
             await postDeletePrivacy(requestData);
-            
+
             setDelPrivacyId(null);
             fetchPrivacys();
             toast({
@@ -248,10 +250,9 @@ const TermsManagerListTable = () => {
 
     const handleCloseModal = () => {
         setModal(false);
-        
+
         setTimeout(() => {
             setFormData(defaultValue);
-            setErrors({});
         }, 200);
     };
 
@@ -294,10 +295,13 @@ const TermsManagerListTable = () => {
             textAlign: 'center',
             render: (record: PrivacyPolicy) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {
-                        setDelPrivacyId(record.privacyPolicyId);
-                        setIsDeleteModalOpen(true);
-                    }} />
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setDelPrivacyId(record.privacyPolicyId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
                     <EditButton text="수정" onClick={() => handleRowClick(record.privacyPolicyId)} />
                 </div>
             ),
@@ -315,11 +319,7 @@ const TermsManagerListTable = () => {
             <DataTableWrapper data={privacys} columns={columns} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={modal}
-                    onClose={handleCloseModal}
-                >
+                <Dialog as="div" open={modal} onClose={handleCloseModal}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -339,101 +339,121 @@ const TermsManagerListTable = () => {
 
                                     {showEditForm ? <ModalTitle title="개인정보 취급 동의서 수정" /> : <ModalTitle title="개인정보 취급 동의서 등록" />}
                                     <div>
-                                        <div className="pt-4">
-                                            <div className="mb-4 items-start justify-between">
-                                                <FormField.Input
-                                                    label="표출 우선순위"
-                                                    name="displayOrder"
-                                                    value={formData.displayOrder || ''}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
-                                                    count={false}
-                                                    required
-                                                    error={errors.displayOrder}
-                                                    minWidth='min-w-[7rem]'
-                                                />
+                                        <form onSubmit={onSubmit}>
+                                            <div className="pt-4">
+                                                <div className="mb-4 items-start justify-between">
+                                                    <FormField.Input
+                                                        label="표출 우선순위"
+                                                        id="displayOrder"
+                                                        type="number"
+                                                        value={formData.displayOrder}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('displayOrder', Number(e.target.value) || 0);
+                                                        }}
+                                                        required
+                                                        error={errors.displayOrder?.message}
+                                                        minWidth="min-w-[7rem]"
+                                                    />
+                                                </div>
+
+                                                <div className="mb-4 items-start justify-between">
+                                                    <FormField.Input
+                                                        label="타이틀"
+                                                        id="title"
+                                                        value={formData.title || ''}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('title', e.target.value);
+                                                        }}
+                                                        count={false}
+                                                        required
+                                                        error={errors.title?.message}
+                                                        minWidth="min-w-[7rem]"
+                                                    />
+                                                </div>
+
+                                                {showEditForm && (
+                                                    <div className="mb-4 items-start justify-between">
+                                                        <FormField.Input
+                                                            label="등록일"
+                                                            id="createdDate"
+                                                            value={formData.createdDate?.split('T')[0].split(' ')[0]}
+                                                            readOnly
+                                                            count={false}
+                                                            minWidth="min-w-[7rem]"
+                                                        />
+                                                    </div>
+                                                )}
+
+                                                {showEditForm && (
+                                                    <div className="mb-4 items-start justify-between">
+                                                        <FormField.Input label="등록자" name="creator" value={formData.creator} readOnly count={false} minWidth="min-w-[7rem]" />
+                                                    </div>
+                                                )}
+
+                                                {showEditForm && (
+                                                    <div className="mb-4 items-start justify-between">
+                                                        <FormField.Input
+                                                            label="마지막 수정일"
+                                                            id="updatedDate"
+                                                            value={formData.updatedDate?.split('T')[0].split(' ')[0]}
+                                                            readOnly
+                                                            count={false}
+                                                            minWidth="min-w-[7rem]"
+                                                        />
+                                                    </div>
+                                                )}
+
+                                                {showEditForm && (
+                                                    <div className="mb-4 items-start justify-between">
+                                                        <FormField.Input label="마지막 수정자" name="updater" value={formData.updater} readOnly count={false} minWidth="min-w-[7rem]" />
+                                                    </div>
+                                                )}
+
+                                                <div className="mb-4 items-start justify-between">
+                                                    <FormField.Radio
+                                                        label="표출여부"
+                                                        name="activeFlag"
+                                                        options={[
+                                                            { label: '표출함', value: 'Y' },
+                                                            { label: '표출안함', value: 'N' },
+                                                        ]}
+                                                        value={formData.activeFlag as 'Y' | 'N'}
+                                                        onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}
+                                                        required
+                                                        error={errors.activeFlag?.message}
+                                                        minWidth="min-w-[7rem]"
+                                                    />
+                                                </div>
+                                                <div className="mb-4 items-start justify-between gap-6">
+                                                    <FormField.WebEditor
+                                                        label="내용"
+                                                        id="content"
+                                                        value={formData.content}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
+                                                        required
+                                                        site="portal"
+                                                        editorConfig={{
+                                                            id: 'content',
+                                                            initData: formData.content,
+                                                        }}
+                                                        minWidth="min-w-[7rem]"
+                                                    />
+                                                </div>
                                             </div>
 
-                                            <div className="mb-4 items-start justify-between">
-                                                <FormField.Input
-                                                    label="타이틀"
-                                                    name="title"
-                                                    value={formData.title || ''}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                    count={false}
-                                                    required
-                                                    error={errors.title}
-                                                    minWidth='min-w-[7rem]'
-                                                />
-                                            </div>
-
-                                            {showEditForm && (
-                                                <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="등록일" name="createdDate" value={formData.createdDate?.split('T')[0].split(' ')[0]} readOnly count={false} minWidth='min-w-[7rem]' />
-                                                </div>
-                                            )}
-
-                                            {showEditForm && (
-                                                <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="등록자" name="creator" value={formData.creator} readOnly count={false} minWidth='min-w-[7rem]' />
-                                                </div>
-                                            )}
-
-                                            {showEditForm && (
-                                                <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="마지막 수정일" name="updatedDate" value={formData.updatedDate?.split('T')[0].split(' ')[0]} readOnly count={false} minWidth='min-w-[7rem]' />
-                                                </div>
-                                            )}
-
-                                            {showEditForm && (
-                                                <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="마지막 수정자" name="updater" value={formData.updater} readOnly count={false} minWidth='min-w-[7rem]'  />
-                                                </div>
-                                            )}
-
-                                            <div className="mb-4 items-start justify-between">
-                                                <FormField.Radio
-                                                    label="표출여부"
-                                                    name="activeFlag"
-                                                    options={[
-                                                        { label: '표출함', value: 'Y' },
-                                                        { label: '표출안함', value: 'N' },
-                                                    ]}
-                                                    value={formData.activeFlag as 'Y' | 'N'}
-                                                    onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}
-                                                    required
-                                                    error={errors.activeFlag}
-                                                    minWidth='min-w-[7rem]'
-                                                />
-                                            </div>
-                                            <div className="mb-4 items-start justify-between gap-6">
-                                                <FormField.WebEditor
-                                                    label="내용"
-                                                    name="content"
-                                                    value={formData.content}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-                                                    required
-                                                    site="portal"
-                                                    error={errors.content}
-                                                    editorConfig={{
-                                                        id: 'content',
-                                                        initData: formData.content,
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setModal(false);
                                                     }}
-                                                    minWidth='min-w-[7rem]'
                                                 />
+                                                {/* {showEditForm ? <UpdateFormButton type="button" onClick={handleCreatePrivacy} /> : <CreateFormButton type="button" onClick={handleUpdatePrivacy} />} */}
+                                                {showEditForm ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
-                                        </div>
-
-                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                            <ListFormButton
-                                                type="button"
-                                                onClick={() => {
-                                                    setModal(false);
-                                                    setErrors({});
-                                                }}
-                                            />
-                                            {/* {showEditForm ? <UpdateFormButton type="button" onClick={handleCreatePrivacy} /> : <CreateFormButton type="button" onClick={handleUpdatePrivacy} />} */}
-                                            {showEditForm ? <UpdateFormButton type="button" onClick={openEditValidModal} /> : <CreateFormButton type="button" onClick={openCreateValidModal} />}
-                                        </div>
+                                        </form>
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
