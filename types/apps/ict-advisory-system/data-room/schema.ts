@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 const cleanContent = (content: string) => {
     return content
-        .replace(/<[^>]*>/g, '') 
+        .replace(/<[^>]*>/g, '')
         .replace(/&nbsp;/g, '')
-        .trim(); 
+        .trim();
 };
 
 const fileInstanceSchema = z.custom<File>((val) => val instanceof File, { message: '유효한 파일이 아닙니다' });
@@ -28,7 +28,7 @@ export const CreateRepositoryRequestSchema = z.object({
         .refine((val) => val.length > 0, {
             message: '내용은 필수입니다',
         }),
-    downloadFlag: z.preprocess((val) => val === 'N' ? false : val, z.boolean().optional()),
+    downloadFlag: z.preprocess((val) => (val === 'N' ? false : val), z.boolean().optional()),
     files: z.array(fileOrImageSchema).optional(),
 });
 
@@ -44,10 +44,10 @@ export const UpdateRepositoryRequestSchema = z.object({
         .refine((val) => val.length > 0, {
             message: '내용은 필수입니다',
         }),
-    downloadFlag: z.preprocess((val) => val === 'N' ? false : val, z.boolean().optional()),
+    downloadFlag: z.preprocess((val) => (val === 'N' ? false : val), z.boolean().optional()),
     deleteFileIds: z.array(z.number().int().positive('삭제할 파일 ID는 양의 정수여야 합니다')).optional(),
     files: z.array(fileOrImageSchema).optional(),
 });
 
-export type CreateRepositoryRequestDTO = z.infer<typeof CreateRepositoryRequestSchema>;
-export type UpdateRepositoryRequestDTO = z.infer<typeof UpdateRepositoryRequestSchema>;
+export type CreateRepositoryRequestDTOSchema = z.infer<typeof CreateRepositoryRequestSchema>;
+export type UpdateRepositoryRequestDTOSchema = z.infer<typeof UpdateRepositoryRequestSchema>;

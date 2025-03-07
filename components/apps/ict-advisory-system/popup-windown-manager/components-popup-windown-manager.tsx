@@ -20,7 +20,7 @@ import { useSelector } from 'react-redux';
 import { z } from 'zod';
 
 import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter,  } from '@/components/common/search/text-filter';
+import { TextFilter } from '@/components/common/search/text-filter';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import { DatePickerPeriodFilter } from '@/components/common/search/datepicker-filter';
@@ -29,7 +29,6 @@ import { EditButton, DeleteButton, SecondaryButton } from '@/components/common/d
 import CheckModal from '@/components/common/modal/check-modal';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-
 
 const defaultFilters = {
     title: '',
@@ -160,7 +159,7 @@ const PopupWindownManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="flex justify-center items-center gap-2">
+                <div className="flex items-center justify-center gap-2">
                     <SecondaryButton text="미리보기" onClick={() => handlePreviewClick(row)} />
                 </div>
             ),
@@ -171,7 +170,7 @@ const PopupWindownManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="flex justify-center items-center gap-2">
+                <div className="flex items-center justify-center gap-2">
                     <DeleteButton text="삭제" onClick={() => handleSetDeleteRow(row)} />
                     <EditButton text="수정" onClick={() => handleEditClick(row)} />
                 </div>
@@ -265,7 +264,7 @@ const PopupWindownManagerListTable = () => {
 
         try {
             await postCreatePopupWindow(file, request);
-            setIsCreateModalOpen(false)
+            setIsCreateModalOpen(false);
             setModal2(false);
             handleResetData();
             fetchGetPopupWindow();
@@ -296,7 +295,7 @@ const PopupWindownManagerListTable = () => {
 
         try {
             await postUpdatePopupWindow(file, request);
-            setIsUpdateModalOpen(false)
+            setIsUpdateModalOpen(false);
             setModal2(false);
             handleResetData();
             fetchGetPopupWindow();
@@ -398,7 +397,6 @@ const PopupWindownManagerListTable = () => {
         setDeleteRow(row);
         setIsDeleteModalOpen(true);
     };
-    
 
     const handlePreviewClick = async (row) => {
         const request: GetPopupWindowDetailRequestDTO = {
@@ -409,14 +407,12 @@ const PopupWindownManagerListTable = () => {
         setPreviewModal(true);
     };
 
-
     const handleCloseModal = () => {
         setPreviewModal(false);
         setModal2(false);
         setTimeout(() => {
             handleResetData();
         }, 100);
-
     };
 
     const handleResetData = () => {
@@ -506,18 +502,8 @@ const PopupWindownManagerListTable = () => {
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter
-                        label="제목"
-                        placeholder="제목 검색어 입력"
-                        value={filters.title}
-                        onChange={(value) => setFilters({ ...filters, title: value })}
-                    />
-                    <TextFilter
-                        label="URL"
-                        placeholder="URL 검색어 입력"
-                        value={filters.url}
-                        onChange={(value) => setFilters({ ...filters, url: value })}
-                    />
+                    <TextFilter label="제목" placeholder="제목 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} />
+                    <TextFilter label="URL" placeholder="URL 검색어 입력" value={filters.url} onChange={(value) => setFilters({ ...filters, url: value })} />
                     <ButtonFilter
                         label="게시상태"
                         value={filters.activeFlag}
@@ -543,11 +529,7 @@ const PopupWindownManagerListTable = () => {
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal2} as={Fragment}>
-                    <Dialog
-                        as="div"
-                        open={modal2}
-                        onClose={handleCloseModal}
-                    >
+                    <Dialog as="div" open={modal2} onClose={handleCloseModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -693,18 +675,18 @@ const PopupWindownManagerListTable = () => {
                                         />
 
                                         <FormField.FileAttachmentFormWithPreview
-                                                label="이미지"
-                                                files={file}
-                                                setFiles={setFile}
-                                                error={errors.files}
-                                                setActiveDeleteFile={() => {}}
-                                                handleSetFileDeleteIds={() => {}}
-                                                required={true}
-                                                setValue={setValue}
-                                                register={register}
-                                                imagePreview={previewImage}
-                                                setImagePreview={setPreviewImage}
-                                            />
+                                            label="이미지"
+                                            files={file}
+                                            setFiles={setFile}
+                                            error={errors.files}
+                                            setActiveDeleteFile={() => {}}
+                                            handleSetFileDeleteIds={() => {}}
+                                            required={true}
+                                            setValue={setValue}
+                                            register={register}
+                                            imagePreview={previewImage}
+                                            setImagePreview={setPreviewImage}
+                                        />
 
                                         <FormField.WebEditor
                                             label="내용"
@@ -729,7 +711,6 @@ const PopupWindownManagerListTable = () => {
                                                 }}
                                             />
                                             {isEditMode ? <UpdateFormButton type="submit" onClick={openUpdateModal} /> : <CreateFormButton type="submit" onClick={openCreateModal} />}
-
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -739,11 +720,7 @@ const PopupWindownManagerListTable = () => {
                 </Transition>
 
                 <Transition appear show={previewmodal} as={Fragment}>
-                    <Dialog
-                        as="div"
-                        open={previewmodal}
-                        onClose={handleCloseModal}
-                    >
+                    <Dialog as="div" open={previewmodal} onClose={handleCloseModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
