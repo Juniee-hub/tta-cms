@@ -130,6 +130,7 @@ const IPblockManagerListTable = () => {
                 name: response.name,
                 permitFlag: response.permitFlag,
             });
+            reset(response);
 
             setIPmanagerModal(true);
             setIsEdit(true);
@@ -151,6 +152,7 @@ const IPblockManagerListTable = () => {
             if (response) {
                 fetchIpData(permitFlag);
                 setIPmanagerModal(false);
+                reset(defaultParams);
             }
         } catch (error) {
             console.error('Error:', error);
@@ -178,6 +180,7 @@ const IPblockManagerListTable = () => {
             if (response) {
                 fetchIpData(permitFlag);
                 setIPmanagerModal(false);
+                reset(defaultParams);
             }
         } catch (error) {
             console.error('Error:', error);
@@ -212,6 +215,7 @@ const IPblockManagerListTable = () => {
                 name: '',
                 permitFlag: 'Y',
             });
+            reset(defaultParams);
         }, 200);
     };
 

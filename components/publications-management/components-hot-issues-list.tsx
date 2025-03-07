@@ -14,6 +14,7 @@ const defaultParams = {
     mainSection: 35,
     subSection: 45,
     category: '',
+    categoryNm: '',
     year: new Date().toISOString().slice(0, 4),
     publishedDate: new Date().toISOString().slice(0, 7),
     title: '',

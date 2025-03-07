@@ -146,8 +146,9 @@ const TermsManagerListTable = () => {
 
         try {
             const response = await postGetPrivacy(requestData);
-            console.log('Fetched Privacy Policy:', response);
+            // console.log('Fetched Privacy Policy:', response);
             setFormData(response);
+            reset(response);
             setModal(true);
             setShowEditForm(true);
         } catch (error) {
@@ -253,6 +254,7 @@ const TermsManagerListTable = () => {
 
         setTimeout(() => {
             setFormData(defaultValue);
+            reset(defaultValue);
         }, 200);
     };
 

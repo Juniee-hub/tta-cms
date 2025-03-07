@@ -266,6 +266,7 @@ const SurveyManager = () => {
             setCategory(defaultFormData.category);
             setIsEdit(false);
             fetchSurveyData(page);
+            reset(defaultFormData);
         }, 200);
     };
 
@@ -360,6 +361,7 @@ const SurveyManager = () => {
             setIsEdit(false);
             setSurveyId(0);
             setRefreshKey(0);
+            reset(defaultFormData);
         }, 200);
     };
 

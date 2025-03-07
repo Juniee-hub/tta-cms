@@ -36,6 +36,7 @@ interface Params {
     mainSection: number;
     subSection: number;
     category: number;
+    categoryNm: string;
     year: number;
     publishedDate: string;
     title: string;
@@ -255,11 +256,29 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setFiles(record.files);
         try {
             const response = await postPublicationDetail({ publicationId: record.publicationId });
-            // setParams(response);
+            
+            // defaultParams의 키와 일치하는 값만 추출하여 params에 설정
+            const filteredResponse = Object.keys(defaultParams).reduce((acc, key) => {
+                if (key in response) {
+                    acc[key] = response[key] === null ? undefined : response[key];
+                }
+                return acc;
+            }, {});
+            const category = Number(category_list.find((item) => item.title === response.category)?.accessor);
+            const categoryNm = response.category;
+            
             setParams((prevParams: any) => ({
                 ...prevParams,
-                ...Object.fromEntries(Object.entries(response).map(([key, value]) => [key, value === null ? undefined : value])),
+                ...filteredResponse,
+                publicationId: response.publicationId, // publicationId는 필요하므로 추가
+                categoryNm: categoryNm,
+                category: category,
             }));
+            // setValue('category', category);
+
+            reset({...filteredResponse, category: category});
+            console.log({...filteredResponse, category: category});
+            
         } catch (error) {
             console.error('Error fetching publication detail:', error);
         }
@@ -322,6 +341,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
     const resetData = () => {
         setParams(defaultParams);
+        reset(defaultParams);
         setFiles([]);
         setDeleteFileIds([]);
         setEditmode(false);
@@ -474,10 +494,13 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 <FormField.Select
                                                     label="구분"
                                                     name="category"
-                                                    value={params.category || ''}
-                                                    onChange={(value: string) => setParams((prev) => ({ ...prev, category: value }))}
+                                                    value={params.categoryNm || ''}
+                                                    onChange={(value: string) => {
+                                                        setParams((prev) => ({ ...prev, categoryNm: value, category: Number(category_list.find((item) => item.title === value)?.accessor) }));
+                                                        setValue('category', Number(category_list.find((item) => item.title === value)?.accessor));
+                                                    }}
                                                     error={errors.category?.message}
-                                                    required={true}
+                                                    required={category_list.length > 0}
                                                     options={category_list.map((col) => ({ value: col.title, label: col.title }))}
                                                 />
                                             )}

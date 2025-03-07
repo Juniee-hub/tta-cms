@@ -524,7 +524,7 @@ const TTAStaffManagerListTable = () => {
                                                         handleBackToList();
                                                     }}
                                                 />
-                                                <CreateFormButton type="button" onClick={() => setIsRegisterModalOpen(true)} />
+                                                <CreateFormButton type="button" onClick={() => setIsRegisterModalOpen(true)} disabled={selectedUsers.length === 0} />
                                             </div>
                                         </Dialog.Panel>
                                     </Transition.Child>
