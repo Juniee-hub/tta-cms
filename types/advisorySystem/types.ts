@@ -1255,7 +1255,6 @@ export interface GetSurveysStatisticsResponse {
     }[];
 }
 
-
 // 콘텐츠 관리 - 메뉴 관리
 export interface GetMenusResponse {
     cmsMenuList: Menus[];

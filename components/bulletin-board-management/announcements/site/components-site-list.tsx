@@ -45,7 +45,6 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
-
     const defaultParams = {
         turn: '',
         title: '',
@@ -69,22 +68,22 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [openModal, setOpenModal] = useState<any>(false);
     const [isEdit, setIsEdit] = useState<any>(false);
-    
+
     const { postGetBoards, postGetBoard, postDeleteBoard, postCreateBoard, postUpdateBoard } = useApiPortals();
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
-    
+
     const [filters, setFilters] = useState(defaultFilters);
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-    
+
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [resetfilters, setResetfilters] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
-    
+
     const [formData, setFormData] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
-    
+
     const [files, setFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
@@ -95,14 +94,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         setValue,
         reset,
     } = useForm<AnnouncementFormType | AnnouncementUpdateFormType>({
-        resolver: zodResolver(isEdit ? AnnouncementUpdateFormSchema : AnnouncementFormSchema),
+        resolver: zodResolver(isEdit ? (AnnouncementUpdateFormSchema as any) : (AnnouncementFormSchema as any)),
         defaultValues: defaultParams,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = fixedFilters.keyword) => {
-
         if (keyword === '' && searchType !== 'createdDate') {
             searchType = '';
         }
@@ -136,13 +134,12 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const handleGetBoard = async (boardId: number) => {
-
         const request = {
             boardId: boardId,
             siteCodeId: siteCodeId,
             boardType: 12,
             faqClass: null,
-            }
+        };
 
         try {
             const response = await postGetBoard(request);
@@ -151,10 +148,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
             setValue('title', response.title);
             setValue('potShowFlag', response.potShowFlag as 'Y' | 'N');
-            setValue('content', response.content);
+            // setValue('content', response.content);
             setIsEdit(true);
             setOpenModal(true);
-    
         } catch (error) {
             console.error('Error fetching board details:', error);
         }
@@ -173,14 +169,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             faqClass: null,
             processStatus: null,
             activeFlag: 'Y',
-        }
+        };
 
         try {
             await postCreateBoard(files, request);
         } catch (error) {
             console.error('Error creating board:', error);
         }
-        
+
         fetchBoardData(page);
         handleReset();
     };
@@ -200,14 +196,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             processStatus: formData.processStatus,
             secretFlag: formData.secretFlag as 'Y' | 'N',
             deleteFileId: deleteFileIds,
-        }
+        };
 
         try {
             await postUpdateBoard(files, request);
         } catch (error) {
             console.error('Error updating board:', error);
         }
-        
+
         fetchBoardData(page);
         handleReset();
     };
@@ -215,17 +211,17 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const handleDelete = async () => {
         setIsDeleteModalOpen(false);
         setOpenModal(false);
-        
+
         const request: DeleteBoardRequest = {
             boardId: selectedBoardId,
-        }
+        };
 
         try {
             await postDeleteBoard(request);
         } catch (error) {
             console.error('Error deleting board:', error);
         }
-        
+
         fetchBoardData(page);
         handleReset();
     };
@@ -240,7 +236,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         handleGetBoard(boardId);
     };
 
-
     // file
     const handleSetFileDeleteIds = (fileId: number) => {
         setDeleteFileIds([...deleteFileIds, fileId]);
@@ -250,10 +245,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     // dext5
     const updateWebEditorContent = () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
-        setValue('content', editorContent);
+        // setValue('content', editorContent);
         formData.content = editorContent;
-    }
-
+    };
 
     const onSubmit = handleSubmit(async (data) => {
         if (isEdit) {
@@ -296,7 +290,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
     const handleReset = () => {
         setOpenModal(false);
-        
+
         setTimeout(() => {
             setIsEdit(false);
             setFormData(JSON.parse(JSON.stringify(defaultParams)));
@@ -306,7 +300,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
             setValue('title', '');
             setValue('potShowFlag', 'Y');
-            setValue('content', '');
+            // setValue('content', '');
             reset({});
         }, 200);
     };
@@ -346,7 +340,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             sortable: false,
             textAlign: 'center', // 헤더는 가운데 정렬
             render: (row) => (
-                <div className="truncate text-left min-w-[300px] max-w-[700px]" title={row.title}>{row.title}</div> // 너비 제한 추가
+                <div className="min-w-[300px] max-w-[700px] truncate text-left" title={row.title}>
+                    {row.title}
+                </div> // 너비 제한 추가
             ),
         },
         {
@@ -403,21 +399,28 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {
-                        setSelectedBoardId(row.boardId);
-                        setIsDeleteModalOpen(true);
-                    }} />
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedBoardId(row.boardId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
                     <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
                 </div>
             ),
         },
     ] as DataTableColumn<GetBoardsItem>[];
 
+    useEffect(() => {
+        setValue('files', files);
+    }, [files, setValue]);
+
     return (
         <div className="panel mt-6">
             <>
                 <PreviouslyButton text="이전으로" onClick={handleBack} />
-                
+
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <SearchConditionFilter
                         searchType={filters.searchType}
@@ -426,7 +429,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
                         onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
                         onKeyPress={handleKeyPress}
-
                         DateParams={['createdDate']}
                         startDate={startDate?.toISOString()}
                         endDate={endDate?.toISOString()}
@@ -439,10 +441,17 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-
                 <Transition appear show={openModal} as={Fragment}>
                     <Dialog as="div" open={openModal} onClose={handleReset} className="relative z-50">
-                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
                             <div className="fixed inset-0 bg-[black]/60" />
                         </Transition.Child>
 
@@ -489,7 +498,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 }}
                                                 required
                                             />
-                                            
+
                                             <FormField.WebEditor
                                                 label="내용"
                                                 name="content"
@@ -515,16 +524,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
                                             <div className="mt-8 flex items-center justify-end gap-2">
                                                 <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                                {/* {isEdit && <UpdateFormButton text="수정" type="submit" onClick={updateWebEditorContent} />}
-                                                {!isEdit && <CreateFormButton text="등록" type="submit" onClick={updateWebEditorContent} />} */}
-                                                {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {
-                                                    updateWebEditorContent();
-                                                    setIsUpdateModalOpen(true);
-                                                }} />}
-                                                {!isEdit && <CreateFormButton text="등록" type="button" onClick={() => {
-                                                    updateWebEditorContent();
-                                                    setIsCreateModalOpen(true);
-                                                }} />}
+
+                                                {isEdit ? <UpdateFormButton text="수정" type="submit" /> : <CreateFormButton text="등록" type="submit" />}
                                             </div>
                                         </form>
                                     </Dialog.Panel>
@@ -533,7 +534,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         </div>
                     </Dialog>
                 </Transition>
-
 
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
@@ -549,7 +549,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                     }}
                     type="delete"
                 />
-
             </>
         </div>
     );

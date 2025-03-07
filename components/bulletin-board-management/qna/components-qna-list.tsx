@@ -1,25 +1,21 @@
 'use client';
 
-import { IRootState } from '@/store';
-import { Dialog, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { useApiPortals } from '@/services/portals';
-import { GetBoardsItem, GetBoardsResponse } from '@/types/portals/types';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import { DeleteButton, EditButton } from '@/components/common/datatable/button';
-import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { FormField } from '@/components/common/form/FormField';
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { useApiPortals } from '@/services/portals';
 import { QnaCreateFormSchema, QnaCreateFormType } from '@/types/bulletin-board/schema';
-import { useForm } from 'react-hook-form';
+import { GetBoardsItem } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-
+import 'flatpickr/dist/flatpickr.css';
+import { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -38,7 +34,6 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsQAndAList = () => {
-
     const defaultParams = {
         boardId: 0,
         siteNameEng: '',
@@ -62,7 +57,6 @@ const ComponentsQAndAList = () => {
         answer: '',
     };
 
-    
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -71,18 +65,18 @@ const ComponentsQAndAList = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [openModal, setOpenModal] = useState<any>(false);
-    
+
     const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postCreateAnswers, postUpdateAnswer, postCreateQnaAnswers } = useApiPortals();
-    
+
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
-    
+
     const [isEdit, setIsEdit] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    
+
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
@@ -102,7 +96,6 @@ const ComponentsQAndAList = () => {
     });
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = filters.keyword) => {
-
         if (keyword === null) {
             setSearchType(null);
             searchType = null;
@@ -136,7 +129,6 @@ const ComponentsQAndAList = () => {
     };
 
     const handleGetBoard = async (boardId: number) => {
-
         const request = {
             boardId: boardId,
             siteCodeId: 2,
@@ -244,7 +236,6 @@ const ComponentsQAndAList = () => {
         }
     });
 
-
     const handleSearch = () => {
         fixedFilters = {
             searchType: filters.searchType,
@@ -274,7 +265,7 @@ const ComponentsQAndAList = () => {
 
     const handleReset = () => {
         setOpenModal(false);
-        
+
         setTimeout(() => {
             setIsEdit(false);
             setFormData(JSON.parse(JSON.stringify(defaultParams)));
@@ -295,7 +286,6 @@ const ComponentsQAndAList = () => {
         }
     }, [filters.searchType]);
 
-
     useEffect(() => {
         fetchBoardData(page);
     }, [page]);
@@ -311,7 +301,7 @@ const ComponentsQAndAList = () => {
         }
     }, [resetfilters]);
 
-    const columns=[
+    const columns = [
         {
             accessor: 'rowNum',
             title: '번호',
@@ -332,7 +322,9 @@ const ComponentsQAndAList = () => {
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                <div className="truncate text-left max-w-[500px]" title={row.title}>{row.title}</div>
+                <div className="max-w-[500px] truncate text-left" title={row.title}>
+                    {row.title}
+                </div>
             ),
         },
         {
@@ -359,9 +351,7 @@ const ComponentsQAndAList = () => {
             title: '답변달기',
             width: 125,
             textAlign: 'center',
-            render: (row) => (
-                <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />
-            ),
+            render: (row) => <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />,
         },
         {
             accessor: 'action1',
@@ -382,7 +372,6 @@ const ComponentsQAndAList = () => {
 
     return (
         <div className="panel mt-6">
-            
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
@@ -391,7 +380,6 @@ const ComponentsQAndAList = () => {
                     onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
                     onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
                     onKeyPress={handleKeyPress}
-
                     DateParams={['createdDate']}
                     startDate={startDate?.toISOString()}
                     endDate={endDate?.toISOString()}
@@ -400,15 +388,10 @@ const ComponentsQAndAList = () => {
                 />
             </SearchFilter>
 
-
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={openModal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={openModal}
-                    onClose={handleReset}
-                >
+                <Dialog as="div" open={openModal} onClose={handleReset}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -425,36 +408,13 @@ const ComponentsQAndAList = () => {
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleReset} />
-                                    <ModalTitle title='Q&A 관리 상세'/>
+                                    <ModalTitle title="Q&A 관리 상세" />
 
                                     <form onSubmit={onSubmit}>
-                                        <FormField.Input
-                                            label="등록일"
-                                            id="createdDate"
-                                            type="text"
-                                            value={formData.createdDate?.split('T')[0]}
-                                            readOnly
-                                        />
-                                        <FormField.Input
-                                            label="제목"
-                                            id="title"
-                                            type="text"
-                                            value={formData.title}
-                                            readOnly
-                                        />
-                                        <FormField.Input
-                                            label="작성자"
-                                            id="creator"
-                                            type="text"
-                                            value={formData.creator}
-                                            readOnly
-                                        />
-                                        <FormField.TextArea
-                                            label="Q 질문"
-                                            id="content"
-                                            value={formData.content}
-                                            readOnly
-                                        />
+                                        <FormField.Input label="등록일" id="createdDate" type="text" value={formData.createdDate?.split('T')[0]} readOnly />
+                                        <FormField.Input label="제목" id="title" type="text" value={formData.title} readOnly />
+                                        <FormField.Input label="작성자" id="creator" type="text" value={formData.creator} readOnly />
+                                        <FormField.TextArea label="Q 질문" id="content" value={formData.content} readOnly />
 
                                         <FormField.TextArea
                                             label="A 답변"
@@ -468,13 +428,13 @@ const ComponentsQAndAList = () => {
                                                 });
                                                 setValue('answer', e.target.value);
                                             }}
+                                            error={errors.answer?.message}
                                             required
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {setIsUpdateModalOpen(true)}} />}
-                                            {!isEdit && <CreateFormButton text="등록" type="button" onClick={() => {setIsCreateModalOpen(true)}} />}
+                                            {isEdit ? <UpdateFormButton text="수정" type="submit" /> : <CreateFormButton text="등록" type="submit" />}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
@@ -483,7 +443,6 @@ const ComponentsQAndAList = () => {
                     </div>
                 </Dialog>
             </Transition>
-
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />

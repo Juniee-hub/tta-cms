@@ -496,8 +496,6 @@ export interface GetCnsutStatisticsRequestDTO {
     type: string;
 }
 
-
-
 // 자문관리-설문관리
 export interface GetSurveysRequestDTO {
     title: string;

@@ -508,7 +508,9 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                             {/* <button 
                                 type="button" 
                                 className="tta-btn tta-btn--md tta-btn-primary"
-                                onClick={() => { handleSearch(search); }}
+                                onClick={() => {
+                                    handleSearch(search);
+                                }}
                             >
                                 검색
                             </button> */}

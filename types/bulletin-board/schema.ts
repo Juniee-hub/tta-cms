@@ -14,6 +14,14 @@ const FileTypeSchema = z.object({
     fileSize: z.number().optional(),
 });
 
+const fileInstanceSchema = z.custom<File>((val) => val instanceof File, { message: '유효한 파일이 아닙니다' });
+
+// Define a schema for stored file objects (existing files with fileId and fileName)
+const storedFileSchema = z.object({
+    fileId: z.number().positive('fileId는 필수 입력 항목입니다'),
+    fileName: z.string().min(1, 'fileName는 필수 입력 항목입니다'),
+});
+
 //#region 등록 - 공지사항
 export const AnnouncementFormSchema = z.object({
     // registDate: z.string().min(1, { message: '등록일을 선택해주세요' }).metadata({ label: '등록일' }),
@@ -33,31 +41,31 @@ export const AnnouncementFormSchema = z.object({
         })
         .describe('표출여부'),
 
-    content: z
-        .string({
-            required_error: '내용을 입력해주세요',
-        })
-        .min(1, { message: '내용을 입력해주세요' })
-        .describe('내용'),
+    // content: z
+    //     .string({
+    //         required_error: '내용을 입력해주세요',
+    //     })
+    //     .min(1, { message: '내용을 입력해주세요' })
+    //     .describe('내용'),
 
-    files: z.array(FileTypeSchema).optional().describe('첨부파일'),
+    files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
 });
 //#endregion
 
 //#region 수정 - 공지사항
 export const AnnouncementUpdateFormSchema = z.object({
-    boardId: z.number().describe('boardId'),
-    siteCodeId: z.number().describe('siteCodeId'),
+    // boardId: z.number().describe('boardId'),
+    // siteCodeId: z.number().describe('siteCodeId'),
     title: z
         .string()
         .min(1, { message: '제목을 입력해주세요' })
         .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
-    createdDate: z.string().describe('등록일'),
-    updatedDate: z.string().describe('수정일'),
-    creator: z.string().describe('작성자'),
-    creatorNm: z.string().describe('작성자명'),
+    // createdDate: z.string().describe('등록일'),
+    // updatedDate: z.string().describe('수정일'),
+    // creator: z.string().describe('작성자'),
+    // creatorNm: z.string().describe('작성자명'),
 
     potShowFlag: z
         .enum(['Y', 'N'], {
@@ -65,13 +73,16 @@ export const AnnouncementUpdateFormSchema = z.object({
         })
         .describe('표출여부'),
 
-    content: z
-        .string({
-            required_error: '내용을 입력해주세요',
-        })
-        .min(1, { message: '내용을 입력해주세요' })
-        .describe('내용'),
-    files: z.array(FileTypeSchema).optional().describe('첨부파일'),
+    // content: z
+    //     .string({
+    //         required_error: '내용을 입력해주세요',
+    //     })
+    //     .min(1, { message: '내용을 입력해주세요' })
+    //     .describe('내용'),
+    files: z
+        .array(z.union([fileInstanceSchema, storedFileSchema]))
+        .min(1, '파일 목록은 비어 있을 수 없습니다')
+        .default([]),
 
     deleteFileId: z.string().optional().describe('삭제할 파일 ID'),
 });
@@ -79,10 +90,7 @@ export const AnnouncementUpdateFormSchema = z.object({
 
 //#region 등록 - FAQ
 export const FaqFormSchema = z.object({
-    faqClass: z
-        .number({ required_error: '구분을 선택해주세요' })
-        .min(1, { message: '구분을 선택해주세요' })
-        .describe('faqClass'),
+    faqClass: z.number({ required_error: '구분을 선택해주세요' }).min(1, { message: '구분을 선택해주세요' }).describe('faqClass'),
 
     title: z
         .string({
@@ -125,10 +133,7 @@ export const FaqUpdateFormSchema = z.object({
     updatedDate: z.string().describe('수정일').optional(),
     creator: z.string().describe('작성자').optional(),
     creatorNm: z.string().describe('작성자명').optional(),
-    faqClass: z
-        .number({ required_error: '구분을 선택해주세요' })
-        .min(1, { message: '구분을 선택해주세요' })
-        .describe('faqClass'),
+    faqClass: z.number({ required_error: '구분을 선택해주세요' }).min(1, { message: '구분을 선택해주세요' }).describe('faqClass'),
     question: z.string().min(1, { message: 'FAQ 내용을 입력해주세요' }).describe('Q 내용'),
 
     answer: z
@@ -150,9 +155,9 @@ export const FaqUpdateFormSchema = z.object({
 export const QnaCreateFormSchema = z.object({
     answer: z
         .string()
-        .min(1, { message: 'FAQ 답변 내용을 입력해주세요.' })
-        .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
-        .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
+        .min(1, { message: 'Qna 답변 내용을 입력해주세요.' })
+        .max(1300, { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(1300), { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
         .describe('A 내용'),
 });
 //#endregion
@@ -166,23 +171,26 @@ export const DataRoomFormSchema = z.object({
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
 
-    content: z.string().min(1, { message: '내용을 입력해주세요' }).describe('자료설명'),
+    // content: z.string().min(1, { message: '내용을 입력해주세요' }).describe('자료설명'),
 
-    files: z.array(FileTypeSchema).optional().describe('첨부파일'),
+    files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
 });
 //#endregion
 
 //#region 수정 - 자료실
 export const DataRoomUpdateFormSchema = z.object({
-    boardId: z.number().describe('boardId'),
+    // boardId: z.number().describe('boardId'),
     title: z
         .string()
         .min(1, { message: '제목을 입력해주세요' })
         .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
-    content: z.string().min(1, { message: '내용을 입력해주세요' }).describe('자료설명'),
-    files: z.array(FileTypeSchema).optional().describe('첨부파일'),
+    // content: z.string().min(1, { message: '내용을 입력해주세요' }).describe('자료설명'),
+    files: z
+        .array(z.union([fileInstanceSchema, storedFileSchema]))
+        .min(1, '파일 목록은 비어 있을 수 없습니다')
+        .default([]),
     deleteFileId: z.string().optional().describe('삭제할 파일 ID'),
 });
 //#endregion

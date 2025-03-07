@@ -36,7 +36,6 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsDataRoomList = () => {
-
     const defaultParams = {
         boardId: 0,
         siteCodeId: 2,
@@ -92,21 +91,20 @@ const ComponentsDataRoomList = () => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
 
-
     const {
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
+        trigger,
     } = useForm<DataRoomFormType | DataRoomUpdateFormType>({
-        resolver: zodResolver(isEdit ? DataRoomUpdateFormSchema : DataRoomFormSchema),
+        resolver: zodResolver(isEdit ? (DataRoomUpdateFormSchema as any) : (DataRoomFormSchema as any)),
         defaultValues: defaultParams,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
-    
-    const fetchBoardData = async (page: number, searchType = searchtype, keyword = fixedFilters.keyword) => {
 
+    const fetchBoardData = async (page: number, searchType = searchtype, keyword = fixedFilters.keyword) => {
         if (keyword === null) {
             setSearchType(null);
             searchType = null;
@@ -140,7 +138,6 @@ const ComponentsDataRoomList = () => {
     };
 
     const handleGetBoard = async (boardId: number) => {
-
         const request = {
             boardId: boardId,
             siteCodeId: 2,
@@ -154,11 +151,10 @@ const ComponentsDataRoomList = () => {
             setFiles(response.files);
 
             setValue('title', response.title);
-            setValue('content', response.content);
+            // setValue('content', response.content);
 
             setIsEdit(true);
             setOpenModal(true);
-    
         } catch (error) {
             console.error('Error fetching board details:', error);
         }
@@ -248,21 +244,21 @@ const ComponentsDataRoomList = () => {
     };
 
     // dext5
-    const updateWebEditorContent = () => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
-        setValue('content', editorContent);
-        formData.content = editorContent;
-    }
-
+    // const updateWebEditorContent = () => {
+    //     const editorContent = (window as any).DEXT5.getBodyValue('content');
+    //     setValue('content', editorContent);
+    //     formData.content = editorContent;
+    // };
 
     const onSubmit = handleSubmit(async (data) => {
+        // updateWebEditorContent();
+
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {
             setIsCreateModalOpen(true);
         }
     });
-
 
     const handleSearch = () => {
         fixedFilters = {
@@ -293,7 +289,7 @@ const ComponentsDataRoomList = () => {
 
     const handleReset = () => {
         setOpenModal(false);
-        
+
         setTimeout(() => {
             setIsEdit(false);
             setFormData(JSON.parse(JSON.stringify(defaultParams)));
@@ -302,7 +298,7 @@ const ComponentsDataRoomList = () => {
             setDeleteFileIds([]);
 
             setValue('title', '');
-            setValue('content', '');
+            // setValue('content', '');
             reset({});
         }, 200);
     };
@@ -332,7 +328,7 @@ const ComponentsDataRoomList = () => {
         }
     }, [resetfilters]);
 
-    const columns=[
+    const columns = [
         {
             accessor: 'rowNum',
             title: '번호',
@@ -347,7 +343,9 @@ const ComponentsDataRoomList = () => {
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                <div className="truncate text-left max-w-[500px]" title={row.title}>{row.title}</div>
+                <div className="max-w-[500px] truncate text-left" title={row.title}>
+                    {row.title}
+                </div>
             ),
         },
         {
@@ -390,9 +388,12 @@ const ComponentsDataRoomList = () => {
         },
     ] as any;
 
+    useEffect(() => {
+        setValue('files', files);
+    }, [files, setValue]);
+
     return (
         <div className="panel mt-6">
-
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
@@ -401,7 +402,6 @@ const ComponentsDataRoomList = () => {
                     onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
                     onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
                     onKeyPress={handleKeyPress}
-
                     DateParams={['createdDate']}
                     startDate={startDate?.toISOString()}
                     endDate={endDate?.toISOString()}
@@ -448,7 +448,7 @@ const ComponentsDataRoomList = () => {
                                             required
                                             maxLength={200}
                                         />
-                                        
+
                                         <FormField.WebEditor
                                             label="내용"
                                             name="content"
@@ -459,7 +459,7 @@ const ComponentsDataRoomList = () => {
                                                 initData: formData.content || '',
                                             }}
                                             required
-                                            error={errors.content?.message}
+                                            // error={errors.content?.message}
                                         />
 
                                         <FormField.FileAttachmentForm
@@ -474,14 +474,7 @@ const ComponentsDataRoomList = () => {
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {
-                                                updateWebEditorContent();
-                                                setIsUpdateModalOpen(true);
-                                            }} />}
-                                            {!isEdit && <CreateFormButton text="등록" type="button" onClick={() => {
-                                                updateWebEditorContent();
-                                                setIsCreateModalOpen(true);
-                                            }} />}
+                                            {isEdit ? <UpdateFormButton text="수정" type="submit" /> : <CreateFormButton text="등록" type="submit" />}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
