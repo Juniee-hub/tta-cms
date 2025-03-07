@@ -156,12 +156,13 @@ const ComponentsFaqList = () => {
                 const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
                 setFormData(boardDetails);
 
+                const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
+
                 setValue('title', boardDetails?.title || '');
-                setValue('faqClass', Number(boardDetails?.faqClass));
+                setValue('faqClass', Number(_faqClass?.faqClassId));
                 setValue('question', boardDetails?.content || '');
                 setValue('answer', answersResponse[0]?.answer || '');
 
-                const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
                 if (boardDetails && answersResponse.length > 0) {
                     setFormData({
                         ...defaultParams,
@@ -244,7 +245,7 @@ const ComponentsFaqList = () => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
-        console.log({ isEdit });
+        console.log(formData);
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {

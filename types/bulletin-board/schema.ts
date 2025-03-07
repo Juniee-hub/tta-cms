@@ -79,7 +79,10 @@ export const AnnouncementUpdateFormSchema = z.object({
 
 //#region 등록 - FAQ
 export const FaqFormSchema = z.object({
-    faqClass: z.number().describe('faqClass'),
+    faqClass: z
+        .number({ required_error: '구분을 선택해주세요' })
+        .min(1, { message: '구분을 선택해주세요' })
+        .describe('faqClass'),
 
     title: z
         .string({
@@ -122,7 +125,10 @@ export const FaqUpdateFormSchema = z.object({
     updatedDate: z.string().describe('수정일').optional(),
     creator: z.string().describe('작성자').optional(),
     creatorNm: z.string().describe('작성자명').optional(),
-    faqClass: z.number().describe('faqClass'),
+    faqClass: z
+        .number({ required_error: '구분을 선택해주세요' })
+        .min(1, { message: '구분을 선택해주세요' })
+        .describe('faqClass'),
     question: z.string().min(1, { message: 'FAQ 내용을 입력해주세요' }).describe('Q 내용'),
 
     answer: z
