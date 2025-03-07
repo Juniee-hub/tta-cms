@@ -262,13 +262,13 @@ const AutoSendEmailHistoryListTable = () => {
                                         <div className="w-full overflow-x-auto">
                                             <table className="w-full table-fixed border">
                                                 <colgroup>
-                                                    <col style={{ width: 160, minWidth: 160 }} />
+                                                    <col style={{ width: 100, minWidth: 100 }} />
                                                     <col style={{ width: 160, minWidth: 160 }} />
                                                     <col style={{ width: 'auto', minWidth: 450 }} />
                                                 </colgroup>
                                                 <tbody>
                                                     <tr>
-                                                        <th rowSpan={6} className="border-r bg-gray-100 px-4 text-left">
+                                                        <th rowSpan={6} className="border-r bg-gray-100 px-4 text-center">
                                                             내역
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left">발신인</th>

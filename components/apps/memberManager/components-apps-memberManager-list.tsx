@@ -299,7 +299,7 @@ const MemberManagerListTable = () => {
                                                 </colgroup>
                                                 <tbody>
                                                     <tr>
-                                                        <th rowSpan={5} className="border-r bg-gray-100 px-4 text-left">
+                                                        <th rowSpan={5} className="border-r bg-gray-100 px-4 text-center">
                                                             TTA 통합회원정보
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left">회원ID</th>
@@ -323,9 +323,9 @@ const MemberManagerListTable = () => {
                                                     </tr>
 
                                                     <tr>
-                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-left">
+                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-center">
                                                             표준화 포탈
-                                                            <br /> 회원정보
+                                                            <br />회원정보
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left">연락처</th>
                                                         <td>
