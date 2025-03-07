@@ -3,8 +3,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 import { Fragment } from 'react';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
-
-
+import { CreateFormButton, DeleteFormButton, ListFormButton } from '../button/form';
 
 interface CheckModalProps {
     isOpen: boolean;
@@ -38,8 +37,10 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText
                         >
                             <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                 <ModalCloseButton handleCloseModal={onClose} />
-                                <ModalTitle title={title ? title : type === 'create' ? '등록 요청 확인' : type === 'save' ? '저장 요청 확인' : type === 'update' ? '수정 요청 확인' : '삭제 요청 확인'} />
-                                
+                                <ModalTitle
+                                    title={title ? title : type === 'create' ? '등록 요청 확인' : type === 'save' ? '저장 요청 확인' : type === 'update' ? '수정 요청 확인' : '삭제 요청 확인'}
+                                />
+
                                 <div className="">
                                     {message ? (
                                         <p>{message}</p>
@@ -57,10 +58,10 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText
                                         </p>
                                     )}
                                     <div className="mt-8 flex items-center justify-end gap-2">
-                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={onClose}>
-                                            {buttonText1 ? buttonText1 : '취소'}
-                                        </button>
-                                        {type !== 'delete' ? (
+                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={onClose}>
+                                            취소
+                                        </button> */}
+                                        {/* {type !== 'delete' ? (
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={onConfirm}>
                                                 {buttonText2 ? buttonText2 : '확인'}
                                             </button>
@@ -68,7 +69,9 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={onConfirm}>
                                                 {buttonText2 ? buttonText2 : '삭제'}
                                             </button>
-                                        )}
+                                        )} */}
+                                        <ListFormButton type="button" text="취소" onClick={onClose} />
+                                        {type !== 'delete' ? <CreateFormButton type="button" text="확인" onClick={onConfirm} /> : <DeleteFormButton type="button" onClick={onConfirm} />}
                                     </div>
                                 </div>
                             </Dialog.Panel>

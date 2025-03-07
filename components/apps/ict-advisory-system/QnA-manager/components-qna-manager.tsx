@@ -1,6 +1,7 @@
 'use client';
 
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
 import { FormField } from '@/components/common/form/FormField';
@@ -124,9 +125,10 @@ const QnAManagerListTable = () => {
             width: 250,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    {row.title as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                //     {row.title as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleRowClick(row)} className="text-left" text={row.title as ReactNode} />
             ),
         },
         {
@@ -405,9 +407,10 @@ const QnAManagerListTable = () => {
                     <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <div className="mb-4 mt-6 flex justify-end gap-2">
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={downloadQnAs}>
+                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={downloadQnAs}>
                         질문 목록 다운로드
-                    </button>
+                    </button> */}
+                    <SecondaryFormButton type="button" text="질문 목록 다운로드" onClick={downloadQnAs} />
                 </div>
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <Transition appear show={modal} as={Fragment}>
@@ -503,23 +506,25 @@ const QnAManagerListTable = () => {
 
                                             <div className="mt-8 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
                                                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
+                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
                                                         인쇄
                                                     </button>
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
                                                         답글 이메일 발송
-                                                    </button>
+                                                    </button> */}
+                                                    <SecondaryFormButton type="button" text="인쇄" />
+                                                    <SecondaryFormButton type="button" text="답글 이메일 발송" />
                                                 </div>
 
                                                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                        <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
-                                                        <DeleteFormButton type="button" text="답변삭제" onClick={handleAnswerDelete} />
+                                                    <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
+                                                    <DeleteFormButton type="button" text="답변삭제" onClick={handleAnswerDelete} />
                                                     {formData?.answerList?.length > 0 ? (
-                                                            <UpdateFormButton type="button" text="답변수정" onClick={handleAnswerEdit} />
-                                                        ) : (
-                                                            <CreateFormButton type="button" text="답변등록" onClick={handleCreateQnA} />
-                                                        )}
-                                                        {/* {formData?.answerList?.length > 0 ? (
+                                                        <UpdateFormButton type="button" text="답변수정" onClick={handleAnswerEdit} />
+                                                    ) : (
+                                                        <CreateFormButton type="button" text="답변등록" onClick={handleCreateQnA} />
+                                                    )}
+                                                    {/* {formData?.answerList?.length > 0 ? (
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAnswerEdit}>
                                                             답변수정
                                                         </button>

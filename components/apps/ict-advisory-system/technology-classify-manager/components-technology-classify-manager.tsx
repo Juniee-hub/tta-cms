@@ -43,6 +43,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 const defaultFilters = {
     keyword: '',
@@ -140,9 +141,10 @@ const TechnologyClassifyManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                    {row.codeNameKr as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                //     {row.codeNameKr as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickDetail(row)} text={row.codeNameKr as ReactNode} />
             ),
         },
         {
@@ -171,9 +173,10 @@ const TechnologyClassifyManagerListTable = () => {
             width: 75,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickCodeCateManage(row)}>
-                    {'관리' as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickCodeCateManage(row)}>
+                //     {'관리' as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickCodeCateManage(row)} text={'관리' as ReactNode} />
             ),
         },
     ];
@@ -244,9 +247,10 @@ const TechnologyClassifyManagerListTable = () => {
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateDetail(row)}>
-                    {row.codeNameKr as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateDetail(row)}>
+                //     {row.codeNameKr as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickMainCateDetail(row)} text={row.codeNameKr as ReactNode} />
             ),
         },
         {
@@ -261,9 +265,10 @@ const TechnologyClassifyManagerListTable = () => {
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateManage(row)}>
-                    {'관리' as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateManage(row)}>
+                //     {'관리' as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickMainCateManage(row)} text={'관리' as ReactNode} />
             ),
         },
         {
@@ -297,9 +302,10 @@ const TechnologyClassifyManagerListTable = () => {
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSubCateDetail(row)}>
-                    {row.codeNameKr as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSubCateDetail(row)}>
+                //     {row.codeNameKr as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickSubCateDetail(row)} text={row.codeNameKr as ReactNode} />
             ),
         },
         {

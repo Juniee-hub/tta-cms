@@ -14,6 +14,7 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { CnsutIdRequestDTO, GetInterruptionCnsutRequestDTO } from '@/types/advisorySystem/parameters';
 import { GetInterruptionCnsutDetailResponse, InterruptionCnsuts } from '@/types/advisorySystem/types';
 import { ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 interface TableRecord {
     no: number;
@@ -109,9 +110,10 @@ const CompanyListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                    {row.compName as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                //     {row.compName as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickDetail(row)} text={row.compName as ReactNode} />
             ),
         },
         {

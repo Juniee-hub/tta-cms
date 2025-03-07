@@ -28,6 +28,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 const menuTabs = [
     {
@@ -160,9 +161,10 @@ const DataRoomListTable = () => {
             width: 200,
             textAlign: 'left',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    {row.title}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                //     {row.title}
+                // </div>
+                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title} />
             ),
         },
         {
@@ -204,9 +206,10 @@ const DataRoomListTable = () => {
             width: 200,
             textAlign: 'left',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    {row.title}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                //     {row.title}
+                // </div>
+                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title} />
             ),
         },
         {

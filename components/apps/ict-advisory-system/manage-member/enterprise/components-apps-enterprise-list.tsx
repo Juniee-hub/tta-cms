@@ -17,7 +17,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { SecondaryButton } from '@/components/common/datatable/button';
+import { SecondaryButton, UnderlineButton } from '@/components/common/datatable/button';
 
 const defaultStats = {
     seoul: 0,
@@ -376,13 +376,15 @@ const EnterpriseListTable = () => {
             render: (row) =>
                 notApproveFlag === null ? (
                     // <div>{row.compName as ReactNode}</div>
-                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                        {row.compName as ReactNode}
-                    </div>
+                    // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    //     {row.compName as ReactNode}
+                    // </div>
+                    <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
                 ) : (
-                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                        {row.compName as ReactNode}
-                    </div>
+                    // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    //     {row.compName as ReactNode}
+                    // </div>
+                    <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
                 ),
         },
         {

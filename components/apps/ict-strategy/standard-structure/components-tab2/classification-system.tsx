@@ -13,6 +13,8 @@ import { Fragment } from 'react';
 import { FormField } from '@/components/common/form/FormField';
 import RegisterButton from '@/components/common/datatable/register-button';
 import ModifierData_Register from './data-modifier-register';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import { CreateFormButton, SecondaryFormButton } from '@/components/common/button/form';
 
 type LevelEntry = {
     entryId: number;
@@ -29,7 +31,7 @@ type LevelEntry = {
     acceptedYear: string;
     fusionService: number;
     displayOrder: number;
-}
+};
 
 const defaultFormData = {
     levelId: 0,
@@ -40,16 +42,16 @@ const defaultFormData = {
     levelId5: 0,
     levelId6: 0,
     levelId7: 0,
-    stdOrg1: "",
-    stdOrg2: "",
-    stdOrg3: "",
-    stdNum: "",
-    stdName: "",
-    stdDesc: "",
-    url: "",
-    acceptedYear: "",
-    fusionService: 0
-}
+    stdOrg1: '',
+    stdOrg2: '',
+    stdOrg3: '',
+    stdNum: '',
+    stdName: '',
+    stdDesc: '',
+    url: '',
+    acceptedYear: '',
+    fusionService: 0,
+};
 
 type ClassificationSystemProp = {
     onBack: () => void;
@@ -69,8 +71,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
     const [modelvalue, setModelValue] = useState<number>(0);
     const [levelvalue, setLevelValue] = useState<number>(0);
-    const { getModelDropDown, getLevelDropDown, getLevelEntrys, 
-        getFusionCodeId, updateEntry, deleteEntry, updateLevelEntrysDisplayOrder, createEntry } = useApiPortals();
+    const { getModelDropDown, getLevelDropDown, getLevelEntrys, getFusionCodeId, updateEntry, deleteEntry, updateLevelEntrysDisplayOrder, createEntry } = useApiPortals();
 
     const [mainCodeList, setMainCodeList] = useState<CodeIdFusionResponse>([]);
 
@@ -97,7 +98,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const validateForm = (schema, data, rowId) => {
         try {
             schema.parse(data);
-            setErrors(prevErrors => {
+            setErrors((prevErrors) => {
                 const newErrors = { ...prevErrors };
                 delete newErrors[rowId];
                 return newErrors;
@@ -109,8 +110,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     acc[e.path[0]] = e.message;
                     return acc;
                 }, {});
-                setErrors(prevErrors => ({ ...prevErrors, [rowId]: formattedErrors }));
-                console.log("formattedErrors ", formattedErrors)
+                setErrors((prevErrors) => ({ ...prevErrors, [rowId]: formattedErrors }));
+                console.log('formattedErrors ', formattedErrors);
             }
             return false;
         }
@@ -118,7 +119,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
     const handleDeleteRow = async (row: LevelEntry) => {
         const response = await deleteEntry({
-            entryId: row.entryId
+            entryId: row.entryId,
         });
 
         GetLevelEntrys(levelvalue);
@@ -126,19 +127,17 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
     const handleUpdateEntry = async (row: LevelEntry) => {
         const currentRecord = recordsData.find((record) => record.entryId === row.entryId);
-        
+
         if (!currentRecord) return;
 
         let fusionServiceValue = currentRecord.fusionService;
-        if (mainCodeList && mainCodeList.length > 0 && 
-            typeof currentRecord.fusionService === 'string' && 
-            isNaN(Number(currentRecord.fusionService))) {
-            const selectedCode = mainCodeList.find(code => code.codeNameKR === currentRecord.fusionService);
+        if (mainCodeList && mainCodeList.length > 0 && typeof currentRecord.fusionService === 'string' && isNaN(Number(currentRecord.fusionService))) {
+            const selectedCode = mainCodeList.find((code) => code.codeNameKR === currentRecord.fusionService);
             fusionServiceValue = selectedCode?.codeId || null;
         }
 
         const cleanValue = (value: string | null | undefined) => {
-            if (!value || value.trim() === "" || value.trim() === "\n") return "";
+            if (!value || value.trim() === '' || value.trim() === '\n') return '';
             return value.trim();
         };
 
@@ -161,29 +160,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
         GetLevelEntrys(levelvalue);
     };
 
-
     const swapRows = async (index1: number, index2: number) => {
         if (index2 < 0 || index2 >= recordsData.length) return;
-        
+
         const updatedData = [...recordsData];
-        
+
         // 서로의 displayOrder 값을 저장
         const order1 = updatedData[index1].displayOrder;
         const order2 = updatedData[index2].displayOrder;
-        
+
         // 실제 배열에서 항목 위치 교환
         [updatedData[index1], updatedData[index2]] = [updatedData[index2], updatedData[index1]];
-        
+
         // displayOrder 값 교환
         const request: UpdateLevelEntrysDisplayOrderRequest = [
             { entryId: updatedData[index1].entryId, displayOrder: order1 },
-            { entryId: updatedData[index2].entryId, displayOrder: order2 }
+            { entryId: updatedData[index2].entryId, displayOrder: order2 },
         ];
-        
+
         try {
             // API 호출
             await updateLevelEntrysDisplayOrder(request);
-            
+
             // 화면 업데이트
             setRecordsData(updatedData);
         } catch (error) {
@@ -199,9 +197,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             const response = await getModelDropDown({
                 upCodeId: 112,
             });
-            
-            setModelDropDown(response);
 
+            setModelDropDown(response);
         } catch (error) {
             console.error('Failed to get levels:', error);
         }
@@ -215,8 +212,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 lv: level,
                 upLevelId: upLevelId,
             });
-            
-            switch(level) {
+
+            switch (level) {
                 case 1:
                     setLevel1DropDown(response);
                     // 상위 레벨이 변경되면 하위 레벨 초기화
@@ -272,20 +269,19 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 levelId: levelvalue,
                 // levelId: levelvalue,
             });
-            
+
             if (response) {
                 setRecordsData(response);
             }
-            
         } catch (error) {
             console.error('Failed to get levels:', error);
         }
     };
-    
+
     useEffect(() => {
         GetModelClassification();
     }, []);
-    
+
     useEffect(() => {
         if (modelvalue > 0) {
             GetLevelDropDown(modelvalue, 1, null);
@@ -327,17 +323,17 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             GetLevelDropDown(modelvalue, 7, level6Value);
         }
     }, [level6Value]);
-    
-    const dropdown_model = modelDropDown.map(item => ({
+
+    const dropdown_model = modelDropDown.map((item) => ({
         value: String(item.modelId),
-        label: item.techDivName
+        label: item.techDivName,
     }));
 
     const fetchFusionCodeList = async () => {
         const requestData = {
             upCodeId: 119,
         };
-        
+
         try {
             const data = await getFusionCodeId(requestData);
             setMainCodeList(data);
@@ -367,11 +363,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             title: '표준화기구',
             textAlign: 'center',
             cellsClassName: 'bg-gray-100',
-            render: (row: LevelEntry) => (
-                <div className="w-full overflow-auto bg-gray-100">
-                    {row.stdOrg || ''}
-                </div>
-            )
+            render: (row: LevelEntry) => <div className="w-full overflow-auto bg-gray-100">{row.stdOrg || ''}</div>,
         },
         {
             accessor: 'stdOrg1',
@@ -379,26 +371,20 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdOrg1 ? 'border-red-500' : 'border-none'
-                    }`}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId
-                                ? { ...record, stdOrg1: e.target.innerText || null }
-                                : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdOrg1 || ''}
-                </div>
-                {errors[row.entryId]?.stdOrg1 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg1}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdOrg1 ? 'border-red-500' : 'border-none'}`}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg1: e.target.innerText || null } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdOrg1 || ''}
+                    </div>
+                    {errors[row.entryId]?.stdOrg1 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg1}</span>}
                 </>
-            )
+            ),
         },
         {
             accessor: 'stdOrg2',
@@ -406,26 +392,20 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                className={`w-full overflow-auto border p-1 ${
-                    errors[row.entryId]?.stdOrg1 ? 'border-red-500' : 'border-none'
-                }`}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId
-                                ? { ...record, stdOrg2: e.target.innerText || null }
-                                : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdOrg2 || ''}
-                </div>
-                {errors[row.entryId]?.stdOrg2 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg2}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdOrg1 ? 'border-red-500' : 'border-none'}`}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg2: e.target.innerText || null } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdOrg2 || ''}
+                    </div>
+                    {errors[row.entryId]?.stdOrg2 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg2}</span>}
                 </>
-            )
+            ),
         },
         {
             accessor: 'stdOrg3',
@@ -433,181 +413,149 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdOrg3 ? 'border-red-500' : 'border-none'
-                    }`}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId
-                                ? { ...record, stdOrg3: e.target.innerText || null }
-                                : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdOrg3 || ''}
-                </div>
-                {errors[row.entryId]?.stdOrg3 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg3}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdOrg3 ? 'border-red-500' : 'border-none'}`}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg3: e.target.innerText || null } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdOrg3 || ''}
+                    </div>
+                    {errors[row.entryId]?.stdOrg3 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg3}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'stdNum',
             title: '표준번호',
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdNum ? 'border-red-500' : 'border-none'
-                    }`}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdNum || ''}
-                </div>
-                {errors[row.entryId]?.stdNum && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdNum}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdNum ? 'border-red-500' : 'border-none'}`}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdNum || ''}
+                    </div>
+                    {errors[row.entryId]?.stdNum && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdNum}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'stdName',
             title: '표준명',
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdName ? 'border-red-500' : 'border-none'
-                    }`}
-                    style={{ lineHeight: '1.5', minWidth: '150px' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, stdName: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdName || ''}
-                </div>
-                {errors[row.entryId]?.stdName && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdName}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdName ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5', minWidth: '150px' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdName: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdName || ''}
+                    </div>
+                    {errors[row.entryId]?.stdName && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdName}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'stdDesc',
             title: '주요내용',
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.stdDesc ? 'border-red-500' : 'border-none'
-                    }`}
-                    style={{ lineHeight: '1.5', minWidth: '200px' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.stdDesc || ''}
-                </div>
-                {errors[row.entryId]?.stdDesc && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdDesc}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.stdDesc ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5', minWidth: '200px' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.stdDesc || ''}
+                    </div>
+                    {errors[row.entryId]?.stdDesc && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdDesc}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'url',
             title: '표준URL',
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                className={`w-full overflow-auto border p-1 ${
-                    errors[row.entryId]?.url ? 'border-red-500' : 'border-none'
-                }`}
-                    style={{ lineHeight: '1.5', maxWidth: '200px' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, url: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.url || ''}
-                </div>
-                {errors[row.entryId]?.url && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.url}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.url ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5', maxWidth: '200px' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, url: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.url || ''}
+                    </div>
+                    {errors[row.entryId]?.url && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.url}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'acceptedYear',
             title: '채택연도',
             textAlign: 'center',
             render: (row: LevelEntry) => (
                 <>
-                <div
-                    className={`w-full overflow-auto border p-1 ${
-                        errors[row.entryId]?.acceptedYear ? 'border-red-500' : 'border-none'
-                    }`}
-                    style={{ lineHeight: '1.5' }}
-                    contentEditable
-                    suppressContentEditableWarning={true}
-                    onBlur={(e) => {
-                        const updatedRecords = recordsData.map((record) =>
-                            record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText } : record
-                        );
-                        setRecordsData(updatedRecords);
-                    }}
-                >
-                    {row.acceptedYear || ''}
-                </div>
-                {errors[row.entryId]?.acceptedYear && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.acceptedYear}</span>}
+                    <div
+                        className={`w-full overflow-auto border p-1 ${errors[row.entryId]?.acceptedYear ? 'border-red-500' : 'border-none'}`}
+                        style={{ lineHeight: '1.5' }}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        onBlur={(e) => {
+                            const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText } : record));
+                            setRecordsData(updatedRecords);
+                        }}
+                    >
+                        {row.acceptedYear || ''}
+                    </div>
+                    {errors[row.entryId]?.acceptedYear && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.acceptedYear}</span>}
                 </>
-            )
+            ),
         },
-        { 
+        {
             accessor: 'fusionService',
-            title: '융합서비스', 
+            title: '융합서비스',
             textAlign: 'center',
             render: (row: LevelEntry) => (
-                <> 
+                <>
                     <div className="flex items-center justify-center border">
                         <select
-                            className={`form-select min-w-[200px] ${
-                                errors[row.entryId]?.fusionService ? 'border-red-500' : 'border-none'
-                            }`}
-                            value={mainCodeList && mainCodeList.length > 0 ? 
-                                mainCodeList.find(code => code.codeId === row.fusionService)?.codeNameKR || 
-                                row.fusionService || '' : ''}
+                            className={`form-select min-w-[200px] ${errors[row.entryId]?.fusionService ? 'border-red-500' : 'border-none'}`}
+                            value={mainCodeList && mainCodeList.length > 0 ? mainCodeList.find((code) => code.codeId === row.fusionService)?.codeNameKR || row.fusionService || '' : ''}
                             onChange={(e) => {
-                                const selectedCode = mainCodeList.find(code => code.codeNameKR === e.target.value);
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? 
-                                    { ...record, fusionService: selectedCode?.codeId || null } : 
-                                    record
-                                );
+                                const selectedCode = mainCodeList.find((code) => code.codeNameKR === e.target.value);
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, fusionService: selectedCode?.codeId || null } : record));
                                 setRecordsData(updatedRecords);
                             }}
                         >
-                            <option value="" hidden={true}>융합서비스 선택</option>
+                            <option value="" hidden={true}>
+                                융합서비스 선택
+                            </option>
                             {mainCodeList && mainCodeList.length > 0 ? (
                                 mainCodeList.map((code) => (
                                     <option key={code.codeNameKR} value={code.codeNameKR}>
@@ -615,13 +563,15 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                     </option>
                                 ))
                             ) : (
-                                <option value="" disabled>...</option>
+                                <option value="" disabled>
+                                    ...
+                                </option>
                             )}
                         </select>
                     </div>
                     {errors[row.entryId]?.fusionService && <span className="mt-1 text-sm text-red-500">융합서비스 선택은 필수입니다.</span>}
                 </>
-            )
+            ),
         },
         {
             accessor: 'order',
@@ -643,7 +593,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             title: '관리',
             render: (row, index) => (
                 <div className="flex gap-1">
-                    <button
+                    {/* <button
                         type="button"
                         className="tta-btn tta-btn--sm tta-btn-primary text-nowrap"
                         onClick={() => {
@@ -654,13 +604,19 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     </button>
                     <button type="button" className="tta-btn tta-btn--sm tta-btn-delete mx-auto text-nowrap" onClick={() => handleDeleteRow(row)}>
                         삭제
-                    </button>
+                    </button> */}
+                    <EditButton
+                        className="tta-btn tta-btn--sm tta-btn-primary text-nowrap"
+                        onClick={() => {
+                            handleUpdateEntry(row);
+                        }}
+                    />
+                    <DeleteButton className="tta-btn tta-btn--sm tta-btn-delete mx-auto text-nowrap" onClick={() => handleDeleteRow(row)} />
                 </div>
             ),
             textAlign: 'center',
         },
-    ] as DataTableColumn<LevelEntry>[]
-
+    ] as DataTableColumn<LevelEntry>[];
 
     return (
         <>
@@ -672,14 +628,18 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             분류체계
                         </label>
                         <div className="flex gap-2">
-                            <Select 
-                                value={modelvalue ? { 
-                                    value: String(modelvalue), 
-                                    label: modelDropDown.find(item => item.modelId === modelvalue)?.techDivName 
-                                } : { value: '', label: '분야값 선택' }}
+                            <Select
+                                value={
+                                    modelvalue
+                                        ? {
+                                              value: String(modelvalue),
+                                              label: modelDropDown.find((item) => item.modelId === modelvalue)?.techDivName,
+                                          }
+                                        : { value: '', label: '분야값 선택' }
+                                }
                                 placeholder="분야값 선택"
-                                options={dropdown_model} 
-                                isSearchable={false} 
+                                options={dropdown_model}
+                                isSearchable={false}
                                 onChange={(e) => {
                                     if (e) {
                                         setLevel1Value(0);
@@ -695,30 +655,34 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                     control: (base) => ({
                                         ...base,
                                         minWidth: '100px',
-                                        textAlign: 'center'
+                                        textAlign: 'center',
                                     }),
                                 }}
                             />
 
                             {level1DropDown.length > 0 && (
-                                <Select 
-                                    value={level1Value ? {
-                                        value: String(level1Value),
-                                        label: level1DropDown.find(item => item.levelId === level1Value)?.name
-                                    } : { value: '', label: '1차 분류값 선택' }}
+                                <Select
+                                    value={
+                                        level1Value
+                                            ? {
+                                                  value: String(level1Value),
+                                                  label: level1DropDown.find((item) => item.levelId === level1Value)?.name,
+                                              }
+                                            : { value: '', label: '1차 분류값 선택' }
+                                    }
                                     placeholder="1차 분류값 선택"
-                                    options={level1DropDown.map(item => ({
+                                    options={level1DropDown.map((item) => ({
                                         value: String(item.levelId),
-                                        label: item.name
+                                        label: item.name,
                                     }))}
-                                    isSearchable={false} 
+                                    isSearchable={false}
                                     onChange={(e) => {
                                         if (e) {
                                             setLevel1Value(0);
                                             setLevel2Value(0);
                                             setLevel3Value(0);
                                             setLevel4Value(0);
-                                            setLevel5Value(0);    
+                                            setLevel5Value(0);
                                             setLevel1Value(Number(e.value));
                                             setLevelValue(Number(e.value));
                                         }
@@ -727,24 +691,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         control: (base) => ({
                                             ...base,
                                             minWidth: '100px',
-                                            textAlign: 'center'
+                                            textAlign: 'center',
                                         }),
                                     }}
                                 />
                             )}
 
                             {level2DropDown.length > 0 && (
-                                <Select 
-                                    value={level2Value ? {
-                                        value: String(level2Value),
-                                        label: level2DropDown.find(item => item.levelId === level2Value)?.name
-                                    } : { value: '', label: '2차 분류값 선택' }}
+                                <Select
+                                    value={
+                                        level2Value
+                                            ? {
+                                                  value: String(level2Value),
+                                                  label: level2DropDown.find((item) => item.levelId === level2Value)?.name,
+                                              }
+                                            : { value: '', label: '2차 분류값 선택' }
+                                    }
                                     placeholder="2차 분류값 선택"
-                                    options={level2DropDown.map(item => ({
+                                    options={level2DropDown.map((item) => ({
                                         value: String(item.levelId),
-                                        label: item.name
+                                        label: item.name,
                                     }))}
-                                    isSearchable={false} 
+                                    isSearchable={false}
                                     onChange={(e) => {
                                         if (e) {
                                             setLevel2Value(0);
@@ -759,24 +727,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         control: (base) => ({
                                             ...base,
                                             minWidth: '100px',
-                                            textAlign: 'center'
+                                            textAlign: 'center',
                                         }),
                                     }}
                                 />
                             )}
 
                             {level3DropDown.length > 0 && (
-                                <Select 
-                                    value={level3Value ? {
-                                        value: String(level3Value),
-                                        label: level3DropDown.find(item => item.levelId === level3Value)?.name
-                                    } : { value: '', label: '3차 분류값 선택' }}
+                                <Select
+                                    value={
+                                        level3Value
+                                            ? {
+                                                  value: String(level3Value),
+                                                  label: level3DropDown.find((item) => item.levelId === level3Value)?.name,
+                                              }
+                                            : { value: '', label: '3차 분류값 선택' }
+                                    }
                                     placeholder="3차 분류값 선택"
-                                    options={level3DropDown.map(item => ({
+                                    options={level3DropDown.map((item) => ({
                                         value: String(item.levelId),
-                                        label: item.name
+                                        label: item.name,
                                     }))}
-                                    isSearchable={false} 
+                                    isSearchable={false}
                                     onChange={(e) => {
                                         if (e) {
                                             setLevel3Value(0);
@@ -790,24 +762,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         control: (base) => ({
                                             ...base,
                                             minWidth: '100px',
-                                            textAlign: 'center'
+                                            textAlign: 'center',
                                         }),
                                     }}
                                 />
                             )}
 
                             {level4DropDown.length > 0 && (
-                                <Select 
-                                    value={level4Value ? {
-                                        value: String(level4Value),
-                                        label: level4DropDown.find(item => item.levelId === level4Value)?.name
-                                    } : { value: '', label: '4차 분류값 선택' }}
+                                <Select
+                                    value={
+                                        level4Value
+                                            ? {
+                                                  value: String(level4Value),
+                                                  label: level4DropDown.find((item) => item.levelId === level4Value)?.name,
+                                              }
+                                            : { value: '', label: '4차 분류값 선택' }
+                                    }
                                     placeholder="4차 분류값 선택"
-                                    options={level4DropDown.map(item => ({
+                                    options={level4DropDown.map((item) => ({
                                         value: String(item.levelId),
-                                        label: item.name
+                                        label: item.name,
                                     }))}
-                                    isSearchable={false} 
+                                    isSearchable={false}
                                     onChange={(e) => {
                                         if (e) {
                                             setLevel4Value(0);
@@ -820,24 +796,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         control: (base) => ({
                                             ...base,
                                             minWidth: '100px',
-                                            textAlign: 'center'
+                                            textAlign: 'center',
                                         }),
                                     }}
                                 />
                             )}
 
                             {level5DropDown.length > 0 && (
-                                <Select 
-                                    value={level5Value ? {
-                                        value: String(level5Value),
-                                        label: level5DropDown.find(item => item.levelId === level5Value)?.name
-                                    } : { value: '', label: '5차 분류값 선택' }}
+                                <Select
+                                    value={
+                                        level5Value
+                                            ? {
+                                                  value: String(level5Value),
+                                                  label: level5DropDown.find((item) => item.levelId === level5Value)?.name,
+                                              }
+                                            : { value: '', label: '5차 분류값 선택' }
+                                    }
                                     placeholder="5차 분류값 선택"
-                                    options={level5DropDown.map(item => ({
+                                    options={level5DropDown.map((item) => ({
                                         value: String(item.levelId),
-                                        label: item.name
+                                        label: item.name,
                                     }))}
-                                    isSearchable={false} 
+                                    isSearchable={false}
                                     onChange={(e) => {
                                         if (e) {
                                             setLevel5Value(0);
@@ -849,24 +829,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         control: (base) => ({
                                             ...base,
                                             minWidth: '100px',
-                                            textAlign: 'center'
+                                            textAlign: 'center',
                                         }),
                                     }}
                                 />
                             )}
 
                             {level6DropDown.length > 0 && (
-                                <Select 
-                                    value={level6Value ? {
-                                        value: String(level6Value),
-                                        label: level6DropDown.find(item => item.levelId === level6Value)?.name
-                                    } : { value: '', label: '6차 분류값 선택' }}
+                                <Select
+                                    value={
+                                        level6Value
+                                            ? {
+                                                  value: String(level6Value),
+                                                  label: level6DropDown.find((item) => item.levelId === level6Value)?.name,
+                                              }
+                                            : { value: '', label: '6차 분류값 선택' }
+                                    }
                                     placeholder="6차 분류값 선택"
-                                    options={level6DropDown.map(item => ({
+                                    options={level6DropDown.map((item) => ({
                                         value: String(item.levelId),
-                                        label: item.name
+                                        label: item.name,
                                     }))}
-                                    isSearchable={false} 
+                                    isSearchable={false}
                                     onChange={(e) => {
                                         if (e) {
                                             setLevel6Value(0);
@@ -878,24 +862,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         control: (base) => ({
                                             ...base,
                                             minWidth: '100px',
-                                            textAlign: 'center'
+                                            textAlign: 'center',
                                         }),
                                     }}
                                 />
                             )}
 
                             {level7DropDown.length > 0 && (
-                                <Select 
-                                    value={level7Value ? {
-                                        value: String(level7Value),
-                                        label: level7DropDown.find(item => item.levelId === level7Value)?.name
-                                    } : { value: '', label: '7차 분류값 선택' }}
+                                <Select
+                                    value={
+                                        level7Value
+                                            ? {
+                                                  value: String(level7Value),
+                                                  label: level7DropDown.find((item) => item.levelId === level7Value)?.name,
+                                              }
+                                            : { value: '', label: '7차 분류값 선택' }
+                                    }
                                     placeholder="7차 분류값 선택"
-                                    options={level7DropDown.map(item => ({
+                                    options={level7DropDown.map((item) => ({
                                         value: String(item.levelId),
-                                        label: item.name
+                                        label: item.name,
                                     }))}
-                                    isSearchable={false} 
+                                    isSearchable={false}
                                     onChange={(e) => {
                                         if (e) {
                                             setLevel7Value(0);
@@ -907,28 +895,26 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         control: (base) => ({
                                             ...base,
                                             minWidth: '100px',
-                                            textAlign: 'center'
+                                            textAlign: 'center',
                                         }),
                                     }}
                                 />
                             )}
-
                         </div>
-                        <button 
-                            type="button" 
-                            className="tta-btn tta-btn--md tta-btn-primary"
-                            onClick={() => GetLevelEntrys(levelvalue)}
-                        >
+                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => GetLevelEntrys(levelvalue)}>
                             검색
-                        </button>
+                        </button> */}
+                        <CreateFormButton type="button" text="검색" onClick={() => GetLevelEntrys(levelvalue)} />
                     </div>
                     <div className="flex gap-2">
-                        <button type="button" onClick={onBackSearch} className="tta-btn tta-btn--md tta-btn-secondary">
+                        {/* <button type="button" onClick={onBackSearch} className="tta-btn tta-btn--md tta-btn-secondary">
                             표준번호로 검색
                         </button>
                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                             분류체계 선택
-                        </button>
+                        </button> */}
+                        <SecondaryFormButton type="button" text="표준번호로 검색" onClick={onBackSearch} />
+                        <CreateFormButton type="button" text="분류체계 선택" />
                     </div>
                 </div>
 
@@ -940,16 +926,13 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     />
                 </div>
 
-                <DataTableWrapper
-                    columns={columns}
-                    data={recordsData}
-                    paginationBool={false}
-                />
+                <DataTableWrapper columns={columns} data={recordsData} paginationBool={false} />
 
                 <div className="mt-5 flex justify-center">
-                    <button className="tta-btn tta-btn--md tta-btn-primary" onClick={onBack}>
+                    {/* <button className="tta-btn tta-btn--md tta-btn-primary" onClick={onBack}>
                         확인
-                    </button>
+                    </button> */}
+                    <CreateFormButton type="button" text="확인" onClick={onBack} />
                 </div>
 
                 <ModifierData_Register fetchData={() => GetLevelEntrys(levelvalue)} setModal={setModal} modal={modal} />

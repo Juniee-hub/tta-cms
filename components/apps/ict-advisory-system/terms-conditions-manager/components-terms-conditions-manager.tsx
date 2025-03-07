@@ -20,7 +20,7 @@ import {
 } from '@/types/advisorySystem/parameters';
 import { TextFilter } from '@/components/common/search/text-filter';
 import SearchFilter from '@/components/common/search/search-form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
 import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
 
@@ -435,9 +435,10 @@ const TermsConditionsManagerTab = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center">
-                    <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleGetPolicyForPastVersion(record.policyId)}>
+                    {/* <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleGetPolicyForPastVersion(record.policyId)}>
                         선택
-                    </button>
+                    </button> */}
+                    <EditButton text="선택" onClick={() => handleGetPolicyForPastVersion(record.policyId)} />
                 </div>
             ),
         },

@@ -22,6 +22,7 @@ import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -219,9 +220,10 @@ const FAQListTable = () => {
             // width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    {row.title as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                //     {row.title as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleRowClick(row)} className="text-left" text={row.title as ReactNode} />
             ),
         },
         {

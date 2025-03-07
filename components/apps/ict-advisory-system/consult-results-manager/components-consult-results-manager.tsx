@@ -41,6 +41,7 @@ import CheckModal from '@/components/common/modal/check-modal';
 import { useToast } from '@/hooks/use-toast';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 const menuTabs = [
     {
@@ -221,9 +222,10 @@ const AppConsultResultManagerListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
-                    {row.compName as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
+                //     {row.compName as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickAppDetail(row)} text={row.compName as ReactNode} />
             ),
         },
         {
@@ -1724,9 +1726,10 @@ const AppConsultResultManagerListTable = () => {
                                                                                     minHeight={250}
                                                                                 />
                                                                                 <div className={`mt-4 flex items-center justify-end gap-2`}>
-                                                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal2(false)}>
+                                                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal2(false)}>
                                                                                         닫기
-                                                                                    </button>
+                                                                                    </button> */}
+                                                                                    <ListFormButton type="button" text="닫기" onClick={() => setModal2(false)} />
                                                                                 </div>
                                                                             </div>
                                                                         </>

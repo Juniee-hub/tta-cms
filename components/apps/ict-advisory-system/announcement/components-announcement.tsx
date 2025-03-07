@@ -23,6 +23,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -89,9 +90,10 @@ const AnnouncementListTable = () => {
             width: 200,
             textAlign: 'left',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    {row.title as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                //     {row.title as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title as ReactNode} />
             ),
         },
         {
@@ -793,7 +795,7 @@ const AnnouncementListTable = () => {
                                                                         value={file.fileName}
                                                                         readOnly
                                                                     />
-                                                                    <button
+                                                                    {/* <button
                                                                         type="button"
                                                                         className="tta-btn tta-btn--md tta-btn-delete w-" // 버튼 너비 제한
                                                                         onClick={() => {
@@ -808,7 +810,20 @@ const AnnouncementListTable = () => {
                                                                         }}
                                                                     >
                                                                         삭제
-                                                                    </button>
+                                                                    </button> */}
+                                                                    <DeleteFormButton
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setFormData((prev) => ({
+                                                                                ...prev,
+                                                                                deleteFileIds: [...prev.deleteFileIds, file.fileId],
+                                                                                fileInfoResDTOs: prev.fileInfoResDTOs.filter((f) => f.fileId !== file.fileId),
+                                                                            }));
+                                                                            setFiles((prev) =>
+                                                                                prev.filter((f, index) => index !== files.findIndex((existingFile) => existingFile.fileId === file.fileId))
+                                                                            );
+                                                                        }}
+                                                                    />
                                                                 </div>
                                                             ))}
 

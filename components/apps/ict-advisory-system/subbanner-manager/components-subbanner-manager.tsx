@@ -1,6 +1,7 @@
 'use client';
 
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
@@ -62,9 +63,10 @@ const SubbannerManagerListTable = () => {
             textAlign: 'left',
             width: 200,
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    {row.title as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                //     {row.title as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title as ReactNode} />
             ),
         },
         // {

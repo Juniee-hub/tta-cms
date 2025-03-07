@@ -27,7 +27,6 @@ interface ManageDataWithId extends ManageData {
     id: string;
 }
 
-
 export const generateUUID = () => {
     // Fallback UUID generator
     return '550e8400-e29b-41d4-a716-446655440000'.replace(/[xy]/g, function (c) {
@@ -52,36 +51,52 @@ export const Dropdown_Type = [
     { accessor: '전체', value: 'all' },
     { accessor: '로드맵', value: 162 },
     { accessor: '전략맵', value: 163 },
-]
+];
 
 const Dropdown_Searchtype = [
     { accessor: '구분', value: '' },
     { accessor: '표준화 대상 기술명', value: 'target_tech_name' },
     { accessor: '중점 표준화 항목명', value: 'focused_std_item_name' },
-]
+];
 
 export let Dropdown_Field: any[] = [{ accessor: '분야', value: '' }];
 
 const ComponentsTab2 = () => {
-    const { getKeywordLinks, deleteKeywordLink, getIctPlanVersions, getIctPlanDetails, getViewModels,
-        getKeywordLink, updateViewModel, updateIconImg, updateColor, updateActiveFlag,
-        getModels, DownloadCSVFile, updateDisplayOrder, createModel, getLevelDropDown, getTechDivCode, DeleteModels } = useApiPortals();
-
+    const {
+        getKeywordLinks,
+        deleteKeywordLink,
+        getIctPlanVersions,
+        getIctPlanDetails,
+        getViewModels,
+        getKeywordLink,
+        updateViewModel,
+        updateIconImg,
+        updateColor,
+        updateActiveFlag,
+        getModels,
+        DownloadCSVFile,
+        updateDisplayOrder,
+        createModel,
+        getLevelDropDown,
+        getTechDivCode,
+        DeleteModels,
+    } = useApiPortals();
 
     useEffect(() => {
         const reqDTO: RequestCodeId = {
-            upCodeId: 112
-        }
-    
-        getTechDivCode(reqDTO).then(response => {
-            Dropdown_Field.push(...response.map(item => ({
-                accessor: item.codeKrName,
-                value: item.codeId
-            })));
+            upCodeId: 112,
+        };
+
+        getTechDivCode(reqDTO).then((response) => {
+            Dropdown_Field.push(
+                ...response.map((item) => ({
+                    accessor: item.codeKrName,
+                    value: item.codeId,
+                }))
+            );
             setTechDivCode(response);
         });
     }, []);
-
 
     const [keywordsData, setKeywordsData] = useState<KeywordLinkItem[]>([]);
     const [keywordData, setKeywordData] = useState<KeywordLinkItem | null>(null);
@@ -142,7 +157,6 @@ const ComponentsTab2 = () => {
     // rowNum을 추적하기 위한 state 추가
     const [lastRowNum, setLastRowNum] = useState(0);
 
-
     const [isKeywordLinkDeleteModalOpen, setIsKeywordLinkDeleteModalOpen] = useState(false);
     const [isRowDeleteModalOpen, setIsRowDeleteModalOpen] = useState(false);
 
@@ -151,40 +165,36 @@ const ComponentsTab2 = () => {
     // 컴포넌트 마운트 시 현재 데이터의 최대 rowNum을 설정
     useEffect(() => {
         if (data.length > 0) {
-            const maxRowNum = Math.max(...data.map(row => Number(row.id) || 0));
+            const maxRowNum = Math.max(...data.map((row) => Number(row.id) || 0));
             setLastRowNum(maxRowNum);
         }
     }, [data]);
-    
-    const loadKeywordLinks = async (page = currentPage, pageSize = itemsPerPage,
-        Fieldtype = fieldtype, Typetype = typetype, Searchtype = searchtype, Search = search) => {
 
+    const loadKeywordLinks = async (page = currentPage, pageSize = itemsPerPage, Fieldtype = fieldtype, Typetype = typetype, Searchtype = searchtype, Search = search) => {
         if (Typetype === 'all') {
-            Typetype = ''
+            Typetype = '';
         }
 
         if (techdivId && !Fieldtype) {
-            Fieldtype = techdivId
+            Fieldtype = techdivId;
         } else if (techdivId && Fieldtype) {
-            Fieldtype = techdivId
+            Fieldtype = techdivId;
         }
 
         const request = {
             techFieldId: Number(Fieldtype),
             subCodeId: Typetype,
             searchType: Searchtype,
-            keyword: Search
-        }
+            keyword: Search,
+        };
 
         try {
             const response = await getKeywordLinks(request, page - 1, pageSize);
 
-            const sortedResponse = response.content
-                .map((data, index) => ({
-                    ...data,
-                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-                }));
-
+            const sortedResponse = response.content.map((data, index) => ({
+                ...data,
+                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
+            }));
 
             setKeywordsData(sortedResponse); // Lấy array từ response.content
             setTotalRecords(response.totalElements);
@@ -250,13 +260,13 @@ const ComponentsTab2 = () => {
             schema.parse(data);
         } catch (err) {
             if (err instanceof z.ZodError) {
-                err.errors.forEach(e => {
+                err.errors.forEach((e) => {
                     errors[e.path[0]] = e.message;
                 });
             }
         }
-        if (!files.csvfile) errors.csvfile = "csv 파일이 없습니다.";
-        if (!files.iconfile) errors.iconfile = "아이콘 이미지 파일이 없습니다.";
+        if (!files.csvfile) errors.csvfile = 'csv 파일이 없습니다.';
+        if (!files.iconfile) errors.iconfile = '아이콘 이미지 파일이 없습니다.';
         setErrors(errors);
         return Object.keys(errors).length === 0;
     };
@@ -267,7 +277,7 @@ const ComponentsTab2 = () => {
             schema.parse(data);
         } catch (err) {
             if (err instanceof z.ZodError) {
-                err.errors.forEach(e => {
+                err.errors.forEach((e) => {
                     errors[e.path[0]] = e.message;
                 });
             }
@@ -276,29 +286,27 @@ const ComponentsTab2 = () => {
         return Object.keys(errors).length === 0;
     };
 
-
     const handleUpdateViewModel = async () => {
         try {
-            const request = viewModels.map(model => ({
+            const request = viewModels.map((model) => ({
                 codeId: model.codeId,
-                flag: model.flag
+                flag: model.flag,
             }));
             const response = await updateViewModel(request);
-            console.log('response api update view model', response)
-            fetchViewModels()
+            console.log('response api update view model', response);
+            fetchViewModels();
         } catch (error) {
             console.error('Failed to update view model:', error);
         }
     };
 
     const handleDelete = async () => {
-
         setIsKeywordLinkDeleteModalOpen(false);
 
         if (selectedRows.size === 0) return;
 
         const deleteRequest: DeleteKeywordLinkRequest = {
-            keywordLinkIds: Array.from(selectedRows).map(id => Number(id)) // Convert to number
+            keywordLinkIds: Array.from(selectedRows).map((id) => Number(id)), // Convert to number
         };
 
         try {
@@ -324,7 +332,7 @@ const ComponentsTab2 = () => {
     const handleSelectAll = () => {
         setSelectAll(!selectAll);
         if (!selectAll) {
-            const allIds = new Set(keywordsData.map(item => item.keywordLinkId));
+            const allIds = new Set(keywordsData.map((item) => item.keywordLinkId));
             setSelectedRows(allIds);
         } else {
             setSelectedRows(new Set());
@@ -332,7 +340,7 @@ const ComponentsTab2 = () => {
     };
 
     const handleSelectRow = (id: number) => {
-        setSelectedRows(prev => {
+        setSelectedRows((prev) => {
             const next = new Set(prev);
             if (next.has(id)) {
                 next.delete(id);
@@ -362,7 +370,6 @@ const ComponentsTab2 = () => {
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
-
     };
 
     const handleUploadClick = () => {
@@ -374,7 +381,7 @@ const ComponentsTab2 = () => {
     const labelStyle = 'w-32 text-right font-medium whitespace-nowrap';
     const handleCellClick = async (e: React.MouseEvent<HTMLElement>, data: KeywordLinkItem) => {
         e.preventDefault();
-        handlegetKeywordLink(data.keywordLinkId)
+        handlegetKeywordLink(data.keywordLinkId);
         // loadIctPlanVersions()
         // loadIctPlanDetails()
         // loadGetLevel()
@@ -402,7 +409,6 @@ const ComponentsTab2 = () => {
         } catch (error) {
             console.error('Failed to update active flag:', error);
         }
-
     };
 
     const handleAddRow = () => {
@@ -428,11 +434,11 @@ const ComponentsTab2 = () => {
             displayOrder: 0,
             color: '',
             activeFlag: 'N',
-            actions: false
+            actions: false,
         };
 
-        setData(prevData => [...prevData, newRow]);
-        setNewRowIds(prev => [...prev, String(newRowNum)]);
+        setData((prevData) => [...prevData, newRow]);
+        setNewRowIds((prev) => [...prev, String(newRowNum)]);
     };
 
     const handleCreateModel = async (row: ManageDataWithId) => {
@@ -440,7 +446,7 @@ const ComponentsTab2 = () => {
             const reqDTO: CreateModelRequest = {
                 techDivId: Number(row.techDivId),
                 color: row.color || '#000000',
-                activeFlag: 'Y'
+                activeFlag: 'Y',
             };
             const isValid = validateForm(CreateModelDataSchema, reqDTO, { csvfile, iconfile });
             if (!isValid) return;
@@ -448,32 +454,31 @@ const ComponentsTab2 = () => {
             await createModel(reqDTO, csvfile, iconfile);
             fetchGetModels();
 
-            setNewRowIds(prev => prev.filter(id => id !== row.id));
+            setNewRowIds((prev) => prev.filter((id) => id !== row.id));
             setIconFile(null);
             setCsvFile(null);
-
         } catch (error) {
             console.error('Failed to create model:', error);
-        }finally{
+        } finally {
             setIsLoading(false);
         }
     };
 
     const handleCancelNewRow = (rowId: string) => {
-        setData(prevData => prevData.filter(row => row.id !== rowId));
-        setNewRowIds(prev => prev.filter(id => id !== rowId));
-        setLastRowNum(prev => prev - 1); // rowNum 감소
+        setData((prevData) => prevData.filter((row) => row.id !== rowId));
+        setNewRowIds((prev) => prev.filter((id) => id !== rowId));
+        setLastRowNum((prev) => prev - 1); // rowNum 감소
     };
 
     const handleCheckDeleteRow = async (rowId: string) => {
-        setIsRow(rowId)
+        setIsRow(rowId);
         setIsRowDeleteModalOpen(true);
-    }
+    };
 
     const handleDeleteRow = async (rowId: string) => {
         setIsRowDeleteModalOpen(false);
         const request: DeleteModelRequest = {
-            modelId: Number(rowId)
+            modelId: Number(rowId),
         };
         await DeleteModels(request);
         setData((prevData) => prevData.filter((row) => row.id !== rowId));
@@ -489,12 +494,11 @@ const ComponentsTab2 = () => {
         const modelId = data[rowIndex].modelId;
         const color = value;
 
-        
         const request: UpdateColorRequest = {
             modelId: modelId,
             color: color,
         };
-        
+
         if (columnId === 'color' && modelId !== 0) {
             try {
                 const isValid = validateFormColor(CmsUpdateModelColorSchema, { modelId, color });
@@ -502,7 +506,6 @@ const ComponentsTab2 = () => {
 
                 await updateColor(request);
                 setErrorColor({});
-
             } catch (error) {
                 console.error('Failed to update color:', error);
             }
@@ -543,9 +546,9 @@ const ComponentsTab2 = () => {
     const handleDownloadClick = async (row) => {
         try {
             // API 호출
-            console.log('csvData')
+            console.log('csvData');
             const csvData = await DownloadCSVFile(row.original.modelId);
-            console.log('csvData', csvData)
+            console.log('csvData', csvData);
 
             // Blob 생성
             const blob = new Blob([csvData], { type: 'text/csv' });
@@ -564,18 +567,15 @@ const ComponentsTab2 = () => {
         }
     };
 
-
     const handlegetKeywordLink = async (keywordLinkId: number) => {
         const response = await getKeywordLink({
-            keywordLinkId: keywordLinkId
+            keywordLinkId: keywordLinkId,
         });
         setKeywordData(response);
-        console.log('response api keyword link', response)
+        console.log('response api keyword link', response);
     };
 
-
     const fetchGetModels = async () => {
-
         // 전체 데이터를 다시 불러오기 위해 useDateTable hook의 loadData 함수를 호출
         const modelsResponse = (await getModels({ upCodeId: 112 })) as unknown as DataModelsResponse[];
 
@@ -588,7 +588,7 @@ const ComponentsTab2 = () => {
                 techDivName: item.techDivName || '',
                 fileName: item.fileName,
                 filePath: item.filePath || '',
-                csvUpdatedDate: item.csvUpdatedDate.split("T")[0],
+                csvUpdatedDate: item.csvUpdatedDate.split('T')[0],
                 iconName: item.iconName,
                 iconPath: item.iconPath || '',
                 displayOrder: item.displayOrder,
@@ -598,12 +598,13 @@ const ComponentsTab2 = () => {
             }));
 
         // 데이터 상태 업데이트
-        setData(formattedData.map(item => ({
-            ...item,
-            id: generateUUID()
-        })));
-    }
-
+        setData(
+            formattedData.map((item) => ({
+                ...item,
+                id: generateUUID(),
+            }))
+        );
+    };
 
     const columns = useMemo<MRT_ColumnDef<ManageData>[]>(
         () => [
@@ -613,11 +614,7 @@ const ComponentsTab2 = () => {
                 header: '순서',
                 enableSorting: false,
                 enableFiltering: false,
-                Cell: ({ row }) => (
-                    <div className="whitespace-nowrap text-center">
-                        {row.index + 1}
-                    </div>
-                ),
+                Cell: ({ row }) => <div className="whitespace-nowrap text-center">{row.index + 1}</div>,
             },
             {
                 accessorKey: 'techDivName',
@@ -630,19 +627,21 @@ const ComponentsTab2 = () => {
 
                     if (!rowData.actions) {
                         return (
-                            <div className="w-32 flex flex-col items-center justify-center">
+                            <div className="flex w-32 flex-col items-center justify-center">
                                 <select
                                     value={rowData.techDivId || '-'}
                                     onChange={(e) => {
-                                        const selectedItem = techDivCode.find(item => item.codeId === Number(e.target.value));
+                                        const selectedItem = techDivCode.find((item) => item.codeId === Number(e.target.value));
                                         if (selectedItem) {
                                             handleCellChange(row.index, 'techDivName', selectedItem.codeKrName);
                                             handleCellChange(row.index, 'techDivId', String(selectedItem.codeId));
                                         }
                                     }}
-                                    className={`rounded border px-2 py-1 text-center w-full ${errors.techDivId ? 'border-red-500' : ''}`}
+                                    className={`w-full rounded border px-2 py-1 text-center ${errors.techDivId ? 'border-red-500' : ''}`}
                                 >
-                                    <option value="" hidden={true}>선택</option>
+                                    <option value="" hidden={true}>
+                                        선택
+                                    </option>
                                     {techDivCode.map((item) => (
                                         <option key={item.codeId} value={item.codeId}>
                                             {item.codeKrName}
@@ -654,11 +653,7 @@ const ComponentsTab2 = () => {
                         );
                     }
 
-                    return (
-                        <div className="w-32 flex items-center justify-center">
-                            {cell.getValue() as string}
-                        </div>
-                    );
+                    return <div className="flex w-32 items-center justify-center">{cell.getValue() as string}</div>;
                 },
             },
             {
@@ -677,15 +672,13 @@ const ComponentsTab2 = () => {
                             Papa.parse(file, {
                                 complete: (results) => {
                                     if (results.errors.length > 0) {
-                                        const errorMessages = results.errors.map(err =>
-                                            `Error at line ${err.row + 1}: ${err.message}`
-                                        ).join("\n");
+                                        const errorMessages = results.errors.map((err) => `Error at line ${err.row + 1}: ${err.message}`).join('\n');
 
                                         alert(`CSV Error:\n${errorMessages}`);
                                         if (fileInputRef.current) {
-                                            fileInputRef.current.value = "";
+                                            fileInputRef.current.value = '';
                                         }
-                                        setCsvFile(null)
+                                        setCsvFile(null);
                                         handleFileChange(e);
                                     } else {
                                         setCsvFile(file);
@@ -703,20 +696,38 @@ const ComponentsTab2 = () => {
                                 <div className="flex items-center justify-between">
                                     <p className="">{row.original.fileName}</p>
                                     <Box className="flex gap-1 pl-1">
-                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setExistFileName(row.original.fileName); setChangeFile(true) }}>
+                                        <Button
+                                            className="tta-btn tta-btn--sm tta-btn-primary"
+                                            onClick={() => {
+                                                setModelId(row.original.modelId);
+                                                setExistFileName(row.original.fileName);
+                                                setChangeFile(true);
+                                            }}
+                                        >
                                             파일변경
                                         </Button>
-                                        <Button className="tta-btn tta-btn--sm tta-btn-secondary" onClick={() => { handleDownloadClick(row) }}>
+                                        <Button
+                                            className="tta-btn tta-btn--sm tta-btn-secondary"
+                                            onClick={() => {
+                                                handleDownloadClick(row);
+                                            }}
+                                        >
                                             다운로드
                                         </Button>
-                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setShowTaleAI(true) }}>
+                                        <Button
+                                            className="tta-btn tta-btn--sm tta-btn-primary"
+                                            onClick={() => {
+                                                setModelId(row.original.modelId);
+                                                setShowTaleAI(true);
+                                            }}
+                                        >
                                             AI업데이트
                                         </Button>
                                     </Box>
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2">
-                                    <form className="flex items-center gap-4 w-full">
+                                    <form className="flex w-full items-center gap-4">
                                         <div className="flex-grow">
                                             <input
                                                 type="text"
@@ -729,10 +740,7 @@ const ComponentsTab2 = () => {
                                             {errors.csvfile && <ErrorMessage message={errors.csvfile} />}
                                         </div>
                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
-                                        <Button
-                                            className="tta-btn tta-btn-md tta-btn-primary"
-                                            onClick={() => fileInputRef.current?.click()}
-                                        >
+                                        <Button className="tta-btn tta-btn-md tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
                                             파일첨부
                                         </Button>
                                     </form>
@@ -748,11 +756,7 @@ const ComponentsTab2 = () => {
                 textAlign: 'center',
                 enableSorting: false,
                 enableFiltering: false,
-                Cell: ({ cell }) => (
-                    <div className="text-center">
-                        {cell.getValue() as string || '-'}
-                    </div>
-                ),
+                Cell: ({ cell }) => <div className="text-center">{(cell.getValue() as string) || '-'}</div>,
             },
             {
                 accessorKey: 'iconName',
@@ -779,7 +783,6 @@ const ComponentsTab2 = () => {
                             console.log('API 호출 결과:', response);
 
                             fetchGetModels();
-
                         } catch (error) {
                             console.error('API 호출 오류:', error);
                         }
@@ -813,18 +816,9 @@ const ComponentsTab2 = () => {
                                 </div>
                             )}
 
-                            <input
-                                type="file"
-                                ref={fileInputRef}
-                                onChange={handleFileSelect}
-                                accept="image/*"
-                                className="hidden"
-                            />
+                            <input type="file" ref={fileInputRef} onChange={handleFileSelect} accept="image/*" className="hidden" />
 
-                            <Button
-                                className="tta-btn tta-btn--sm tta-btn-primary"
-                                onClick={handleChangeClick}
-                            >
+                            <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={handleChangeClick}>
                                 {fileName ? '변경' : '첨부'}
                             </Button>
                         </div>
@@ -843,14 +837,7 @@ const ComponentsTab2 = () => {
                     const defaultColor = colorValue.startsWith('#') ? colorValue : `#${colorValue}`;
                     const finalColor = defaultColor === '#' ? '#000000' : defaultColor;
 
-                    return (
-                        <ColorPicker
-                            value={finalColor}
-                            onChange={(newColor) => handleCellChange(row.index, 'color', newColor)}
-                            showButton={true}
-                            errors={errorColor}
-                        />
-                    );
+                    return <ColorPicker value={finalColor} onChange={(newColor) => handleCellChange(row.index, 'color', newColor)} showButton={true} errors={errorColor} />;
                 },
                 size: 60,
             },
@@ -884,16 +871,10 @@ const ComponentsTab2 = () => {
                         <Box className="flex gap-1" style={{ justifyContent: 'center' }}>
                             {!row.original.actions ? (
                                 <>
-                                    <Button
-                                        className="tta-btn tta-btn--sm tta-btn-primary"
-                                        onClick={() => handleCreateModel(row.original as ManageDataWithId)}
-                                    >
+                                    <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleCreateModel(row.original as ManageDataWithId)}>
                                         저장
                                     </Button>
-                                    <Button
-                                        className="tta-btn tta-btn--sm tta-btn-secondary]"
-                                        onClick={() => handleCancelNewRow((row.original as ManageDataWithId).id)}
-                                    >
+                                    <Button className="tta-btn tta-btn--sm tta-btn-secondary]" onClick={() => handleCancelNewRow((row.original as ManageDataWithId).id)}>
                                         취소
                                     </Button>
                                 </>
@@ -917,7 +898,7 @@ const ComponentsTab2 = () => {
                                             setCurrentPage(1);
                                             setFieldType(row.original.techDivId);
                                             setTechDivId(row.original.techDivId);
-                                            loadKeywordLinks(currentPage, itemsPerPage, row.original.techDivId, '', '', '')
+                                            loadKeywordLinks(currentPage, itemsPerPage, row.original.techDivId, '', '', '');
                                             setShowRoadMap(true);
                                         }}
                                         className="tta-btn tta-btn--sm tta-btn-secondary"
@@ -943,8 +924,8 @@ const ComponentsTab2 = () => {
 
     const fetchViewModels = async () => {
         const response = await getViewModels({ upCodeId: 151 });
-        setViewModels(response)
-    }
+        setViewModels(response);
+    };
 
     useEffect(() => {
         fetchViewModels();
@@ -966,7 +947,7 @@ const ComponentsTab2 = () => {
         try {
             const updateRequests = reorderedData.map((item, index) => ({
                 modelId: item.modelId,
-                displayOrder: index + 1
+                displayOrder: index + 1,
             }));
 
             await updateDisplayOrder(updateRequests);
@@ -979,15 +960,15 @@ const ComponentsTab2 = () => {
     // 초기 데이터 로드를 위한 useEffect 추가
     useEffect(() => {
         const loadInitialData = async () => {
-            const response = await getModels({upCodeId: 112});
-            const formattedData = response.map(item => ({
+            const response = await getModels({ upCodeId: 112 });
+            const formattedData = response.map((item) => ({
                 id: generateUUID(),
                 modelId: item.modelId,
                 techDivId: item.techDivId,
                 techDivName: item.techDivName || '',
                 fileName: item.fileName,
                 filePath: item.filePath || '',
-                csvUpdatedDate: item.csvUpdatedDate.split("T")[0],
+                csvUpdatedDate: item.csvUpdatedDate.split('T')[0],
                 iconName: item.iconName,
                 iconPath: item.iconPath || '',
                 displayOrder: item.displayOrder,
@@ -1007,12 +988,14 @@ const ComponentsTab2 = () => {
                     <div className="mb-4 flex items-center justify-between">
                         <h1 className="text-xl font-bold text-gray-900">데이터 목록</h1>
                         <div className="flex gap-2">
-                            <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModifierData(true)}>
+                            {/* <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModifierData(true)}>
                                 데이터 수정
                             </button>
                             <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAddRow}>
                                 분야 추가
-                            </button>
+                            </button> */}
+                            <UpdateFormButton type="button" text="데이터 수정" onClick={() => setModifierData(true)} />
+                            <CreateFormButton type="button" text="분야 추가" onClick={handleAddRow} />
                         </div>
                     </div>
                     <div className="relative w-full overflow-x-auto">
@@ -1031,11 +1014,7 @@ const ComponentsTab2 = () => {
                                     const { draggingRow, hoveredRow } = table.getState();
                                     if (hoveredRow && draggingRow) {
                                         const newData = [...data];
-                                        newData.splice(
-                                            (hoveredRow as MRT_Row<ManageData>).index,
-                                            0,
-                                            newData.splice(draggingRow.index, 1)[0]
-                                        );
+                                        newData.splice((hoveredRow as MRT_Row<ManageData>).index, 0, newData.splice(draggingRow.index, 1)[0]);
                                         handleOrderUpdate(newData);
                                     }
                                 },
@@ -1056,7 +1035,6 @@ const ComponentsTab2 = () => {
                             }}
                         />
                     </div>
-                    
                     <br />
                     <h1 className="text-xl font-bold text-gray-900">데이터 시각화 형태</h1>
                     <div className="w-full">
@@ -1089,11 +1067,7 @@ const ComponentsTab2 = () => {
                                                     name={`block-${model.codeId}`}
                                                     // className="form-radio text-blue-600"
                                                     checked={model.flag === 'Y'}
-                                                    onChange={() => setViewModels(prevViewModels =>
-                                                        prevViewModels.map(vm =>
-                                                            vm.codeId === model.codeId ? { ...vm, flag: 'Y' } : vm
-                                                        )
-                                                    )}
+                                                    onChange={() => setViewModels((prevViewModels) => prevViewModels.map((vm) => (vm.codeId === model.codeId ? { ...vm, flag: 'Y' } : vm)))}
                                                 />
                                                 <span className="tta-radio--checkmark"></span>
                                             </label>
@@ -1104,26 +1078,22 @@ const ComponentsTab2 = () => {
                                                     name={`block-${model.codeId}`}
                                                     // className="form-radio text-blue-600"
                                                     checked={model.flag === 'N'}
-                                                    onChange={() => setViewModels(prevViewModels =>
-                                                        prevViewModels.map(vm =>
-                                                            vm.codeId === model.codeId ? { ...vm, flag: 'N' } : vm
-                                                        )
-                                                    )}
+                                                    onChange={() => setViewModels((prevViewModels) => prevViewModels.map((vm) => (vm.codeId === model.codeId ? { ...vm, flag: 'N' } : vm)))}
                                                 />
                                                 <span className="tta-radio--checkmark"></span>
                                             </label>
                                         </div>
                                     </div>
                                 ))}
-
-
                             </div>
                         </div>
 
                         <div className="mt-6 flex justify-center">
-                            <button className="tta-btn tta-btn--md tta-btn-primary px-12" onClick={handleUpdateViewModel}>적용</button>
+                            {/* <button className="tta-btn tta-btn--md tta-btn-primary px-12" onClick={handleUpdateViewModel}>
+                                적용
+                            </button> */}
+                            <UpdateFormButton type="button" text="적용" onClick={handleUpdateViewModel} />
                         </div>
-
                     </div>{' '}
                 </div>
             )}
@@ -1148,17 +1118,12 @@ const ComponentsTab2 = () => {
                                 ))}
                             </select> */}
 
-                            <div
-                                className="font-bold border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark flex items-center cursor-default"
-                            >
-                                {Dropdown_Field.find(col => col.value === techdivId)?.accessor || 'N/A'}
+                            <div className="flex h-10 w-full cursor-default items-center rounded-md border border-white-light bg-gray-100 px-2 text-sm font-bold text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4">
+                                {Dropdown_Field.find((col) => col.value === techdivId)?.accessor || 'N/A'}
                             </div>
 
-
-
-
                             <select
-                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                 value={typetype}
                                 onChange={(e) => {
                                     setTypeType(e.target.value);
@@ -1181,7 +1146,7 @@ const ComponentsTab2 = () => {
                             </select>
 
                             <select
-                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[250px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[250px] sm:px-4"
                                 value={searchtype}
                                 onChange={(e) => {
                                     if (typetype === '162') {
@@ -1224,10 +1189,13 @@ const ComponentsTab2 = () => {
 
                                     <button
                                         type="button"
-                                        className="btn btn-outline-primary text-nowrap bg-blue-600 text-white rounded-md"
-                                        onClick={() => { setCurrentPage(1); loadKeywordLinks(currentPage, itemsPerPage, fieldtype, typetype, searchtype, search); }}
+                                        className="btn btn-outline-primary text-nowrap rounded-md bg-blue-600 text-white"
+                                        onClick={() => {
+                                            setCurrentPage(1);
+                                            loadKeywordLinks(currentPage, itemsPerPage, fieldtype, typetype, searchtype, search);
+                                        }}
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                         검색
@@ -1252,8 +1220,9 @@ const ComponentsTab2 = () => {
                                     <th className="text-center">Lv.6</th>
                                     <th className="text-center">종류</th>
                                     <th className="text-center">버전</th>
-                                    <th className="text-center min-w-[100px]">
-                                        {'전략 검색'}<br />
+                                    <th className="min-w-[100px] text-center">
+                                        {'전략 검색'}
+                                        <br />
                                         {'기준 페이지'}
                                     </th>
                                     <th className="text-center">표준화 대상 기술명</th>
@@ -1262,18 +1231,9 @@ const ComponentsTab2 = () => {
                             </thead>
                             <tbody>
                                 {keywordsData.map((data, index) => (
-                                    <tr
-                                        key={`${data.keywordLinkId}-${index}`}
-                                        onClick={(e) => handleCellClick(e, data)}
-                                        className="cursor-pointer hover:bg-gray-100"
-                                    >
+                                    <tr key={`${data.keywordLinkId}-${index}`} onClick={(e) => handleCellClick(e, data)} className="cursor-pointer hover:bg-gray-100">
                                         <td className="whitespace-nowrap text-center" onClick={(e) => e.stopPropagation()}>
-                                            <input
-                                                type="checkbox"
-                                                className="form-checkbox"
-                                                checked={selectedRows.has(data.keywordLinkId)}
-                                                onChange={() => handleSelectRow(data.keywordLinkId)}
-                                            />
+                                            <input type="checkbox" className="form-checkbox" checked={selectedRows.has(data.keywordLinkId)} onChange={() => handleSelectRow(data.keywordLinkId)} />
                                         </td>
                                         <td className="whitespace-nowrap text-center">{data.rowNum}</td>
                                         <td className="whitespace-nowrap text-center">{data.techFieldNm}</td>
@@ -1285,22 +1245,18 @@ const ComponentsTab2 = () => {
                                         <td className="whitespace-nowrap text-center">{data.levelId6Nm}</td>
                                         <td className="whitespace-nowrap text-center">{data.subCodeNm}</td>
                                         <td className="whitespace-nowrap text-center">{data.version}</td>
-                                        <td className="whitespace-nowrap text-center">
-                                            {data.targetTechStartPage ? `${data.targetTechStartPage}-${data.targetTechEndPage}` : ''}
-                                        </td>
+                                        <td className="whitespace-nowrap text-center">{data.targetTechStartPage ? `${data.targetTechStartPage}-${data.targetTechEndPage}` : ''}</td>
                                         <td className="whitespace-nowrap text-center">{data.targetTechName}</td>
                                         <td className="group relative text-center">
                                             <div
                                                 className="max-w-[200px] truncate whitespace-nowrap"
-                                                title={data.focusedStdItems?.map(item => item.itemName).join(', ')} // 툴크으로 전체 내용 표시
+                                                title={data.focusedStdItems?.map((item) => item.itemName).join(', ')} // 툴크으로 전체 내용 표시
                                             >
-                                                {data.focusedStdItems?.length > 0
-                                                    ? data.focusedStdItems.map(item => item.itemName).join(', ')
-                                                    : ''}
+                                                {data.focusedStdItems?.length > 0 ? data.focusedStdItems.map((item) => item.itemName).join(', ') : ''}
                                             </div>
                                             {data.focusedStdItems?.length > 0 && (
                                                 <div className="invisible absolute left-0 z-50 w-auto min-w-[200px] whitespace-normal rounded bg-black p-2 text-white opacity-0 group-hover:visible group-hover:opacity-100">
-                                                    {data.focusedStdItems.map(item => item.itemName).join(', ')}
+                                                    {data.focusedStdItems.map((item) => item.itemName).join(', ')}
                                                 </div>
                                             )}
                                         </td>
@@ -1310,45 +1266,33 @@ const ComponentsTab2 = () => {
                         </table>
                     </div>
 
-                    <div className="flex justify-center items-center mt-4">
+                    <div className="mt-4 flex items-center justify-center">
                         <div className="flex items-center gap-2">
-                            <button
-                                className="btn btn-outline-primary px-3"
-                                onClick={() => handlePageChange(currentPage - 1)}
-                                disabled={currentPage === 1}
-                            >
+                            <button className="btn btn-outline-primary px-3" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>
                                 &lt;
                             </button>
 
-                            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                                <button
-                                    key={page}
-                                    className={`btn ${currentPage === page ? 'btn-primary' : 'btn-outline-primary'} px-3`}
-                                    onClick={() => handlePageChange(page)}
-                                >
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                                <button key={page} className={`btn ${currentPage === page ? 'btn-primary' : 'btn-outline-primary'} px-3`} onClick={() => handlePageChange(page)}>
                                     {page}
                                 </button>
                             ))}
 
-                            <button
-                                className="btn btn-outline-primary px-3"
-                                onClick={() => handlePageChange(currentPage + 1)}
-                                disabled={currentPage === totalPages}
-                            >
+                            <button className="btn btn-outline-primary px-3" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>
                                 &gt;
                             </button>
                         </div>
                     </div>
-                    <div className="flex justify-end items-center mt-4">
+                    <div className="mt-4 flex items-center justify-end">
                         <div className="flex gap-2">
                             <ListFormButton text="목록" type="button" onClick={() => setShowRoadMap(false)} />
-                            <DeleteFormButton text="삭제" type="button" onClick={() => setIsKeywordLinkDeleteModalOpen(true)} disabled={selectedRows.size === 0}/>
+                            <DeleteFormButton text="삭제" type="button" onClick={() => setIsKeywordLinkDeleteModalOpen(true)} disabled={selectedRows.size === 0} />
                             <CreateFormButton text="등록" type="button" onClick={openAddDialog} />
                         </div>
                     </div>
                 </div>
             )}
-            {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData} existFileName={existFileName}/>}
+            {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData} existFileName={existFileName} />}
             {modifierData && <ModifierData onBack={handleBackCurrent} />}
             {openCalssify && <HierarchyLevels onBack={handleBackCurrent} setOpenCalssify={setOpenCalssify} modelId={modelId} techDivName={techDivName} />}
 
@@ -1379,20 +1323,9 @@ const ComponentsTab2 = () => {
             <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId} />
             <LoadingDialog isOpen={isLoading} />
 
-            <CheckModal
-                isOpen={isKeywordLinkDeleteModalOpen}
-                onClose={() => setIsKeywordLinkDeleteModalOpen(false)}
-                onConfirm={handleDelete}
-                type="delete"
-            />
+            <CheckModal isOpen={isKeywordLinkDeleteModalOpen} onClose={() => setIsKeywordLinkDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
 
-            <CheckModal
-                isOpen={isRowDeleteModalOpen}
-                onClose={() => setIsRowDeleteModalOpen(false)}
-                onConfirm={() => handleDeleteRow(isRow)}
-                type="delete"
-            />
-
+            <CheckModal isOpen={isRowDeleteModalOpen} onClose={() => setIsRowDeleteModalOpen(false)} onConfirm={() => handleDeleteRow(isRow)} type="delete" />
         </>
     );
 };

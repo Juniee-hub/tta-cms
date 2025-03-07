@@ -19,7 +19,7 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { EditButton, DeleteButton } from '@/components/common/datatable/button';
-import { CreateFormButton, UpdateFormButton, ListFormButton } from '@/components/common/button/form';
+import { CreateFormButton, UpdateFormButton, ListFormButton, DeleteFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
@@ -362,15 +362,18 @@ const MainBannerListTable = () => {
         }
     }, [resetfilters]);
 
-    const onSubmit = handleSubmit(async (data) => {
-        if (editmode) {
-            setIsUpdateModalOpen(true);
-        } else {
-            setIsCreateModalOpen(true);
+    const onSubmit = handleSubmit(
+        async (data) => {
+            if (editmode) {
+                setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
+            }
+        },
+        (errors) => {
+            console.log('Validation 에러 발생:', errors);
         }
-    }, (errors) => {
-        console.log('Validation 에러 발생:', errors);
-    });
+    );
 
     const handleCloseModal = () => {
         setModal(false);
@@ -386,7 +389,7 @@ const MainBannerListTable = () => {
         setImagePreview('');
         setDeleteIds([]);
         setValue('file', ''); // 파일 필드 초기화
-        setEditmode(false)
+        setEditmode(false);
         reset(defaultData);
     };
 
@@ -505,11 +508,7 @@ const MainBannerListTable = () => {
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={modal}
-                    onClose={handleCloseModal}
-                >
+                <Dialog as="div" open={modal} onClose={handleCloseModal}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -524,10 +523,10 @@ const MainBannerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">                                    
+                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleCloseModal} />
-                                    
-                                    <ModalTitle title={editmode ? `메인배너 수정` : `메인배너 등록`}/>
+
+                                    <ModalTitle title={editmode ? `메인배너 수정` : `메인배너 등록`} />
 
                                     <div className="">
                                         <form onSubmit={onSubmit}>
@@ -602,16 +601,18 @@ const MainBannerListTable = () => {
                                                                 onChange={(e) => handleChange(e, index)}
                                                             />
                                                             {index >= 3 ? (
-                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => removeTextField(index)}>
-                                                                    삭제
-                                                                </button>
+                                                                // <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => removeTextField(index)}>
+                                                                //     삭제
+                                                                // </button>
+                                                                <DeleteFormButton type="button" onClick={() => removeTextField(index)} />
                                                             ) : null}
                                                         </div>
                                                     ))}
                                                     <div className="flex justify-end">
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField}>
+                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField}>
                                                             <span className="">텍스트 추가 +</span>
-                                                        </button>
+                                                        </button> */}
+                                                        <SecondaryFormButton type="button" text="텍스트 추가 +" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField} />
                                                     </div>
                                                 </div>
                                             </div>
@@ -648,11 +649,7 @@ const MainBannerListTable = () => {
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
-                                                {editmode ? (
-                                                    <UpdateFormButton type="submit" />
-                                                ) : (
-                                                    <CreateFormButton type="submit" />
-                                                )}
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
                                     </div>

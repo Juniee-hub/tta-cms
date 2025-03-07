@@ -38,6 +38,7 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { EditButton } from '@/components/common/datatable/button';
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -1320,9 +1321,10 @@ const ConsultScheduleListTable = () => {
                                                             textAlign: 'center',
                                                             render: (row) => (
                                                                 <div className="flex justify-center">
-                                                                    <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
+                                                                    {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
                                                                         선택
-                                                                    </button>
+                                                                    </button> */}
+                                                                    <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
                                                                 </div>
                                                             ),
                                                         },
@@ -1428,9 +1430,10 @@ const ConsultScheduleListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
+                                                                        {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
                                                                             선택
-                                                                        </button>
+                                                                        </button> */}
+                                                                        <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
                                                                     </div>
                                                                 ),
                                                             },
@@ -1584,9 +1587,10 @@ const ConsultScheduleListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectCnstComp(row)}>
+                                                                        {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectCnstComp(row)}>
                                                                             선택
-                                                                        </button>
+                                                                        </button> */}
+                                                                        <EditButton text="선택" onClick={() => handleSelectCnstComp(row)} />
                                                                     </div>
                                                                 ),
                                                             },
@@ -1676,9 +1680,10 @@ const ConsultScheduleListTable = () => {
                                                             textAlign: 'center',
                                                             render: (row) => (
                                                                 <div className="flex justify-center">
-                                                                    <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectCompCnst(row)}>
+                                                                    {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectCompCnst(row)}>
                                                                         선택
-                                                                    </button>
+                                                                    </button> */}
+                                                                    <EditButton text="선택" onClick={() => handleSelectCompCnst(row)} />
                                                                 </div>
                                                             ),
                                                         },

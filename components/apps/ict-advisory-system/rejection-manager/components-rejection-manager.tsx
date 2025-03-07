@@ -18,6 +18,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import { SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 
 const defaultFilters = {
     name: '',
@@ -249,7 +250,7 @@ const RejectionManagerListTable = () => {
                 </SearchFilter>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button
+                    {/* <button
                         type="button"
                         className="tta-btn tta-btn--md tta-btn-secondary"
                         onClick={() => {
@@ -257,11 +258,19 @@ const RejectionManagerListTable = () => {
                         }}
                     >
                         엑셀 다운로드
-                    </button>
+                    </button> */}
+                    <SecondaryFormButton
+                        type="button"
+                        text="엑셀 다운로드"
+                        onClick={() => {
+                            fetchUnsubscribeMembersDownloadExcelData();
+                        }}
+                    />
                     <RegisterButton onClick={handleUpdateUnsubscribe} />
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateSubscribe}>
+                    <UpdateFormButton type="button" text="해제" onClick={handleUpdateSubscribe} />
+                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateSubscribe}>
                         해제
-                    </button>
+                    </button> */}
                 </div>
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>

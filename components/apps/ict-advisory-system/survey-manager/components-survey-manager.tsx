@@ -30,6 +30,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 const respTypeList = {
     0: { respTypeNm: '드랍다운', respType: 0 },
@@ -123,9 +124,10 @@ const ServeyManagerListTable = () => {
             width: 200,
             textAlign: 'left',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
-                    {row.title as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
+                //     {row.title as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickSurveyDetail(row)} text={row.title as ReactNode} />
             ),
         },
         {
@@ -154,9 +156,10 @@ const ServeyManagerListTable = () => {
             width: 50,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>
-                    {'관리' as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>
+                //     {'관리' as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickSurveyManage(row)} text={'관리' as ReactNode} />
             ),
         },
     ];
@@ -174,9 +177,10 @@ const ServeyManagerListTable = () => {
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyItemDetail(row)}>
-                    {row.itemQuestion as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyItemDetail(row)}>
+                //     {row.itemQuestion as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickSurveyItemDetail(row)} text={row.itemQuestion as ReactNode} />
             ),
         },
         {

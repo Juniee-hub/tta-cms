@@ -19,7 +19,6 @@ import { GetAutoSendingMailRequestDTO, GetAutoSendingMailsRequestDTO } from '@/t
 import { AutoSendingMails, GetAutoSendingMailResponse } from '@/types/advisorySystem/types';
 import CheckModal from '@/components/common/modal/check-modal';
 
-
 const defaultFilters = {
     title: '',
     email: '',
@@ -49,7 +48,7 @@ const AutoSendEmailHistoryListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [deleteMail, setDeleteMail] = useState<AutoSendingMails|null>(null);
+    const [deleteMail, setDeleteMail] = useState<AutoSendingMails | null>(null);
 
     const columns = [
         {
@@ -82,9 +81,10 @@ const AutoSendEmailHistoryListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                    {row.title as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                //     {row.title as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickAppDetail(row)} className="text-left" text={row.title as ReactNode} />
             ),
         },
         {
@@ -106,12 +106,12 @@ const AutoSendEmailHistoryListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton 
-                        text="삭제" 
+                    <DeleteButton
+                        text="삭제"
                         onClick={() => {
-                            setDeleteMail(row); 
+                            setDeleteMail(row);
                             setIsDeleteModalOpen(true);
-                            }} 
+                        }}
                     />
                 </div>
             ),

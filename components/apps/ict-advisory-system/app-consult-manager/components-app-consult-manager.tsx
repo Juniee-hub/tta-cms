@@ -43,6 +43,7 @@ import { CreateCmsScheduleSchema, CreateCnsutMngSchema } from '@/types/apps/ict-
 import { useReactToPrint } from 'react-to-print';
 import { z } from 'zod';
 import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 
 export interface TableRecord {
     id: number;
@@ -335,9 +336,10 @@ const AppConsultManagerListTable = () => {
             width: 75,
             textAlign: 'center',
             render: (row) => (
-                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
-                    {row.compName as ReactNode}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
+                //     {row.compName as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleClickAppDetail(row)} text={row.compName as ReactNode} />
             ),
         },
         {
@@ -1010,9 +1012,7 @@ const AppConsultManagerListTable = () => {
                     </div>
 
                     <div className="mb-4 flex items-center justify-end">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => downloadCnsutExcel()}>
-                            다운로드
-                        </button>
+                        <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExcel()} />
                     </div>
                     <DataTableWrapper columns={columns} data={cnsutAppList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>
@@ -1843,7 +1843,7 @@ const AppConsultManagerListTable = () => {
                                                                 <FormField.Input label=" 파일첨부" id="approvalDate" value={file ? file : ''} maxLength={100} placeholder="" disabled />
 
                                                                 <div className="mb-4 mt-4 flex items-center justify-end gap-1">
-                                                                    <button
+                                                                    {/* <button
                                                                         type="button"
                                                                         className="tta-btn tta-btn--md tta-btn-primary"
                                                                         onClick={() => {
@@ -1852,7 +1852,15 @@ const AppConsultManagerListTable = () => {
                                                                         disabled={true}
                                                                     >
                                                                         저장
-                                                                    </button>
+                                                                    </button> */}
+                                                                    <CreateFormButton
+                                                                        type="button"
+                                                                        text="저장"
+                                                                        onClick={() => {
+                                                                            handleCreateCnsutMng();
+                                                                        }}
+                                                                        disabled={true}
+                                                                    />
                                                                 </div>
                                                             </>
                                                         )}
@@ -1894,9 +1902,10 @@ const AppConsultManagerListTable = () => {
                                                             <button type="button" className="btn btn-outline-dark text-nowrap">
                                                                 수정저장
                                                             </button> */}
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
+                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                                 목록
-                                                            </button>
+                                                            </button> */}
+                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
                                                         </div>
                                                         <Transition appear show={modal3} as={Fragment}>
                                                             <Dialog as="div" open={modal3} onClose={() => handleCloseCreateSchedule()}>
@@ -2103,13 +2112,21 @@ const AppConsultManagerListTable = () => {
                                                                                                             value={selectedExpert?.expertName || ''}
                                                                                                             disabled={true}
                                                                                                         />
-                                                                                                        <button
+                                                                                                        {/* <button
                                                                                                             type="button"
                                                                                                             className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
                                                                                                             onClick={() => handleSearchExpertsList()}
                                                                                                         >
                                                                                                             찾아보기
-                                                                                                        </button>
+                                                                                                        </button> */}
+                                                                                                        <CreateFormButton
+                                                                                                            type="button"
+                                                                                                            text="찾아보기"
+                                                                                                            className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
+                                                                                                            onClick={() => {
+                                                                                                                handleSearchExpertsList();
+                                                                                                            }}
+                                                                                                        />
                                                                                                     </div>
                                                                                                     <ErrorMessage message={errors.expertId} />
                                                                                                 </div>
@@ -2261,9 +2278,10 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
+                                                                        {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
                                                                             선택
-                                                                        </button>
+                                                                        </button> */}
+                                                                        <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
                                                                     </div>
                                                                 ),
                                                             },
@@ -2361,9 +2379,10 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
+                                                                        {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
                                                                             선택
-                                                                        </button>
+                                                                        </button> */}
+                                                                        <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
                                                                     </div>
                                                                 ),
                                                             },

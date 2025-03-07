@@ -21,7 +21,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { selectStyles } from '@/utils/select';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 
 const defaultFilters = {
     isCompany: '',
@@ -463,9 +463,10 @@ const SendingMailTable = () => {
                 </SearchFilter>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handleClickSendMail()}>
+                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handleClickSendMail()}>
                         메일발송예약
-                    </button>
+                    </button> */}
+                    <SecondaryFormButton type="button" text="메일발송예약" onClick={() => handleClickSendMail()} />
                 </div>
 
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
@@ -588,15 +589,17 @@ const SendingMailTable = () => {
                                             <FormField.Input label="파일 선택" maxLength={100} readOnly className="w-full" />
 
                                             <div className="flex gap-2">
-                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
+                                                {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                                                     +
                                                 </button>
                                                 <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary">
                                                     -
-                                                </button>
+                                                </button> */}
+                                                <CreateFormButton type="button" text="+" />
+                                                <ListFormButton type="button" text="-" />
                                             </div>
                                         </div>
-                                        <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+                                        <div className="mt-4 flex flex-col justify-end gap-2 sm:flex-row">
                                             {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                                                 발송
                                             </button>

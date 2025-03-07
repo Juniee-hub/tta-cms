@@ -16,6 +16,8 @@ import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { EditButton } from '@/components/common/datatable/button';
+import { ListFormButton, SearchFormButton } from '@/components/common/button/form';
 
 const cols = [
     { accessor: 'std_num', title: '표준번호' },
@@ -39,12 +41,12 @@ const ComponentsTab3 = () => {
     const [pageSizeDetail, setPageSizeDetail] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState<FusionServiceResponse[]>([]);
     const [modelDropDownData, setModelDropDownData] = useState<ModelDropDownResponse>([]);
-    
+
     const [showDialog, setShowDialog] = useState(false);
-    
+
     const [loading, setLoading] = useState(true);
     const { getFusionService, getFusionServiceEntry, getModelDropDown } = useApiPortals();
-    
+
     const [search, setSearch] = useState('');
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [filters, setFilters] = useState(defaultFilters);
@@ -88,9 +90,7 @@ const ComponentsTab3 = () => {
         getModelDropDownData();
     }, []);
 
-
     const handleGetFusionServiceEntry = async (fusionServiceID: number = fusionService) => {
-
         const request: FusionServiceEntryRequest = {
             fusionService: Number(fusionServiceID),
             searchType: fixedFilters.searchType,
@@ -111,7 +111,6 @@ const ComponentsTab3 = () => {
         link.click();
         document.body.removeChild(link);
     };
-
 
     const handleSearch = () => {
         fixedFilters = {
@@ -152,45 +151,49 @@ const ComponentsTab3 = () => {
         }, 200);
     };
 
-
-
     const main_columns = [
-        { 
-            accessor: 'fusionServiceName', 
-            title: '키워드', 
-            textAlign: 'center' 
+        {
+            accessor: 'fusionServiceName',
+            title: '키워드',
+            textAlign: 'center',
         },
-        ...(modelDropDownData?.length > 0 
+        ...(modelDropDownData?.length > 0
             ? modelDropDownData.map((item) => ({
-                accessor: 'count',
-                title: item.techDivName,
-                textAlign: 'center' as const,
-                render: (record) => {
-                    const techInfo = record.techInfos.find(tech => tech.techDivName === item.techDivName);
-                    return <div>{techInfo ? techInfo.count : '-'}</div>
-                }
-            }))
-            : []
-        ),
-        { 
-            accessor: 'total_standard_information', 
-            title: '총 해당 표준정보', 
+                  accessor: 'count',
+                  title: item.techDivName,
+                  textAlign: 'center' as const,
+                  render: (record) => {
+                      const techInfo = record.techInfos.find((tech) => tech.techDivName === item.techDivName);
+                      return <div>{techInfo ? techInfo.count : '-'}</div>;
+                  },
+              }))
+            : []),
+        {
+            accessor: 'total_standard_information',
+            title: '총 해당 표준정보',
             textAlign: 'center',
             render: (record) => {
                 const totalCount = record.techInfos.reduce((sum, techInfo) => sum + Number(techInfo.count), 0);
-                return <div>{totalCount}</div>
-            }
+                return <div>{totalCount}</div>;
+            },
         },
         {
             accessor: 'details',
             title: '상세목록',
             render: (record) => (
-                <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => {
-                    setFusionService(Number(record.fusionService));
-                    handleShowDialog(record);
-                    }}>
-                    확인
-                </button>
+                // <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => {
+                //     setFusionService(Number(record.fusionService));
+                //     handleShowDialog(record);
+                //     }}>
+                //     확인
+                // </button>
+                <EditButton
+                    text="확인"
+                    onClick={() => {
+                        setFusionService(Number(record.fusionService));
+                        handleShowDialog(record);
+                    }}
+                />
             ),
             textAlign: 'center',
         },
@@ -247,13 +250,13 @@ const ComponentsTab3 = () => {
                                 >
                                     <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={closeModal} />
-                                        
-                                        <ModalTitle title={'키워드 별 상세 표준 정보 목록'}/>
-                                        
+
+                                        <ModalTitle title={'키워드 별 상세 표준 정보 목록'} />
+
                                         {/* Filter and Search Section */}
                                         <div className="panel mt-6">
                                             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                                                <SearchConditionFilter 
+                                                <SearchConditionFilter
                                                     label="검색 조건"
                                                     searchType={filters.searchType}
                                                     keyword={filters.keyword}
@@ -264,7 +267,6 @@ const ComponentsTab3 = () => {
                                                 />
                                             </SearchFilter>
 
-
                                             <DataTableWrapper
                                                 data={fusionentry}
                                                 columns={sub_columns}
@@ -272,17 +274,18 @@ const ComponentsTab3 = () => {
                                                 div_classname="datatables overflow-x-auto"
                                                 div_style={{ maxHeight: '520px', overflowY: 'auto' }}
                                             />
-
-                                            </div>
+                                        </div>
 
                                         {/* Buttons */}
                                         <div className="my-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleDownloadClick}>
+                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleDownloadClick}>
                                                 전체 데이터 다운로드
                                             </button>
                                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={closeModal}>
                                                 확인
-                                            </button>
+                                            </button> */}
+                                            <ListFormButton type="button" text="전체 데이터 다운로드" onClick={handleDownloadClick} />
+                                            <SearchFormButton text="확인" onClick={closeModal} />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>

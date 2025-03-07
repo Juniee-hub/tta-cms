@@ -14,7 +14,8 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recha
 import { FIXED_COLORS } from '@/components/common/color/color';
 import IconX from '@/components/icon/icon-x';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { CreateFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { EditButton } from '@/components/common/datatable/button';
 
 const defaultFilters = {
     title: '',
@@ -183,9 +184,10 @@ const SurveyDataTab = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSurveySelect(row)}>
+                    {/* <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSurveySelect(row)}>
                         선택
-                    </button>
+                    </button> */}
+                    <EditButton text="선택" onClick={() => handleSurveySelect(row)} />
                 </div>
             ),
         },
@@ -261,7 +263,7 @@ const SurveyDataTab = () => {
                         <label className="mb-1 w-full font-medium md:mb-0 md:w-[6.25rem]">설문응답 기간 선택</label>
                         <div className="flex flex-col gap-4">
                             <div className="flex gap-2">
-                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(7)}>
+                                {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(7)}>
                                     1주일
                                 </button>
                                 <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(30)}>
@@ -275,7 +277,12 @@ const SurveyDataTab = () => {
                                 </button>
                                 <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(365)}>
                                     1년
-                                </button>
+                                </button> */}
+                                <ListFormButton type="button" text="1주일" onClick={() => handlePeriodClick(7)} />
+                                <ListFormButton type="button" text="1개월" onClick={() => handlePeriodClick(30)} />
+                                <ListFormButton type="button" text="3개월" onClick={() => handlePeriodClick(90)} />
+                                <ListFormButton type="button" text="6개월" onClick={() => handlePeriodClick(180)} />
+                                <ListFormButton type="button" text="1년" onClick={() => handlePeriodClick(365)} />
                             </div>
                             <div className="flex gap-4">
                                 <div className="flex w-full flex-row items-center gap-2 sm:w-auto">
