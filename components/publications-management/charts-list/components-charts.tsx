@@ -6,7 +6,8 @@ import { useApiPortals } from '@/services/portals';
 import { GetPublicationStatsResponse } from '@/types/portals/types';
 import { ApexOptions } from 'apexcharts';
 import { DownloadFormButton, SearchFormButton, StatisticsChartButton } from '@/components/common/button/form';
-
+import { FIXED_COLORS } from '@/components/common/color/color';
+import { getKoreanDayOfWeek } from '@/components/common/datepicker/date-change';
 interface ChartProps {
     mainSectionId?: number;
     subSectionId?: number;
@@ -222,18 +223,14 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
     const LineChart = (type: string) => {
 
         let data: StatisticsStat[] = [];
-        let color: string[] = [];
         let title: string = '';
         
         data = Stats;
         if (type === 'download') {
-            color = ['#ff6b6b'];
             title = 'PDF 다운로드 수';
         } else if (type === 'pdf-viewer') {
-            color = ['#4287f5'];
             title = 'PDF 웹뷰어 실행 수';
         } else if (type === 'html-viewer') {
-            color = ['#2ecc71'];
             title = 'HTML 웹뷰어 실행 수';
         }
 
@@ -269,19 +266,37 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
                 dataLabels: {
                     enabled: false
                 },
-                colors: color,
-                labels: data.map((stat: StatisticsStat) => stat.date) || [],
-                yaxis: {
-                    min: 0,
-                    title: {
+                colors: FIXED_COLORS,
+                labels: data.map((stat: StatisticsStat) => {
+                    if (Tab === 'daily') {
+                        return getKoreanDayOfWeek(stat.date)
+                    } else {
+                        return stat.date
                     }
-                },
+                }) || [],
                 grid: {
                     padding: {
                         top: 0,
                         right: 0,
                         bottom: 0,
-                        left: 0,
+                        left: 15,
+                    },
+                },
+                yaxis: {
+                    labels: {
+                        padding: 20,
+                        align: 'left'
+                    },
+                    title: {
+                        // text: '접속자 수'
+                    },
+                    axisBorder: {
+                        show: true,
+                        color: '#e0e0e0'
+                    },
+                    axisTicks: {
+                        show: true,
+                        color: '#e0e0e0'
                     },
                 },
                 fill: {

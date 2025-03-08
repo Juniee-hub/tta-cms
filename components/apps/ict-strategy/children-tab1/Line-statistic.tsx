@@ -117,7 +117,13 @@ const Tab1LineChart = () => {
         options: {
             ...DEFAULT_CHART_OPTIONS,
             grid: {
-                xaxis: { lines: { show: true } }
+                xaxis: { lines: { show: true } },
+                padding: {
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    left: 15,
+                },
             },
             xaxis: {
                 categories: [],
@@ -139,7 +145,9 @@ const Tab1LineChart = () => {
                 max: undefined,
                 tickAmount: 5,
                 labels: {
-                    formatter: (val: number) => Math.round(val).toString()
+                    formatter: (val: number) => Math.round(val).toString(),
+                    padding: 20,
+                    align: 'left'
                 },
                 axisBorder: { show: true },
                 axisTicks: { show: true },

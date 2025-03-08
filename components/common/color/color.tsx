@@ -1,4 +1,23 @@
 export const FIXED_COLORS = [
+    '#3fa654',
+    '#3f9aa6',
+    '#2583db',
+    '#506cc8',
+    '#5d45db',
+    '#ec7842',
+    '#ec5342',
+    '#87523f',
+    '#f9d45a',
+    '#f0fbf2',
+    '#f0fbf8',
+    '#e9f2fa',
+    '#d5ddf7',
+    '#ebe9ff',
+    '#fff4ea',
+    '#fef4f2',
+    '#f6f1ed',
+    '#fffdf7',
+    
     '#4318FF', // 파랑
     '#00B7D5', // 하늘
     '#6AD01F', // 초록

@@ -9,6 +9,7 @@ import { GetVisitorStatsResponse, GetOsStatsResponse, GetBrowserStatsResponse, G
 import LoginHistoryTable from './login-log';
 import SystemErrorLogTable from './system-error-log';
 import { FIXED_COLORS } from '@/components/common/color/color';
+import { getKoreanDayOfWeek } from '@/components/common/datepicker/date-change';
 
 interface VisitorStat {
     date: string;
@@ -131,20 +132,46 @@ const ComponentsDashboardSales = () => {
             dataLabels: {
                 enabled: false
             },
-            colors: ['#ff6b6b'],
-            labels: dailyStats.map((stat: any) => stat.date) || [],
-            yaxis: {
-                min: 0,
-                title: {
-                }
-            },
+            colors: FIXED_COLORS,
+            labels: dailyStats.map((stat: any) => getKoreanDayOfWeek(stat.date)) || [],
             grid: {
+                show: true,
+                borderColor: '#e0e0e0',
+                strokeDashArray: 0,
+                position: 'back',
+                xaxis: {
+                    lines: {
+                        show: false
+                    }
+                },
+                yaxis: {
+                    lines: {
+                        show: false
+                    }
+                },
                 padding: {
                     top: 0,
                     right: 0,
                     bottom: 0,
-                    left: 0,
+                    left: 15
+                }
+            },
+            yaxis: {
+                labels: {
+                    padding: 20,
+                    align: 'left'
                 },
+                title: {
+                    // text: '접속자 수'
+                },
+                axisBorder: {
+                    show: true,
+                    color: '#e0e0e0'
+                },
+                axisTicks: {
+                    show: true,
+                    color: '#e0e0e0'
+                }
             },
             fill: {
                 opacity: 0.8,
@@ -161,7 +188,7 @@ const ComponentsDashboardSales = () => {
         ],
         options: {
             ...dailyChart.options,
-            colors: ['#4287f5'],
+            colors: FIXED_COLORS,
             labels: weeklyStats.map((stat: any) => stat.date) || [],
         },
     };
@@ -175,7 +202,7 @@ const ComponentsDashboardSales = () => {
         ],
         options: {
             ...dailyChart.options,
-            colors: ['#2ecc71'],
+            colors: FIXED_COLORS,
             labels: monthlyStats.map((stat: any) => stat.date) || [],
         },
     };
