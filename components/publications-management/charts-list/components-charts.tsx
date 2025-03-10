@@ -5,9 +5,9 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { useApiPortals } from '@/services/portals';
 import { GetPublicationStatsResponse } from '@/types/portals/types';
 import { ApexOptions } from 'apexcharts';
-import { DownloadFormButton, SearchFormButton, StatisticsChartButton } from '@/components/common/button/form';
-import { FIXED_COLORS } from '@/components/common/color/color';
-import { getKoreanDayOfWeek } from '@/components/common/datepicker/date-change';
+import { DownloadFormButton, SearchFormButton, StatisticsChartButton, SecondaryFormButton } from '@/components/common/button/form';
+import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
+
 interface ChartProps {
     mainSectionId?: number;
     subSectionId?: number;
@@ -234,76 +234,11 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
             title = 'HTML 웹뷰어 실행 수';
         }
 
-        return {
-            series: [
-                {
-                    name: title,
-                    data: data.map((stat: StatisticsStat) => stat.count) || [],
-                },
-            ],
-            options: {
-                chart: {
-                    height: 250,
-                    type: 'line',
-                    fontFamily: 'Nunito, sans-serif',
-                    zoom: {
-                        enabled: false
-                    },
-                    toolbar: {
-                        show: false
-                    }
-                },
-                stroke: {
-                    curve: 'straight',
-                    width: 5,
-                },
-                markers: {
-                    size: 5,
-                    hover: {
-                        size: 7
-                    }
-                },
-                dataLabels: {
-                    enabled: false
-                },
-                colors: FIXED_COLORS,
-                labels: data.map((stat: StatisticsStat) => {
-                    if (Tab === 'daily') {
-                        return getKoreanDayOfWeek(stat.date)
-                    } else {
-                        return stat.date
-                    }
-                }) || [],
-                grid: {
-                    padding: {
-                        top: 0,
-                        right: 0,
-                        bottom: 0,
-                        left: 15,
-                    },
-                },
-                yaxis: {
-                    labels: {
-                        padding: 20,
-                        align: 'left'
-                    },
-                    title: {
-                        // text: '접속자 수'
-                    },
-                    axisBorder: {
-                        show: true,
-                        color: '#e0e0e0'
-                    },
-                    axisTicks: {
-                        show: true,
-                        color: '#e0e0e0'
-                    },
-                },
-                fill: {
-                    opacity: 0.8,
-                }
-            },
-        }
+        const chartType = Tab === 'daily' ? 'publication_daily' : 
+                        Tab === 'weekly' ? 'publication_weekly' : 
+                        'publication_monthly';
+
+        return LINE_CHART_OPTIONS(data, chartType, title);
     };
 
     const typeButton = (activeTab: string, setActiveTab: (tab: string) => void) => {
@@ -361,6 +296,63 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
         )
     }
 
+    // 차트 다운로드 핸들러 추가
+    const handleChartDownload = (chartId: string, stats: StatisticsStat[], title: string) => {
+        // CSV 다운로드
+        const handleCSV = () => {
+            const csvRows = [
+                ['조회일', '다운로드 수'],
+                ...stats.map(stat => [stat.date, stat.count])
+            ];
+            const csv = csvRows.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        };
+
+        // SVG 다운로드
+        const handleSVG = () => {
+            const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+            if (chartElement) {
+                const svgData = new XMLSerializer().serializeToString(chartElement);
+                const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.svg`;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+        };
+
+        // PNG 다운로드
+        const handlePNG = () => {
+            const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+            if (chartElement) {
+                const svgData = new XMLSerializer().serializeToString(chartElement);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx?.drawImage(img, 0, 0);
+                    const link = document.createElement('a');
+                    link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                };
+                
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            }
+        };
+
+        return { handleCSV, handleSVG, handlePNG };
+    };
+
     return (
         <div className="rounded-lg border border-gray-300 bg-white p-6 dark:bg-black">
             <>
@@ -381,9 +373,9 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
 
                         {/* {datePickerType('download', PDFdownloadStartDate, setPDFdownloadStartDate, PDFdownloadEndDate, setPDFdownloadEndDate)} */}
                         {datePickerType(type)}
-                        <div className="flex flex-col gap-3 sm:flex-row">
+                        {/* <div className="flex flex-col gap-3 sm:flex-row">
                             <DownloadFormButton text="CSV 다운로드" onClick={() => handleDownload(type)} />
-                        </div>
+                        </div> */}
                     </div>
                     <div className="mb-6 grid gap-y-6 sm:gap-x-6 sm:gap-y-0">
                         <div className="h-full rounded border border-gray-300 p-0">
@@ -395,12 +387,29 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
 
                             <div className="p-5">
                                 {isMounted && (
-                                    <ReactApexChart 
-                                        series={LineChart(type).series} 
-                                        options={LineChart(type).options as ApexOptions} 
-                                        type="line" 
-                                        height={270} 
-                                    />
+                                    <>
+                                        <ReactApexChart 
+                                            id={`chart_${type}`}
+                                            series={LineChart(type).series} 
+                                            options={LineChart(type).options as ApexOptions} 
+                                            type="line" 
+                                            height={270} 
+                                        />
+                                        <div className="mt-4 flex justify-center gap-2">
+                                            <SecondaryFormButton 
+                                                onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handleCSV()} 
+                                                text="CSV 다운로드" 
+                                            />
+                                            {/* <SecondaryFormButton 
+                                                onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handleSVG()} 
+                                                text="SVG 다운로드" 
+                                            /> */}
+                                            <SecondaryFormButton 
+                                                onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handlePNG()} 
+                                                text="이미지 다운로드" 
+                                            />
+                                        </div>
+                                    </>
                                 )}
                             </div>
                         </div>
