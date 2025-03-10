@@ -4,6 +4,7 @@ import { FileAttachmentButton, FileDeleteButton } from '@/components/common/butt
 import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import RegisterButton from '@/components/common/datatable/register-button';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
@@ -620,7 +621,7 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
+                                <Dialog.Panel className="w-full max-w-[60rem] transform overflow-hidden rounded-lg bg-white p-6 shadow-xl transition-all">
                                     <ModalCloseButton handleCloseModal={closeDialog} />
                                     <ModalTitle title="자문사례관리" />
 
@@ -723,7 +724,7 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 py-6 text-black dark:text-white-dark md:px-10 lg:px-20">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 py-6 text-black dark:text-white-dark">
                                     <ModalCloseButton
                                         handleCloseModal={() => {
                                             setModal(false);
@@ -779,7 +780,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="mb-4 items-center gap-4 sm:flex">
+                                            <div className="mb-4 gap-4 sm:flex sm:justify-between md:gap-6">
                                                 <FormField.Select
                                                     label="사례연도"
                                                     name="cnsutYear"
@@ -806,63 +807,71 @@ const AdvisoryCaseManagerListTable = () => {
                                                     error={errors.cnsutYear?.message}
                                                     required
                                                     placeholder="연도 선택"
-                                                    className="!mb-0"
+                                                    className="!mb-0 flex-1"
                                                 />
 
-                                                <label htmlFor="viewType" className="w-[6.25rem] shrink-0 md:ml-12">
-                                                    구분
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <div className="flex gap-8">
-                                                        <label className="inline-flex items-center">
-                                                            <input
-                                                                type="checkbox"
-                                                                name="standardApplication"
-                                                                className="form-checkbox hover:border-tta-bg/primary"
-                                                                checked={formData.cates.some((cate) => cate.cate === 347)}
-                                                                onChange={(e) =>
-                                                                    setFormData((prev) => ({
-                                                                        ...prev,
-                                                                        cates: e.target.checked ? [...prev.cates, { cate: 347, cateNm: '표준적용' }] : prev.cates.filter((cate) => cate.cate !== 347),
-                                                                    }))
-                                                                }
-                                                                required
-                                                            />
-                                                            <span className="text-sl ml-1 text-nowrap font-normal">표준적용</span>
-                                                        </label>
-                                                        <label className="inline-flex items-center">
-                                                            <input
-                                                                type="checkbox"
-                                                                name="standardDevelopment"
-                                                                className="form-checkbox hover:border-tta-bg/primary"
-                                                                checked={formData.cates.some((cate) => cate.cate === 348)}
-                                                                onChange={(e) =>
-                                                                    setFormData((prev) => ({
-                                                                        ...prev,
-                                                                        cates: e.target.checked ? [...prev.cates, { cate: 348, cateNm: '표준개발' }] : prev.cates.filter((cate) => cate.cate !== 348),
-                                                                    }))
-                                                                }
-                                                                required
-                                                            />
-                                                            <span className="text-sl ml-1 text-nowrap font-normal">표준개발</span>
-                                                        </label>
-                                                        <label className="inline-flex items-center">
-                                                            <input
-                                                                type="checkbox"
-                                                                name="trendAnalysis"
-                                                                className="form-checkbox hover:border-tta-bg/primary"
-                                                                checked={formData.cates.some((cate) => cate.cate === 349)}
-                                                                onChange={(e) =>
-                                                                    setFormData((prev) => ({
-                                                                        ...prev,
-                                                                        cates: e.target.checked ? [...prev.cates, { cate: 349, cateNm: '동향파악' }] : prev.cates.filter((cate) => cate.cate !== 349),
-                                                                    }))
-                                                                }
-                                                                required
-                                                            />
-                                                            <span className="text-sl ml-1 text-nowrap font-normal">동향파악</span>
-                                                        </label>
+                                                <div className="flex flex-col md:flex-row">
+                                                    <label htmlFor="viewType" className="w-[6.25rem] shrink-0">
+                                                        구분
+                                                        <span className="ml-1 text-red-500">*</span>
+                                                    </label>
+                                                    <div className="flex-1">
+                                                        <div className="flex gap-4">
+                                                            <label className="inline-flex items-center">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    name="standardApplication"
+                                                                    className="form-checkbox hover:border-tta-bg/primary"
+                                                                    checked={formData.cates.some((cate) => cate.cate === 347)}
+                                                                    onChange={(e) =>
+                                                                        setFormData((prev) => ({
+                                                                            ...prev,
+                                                                            cates: e.target.checked
+                                                                                ? [...prev.cates, { cate: 347, cateNm: '표준적용' }]
+                                                                                : prev.cates.filter((cate) => cate.cate !== 347),
+                                                                        }))
+                                                                    }
+                                                                    required
+                                                                />
+                                                                <span className="text-sl ml-1 text-nowrap font-normal">표준적용</span>
+                                                            </label>
+                                                            <label className="inline-flex items-center">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    name="standardDevelopment"
+                                                                    className="form-checkbox hover:border-tta-bg/primary"
+                                                                    checked={formData.cates.some((cate) => cate.cate === 348)}
+                                                                    onChange={(e) =>
+                                                                        setFormData((prev) => ({
+                                                                            ...prev,
+                                                                            cates: e.target.checked
+                                                                                ? [...prev.cates, { cate: 348, cateNm: '표준개발' }]
+                                                                                : prev.cates.filter((cate) => cate.cate !== 348),
+                                                                        }))
+                                                                    }
+                                                                    // required
+                                                                />
+                                                                <span className="text-sl ml-1 text-nowrap font-normal">표준개발</span>
+                                                            </label>
+                                                            <label className="inline-flex items-center">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    name="trendAnalysis"
+                                                                    className="form-checkbox hover:border-tta-bg/primary"
+                                                                    checked={formData.cates.some((cate) => cate.cate === 349)}
+                                                                    onChange={(e) =>
+                                                                        setFormData((prev) => ({
+                                                                            ...prev,
+                                                                            cates: e.target.checked
+                                                                                ? [...prev.cates, { cate: 349, cateNm: '동향파악' }]
+                                                                                : prev.cates.filter((cate) => cate.cate !== 349),
+                                                                        }))
+                                                                    }
+                                                                    // required
+                                                                />
+                                                                <span className="text-sl ml-1 text-nowrap font-normal">동향파악</span>
+                                                            </label>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -917,7 +926,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                                 )}
                                                             </div>
 
-                                                            {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
+                                                            {errors.file && <ErrorMessage message={errors.file.message} />}
                                                         </div>
                                                     </div>
                                                 </div>

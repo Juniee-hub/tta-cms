@@ -13,3 +13,10 @@ export const convertBlobToBase64 = (blob: Blob): Promise<string> => {
         reader.readAsDataURL(blob);
     });
 };
+
+export const removeHtmlTags = (input: string): string => {
+    return input
+        .replace(/<[^>]*>/g, '') // Remove HTML tags
+        .replace(/&nbsp;/g, '') // Remove non-breaking spaces
+        .trim(); // Trim whitespace
+};

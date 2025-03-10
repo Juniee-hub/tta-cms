@@ -41,3 +41,6 @@ export const UpdateSubBannerSchema = z.object({
     displayOrder: z.number().min(1, '정렬 순서를 입력해주세요.').max(9223372036854775807, '정렬 순서 값이 너무 큽니다.'),
     // files: z.array(fileOrImageSchema).min(1, '파일 목록은 비어 있을 수 없습니다'),
 });
+
+export type UpdateSubBannerType = z.infer<typeof UpdateSubBannerSchema>;
+export type CreateSubBannerType = z.infer<typeof CreateSubBannerSchema>;
