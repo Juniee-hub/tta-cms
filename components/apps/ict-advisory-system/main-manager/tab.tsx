@@ -466,7 +466,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
                                                 required={true}
                                                 downloadHandler={handleFileDownload}
-                                                accept=".jpg, .jpeg, .png, .gif, .bmp, .webp"
+                                                accept=".jpg, .jpeg, .png, .gif, .bmp, .webp, .mp4, .mov, .avi, .wmv, .mkv, .pdf"
                                                 // isView={true}
                                             />
 
