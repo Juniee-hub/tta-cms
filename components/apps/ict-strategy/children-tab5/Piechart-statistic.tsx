@@ -6,6 +6,7 @@ import { DataReport, Purpose, UserActivity, VisitorAffiliation } from '@/types/i
 import { ApexOptions } from 'apexcharts';
 import { FIXED_COLORS } from '@/components/common/color/color';
 import DatePicker from '@/components/common/datepicker/date-picker';
+import { SecondaryFormButton } from '@/components/common/button/form';
 
 interface ComponentsTab5PieChartProps {
     task: string;
@@ -147,6 +148,68 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
         }
     }
 
+    // 고유한 차트 ID 추가
+    const chartId = `pieChart-${task}`;
+
+    // 다운로드 핸들러 함수들 추가
+    const handleCSVDownload = () => {
+        const csvData = StatisticData.map(item => {
+            return {
+                label: task === 'visitorAffiliation' ? item.affiliation : 
+                       task === 'purpose' ? item.purpose : 
+                       item.label,
+                count: item.count
+            };
+        });
+        
+        const csv = [
+            ['항목', '건수'],
+            ...csvData.map(row => [row.label, row.count])
+        ].map(row => row.join(',')).join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${title}_${useType}_${today.toISOString().split('T')[0]}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    };
+
+    const handleSVGDownload = () => {
+        const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+        if (chartElement) {
+            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(svgBlob);
+            link.download = `${title}_${useType}_${today.toISOString().split('T')[0]}.svg`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+    };
+
+    const handlePNGDownload = () => {
+        const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+        if (chartElement) {
+            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx?.drawImage(img, 0, 0);
+                const link = document.createElement('a');
+                link.download = `${title}_${useType}_${today.toISOString().split('T')[0]}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+            
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+    };
+
     return (
         <>
             <div className="flex justify-between items-center">
@@ -200,11 +263,17 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
                         {isMounted && (
                             <div className="w-full">
                                 <ReactApexChart 
+                                    id={chartId}
                                     series={pieChart.series} 
                                     options={pieChart.options as ApexOptions} 
                                     type="pie" 
                                     height={300} 
                                 />
+                                <div className="mt-4 flex justify-center gap-2">
+                                    <SecondaryFormButton type="button" text="CSV 다운로드" onClick={handleCSVDownload} />
+                                    {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
+                                    <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
+                                </div>
                             </div>
                         )}
                     </div>

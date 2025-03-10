@@ -17,7 +17,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { EditButton } from '@/components/common/datatable/button';
-import { ListFormButton, SearchFormButton } from '@/components/common/button/form';
+import { ListFormButton, SearchFormButton, SecondaryFormButton } from '@/components/common/button/form';
 
 const cols = [
     { accessor: 'std_num', title: '표준번호' },
@@ -45,15 +45,14 @@ const ComponentsTab3 = () => {
     const [showDialog, setShowDialog] = useState(false);
 
     const [loading, setLoading] = useState(true);
-    const { getFusionService, getFusionServiceEntry, getModelDropDown } = useApiPortals();
+    const { getFusionService, getFusionServiceEntry, getModelDropDown, getFusionEntrysCsv } = useApiPortals();
 
-    const [search, setSearch] = useState('');
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [filters, setFilters] = useState(defaultFilters);
     const [resetfilters, setResetfilters] = useState(false);
 
     const [fusionentry, setFusionEntry] = useState<FusionServiceEntryResponse[]>([]);
     const [fusionService, setFusionService] = useState<number>(0);
+    const [fusionServiceName, setFusionServiceName] = useState<string>('');
 
     const fetchData = async () => {
         try {
@@ -151,6 +150,24 @@ const ComponentsTab3 = () => {
         }, 200);
     };
 
+    const handleDownloadCsv = async () => {
+        try {
+            const csvData = await getFusionEntrysCsv(fusionService, fixedFilters.searchType, fixedFilters.keyword);
+            // Blob 생성
+            const blob = new Blob([csvData], { type: 'text/csv' });
+
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${fusionServiceName} 융합서비스 키워드 목록.csv`;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (error) {
+            console.error('Failed to download CSV:', error);
+        }
+    };
+
     const main_columns = [
         {
             accessor: 'fusionServiceName',
@@ -191,6 +208,7 @@ const ComponentsTab3 = () => {
                     text="확인"
                     onClick={() => {
                         setFusionService(Number(record.fusionService));
+                        setFusionServiceName(record.fusionServiceName);
                         handleShowDialog(record);
                     }}
                 />
@@ -278,13 +296,7 @@ const ComponentsTab3 = () => {
 
                                         {/* Buttons */}
                                         <div className="my-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleDownloadClick}>
-                                                전체 데이터 다운로드
-                                            </button>
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={closeModal}>
-                                                확인
-                                            </button> */}
-                                            <ListFormButton type="button" text="전체 데이터 다운로드" onClick={handleDownloadClick} />
+                                            <SecondaryFormButton text="데이터 목록 다운로드" onClick={handleDownloadCsv} />
                                             <SearchFormButton text="확인" onClick={closeModal} />
                                         </div>
                                     </Dialog.Panel>

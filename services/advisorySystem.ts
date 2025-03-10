@@ -1224,6 +1224,13 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    // 이미지 미리보기용
+    //get-banner image
+    const getPreviewImage = async (url: string): Promise<Blob> => {
+        return getImageFile<Blob>(url);
+    };
+
+
     return {
         getImageFile,
         postGetComps,
@@ -1405,5 +1412,6 @@ export const useApiAdvisorySystem = () => {
         updateCode,
         deleteCode,
         updateCodeDisplayOrder,
+        getPreviewImage,
     };
 };

@@ -92,6 +92,7 @@ interface DatePickerFieldProps extends BaseFieldProps {
 }
 
 interface FileAttachmentFormProps {
+    label?: string;
     files: any[];
     setFiles: (files: any[]) => void;
     setActiveDeleteFile?: (active: boolean) => void;
@@ -116,8 +117,8 @@ interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
     error?: string;
     files?: any;
     setFiles?: (files: any) => void;
-    setActiveDeleteFile?: (active: number[]) => void;
-    handleSetFileDeleteIds?: (fileId: number) => void;
+    isActiveDeleteFile?: boolean;
+    handleSetFileDeleteIds?: () => void;
     readOnly?: boolean;
     isView?: boolean;
     downloadHandler?: (file: any) => void;
@@ -524,6 +525,7 @@ export const FormField = {
     },
 
     FileAttachmentForm: ({
+        label = "첨부파일",
         files,
         setFiles,
         setActiveDeleteFile,
@@ -538,7 +540,7 @@ export const FormField = {
         showFileName = false,
         onlyOneFile = false,
         placeholder = '선택된 파일이 없습니다.',
-        accept = '.pdf, .docx',
+        accept = '*.*',
         ...props
     }: FileAttachmentFormProps) => {
         const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -608,7 +610,7 @@ export const FormField = {
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                     <label className={`${minWidth} shrink-0 md:pt-2`}>
-                        첨부파일
+                        {label}
                         {required && <span className="ml-1 text-red-500">*</span>}
                     </label>
                     <div className="flex-1">
@@ -633,9 +635,9 @@ export const FormField = {
                         {files.length > 0 && !showFileName &&
                             files.map((file: any, index: number) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                    {getFileIcon(file.fileName || file.name)}
+                                    {getFileIcon(file.fileName || file.name || file.imageName)}
                                     <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
-                                        {file.fileName || file.name}
+                                        {file.fileName || file.name || file.imageName}
                                     </span>
                                     {!readOnly &&
                                         (file.fileId && handleSetFileDeleteIds ? (
@@ -658,7 +660,7 @@ export const FormField = {
     FileAttachmentFormWithPreview: ({
         files,
         setFiles,
-        setActiveDeleteFile,
+        isActiveDeleteFile,
         handleSetFileDeleteIds,
         className = '',
         error,
@@ -680,6 +682,10 @@ export const FormField = {
         };
 
         const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+            if (handleSetFileDeleteIds) {
+                handleSetFileDeleteIds();
+            }
+
             if (e.target.files && e.target.files.length > 0) {
                 const uploadedFile = e.target.files[0];
                 setFiles?.(uploadedFile);
@@ -692,20 +698,7 @@ export const FormField = {
                     register('file').onChange(e);
                     setValue('file', uploadedFile);
                 }
-            }
-        };
 
-        const handleRemoveFile = () => {
-            if (imagePreview) {
-                URL.revokeObjectURL(imagePreview);
-                setImagePreview?.(null);
-            }
-            setFiles?.(null);
-            if (setValue) {
-                setValue('file', null as unknown as File | string);
-            }
-            if (handleSetFileDeleteIds) {
-                handleSetFileDeleteIds(0);
             }
         };
 

@@ -1,17 +1,11 @@
 import { IRootState } from '@/store';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { useSelector } from 'react-redux';
 import { GetStandardStructureDataDashboardResponse } from '@/types/icts/types';
 import { useApiPortals } from '@/services/icts';
-import { FIXED_COLORS } from '@/components/common/color/color';
-import { ApexOptions } from 'apexcharts';
-
-interface ChartData {
-    series: any[];
-    categories: number[];
-    maxValue: number;
-}
+import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
+import { SecondaryFormButton } from '@/components/common/button/form';
 
 let startYear = 2018;
 const YEAR_OPTIONS: { value: string; label: string }[] = [];
@@ -20,51 +14,9 @@ for (let year = currentYear; year >= startYear; year--) {
     YEAR_OPTIONS.push({ value: year.toString(), label: year.toString() });
 }
 
-const DEFAULT_CHART_OPTIONS: ApexOptions = {
-    chart: {
-        height: 350,
-        type: 'line' as const,
-        stacked: false,
-        toolbar: { show: false },
-    },
-    colors: FIXED_COLORS,
-    stroke: {
-        width: [0, 2, 2, 2], // 첫 번째는 컬럼(0), 나머지는 라인(2)
-        curve: 'smooth',
-    },
-    plotOptions: {
-        bar: {
-            columnWidth: '50%',
-            distributed: false,
-        },
-    },
-    markers: {
-        size: 5,
-        hover: { size: 7 }
-    },
-    dataLabels: {
-        enabled: true,
-        enabledOnSeries: [0],
-        formatter: (val: number) => Math.round(val).toString(),
-        style: { fontSize: '12px' }
-    },
-    legend: {
-        show: true,
-        position: 'top',
-        horizontalAlign: 'left',
-    },
-    tooltip: {
-        shared: true,
-        intersect: false,
-        y: {
-            formatter: (val: number) => `${Math.round(val)} 건`
-        }
-    }
-};
-
-interface ChartState {
-    series: any[];
-    options: ApexOptions;
+interface StatisticsStat {
+    date: string;
+    [key: string]: string | number; // 동적 필드를 위한 인덱스 시그니처
 }
 
 const Tab4LineChart = () => {
@@ -72,80 +24,11 @@ const Tab4LineChart = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [isMounted, setIsMounted] = useState(false);
     
-    const [data, setData] = useState<GetStandardStructureDataDashboardResponse[]>([]);
+    const [stats, setStats] = useState<StatisticsStat[]>([]);
     const [startYear, setStartYear] = useState<number>(new Date().getFullYear());
     const [endYear, setEndYear] = useState<number>(new Date().getFullYear());
     
     const { getStandardStructureDataDashboard } = useApiPortals();
-
-    const processChartData = (data: GetStandardStructureDataDashboardResponse[]): ChartData => {
-        if (!data?.length) return { series: [], categories: [], maxValue: 0 };
-
-        const years = Array.from(new Set(data.map(item => item.acceptedYear))).sort();
-        const techTypes = Array.from(new Set(data.map(item => item.techDivName))).sort();
-
-        const yearlyTotals = years.map(year => 
-            data.filter(item => item.acceptedYear === year)
-                .reduce((sum, item) => sum + item.count, 0)
-        );
-
-        const maxYearlyTotal = Math.max(...yearlyTotals);
-
-        const columnSeries = {
-            name: '전체',
-            type: 'column' as const,
-            data: yearlyTotals
-        };
-
-        const scatterOrLineSeries = techTypes.map(tech => ({
-            name: tech,
-            type: years.length === 1 ? 'scatter' as const : 'line' as const,
-            data: years.map(year => 
-                data.find(d => d.acceptedYear === year && d.techDivName === tech)?.count || 0
-            )
-        }));
-
-        return {
-            series: [columnSeries, ...scatterOrLineSeries],
-            categories: years,
-            maxValue: maxYearlyTotal + 200
-        };
-    };
-
-    const [columnChart, setColumnChart] = useState<ChartState>({
-        series: [],
-        options: {
-            ...DEFAULT_CHART_OPTIONS,
-            grid: {
-                xaxis: { lines: { show: true } }
-            },
-            xaxis: {
-                categories: [],
-                labels: {
-                    rotate: -45,
-                    style: { fontSize: '12px' },
-                    show: true,
-                },
-                axisBorder: { show: true },
-                axisTicks: { show: true },
-                tickPlacement: 'between',
-                title: {
-                    offsetY: 10,
-                },
-                type: 'category',
-            },
-            yaxis: {
-                min: 0,
-                max: undefined,
-                tickAmount: 5,
-                labels: {
-                    formatter: (val: number) => Math.round(val).toString()
-                },
-                axisBorder: { show: true },
-                axisTicks: { show: true },
-            }
-        }
-    });
 
     const fetchData = async () => {
         try {
@@ -154,7 +37,31 @@ const Tab4LineChart = () => {
                 startYear,
                 endYear,
             });
-            setData(response);
+
+            // 기술 분야 목록 추출
+            const techTypes = Array.from(new Set(response.map(item => item.techDivName)));
+
+            // 연도별, 기술분야별 데이터 가공
+            const yearlyData = response.reduce((acc: { [key: string]: { [key: string]: number } }, curr) => {
+                const year = curr.acceptedYear.toString();
+                if (!acc[year]) {
+                    acc[year] = {};
+                    // 모든 기술분야에 대해 초기값 0 설정
+                    techTypes.forEach(tech => {
+                        acc[year][tech] = 0;
+                    });
+                }
+                acc[year][curr.techDivName] = curr.count;
+                return acc;
+            }, {});
+
+            // LINE_CHART_OPTIONS 형식에 맞게 데이터 변환
+            const formattedStats = Object.entries(yearlyData).map(([year, counts]) => ({
+                date: year,
+                ...counts
+            })).sort((a, b) => Number(a.date) - Number(b.date));
+
+            setStats(formattedStats);
         } catch (error) {
             console.error('Error fetching data:', error);
         }
@@ -165,34 +72,101 @@ const Tab4LineChart = () => {
     }, [startYear, endYear]);
 
     useEffect(() => {
-        if (data.length > 0) {
-            const chartData = processChartData(data);
-            setColumnChart(prev => ({
-                ...prev,
-                series: chartData.series as any[],
-                options: {
-                    ...prev.options,
-                    xaxis: {
-                        ...prev.options.xaxis,
-                        categories: chartData.categories
-                    },
-                    yaxis: {
-                        ...prev.options.yaxis,
-                        max: chartData.maxValue
-                    }
-                }
-            }));
-        }
-    }, [data]);
-
-    useEffect(() => {
         setIsMounted(true);
     }, []);
 
+    const lineChart = useMemo(() => {
+        if (!stats.length) return LINE_CHART_OPTIONS([], 'dashboard_monthly', '');
+    
+        const techTypes = Object.keys(stats[0]).filter(key => key !== 'date');
+    
+        const series = techTypes.map(tech => ({
+            name: tech,
+            data: stats.map(stat => stat[tech] as number),
+        }));
+    
+        return {
+            series,
+            options: {
+                ...LINE_CHART_OPTIONS(stats, 'dashboard_monthly', '').options,
+                // xaxis: {
+                //     categories: stats.map(stat => stat.date),
+                //     tickPlacement: 'on', // 라벨을 데이터 포인트 중앙에 배치
+                    // labels: {
+                    //     offsetX: -10, // 왼쪽으로 약간 이동시켜 중앙 정렬 느낌 강화
+                    // },
+                // },
+                legend: {
+                    show: true,
+                    position: 'top',
+                    horizontalAlign: 'left',
+                },
+            },
+        };
+    }, [stats]);
+        
+    // CSV 다운로드 핸들러
+    const handleCSVDownload = () => {
+        if (!stats.length) return;
+        
+        const techTypes = Object.keys(stats[0]).filter(key => key !== 'date');
+        const csvRows = [
+            ['연도', ...techTypes], // 헤더
+            ...stats.map(stat => [
+                stat.date,
+                ...techTypes.map(tech => stat[tech])
+            ])
+        ];
+        
+        const csv = csvRows.map(row => row.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `ICT_표준데이터_증감추이_${startYear}-${endYear}.csv`;
+        link.click();
+    };
+
+    // SVG 다운로드 핸들러
+    const handleSVGDownload = () => {
+        const chartElement = document.querySelector('#lineChart .apexcharts-svg');
+        if (chartElement) {
+            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(svgBlob);
+            link.download = `ICT_표준데이터_증감추이_${startYear}-${endYear}.svg`;
+            link.click();
+        }
+    };
+
+    // PNG 다운로드 핸들러
+    const handlePNGDownload = () => {
+        const chartElement = document.querySelector('#lineChart .apexcharts-svg');
+        if (chartElement) {
+            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx?.drawImage(img, 0, 0);
+                const link = document.createElement('a');
+                link.download = `ICT_표준데이터_증감추이_${startYear}-${endYear}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+            
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+    };
+
     return (
-        <div>
-            <div className="flex items-center justify-start">
-                <h1 className="text-xl font-bold text-gray-900">ICT 표준데이터 증감 추이</h1>
+        <div className="">
+            <div className="flex items-center justify-start mb-6">
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">ICT 표준데이터 증감 추이</h1>
+
                 <div className="flex items-center gap-2 ml-auto">
                     <select 
                         value={startYear} 
@@ -200,7 +174,7 @@ const Tab4LineChart = () => {
                             const value = Number(e.target.value);
                             if (value <= endYear) setStartYear(value);
                         }}
-                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 sm:w-[150px] w-full"
+                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 sm:w-[150px]"
                     >
                         {YEAR_OPTIONS.map(year => (
                             <option key={year.value} value={year.value}>
@@ -215,7 +189,7 @@ const Tab4LineChart = () => {
                             const value = Number(e.target.value);
                             if (value >= startYear) setEndYear(value);
                         }}
-                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 sm:w-[150px] w-full"
+                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 sm:w-[150px]"
                     >
                         {YEAR_OPTIONS.map(year => (
                             <option key={year.value} value={year.value}>
@@ -225,16 +199,43 @@ const Tab4LineChart = () => {
                     </select>
                 </div>
             </div>
-            {isMounted && (
-                <ReactApexChart 
-                    series={columnChart.series} 
-                    options={columnChart.options as ApexOptions} 
-                    className="rounded-lg bg-white dark:bg-black" 
-                    type="line" 
-                    height={300} 
-                    width={'100%'} 
-                />
-            )}
+            <div className="h-full rounded border border-gray-300 p-0">
+                <div className="w-full p-5 border-b border-gray-300 bg-gray-100 dark:bg-gray-800">
+                    <h2 className="text-xl font-semibold dark:text-white-light">
+                        연도별 ICT 표준데이터 현황
+                    </h2>
+                </div>
+                <div className="p-5">
+                    {isMounted && (
+                        <>
+                            <ReactApexChart 
+                                id="lineChart"
+                                series={lineChart.series} 
+                                options={{
+                                    ...lineChart.options,
+                                    chart: {
+                                        ...lineChart.options.chart,
+                                        toolbar: {
+                                            show: true,
+                                            tools: {
+                                                download: true
+                                            }
+                                        }
+                                    }
+                                }} 
+                                type="line" 
+                                height={300} 
+                                width={'100%'} 
+                            />
+                        </>
+                    )}
+                    <div className="mt-4 flex justify-center gap-2">
+                        <SecondaryFormButton type="button" text="CSV 다운로드" onClick={handleCSVDownload} />
+                        {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
+                        <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };

@@ -141,6 +141,8 @@ const IPblockManagerListTable = () => {
     };
 
     const handleUpdateClick = async () => {
+
+        setIsUpdateModalOpen(false);
         try {
             const response = await postUpdateIpInfo({
                 ipId: idIPs,
@@ -151,12 +153,13 @@ const IPblockManagerListTable = () => {
 
             if (response) {
                 fetchIpData(permitFlag);
-                setIPmanagerModal(false);
-                reset(defaultParams);
             }
         } catch (error) {
             console.error('Error:', error);
         }
+        
+        setIPmanagerModal(false);
+        reset(defaultParams);
     };
 
     const handleOpen = () => {
@@ -170,6 +173,9 @@ const IPblockManagerListTable = () => {
     };
 
     const handleCreateClick = async () => {
+
+        setIsCreateModalOpen(false);
+
         try {
             const response = await postCreateIpInfo({
                 name: formData.name,
@@ -179,15 +185,19 @@ const IPblockManagerListTable = () => {
 
             if (response) {
                 fetchIpData(permitFlag);
-                setIPmanagerModal(false);
-                reset(defaultParams);
             }
         } catch (error) {
             console.error('Error:', error);
         }
+
+        setIPmanagerModal(false);
+        reset(defaultParams);
     };
 
     const handleDelete = async () => {
+
+        setIsDeleteModalOpen(false);
+
         const requestData: DeleteIpInfoRequest = {
             ipId: deleteIpId,
         };
@@ -204,7 +214,6 @@ const IPblockManagerListTable = () => {
                 title: 'Delete Failed',
             });
         }
-        setIsDeleteModalOpen(false);
     };
 
     const handleCloseModal = () => {

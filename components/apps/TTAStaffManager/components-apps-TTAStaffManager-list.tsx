@@ -140,6 +140,10 @@ const TTAStaffManagerListTable = () => {
         fetchUserData(page);
     }, [page]);
 
+    useEffect(() => {
+        fetchUserData(currentPageFlagN);
+    }, [currentPageFlagN]);
+
     const handleOpenListNone = async () => {
         setRegisterModal(true);
         const requestData = {

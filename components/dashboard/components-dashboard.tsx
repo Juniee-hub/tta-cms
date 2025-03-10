@@ -9,11 +9,12 @@ import { GetVisitorStatsResponse, GetOsStatsResponse, GetBrowserStatsResponse, G
 import LoginHistoryTable from './login-log';
 import SystemErrorLogTable from './system-error-log';
 import { FIXED_COLORS } from '@/components/common/color/color';
-import { getKoreanDayOfWeek } from '@/components/common/datepicker/date-change';
+import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
+import { SecondaryFormButton } from '@/components/common/button/form';
 
 interface VisitorStat {
     date: string;
-    visitor_count: number;
+    count: number;
 }
 
 const ComponentsDashboardSales = () => {
@@ -58,19 +59,19 @@ const ComponentsDashboardSales = () => {
             if (dailyData?.x && dailyData?.y) {
                 setDailyStats(dailyData.x.map((date, index) => ({
                     date,
-                    visitor_count: dailyData.y[index]
+                    count: dailyData.y[index]
                 })));
             }
             if (weeklyData?.x && weeklyData?.y) {
                 setWeeklyStats(weeklyData.x.map((date, index) => ({
                     date,
-                    visitor_count: weeklyData.y[index]
+                    count: weeklyData.y[index]
                 })));
             }
             if (monthlyData?.x && monthlyData?.y) {
                 setMonthlyStats(monthlyData.x.map((date, index) => ({
                     date,
-                    visitor_count: monthlyData.y[index]
+                    count: monthlyData.y[index]
                 })));
             }
         } catch (error) {
@@ -100,112 +101,11 @@ const ComponentsDashboardSales = () => {
     };
 
     //Total Orders
-    const dailyChart: any = {
-        series: [
-            {
-                name: '접속자 수',
-                data: dailyStats.map((stat: any) => stat.visitor_count) || [],
-            },
-        ],
-        options: {
-            chart: {
-                height: 250,
-                type: 'line',
-                fontFamily: 'Nunito, sans-serif',
-                zoom: {
-                    enabled: false
-                },
-                toolbar: {
-                    show: false
-                }
-            },
-            stroke: {
-                curve: 'straight',
-                width: 5,
-            },
-            markers: {
-                size: 5,
-                hover: {
-                    size: 7
-                }
-            },
-            dataLabels: {
-                enabled: false
-            },
-            colors: FIXED_COLORS,
-            labels: dailyStats.map((stat: any) => getKoreanDayOfWeek(stat.date)) || [],
-            grid: {
-                show: true,
-                borderColor: '#e0e0e0',
-                strokeDashArray: 0,
-                position: 'back',
-                xaxis: {
-                    lines: {
-                        show: false
-                    }
-                },
-                yaxis: {
-                    lines: {
-                        show: false
-                    }
-                },
-                padding: {
-                    top: 0,
-                    right: 0,
-                    bottom: 0,
-                    left: 15
-                }
-            },
-            yaxis: {
-                labels: {
-                    padding: 20,
-                    align: 'left'
-                },
-                title: {
-                    // text: '접속자 수'
-                },
-                axisBorder: {
-                    show: true,
-                    color: '#e0e0e0'
-                },
-                axisTicks: {
-                    show: true,
-                    color: '#e0e0e0'
-                }
-            },
-            fill: {
-                opacity: 0.8,
-            }
-        },
-    };
+    const dailyChart: any = LINE_CHART_OPTIONS(dailyStats, 'dashboard_daily', '접속자 수');
 
-    const weeklyChart: any = {
-        series: [
-            {
-                name: '접속자 수',
-                data: weeklyStats.map((stat: any) => stat.visitor_count) || [],
-            },
-        ],
-        options: {
-            ...dailyChart.options,
-            colors: FIXED_COLORS,
-            labels: weeklyStats.map((stat: any) => stat.date) || [],
-        },
-    };
+    const weeklyChart: any = LINE_CHART_OPTIONS(weeklyStats, 'dashboard_weekly', '접속자 수');
 
-    const monthlyChart: any = {
-        series: [
-            {
-                name: '접속자 수',
-                data: monthlyStats.map((stat: any) => stat.visitor_count) || [],
-            },
-        ],
-        options: {
-            ...dailyChart.options,
-            colors: FIXED_COLORS,
-            labels: monthlyStats.map((stat: any) => stat.date) || [],
-        },
-    };
+    const monthlyChart: any = LINE_CHART_OPTIONS(monthlyStats, 'dashboard_monthly', '접속자 수');
 
     const osChartConfig: any = {
         series: osStats.map((stat: any) => stat.totalCount) || [],
@@ -381,6 +281,86 @@ const ComponentsDashboardSales = () => {
         URL.revokeObjectURL(link.href);
     }
 
+    // 라인 차트 다운로드 핸들러 수정
+    const handleLineChartDownload = (chartId: string, stats: VisitorStat[], title: string) => {
+        // CSV 다운로드 (기존 코드 유지)
+        const handleCSV = () => {
+            const csvRows = [
+                ['접속일', '접속자 수'],
+                ...stats.map(stat => [stat.date, stat.count])
+            ];
+            const csv = csvRows.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${title}_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        };
+
+        // SVG 다운로드
+        const handleSVG = () => {
+            const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+            if (chartElement) {
+                const svgData = new XMLSerializer().serializeToString(chartElement);
+                const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${title}_${new Date().toISOString().split('T')[0]}.svg`;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+        };
+
+        // PNG 다운로드
+        const handlePNG = () => {
+            const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+            if (chartElement) {
+                const svgData = new XMLSerializer().serializeToString(chartElement);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx?.drawImage(img, 0, 0);
+                    const link = document.createElement('a');
+                    link.download = `${title}_${new Date().toISOString().split('T')[0]}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                };
+                
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            }
+        };
+
+        return { handleCSV, handleSVG, handlePNG };
+    };
+
+    // 파이 차트 다운로드 핸들러도 동일한 방식으로 수정
+    const handlePieChartDownload = (chartId: string, data: any[], labelKey: string, valueKey: string, title: string) => {
+        // CSV 다운로드 (기존 코드 유지)
+        const handleCSV = () => {
+            const csvRows = [
+                ['항목', '값'],
+                ...data.map(item => [item[labelKey], item[valueKey]])
+            ];
+            const csv = csvRows.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${title}_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        };
+
+        // SVG & PNG 다운로드 함수는 라인차트와 동일한 로직 사용
+        const { handleSVG, handlePNG } = handleLineChartDownload(chartId, [], title);
+
+        return { handleCSV, handleSVG, handlePNG };
+    };
+
     return (
         <>
             <div>
@@ -391,34 +371,51 @@ const ComponentsDashboardSales = () => {
                             <div className="mb-5 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
                                 <div className="flex justify-between">
                                     <h5 className="mb-4 text-lg font-semibold dark:text-white-light">일별 접속자 (단위: 기준 7일)</h5>
-                                    <button className="btn btn-primary" onClick={() => handleDownload('daily')}>일별 접속자 다운로드</button>
+                                    {/* <div className="flex gap-2">
+                                        <button className="btn btn-primary" onClick={() => handleDownload('daily')}>일별 접속자 다운로드</button>
+                                    </div> */}
                                 </div>
                                 <div className="relative">
                                     {isMounted && (
-                                        <ReactApexChart series={dailyChart.series} options={dailyChart.options} type="line" height={300} />
+                                        <ReactApexChart id="dailyChart" series={dailyChart.series} options={dailyChart.options} type="line" height={300} />
                                     )}
+                                </div>
+                                <div className="mt-4 flex justify-center gap-2">
+                                    <SecondaryFormButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handleCSV()} text="CSV 다운로드" />
+                                    {/* <SecondaryFormButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handleSVG()} text="SVG 다운로드" /> */}
+                                    <SecondaryFormButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handlePNG()} text="이미지 다운로드" />
                                 </div>
                             </div>
                             <div className="mb-5 mt-5 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
-                                <div className="flex justify-between">
-                                    <h5 className="mb-4 text-lg font-semibold dark:text-white-light">주간 접속자 (지난 8주)</h5>
+                                <h5 className="mb-4 text-lg font-semibold dark:text-white-light">주간 접속자 (지난 8주)</h5>
+                                {/* <div className="flex justify-between">
                                     <button className="btn btn-primary" onClick={() => handleDownload('weekly')}>주간 접속자 다운로드</button>
-                                </div>
+                                </div> */}
                                 <div className="relative">
                                     {isMounted && (
-                                        <ReactApexChart series={weeklyChart.series} options={weeklyChart.options} type="line" height={300} />
+                                        <ReactApexChart id="weeklyChart" series={weeklyChart.series} options={weeklyChart.options} type="line" height={300} />
                                     )}
+                                </div>
+                                <div className="mt-4 flex justify-center gap-2">
+                                    <SecondaryFormButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handleCSV()} text="CSV 다운로드" />
+                                    {/* <SecondaryFormButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handleSVG()} text="SVG 다운로드" /> */}
+                                    <SecondaryFormButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handlePNG()} text="이미지 다운로드" />
                                 </div>
                             </div>
                             <div className="mb-5 mt-5 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
-                                <div className="flex justify-between">
-                                    <h5 className="mb-4 text-lg font-semibold dark:text-white-light">월간 접속자 (지난 6개월)</h5>
+                                <h5 className="mb-4 text-lg font-semibold dark:text-white-light">월간 접속자 (지난 6개월)</h5>
+                                {/* <div className="flex justify-between">
                                     <button className="btn btn-primary" onClick={() => handleDownload('monthly')}>월간 접속자 다운로드</button>
-                                </div>
+                                </div> */}
                                 <div className="relative">
                                     {isMounted && (
-                                        <ReactApexChart series={monthlyChart.series} options={monthlyChart.options} type="line" height={300} />
+                                        <ReactApexChart id="monthlyChart" series={monthlyChart.series} options={monthlyChart.options} type="line" height={300} />
                                     )}
+                                </div>
+                                <div className="mt-4 flex justify-center gap-2">
+                                    <SecondaryFormButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handleCSV()} text="CSV 다운로드" />
+                                    {/* <SecondaryFormButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handleSVG()} text="SVG 다운로드" /> */}
+                                    <SecondaryFormButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handlePNG()} text="이미지 다운로드" />
                                 </div>
                             </div>
                         </div>
@@ -431,16 +428,26 @@ const ComponentsDashboardSales = () => {
                                         <h5 className="mb-4 text-lg font-semibold dark:text-white-light">운영체제별 접속 추이</h5>
                                         <div className="relative">
                                             {isMounted && (
-                                                <ReactApexChart series={osChartConfig.series} options={osChartConfig.options} type="pie" height={300} />
+                                                <ReactApexChart id="osChart" series={osChartConfig.series} options={osChartConfig.options} type="pie" height={300} />
                                             )}
+                                        </div>
+                                        <div className="mt-4 flex justify-center gap-2">
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleCSV()} text="CSV 다운로드" />
+                                            {/* <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleSVG()} text="SVG 다운로드" /> */}
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handlePNG()} text="이미지 다운로드" />
                                         </div>
                                     </div>
                                     <div className="panel">
                                         <h5 className="mb-4 text-lg font-semibold dark:text-white-light">브라우저별 접속 추이</h5>
                                         <div className="relative">
                                             {isMounted && (
-                                                <ReactApexChart series={browserChartConfig.series} options={browserChartConfig.options} type="pie" height={300} />
+                                                <ReactApexChart id="browserChart" series={browserChartConfig.series} options={browserChartConfig.options} type="pie" height={300} />
                                             )}
+                                        </div>
+                                        <div className="mt-4 flex justify-center gap-2">
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleCSV()} text="CSV 다운로드" />
+                                            {/* <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleSVG()} text="SVG 다운로드" /> */}
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handlePNG()} text="이미지 다운로드" />
                                         </div>
                                     </div>
                                 </div>

@@ -394,12 +394,17 @@ export const useApiPortals = () => {
         return postData<FusionServiceResponse[]>('/api/v1/strategy/cms/fusions/get-fusions', {});
     };
 
-    const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse> => {
-        return postData<FusionServiceEntryResponse>('/api/v1/strategy/cms/fusions/get-fusion-entrys', request);
+    const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse[]> => {
+        return postData<FusionServiceEntryResponse[]>('/api/v1/strategy/cms/fusions/get-fusion-entrys', request);
     };
 
     const getFusionCodeId = async (request: RequestCodeId): Promise<CodeIdFusionResponse> => {
         return postData<CodeIdFusionResponse>('/api/v1/strategy/cms/fusions/get-fusion-service-drop-down', request);
+    };
+
+    const getFusionEntrysCsv = async (fusionService: number, searchType: string, keyword: string): Promise<Blob> => {
+        const url = `/api/v1/strategy/cms/fusions/get-fusion-entrys-csv?fusionService=${fusionService}&searchType=${searchType}&keyword=${keyword}`;
+        return getData<Blob>(url);
     };
 
     const getUpdateDataLevels = async (request: UpdateDataLevelsRequest): Promise<UpdateDataLevelsResponse> => {
@@ -627,6 +632,7 @@ export const useApiPortals = () => {
         getFusionService,
         getFusionServiceEntry,
         getFusionCodeId,
+        getFusionEntrysCsv,
         deleteKeywordLink,
         getKeywordLink,
         getUpdateDataLevels,

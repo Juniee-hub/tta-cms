@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import ApexCharts from 'apexcharts';
 
 import { useApiPortals } from '@/services/icts';
 import { DataReport, Purpose, UserActivity, VisitorAffiliation } from '@/types/icts/types';
-import { ApexOptions } from 'apexcharts';
 import { FIXED_COLORS } from '@/components/common/color/color';
 import DatePicker from '@/components/common/datepicker/date-picker';
+import { SecondaryFormButton } from '@/components/common/button/form';
 
 interface ComponentsTab1PieChartProps {
     task: string;
@@ -25,6 +26,11 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
     const [StatisticData, setStatisticData] = useState<DataReport[] | UserActivity[] | VisitorAffiliation[] | Purpose[]>([]);
 
     const [useType, setUseType] = useState<string>(type);
+
+    // 차트 ref 추가
+    const chartRef = useRef<ReactApexChart>(null);
+
+    const chartId = `pieChart-${task}`; // 고유한 차트 ID 생성
 
     const fetchStatisticData = async () => {
         let date = ''
@@ -57,14 +63,11 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                 setStatisticData(response);
             } else if (task === 'visitorAffiliation') {
                 const response = await getVisitorAffiliation(request);
-                console.log(11111111111, response)
                 setStatisticData(response);
             } else if (task === 'purpose') {
                 const response = await getPurpose(request);
-                console.log(11111111111, response)
                 setStatisticData(response);
             }
-            
 
         } catch (error) {
             console.error('Error fetching user activity:', error);
@@ -92,7 +95,7 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
             labels: ['데이터 없음'],
             colors: ['#E0E0E0'],
             legend: {
-                position: 'bottom',
+                position: 'bottom' as const,
                 fontSize: '14px',
                 formatter: function(seriesName: string, opts?: any) {
                     return seriesName
@@ -147,11 +150,74 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
         }
     }
 
+    // 다운로드 핸들러 함수들 수정
+    const handleCSVDownload = () => {
+        const chartElement = document.querySelector(`#${chartId}`);
+        if (chartElement) {
+            const chart = new ApexCharts(chartElement, pieChart.options);
+            const csvData = StatisticData.map(item => {
+                return {
+                    label: task === 'visitorAffiliation' ? item.affiliation : 
+                           task === 'purpose' ? item.purpose : 
+                           item.label,
+                    count: item.count
+                };
+            });
+            
+            const csv = [
+                ['항목', '건수'],
+                ...csvData.map(row => [row.label, row.count])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${title}_${useType}.csv`;
+            link.click();
+        }
+    };
+
+    const handleSVGDownload = () => {
+        const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+        if (chartElement) {
+            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(svgBlob);
+            link.download = `${title}_${useType}.svg`;
+            link.click();
+        }
+    };
+
+    const handlePNGDownload = () => {
+        const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+        if (chartElement) {
+            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx?.drawImage(img, 0, 0);
+                const link = document.createElement('a');
+                link.download = `${title}_${useType}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+            
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+    };
+    
     return (
         <>
-            <div className="flex justify-between items-center">
+            <div className="flex items-center justify-start mb-6">
+                
                 <h1 className="text-xl font-bold text-gray-900">{title}</h1>
-                <div className="flex items-center gap-2">
+
+                <div className="flex items-center gap-2 ml-auto">
                     <span className="text-lg font-semibold text-gray-700">기간설정 : </span>
                     <DatePicker
                         className="w-32"
@@ -160,6 +226,7 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                     />
                 </div>
             </div>
+
             <div className="mt-2">
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -200,22 +267,25 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                         {isMounted && (
                             <div className="w-full">
                                 <ReactApexChart 
+                                    ref={chartRef}
+                                    id={chartId}
                                     series={pieChart.series} 
-                                    options={pieChart.options as ApexOptions} 
+                                    options={{
+                                        ...pieChart.options,
+                                        chart: {
+                                            ...pieChart.options.chart,
+                                    }}}
                                     type="pie" 
                                     height={300} 
                                 />
                             </div>
                         )}
                     </div>
-                    {/* <div className="mt-4 flex justify-center">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary ltr:mr-2 rtl:ml-2">
-                            데이터 다운로드
-                        </button>
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
-                            그래프 다운로드
-                        </button>
-                    </div> */}
+                </div>
+                <div className="mt-4 flex justify-center gap-2">
+                    <SecondaryFormButton type="button" text="CSV 다운로드" onClick={handleCSVDownload} />
+                    {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
+                    <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                 </div>
             </div>
         </>

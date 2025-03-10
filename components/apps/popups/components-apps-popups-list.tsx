@@ -497,7 +497,7 @@ const PopUpsListTable = () => {
                                                 files={file}
                                                 setFiles={setFile}
                                                 error={errors.file?.message}
-                                                setActiveDeleteFile={setDeleteFileIds}
+                                                isActiveDeleteFile={true}
                                                 handleSetFileDeleteIds={handleRemoveFile}
                                                 required={true}
                                                 setValue={setValue}

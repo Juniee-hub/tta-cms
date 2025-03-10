@@ -622,7 +622,7 @@ const MainBannerListTable = () => {
                                                 files={file}
                                                 setFiles={setFile}
                                                 error={errors.file?.message}
-                                                setActiveDeleteFile={setDeleteIds}
+                                                isActiveDeleteFile={false}
                                                 handleSetFileDeleteIds={handleRemoveFile}
                                                 required={true}
                                                 setValue={setValue}

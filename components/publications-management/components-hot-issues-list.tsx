@@ -7,7 +7,7 @@ const category_list = [];
 const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'writer', title: '저자' },
-    { accessor: 'summary', title: '요약' },
+    // { accessor: 'summary', title: '요약' }, // 핫이슈는 요약 없음
 ];
 
 const defaultParams = {
