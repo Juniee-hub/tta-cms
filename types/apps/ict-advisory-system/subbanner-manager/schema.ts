@@ -39,5 +39,5 @@ export const UpdateSubBannerSchema = z.object({
         .regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
     displayOrder: z.number().min(1, '정렬 순서를 입력해주세요.').max(9223372036854775807, '정렬 순서 값이 너무 큽니다.'),
-    files: z.array(fileOrImageSchema).min(1, '파일 목록은 비어 있을 수 없습니다'),
+    // files: z.array(fileOrImageSchema).min(1, '파일 목록은 비어 있을 수 없습니다'),
 });

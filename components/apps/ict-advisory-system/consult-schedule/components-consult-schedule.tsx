@@ -39,6 +39,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { EditButton } from '@/components/common/datatable/button';
+import { AdvisoryCount } from '../static-common/advisory-count/advisory-count';
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -662,7 +663,7 @@ const ConsultScheduleListTable = () => {
                             <ListFormButton type="button" text="월별" />
                         </div>
                     </div>
-                    <div className="flex-1">
+                    {/* <div className="flex-1">
                         <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                             <div className="mb-4 whitespace-nowrap text-center text-xl font-bold">
                                 {selectedDate ? getYear(selectedDate) : year}년 {selectedDate ? getMonth(selectedDate) : month}월 자문횟수요약
@@ -696,7 +697,10 @@ const ConsultScheduleListTable = () => {
                                 </tbody>
                             </table>
                         </div>
-                    </div>
+                    </div> */}
+
+                    <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
+
                 </div>
                 <div className="my-4">
                     {/* <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setViewList(!viewList)}>

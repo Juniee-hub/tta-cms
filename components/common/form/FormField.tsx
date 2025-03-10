@@ -36,6 +36,7 @@ interface FileFieldProps extends InputFieldProps {
     onFileRemove?: (index: number) => void;
     'data-files'?: string;
     accept?: string;
+    oneFile?: boolean;
 }
 
 interface TextAreaFieldProps extends BaseFieldProps, TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -109,6 +110,7 @@ interface FileAttachmentFormProps {
     onlyOneFile?: boolean;
     placeholder?: string;
     accept?: string;
+    oneFile?: boolean;
 }
 
 interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
@@ -118,12 +120,20 @@ interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
     files?: any;
     setFiles?: (files: any) => void;
     isActiveDeleteFile?: boolean;
-    handleSetFileDeleteIds?: () => void;
+    handleSetFileDelete?: () => void;
+    setActiveDeleteFile?: (active: number[]) => void;
+    handleSetFileDeleteIds?: (fileId: number) => void;
     readOnly?: boolean;
     isView?: boolean;
     downloadHandler?: (file: any) => void;
     imagePreview?: string | null;
     setImagePreview?: (preview: string | null) => void;
+}
+
+interface CheckboxFieldProps extends BaseFieldProps {
+    options: { label: string; value: number; checked?: boolean }[];
+    onChange: (value: number, checked: boolean, options: { label: string; value: number; checked?: boolean }[]) => void;
+    className?: string;
 }
 
 const CharacterCount = ({ current, max }: { current: number; max?: number }) => <div className="mt-1 text-body-xs text-gray-500">{max ? `${current}/${max}자` : `${current}자`}</div>;
@@ -272,10 +282,12 @@ export const FormField = {
         fileInputRef,
         fileDisplayRef,
         minWidth = 'min-w-[6.25rem]',
+        oneFile = false,
         ...props
     }: FileFieldProps & {
         fileInputRef?: React.RefObject<HTMLInputElement>;
         fileDisplayRef?: React.RefObject<HTMLInputElement>;
+        oneFile?: boolean;
     }) => {
         const handleUploadClick = () => {
             fileInputRef?.current?.click();
@@ -359,6 +371,7 @@ export const FormField = {
             </>
         );
     },
+
     Radio: ({
         label,
         options,
@@ -384,7 +397,7 @@ export const FormField = {
         minWidth?: string;
         props?: any;
     }) => (
-        <div className={`mb-4 items-start gap-4 sm:flex ${className}`}>
+        <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
             <label className={`${minWidth} shrink-0`} htmlFor={props.id}>
                 {label}
                 {required && <RequiredMark />}
@@ -541,6 +554,7 @@ export const FormField = {
         onlyOneFile = false,
         placeholder = '선택된 파일이 없습니다.',
         accept = '*.*',
+        oneFile = false,
         ...props
     }: FileAttachmentFormProps) => {
         const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -552,16 +566,17 @@ export const FormField = {
         };
 
         const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-            if (onlyOneFile) {
-                setFiles([e.target.files?.[0]]);
-                return;
-            }
             const selectedFiles = e.target.files;
 
             if (selectedFiles && selectedFiles.length > 0) {
-                // Convert FileList to Array and add all selected files
-                const newFiles = Array.from(selectedFiles);
-                setFiles([...files, ...newFiles]);
+                if (onlyOneFile) {
+                    setFiles([selectedFiles[0]]);
+                } else {
+                    // Convert FileList to Array and add all selected files
+                    const newFiles = Array.from(selectedFiles);
+                    setFiles([...files, ...newFiles]);
+                }
+
                 if (setActiveDeleteFile) {
                     setActiveDeleteFile(true);
                 }
@@ -661,6 +676,8 @@ export const FormField = {
         files,
         setFiles,
         isActiveDeleteFile,
+        handleSetFileDelete,
+        setActiveDeleteFile,
         handleSetFileDeleteIds,
         className = '',
         error,
@@ -682,8 +699,8 @@ export const FormField = {
         };
 
         const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-            if (handleSetFileDeleteIds) {
-                handleSetFileDeleteIds();
+            if (handleSetFileDelete) {
+                handleSetFileDelete();
             }
 
             if (e.target.files && e.target.files.length > 0) {
@@ -750,4 +767,48 @@ export const FormField = {
             </div>
         );
     },
+
+    Checkbox: ({ 
+        label, 
+        options, 
+        onChange, 
+        error, 
+        className = '', 
+        required, 
+        minWidth = 'min-w-[6.25rem]',
+        ...props
+    }: {
+        label: string;
+        options: { label: string; value: number; checked?: boolean }[];
+        onChange: (value: number, checked: boolean, options: { label: string; value: number; checked?: boolean }[]) => void;
+        error?: string;
+        className?: string;
+        required?: boolean;
+        minWidth?: string;
+        props?: any;
+    }) => (
+        <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+            <label className={`${minWidth} shrink-0`} htmlFor={props.id}>
+                {label}
+                {required && <RequiredMark />}
+            </label>
+            <div className="flex grow flex-col">
+                <div className="flex gap-4">
+                    {options.map((option) => (
+                        <label key={option.value} className="tta-radio">
+                            {option.label}
+                            <input
+                                type="checkbox"
+                                // className="form-checkbox hover:border-tta-bg/primary"
+                                checked={option.checked}
+                                onChange={(e) => onChange(option.value, e.target.checked, options)}
+                            />
+                            <span className="tta-radio--checkmark"></span>
+                        </label>
+                    ))}
+                </div>
+                <ErrorMessage message={error} />
+            </div>
+        </div>
+    ),
 };

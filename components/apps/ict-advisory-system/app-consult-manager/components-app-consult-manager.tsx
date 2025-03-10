@@ -44,6 +44,8 @@ import { useReactToPrint } from 'react-to-print';
 import { z } from 'zod';
 import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
+import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
 
 export interface TableRecord {
     id: number;
@@ -425,7 +427,8 @@ const AppConsultManagerListTable = () => {
         //         </div>
         //     ),
         // },
-    ];
+    ] as const;
+    
     const fetchCnsutAppData = async () => {
         let reqDTO: GetCnsutAppRequestDTO = {
             compName: fixedFilters.compName,
@@ -979,8 +982,9 @@ const AppConsultManagerListTable = () => {
                                 />
                             </SearchFilter>
                         </div>
+                        
                         {/* 오른쪽 통계표 영역 (2) */}
-                        <div className="flex-1">
+                        {/* <div className="flex-1">
                             <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                                 <div className="mb-4 text-center text-xl font-bold">{filters.cnsutDate ? filters.cnsutDate + '년' : '전체년도'} 자문 현황</div>
                                 <table className="mb-6 w-full table-auto border-collapse border">
@@ -1008,7 +1012,8 @@ const AppConsultManagerListTable = () => {
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
+                        </div> */}
+                        <AdvisoryStatus cnsutsAppStatistics={cnsutsAppStatistics} filters={filters} />
                     </div>
 
                     <div className="mb-4 flex items-center justify-end">
@@ -1017,7 +1022,10 @@ const AppConsultManagerListTable = () => {
                     <DataTableWrapper columns={columns} data={cnsutAppList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>
             </div>
-            <div className="mt-6 overflow-x-auto">
+
+            <RegionStatic />
+            
+            {/* <div className="mt-6 overflow-x-auto">
                 <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>
                 <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                     <thead>
@@ -1039,7 +1047,7 @@ const AppConsultManagerListTable = () => {
                         </tr>
                     </tbody>
                 </table>
-            </div>
+            </div> */}
 
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => handleCloseAppDetail()}>

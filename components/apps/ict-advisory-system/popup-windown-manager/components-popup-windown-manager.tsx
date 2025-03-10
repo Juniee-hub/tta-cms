@@ -5,7 +5,6 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
-import IconFilter from '@/components/common/icon/icon-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
@@ -13,15 +12,13 @@ import { CreatePopupWindowRequestDTO, DeletePopupWindowRequestDTO, GetPopupWindo
 import { GetPopupWindowDetailResponse, PopupWindow } from '@/types/advisorySystem/types';
 import { CreatePopupWindowRequestSchema, UpdatePopupWindowRequestSchema } from '@/types/apps/ict-advisory-system/popup-windown-manager/schema';
 import { Dialog, Transition } from '@headlessui/react';
-import { DEXT5Editor } from 'dext5editor-react';
 import 'flatpickr/dist/flatpickr.css';
-import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { z } from 'zod';
 
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import { DatePickerPeriodFilter } from '@/components/common/search/datepicker-filter';
 
@@ -29,6 +26,7 @@ import { EditButton, DeleteButton, SecondaryButton } from '@/components/common/d
 import CheckModal from '@/components/common/modal/check-modal';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { DataTableColumn } from 'mantine-datatable';
 
 const defaultFilters = {
     title: '',
@@ -58,6 +56,8 @@ const defaultFormData: GetPopupWindowDetailResponse & UpdatePopupWindowRequestDT
     deleteFileIds: [],
 };
 
+let fixedFilters = defaultFilters;
+
 const PopupWindownManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -81,7 +81,6 @@ const PopupWindownManagerListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
     const [resetfilters, setResetfilters] = useState(false);
 
-    const [showFilters, setShowFilters] = useState(false);
     const [file, setFile] = useState<File | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -114,36 +113,32 @@ const PopupWindownManagerListTable = () => {
         {
             accessor: 'siteCodeName',
             title: '분류',
-            width: 200,
+            width: 250,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            // width: 250,
+            width: 300,
             textAlign: 'left',
-            // render: (row) => (
-            //     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleEditClick(row)}>
-            //         {row.title as ReactNode}
-            //     </div>
-            // ),
         },
         {
             accessor: 'startDate',
             title: '게시기간',
-            width: 300,
+            width: 250,
             textAlign: 'center',
             render: (row) => (
                 <div>
-                    {new Date(row.startDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })} ~{' '}
-                    {new Date(row.endDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+                    {/* {new Date(row.startDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })} ~{' '}
+                    {new Date(row.endDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })} */}
+                    {row.startDate.split('T')[0]} ~ {row.endDate.split('T')[0]}
                 </div>
             ),
         },
         {
             accessor: 'url',
             title: '링크URL',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (row) => <div className="break-words text-center">{row.url}</div>,
         },
@@ -152,31 +147,26 @@ const PopupWindownManagerListTable = () => {
             title: '게시상태',
             width: 100,
             textAlign: 'center',
-        },
-        {
-            accessor: 'preview',
-            title: '미리보기',
-            width: 150,
-            textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center gap-2">
-                    <SecondaryButton text="미리보기" onClick={() => handlePreviewClick(row)} />
+                    {row.activeFlag === 'Y' ? '게시' : '미게시'}
                 </div>
             ),
         },
         {
             accessor: 'edit',
             title: '관리',
-            width: 150,
+            width: 250,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center gap-2">
+                    <SecondaryButton text="미리보기" onClick={() => handlePreviewClick(row)} />
                     <DeleteButton text="삭제" onClick={() => handleSetDeleteRow(row)} />
                     <EditButton text="수정" onClick={() => handleEditClick(row)} />
                 </div>
             ),
         },
-    ];
+    ] as DataTableColumn<PopupWindow>[];
 
     const validateForm = (schema, data) => {
         try {
@@ -202,12 +192,12 @@ const PopupWindownManagerListTable = () => {
     // 검색 함수 수정
     const fetchGetPopupWindow = async () => {
         const request: GetPopupWindowRequestDTO = {
-            siteCodeId: filters.siteCodeId ? filters.siteCodeId : 4,
-            title: filters.title,
-            startDate: filters.startDate,
-            endDate: filters.endDate,
-            activeFlag: filters.activeFlag,
-            url: filters.url,
+            siteCodeId: fixedFilters.siteCodeId ? fixedFilters.siteCodeId : 4,
+            title: fixedFilters.title,
+            startDate: fixedFilters.startDate,
+            endDate: fixedFilters.endDate,
+            activeFlag: fixedFilters.activeFlag,
+            url: fixedFilters.url,
         };
 
         const response = await postGetPopupWindow(request);
@@ -218,8 +208,9 @@ const PopupWindownManagerListTable = () => {
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
         setResetfilters(true);
-        setPage(1);
+        fetchGetPopupWindow();
     };
 
     // 필터나 페이지 변경 시 API 호출
@@ -412,6 +403,7 @@ const PopupWindownManagerListTable = () => {
         setModal2(false);
         setTimeout(() => {
             handleResetData();
+            reset({});
         }, 100);
     };
 
@@ -426,10 +418,21 @@ const PopupWindownManagerListTable = () => {
 
     // 검색 핸들러 함수 추가
     const handleSearch = () => {
+
+        fixedFilters = {
+            ...filters,
+        };
+
         if (page === 1) {
             fetchGetPopupWindow();
         } else {
             setPage(1);
+        }
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
         }
     };
 
@@ -447,50 +450,6 @@ const PopupWindownManagerListTable = () => {
         loadImage();
     }, [formData.imageInfoList]);
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file_ = e.target.files?.[0];
-        if (file_) {
-            setFile(file_);
-            // 기존 이미지가 있었다면 deleteFileIds에 추가
-            if (formData.imageInfoList?.[0]?.imageApi) {
-                const imageId = Number(formData.imageInfoList[0].imageApi.split('/').pop());
-                if (!isNaN(imageId)) {
-                    setFormData((prev) => ({
-                        ...prev,
-                        deleteFileIds: [...(prev.deleteFileIds || []), imageId],
-                        imageInfoList: [
-                            {
-                                imageId: 0,
-                                imageName: file_.name,
-                                imageApi: '',
-                                newFile: file_,
-                            },
-                        ],
-                    }));
-                }
-            } else {
-                setFormData((prev) => ({
-                    ...prev,
-                    imageInfoList: [
-                        {
-                            imageId: 0,
-                            imageName: file_.name,
-                            imageApi: '',
-                            newFile: file_,
-                        },
-                    ],
-                }));
-            }
-
-            // 이미지 미리보기 생성
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPreviewImage(reader.result as string);
-            };
-            reader.readAsDataURL(file_);
-        }
-    };
-
     const handleDateChange = (value, field) => {
         setFilters((prev) => ({
             ...prev,
@@ -502,20 +461,25 @@ const PopupWindownManagerListTable = () => {
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter label="제목" placeholder="제목 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} />
-                    <TextFilter label="URL" placeholder="URL 검색어 입력" value={filters.url} onChange={(value) => setFilters({ ...filters, url: value })} />
                     <ButtonFilter
                         label="게시상태"
                         value={filters.activeFlag}
                         options={[
                             { label: '전체', value: '' },
-                            { label: 'Y', value: 'Y' },
-                            { label: 'N', value: 'N' },
+                            { label: '게시', value: 'Y' },
+                            { label: '미게시', value: 'N' },
                         ]}
                         onChange={(value) => {
                             setFilters({ ...filters, activeFlag: value });
+                            fixedFilters.activeFlag = value;
                         }}
+                        onChangeComplete={fetchGetPopupWindow}
                     />
+
+                    <TextFilter label="제목" placeholder="제목 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} onKeyPress={handleKeyPress} />
+                    
+                    <TextFilter label="URL" placeholder="URL 검색어 입력" value={filters.url} onChange={(value) => setFilters({ ...filters, url: value })} onKeyPress={handleKeyPress} />
+                    
                     <DatePickerPeriodFilter
                         label="게시기간"
                         startDate={filters.startDate}
@@ -639,8 +603,8 @@ const PopupWindownManagerListTable = () => {
 
                                         <FormField.DatePickerPeriod
                                             label="게시기간"
-                                            startDate={filters.startDate}
-                                            endDate={filters.endDate}
+                                            startDate={formData.startDate}
+                                            endDate={formData.endDate}
                                             onStartDateChange={(value) => setFormData((prev) => ({ ...prev, startDate: value }))}
                                             onEndDateChange={(value) => setFormData((prev) => ({ ...prev, endDate: value }))}
                                             // readOnly={true}
@@ -679,7 +643,7 @@ const PopupWindownManagerListTable = () => {
                                             files={file}
                                             setFiles={setFile}
                                             error={errors.files}
-                                            setActiveDeleteFile={() => {}}
+                                            isActiveDeleteFile={false}
                                             handleSetFileDeleteIds={() => {}}
                                             required={true}
                                             setValue={setValue}
@@ -749,17 +713,19 @@ const PopupWindownManagerListTable = () => {
                                         <ModalTitle title="미리보기" />
 
                                         <div className="flex flex-col gap-4">
-                                            {/* <div className="flex items-center justify-center rounded border p-2">{formData.title}</div> */}
                                             <div className="mb-10 flex flex-col rounded border p-4">
+                                                
+                                                <div className="flex items-center justify-center rounded mb-4">{formData.title}</div>
+
                                                 {previewImage && (
                                                     <div className="mb-4 flex justify-center">
                                                         <img src={previewImage} alt="Preview" className="h-auto max-h-[300px] max-w-full" />
                                                     </div>
                                                 )}
-                                                {/* <div
+                                                <div
                                                     // className='min-h-[200px]'
                                                     dangerouslySetInnerHTML={{ __html: formData.content }}
-                                                /> */}
+                                                />
                                             </div>
                                         </div>
                                     </Dialog.Panel>

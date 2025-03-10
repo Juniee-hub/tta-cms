@@ -18,6 +18,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { SecondaryButton, UnderlineButton } from '@/components/common/datatable/button';
+import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
 
 const defaultStats = {
     seoul: 0,
@@ -516,7 +517,9 @@ const EnterpriseListTable = () => {
 
                 <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
-                <div className="mt-6 overflow-x-auto">
+                <RegionStatic />
+
+                {/* <div className="mt-6 overflow-x-auto">
                     <ModalTitle title="지역별 통계" />
                     <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                         <thead>
@@ -538,7 +541,7 @@ const EnterpriseListTable = () => {
                             </tr>
                         </tbody>
                     </table>
-                </div>
+                </div> */}
 
                 <Transition appear show={isHistoryModal} as={Fragment}>
                     <Dialog as="div" open={isHistoryModal} onClose={handleInitCompLog}>

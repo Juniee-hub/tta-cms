@@ -596,7 +596,17 @@ export interface MenuItem {
     subMenus: MenuItem[];
 }
 
-export type GetMenusResponse = MenuItem[];
+export type GetMenusResponse = CMSMenuItem[];
+
+export interface CMSMenuItem {
+    menuId: number;
+    upMenuId: number | null;
+    menuName: string;
+    menuUrl: string;
+    displayOrder: number;
+    hasContentFlag: string;
+    outFlag: string;
+}
 
 export interface GetMenuDetailsResponse {
     cmsMenuId: number;

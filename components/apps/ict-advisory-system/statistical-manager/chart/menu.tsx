@@ -1,185 +1,78 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { GetCnsutMenuStatisticsResponse } from '@/types/advisorySystem/types';
-import { ApexOptions } from 'apexcharts';
-import { FIXED_COLORS } from '@/components/common/color/color';
+import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
 
 interface MenuChartProps {
     menuData: GetCnsutMenuStatisticsResponse[];
 }
 
-const DEFAULT_CHART_OPTIONS: ApexOptions = {
-    chart: {
-        height: 350,
-        type: 'line',
-        stacked: false,
-        toolbar: { show: false },
-    },
-    stroke: {
-        width: [0, 2],
-        curve: 'straight',
-    },
-    plotOptions: {
-        bar: {
-            columnWidth: '50%',
-            distributed: false,
-        },
-    },
-    markers: {
-        size: 4,
-        hover: { size: 6 }
-    },
-    dataLabels: {
-        enabled: true,
-        enabledOnSeries: [0],
-        formatter: (val: number) => Math.round(val).toString(),
-        style: { fontSize: '12px' }
-    },
-    legend: {
-        show: true,
-        position: 'top',
-        horizontalAlign: 'left',
-    },
-    tooltip: {
-        shared: true,
-        intersect: false,
-    }
-};
+interface StatisticsStat {
+    date: string;
+    count: number;
+}
 
 const MenuChart = ({ menuData }: MenuChartProps) => {
-
+    const [isMounted, setIsMounted] = useState(false);
+    const [totalStats, setTotalStats] = useState<StatisticsStat[]>([]);
+    const [avgStats, setAvgStats] = useState<StatisticsStat[]>([]);
     const MenuNmInfo = menuData && menuData.length > 0 ? menuData[0] : null;
 
-    const [isMounted, setIsMounted] = useState(false);
-
-    const commonXAxisOptions = {
-        type: 'category' as const,
-        categories: menuData.map(item => item.date),
-        tickAmount: menuData.length === 1 ? 1 : menuData.length,
-        tickPlacement: 'between',
-        labels: {
-            rotate: -45,
-            rotateAlways: true,
-            style: {
-                fontSize: '12px',
-            },
-            show: true,
-            trim: false,
-        },
-        title: {
-            text: '방문 날짜',
-            offsetY: 80
-        },
-        axisBorder: {
-            show: true
-        },
-        axisTicks: {
-            show: true
-        },
-    };
-
-    const MenuOptions = (type: 'total' | 'avgDaily') => {
-        const maxValue = type === 'total' ? Math.max(...menuData.map(item => item.totalAccessCnt))
-         : Math.max(...menuData.map(item => item.avgDailyAccess));
-
-        return {
-            ...DEFAULT_CHART_OPTIONS,
-            colors: FIXED_COLORS,
-            grid: {
-            show: true,
-            padding: {
-                left: menuData.length === 1 ? 150 : 10,
-                right: menuData.length === 1 ? 150 : 10
-            }
-        },
-        xaxis: commonXAxisOptions,
-        yaxis: {
-            title: {
-                // text: '총 회원 수',
-            },
-            labels: {
-                formatter: (val) => Math.round(val).toString(),
-            },
-            min: 0,
-            max: maxValue,
-            tickAmount: 5,
-            forceNiceScale: true,
-            axisBorder: {
-                show: true
-            },
-            axisTicks: {
-                show: true
-            }
-        },
-        tooltip: {
-            y: [
-                {
-                    formatter: (val) => `${Math.round(val)} 명`,
-                },
-                {
-                    formatter: (val) => `${Math.round(val)} 명`,
-                }
-            ]
-            }
-        };
-    };
-
-    const totalAccessCntSeries = [
-        {
-            name: '총 방문횟수 (막대)',
-            type: 'column',
-            data: menuData.map(item => item.totalAccessCnt),
-        },
-        {
-            name: '총 방문횟수 (선)',
-            type: menuData.length === 1 ? 'scatter' : 'line',
-            data: menuData.map(item => item.totalAccessCnt),
-        }
-    ];
-
-    const avgDailyAccessSeries = [
-        {
-            name: '일평균 방문횟수 (막대)',
-            type: 'column',
-            data: menuData.map(item => item.avgDailyAccess),
-        },
-        {
-            name: '일평균 방문횟수 (선)',
-            type: menuData.length === 1 ? 'scatter' : 'line',
-            data: menuData.map(item => item.avgDailyAccess),
-        }
-    ];
-
     useEffect(() => {
+        // 각 통계 유형별 데이터 변환
+        const total = menuData.map(item => ({
+            date: item.date,
+            count: item.totalAccessCnt
+        }));
+        const avg = menuData.map(item => ({
+            date: item.date,
+            count: item.avgDailyAccess
+        }));
+
+        setTotalStats(total);
+        setAvgStats(avg);
         setIsMounted(true);
-    }, []);
+    }, [menuData]);
+
+    // 차트 설정을 생성하는 헬퍼 함수
+    const createChartConfig = (stats: StatisticsStat[], title: string) => {
+        if (!stats.length) return LINE_CHART_OPTIONS([], 'dashboard_monthly', '');
+        return LINE_CHART_OPTIONS(stats, 'dashboard_monthly', title);
+    };
+
+    // 각 차트 설정
+    const totalChart = useMemo(() => createChartConfig(totalStats, '총 방문횟수'), [totalStats]);
+    const avgChart = useMemo(() => createChartConfig(avgStats, '일평균 방문횟수'), [avgStats]);
+
+    // 차트 컴포넌트를 렌더링하는 헬퍼 함수
+    const renderChart = (chartConfig: any, title: string) => (
+        <div className="h-full rounded border border-gray-300 p-0">
+            <div className="w-full p-5 border-b border-gray-300 bg-gray-100 dark:bg-gray-800">
+                <h2 className="text-xl font-semibold dark:text-white-light">{title}</h2>
+            </div>
+            <div className="p-5">
+                <ReactApexChart 
+                    series={chartConfig.series} 
+                    options={chartConfig.options} 
+                    type="line" 
+                    height={350} 
+                />
+            </div>
+        </div>
+    );
 
     return (
-        <div>
-            <div className="flex items-center justify-start mb-4">
-                <h1 className="text-xl font-bold text-gray-900">메뉴별 통계</h1>
+        <div className="rounded-lg border border-gray-300 bg-white p-6 dark:bg-black">
+            <div className="flex items-center justify-start mb-6">
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                    메뉴별 통계 {MenuNmInfo ? `(${MenuNmInfo.parentMenuNm} : ${MenuNmInfo.menuNm})` : ''}
+                </h1>
             </div>
+            
             {isMounted && (
                 <div className="space-y-8">
-                    <div>
-                        <h2 className="text-lg font-semibold mb-4">총 방문횟수 {MenuNmInfo ? `( ${MenuNmInfo?.parentMenuNm} : ${MenuNmInfo?.menuNm} )` : ''}</h2>
-                        <ReactApexChart
-                            options={MenuOptions('total')}
-                            series={totalAccessCntSeries}
-                            type="line"
-                            height={350}
-                        />
-                    </div>
-
-                    <div>
-                        <h2 className="text-lg font-semibold mb-4">일평균 방문횟수 {MenuNmInfo ? `( ${MenuNmInfo?.parentMenuNm} : ${MenuNmInfo?.menuNm} )` : ''}</h2>
-                        <ReactApexChart
-                            options={MenuOptions('avgDaily')}
-                            series={avgDailyAccessSeries}
-                            type="line"
-                            height={350}
-                        />
-                    </div>
+                    {renderChart(totalChart, '총 방문횟수')}
+                    {renderChart(avgChart, '일평균 방문횟수')}
                 </div>
             )}
         </div>

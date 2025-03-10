@@ -53,8 +53,8 @@ const type_config = [
 
 const defaultFilters = {
     type: '',
-    startDate: new Date().toISOString(),
-    endDate: new Date().toISOString(),
+    startDate: '',
+    endDate: '',
 };
 
 let fixedFilters = defaultFilters;
@@ -472,8 +472,54 @@ const TermsConditionsManagerTab = () => {
                         label="표출 기간"
                         startDate={filters.startDate}
                         endDate={filters.endDate}
-                        startDateChange={(value) => setFilters({ ...filters, startDate: value })}
-                        endDateChange={(value) => setFilters({ ...filters, endDate: value })}
+                        startDateChange={(value) => {
+                            const startDate = new Date(value);
+                            if (!filters.endDate) {
+                                // 종료일이 없으면 시작일로부터 3년 후로 설정
+                                const threeYearsLater = new Date(startDate);
+                                threeYearsLater.setFullYear(threeYearsLater.getFullYear() + 3);
+                                
+                                setFilters({ 
+                                    ...filters, 
+                                    startDate: value,
+                                    endDate: threeYearsLater.toISOString() 
+                                });
+                            } else if (startDate > new Date(filters.endDate)) {
+                                // 시작일이 종료일보다 늦으면 종료일을 시작일로 설정
+                                setFilters({ 
+                                    ...filters, 
+                                    startDate: value,
+                                    endDate: value 
+                                });
+                            } else {
+                                // 정상적인 경우
+                                setFilters({ 
+                                    ...filters, 
+                                    startDate: value 
+                                });
+                            }
+                        }}
+                        endDateChange={(value) => {
+                            const endDate = new Date(value);
+                            if (!filters.startDate) {
+                                setFilters({ 
+                                    ...filters, 
+                                    startDate: value,
+                                    endDate: value 
+                                });
+                            } else if (endDate < new Date(filters.startDate)) {
+                                setFilters({ 
+                                    ...filters, 
+                                    startDate: value,
+                                    endDate: value 
+                                });
+                            } else {
+                                setFilters({ 
+                                    ...filters, 
+                                    endDate: value 
+                                });
+                            }
+                        }}
                     />
                 </SearchFilter>
 

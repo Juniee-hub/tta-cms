@@ -921,8 +921,6 @@ const ExpertListTable = () => {
                                                                 <UpdateFormButton type="button" text="승인" onClick={() => setIsApproveModalOpen(true)} />
                                                             </>
                                                         )}
-                                                        <DeleteFormButton type="button" text="반려" onClick={() => setIsRejectModal(true)} />
-                                                        <UpdateFormButton type="button" text="승인" onClick={() => setIsApproveModalOpen(true)} />
                                                     </div>
                                                 </TabPanel>
                                             

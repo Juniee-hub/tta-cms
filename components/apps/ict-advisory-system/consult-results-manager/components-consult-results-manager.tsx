@@ -42,7 +42,8 @@ import { useToast } from '@/hooks/use-toast';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { UnderlineButton } from '@/components/common/datatable/button';
-
+import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
+import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
 const menuTabs = [
     {
         label: '자문신청서',
@@ -813,7 +814,7 @@ const AppConsultResultManagerListTable = () => {
                             </SearchFilter>
                         </div>
 
-                        {/* 오른쪽 통계표 영역 (2) */}
+                        {/* 오른쪽 통계표 영역 (2)
                         <div className="flex-1">
                             <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                                 <div className="mb-4 text-center text-xl font-semibold">{filters.cnsutYear ? filters.cnsutYear + '년' : '전체년도'} 자문 현황</div>
@@ -842,7 +843,8 @@ const AppConsultResultManagerListTable = () => {
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
+                        </div> */}
+                        <AdvisoryStatus cnsutsAppStatistics={cnsutsAppStatistics} filters={filters} />
                     </div>
 
                     <div className="mb-4 flex items-center justify-end">
@@ -855,7 +857,9 @@ const AppConsultResultManagerListTable = () => {
                 </>
             </div>
 
-            <div className="mt-6 overflow-x-auto">
+            <RegionStatic />
+
+            {/* <div className="mt-6 overflow-x-auto">
                 <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>
                 <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                     <thead>
@@ -877,7 +881,9 @@ const AppConsultResultManagerListTable = () => {
                         </tr>
                     </tbody>
                 </table>
-            </div>
+            </div> */}
+
+            
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => handleCloseAppDetail()}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">

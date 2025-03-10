@@ -962,10 +962,7 @@ export interface GetNoticeResponse {
     updater: string;
     createdDate: string;
     updatedDate: string;
-    fileInfoResDTOs: {
-        fileId: number;
-        fileName: string;
-    }[];
+    fileInfoResDTOs: File[];
     showFlag: string;
 }
 
@@ -983,14 +980,16 @@ export interface GetDataRoomDetailResponse {
     title: string;
     content: string;
     publishedDate: string | null;
-    files: {
-        fileId: number;
-        fileName: string;
-    }[];
-    imageInfos: {
-        imageApi: string;
-        imageName: string;
-    }[];
+    files: File[];
+    imageInfos: File[];
+    // files: {
+    //     fileId: number;
+    //     fileName: string;
+    // }[];
+    // imageInfos: {
+    //     imageApi: string;
+    //     imageName: string;
+    // }[];
 }
 
 export interface DataRoom {

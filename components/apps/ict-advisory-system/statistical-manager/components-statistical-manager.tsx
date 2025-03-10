@@ -166,17 +166,19 @@ const StatisticalManagerListTable = () => {
                         }}
                     />
 
-                    <SelectFilter
-                        label="연도 선택"
-                        value={filters.year?.toString() || ''}
-                        options={filters.type === "year" ? YEAR_OPTIONS.map((item) => ({ label: item.label, value: item.value })) : MONTH_OPTIONS.map((item) => ({ label: item.label, value: item.value }))}
-                        onChange={(value) => {
-                            if (value) {
-                                setFilters({ ...filters, year: Number(value) });
-                            }
-                        }}
-                        selectMinWidth="sm:w-[220px]"
+                    {filters.type !== "year" && (
+                        <SelectFilter
+                            label="연도 선택"
+                            value={filters.year?.toString() || ''}
+                            options={filters.type === "year" ? YEAR_OPTIONS.map((item) => ({ label: item.label, value: item.value })) : MONTH_OPTIONS.map((item) => ({ label: item.label, value: item.value }))}
+                            onChange={(value) => {
+                                if (value) {
+                                    setFilters({ ...filters, year: Number(value) });
+                                }
+                            }}
+                            selectMinWidth="sm:w-[220px]"
                         />
+                    )}
 
                     {filters.statistics_type === "menuCount" && (
                         <SelectFilter
