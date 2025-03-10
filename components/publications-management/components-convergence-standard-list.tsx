@@ -13,8 +13,9 @@ const cols = [
 const defaultParams = {
     mainSection: 35,
     subSection: 44,
-    category: '',
-    year: new Date().toISOString().slice(0, 4),
+    category: null,
+    categoryNm: '',
+    year: parseInt(new Date().toISOString().slice(0, 4)),
     publishedDate: new Date().toISOString().slice(0, 7),
     title: '',
     writer: '',

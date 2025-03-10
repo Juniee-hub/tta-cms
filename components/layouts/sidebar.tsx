@@ -28,7 +28,7 @@ interface Menu {
 
 const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const updateStatus = useSelector((state: IRootState) => state.menu.updateStatus);
-    const { postGetMenuAuths } = useApiPortals();
+    const { postGetCmsMenus } = useApiPortals();
     const dispatch = useDispatch();
     const pathName = usePathname();
     const themeConfig = useSelector((state: IRootState) => state.themeConfig);
@@ -46,33 +46,29 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
 
     const fetchMenuData = async () => {
         try {
-            const response = await postGetMenuAuths({});
-            const activeMenus = (Array.isArray(response) ? response : [])?.filter((menu: Menu) => menu.activeFlag === 'Y') || [];
-
-            const filterByResponse = (menuArray: any[], activeMenuList: Menu[]) => {
-                return menuArray.reduce((acc: any[], current: any) => {
-                    const foundMenu = activeMenuList.find((menu: Menu) => menu.cmsMenuNmKr === current.label);
-
-                    if (foundMenu) {
-                        const newMenu = { ...current };
-
-                        if (current.submenu) {
-                            newMenu.submenu = filterByResponse(current.submenu, foundMenu.subMenus);
-                        }
-                        if (current.subSubmenu) {
-                            newMenu.subSubmenu = filterByResponse(current.subSubmenu, foundMenu.subMenus);
-                        }
-                        if (current.sub2Submenu) {
-                            newMenu.sub2Submenu = filterByResponse(current.sub2Submenu, foundMenu.subMenus);
-                        }
-                        acc.push(newMenu);
-                    }
-                    return acc;
-                }, []);
+            const response = await postGetCmsMenus({});
+            
+            // 메뉴 데이터를 계층 구조로 변환하는 함수
+            const buildMenuHierarchy = (menus: any[], parentId: number | null = 122) => {
+                return menus
+                    .filter(menu => menu.upMenuId === parentId && menu.hasContentFlag === 'Y')
+                    .sort((a, b) => a.displayOrder - b.displayOrder)
+                    .map(menu => {
+                        const children = buildMenuHierarchy(menus, menu.menuId);
+                        return {
+                            label: menu.menuName,
+                            href: menu.menuUrl,
+                            ...(children.length > 0 && {
+                                [menu.upMenuId === 122 ? 'submenu' : 
+                                  menu.upMenuId === 2 ? 'subSubmenu' : 
+                                  menu.upMenuId === 6 ? 'sub2Submenu' : 'sub3Submenu']: children
+                            })
+                        };
+                    });
             };
 
-            const filteredData = filterByResponse(menuData, activeMenus);
-            setFilteredMenuData(filteredData);
+            const hierarchicalMenu = buildMenuHierarchy(response);
+            setFilteredMenuData(hierarchicalMenu);
         } catch (error) {
             console.error('Error fetching menu data:', error);
         }

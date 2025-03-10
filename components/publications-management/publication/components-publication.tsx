@@ -2,14 +2,11 @@
 
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
-import { IRootState } from '@/store';
 import { PublicationsRequest } from '@/types/parameters';
 import { Publication, PublicationDeleteRequestDTO, PublicationRequestDTO, PublicationUpdateRequestDTO } from '@/types/portals/types';
 import { CreatePublicationSchema, CreatePublicationType, UpdatePublicationSchema, UpdatePublicationType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { z } from 'zod';
 import IconPdf from '../../icon/icon-pdf';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -21,8 +18,7 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { DeleteFormButton } from '@/components/common/button/form';
-import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
@@ -35,7 +31,7 @@ interface Category {
 interface Params {
     mainSection: number;
     subSection: number;
-    category: number;
+    category: number | null;
     categoryNm: string;
     year: number;
     publishedDate: string;
@@ -66,7 +62,7 @@ type PublicationProps = {
 };
 
 const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, category_list, cols, titleModal }: PublicationProps) => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    
     const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication, postDeletePublication } = useApiPortals();
 
     const [page, setPage] = useState(1);
@@ -79,7 +75,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [editmode, setEditmode] = useState(false);
 
     const { toast } = useToast();
-    const [files, setFiles] = useState<any>([]);
+    const [files, setFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
@@ -112,7 +108,9 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         } else {
             setIsCreateModalOpen(true);
         }
-    });
+    }, (errors) => {
+        console.log(errors, 'errors');
+    })
 
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
@@ -144,6 +142,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setModal(true);
         setParams(defaultParams);
         setFiles([]);
+        setValue('files', []);
+        reset(defaultParams);
     };
 
     const onCloseModalPublication = () => {
@@ -151,26 +151,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setDeleteFileIds([]);
         setParams(defaultParams);
         setFiles([]);
-    };
-
-    const openCreateValidModel = () => {
-        const paramsPrefix = {
-            ...params,
-            category: category_list.length > 0 ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0 : undefined,
-            year: Number(params.year),
-            files,
-        };
-        setIsCreateModalOpen(true);
-    };
-
-    const openEditValidModel = () => {
-        const paramsPrefix = {
-            ...params,
-            category: category_list.length > 0 ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0 : undefined,
-            year: Number(params.year),
-            files,
-        };
-        setIsUpdateModalOpen(true);
+        reset(defaultParams);
     };
 
     const handleCreatePublication = async () => {
@@ -179,7 +160,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         const requestData: PublicationRequestDTO = {
             mainSection: defaultParams.mainSection,
             subSection: defaultParams.subSection,
-            category: Number(category_list.find((item) => item.title === params.category)?.accessor),
+            category: params.category ? params.category : null,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,
@@ -206,7 +187,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
-            category: Number(category_list.find((item) => item.title === params.category)?.accessor),
+            category: params.category ? params.category : null,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,
@@ -253,9 +234,12 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
     const handlePublicationDetail = async (record: Publication) => {
         setEditmode(true);
-        setFiles(record.files);
         try {
             const response = await postPublicationDetail({ publicationId: record.publicationId });
+            setFiles(response.files);
+            
+            // files 값을 form에 설정
+            setValue('files', response.files);
             
             // defaultParams의 키와 일치하는 값만 추출하여 params에 설정
             const filteredResponse = Object.keys(defaultParams).reduce((acc, key) => {
@@ -264,20 +248,19 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 }
                 return acc;
             }, {});
-            const category = Number(category_list.find((item) => item.title === response.category)?.accessor);
+
+            const category = category_list.length > 0 ? Number(category_list.find((item) => item.title === response.category)?.accessor) : null;
             const categoryNm = response.category;
             
             setParams((prevParams: any) => ({
                 ...prevParams,
                 ...filteredResponse,
-                publicationId: response.publicationId, // publicationId는 필요하므로 추가
+                publicationId: response.publicationId,
                 categoryNm: categoryNm,
                 category: category,
             }));
-            // setValue('category', category);
 
-            reset({...filteredResponse, category: category});
-            console.log({...filteredResponse, category: category});
+            reset({...filteredResponse, category: category, files: response.files});
             
         } catch (error) {
             console.error('Error fetching publication detail:', error);
@@ -323,12 +306,9 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             ...defaultFilters,
             category: '',
         };
+        setPage(1);
         setResetfilters(true);
-        fetchPublications(page);
-    };
-
-    const handleDeleteConfirm = () => {
-        setIsDeleteModalOpen(true);
+        // fetchPublications(page);
     };
 
     const handleCloseModal = () => {
@@ -555,10 +535,16 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
                                             <FormField.FileAttachmentForm
                                                 files={files}
-                                                setFiles={setFiles}
+                                                setFiles={(newFiles) => {
+                                                    setFiles(newFiles);
+                                                    setValue('files', newFiles);
+                                                }}
                                                 activeDeleteFile={activeDeleteFile}
                                                 setActiveDeleteFile={setActiveDeleteFile}
-                                                handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                handleSetFileDeleteIds={(fileId) => {
+                                                    handleSetFileDeleteIds(fileId);
+                                                    setValue('files', files.filter((file: any) => file.fileId !== fileId));
+                                                }}
                                                 error={errors.files?.message}
                                                 required={true}
                                             />

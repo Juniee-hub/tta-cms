@@ -349,12 +349,12 @@ export const useApiPortals = () => {
         return formData;
     };
 
-    const postCreatePublication = async (file: File, reqDTO: PublicationRequestDTO): Promise<any> => {
+    const postCreatePublication = async (file: File | File[], reqDTO: PublicationRequestDTO): Promise<any> => {
         const formData = createFormData(file, reqDTO);
         return postData<any>('/api/v1/portal/cms/publications/create-publication', formData, 'multipart/form-data');
     };
 
-    const postUpdatePublication = async (file: File, reqDTO: PublicationUpdateRequestDTO): Promise<any> => {
+    const postUpdatePublication = async (file: File | File[], reqDTO: PublicationUpdateRequestDTO): Promise<any> => {
         const formData = createFormData(file, reqDTO);
         return postData<any>('/api/v1/portal/cms/publications/update-publication', formData, 'multipart/form-data');
     };
@@ -595,6 +595,9 @@ export const useApiPortals = () => {
         return postData<GetMenuAuthResponse>('/api/v1/portal/cms/menus/auth/get-menus', params);
     };
 
+    const postGetCmsMenus = async (params: {}): Promise<GetMenusResponse> => {
+        return postData<GetMenusResponse>('/api/v1/cms/menus/get-cms-menus', params);
+    };
 
     // 대시보드
 
@@ -770,6 +773,7 @@ export const useApiPortals = () => {
         postGetAuth,
         postUpdateAuth,
         postGetMenus,
+        postGetCmsMenus,
         postGetManagerAuths,
         postGetManagersAuths,
         postCreateManagerAuths,

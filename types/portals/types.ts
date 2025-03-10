@@ -274,7 +274,7 @@ export interface Publication {
     title: string;
     writer: string;
     summary: string;
-    files: PublicationFile[]; // Array of file IDs
+    files: []; // Array of file IDs
 }
 
 export interface PublicationsResponse {
@@ -288,7 +288,7 @@ export interface PublicationsResponse {
     size: number;
     number: number;
     empty: boolean;
-    files: PublicationFile[]; // Array of file IDs
+    files: []; // Array of file IDs
 }
 
 export interface GetPublicationStatsResponse {
