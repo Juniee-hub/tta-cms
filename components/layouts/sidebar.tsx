@@ -17,13 +17,12 @@ type BreadProp = {
     setBreadcrumbs: (newBreadcrumbs: string[]) => void;
     setActiveMenuName: (currentLabel: string) => void;
 };
-interface Menu {
-    cmsMenuId: number;
-    cmsMenuNmKr: string;
-    activeFlag: string;
-    displayOrder: number;
-    upMenuId: number | null;
-    subMenus: Menu[];
+
+interface MenuItem {
+    label: string;
+    href?: string;
+    submenu?: MenuItem[];
+    subSubmenu?: MenuItem[];
 }
 
 const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
@@ -48,30 +47,91 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         try {
             const response = await postGetCmsMenus({});
             
-            // 메뉴 데이터를 계층 구조로 변환하는 함수
-            const buildMenuHierarchy = (menus: any[], parentId: number | null = 122) => {
-                return menus
-                    .filter(menu => menu.upMenuId === parentId && menu.hasContentFlag === 'Y')
-                    .sort((a, b) => a.displayOrder - b.displayOrder)
-                    .map(menu => {
-                        const children = buildMenuHierarchy(menus, menu.menuId);
-                        return {
-                            label: menu.menuName,
-                            href: menu.menuUrl,
-                            ...(children.length > 0 && {
-                                [menu.upMenuId === 122 ? 'submenu' : 
-                                  menu.upMenuId === 2 ? 'subSubmenu' : 
-                                  menu.upMenuId === 6 ? 'sub2Submenu' : 'sub3Submenu']: children
-                            })
-                        };
-                    });
-            };
+            const menuData = response;
+            const hierarchicalMenu = buildTree(menuData);
 
-            const hierarchicalMenu = buildMenuHierarchy(response);
-            setFilteredMenuData(hierarchicalMenu);
+            // 메뉴 데이터를 사이드바 형식으로 변환
+            const formattedMenu = hierarchicalMenu.map(menu => formatMenuForSidebar(menu));
+            setFilteredMenuData(formattedMenu);
+            
         } catch (error) {
             console.error('Error fetching menu data:', error);
         }
+    };
+
+    const buildTree = (data) => {
+        const menuDict = {};
+        const tree = {};
+        
+        // 첫 번째 패스: 모든 메뉴 항목을 사전에 추가
+        data.forEach((menu) => {
+            menuDict[menu.menuId] = {
+                ...menu,
+                children: [],
+                label: menu.menuName || menu.label,
+                href: menu.menuUrl
+            };
+        });
+        
+        // 두 번째 패스: 부모-자식 관계 구성
+        data.forEach((menu) => {
+            if (menu.upMenuId in menuDict) {
+                menuDict[menu.upMenuId].children.push(menuDict[menu.menuId]);
+            } else {
+                tree[menu.upMenuId] = tree[menu.upMenuId] || [];
+                tree[menu.upMenuId].push(menuDict[menu.menuId]);
+            }
+        });
+        
+        // displayOrder로 정렬된 122 키의 메뉴 반환
+        return (tree[122] || []).sort((a, b) => a.displayOrder - b.displayOrder);
+    };
+
+    const formatMenuForSidebar = (menu): MenuItem => {
+        const formattedMenu: MenuItem = {
+            label: menu.label,
+            href: menu.href
+        };
+
+        if (menu.children && menu.children.length > 0) {
+            const sortedChildren = menu.children.sort((a, b) => a.displayOrder - b.displayOrder);
+            
+            // 모든 자식이 href를 가지고 있는지 확인
+            const allChildrenHaveUrls = sortedChildren.every(child => child.href);
+            
+            if (allChildrenHaveUrls) {
+                // 모든 자식이 href를 가지고 있으면 subSubmenu로 처리
+                formattedMenu.subSubmenu = sortedChildren.map(child => ({
+                    label: child.label,
+                    href: child.href
+                }));
+            } else {
+                // 일반적인 submenu 처리
+                formattedMenu.submenu = sortedChildren.map(child => {
+                    const subMenu: MenuItem = {
+                        label: child.label,
+                        href: child.href
+                    };
+
+                    if (child.children && child.children.length > 0) {
+                        const sortedSubChildren = child.children.sort((a, b) => a.displayOrder - b.displayOrder);
+                        subMenu.subSubmenu = sortedSubChildren.map(subChild => ({
+                            label: subChild.label,
+                            href: subChild.href
+                        }));
+                    }
+
+                    return subMenu;
+                });
+            }
+        }
+
+        // href가 있고 하위 메뉴가 없는 경우 submenu 속성 제거
+        if (formattedMenu.href && (!formattedMenu.submenu || formattedMenu.submenu.length === 0)) {
+            delete formattedMenu.submenu;
+        }
+
+        return formattedMenu;
     };
 
     useEffect(() => {
