@@ -42,6 +42,8 @@ import {
     VisitorAffiliation,
     Purpose,
     PopularityEntrys,
+    Codes,
+    Code,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -115,6 +117,12 @@ import {
     GetStatisticsVisitorAffiliationRequest,
     GetStatisticsPurposeRequest,
     GetPopularityEntrysRequest,
+    GetCodesRequest,
+    GetCodeRequest,
+    UpdateCodeRequest,
+    UpdateCodeDisplayOrderRequest,
+    CreateCodeRequest,
+    DeleteCodeRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -572,6 +580,32 @@ export const useApiPortals = () => {
         return postData<PopularityEntrys[]>('/api/v1/strategy/cms/statistics/get-popularity-entrys', request);
     };
 
+
+    // 전략 >> 코드 관리
+    const postGetCodes = async (request: GetCodesRequest): Promise<Codes[]> => {
+        return postData<Codes[]>('/api/v1/strategy/cms/codes/get-codes', request);
+    };
+
+    const postGetCode = async (request: GetCodeRequest): Promise<Code> => {
+        return postData<Code>('/api/v1/strategy/cms/codes/get-code', request);
+    };
+
+    const postCreateCode = async (request: CreateCodeRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/codes/create-code', request);
+    };
+
+    const postUpdateCode = async (request: UpdateCodeRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/codes/update-code', request);
+    };
+
+    const postUpdateCodeDisplayOrder = async (request: UpdateCodeDisplayOrderRequest[]): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/codes/update-code-display-order', request);
+    };
+
+    const postDeleteCode = async (request: DeleteCodeRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/codes/delete-code', request);
+    };
+
     return {
         postRoadmaps,
         postRoadmap,
@@ -657,5 +691,11 @@ export const useApiPortals = () => {
         getVisitorAffiliation,
         getPurpose,
         getPopularityEntrys,
+        postGetCodes,
+        postGetCode,
+        postCreateCode,
+        postUpdateCode,
+        postUpdateCodeDisplayOrder,
+        postDeleteCode,
     };
 };

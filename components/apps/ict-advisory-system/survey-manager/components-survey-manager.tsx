@@ -30,7 +30,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
 
 const respTypeList = {
     0: { respTypeNm: '드랍다운', respType: 0 },
@@ -77,7 +77,6 @@ const ServeyManagerListTable = () => {
     const [isEdit, setIsEdit] = useState(false);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState({
         keyword: '',
     });
@@ -115,51 +114,45 @@ const ServeyManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: <div style={{ textAlign: 'center' }}>설문제목</div>,
-            width: 200,
+            title: <div style={{ textAlign: 'center' }}>설문 제목</div>,
+            width: 250,
             textAlign: 'left',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
-                //     {row.title as ReactNode}
-                // </div>
                 <UnderlineButton onClick={() => handleClickSurveyDetail(row)} text={row.title as ReactNode} />
             ),
         },
         {
             accessor: 'postingStartDate',
             title: '시작일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.postingStartDate.split('T')[0]}</div>,
         },
         {
             accessor: 'postingEndDate',
             title: '종료일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.postingEndDate.split('T')[0]}</div>,
         },
         {
             accessor: 'activeFlag',
             title: '상태',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
-            accessor: '관리(항목)',
-            title: '선택',
-            width: 50,
+            accessor: 'manage',
+            title: '관리',
+            width: 100,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>
-                //     {'관리' as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleClickSurveyManage(row)} text={'관리' as ReactNode} />
+                <EditButton onClick={() => handleClickSurveyManage(row)} text='수정' />
             ),
         },
     ];
@@ -231,40 +224,48 @@ const ServeyManagerListTable = () => {
             accessor: 'rowNum',
             title: '번호',
             sortable: false,
+            textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: '설문제목',
+            title: <div style={{ textAlign: 'center' }}>설문 제목</div>,
             sortable: false,
+            textAlign: 'left',
         },
         {
             accessor: 'postingStartDate',
             title: '시작일',
             sortable: false,
+            textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.postingStartDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'postingEndDate',
             title: '종료일',
             sortable: false,
+            textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.postingEndDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'select',
-            title: 'Copy 적용',
+            title: '적용',
             sortable: false,
+            textAlign: 'center',
             render: (row) => (
-                <div className="text-center">
+                <div 
+                    className="flex items-center justify-center cursor-pointer"
+                    onClick={() => {
+                        setCreateSurveyRequest({
+                            ...createSurveyRequest,
+                            copiedSurveyId: createSurveyRequest?.copiedSurveyId === row.surveyId ? 0 : row.surveyId,
+                        });
+                    }}
+                >
                     <input
                         type="radio"
-                        className="h-4 w-4"
+                        className="h-4 w-4 cursor-pointer"
                         checked={createSurveyRequest?.copiedSurveyId === row.surveyId}
-                        onChange={() =>
-                            setCreateSurveyRequest({
-                                ...createSurveyRequest,
-                                copiedSurveyId: createSurveyRequest?.copiedSurveyId === row.surveyId ? 0 : row.surveyId,
-                            })
-                        }
+                        onChange={() => {}}
                     />
                 </div>
             ),
@@ -1115,23 +1116,11 @@ const ServeyManagerListTable = () => {
                                             )}
                                             {isEdit ? (
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurveyItem()}>
-                                                        수정
-                                                    </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyItemDetail()}>
-                                                        목록
-                                                    </button> */}
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyItemDetail()} />
                                                     <UpdateFormButton type="button" onClick={() => handleUpdateSurveyItem()} />
                                                 </div>
                                             ) : (
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurveyItem()}>
-                                                        등록
-                                                    </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyItemDetail()}>
-                                                        목록
-                                                    </button> */}
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyItemDetail()} />
                                                     <CreateFormButton type="button" onClick={() => handleCreateSurveyItem()} />
                                                 </div>
@@ -1170,216 +1159,151 @@ const ServeyManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseSurveyDetail} />
                                         <ModalTitle title={isEdit ? '설문관리 수정' : '설문관리 등록'} />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCloseSurveyDetail()}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
-                                        <>
-                                            <div className="pt-4">
-                                                <form>
-                                                    <FormField.Input
-                                                        label="설문제목"
-                                                        id="surveyTitle"
-                                                        value={isEdit ? `${updateSurveyRequest?.title}` : `${createSurveyRequest?.title}`}
-                                                        onChange={(e) => {
-                                                            if (isEdit) {
-                                                                if (updateSurveyRequest) {
-                                                                    setUpdateSurveyRequest({
-                                                                        ...updateSurveyRequest,
-                                                                        title: e.target.value,
-                                                                    });
-                                                                }
-                                                            } else {
-                                                                if (createSurveyRequest) {
-                                                                    setCreateSurveyRequest({
-                                                                        ...createSurveyRequest,
-                                                                        title: e.target.value,
-                                                                    });
-                                                                }
+                                        <div className="pt-4">
+                                            <form>
+                                                <FormField.Input
+                                                    label="설문제목"
+                                                    id="surveyTitle"
+                                                    value={isEdit ? `${updateSurveyRequest?.title}` : `${createSurveyRequest?.title}`}
+                                                    onChange={(e) => {
+                                                        if (isEdit) {
+                                                            if (updateSurveyRequest) {
+                                                                setUpdateSurveyRequest({
+                                                                    ...updateSurveyRequest,
+                                                                    title: e.target.value,
+                                                                });
                                                             }
-                                                        }}
-                                                        // required
-                                                        maxLength={100}
-                                                    />
-                                                    <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                        <label htmlFor="date" className="w-[6.25rem] shrink-0">
-                                                            게시기간
-                                                        </label>
-                                                        <div className="flex gap-2">
-                                                            <Flatpickr
-                                                                value={isEdit ? updateSurveyRequest?.postingStartDate : createSurveyRequest?.postingStartDate}
-                                                                options={{
-                                                                    dateFormat: 'Y-m-d',
-                                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                                    locale: Korean,
-                                                                    disableMobile: true,
-                                                                }}
-                                                                className="form-input"
-                                                                onChange={(date) => {
-                                                                    if (isEdit) {
-                                                                        if (updateSurveyRequest) {
-                                                                            setUpdateSurveyRequest({
-                                                                                ...updateSurveyRequest,
-                                                                                postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                            });
-                                                                        }
-                                                                    } else {
-                                                                        if (createSurveyRequest) {
-                                                                            setCreateSurveyRequest({
-                                                                                ...createSurveyRequest,
-                                                                                postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                            });
-                                                                        }
-                                                                    }
-                                                                }}
-                                                                placeholder="시작일"
-                                                            />
-                                                            <Flatpickr
-                                                                value={isEdit ? updateSurveyRequest?.postingEndDate : createSurveyRequest?.postingEndDate}
-                                                                options={{
-                                                                    dateFormat: 'Y-m-d',
-                                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                                    locale: Korean,
-                                                                    disableMobile: true,
-                                                                }}
-                                                                className="form-input"
-                                                                onChange={(date) => {
-                                                                    const formattedDate = new Date((date[0] ?? new Date()).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-                                                                    if (isEdit) {
-                                                                        if (updateSurveyRequest) {
-                                                                            setUpdateSurveyRequest({
-                                                                                ...updateSurveyRequest,
-                                                                                postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                            });
-                                                                        }
-                                                                    } else {
-                                                                        if (createSurveyRequest) {
-                                                                            setCreateSurveyRequest({
-                                                                                ...createSurveyRequest,
-                                                                                postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                            });
-                                                                        }
-                                                                    }
-                                                                }}
-                                                                placeholder="종료일"
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                    <FormField.Radio
-                                                        label="표출여부"
-                                                        name="activeFlag"
-                                                        options={[
-                                                            { label: '사용', value: 'Y' },
-                                                            { label: '미사용', value: 'N' },
-                                                        ]}
-                                                        value={
-                                                            isEdit
-                                                                ? (updateSurveyRequest?.activeFlag as 'Y' | 'N' | undefined) // Chuyển kiểu đúng
-                                                                : (createSurveyRequest?.activeFlag as 'Y' | 'N' | undefined) // Chuyển kiểu đúng
+                                                        } else {
+                                                            if (createSurveyRequest) {
+                                                                setCreateSurveyRequest({
+                                                                    ...createSurveyRequest,
+                                                                    title: e.target.value,
+                                                                });
+                                                            }
                                                         }
-                                                        onChange={(value: 'Y' | 'N') => {
-                                                            if (isEdit) {
-                                                                setUpdateSurveyRequest((prev) => ({
-                                                                    ...prev!,
-                                                                    activeFlag: value, // Đảm bảo kiểu dữ liệu hợp lệ
-                                                                }));
-                                                            } else {
-                                                                setCreateSurveyRequest((prev) => ({
-                                                                    ...prev!,
-                                                                    activeFlag: value, // Đảm bảo kiểu dữ liệu hợp lệ
-                                                                }));
-                                                            }
-                                                        }}
-                                                    />
-                                                    {!isEdit && (
-                                                        <div className="mb-4 gap-4 sm:flex">
-                                                            <label htmlFor="active" className="w-[6.25rem] shrink-0">
-                                                                기존데이터 복사
-                                                            </label>
-                                                            <div className="flex w-full flex-wrap gap-4">
-                                                                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                                    <select
-                                                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                                        value={surveySearchTypeCopy}
-                                                                        onChange={(e) => setSurveySearchTypeCopy(e.target.value)}
-                                                                    >
-                                                                        {cols.map((col, i) => (
-                                                                            <option key={i} value={col.accessor}>
-                                                                                {col.title}
-                                                                            </option>
-                                                                        ))}
-                                                                    </select>
-                                                                    <input
-                                                                        type="text"
-                                                                        className="form-input rounded-md"
-                                                                        placeholder="검색어 입력"
-                                                                        value={surveySearchCopy}
-                                                                        onChange={(e) => setSurveySearchCopy(e.target.value)}
-                                                                        onKeyDown={(e) => {
-                                                                            if (e.key === 'Enter') {
-                                                                                handleSurveySearchCopy();
-                                                                            }
-                                                                        }}
-                                                                    />
+                                                    }}
+                                                    required
+                                                    maxLength={100}
+                                                />
 
-                                                                    <button
-                                                                        type="button"
-                                                                        className="tta-btn tta-btn--md tta-btn-primary w-28 "
-                                                                        onClick={() => {
+                                                <FormField.DatePickerPeriod
+                                                    label="게시기간"
+                                                    startDate={isEdit ? updateSurveyRequest?.postingStartDate : createSurveyRequest?.postingStartDate}
+                                                    endDate={isEdit ? updateSurveyRequest?.postingEndDate : createSurveyRequest?.postingEndDate}
+                                                    onStartDateChange={(value) => {
+                                                        if (isEdit) {
+                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingStartDate: value.split("T")[0] });
+                                                        } else {
+                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingStartDate: value.split("T")[0] });
+                                                        }
+                                                    }}
+                                                    onEndDateChange={(value) => {
+                                                        if (isEdit) {
+                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingEndDate: value.split("T")[0] });
+                                                        } else {
+                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingEndDate: value.split("T")[0] });
+                                                        }
+                                                    }}
+                                                    required
+                                                />
+
+                                                <FormField.Radio
+                                                    label="표출여부"
+                                                    name="activeFlag"
+                                                    options={[
+                                                        { label: '사용', value: 'Y' },
+                                                        { label: '미사용', value: 'N' },
+                                                    ]}
+                                                    value={
+                                                        isEdit
+                                                            ? (updateSurveyRequest?.activeFlag as 'Y' | 'N' | undefined) // Chuyển kiểu đúng
+                                                            : (createSurveyRequest?.activeFlag as 'Y' | 'N' | undefined) // Chuyển kiểu đúng
+                                                    }
+                                                    onChange={(value: 'Y' | 'N') => {
+                                                        if (isEdit) {
+                                                            setUpdateSurveyRequest((prev) => ({
+                                                                ...prev!,
+                                                                activeFlag: value, // Đảm bảo kiểu dữ liệu hợp lệ
+                                                            }));
+                                                        } else {
+                                                            setCreateSurveyRequest((prev) => ({
+                                                                ...prev!,
+                                                                activeFlag: value, // Đảm bảo kiểu dữ liệu hợp lệ
+                                                            }));
+                                                        }
+                                                    }}
+                                                    required
+                                                />
+                                                {!isEdit && (
+                                                    <div className="mb-4 gap-4 sm:flex">
+                                                        <label htmlFor="active" className="w-[6.25rem] shrink-0">
+                                                            기존데이터 복사 여부
+                                                        </label>
+                                                        <div className="flex w-full flex-wrap gap-4">
+                                                            <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                                                                <select
+                                                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                                                    value={surveySearchTypeCopy}
+                                                                    onChange={(e) => setSurveySearchTypeCopy(e.target.value)}
+                                                                >
+                                                                    {cols.map((col, i) => (
+                                                                        <option key={i} value={col.accessor}>
+                                                                            {col.title}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input rounded-md"
+                                                                    placeholder="검색어 입력"
+                                                                    value={surveySearchCopy}
+                                                                    onChange={(e) => setSurveySearchCopy(e.target.value)}
+                                                                    onKeyDown={(e) => {
+                                                                        if (e.key === 'Enter') {
                                                                             handleSurveySearchCopy();
-                                                                        }}
-                                                                    >
-                                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                                        </svg>
-                                                                        검색
-                                                                    </button>
-                                                                </div>
-                                                                <div className="w-full">
-                                                                    <DataTableWrapper
-                                                                        className="w-full"
-                                                                        columns={columns3}
-                                                                        data={surveysListCopy}
-                                                                        totalRecords={totalRecords}
-                                                                        pageSize={pageSize}
-                                                                        page={page}
-                                                                    />
-                                                                </div>
+                                                                        }
+                                                                    }}
+                                                                />
+
+                                                                <button
+                                                                    type="button"
+                                                                    className="tta-btn tta-btn--md tta-btn-primary w-28 "
+                                                                    onClick={() => {
+                                                                        handleSurveySearchCopy();
+                                                                    }}
+                                                                >
+                                                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                                    </svg>
+                                                                    검색
+                                                                </button>
+                                                            </div>
+                                                            <div className="w-full">
+                                                                <DataTableWrapper
+                                                                    className="w-full"
+                                                                    columns={columns3}
+                                                                    data={surveysListCopy}
+                                                                    totalRecords={totalRecords}
+                                                                    pageSize={pageSize}
+                                                                    page={page}
+                                                                />
                                                             </div>
                                                         </div>
-                                                    )}
-                                                    {isEdit ? (
-                                                        <div className="mt-4 flex items-center justify-end gap-2">
-                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSurvey()}>
-                                                                수정
-                                                            </button>
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyDetail()}>
-                                                                목록
-                                                            </button> */}
-                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyDetail()} />
-                                                            <UpdateFormButton type="button" onClick={() => handleUpdateSurvey()} />
-                                                        </div>
-                                                    ) : (
-                                                        <div className="mt-4 flex items-center justify-end gap-2">
-                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSurvey()}>
-                                                                등록
-                                                            </button>
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseCreateSurvey()}>
-                                                                목록
-                                                            </button> */}
-                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateSurvey()} />
-                                                            <CreateFormButton type="button" onClick={() => handleCreateSurvey()} />
-                                                        </div>
-                                                    )}
-                                                </form>
-                                            </div>
-                                        </>
+                                                    </div>
+                                                )}
+                                                {isEdit ? (
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
+                                                        <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyDetail()} />
+                                                        <UpdateFormButton type="button" onClick={() => handleUpdateSurvey()} />
+                                                    </div>
+                                                ) : (
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
+                                                        <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateSurvey()} />
+                                                        <CreateFormButton type="button" onClick={() => handleCreateSurvey()} />
+                                                    </div>
+                                                )}
+                                            </form>
+                                        </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

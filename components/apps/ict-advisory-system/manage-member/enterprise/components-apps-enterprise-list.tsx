@@ -1,24 +1,22 @@
 'use client';
 
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import Image from 'next/image';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 
+import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
+import { DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { SecondaryButton, UnderlineButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
+import CheckModal from '@/components/common/modal/check-modal';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { DownloadExcelRequestDTO, GetCompIdRequestDTO, GetCompsRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 import { CompLog, Comps, GetCompAppResponse } from '@/types/advisorySystem/types';
-import { DeleteFormButton, ListFormButton, UpdateFormButton, SecondaryFormButton } from '@/components/common/button/form';
-import CheckModal from '@/components/common/modal/check-modal';
-import { z } from 'zod';
-import { UpdateCmsCompRejectReasonSchema } from '@/types/apps/ict-advisory-system/manage-member/enterprise/schema';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { SecondaryButton, UnderlineButton } from '@/components/common/datatable/button';
-import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
 
 const defaultStats = {
     seoul: 0,
@@ -107,23 +105,6 @@ const EnterpriseListTable = () => {
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-            }
-            return false;
-        }
-    };
 
     const fetchCompsData = async () => {
         let reqDTO: GetCompsRequestDTO = {
@@ -249,8 +230,7 @@ const EnterpriseListTable = () => {
             status: status,
             rejectReason: rejectReason,
         };
-        const isValid = validateForm(UpdateCmsCompRejectReasonSchema, params);
-        if (!isValid) return;
+
         setIsDeleteModalOpen(true);
     };
 
@@ -352,7 +332,7 @@ const EnterpriseListTable = () => {
                             checked={checkedComps.includes(row.compId as number)}
                             onChange={() => {
                                 if (checkedComps.includes(row.compId as number)) {
-                                    setCheckedComps(checkedComps.filter((compId) => compId !== row.compId as number));
+                                    setCheckedComps(checkedComps.filter((compId) => compId !== (row.compId as number)));
                                 } else {
                                     setCheckedComps([...checkedComps, row.compId as number]);
                                 }
@@ -830,13 +810,13 @@ const EnterpriseListTable = () => {
                     message="신청 내역을 승인하시겠습니까?"
                     type="create"
                 />
-                
+
                 {/* 삭제 확인 모달 */}
                 <CheckModal
                     isOpen={isDeleteModalOpen}
                     onClose={() => setIsDeleteModalOpen(false)}
                     onConfirm={() => {
-                        handleUpdateCompAppStatus(297, rejectReason)
+                        handleUpdateCompAppStatus(297, rejectReason);
                     }}
                     title="반려 확인"
                     message="신청 내역을 반려하시겠습니까?"

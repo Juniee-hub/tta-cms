@@ -1,608 +1,479 @@
 'use client';
 
-import { ReactNode, useEffect, useState, Fragment } from 'react';
-import sortBy from 'lodash/sortBy';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
-import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
-import { Dialog, Transition } from '@headlessui/react';
-import { TextFilter } from '@/components/common/search/text-filter';
-import SearchFilter from '@/components/common/search/search-form';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import RegisterButton from '@/components/common/datatable/register-button';
-import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
-import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
-import CheckModal from '@/components/common/modal/check-modal';
-import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { useEffect, useState, useCallback, Fragment } from 'react';
 import { FormField } from '@/components/common/form/FormField';
-import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton } from '@/components/common/button/form';
+import { useApiPortals } from '@/services/portals';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { Dialog, Transition } from '@headlessui/react';
+import { ModalTitle } from '@/components/common/title/modal-title';
+import { ModalCloseButton } from '@/components/common/title/modal-title';
+import CheckModal from '@/components/common/modal/check-modal';
+import { GetCodesRequest } from '@/types/parameters';
 
-type RowData = {
-    id: number;
-    classifycode: string;
-    classifycode_name: string;
-    classifycode_desc: string;
-};
-
-type RowData2 = {
-    id: number;
-    code: string;
+interface Code {
+    codeId: number;
+    upCodeId: number | null;
+    upCodeName: string | null;
     codeName: string;
-    codeDesc: string;
-    detailCode: string;
-};
+    displayOrder: number;
+    activeFlag: string;
+    codeLevel: string;
+    subCodes?: Code[];
+}
 
-const rowData = [
-    { id: 2, classifycode: 'PRC', classifycode_name: '프로그램코드', classifycode_desc: '코드설명 입력' },
-    { id: 1, classifycode: 'SYS', classifycode_name: '시스템코드', classifycode_desc: '시스템코드' },
-];
+const defaultCreateFormData = {
+    codeName: '',
+    upCodeId: '',
+    activeFlag: 'Y',
+}
 
-const rowData2 = [
-    { id: 5, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
-    { id: 4, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
-    { id: 3, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
-    { id: 2, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
-    { id: 1, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
-];
+type ActiveFlagType = 'Y' | 'N';
 
-const cols = [
-    { accessor: 'title', title: '제목' },
-    { accessor: 'creator', title: '등록자' },
-    { accessor: 'creatorNm', title: '등록자명' },
-    { accessor: 'content', title: '내용' },
-    { accessor: 'createdDate', title: '등록일' },
-];
+export default function CodeManagerListTable() {
+    const { postGetCodes, postCreateCode, postUpdateCode, postDeleteCode, postUpdateCodeDisplayOrder } = useApiPortals();
+    const [menuDataOriginal, setMenuDataOriginal] = useState<Code[]>([]);
+    const [menuData, setMenuData] = useState<Code[]>([]);
+    const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
+    const [selectedMenu, setSelectedMenu] = useState<Code | null>(null);
+    const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+    const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
 
-const defaultFilters = {
-    searchType: cols[0].accessor,
-    keyword: '',
-    category: '',
-};
+    // 각 필드별 상태 추가
+    const [upCodeId, setUpCodeId] = useState<string>('');
+    const [codeId, setCodeId] = useState<string>('');
+    const [codeName, setCodeName] = useState('');
+    const [displayOrder, setDisplayOrder] = useState<string>('');
+    const [activeFlag, setActiveFlag] = useState<ActiveFlagType>('Y');
 
-let fixedFilters = defaultFilters;
-
-const CodeManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [initialRecords2, setInitialRecords2] = useState(sortBy(rowData2, 'id'));
-    const [recordsData2, setRecordsData2] = useState(initialRecords2);
-    const [modal1, setModal1] = useState(false);
-    const [modal2, setModal2] = useState(false);
-    const [modal3, setModal3] = useState(false);
-    const [modaldel, setModalDel] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
-    const [selectedRow2, setSelectedRow2] = useState<RowData2 | null>(null);
-    const [isEdit, setIsEdit] = useState(false);
-
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-
-    const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
-    const [filters, setFilters] = useState(defaultFilters);
-
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-
-    // 확인 모달 상태 추가
+    // 확인 모달 상태
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
+    const toggleDropdown = useCallback((section: number) => {
+        setOpenSections((prev) => ({
+            ...prev,
+            [section]: !prev[section],
+        }));
+    }, []);
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+    const buildTreeStructure = (codes: Code[]): Code[] => {
+        const codeMap: Record<number, Code> = {};
+        const rootCodes: Code[] = [];
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-        setRecordsData2([...initialRecords2.slice(from, to)]);
-    }, [page, pageSize, initialRecords, initialRecords2]);
-
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.id.toString().includes(search.toLowerCase()) ||
-                    item.classifycode.toLowerCase().includes(search.toLowerCase()) ||
-                    item.classifycode_name.toLowerCase().includes(search.toLowerCase()) ||
-                    item.classifycode_desc.toLowerCase().includes(search.toLowerCase())
-                );
-            });
+        // 모든 코드를 map에 저장합니다.
+        codes.forEach(code => {
+            codeMap[code.codeId] = { ...code, subCodes: [] };
         });
-        setInitialRecords2(() => {
-            return rowData2.filter((item) => {
-                return (
-                    item.id.toString().includes(search.toLowerCase()) ||
-                    item.code.toLowerCase().includes(search.toLowerCase()) ||
-                    item.codeName.toLowerCase().includes(search.toLowerCase()) ||
-                    item.codeDesc.toLowerCase().includes(search.toLowerCase())
-                );
-            });
+
+        // 각 코드를 순회하며 부모 코드에 subCodes로 추가합니다.
+        codes.forEach(code => {
+            if (code.upCodeId !== null && codeMap[code.upCodeId]) {
+                codeMap[code.upCodeId].subCodes.push(codeMap[code.codeId]);
+            } else {
+                rootCodes.push(codeMap[code.codeId]);
+            }
         });
-    }, [search]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        const data2 = sortBy(initialRecords2, sortStatus.columnAccessor);
-        setInitialRecords2(sortStatus.direction === 'desc' ? data2.reverse() : data2);
-        setPage(1);
-    }, [sortStatus]);
-
-    const [formData, setFormData] = useState({
-        id: '',
-        classifycode: '',
-        classifycode_name: '',
-        classifycode_desc: '',
-    });
-
-    const [formData2, setFormData2] = useState({
-        id: '',
-        code: '',
-        codeName: '',
-        codeDesc: '',
-        detailCode: '',
-    });
-
-    useEffect(() => {
-        if (selectedRow) {
-            setFormData({
-                id: '',
-                classifycode: selectedRow.classifycode,
-                classifycode_name: selectedRow.classifycode_name,
-                classifycode_desc: selectedRow.classifycode_desc,
+        // displayOrder로 정렬 (재귀적으로)
+        const sortByDisplayOrder = (codes: Code[]) => {
+            codes.sort((a, b) => a.displayOrder - b.displayOrder);
+            codes.forEach(code => {
+                if (code.subCodes && code.subCodes.length > 0) {
+                    sortByDisplayOrder(code.subCodes);
+                }
             });
-        } else if (selectedRow2) {
-            setFormData2({
-                id: '',
-                code: selectedRow2.code,
-                codeName: selectedRow2.codeName,
-                codeDesc: selectedRow2.codeDesc,
-                detailCode: selectedRow2.detailCode,
-            });
-        }
-    }, [selectedRow, selectedRow2]);
-
-    const handleRowClick = (record: RowData) => {
-        setModal3(true);
-        setSelectedRow(record);
-        setIsEdit(true);
-    };
-
-    const handleRowClick2 = (record: RowData2) => {
-        setModal1(true);
-        setSelectedRow2(record);
-        setIsEdit(true);
-    };
-
-    const handleSearch = () => {
-        fixedFilters = {
-            searchType: filters.searchType,
-            keyword: filters.keyword,
-            category: filters.category,
         };
 
-        if (page === 1) {
-            // fetchBoardData(page);
-        } else {
-            setPage(1);
+        sortByDisplayOrder(rootCodes);
+        return rootCodes;
+    };
+
+    const fetchMenuData = async () => {
+
+        const request: GetCodesRequest = {
+            codeId: 2,
+        };
+
+        try {
+            const response = await postGetCodes(request);
+            const treeStructure = buildTreeStructure(response);
+            setMenuData(treeStructure);
+            setMenuDataOriginal(response);
+        } catch (error) {
+            console.error('Error fetching menu data:', error);
         }
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
-            handleSearch();
+    useEffect(() => {
+        fetchMenuData();
+    }, []);
+
+    // 메뉴 선택 시 필드값 설정
+    const handleSelectMenu = (code: Code) => {
+        setSelectedMenu(code);
+        setUpCodeId(code.upCodeId?.toString() || '');
+        setCodeId(code.codeId.toString());
+        setCodeName(code.codeName);
+        setDisplayOrder(code.displayOrder.toString());
+        setActiveFlag(code.activeFlag as ActiveFlagType);
+        toggleDropdown(code.codeId);
+        setCreateFormData({ ...createFormData, upCodeId: code.codeId.toString() });
+    };
+
+    const handleCreateMenu = async () => {
+        if (!selectedMenu) return;
+        
+        try {
+            const payload = {
+                upCodeId: parseInt(createFormData.upCodeId),
+                codeNameKr: createFormData.codeName,
+                activeFlag: createFormData.activeFlag,
+            };
+
+            const response = await postCreateCode(payload);
+            console.log('Create response:', response);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error:', error);
+        } finally {
+            resetData();
+        }
+    };
+    
+
+    const handleUpdateMenu = async () => {
+        if (!selectedMenu) return;
+        
+        try {
+            const payload = {
+                codeId: parseInt(codeId),
+                upCodeId: upCodeId ? parseInt(upCodeId) : 0,
+                codeName: codeName,
+                activeFlag: activeFlag,
+                displayOrder: parseInt(displayOrder),
+            };
+
+            const response = await postUpdateCode(payload);
+            console.log('Update response:', response);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error:', error);
+        } finally {
+            resetData();
         }
     };
 
-    const resetFilters = () => {
-        setFilters(defaultFilters);
-        fixedFilters = defaultFilters;
-        setResetfilters(true);
-        setPage(1);
+    const handleDeleteMenu = async () => {
+        try {
+            const payload = {
+                codeId: selectedMenu?.codeId || 0,
+            };
+
+            const response = await postDeleteCode(payload);
+            console.log('Delete response:', response);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error:', error);
+        } finally {
+            resetData();
+        }
+        setSelectedMenu(null);
     };
 
-    const handleCreate = () => {
+    const resetData = () => {
         setIsCreateModalOpen(false);
-        setModal1(false);
-        setModal2(false);
-        setModal3(false);
-    };
-
-    const handleUpdate = () => {
         setIsUpdateModalOpen(false);
-        setModal1(false);
-        setModal2(false);
-        setModal3(false);
-    };
-
-    const handleDelete = () => {
         setIsDeleteModalOpen(false);
-        setModal1(false);
-        setModal2(false);
-        setModal3(false);
+        setIsRegisterModalOpen(false);
+        setCreateFormData({...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId});
     };
 
-    const handleCloseModal3 = () => {
-        setModal3(false);
-        setTimeout(() => {
-            setFormData({
-                id: '',
-                classifycode: '',
-                classifycode_name: '',
-                classifycode_desc: '',
-            });
-            setIsEdit(false);
-        }, 100);
+    // 최하위 항목인지 확인
+    const isLeafNode = (code: Code) => {
+        return !code.subCodes || code.subCodes.length === 0;
     };
 
-    const handleCloseModal2 = () => {
-        setModal2(false);
+    // 순서 변경 가능한 항목인지 확인
+    const isOrderChangeable = (code: Code, codes: Code[]) => {
+        // 같은 상위 코드를 가진 항목들 찾기
+        const siblings = codes.filter(c => 
+            c.upCodeId === code.upCodeId && 
+            c.codeLevel === code.codeLevel
+        );
+
+        // 2개 이상의 형제 항목이 있는지 확인
+        if (siblings.length < 2) return false;
+
+        // 모든 형제 항목의 displayOrder가 같은지 확인
+        const allSameDisplayOrder = siblings.every(sibling => sibling.displayOrder === siblings[0].displayOrder);
+
+        // displayOrder가 모두 같으면 순서 변경 불가
+        return !allSameDisplayOrder;
     };
 
-    const handleCloseModal1 = () => {
-        setModal1(false);
-        setTimeout(() => {
-            setFormData2({
-                id: '',
-                code: '',
-                codeName: '',
-                codeDesc: '',
-                detailCode: '',
-            });
-            setIsEdit(false);
-        }, 100);
+    // 같은 레벨의 이전/다음 항목 찾기
+    const findSiblings = (code: Code, codes: Code[]): { prev: Code | null; next: Code | null } => {
+        const siblings = codes.filter(c => 
+            c.upCodeId === code.upCodeId
+        );
+
+        siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+
+        const currentIndex = siblings.findIndex(c => c.codeId === code.codeId);
+
+        return {
+            prev: currentIndex > 0 ? siblings[currentIndex - 1] : null,
+            next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null
+        };
     };
 
-    const main_columns = [
-        {
-            accessor: 'id',
-            title: '번호',
-            width: 100,
-            hidden: hideCols.includes('id'),
-            textAlign: 'center',
-        },
-        {
-            accessor: 'classifycode',
-            title: '분류코드',
-            width: 100,
-            textAlign: 'center',
-            hidden: hideCols.includes('classifycode'),
-        },
-        {
-            accessor: 'classifycode_name',
-            title: '분류코드명',
-            textAlign: 'center',
-            // width: 200,
-            render: (record) => (
-                <div className="flex justify-center whitespace-normal break-words text-left">
-                    <UnderlineButton
-                        onClick={() => {
-                            setModal2(true);
-                            setModal3(false);
-                        }}
-                        text={record.classifycode_name as ReactNode}
-                    />
+    // displayOrder 변경 처리
+    const handleUpdateDisplayOrder = async (code: Code, direction: 'up' | 'down') => {
+        const { prev, next } = findSiblings(code, menuDataOriginal);
+        const targetCode = direction === 'up' ? prev : next;
+
+        if (!targetCode) return;
+
+        const request = [
+            {
+                codeId: code.codeId,
+                displayOrder: targetCode.displayOrder,
+            },
+            {
+                codeId: targetCode.codeId,
+                displayOrder: code.displayOrder,
+            }
+        ];
+
+        try {
+            await postUpdateCodeDisplayOrder(request);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error updating display order:', error);
+        }
+    };
+
+    const renderMenu = (codes: Code[]) =>
+        codes.map((code) => (
+            <li key={code.codeId} className="mb-2">
+                <div
+                    className="flex cursor-pointer items-center rounded p-2 hover:bg-gray-200"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectMenu(code);
+                    }}
+                >
+                    {isOrderChangeable(code, menuDataOriginal) && (
+                        <div className="flex mr-2">
+                            <button
+                                className="p-1 text-gray-500 hover:text-gray-700"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateDisplayOrder(code, 'up');
+                                }}
+                            >
+                                ↑
+                            </button>
+                            <button
+                                className="p-1 text-gray-500 hover:text-gray-700"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateDisplayOrder(code, 'down');
+                                }}
+                            >
+                                ↓
+                            </button>
+                        </div>
+                    )}
+                    {code.subCodes && code.subCodes.length > 0 && (
+                        <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                            {openSections[code.codeId] ? '-' : '+'}
+                        </span>
+                    )}
+                    <span className={code.activeFlag === 'N' ? 'text-gray-400' : ''}>
+                        {code.codeName}
+                    </span>
                 </div>
-            ),
-        },
-        {
-            accessor: 'classifycode_desc',
-            title: '분류코드설명',
-            // width: 200,
-            textAlign: 'center',
-            hidden: hideCols.includes('classifycode_desc'),
-            // render: (record) => <div className="whitespace-normal break-words text-left">{record.classifycode_desc}</div>,
-        },
-        {
-            accessor: 'manage',
-            title: '관리',
-            width: 200,
-            textAlign: 'center',
-            render: (record: RowData) => (
-                <div className="flex justify-center gap-4">
-                    <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
-                    <EditButton text="수정" onClick={() => handleRowClick(record as RowData)} />
-                </div>
-            ),
-        },
-    ] as DataTableColumn<RowData>[];
-
-    const sub_columns = [
-        {
-            accessor: 'id',
-            title: '번호',
-            width: 100,
-            textAlign: 'center',
-            hidden: hideCols.includes('id'),
-        },
-        {
-            accessor: 'code',
-            title: '코드',
-            width: 100,
-            textAlign: 'center',
-            hidden: hideCols.includes('classifycode'),
-        },
-        {
-            accessor: 'codeName',
-            title: '코드명',
-            width: 150,
-            textAlign: 'center',
-            hidden: hideCols.includes('codeName'),
-        },
-        {
-            accessor: 'codeDesc',
-            title: '코드설명',
-            // width: 100,
-            textAlign: 'center',
-            hidden: hideCols.includes('codeDesc'),
-        },
-        {
-            accessor: 'manage',
-            title: '관리',
-            width: 150,
-            hidden: hideCols.includes('manage'),
-            textAlign: 'center',
-            render: (record) => (
-                <div className="flex items-center justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
-                    <EditButton text="수정" onClick={() => handleRowClick2(record as RowData2)} />
-                </div>
-            ),
-        },
-    ] as DataTableColumn<RowData2>[];
+                {openSections[code.codeId] && code.subCodes && code.subCodes.length > 0 && (
+                    <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                        {renderMenu(code.subCodes)}
+                    </ul>
+                )}
+            </li>
+        ));
 
     return (
-        <div className="panel mt-6">
-            <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter
-                        label="분류코드명"
-                        value={filters.keyword}
-                        onChange={(value) => setFilters({ ...filters, keyword: value })}
-                        placeholder="분류코드명 검색어 입력"
-                        onKeyPress={handleKeyPress}
-                    />
-                </SearchFilter>
+        <>
+            <div className="flex h-screen">
+                <div className="w-1/5 border-r border-gray-300 bg-gray-50 p-4">
+                    <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
+                </div>
 
-                <RegisterButton onClick={() => setModal3(true)} />
+                {selectedMenu ? (
+                    <div className="flex-1 px-6">
+                        
+                        <RegisterButton
+                            text="하위 코드 등록"
+                            onClick={() => {setIsRegisterModalOpen(true)}}
+                        />
 
-                <DataTableWrapper data={recordsData} columns={main_columns} paginationBool={true} totalRecords={initialRecords.length} page={page} pageSize={pageSize} onPageChange={setPage} />
+                        <div className="border border-gray-300 p-4">
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="상위코드ID" 
+                                    name="upCodeId" 
+                                    value={upCodeId} 
+                                    onChange={(e) => setUpCodeId(e.target.value)} 
+                                    count={false} 
+                                    readOnly={true}
+                                />
+                            </div>
 
-                <Transition appear show={modal3} as={Fragment}>
-                    <Dialog as="div" open={modal3} onClose={handleCloseModal3}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={handleCloseModal3} />
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="코드ID" 
+                                    name="codeId" 
+                                    value={codeId} 
+                                    readOnly 
+                                    count={false} 
+                                />
+                            </div>
 
-                                        {isEdit ? <ModalTitle title="분류코드 수정" /> : <ModalTitle title="분류코드 등록" />}
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="코드명" 
+                                    name="codeName" 
+                                    value={codeName} 
+                                    onChange={(e) => setCodeName(e.target.value)} 
+                                    count={false} 
+                                />
+                            </div>
 
-                                        <div className="pt-4">
-                                            <FormField.Input
-                                                label="공통코드ID"
-                                                id="classifycode"
-                                                value={formData.classifycode}
-                                                maxLength={100}
-                                                placeholder="공통코드 ID 입력"
-                                                onChange={(e) => setFormData((prev) => ({ ...prev, classifycode: e.target.value }))}
-                                            />
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="표시 순서" 
+                                    name="displayOrder" 
+                                    value={displayOrder} 
+                                    onChange={(e) => setDisplayOrder(e.target.value)} 
+                                    count={false} 
+                                    readOnly
+                                />
+                            </div>
 
-                                            <FormField.Input
-                                                label="코드명"
-                                                id="classifycode_name"
-                                                value={formData.classifycode_name}
-                                                maxLength={100}
-                                                placeholder="코드명 입력"
-                                                onChange={(e) => setFormData((prev) => ({ ...prev, classifycode_name: e.target.value }))}
-                                            />
-
-                                            <FormField.Input
-                                                label="사이트명"
-                                                id="classifycode_desc"
-                                                value={formData.classifycode_desc}
-                                                maxLength={100}
-                                                placeholder="코드설명 입력"
-                                                onChange={(e) => setFormData((prev) => ({ ...prev, classifycode_desc: e.target.value }))}
-                                            />
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" text="목록" onClick={handleCloseModal3} />
-                                                <CreateFormButton type="button" text="등록" onClick={() => setIsCreateModalOpen(true)} />
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
+                            <div className="mb-4 flex items-center">
+                                <FormField.Radio
+                                    label="상태메뉴"
+                                    name="activeFlag"
+                                    options={[
+                                        { label: '활성화', value: 'Y' },
+                                        { label: '비활성화', value: 'N' },
+                                    ]}
+                                    value={activeFlag}
+                                    onChange={(value) => setActiveFlag(value as ActiveFlagType)}
+                                />
                             </div>
                         </div>
-                    </Dialog>
-                </Transition>
-                <Transition appear show={modal2} as={Fragment}>
-                    <Dialog as="div" open={modal2} onClose={handleCloseModal2}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={handleCloseModal2} />
 
-                                        <ModalTitle title="분류코드 상세" />
+                        {/* Save Button */}
+                        <div className="mt-4 flex justify-end gap-2">
+                            <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
+                            <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex-1 px-6">                        
+                        <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
+                            <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
+                        </div>
+                    </div>
+                )}
+            </div>
 
-                                        <div className="pt-4">
-                                            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                                                <SearchConditionFilter
-                                                    searchType={filters.searchType}
-                                                    keyword={filters.keyword}
-                                                    options={cols}
-                                                    onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
-                                                    onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
-                                                    onKeyPress={handleKeyPress}
-                                                />
-                                            </SearchFilter>
+            
+            <Transition appear show={isRegisterModalOpen} as={Fragment}>
+                <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
 
-                                            <RegisterButton
-                                                onClick={() => {
-                                                    setModal1(true);
-                                                }}
+                                    <ModalTitle title="하위 코드 등록" />
+
+                                    <div className="pt-4 items-center">
+                                        <FormField.Input 
+                                            label="상위코드ID" 
+                                            name="upCodeIdForCreate"
+                                            value={createFormData.upCodeId} 
+                                            count={false}
+                                            readOnly
+                                        />
+
+                                        <FormField.Input 
+                                            label="코드명" 
+                                            name="codeNameForCreate" 
+                                            value={createFormData.codeName} 
+                                            onChange={(e) => setCreateFormData({ ...createFormData, codeName: e.target.value })} 
+                                            count={false}
+                                        />
+
+                                        <FormField.Radio
+                                            label="활성화 여부"
+                                            name="activeFlagForCreate"
+                                            options={[
+                                                { label: '활성화', value: 'Y' },
+                                                { label: '비활성화', value: 'N' },
+                                            ]}
+                                            value={createFormData.activeFlag as ActiveFlagType}
+                                            onChange={(value) => setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType })}
+                                        />
+
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <ListFormButton
+                                                type="button"
+                                                text="목록"
+                                                onClick={() => {}}
                                             />
-
-                                            <DataTableWrapper
-                                                data={recordsData2}
-                                                columns={sub_columns}
-                                                paginationBool={true}
-                                                totalRecords={initialRecords.length}
-                                                page={page}
-                                                pageSize={pageSize}
-                                                onPageChange={setPage}
+                                            <CreateFormButton
+                                                type="button"
+                                                text="등록"
+                                                onClick={() => {setIsCreateModalOpen(true)}}
                                             />
                                         </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
                         </div>
-                    </Dialog>
-                </Transition>
-                <Transition appear show={modal1} as={Fragment}>
-                    <Dialog as="div" open={modal1} onClose={handleCloseModal1}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={handleCloseModal1} />
-
-                                        {isEdit ? <ModalTitle title="세부코드 수정" /> : <ModalTitle title="세부코드 등록" />}
-
-                                        <div className="pt-4">
-                                            <FormField.Input
-                                                label="공통코드"
-                                                id="code"
-                                                value={formData2.code}
-                                                maxLength={100}
-                                                placeholder="공통코드 입력"
-                                                onChange={(e) => setFormData2((prev) => ({ ...prev, code: e.target.value }))}
-                                            />
-
-                                            <FormField.Input
-                                                label="상세코드"
-                                                id="detailCode"
-                                                value={formData2.detailCode}
-                                                maxLength={100}
-                                                placeholder="상세코드 입력"
-                                                onChange={(e) => setFormData2((prev) => ({ ...prev, detailCode: e.target.value }))}
-                                            />
-
-                                            <FormField.Input
-                                                label="코드명"
-                                                id="codeName"
-                                                value={formData2.codeName}
-                                                maxLength={100}
-                                                placeholder="코드명 입력"
-                                                onChange={(e) => setFormData2((prev) => ({ ...prev, codeName: e.target.value }))}
-                                            />
-
-                                            <FormField.Input
-                                                label="코드설명"
-                                                id="codeDesc"
-                                                value={formData2.codeDesc}
-                                                maxLength={100}
-                                                placeholder="코드설명 입력"
-                                                onChange={(e) => setFormData2((prev) => ({ ...prev, codeDesc: e.target.value }))}
-                                            />
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" text="목록" onClick={handleCloseModal1} />
-                                                <CreateFormButton type="button" text="등록" onClick={() => setIsCreateModalOpen(true)} />
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
-            </>
+                    </div>
+                </Dialog>
+            </Transition>
 
             {/* 확인 모달들 */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
-            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
-        </div>
-    );
-};
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
 
-export default CodeManagerListTable;
+        </>
+    );
+}

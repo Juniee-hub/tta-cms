@@ -77,7 +77,7 @@ import {
     GetCnsutUserStatisticsResponse,
     GetCnsutVisitStatisticsResponse,
     GetCnsutMenuStatisticsResponse,
-    GetStatisticsMenusResponse
+    GetStatisticsMenusResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -215,7 +215,7 @@ import {
 import { useApi } from './apiServiceAdvisorySystem';
 
 export const useApiAdvisorySystem = () => {
-    const { postData, getData, getImageFile, postDataBlob } = useApi();
+    const { postData, getData, getImageFile, postDataBlob, getBlobFile } = useApi();
 
     // 회원관리-기업
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
@@ -297,7 +297,7 @@ export const useApiAdvisorySystem = () => {
 
     const postUpdateExpertStatus = async (request: UpdateExpertStatusRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/experts/update-expert-status`;
-        return postData<any>(url, request); 
+        return postData<any>(url, request);
     };
 
     const postUpdateExpertAdditionalInfo = async (request: UpdateExpertAdditionalInfoRequestDTO): Promise<any> => {
@@ -485,7 +485,7 @@ export const useApiAdvisorySystem = () => {
 
     const getDownloadCnsutExpertsRsltFile = async (fileid: number): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download/${fileid}`;
-        return postDataBlob<Blob>(url, {fileid: fileid});
+        return getBlobFile<Blob>(url);
     };
 
     const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<Blob> => {
@@ -740,14 +740,14 @@ export const useApiAdvisorySystem = () => {
         return postData<GetPopupWindowDetailResponse>(url, request);
     };
 
-    const postCreatePopupWindow = async (file: File | null, request: CreatePopupWindowRequestDTO): Promise<any> => {
-        const formData = createFormData(file, request, 'files');
+    const postCreatePopupWindow = async (files: File[], request: CreatePopupWindowRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
         const url = `/api/v1/cnsut/cms/popups/create-popup`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
 
-    const postUpdatePopupWindow = async (file: File | null, request: UpdatePopupWindowRequestDTO): Promise<any> => {
-        const formData = createFormData(file, request, 'files');
+    const postUpdatePopupWindow = async (files: File[], request: UpdatePopupWindowRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
         const url = `/api/v1/cnsut/cms/popups/update-popup`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
@@ -821,7 +821,6 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/data/get-cnsut-menu-statistics`;
         return postData<GetCnsutMenuStatisticsResponse[]>(url, request);
     };
-
 
     const postUploadImageContent = async (file: File): Promise<any> => {
         const formData = new FormData();
@@ -957,7 +956,6 @@ export const useApiAdvisorySystem = () => {
         const url = '/api/v1/cnsut/cms/mail/get-admin-infos';
         return postData<GetAdminInfoResponse>(url, {});
     };
-    
 
     const postUpdateUnsubscribe = async (request: UpdateUnsubscribeRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/mail/update-unsubscribe`;
@@ -1005,8 +1003,6 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/mail/delete-mail-template`;
         return postData<any>(url, request);
     };
-
-
 
     const postGetFAQs = async (request: GetFAQsRequest, page = 0, size = 20): Promise<GetFAQsResponse> => {
         const url = `/api/v1/cnsut/cms/boards/get-faqs?page=${page}&size=${size}`;
@@ -1059,7 +1055,7 @@ export const useApiAdvisorySystem = () => {
     const postDeleteQnA = async (request: DeleteQnARequest): Promise<any> => {
         const url = `/api/v1/cnsut/cms/boards/delete-qna-answer`;
         return postData<any>(url, request);
-    };  
+    };
 
     const postDownloadQnAs = async (request: GetQnAsRequest): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/boards/download-qna-excel`;
@@ -1138,7 +1134,6 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
-
     // 콘텐츠관리 - 메인관리
     const getMainManagers = async (request: GetMainManagersRequest, page = 0, size = 20): Promise<GetMainManagersResponse> => {
         const url = `/api/v1/cnsut/cms/main/get-mains?page=${page}&size=${size}`;
@@ -1146,19 +1141,19 @@ export const useApiAdvisorySystem = () => {
     };
 
     const getMainManager = async (request: GetMainManagerRequest): Promise<GetMainManagerResponse> => {
-        const url = `/api/v1/cnsut/cms/main/get-main`
-        return postData<GetMainManagerResponse>(url, request)
+        const url = `/api/v1/cnsut/cms/main/get-main`;
+        return postData<GetMainManagerResponse>(url, request);
     };
 
     const deleteMainManager = async (request: DeleteMainManagerRequest): Promise<any> => {
-        const url = `/api/v1/cnsut/cms/main/delete-main`
-        return postData<any>(url, request)
+        const url = `/api/v1/cnsut/cms/main/delete-main`;
+        return postData<any>(url, request);
     };
 
     const getDownloadMainFile = async (fileId: number): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/main/file/download/${fileId}`;
         return getImageFile<Blob>(url);
-    };  
+    };
 
     const createMainManager = async (files: File[], request: CreateMainManagerRequest): Promise<any> => {
         const formData = createFormData(files, request, 'files');
@@ -1213,7 +1208,7 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/codes/update-code`;
         return postData<any>(url, request);
     };
-    
+
     const deleteCode = async (request: DeleteCodeRequest): Promise<any> => {
         const url = `/api/v1/cnsut/cms/codes/delete-code`;
         return postData<any>(url, request);
@@ -1229,7 +1224,6 @@ export const useApiAdvisorySystem = () => {
     const getPreviewImage = async (url: string): Promise<Blob> => {
         return getImageFile<Blob>(url);
     };
-
 
     return {
         getImageFile,

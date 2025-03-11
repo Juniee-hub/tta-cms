@@ -8,16 +8,19 @@ import { FormField } from '@/components/common/form/FormField';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import CheckModal from '@/components/common/modal/check-modal';
 import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import { CreateEntrySchema, CreateEntryType } from '@/types/apps/ict-strategy/standard-structure/components-tab2/data-modifier-register/schema';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const defaultFormData = {
     levelId: 0,
-    levelId1: null,
-    levelId2: null,
-    levelId3: null,
-    levelId4: null,
-    levelId5: null,
-    levelId6: null,
-    levelId7: null,
+    levelId1: undefined,
+    levelId2: undefined,
+    levelId3: undefined,
+    levelId4: undefined,
+    levelId5: undefined,
+    levelId6: undefined,
+    levelId7: undefined,
     stdOrg1: '',
     stdOrg2: '',
     stdOrg3: '',
@@ -26,7 +29,7 @@ const defaultFormData = {
     stdDesc: '',
     url: '',
     acceptedYear: '',
-    fusionService: null,
+    fusionService: undefined,
 };
 
 type ModifierData_RegisterProp = {
@@ -64,7 +67,25 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     const [level5Value, setLevel5Value] = useState<number | null>(null);
     const [level6Value, setLevel6Value] = useState<number | null>(null);
     const [level7Value, setLevel7Value] = useState<number | null>(null);
-
+        const {
+            handleSubmit,
+            formState: { errors },
+            setValue,
+            getValues,
+            reset,
+        } = useForm<CreateEntryType>({
+            resolver: zodResolver((CreateEntrySchema as any)),
+            defaultValues: {
+                ...defaultFormData,
+            },
+            mode: 'onSubmit',
+            reValidateMode: 'onSubmit',
+        });
+        console.log(errors)
+        console.log(getValues())
+        const onSubmit = handleSubmit(async (data) => {
+            setIsRegisterModalOpen(true)
+        });
     const CreateEntry = async () => {
         const request = {
             ...formData,
@@ -93,7 +114,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         }
 
         setModal(false);
-
+        setIsRegisterModalOpen(false)
         fetchData();
     };
 
@@ -279,6 +300,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     onClose={() => {
                         setModal(false);
                         resetData();
+                        reset()
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -302,6 +324,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 handleCloseModal={() => {
                                                     setModal(false);
                                                     resetData();
+                                                    reset()
                                                 }}
                                             />
                                             <ModalTitle title={'엔트리 추가'} />
@@ -310,6 +333,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="모델"
                                                     name="model"
+                                                    error={errors.levelId?.message}
                                                     options={modelDropDown.map((code) => ({
                                                         label: code.techDivName,
                                                         value: code.modelId,
@@ -320,6 +344,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId: Number(value),
                                                         }));
+                                                        setValue("levelId", Number(value), { shouldValidate: true })
                                                         setModelvalueForRegister(Number(value));
                                                     }}
                                                     placeholder="모델 선택"
@@ -330,6 +355,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="1차 분류값"
                                                     name="levelId1"
+                                                    error={errors.levelId1?.message}
                                                     options={level1DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
@@ -341,6 +367,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId1: Number(value),
                                                         }));
+                                                        if(!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0){
+                                                        }
+                                                        setValue("levelId1", Number(value), { shouldValidate: true })
                                                         setLevel1Value(Number(value));
                                                     }}
                                                     disabled={!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0}
@@ -351,6 +380,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="2차 분류값"
                                                     name="levelId2"
+                                                    error={errors.levelId2?.message}
                                                     options={level2DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
@@ -362,6 +392,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId2: Number(value),
                                                         }));
+                                                        if(!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        }
+                                                        setValue("levelId2", Number(value), { shouldValidate: true })
                                                         setLevel2Value(Number(value));
                                                     }}
                                                     disabled={!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)}
@@ -372,6 +405,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="3차 분류값"
                                                     name="levelId3"
+                                                    error={errors.levelId3?.message}
                                                     options={level3DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
@@ -383,6 +417,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId3: Number(value),
                                                         }));
+                                                        if(!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)){
+                                                        }
+                                                        setValue("levelId3", Number(value), { shouldValidate: true })
                                                         setLevel3Value(Number(value));
                                                     }}
                                                     disabled={!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)}
@@ -393,6 +430,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="4차 분류값"
                                                     name="levelId4"
+                                                    error={errors.levelId4?.message}
                                                     options={level4DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
@@ -404,6 +442,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId4: Number(value),
                                                         }));
+                                                        if(!level4DropDown || level4DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        }
+                                                        setValue("levelId4", Number(value), { shouldValidate: true })
                                                         setLevel4Value(Number(value));
                                                     }}
                                                     disabled={!level4DropDown || level4DropDown?.length === 0 || level3Value === (0 || null)}
@@ -414,6 +455,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="5차 분류값"
                                                     name="levelId5"
+                                                    error={errors.levelId5?.message}
                                                     options={level5DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
@@ -425,6 +467,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId5: Number(value),
                                                         }));
+                                                        if(!level5DropDown || level5DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        }
+                                                        setValue("levelId5", Number(value), { shouldValidate: true })
                                                         setLevel5Value(Number(value));
                                                     }}
                                                     disabled={!level5DropDown || level5DropDown?.length === 0 || level4Value === (0 || null)}
@@ -435,6 +480,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="6차 분류값"
                                                     name="levelId6"
+                                                    error={errors.levelId6?.message}
                                                     options={level6DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
@@ -446,6 +492,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId6: Number(value),
                                                         }));
+                                                        if(!level6DropDown || level6DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        }
+                                                        setValue("levelId6", Number(value), { shouldValidate: true })
                                                         setLevel6Value(Number(value));
                                                     }}
                                                     disabled={!level6DropDown || level6DropDown?.length === 0 || level5Value === (0 || null)}
@@ -456,6 +505,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 <FormField.Select
                                                     label="7차 분류값"
                                                     name="levelId7"
+                                                    error={errors.levelId7?.message}
                                                     options={level7DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
@@ -467,6 +517,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId7: Number(value),
                                                         }));
+                                                        if(!level7DropDown || level7DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        }
+                                                        setValue("levelId7", Number(value), { shouldValidate: true })
                                                         setLevel7Value(Number(value));
                                                     }}
                                                     disabled={!level7DropDown || level7DropDown?.length === 0 || level6Value === (0 || null)}
@@ -478,8 +531,11 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     label="표준번호"
                                                     id="stdNum"
                                                     type="text"
+                                                    error={errors.stdNum?.message}
                                                     value={formData.stdNum}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, stdNum: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdNum: e.target.value })), 
+                                                    setValue("stdNum", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -487,8 +543,11 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     label="표준명"
                                                     id="stdName"
                                                     type="text"
+                                                    error={errors.stdName?.message}
                                                     value={formData.stdName}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, stdName: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdName: e.target.value })),
+                                                    setValue("stdName", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -497,42 +556,54 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     id="stdOrg"
                                                     type="text"
                                                     value={formData.stdOrg}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg: e.target.value }))}}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
                                                     label="표준화기구 구분1"
                                                     id="stdOrg1"
+                                                    error={errors.stdOrg1?.message}
                                                     type="text"
                                                     value={formData.stdOrg1}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg1: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg1: e.target.value })),
+                                                    setValue("stdOrg1", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
                                                     label="표준화기구 구분2"
                                                     id="stdOrg2"
+                                                    error={errors.stdOrg2?.message}
                                                     type="text"
                                                     value={formData.stdOrg2}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg2: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg2: e.target.value })),
+                                                    setValue("stdOrg2", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
                                                     label="표준화기구 구분3"
                                                     id="stdOrg3"
+                                                    error={errors.stdOrg3?.message}
                                                     type="text"
                                                     value={formData.stdOrg3}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg3: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg3: e.target.value })),
+                                                    setValue("stdOrg3", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.TextArea
                                                     label="주요 내용"
                                                     id="stdDesc"
+                                                    error={errors.stdDesc?.message}
                                                     value={formData.stdDesc}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, stdDesc: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdDesc: e.target.value })),
+                                                    setValue("stdDesc", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
@@ -540,23 +611,30 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     label="URL"
                                                     id="url"
                                                     type="text"
+                                                    error={errors.url?.message}
                                                     value={formData.url}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, url: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, url: e.target.value })),
+                                                    setValue("url", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
                                                     label="채택연도"
                                                     id="acceptedYear"
+                                                    error={errors.acceptedYear?.message}
                                                     type="text"
                                                     value={formData.acceptedYear}
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, acceptedYear: e.target.value }))}
+                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, acceptedYear: e.target.value })),
+                                                    setValue("acceptedYear", e.target.value, { shouldValidate: true })
+                                                }}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Select
                                                     label="융합서비스"
                                                     name="fusionService"
+                                                    error={errors.fusionService?.message}
                                                     options={mainCodeList.map((code) => ({
                                                         label: code.codeNameKR,
                                                         value: code.codeId,
@@ -568,6 +646,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             fusionService: Number(value),
                                                         }));
+                                                        setValue("fusionService", Number(value), { shouldValidate: true })
+
                                                     }}
                                                     // placeholder="융합서비스 선택"
                                                     minWidth="min-w-[7.25rem]"
@@ -579,8 +659,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                             <ListFormButton text="목록" onClick={() => {
                                                 setModal(false);
                                                 resetData();
+                                                reset()
                                             }} />
-                                            <CreateFormButton text="등록" onClick={() => setIsRegisterModalOpen(true)} />
+                                            <CreateFormButton text="등록" onClick={() => onSubmit()} />
                                         </div>
                                     </>
                                 </Dialog.Panel>

@@ -2,22 +2,19 @@
 
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
-import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 
+import { DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
+import CheckModal from '@/components/common/modal/check-modal';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { CompManagerMemberId, DownloadExcelCompManagerRequestDTO, GetCompManagerRequestDTO, GetCompManagersRequestDTO, UpdateCompManagerStatusRequestDTO } from '@/types/advisorySystem/parameters';
 import { CompManagers, GetChangeManagerResponse, GetCompManagerResponse } from '@/types/advisorySystem/types';
-import { z } from 'zod';
-import CheckModal from '@/components/common/modal/check-modal';
-import { DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UpdateCmsManagerStatusSchema } from '@/types/apps/ict-advisory-system/manage-member/corporate-manager/schema';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { FormField } from '@/components/common/form/FormField';
-import { UnderlineButton } from '@/components/common/datatable/button';
 import { DataTableColumn } from 'mantine-datatable';
 
 const defaultFilters = {
@@ -53,24 +50,6 @@ const ComponentsCorporateManager = () => {
     const [isResumeManagerModalOpen, setIsResumeManagerModalOpen] = useState(false);
     const [isRejectChangeManagerModalOpen, setIsRejectChangeManagerModalOpen] = useState(false);
     const [isSuspendedManagerModalOpen, setIsSuspendedManagerModalOpen] = useState(false);
-
-
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-            }
-            return false;
-        }
-    };
 
     const fetchCompManagersData = async () => {
         let reqDTO: GetCompManagersRequestDTO = {
@@ -189,7 +168,7 @@ const ComponentsCorporateManager = () => {
         setTimeout(() => {
             setSelectedCompManager(null);
             setCompManager(null);
-            setSelectedCompManager(null)
+            setSelectedCompManager(null);
             setIsStatusField(false);
         }, 200);
     };
@@ -220,8 +199,6 @@ const ComponentsCorporateManager = () => {
             status: numberStatus,
             notes: rejectReason,
         };
-        const isValid = validateForm(UpdateCmsManagerStatusSchema, params);
-        if (!isValid) return;
 
         if (numberStatus === 297) {
             setIsRejectChangeManagerModalOpen(true);
@@ -307,12 +284,7 @@ const ComponentsCorporateManager = () => {
             title: '담당자 성명',
             width: 200,
             textAlign: 'center',
-            render: (row) => (
-                <UnderlineButton
-                    onClick={() => handleRowClick(row)}
-                    text={row.name}
-                />
-            ),
+            render: (row) => <UnderlineButton onClick={() => handleRowClick(row)} text={row.name} />,
         },
         {
             accessor: 'department',
@@ -328,15 +300,9 @@ const ComponentsCorporateManager = () => {
             render: (row) => (
                 <>
                     {row.statusNm === '담당자변경신청' ? (
-                        <UnderlineButton
-                            onClick={() => handleRowClickChangeManager(row)}
-                            text={row.statusNm}
-                        />
+                        <UnderlineButton onClick={() => handleRowClickChangeManager(row)} text={row.statusNm} />
                     ) : row.statusNm === '활동중지신청' ? (
-                        <UnderlineButton
-                            onClick={() => handleRowClickSuspendedManager(row)}
-                            text={row.statusNm}
-                        />
+                        <UnderlineButton onClick={() => handleRowClickSuspendedManager(row)} text={row.statusNm} />
                     ) : (
                         row.statusNm
                     )}
@@ -439,14 +405,15 @@ const ComponentsCorporateManager = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        
                                         <ModalCloseButton handleCloseModal={handleCloseManagerInfoModal} />
 
-                                        <ModalTitle 
+                                        <ModalTitle
                                             title={
-                                                compManager?.activeStatusNm === '담당자변경신청' ? '담당자변경신청' : 
-                                                compManager?.statusNm === '활동중지신청' ? `${isStatusField ? '활동중지신청' : '기업 담당자 상세'}`
-                                                : '기업 담당자 상세'
+                                                compManager?.activeStatusNm === '담당자변경신청'
+                                                    ? '담당자변경신청'
+                                                    : compManager?.statusNm === '활동중지신청'
+                                                    ? `${isStatusField ? '활동중지신청' : '기업 담당자 상세'}`
+                                                    : '기업 담당자 상세'
                                             }
                                         />
 
@@ -595,9 +562,7 @@ const ComponentsCorporateManager = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton
-                                            handleCloseModal={handleCloseRegisterReasonModal}
-                                        />
+                                        <ModalCloseButton handleCloseModal={handleCloseRegisterReasonModal} />
                                         <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '반려 사유' : '활동중지 사유'} />
 
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (
@@ -610,11 +575,7 @@ const ComponentsCorporateManager = () => {
                                                 />
                                                 {errors && <ErrorMessage message={errors.notes} />}
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton
-                                                        type="button"
-                                                        text="취소"
-                                                        onClick={handleCloseRegisterReasonModal}
-                                                    />
+                                                    <ListFormButton type="button" text="취소" onClick={handleCloseRegisterReasonModal} />
                                                     <DeleteFormButton
                                                         type="button"
                                                         text="반려"
@@ -635,11 +596,7 @@ const ComponentsCorporateManager = () => {
                                                 />
                                                 {errors && <ErrorMessage message={errors.notes} />}
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton
-                                                        type="button"
-                                                        text="취소"
-                                                        onClick={handleCloseRegisterReasonModal}
-                                                    />
+                                                    <ListFormButton type="button" text="취소" onClick={handleCloseRegisterReasonModal} />
                                                     <DeleteFormButton
                                                         type="button"
                                                         text="활동중지"
@@ -658,7 +615,6 @@ const ComponentsCorporateManager = () => {
                     </Dialog>
                 </Transition>
 
-                
                 {/* 담당자 변경 승인 확인 모달 */}
                 <CheckModal
                     isOpen={isChangeManagerModalOpen}
@@ -668,7 +624,7 @@ const ComponentsCorporateManager = () => {
                     title="담당자 변경 승인 확인"
                     message="담당자 변경 신청을 승인하시겠습니까?"
                 />
-                
+
                 {/* 활동재개 확인 모달 */}
                 <CheckModal
                     isOpen={isResumeManagerModalOpen}
@@ -678,7 +634,7 @@ const ComponentsCorporateManager = () => {
                     title="활동재개 확인"
                     message="활동재개 작업을 진행하시겠습니까?"
                 />
-                
+
                 {/* 담당자 변경 반려 확인 모달 */}
                 <CheckModal
                     isOpen={isRejectChangeManagerModalOpen}
@@ -699,9 +655,7 @@ const ComponentsCorporateManager = () => {
                     title="활동 중지 확인"
                     message="활동 중지 작업을 진행하시겠습니까?"
                     buttonText2="확인"
-
                 />
-
             </>
         </div>
     );

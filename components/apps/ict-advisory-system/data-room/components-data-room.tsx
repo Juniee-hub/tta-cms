@@ -12,7 +12,7 @@ import { DataRoom, GetRepositoryLinkResponse, GetDataRoomDetailResponse, GetCode
 import { UpdateRepositoryLinkRequestDTO, CreateRepositoryRequestDTO, UpdateRepositoryRequestDTO } from '@/types/advisorySystem/parameters';
 import { FormField } from '@/components/common/form/FormField';
 import { z } from 'zod';
-import { CreateRepositoryRequestSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
+import { CreateRepositoryRequestDTOSchema, CreateRepositoryRequestSchema, UpdateRepositoryRequestDTOSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
@@ -20,6 +20,8 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const menuTabs = [
     {
@@ -55,7 +57,7 @@ const cols = [
 
 const defaultFormData: GetDataRoomDetailResponse & UpdateRepositoryRequestDTO = {
     boardId: 0,
-    mainCate: 0,
+    mainCate: 372,
     mainCateName: '',
     subCate: 0,
     subCateName: '',
@@ -120,7 +122,7 @@ const DataRoomListTable = () => {
     const { postGetDataRoom, postGetRepositoryLink, postUpdateRepositoryLink, postGetDataRoomDetail, postGetCodeInfos, postCreateRepository, postUpdateRepository } = useApiAdvisorySystem();
 
     const [filters, setFilters] = useState(defaultFilters);
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    // const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
 
     const columns = [
@@ -215,27 +217,31 @@ const DataRoomListTable = () => {
         },
     ] as DataTableColumn<DataRoom>[];
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    const field = e.path
-                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-                        .join('')
-                        .replace(/^\./, '');
-                    acc[field] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-                console.log(formattedErrors, 'formattedErrors');
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<UpdateRepositoryRequestDTOSchema | CreateRepositoryRequestDTOSchema>({
+        resolver: zodResolver(isEditing ? (UpdateRepositoryRequestSchema as any) : (CreateRepositoryRequestSchema as any)),
+        defaultValues: defaultFormData as any,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(
+        async (data) => {
+            if (isEditing) {
+                fetchUpdateRepository();
+            } else {
+                fetchCreateRepository();
             }
-            return false;
+        },
+        (errors) => {
+            console.log('errors', errors);
+            console.log('formData', formData);
         }
-    };
+    );
 
     const fetchGetDataRoom = async () => {
         const request = {
@@ -290,6 +296,7 @@ const DataRoomListTable = () => {
         try {
             const response = await postGetDataRoomDetail(request);
             setFormData(response as GetDataRoomDetailResponse & UpdateRepositoryRequestDTO);
+            reset(response as any);
 
             setAttachedFiles(response.files);
             setImageFiles(response.imageInfos);
@@ -347,11 +354,11 @@ const DataRoomListTable = () => {
             downloadFlag: formData.downloadFlag,
         };
 
-        const isValid = validateForm(CreateRepositoryRequestSchema, {
-            ...request,
-            files: files,
-        });
-        if (!isValid) return;
+        // const isValid = validateForm(CreateRepositoryRequestSchema, {
+        //     ...request,
+        //     files: files,
+        // });
+        // if (!isValid) return;
         try {
             const response = await postCreateRepository(files, request);
             console.log(response, 'response');
@@ -378,13 +385,12 @@ const DataRoomListTable = () => {
             deleteFileIds: deleteFileIds,
         };
 
-        const isValid = validateForm(UpdateRepositoryRequestSchema, {
-            ...request,
-            files: files,
-        });
+        // const isValid = validateForm(UpdateRepositoryRequestSchema, {
+        //     ...request,
+        //     files: files,
+        // });
 
-        if (!isValid) return;
-
+        // if (!isValid) return;
 
         try {
             const response = await postUpdateRepository(files, request);
@@ -397,21 +403,13 @@ const DataRoomListTable = () => {
         fetchGetDataRoom();
     };
 
-    const handleCreate = () => {
-        fetchCreateRepository();
-    };
-
-    const handleUpdate = () => {
-        fetchUpdateRepository();
-    };
-
     const handleResetForm = () => {
         setModal(false);
         setFormData({
             ...defaultFormData,
             mainCate: Number(menuTabs[activeTab].mainCate),
         });
-        setErrors({});
+        reset();
         setFiles([]);
         setAttachedFiles([]);
         setImageFiles([]);
@@ -561,7 +559,6 @@ const DataRoomListTable = () => {
                             <TabPanel>
                                 <div className="mt-6">
                                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-
                                         <SearchConditionFilter
                                             label="검색 조건"
                                             searchType={filters.searchType}
@@ -577,7 +574,7 @@ const DataRoomListTable = () => {
                                     </SearchFilter>
 
                                     <RegisterButton onClick={handleCreateClick} />
-                                    
+
                                     <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                                 </div>
                             </TabPanel>
@@ -585,7 +582,6 @@ const DataRoomListTable = () => {
                             <TabPanel>
                                 <div className="mt-6">
                                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-
                                         <SearchConditionFilter
                                             label="검색 조건"
                                             searchType={filters.searchType}
@@ -601,7 +597,7 @@ const DataRoomListTable = () => {
                                     </SearchFilter>
 
                                     <RegisterButton onClick={handleCreateClick} />
-                                    
+
                                     <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                                 </div>
                             </TabPanel>
@@ -713,26 +709,26 @@ const DataRoomListTable = () => {
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleResetForm} />
-                                    
+
                                     <ModalTitle title={isEditing ? '자료실 수정' : '자료실 등록'} />
-                                    
-                                    <form>
+
+                                    <form onSubmit={onSubmit}>
                                         <FormField.Select
                                             className="relative z-20"
                                             label="구분"
                                             name="mainCate"
                                             value={formData.mainCate}
-                                            options={mainCodeInfos.map((item) => ({ 
+                                            options={mainCodeInfos.map((item) => ({
                                                 label: item.codeNameKr,
-                                                value: item.codeId, 
+                                                value: item.codeId,
                                             }))}
                                             onChange={(selectedOption) => {
                                                 if (selectedOption) {
-                                                    setFormData((prev) => ({ 
-                                                        ...prev, 
-                                                        mainCate: Number(selectedOption) 
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        mainCate: Number(selectedOption),
                                                     }));
-                                                    console.log(formData.mainCate, 'formData.mainCate');
+                                                    setValue('mainCate', Number(selectedOption));
                                                 }
                                             }}
                                         />
@@ -744,39 +740,41 @@ const DataRoomListTable = () => {
                                             options={subCodeInfos.map((item) => ({ value: item.codeId, label: item.codeNameKr }))}
                                             onChange={(selectedOption) => {
                                                 if (selectedOption) {
-                                                    setFormData((prev) => ({ 
-                                                        ...prev, 
-                                                        subCate: Number(selectedOption) 
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        subCate: Number(selectedOption),
                                                     }));
+                                                    setValue('subCate', Number(selectedOption));
                                                 }
                                             }}
                                             required={true}
-                                            error={errors.subCate}
+                                            error={errors.subCate?.message}
                                         />
 
-                                        <FormField.DatePicker
-                                            label="발행일"
-                                            value={formData.publishedDate}
-                                            onChange={(date) => setFormData((prev) => ({ ...prev, publishedDate: date }))}
-                                        />
+                                        <FormField.DatePicker label="발행일" value={formData.publishedDate} onChange={(date) => setFormData((prev) => ({ ...prev, publishedDate: date }))} />
 
                                         <FormField.Input
                                             label="제목"
                                             name="programCode"
                                             placeholder="제목 입력(입력폼)"
                                             value={formData.title}
-                                            onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                            error={errors.title}
+                                            onChange={(e) => {
+                                                setFormData((prev) => ({ ...prev, title: e.target.value }));
+                                                setValue('title', e.target.value);
+                                            }}
+                                            error={errors.title?.message}
                                             count={false}
                                         />
 
                                         <FormField.WebEditor
                                             label="내용"
-                                            error={errors.content}
+                                            site="content"
                                             name="content"
                                             value={formData.content}
-                                            readOnly
-                                            site="cnsut"
+                                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                            required
+                                            error={errors.content?.message}
+                                            setValue={setValue}
                                             editorConfig={{
                                                 id: 'content',
                                                 initData: formData.content,
@@ -825,7 +823,7 @@ const DataRoomListTable = () => {
                                         <div className="mt-4 flex items-center justify-end gap-2">
                                             <ListFormButton type="button" text="취소" onClick={handleResetForm} />
 
-                                            {isEditing ? <UpdateFormButton type="button" onClick={handleUpdate} /> : <CreateFormButton type="button" onClick={handleCreate} />}
+                                            {isEditing ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                         </div>
                                     </form>
                                 </Dialog.Panel>

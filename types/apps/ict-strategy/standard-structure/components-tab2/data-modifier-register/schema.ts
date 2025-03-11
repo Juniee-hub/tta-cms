@@ -9,37 +9,38 @@ export const CreateEntrySchema = z.object({
     levelId1: z.number()
         .min(1, "레벨1 ID 값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "레벨1 ID 값 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "레벨1 ID 값을 입력해주세요" }),
-
+        .optional(),
+    
     levelId2: z.number()
         .min(1, "레벨2 ID 값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "레벨2 ID 값 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "레벨2 ID 값을 입력해주세요" }),
-
+        .optional(),
+    
     levelId3: z.number()
         .min(1, "레벨3 ID 값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "레벨3 ID 값 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "레벨3 ID 값을 입력해주세요" }),
-
+        .optional(),
+    
     levelId4: z.number()
         .min(1, "레벨4 ID 값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "레벨4 ID 값 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "레벨4 ID 값을 입력해주세요" }),
-
+        .optional(),
+    
     levelId5: z.number()
         .min(1, "레벨5 ID 값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "레벨5 ID 값 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "레벨5 ID 값을 입력해주세요" }),
-
+        .optional(),
+    
     levelId6: z.number()
         .min(1, "레벨6 ID 값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "레벨6 ID 값 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "레벨6 ID 값을 입력해주세요" }),
-
+        .optional(),
+    
     levelId7: z.number()
         .min(1, "레벨7 ID 값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "레벨7 ID 값 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "레벨7 ID 값을 입력해주세요" }),
+        .optional(),
+    
 
     stdOrg1: z.string()
         .min(1, "표준화기구1을 입력해주세요")
@@ -73,9 +74,15 @@ export const CreateEntrySchema = z.object({
         .min(1, "채택연도를 입력해주세요")
         .max(200, "채택연도는 200자 이내여야 합니다."),
 
-    fusionService: z.number()
+    fusionService: z.union([
+    z.number()
         .min(1, "융합서비스값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "융합서비스값 9223372036854775807보다 클 수 없습니다.")
+        .max(9223372036854775807, "융합서비스값은 9223372036854775807보다 클 수 없습니다."),
+    z.string()
+])
+    .nullable()
+    .optional()
+    .refine(val => val !== null && val !== undefined, { message: "융합서비스 값을 입력해주세요." }),
 });
 
 export type CreateEntryType = z.infer<typeof CreateEntrySchema>;

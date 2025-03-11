@@ -10,23 +10,27 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
 import { CreatePopupWindowRequestDTO, DeletePopupWindowRequestDTO, GetPopupWindowDetailRequestDTO, GetPopupWindowRequestDTO, UpdatePopupWindowRequestDTO } from '@/types/advisorySystem/parameters';
 import { GetPopupWindowDetailResponse, PopupWindow } from '@/types/advisorySystem/types';
-import { CreatePopupWindowRequestSchema, UpdatePopupWindowRequestSchema } from '@/types/apps/ict-advisory-system/popup-windown-manager/schema';
+import {
+    CreatePopupWindowFormRequestDTO,
+    CreatePopupWindowRequestSchema,
+    UpdatePopupWindowFormRequestDTO,
+    UpdatePopupWindowRequestSchema,
+} from '@/types/apps/ict-advisory-system/popup-windown-manager/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { z } from 'zod';
 
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import { DatePickerPeriodFilter } from '@/components/common/search/datepicker-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 
-import { EditButton, DeleteButton, SecondaryButton } from '@/components/common/datatable/button';
+import { DeleteButton, EditButton, SecondaryButton } from '@/components/common/datatable/button';
 import CheckModal from '@/components/common/modal/check-modal';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
 import { DataTableColumn } from 'mantine-datatable';
+import { useForm } from 'react-hook-form';
 
 const defaultFilters = {
     title: '',
@@ -81,8 +85,9 @@ const PopupWindownManagerListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
     const [resetfilters, setResetfilters] = useState(false);
 
-    const [file, setFile] = useState<File | null>(null);
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [files, setFiles] = useState<any[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
     // 확인 모달 상태 추가
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -93,12 +98,15 @@ const PopupWindownManagerListTable = () => {
     const {
         register,
         handleSubmit,
-        formState: { errors: errors2 },
+        formState: { errors },
         setValue,
         reset,
-    } = useForm<CreatePopupWindowRequestDTO | UpdatePopupWindowRequestDTO>({
+    } = useForm<CreatePopupWindowFormRequestDTO | UpdatePopupWindowFormRequestDTO>({
         resolver: zodResolver(isEditMode ? (UpdatePopupWindowRequestSchema as any) : (CreatePopupWindowRequestSchema as any)),
-        defaultValues: defaultFormData,
+        defaultValues: {
+            ...defaultFormData,
+            files: [],
+        },
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
@@ -147,11 +155,7 @@ const PopupWindownManagerListTable = () => {
             title: '게시상태',
             width: 100,
             textAlign: 'center',
-            render: (row) => (
-                <div className="flex items-center justify-center gap-2">
-                    {row.activeFlag === 'Y' ? '게시' : '미게시'}
-                </div>
-            ),
+            render: (row) => <div className="flex items-center justify-center gap-2">{row.activeFlag === 'Y' ? '게시' : '미게시'}</div>,
         },
         {
             accessor: 'edit',
@@ -168,26 +172,19 @@ const PopupWindownManagerListTable = () => {
         },
     ] as DataTableColumn<PopupWindow>[];
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    const field = e.path
-                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-                        .join('')
-                        .replace(/^\./, '');
-                    acc[field] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
+    const onSubmit = handleSubmit(
+        async (data) => {
+            if (isEditMode) {
+                setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
             }
-            return false;
+        },
+        (errors) => {
+            console.log('errors', errors);
+            console.log('formData', formData);
         }
-    };
+    );
 
     // 검색 함수 수정
     const fetchGetPopupWindow = async () => {
@@ -229,8 +226,9 @@ const PopupWindownManagerListTable = () => {
         };
 
         const response = await postGetPopupWindowDetail(request);
-
-        setFormData(response as GetPopupWindowDetailResponse & UpdatePopupWindowRequestDTO);
+        setFormData({ ...response, deleteFileIds: [] });
+        reset({ ...response, files: response.imageInfoList || [] });
+        // setFiles(response?.imageInfoList);
         setModal2(true);
     };
 
@@ -254,7 +252,7 @@ const PopupWindownManagerListTable = () => {
         };
 
         try {
-            await postCreatePopupWindow(file, request);
+            await postCreatePopupWindow(files, request);
             setIsCreateModalOpen(false);
             setModal2(false);
             handleResetData();
@@ -285,7 +283,7 @@ const PopupWindownManagerListTable = () => {
         };
 
         try {
-            await postUpdatePopupWindow(file, request);
+            await postUpdatePopupWindow(files, request);
             setIsUpdateModalOpen(false);
             setModal2(false);
             handleResetData();
@@ -293,63 +291,6 @@ const PopupWindownManagerListTable = () => {
         } catch (error) {
             console.error(error);
         }
-    };
-
-    const openCreateModal = () => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
-        formData.content = editorContent;
-
-        const request: CreatePopupWindowRequestDTO = {
-            siteCodeId: formData.siteCodeId,
-            title: formData.title,
-            url: formData.url,
-            positionX: formData.positionX,
-            positionY: formData.positionY,
-            sizeWidth: formData.sizeWidth,
-            sizeHeight: formData.sizeHeight,
-            startDate: formData.startDate,
-            endDate: formData.endDate,
-            notAgainFlag: formData.notAgainFlag,
-            activeFlag: formData.activeFlag,
-            content: formData.content,
-        };
-
-        const isValid = validateForm(CreatePopupWindowRequestSchema, {
-            ...request,
-            files: [file],
-        });
-        if (!isValid) return;
-
-        setIsCreateModalOpen(true);
-    };
-
-    const openUpdateModal = () => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
-        formData.content = editorContent;
-
-        const request: UpdatePopupWindowRequestDTO = {
-            popupId: formData.popupId,
-            title: formData.title,
-            url: formData.url,
-            positionX: formData.positionX,
-            positionY: formData.positionY,
-            sizeWidth: formData.sizeWidth,
-            sizeHeight: formData.sizeHeight,
-            startDate: formData.startDate,
-            endDate: formData.endDate,
-            notAgainFlag: formData.notAgainFlag,
-            activeFlag: formData.activeFlag,
-            content: formData.content,
-            deleteFileIds: formData.deleteFileIds,
-        };
-
-        const isValid = validateForm(UpdatePopupWindowRequestSchema, {
-            ...request,
-            files: formData.imageInfoList,
-        });
-        if (!isValid) return;
-
-        setIsUpdateModalOpen(true);
     };
 
     const deletePopupWindow = async (row) => {
@@ -369,6 +310,8 @@ const PopupWindownManagerListTable = () => {
         setFormData(defaultFormData);
         setIsEditMode(false);
         setModal2(true);
+        setFiles([]);
+        setDeleteFileIds([]);
     };
 
     const handleEditClick = async (row) => {
@@ -398,27 +341,33 @@ const PopupWindownManagerListTable = () => {
         setPreviewModal(true);
     };
 
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
     const handleCloseModal = () => {
         setPreviewModal(false);
         setModal2(false);
-        setTimeout(() => {
-            handleResetData();
-            reset({});
-        }, 100);
+        handleResetData();
+        reset();
+        setFiles([]);
+        setDeleteFileIds([]);
     };
 
     const handleResetData = () => {
         setModal2(false);
         setFormData(defaultFormData);
-        setFile(null);
+        setFiles([]);
+        setDeleteFileIds([]);
         setPreviewImage(null);
-        setErrors({});
+        // setErrors({});
         setDeleteRow(null);
+        reset();
     };
 
     // 검색 핸들러 함수 추가
     const handleSearch = () => {
-
         fixedFilters = {
             ...filters,
         };
@@ -477,9 +426,9 @@ const PopupWindownManagerListTable = () => {
                     />
 
                     <TextFilter label="제목" placeholder="제목 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} onKeyPress={handleKeyPress} />
-                    
+
                     <TextFilter label="URL" placeholder="URL 검색어 입력" value={filters.url} onChange={(value) => setFilters({ ...filters, url: value })} onKeyPress={handleKeyPress} />
-                    
+
                     <DatePickerPeriodFilter
                         label="게시기간"
                         startDate={filters.startDate}
@@ -521,161 +470,188 @@ const PopupWindownManagerListTable = () => {
 
                                         <ModalTitle title={isEditMode ? '팝업창 수정' : '팝업창 등록'} />
 
-                                        <FormField.Input
-                                            label="제목"
-                                            id="title"
-                                            value={formData.title}
-                                            placeholder="팝업창 이름 입력"
-                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                            required
-                                            error={errors.title}
-                                        />
-                                        <FormField.Input
-                                            label="링크 URL"
-                                            id="url"
-                                            value={formData.url}
-                                            placeholder="팝업창 클릭시 이동할 URL 입력"
-                                            onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                                            required
-                                            error={errors.url}
-                                        />
+                                        <form onSubmit={onSubmit}>
+                                            <FormField.Input
+                                                label="제목"
+                                                id="title"
+                                                value={formData.title}
+                                                placeholder="팝업창 이름 입력"
+                                                onChange={(e) => {
+                                                    setFormData({ ...formData, title: e.target.value });
+                                                    setValue('title', e.target.value);
+                                                }}
+                                                required
+                                                error={errors.title?.message}
+                                            />
+                                            <FormField.Input
+                                                label="링크 URL"
+                                                id="url"
+                                                value={formData.url}
+                                                placeholder="팝업창 클릭시 이동할 URL 입력"
+                                                onChange={(e) => {
+                                                    setFormData({ ...formData, url: e.target.value });
+                                                    setValue('url', e.target.value);
+                                                }}
+                                                required
+                                                error={errors.url?.message}
+                                            />
 
-                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                            <label className="min-w-[6.25rem] shrink-0 md:pt-2">
-                                                팝업창 위치
-                                                <span className="ml-1 text-red-500">*</span>
-                                            </label>
-                                            <div className="grid flex-1 grid-cols-4 gap-4">
-                                                <div className="col-span-2 flex gap-2">
-                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100">X</div>
-                                                    <input
-                                                        type="number"
-                                                        className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                        placeholder="X px좌표 입력"
-                                                        value={formData.positionX}
-                                                        onChange={(e) => setFormData({ ...formData, positionX: Number(e.target.value) })}
-                                                    />
-                                                </div>
-                                                <div className="col-span-2 flex gap-2">
-                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100 ">Y</div>
-                                                    <input
-                                                        type="number"
-                                                        className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                        placeholder="Y px좌표 입력"
-                                                        value={formData.positionY}
-                                                        onChange={(e) => setFormData({ ...formData, positionY: Number(e.target.value) })}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                            <label className="min-w-[6.25rem] shrink-0 md:pt-2">
-                                                팝업창 크기
-                                                <span className="ml-1 text-red-500">*</span>
-                                            </label>
-                                            <div className="grid flex-1 grid-cols-4 gap-4">
-                                                <div className="col-span-2 flex gap-2">
-                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100">W</div>
-                                                    <input
-                                                        type="number"
-                                                        className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                        placeholder="너비 입력"
-                                                        value={formData.sizeWidth}
-                                                        onChange={(e) => setFormData({ ...formData, sizeWidth: Number(e.target.value) })}
-                                                    />
-                                                </div>
-                                                <div className="col-span-2 flex gap-2">
-                                                    <div className="flex w-8 items-center justify-center rounded border bg-gray-100">H</div>
-                                                    <input
-                                                        type="number"
-                                                        className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                        placeholder="높이 입력"
-                                                        value={formData.sizeHeight}
-                                                        onChange={(e) => setFormData({ ...formData, sizeHeight: Number(e.target.value) })}
-                                                    />
-                                                </div>
-                                                <div className="col-span-4 mt-[-0.75rem]">
-                                                    {(errors.sizeWidth && <ErrorMessage message={errors.sizeWidth} />) || (errors.sizeHeight && <ErrorMessage message={errors.sizeHeight} />)}
+                                            <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                    팝업창 위치
+                                                    <span className="ml-1 text-red-500">*</span>
+                                                </label>
+                                                <div className="grid flex-1 grid-cols-4 gap-4">
+                                                    <div className="col-span-2 flex gap-2">
+                                                        <div className="flex w-8 items-center justify-center rounded border bg-gray-100">X</div>
+                                                        <input
+                                                            type="number"
+                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
+                                                            placeholder="X px좌표 입력"
+                                                            value={formData.positionX}
+                                                            onChange={(e) => setFormData({ ...formData, positionX: Number(e.target.value) })}
+                                                        />
+                                                    </div>
+                                                    <div className="col-span-2 flex gap-2">
+                                                        <div className="flex w-8 items-center justify-center rounded border bg-gray-100 ">Y</div>
+                                                        <input
+                                                            type="number"
+                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
+                                                            placeholder="Y px좌표 입력"
+                                                            value={formData.positionY}
+                                                            onChange={(e) => setFormData({ ...formData, positionY: Number(e.target.value) })}
+                                                        />
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
 
-                                        <FormField.DatePickerPeriod
-                                            label="게시기간"
-                                            startDate={formData.startDate}
-                                            endDate={formData.endDate}
-                                            onStartDateChange={(value) => setFormData((prev) => ({ ...prev, startDate: value }))}
-                                            onEndDateChange={(value) => setFormData((prev) => ({ ...prev, endDate: value }))}
-                                            // readOnly={true}
-                                            required
-                                            error={errors.startDate}
-                                        />
+                                            <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                    팝업창 크기
+                                                    <span className="ml-1 text-red-500">*</span>
+                                                </label>
+                                                <div className="grid flex-1 grid-cols-4 gap-4">
+                                                    <div className="col-span-2 flex gap-2">
+                                                        <div className="flex w-8 items-center justify-center rounded border bg-gray-100">W</div>
+                                                        <input
+                                                            type="number"
+                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
+                                                            placeholder="너비 입력"
+                                                            value={formData.sizeWidth}
+                                                            onChange={(e) => {
+                                                                setFormData({ ...formData, sizeWidth: Number(e.target.value) });
+                                                                setValue('sizeWidth', Number(e.target.value));
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <div className="col-span-2 flex gap-2">
+                                                        <div className="flex w-8 items-center justify-center rounded border bg-gray-100">H</div>
+                                                        <input
+                                                            type="number"
+                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
+                                                            placeholder="높이 입력"
+                                                            value={formData.sizeHeight}
+                                                            onChange={(e) => {
+                                                                setFormData({ ...formData, sizeHeight: Number(e.target.value) });
+                                                                setValue('sizeHeight', Number(e.target.value));
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <div className="col-span-4 mt-[-0.75rem]">
+                                                        {(errors.sizeWidth && <ErrorMessage message={errors.sizeWidth?.message} />) ||
+                                                            (errors.sizeHeight && <ErrorMessage message={errors.sizeHeight?.message} />)}
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                                        <FormField.Radio
-                                            label="게시 상태"
-                                            name="activeFlag"
-                                            required
-                                            options={[
-                                                { label: 'Y', value: 'Y' },
-                                                { label: 'N', value: 'N' },
-                                            ]}
-                                            value={formData.activeFlag as 'Y' | 'N'}
-                                            onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}
-                                            error={errors.activeFlag}
-                                        />
+                                            <FormField.DatePickerPeriod
+                                                label="게시기간"
+                                                startDate={formData.startDate}
+                                                endDate={formData.endDate}
+                                                onStartDateChange={(value) => {
+                                                    setFormData((prev) => ({ ...prev, startDate: value }));
+                                                    setValue('startDate', value);
+                                                }}
+                                                onEndDateChange={(value) => {
+                                                    setFormData((prev) => ({ ...prev, endDate: value }));
+                                                    setValue('endDate', value);
+                                                }}
+                                                // readOnly={true}
+                                                required
+                                                error={errors.startDate?.message}
+                                            />
 
-                                        <FormField.Radio
-                                            label="재표시 여부"
-                                            name="notAgainFlag"
-                                            required
-                                            options={[
-                                                { label: 'Y', value: 'Y' },
-                                                { label: 'N', value: 'N' },
-                                            ]}
-                                            value={formData.notAgainFlag as 'Y' | 'N'}
-                                            onChange={(value) => setFormData((prev) => ({ ...prev, notAgainFlag: value }))}
-                                            error={errors.notAgainFlag}
-                                        />
+                                            <FormField.Radio
+                                                label="게시 상태"
+                                                name="activeFlag"
+                                                required
+                                                options={[
+                                                    { label: 'Y', value: 'Y' },
+                                                    { label: 'N', value: 'N' },
+                                                ]}
+                                                value={formData.activeFlag as 'Y' | 'N'}
+                                                onChange={(value) => {
+                                                    setFormData((prev) => ({ ...prev, activeFlag: value }));
+                                                    setValue('activeFlag', value);
+                                                }}
+                                                error={errors.activeFlag?.message}
+                                            />
 
-                                        <FormField.FileAttachmentFormWithPreview
-                                            label="이미지"
-                                            files={file}
-                                            setFiles={setFile}
-                                            error={errors.files}
-                                            isActiveDeleteFile={false}
-                                            handleSetFileDeleteIds={() => {}}
-                                            required={true}
-                                            setValue={setValue}
-                                            register={register}
-                                            imagePreview={previewImage}
-                                            setImagePreview={setPreviewImage}
-                                        />
+                                            <FormField.Radio
+                                                label="재표시 여부"
+                                                name="notAgainFlag"
+                                                required
+                                                options={[
+                                                    { label: 'Y', value: 'Y' },
+                                                    { label: 'N', value: 'N' },
+                                                ]}
+                                                value={formData.notAgainFlag as 'Y' | 'N'}
+                                                onChange={(value) => {
+                                                    setFormData((prev) => ({ ...prev, notAgainFlag: value }));
+                                                    setValue('notAgainFlag', value);
+                                                }}
+                                                error={errors.notAgainFlag?.message}
+                                            />
 
-                                        <FormField.WebEditor
-                                            label="내용"
-                                            site="cnsut"
-                                            name="content"
-                                            value={formData.content}
-                                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                                            required
-                                            error={errors.content}
-                                            editorConfig={{
-                                                id: 'content',
-                                                initData: formData.content,
-                                            }}
-                                        />
+                                            <FormField.FileAttachmentForm
+                                                files={files}
+                                                setFiles={setFiles}
+                                                activeDeleteFile={activeDeleteFile}
+                                                setActiveDeleteFile={setActiveDeleteFile}
+                                                handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                error={errors.files?.message}
+                                                required={true}
+                                                accept="image/*"
+                                                register={register}
+                                                setValue={setValue}
+                                            />
 
-                                        <div className="mt-4 flex items-center justify-end gap-2">
-                                            <ListFormButton
-                                                type="button"
-                                                onClick={() => {
-                                                    setModal2(false);
-                                                    handleResetData();
+                                            <FormField.WebEditor
+                                                label="내용"
+                                                site="cnsut"
+                                                name="content"
+                                                value={formData.content}
+                                                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                                required
+                                                error={errors.content?.message}
+                                                setValue={setValue}
+                                                editorConfig={{
+                                                    id: 'content',
+                                                    initData: formData.content,
                                                 }}
                                             />
-                                            {isEditMode ? <UpdateFormButton type="submit" onClick={openUpdateModal} /> : <CreateFormButton type="submit" onClick={openCreateModal} />}
-                                        </div>
+
+                                            <div className="mt-4 flex items-center justify-end gap-2">
+                                                <ListFormButton
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setModal2(false);
+                                                        handleResetData();
+                                                    }}
+                                                />
+                                                {isEditMode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                            </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
@@ -714,8 +690,7 @@ const PopupWindownManagerListTable = () => {
 
                                         <div className="flex flex-col gap-4">
                                             <div className="mb-10 flex flex-col rounded border p-4">
-                                                
-                                                <div className="flex items-center justify-center rounded mb-4">{formData.title}</div>
+                                                <div className="mb-4 flex items-center justify-center rounded">{formData.title}</div>
 
                                                 {previewImage && (
                                                     <div className="mb-4 flex justify-center">

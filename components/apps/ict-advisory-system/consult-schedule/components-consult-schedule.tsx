@@ -6,11 +6,11 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import { Dialog, Transition } from '@headlessui/react';
+import { Dialog, Select, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { Fragment, use, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
@@ -40,6 +40,22 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { EditButton } from '@/components/common/datatable/button';
 import { AdvisoryCount } from '../static-common/advisory-count/advisory-count';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+
+const currentYear = new Date().getFullYear();
+
+const yearOptions = [...Array(currentYear - 2010 + 1)]
+    .map((_, i) => {
+        const year = currentYear - i;
+        return { label: `${year}년`, value: year };
+    });
+
+const monthOptions = [...Array(12)]
+    .map((_, i) => {
+        const month = i + 1;
+        return { label: `${month}월`, value: month };
+    });
+
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -374,6 +390,8 @@ const ConsultScheduleListTable = () => {
         // }
 
         setIsCreateModalOpen(true);
+    }, (errors) => {
+        console.log('errors', errors);
     });
 
     const updatePostCreateSchedule = async () => {
@@ -445,12 +463,9 @@ const ConsultScheduleListTable = () => {
     };
 
     const handleCreateSchedule = async () => {
-        const isValid = validateForm(CreateCmsScheduleSchema, cnsutSchedule);
-        if (!isValid) return;
 
         try {
             const response = await postCreateSchedule(cnsutSchedule);
-            console.log('Lịch trình được tạo thành công:', response);
 
             setModal(false);
             setIsCreateModalOpen(false);
@@ -541,8 +556,8 @@ const ConsultScheduleListTable = () => {
             const newState = { ...prev, expertId: expert.expertId };
             return newState;
         });
-
-        setValue('expertId', expert.expertId, { shouldValidate: true });
+        console.log('expert', expert);
+        setValue('expertId', expert.expertId.toString(), { shouldValidate: true });
     };
 
     const handleSelectCancelExpert = () => {
@@ -602,16 +617,6 @@ const ConsultScheduleListTable = () => {
         validateForm(CreateCmsScheduleSchema, cnsutSchedule);
     }, [cnsutSchedule]);
 
-    // useEffect(() => {
-    //     if (viewList) {
-    //         fetchSchedulesListData();
-    //         fetchSchedulesStatisticsData();
-    //     } else {
-    //         fetchSchedulesData();
-    //         fetchSchedulesStatisticsData();
-    //     }
-    // }, [viewList, page]);
-
     useEffect(() => {
         if (viewList) {
             fetchSchedulesListData();
@@ -621,8 +626,26 @@ const ConsultScheduleListTable = () => {
     }, [year, month]);
 
     useEffect(() => {
+        if (viewList) {
+            fetchSchedulesListData();
+        }
+    }, [viewList, page]);
+
+    useEffect(() => {
         fetchCnsutCompListData();
     }, [pageCnsutCompList]);
+
+    useEffect(() => {
+        fetchCnsutCompListData();
+    }, [pageCnsutCompList]);
+
+    useEffect(() => {
+        fetchCnsutRecognizedExpertsData();
+    }, [pageRecognizedExpertsList]);
+
+    useEffect(() => {
+        fetchCnsutExpertsData();
+    }, [pageExpertsList]);
 
     useEffect(() => {
         setCompSearch('');
@@ -637,75 +660,171 @@ const ConsultScheduleListTable = () => {
         setRecognizedExpertSearch('');
     }, [setModal3]);
 
-    // useEffect(() => {
-    //     if (selectedCnsutComp) {
-    //         fetchCnsutExpertsData();
-    //     }
-    // }, [pageExpertsList]);
+    const columns1 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '자문명',
+            width: 200,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'status',
+            title: '자문기간',
+            width: 100,
+            textAlign: 'center',
+            render: (record: any) => {
+                return `${record.startDate.split('T')[0]} ~ ${record.endDate.split('T')[0]}`;
+            },
+        },
+        {
+            accessor: 'place',
+            title: '자문장소',
+            width: 100,
+            textAlign: 'center',
+        },
+    ] as DataTableColumn<Schedules>[];
 
-    // useEffect(() => {
-    //     if (selectedCnsutComp) {
-    //         fetchCnsutRecognizedExpertsData();
-    //     }
-    // }, [pageRecognizedExpertsList]);
+    const columns2 = [
+        {
+            accessor: 'expertName',
+            title: '전문가 이름',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'techMainCateList',
+            title: '전문분야',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    {row.techMainCateList?.map((item, index) => (
+                        <span key={index}>{item.mainCateNm}</span>
+                    )) || '데이터 없음'}
+                </div>
+            ),
+        },
+        {
+            accessor: 'check',
+            title: '선택',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<RecognizedExperts>[];
+
+    const columns3 = [
+        {
+            accessor: 'expertName',
+            title: '전문가 이름',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'techMainCateList',
+            title: '전문분야',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    {row.techMainCateList?.map((item, index) => (
+                        <span key={index}>{item.mainCateNm}</span>
+                    )) || '데이터 없음'}
+                </div>
+            ),
+        },
+        {
+            accessor: 'check',
+            title: '선택',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<TotalExperts>[];
+
+    const columns4 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'compName',
+            title: '기업 이름',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'check',
+            title: '선택',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    <EditButton text="선택" onClick={() => handleSelectCnstComp(row)} />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<CnstComps>[];
+
+    const columns5 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'applicationTitle',
+            title: '자문 주제',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'check',
+            title: '선택',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    <EditButton text="선택" onClick={() => handleSelectCompCnst(row)} />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<SelectCompCnsts>[];
 
     return (
         <div>
             <div className="panel mb-5">
                 <div className="flex w-full flex-col gap-4 md:flex-row md:gap-6">
                     <div className="md:w-3/4">
-                        <div className="flex gap-2">
-                            {/* <button className="tta-btn tta-btn--md tta-btn-primary">담당관리자</button>
-                            <button className="tta-btn tta-btn--md tta-btn-tertiary">연도별</button>
-                            <button className="tta-btn tta-btn--md tta-btn-tertiary">월별</button> */}
+                        {/* 추후 사용 예정 */}
+                        {/* <div className="flex gap-2">
                             <CreateFormButton type="button" text="담당관리자" />
                             <ListFormButton type="button" text="연도별" />
                             <ListFormButton type="button" text="월별" />
-                        </div>
+                        </div> */}
                     </div>
-                    {/* <div className="flex-1">
-                        <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                            <div className="mb-4 whitespace-nowrap text-center text-xl font-bold">
-                                {selectedDate ? getYear(selectedDate) : year}년 {selectedDate ? getMonth(selectedDate) : month}월 자문횟수요약
-                            </div>
-                            <table className="table-auto border-collapse border bg-white">
-                                <tbody>
-                                    <tr>
-                                        <td className="w-2/5 border bg-gray-100 px-4 py-2 font-bold">업체수</td>
-                                        <td className="border px-4 py-2 text-center">{statistics?.companies}</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="border bg-gray-100 px-4 py-2 font-bold">자문완료</td>
-                                        <td className="border px-4 py-2 text-center">{statistics?.completion}</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="border bg-gray-100 px-4 py-2 font-bold">집중자문</td>
-                                        <td className="border px-4 py-2 text-center">{statistics?.intensive}</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="border bg-gray-100 px-4 py-2 font-bold">표준특허자문</td>
-                                        <td className="border px-4 py-2 text-center">{statistics?.standard}</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="border bg-gray-100 px-4 py-2 font-bold">단기자문</td>
-                                        <td className="border px-4 py-2 text-center">{statistics?.shortTerm}</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="border bg-gray-100 px-4 py-2 font-bold">기타</td>
-                                        <td className="border px-4 py-2 text-center">{statistics?.etc}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div> */}
 
                     <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
 
                 </div>
                 <div className="my-4">
-                    {/* <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setViewList(!viewList)}>
-                        {viewList ? '캘린더로 보기' : '리스트로 보기'}
-                    </button> */}
                     <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
                 </div>
 
@@ -732,18 +851,26 @@ const ConsultScheduleListTable = () => {
                             </button>
 
                             <div className="flex items-center gap-2">
-                                <select value={year} onChange={(e) => setYear(e.target.value)} className="rounded border p-2 text-lg">
-                                    {Array.from({ length: new Date().getFullYear() - 2010 + 1 }, (_, i) => new Date().getFullYear() - i).map((y) => (
-                                        <option key={y} value={y}>
-                                            {y}년
+                                <select
+                                    value={year}
+                                    onChange={(e) => setYear(Number(e.target.value))}
+                                    className="rounded border p-2 text-lg"
+                                >
+                                    {yearOptions.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
                                         </option>
                                     ))}
                                 </select>
 
-                                <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded border p-2 text-lg">
-                                    {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                                        <option key={m} value={m}>
-                                            {m}월
+                                <select
+                                    value={month}
+                                    onChange={(e) => setMonth(Number(e.target.value))}
+                                    className="rounded border p-2 text-lg"
+                                >
+                                    {monthOptions.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
                                         </option>
                                     ))}
                                 </select>
@@ -772,64 +899,7 @@ const ConsultScheduleListTable = () => {
                 )}
 
                 {viewList ? (
-                    <div className="datatables">
-                        <DataTable
-                            className="table-hover whitespace-nowrap"
-                            withTableBorder={true}
-                            withColumnBorders
-                            striped
-                            highlightOnHover
-                            records={schedules}
-                            noRecordsText="등록된 데이터가 없습니다."
-                            columns={[
-                                {
-                                    accessor: 'rowNum',
-                                    title: '번호',
-                                    width: 50,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'title',
-                                    title: '자문명',
-                                    width: 200,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'status',
-                                    title: '자문기간',
-                                    width: 100,
-                                    textAlign: 'center',
-                                    render: (record: any) => {
-                                        return `${record.startDate.split('T')[0]} ~ ${record.endDate.split('T')[0]}`;
-                                    },
-                                },
-                                {
-                                    accessor: 'place',
-                                    title: '자문장소',
-                                    width: 100,
-                                    textAlign: 'center',
-                                },
-                            ]}
-                            totalRecords={totalRecords}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={setPage}
-                            onRecordsPerPageChange={setPageSize}
-                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                            minHeight={250}
-                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                            paginationWithEdges
-                            paginationActiveBackgroundColor="blue"
-                            getPaginationControlProps={(control) => ({
-                                onClick: () => {
-                                    if (control === 'first') setPage(1);
-                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                    else if (control === 'previous') setPage(page - 1);
-                                    else if (control === 'next') setPage(page + 1);
-                                },
-                            })}
-                        />
-                    </div>
+                    <DataTableWrapper data={schedules} columns={columns1} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
                 ) : (
                     <div className="calendar-wrapper cursor-pointer">
                         <FullCalendar
@@ -867,18 +937,6 @@ const ConsultScheduleListTable = () => {
                     </div>
                 )}
                 <div className="mt-4 flex justify-end gap-2">
-                    {/* <button
-                        className="tta-btn tta-btn--md tta-btn-primary"
-                        onClick={() => {
-                            setModal(true);
-                            handleInitCnsutSchedule();
-                        }}
-                    >
-                        자문 일정 추가
-                    </button>
-                    <button className="tta-btn tta-btn--md tta-btn-secondary" onClick={viewList ? handleDownloadExcel : handleDownloadPDF}>
-                        다운로드
-                    </button> */}
                     <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
                     <CreateFormButton
                         type="button"
@@ -922,18 +980,6 @@ const ConsultScheduleListTable = () => {
                                         }}
                                     />
                                     <ModalTitle title="자문일정 상세" />
-                                    {/* <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setModal2(false);
-                                                setSchedulesDetail([]);
-                                            }}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
                                     <>
                                         {/* {' '} */}
                                         <div className="pt-4">
@@ -999,20 +1045,6 @@ const ConsultScheduleListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleCreateCancelSchedule} />
                                     <ModalTitle title="자문 일정 추가" />
-                                    {/* <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setModal(false);
-                                                setSelectedCnsutComp(null);
-                                                setSelectCompCnst(null);
-                                                setSelectedExpert(null);
-                                            }}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
                                     <>
                                         <div className="pt-4">
                                             {/* <h1 className="mb-6 text-center text-2xl font-bold">자문 일정 추가</h1> */}
@@ -1027,22 +1059,15 @@ const ConsultScheduleListTable = () => {
                                                         maxLength={500}
                                                         className="pointer-events-none w-full"
                                                     />
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList}>
-                                                        찾아보기
-                                                    </button> */}
                                                     <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList} />
                                                 </div>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input label="신청주제" id="policyName" value={selectCompCnst?.applicationTitle} maxLength={500} className="pointer-events-none w-full" />
-
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCompCnstList} disabled={!selectedCnsutComp}>
-                                                        찾아보기
-                                                    </button> */}
                                                     <CreateFormButton
                                                         type="button"
                                                         text="찾아보기"
                                                         className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
-                                                        onClick={handleSearchCnstCompList}
+                                                        onClick={handleSearchCompCnstList}
                                                         disabled={!selectedCnsutComp}
                                                     />
                                                 </div>
@@ -1058,25 +1083,21 @@ const ConsultScheduleListTable = () => {
                                                     required
                                                     maxLength={500}
                                                 />
-                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="date" className="w-[6.25rem] shrink-0 pt-2">
-                                                        자문일정 <span className="text-red-500">*</span>
-                                                    </label>
-                                                    <div className="flex grow flex-col">
-                                                        <Flatpickr
-                                                            value={cnsutSchedule.stdScheduleStart}
-                                                            options={{ dateFormat: 'Y-m-d', locale: Korean }}
-                                                            className={`form-input w-60 ${isSubmitted && errorsCustom.stdScheduleStart ? 'border-red-500' : ''}`}
-                                                            onChange={(date) => {
-                                                                const formattedDate = date[0]?.toISOString().split('T')[0] || '';
 
-                                                                handleChangeCnsutSchedule('stdScheduleStart', formattedDate);
-                                                            }}
-                                                            placeholder="자문일정 선택"
-                                                        />
-                                                        {isSubmitted && errorsCustom.stdScheduleStart && <p className="text-sm text-red-500">{errorsCustom.stdScheduleStart}</p>}
-                                                    </div>
-                                                </div>
+                                                <FormField.DatePicker
+                                                    label="자문일정"
+                                                    value={cnsutSchedule.stdScheduleStart}
+                                                    onChange={(date) => {
+                                                        const dateObj = date.split('T')[0];
+                                                        setCnsutSchedule((prev) => ({
+                                                            ...prev,
+                                                            stdScheduleStart: dateObj,
+                                                        }));
+                                                    }}
+                                                    error={errors.stdScheduleStart?.message}
+                                                    required
+                                                />
+
                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">
                                                     <label htmlFor="date" className="w-[6.25rem] shrink-0 pt-2">
                                                         자문시간 <span className="text-red-500">*</span>
@@ -1194,11 +1215,9 @@ const ConsultScheduleListTable = () => {
                                                         required
                                                         maxLength={500}
                                                         className="pointer-events-none w-full"
+                                                        count={false}
                                                     />
 
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchExpertsList}>
-                                                        찾아보기
-                                                    </button> */}
                                                     <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchExpertsList} />
                                                 </div>
                                                 <div className="mt-4 flex items-center justify-end gap-2">
@@ -1233,21 +1252,11 @@ const ConsultScheduleListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleSelectCancelExpert} />
                                     <ModalTitle title="자문 일정 관리" />
-                                    {/* <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                handleSelectCancelExpert();
-                                            }}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
                                     <>
                                         <div className="pt-4">
                                             <h3 className="mb-2 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
-                                            <div className="mb-2 flex justify-end">
+                                            {/* <div className="mb-2 flex justify-end"> */}
+                                            <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center relative z-10">
                                                 <select
                                                     className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                     value={recognizedExpertSearchType}
@@ -1276,7 +1285,7 @@ const ConsultScheduleListTable = () => {
 
                                                 <button
                                                     type="button"
-                                                    className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white"
+                                                    className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
                                                     onClick={() => {
                                                         setPageRecognizedExpertsList(1);
                                                         setRecognizedExpertSearch(recognizedExpertSearch);
@@ -1289,70 +1298,12 @@ const ConsultScheduleListTable = () => {
                                                     검색
                                                 </button>
                                             </div>
-                                            <div className="datatables">
-                                                <DataTable
-                                                    className="table-hover whitespace-nowrap"
-                                                    withTableBorder={true}
-                                                    withColumnBorders
-                                                    striped
-                                                    highlightOnHover
-                                                    records={recognizedExpertsList}
-                                                    noRecordsText="등록된 데이터가 없습니다."
-                                                    columns={[
-                                                        {
-                                                            accessor: 'expertName',
-                                                            title: '전문가 이름',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'techMainCateList',
-                                                            title: '전문분야',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                            render: (row) => (
-                                                                <div className="flex justify-center">
-                                                                    {row.techMainCateList.map((item, index) => (
-                                                                        <span key={index}>{item.mainCateNm}</span>
-                                                                    ))}
-                                                                </div>
-                                                            ),
-                                                        },
-                                                        {
-                                                            accessor: 'check',
-                                                            title: '선택',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                            render: (row) => (
-                                                                <div className="flex justify-center">
-                                                                    {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
-                                                                        선택
-                                                                    </button> */}
-                                                                    <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
-                                                                </div>
-                                                            ),
-                                                        },
-                                                    ]}
-                                                    totalRecords={totalRecordsRecognizedExpertsList}
-                                                    recordsPerPage={pageSizeRecognizedExpertsList}
-                                                    page={pageRecognizedExpertsList}
-                                                    onPageChange={(p) => setPageRecognizedExpertsList(p)}
-                                                    minHeight={250}
-                                                    paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                                    paginationWithEdges
-                                                    paginationActiveBackgroundColor="blue"
-                                                    getPaginationControlProps={(control) => ({
-                                                        onClick: () => {
-                                                            if (control === 'first') setPageRecognizedExpertsList(1);
-                                                            else if (control === 'last') setPageRecognizedExpertsList(Math.ceil(totalRecordsRecognizedExpertsList / pageSizeRecognizedExpertsList));
-                                                        },
-                                                    })}
-                                                />
-                                            </div>
 
-                                            <div>
+                                            <DataTableWrapper data={recognizedExpertsList} columns={columns2} totalRecords={totalRecordsRecognizedExpertsList} page={pageRecognizedExpertsList} pageSize={pageSizeRecognizedExpertsList} onPageChange={(p) => setPageRecognizedExpertsList(p)}/>
+
+                                            <div className="pt-4">
                                                 <h3 className="mb-2 font-bold">2. 전체 전문가 목록에서 선택하기</h3>
-                                                <div className="mb-2 flex justify-end">
+                                                <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center relative z-10">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={expertSearchType}
@@ -1381,7 +1332,7 @@ const ConsultScheduleListTable = () => {
 
                                                     <button
                                                         type="button"
-                                                        className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white"
+                                                        className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
                                                         onClick={() => {
                                                             setPageExpertsList(1);
                                                             setExpertSearch(expertSearch);
@@ -1394,70 +1345,8 @@ const ConsultScheduleListTable = () => {
                                                         검색
                                                     </button>
                                                 </div>
-                                                <div className="datatables">
-                                                    <DataTable
-                                                        className="table-hover whitespace-nowrap"
-                                                        withTableBorder={true}
-                                                        withColumnBorders
-                                                        striped
-                                                        highlightOnHover
-                                                        records={expertsList}
-                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                        columns={[
-                                                            {
-                                                                accessor: 'expertName',
-                                                                title: '전문가 이름',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'mainCateList',
-                                                                title: '전문분야',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="flex justify-center">
-                                                                        {row.mainCateList.map((item, index) =>
-                                                                            index === row.mainCateList.length - 1 ? (
-                                                                                <span key={index}>{item.mainCateNm}</span>
-                                                                            ) : (
-                                                                                <span key={index}>{item.mainCateNm}, </span>
-                                                                            )
-                                                                        )}
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                            {
-                                                                accessor: 'check',
-                                                                title: '선택',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="flex justify-center">
-                                                                        {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
-                                                                            선택
-                                                                        </button> */}
-                                                                        <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                        ]}
-                                                        totalRecords={totalRecordsExpertsList}
-                                                        recordsPerPage={pageSizeExpertsList}
-                                                        page={pageExpertsList}
-                                                        onPageChange={(p) => setPageExpertsList(p)}
-                                                        minHeight={250}
-                                                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                                        paginationWithEdges
-                                                        paginationActiveBackgroundColor="blue"
-                                                        getPaginationControlProps={(control) => ({
-                                                            onClick: () => {
-                                                                if (control === 'first') setPageExpertsList(1);
-                                                                else if (control === 'last') setPageExpertsList(Math.ceil(totalRecordsExpertsList / pageSizeExpertsList));
-                                                            },
-                                                        })}
-                                                    />
-                                                </div>
+                                                <DataTableWrapper data={expertsList} columns={columns3} totalRecords={totalRecordsExpertsList} page={pageExpertsList} pageSize={pageSizeExpertsList} onPageChange={(p) => setPageExpertsList(p)}/>
+
                                             </div>
 
                                             <div className="mt-4 flex items-center justify-end">
@@ -1504,22 +1393,11 @@ const ConsultScheduleListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleSelectCancelCnstComp} />
                                     <ModalTitle title="기업 목록" />
-                                    {/* <div className="flex w-full justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                handleSelectCancelCnstComp();
-                                            }}
-                                            className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
                                     <>
                                         <div className="pt-4">
                                             <div>
-                                                <h3 className="mb-4 text-center text-2xl font-bold">기업 목록에서 선택하기</h3>
-                                                <div className="mb-2 flex justify-end">
+                                                <h3 className="mb-2 font-bold">기업 목록에서 선택하기</h3>
+                                                <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center relative z-10">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={compSearchType}
@@ -1548,7 +1426,7 @@ const ConsultScheduleListTable = () => {
 
                                                     <button
                                                         type="button"
-                                                        className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white"
+                                                        className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
                                                         onClick={() => {
                                                             setPageCnsutCompList(1);
                                                             setCompSearch(compSearch);
@@ -1562,59 +1440,8 @@ const ConsultScheduleListTable = () => {
                                                     </button>
                                                 </div>
 
-                                                <div className="datatables">
-                                                    <DataTable
-                                                        className="table-hover whitespace-nowrap"
-                                                        withTableBorder={true}
-                                                        withColumnBorders
-                                                        striped
-                                                        highlightOnHover
-                                                        records={cnsutCompList}
-                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                        columns={[
-                                                            {
-                                                                accessor: 'rowNum',
-                                                                title: '번호',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'compName',
-                                                                title: '기업 이름',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'check',
-                                                                title: '선택',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="flex justify-center">
-                                                                        {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectCnstComp(row)}>
-                                                                            선택
-                                                                        </button> */}
-                                                                        <EditButton text="선택" onClick={() => handleSelectCnstComp(row)} />
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                        ]}
-                                                        totalRecords={totalRecordsCnsutCompList}
-                                                        recordsPerPage={pageSizeCnsutCompList}
-                                                        page={pageCnsutCompList}
-                                                        onPageChange={(p) => setPageCnsutCompList(p)}
-                                                        minHeight={250}
-                                                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                                        paginationWithEdges
-                                                        paginationActiveBackgroundColor="blue"
-                                                        getPaginationControlProps={(control) => ({
-                                                            onClick: () => {
-                                                                if (control === 'first') setPageCnsutCompList(1);
-                                                                else if (control === 'last') setPageCnsutCompList(Math.ceil(totalRecordsCnsutCompList / pageSizeCnsutCompList));
-                                                            },
-                                                        })}
-                                                    />
-                                                </div>
+                                                <DataTableWrapper data={cnsutCompList} columns={columns4} totalRecords={totalRecordsCnsutCompList} page={pageCnsutCompList} pageSize={pageSizeCnsutCompList} onPageChange={(p) => setPageCnsutCompList(p)}/>
+
                                             </div>
                                         </div>
                                     </>
@@ -1643,71 +1470,12 @@ const ConsultScheduleListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={() => setModal5(false)} />
                                     <ModalTitle title="자문주제" />
-                                    {/* <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModal5(false)}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
                                     <>
                                         <div className="pt-4">
                                             <h3 className="mb-4 text-center text-2xl font-bold">자문주제 선택하기</h3>
-                                            <div className="datatables">
-                                                <DataTable
-                                                    className="table-hover whitespace-nowrap"
-                                                    withTableBorder={true}
-                                                    withColumnBorders
-                                                    striped
-                                                    highlightOnHover
-                                                    records={selectCompCnstList}
-                                                    noRecordsText="등록된 데이터가 없습니다."
-                                                    columns={[
-                                                        {
-                                                            accessor: 'rowNum',
-                                                            title: '번호',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'applicationTitle',
-                                                            title: '자문 주제',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'check',
-                                                            title: '선택',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                            render: (row) => (
-                                                                <div className="flex justify-center">
-                                                                    {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectCompCnst(row)}>
-                                                                        선택
-                                                                    </button> */}
-                                                                    <EditButton text="선택" onClick={() => handleSelectCompCnst(row)} />
-                                                                </div>
-                                                            ),
-                                                        },
-                                                    ]}
-                                                    totalRecords={totalRecordsSelectCompCnstList}
-                                                    recordsPerPage={pageSizeSelectCompCnstList}
-                                                    page={pageSelectCompCnstList}
-                                                    onPageChange={(p) => setPageSelectCompCnstList(p)}
-                                                    minHeight={250}
-                                                    paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                                    paginationWithEdges
-                                                    paginationActiveBackgroundColor="blue"
-                                                    getPaginationControlProps={(control) => ({
-                                                        onClick: () => {
-                                                            if (control === 'first') setPageSelectCompCnstList(1);
-                                                            else if (control === 'last') setPageSelectCompCnstList(Math.ceil(totalRecordsSelectCompCnstList / pageSizeSelectCompCnstList));
-                                                        },
-                                                    })}
-                                                />
-                                            </div>
+
+                                            <DataTableWrapper data={selectCompCnstList} columns={columns5} totalRecords={totalRecordsSelectCompCnstList} page={pageSelectCompCnstList} pageSize={pageSizeSelectCompCnstList} onPageChange={(p) => setPageSelectCompCnstList(p)}/>
+                                  
                                         </div>
                                     </>
                                 </Dialog.Panel>
@@ -1716,6 +1484,7 @@ const ConsultScheduleListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSchedule} type="create" />
         </div>
     );

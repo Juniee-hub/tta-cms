@@ -629,7 +629,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         id="content"
                                         value={formData?.content}
                                         disabled={true}
-                                        readOnly={true}
+                                        readOnly
                                         site="cnsut"
                                         editorConfig={{
                                             id: 'content',

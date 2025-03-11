@@ -913,3 +913,35 @@ export interface GetPopularityEntrysRequest {
     type: string;
     date: string;
 }
+
+export interface GetCodesRequest {
+    codeId: number;
+}
+
+export interface GetCodeRequest {
+    codeId: number;
+}
+
+export interface CreateCodeRequest {
+    upCodeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface UpdateCodeRequest {
+    upCodeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+    codeId: number;
+}
+
+export interface UpdateCodeDisplayOrderRequest {
+    codeId: number;
+    displayOrder: number;
+}
+
+export interface DeleteCodeRequest {
+    codeId: number;
+}
+
+
