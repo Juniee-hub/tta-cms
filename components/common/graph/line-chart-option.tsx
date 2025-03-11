@@ -1,10 +1,13 @@
 import { getKoreanDayOfWeek } from '@/components/common/graph/date-change';
 import { FIXED_COLORS } from '@/components/common/color/color';
 
-export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: string = '') => {
+export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: string = '', site = 'portal', series = [], xlabel = []) => {
 
     const x_label = () => {
-        if (type === 'dashboard_daily' || type === 'publication_daily') {
+        if (xlabel.length > 0) {
+            console.log(11111111, xlabel);
+            return xlabel;
+        } else if (type === 'dashboard_daily' || type === 'publication_daily') {
             return stats.map((stat: any) => getKoreanDayOfWeek(stat.date)) || [];
         } else if (type === 'dashboard_weekly' || type === 'publication_weekly') {
             return stats.map((stat: any) => stat.date.split('~')[0]) || [];
@@ -13,23 +16,28 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
         }
     }
 
-    const series = () => {
-        return stats.map((stat: any) => stat.count) || [];
-        // if (type.split('_')[0] === 'dashboard') {
-        //     return stats.map((stat: any) => stat.count) || [];
-        // } else if (type.split('_')[0] === 'publication') {
-        //     return stats.map((stat: any) => stat.count) || [];
-        // }
+    const seriesData = () => {
+        if (series.length > 0) {
+            return series;
+        } else {
+            if (site === 'portal') {
+                return stats.map((stat: any) => stat.count) || [];
+            } else if (site === 'advisory') {
+                return stats.map((stat: any) => stat.cnsutCount) || [];
+            }
+        }
     }
 
     return {
-        series: [
+        series: series.length > 0 ? series : 
+        [
             {
                 name: title,
                 type: stats.length === 1 ? 'scatter' : 'line',
-                data: series(),
+                data: series.length > 0 ? series : seriesData(),
             },
         ],
+        
         options: {
             chart: {
                 height: 250,

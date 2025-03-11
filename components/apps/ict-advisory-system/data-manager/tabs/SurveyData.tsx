@@ -14,7 +14,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recha
 import { FIXED_COLORS } from '@/components/common/color/color';
 import IconX from '@/components/icon/icon-x';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { CreateFormButton, DownloadFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
 
 const defaultFilters = {
@@ -52,11 +52,15 @@ const SurveyDataTab = () => {
         surveyTextResponses: [],
     });
 
+    const [selectedPeriod, setSelectedPeriod] = useState<number | null>(null);
+
     const { postGetSurveys, postDownloadSurveyResponse, getSurveysStatistics } = useApiAdvisorySystem();
 
     const handleGetSurveyStatistics = async () => {
         const request = {
             id: surveyId,
+            startDate: startDateData.toISOString(),
+            endDate: endDateData.toISOString(),
         };
 
         try {
@@ -75,7 +79,7 @@ const SurveyDataTab = () => {
         if (surveyId) {
             handleGetSurveyStatistics();
         }
-    }, [surveyId]);
+    }, [surveyId, startDateData, endDateData]);
 
     // 설문 검색 핸들러
     const handleSurveySearch = async () => {
@@ -124,11 +128,16 @@ const SurveyDataTab = () => {
     };
 
     const handlePeriodClick = (days: number) => {
-        const end = new Date();
-        const start = new Date();
-        start.setDate(end.getDate() - days);
-        setStartDateData(start);
-        setEndDateData(end);
+        setSelectedPeriod(days);
+        
+        const endDate = new Date();
+        const startDate = new Date();
+        startDate.setDate(startDate.getDate() - days);
+        
+        setStartDateData(startDate);
+        setEndDateData(endDate);
+        
+        // 필요한 경우 여기에 데이터 조회 로직 추가
     };
 
     const handleSearch = () => {
@@ -184,9 +193,6 @@ const SurveyDataTab = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    {/* <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSurveySelect(row)}>
-                        선택
-                    </button> */}
                     <EditButton text="선택" onClick={() => handleSurveySelect(row)} />
                 </div>
             ),
@@ -195,139 +201,158 @@ const SurveyDataTab = () => {
 
     const renderSurveyStatistics = () => {
         return (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {surveyStatistics.surveyStatistics.map((item) => {
-                    return (
-                        <div key={item.surveyItemId} className="rounded-lg bg-white p-4 shadow">
-                            <h3 className="mb-4 h-16 overflow-auto text-lg font-bold">{item.itemQuestion}</h3>
-                            <div className="flex flex-col items-center">
-                                <div className="h-80 w-full">
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <PieChart>
-                                            <Pie
-                                                data={item.statisticDetails}
-                                                dataKey="responsesCount"
-                                                nameKey="content"
-                                                cx="50%"
-                                                cy="40%"
-                                                innerRadius={30}
-                                                outerRadius={70}
-                                                fill="#8884d8"
-                                                label={({ content, responsePercentage }) => `${responsePercentage}%`}
-                                            >
-                                                {item.statisticDetails.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={getOptionColor(entry.optionResNumber)} />
-                                                ))}
-                                            </Pie>
-                                            <Tooltip />
-                                            <Legend />
-                                        </PieChart>
-                                    </ResponsiveContainer>
-                                </div>
-                                <div className="mt-4 w-full">
-                                    <p className="mb-2 text-center">총 응답 수: {item.totalItemResponses}</p>
-                                    {item.statisticDetails.map((detail, idx) => (
-                                        <div key={detail.optionId} className="flex items-center gap-2">
-                                            <span style={{ color: getOptionColor(detail.optionResNumber) }}>●</span>
-                                            <span className="text-sm">
-                                                {detail.content}: {detail.responsesCount}명 ({detail.responsePercentage}%)
-                                            </span>
+            <>
+                {surveyStatistics && surveyStatistics.surveyStatistics.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        {surveyStatistics.surveyStatistics.map((item) => {
+                            return (
+                                <div key={item.surveyItemId} className="rounded-lg bg-white p-4 shadow">
+                                    <h3 className="mb-4 h-16 overflow-auto text-lg font-bold">{item.itemQuestion}</h3>
+                                    <div className="flex flex-col items-center">
+                                        <div className="h-80 w-full">
+                                            <ResponsiveContainer width="100%" height="100%">
+                                                <PieChart>
+                                                    <Pie
+                                                        data={item.statisticDetails}
+                                                        dataKey="responsesCount"
+                                                        nameKey="content"
+                                                        cx="50%"
+                                                        cy="40%"
+                                                        innerRadius={30}
+                                                        outerRadius={70}
+                                                        fill="#8884d8"
+                                                        label={({ content, responsePercentage }) => `${responsePercentage}%`}
+                                                    >
+                                                        {item.statisticDetails.map((entry, index) => (
+                                                            <Cell key={`cell-${index}`} fill={getOptionColor(entry.optionResNumber)} />
+                                                        ))}
+                                                    </Pie>
+                                                    <Tooltip />
+                                                    <Legend />
+                                                </PieChart>
+                                            </ResponsiveContainer>
                                         </div>
-                                    ))}
+                                        <div className="mt-4 w-full">
+                                            <p className="mb-2 text-center">총 응답 수: {item.totalItemResponses}</p>
+                                            {item.statisticDetails.map((detail, idx) => (
+                                                <div key={detail.optionId} className="flex items-center gap-2">
+                                                    <span style={{ color: getOptionColor(detail.optionResNumber) }}>●</span>
+                                                    <span className="text-sm">
+                                                        {detail.content}: {detail.responsesCount}명 ({detail.responsePercentage}%)
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+                            );
+                        })}
+                    </div>
+                ) : (
+                    <div className="flex items-center justify-center border border-gray-300 rounded-lg p-4">
+                        <p className="text-center text-xl font-bold">설문 통계 데이터가 없습니다.</p>
+                    </div>
+                )}
+            </>
         );
     };
 
     return (
         <>
-            <div>
+            <div className="panel">
                 <form className="py-4">
                     <h1 className="mb-4 text-2xl font-bold">설문결과 관리</h1>
-                    <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center">
-                        <label className="mb-1 w-full font-medium md:mb-0 md:w-[6.25rem]">설문 제목</label>
-                        <div className="flex w-full gap-4 rounded border-gray-300 bg-gray-100 md:w-1/2">
-                            <input type="text" className="form-input flex-1" value={selectedSurveyTitle} readOnly placeholder="설문을 선택해주세요" />
-                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setShowSurveyModal(true)}>
-                                찾기
-                            </button> */}
-                            <CreateFormButton type="button" text="찾기" onClick={() => setShowSurveyModal(true)} />
+                    <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
+                        <div className="mb-4 flex items-start gap-8">
+                            <label className="w-[8.25rem] min-w-[8.25rem] font-bold">설문 제목</label>
+                            <div className="flex w-full gap-4 rounded border-gray-100 bg-gray-100 sm:w-1/3">
+                                <input type="text" className="form-input flex-1 text-black font-semibold" value={selectedSurveyTitle} readOnly placeholder="설문을 선택해주세요" />
+                                <CreateFormButton type="button" text="찾기" onClick={() => setShowSurveyModal(true)} />
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center">
-                        <label className="mb-1 w-full font-medium md:mb-0 md:w-[6.25rem]">설문응답 기간 선택</label>
-                        <div className="flex flex-col gap-4">
-                            <div className="flex gap-2">
-                                {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(7)}>
-                                    1주일
-                                </button>
-                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(30)}>
-                                    1개월
-                                </button>
-                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(90)}>
-                                    3개월
-                                </button>
-                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(180)}>
-                                    6개월
-                                </button>
-                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(365)}>
-                                    1년
-                                </button> */}
-                                <ListFormButton type="button" text="1주일" onClick={() => handlePeriodClick(7)} />
-                                <ListFormButton type="button" text="1개월" onClick={() => handlePeriodClick(30)} />
-                                <ListFormButton type="button" text="3개월" onClick={() => handlePeriodClick(90)} />
-                                <ListFormButton type="button" text="6개월" onClick={() => handlePeriodClick(180)} />
-                                <ListFormButton type="button" text="1년" onClick={() => handlePeriodClick(365)} />
-                            </div>
-                            <div className="flex gap-4">
-                                <div className="flex w-full flex-row items-center gap-2 sm:w-auto">
-                                    <DatePicker
-                                        value={startDateData.toISOString()}
-                                        onChange={(date) => {
-                                            setStartDateData(date);
-                                            if (date > endDateData) {
-                                                setEndDateData(date);
-                                            }
-                                        }}
-                                        placeholder="시작일"
-                                    />
-                                </div>
-                                <span className="flex items-center">~</span>
-                                <div className="w-full sm:w-auto">
-                                    <DatePicker
-                                        value={endDateData.toISOString()}
-                                        onChange={(date) => {
-                                            setEndDateData(date);
-                                            if (date < startDateData) {
+                        <div className="mb-4 flex items-start gap-8">
+                            <label className="w-[8.25rem] min-w-[8.25rem] font-bold">설문응답 기간 선택</label>
+                            <div className="flex w-full items-end justify-between">
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex gap-2">
+                                        <ListFormButton 
+                                            type="button" 
+                                            text="1주일" 
+                                            onClick={() => handlePeriodClick(7)} 
+                                            className={`tta-btn tta-btn--md ${selectedPeriod === 7 ? 'tta-btn-secondary' : 'tta-btn-tertiary'}`}
+                                        />
+                                        <ListFormButton 
+                                            type="button" 
+                                            text="1개월" 
+                                            onClick={() => handlePeriodClick(30)} 
+                                            className={`tta-btn tta-btn--md ${selectedPeriod === 30 ? 'tta-btn-secondary' : 'tta-btn-tertiary'}`}
+                                        />
+                                        <ListFormButton 
+                                            type="button" 
+                                            text="3개월" 
+                                            onClick={() => handlePeriodClick(90)} 
+                                            className={`tta-btn tta-btn--md ${selectedPeriod === 90 ? 'tta-btn-secondary' : 'tta-btn-tertiary'}`}
+                                        />
+                                        <ListFormButton 
+                                            type="button" 
+                                            text="6개월" 
+                                            onClick={() => handlePeriodClick(180)} 
+                                            className={`tta-btn tta-btn--md ${selectedPeriod === 180 ? 'tta-btn-secondary' : 'tta-btn-tertiary'}`}
+                                        />
+                                        <ListFormButton 
+                                            type="button" 
+                                            text="1년" 
+                                            onClick={() => handlePeriodClick(365)} 
+                                            className={`tta-btn tta-btn--md ${selectedPeriod === 365 ? 'tta-btn-secondary' : 'tta-btn-tertiary'}`}
+                                        />
+                                    </div>
+                                    <div className="flex w-full flex-row items-center gap-2 sm:w-auto">
+                                        <DatePicker
+                                            value={startDateData.toISOString()}
+                                            onChange={(date) => {
                                                 setStartDateData(date);
-                                            }
-                                        }}
-                                        placeholder="종료일"
+                                                if (date > endDateData) {
+                                                    setEndDateData(date);
+                                                }
+                                                setSelectedPeriod(null);
+                                            }}
+                                            placeholder="시작일"
+                                        />
+
+                                        <span className="flex items-center">~</span>
+
+                                        <DatePicker
+                                            value={endDateData.toISOString()}
+                                            onChange={(date) => {
+                                                setEndDateData(date);
+                                                if (date < startDateData) {
+                                                    setStartDateData(date);
+                                                }
+                                                setSelectedPeriod(null);
+                                            }}
+                                            placeholder="종료일"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="ml-auto flex items-end h-full">
+                                    <DownloadFormButton 
+                                        type="button" 
+                                        text="엑셀로 다운로드" 
+                                        onClick={handleDownloadSurveyResponse}
                                     />
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownloadSurveyResponse}>
-                            엑셀로 다운로드
-                        </button> */}
-                        <SecondaryFormButton type="button" text="엑셀로 다운로드" onClick={handleDownloadSurveyResponse} />
+
+                        <div className="mb-4 flex items-start gap-8">
+                            <label className="w-[8.25rem] min-w-[8.25rem] font-bold">선다형 통계</label>
+                            <div>
+                                {renderSurveyStatistics()}
+                            </div>
+                        </div>
                     </div>
                 </form>
-            </div>
-
-            <div>
-                <h1 className="mb-4 text-2xl font-bold">설문 통계</h1>
-                <div>
-                    <h2 className="mb-4 text-xl font-bold">선다형 통계</h2>
-                    {renderSurveyStatistics()}
-                </div>
             </div>
 
             {/* 설문 검색 모달 */}

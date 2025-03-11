@@ -23,6 +23,8 @@ interface MenuItem {
     href?: string;
     submenu?: MenuItem[];
     subSubmenu?: MenuItem[];
+    sub2Submenu?: MenuItem[];
+    sub3Submenu?: MenuItem[];
 }
 
 const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
@@ -115,10 +117,39 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
 
                     if (child.children && child.children.length > 0) {
                         const sortedSubChildren = child.children.sort((a, b) => a.displayOrder - b.displayOrder);
-                        subMenu.subSubmenu = sortedSubChildren.map(subChild => ({
-                            label: subChild.label,
-                            href: subChild.href
-                        }));
+                        
+                        subMenu.subSubmenu = sortedSubChildren.map(subChild => {
+                            const subSubMenu: MenuItem = {
+                                label: subChild.label,
+                                href: subChild.href
+                            };
+                            
+                            // 3뎁스 메뉴의 자식들(4뎁스) 처리
+                            if (subChild.children && subChild.children.length > 0) {
+                                const sortedSub2Children = subChild.children.sort((a, b) => a.displayOrder - b.displayOrder);
+                                
+                                subSubMenu.sub2Submenu = sortedSub2Children.map(sub2Child => {
+                                    const sub2Menu: MenuItem = {
+                                        label: sub2Child.label,
+                                        href: sub2Child.href
+                                    };
+                                    
+                                    // 4뎁스 메뉴의 자식들(5뎁스) 처리
+                                    if (sub2Child.children && sub2Child.children.length > 0) {
+                                        const sortedSub3Children = sub2Child.children.sort((a, b) => a.displayOrder - b.displayOrder);
+                                        
+                                        sub2Menu.sub3Submenu = sortedSub3Children.map(sub3Child => ({
+                                            label: sub3Child.label,
+                                            href: sub3Child.href
+                                        }));
+                                    }
+                                    
+                                    return sub2Menu;
+                                });
+                            }
+                            
+                            return subSubMenu;
+                        });
                     }
 
                     return subMenu;

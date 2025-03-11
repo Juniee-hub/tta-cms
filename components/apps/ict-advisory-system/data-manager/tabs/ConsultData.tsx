@@ -6,10 +6,14 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { DownloadCnsutsRequest, DownloadCompRsltsRequest, DownloadExpertRsltsRequest, GetCnsutsStatisticsRequest } from '@/types/advisorySystem/parameters';
 import { GetCnsutsStatisticsResponse } from '@/types/advisorySystem/types';
 import ConsultChart from '../graph/chart';
-import { SecondaryFormButton } from '@/components/common/button/form';
+import { DownloadFormButton, SecondaryFormButton } from '@/components/common/button/form';
 
 const ConsultDataTab = () => {
-    const [startDateData, setStartDateData] = useState<Date>(new Date());
+    const [startDateData, setStartDateData] = useState<Date>(() => {
+        const startDataDefault = new Date();
+        startDataDefault.setDate(startDataDefault.getDate() - 730);
+        return startDataDefault;
+    });
     const [endDateData, setEndDateData] = useState<Date>(new Date());
     const [downloadOptions, setDownloadOptions] = useState({
         cnsutApp: false,
@@ -115,70 +119,71 @@ const ConsultDataTab = () => {
     }, [startDateData, endDateData]);
 
     return (
-        <form className="py-4" onSubmit={handleConsultDataDownload}>
-            <div className="mb-4">
-                <label className="mb-2 block text-sm font-semibold">기간 선택</label>
-                <div className="flex items-center space-x-4">
-                    <DatePicker
-                        value={startDateData.toISOString()}
-                        onChange={(date: Date) => {
-                            setStartDateData(date);
-                            if (date > endDateData) {
-                                setEndDateData(date);
-                            }
-                        }}
-                        placeholder="시작일"
-                    />
-                    <span>~</span>
-                    <DatePicker
-                        value={endDateData.toISOString()}
-                        onChange={(date: Date) => {
-                            setEndDateData(date);
-                            if (date < startDateData) {
-                                setStartDateData(date);
-                            }
-                        }}
-                        placeholder="종료일"
-                    />
+        <div className="panel">
+            <form className="py-4" onSubmit={handleConsultDataDownload}>
+                <h1 className="mb-4 text-2xl font-bold">자문 데이터 관리</h1>
+
+                <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
+                    <div className="mb-4 flex items-start gap-8">
+                        <label className="w-[8.25rem] min-w-[8.25rem] font-bold">기간 선택</label>
+
+                        <div className="flex items-center gap-2">
+                            <DatePicker
+                                value={startDateData.toISOString()}
+                                onChange={(date: Date) => {
+                                    setStartDateData(date);
+                                    if (date > endDateData) {
+                                        setEndDateData(date);
+                                    }
+                                }}
+                                placeholder="시작일"
+                            />
+                            <span>~</span>
+                            <DatePicker
+                                value={endDateData.toISOString()}
+                                onChange={(date: Date) => {
+                                    setEndDateData(date);
+                                    if (date < startDateData) {
+                                        setStartDateData(date);
+                                    }
+                                }}
+                                placeholder="종료일"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mb-4 flex items-start gap-8">
+                        <label className="w-[8.25rem] min-w-[8.25rem] font-bold">통계 그래프</label>
+                        <div className="w-full">
+                            <ConsultChart data={cnsutsStatistics} />
+                        </div>
+                    </div>
+
+                    <div className="mb-4 flex items-start gap-8">
+                        <label className="w-[8.25rem] min-w-[8.25rem] font-bold">다운로드 항목 선택</label>
+
+                        <div className="flex items-center gap-2">
+                            <DownloadFormButton
+                                type="button"
+                                text="자문신청"
+                                onClick={handleDownloadCnsuts}
+                            />  
+                            <DownloadFormButton
+                                type="button"
+                                text="기업결과"
+                                onClick={handleDownloadCompRslts}
+                            />
+                            <DownloadFormButton
+                                type="button"
+                                text="전문가결과"
+                                onClick={handleDownloadExpertRslts}
+                            />
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div className="mb-4">
-                <label className="mb-2 block text-sm font-semibold">다운로드 항목 선택</label>
-                <div className="flex items-center space-x-4">
-                    <label className="flex items-center">
-                        <input type="checkbox" checked={downloadOptions.cnsutApp} onChange={(e) => setDownloadOptions({ ...downloadOptions, cnsutApp: e.target.checked })} className="form-checkbox" />
-                        <span className="ml-2">자문신청</span>
-                    </label>
-                    <label className="flex items-center">
-                        <input type="checkbox" checked={downloadOptions.compRslt} onChange={(e) => setDownloadOptions({ ...downloadOptions, compRslt: e.target.checked })} className="form-checkbox" />
-                        <span className="ml-2">기업결과</span>
-                    </label>
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={downloadOptions.expertRslt}
-                            onChange={(e) => setDownloadOptions({ ...downloadOptions, expertRslt: e.target.checked })}
-                            className="form-checkbox"
-                        />
-                        <span className="ml-2">전문가결과</span>
-                    </label>
-                </div>
-            </div>
 
-            {/* <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
-                다운로드
-            </button> */}
-            <SecondaryFormButton type="button" text="다운로드" />
-
-            <div className="mt-10">
-                <label className="mb-2 block text-xl font-semibold">통계 조회</label>
-            </div>
-
-            {/* {cnsutsStatistics.length > 0 && (
-                <ConsultChart data={cnsutsStatistics} />
-            )} */}
-            <ConsultChart data={cnsutsStatistics} />
-        </form>
+            </form>
+        </div>
     );
 };
 

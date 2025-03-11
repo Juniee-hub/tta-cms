@@ -727,6 +727,8 @@ export interface GetCnsutsStatisticsRequest {
 
 export interface GetSurveysStatisticsRequest {
     id: number;
+    startDate: string;
+    endDate: string;
 }
 
 // 콘텐츠 관리 - 메뉴 관리

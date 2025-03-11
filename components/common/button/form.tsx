@@ -142,7 +142,7 @@ interface DownloadFormButtonProps {
     className?: string;
 }
 
-const DownloadFormButton = ({ onClick, text = '다운로드', type = 'button', disabled = false, className = 'tta-btn tta-btn--md tta-btn-secondary' }: DownloadFormButtonProps) => {
+const DownloadFormButton = ({ onClick, text = '다운로드', type = 'button', disabled = false, className = 'tta-btn tta-btn--md tta-btn-primary' }: DownloadFormButtonProps) => {
     return (
         <button type={type} onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>

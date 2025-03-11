@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { SecondaryFormButton } from '@/components/common/button/form';
+import { DownloadFormButton, SecondaryFormButton } from '@/components/common/button/form';
 
 const UserDataTab = () => {
     const [downloadOptions, setDownloadOptions] = useState({
@@ -51,30 +51,32 @@ const UserDataTab = () => {
     };
 
     return (
-        <form className="py-4" onSubmit={handleUserDataDownload}>
-            <div className="mb-4">
-                <label className="mb-2 block text-sm font-semibold">다운로드 항목 선택</label>
-                <div className="flex items-center space-x-4">
-                    <label className="flex items-center">
-                        <input type="checkbox" checked={downloadOptions.compInfo} onChange={(e) => setDownloadOptions({ ...downloadOptions, compInfo: e.target.checked })} className="form-checkbox" />
-                        <span className="ml-2">기업정보</span>
-                    </label>
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={downloadOptions.expertInfo}
-                            onChange={(e) => setDownloadOptions({ ...downloadOptions, expertInfo: e.target.checked })}
-                            className="form-checkbox"
-                        />
-                        <span className="ml-2">전문가정보</span>
-                    </label>
+        <div className="panel">
+            <form className="py-4" onSubmit={handleUserDataDownload}>
+                <h1 className="mb-4 text-2xl font-bold">사용자 데이터 관리</h1>
+
+
+                <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
+                    <div className="mb-4 flex items-start gap-8">
+                        <label className="w-[8.25rem] min-w-[8.25rem] font-bold">다운로드 항목 선택</label>
+                        <div className="flex items-center gap-2">
+                            <DownloadFormButton
+                                type="button"
+                                text="기업 정보 다운로드"
+                                onClick={handleDownloadComps}
+                            />
+
+                            <DownloadFormButton
+                                type="button"
+                                text="전문가 정보 다운로드"
+                                onClick={handleDownloadExperts}
+                            />
+                            
+                        </div>
+                    </div>
                 </div>
-            </div>
-            {/* <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
-                다운로드
-            </button> */}
-            <SecondaryFormButton type="button" text="다운로드" />
-        </form>
+            </form>
+        </div>
     );
 };
 
