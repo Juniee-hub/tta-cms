@@ -227,6 +227,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const openRegisterForm = () => {
+        reset(defaultParams);
         setIsEdit(false);
         setOpenModal(true);
     };
@@ -250,11 +251,22 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        const validContent = editorContent
+            .replace(/<[^>]*>/g, '')
+            .replace(/&nbsp;/g, '')
+            .trim();
+
+        setValue('content', validContent);
+        setFormData({ ...formData, content: editorContent });
+
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {
             setIsCreateModalOpen(true);
         }
+    }, (errors) => {
+        console.log('errors', errors);
     });
 
     const handleSearch = () => {
@@ -496,17 +508,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     setValue('potShowFlag', value);
                                                     setFormData({ ...formData, potShowFlag: value });
                                                 }}
-                                                required
+                                                required={true}
                                             />
 
                                             <FormField.WebEditor
                                                 label="내용"
                                                 name="content"
+                                                value={formData.content}
+                                                setValue={setValue}
                                                 site="portal"
-                                                value={formData.content || ''}
                                                 editorConfig={{
                                                     id: 'content',
-                                                    initData: formData.content || '',
+                                                    initData: formData.content,
                                                 }}
                                                 required
                                                 // error={errors.content?.message}
@@ -518,8 +531,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 activeDeleteFile={activeDeleteFile}
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                                error={errors.files?.message}
-                                                required={true}
+                                                // error={errors.files?.message}
+                                                // required={true}
                                             />
 
                                             <div className="mt-8 flex items-center justify-end gap-2">

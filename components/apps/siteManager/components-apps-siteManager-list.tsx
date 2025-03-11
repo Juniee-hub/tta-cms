@@ -321,7 +321,7 @@ const SiteManagerListTable = () => {
                                                         label="내용"
                                                         name="content"
                                                         value={formData.content}
-                                                        readOnly
+                                                        // readOnly
                                                         site="portal"
                                                         editorConfig={{
                                                             id: 'content',

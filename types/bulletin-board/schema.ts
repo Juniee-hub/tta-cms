@@ -48,7 +48,7 @@ export const AnnouncementFormSchema = z.object({
     //     .min(1, { message: '내용을 입력해주세요' })
     //     .describe('내용'),
 
-    files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
+    files: z.array(fileInstanceSchema).min(0, '파일 목록은 비어 있을 수 없습니다').default([]),
 });
 //#endregion
 
@@ -81,7 +81,7 @@ export const AnnouncementUpdateFormSchema = z.object({
     //     .describe('내용'),
     files: z
         .array(z.union([fileInstanceSchema, storedFileSchema]))
-        .min(1, '파일 목록은 비어 있을 수 없습니다')
+        .min(0, '파일 목록은 비어 있을 수 없습니다')
         .default([]),
 
     deleteFileId: z.string().optional().describe('삭제할 파일 ID'),
