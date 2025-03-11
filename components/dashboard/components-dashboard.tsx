@@ -11,6 +11,8 @@ import SystemErrorLogTable from './system-error-log';
 import { FIXED_COLORS } from '@/components/common/color/color';
 import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
 import { SecondaryFormButton } from '@/components/common/button/form';
+import { SecondaryButton, EditButton } from '@/components/common/datatable/button';
+
 
 interface VisitorStat {
     date: string;
@@ -370,52 +372,50 @@ const ComponentsDashboardSales = () => {
                             <h4 className="mb-5 text-xl font-semibold dark:text-white-light">접속자 현황</h4>
                             <div className="mb-5 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
                                 <div className="flex justify-between">
-                                    <h5 className="mb-4 text-lg font-semibold dark:text-white-light">일별 접속자 (단위: 기준 7일)</h5>
-                                    {/* <div className="flex gap-2">
-                                        <button className="btn btn-primary" onClick={() => handleDownload('daily')}>일별 접속자 다운로드</button>
-                                    </div> */}
+                                    <h5 className="text-lg font-semibold dark:text-white-light">일별 접속자 (단위: 기준 7일)</h5>
+                                    <div className="flex justify-center gap-2">
+                                        <EditButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handleCSV()} text="CSV 다운로드" />
+                                        {/* <EditButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handlePNG()} text="이미지 다운로드" /> */}
+                                    </div>
                                 </div>
                                 <div className="relative">
                                     {isMounted && (
-                                        <ReactApexChart id="dailyChart" series={dailyChart.series} options={dailyChart.options} type="line" height={300} />
+                                        <ReactApexChart id="dailyChart" series={dailyChart.series} options={dailyChart.options} type="line" height={200} />
                                     )}
-                                </div>
-                                <div className="mt-4 flex justify-center gap-2">
-                                    <SecondaryFormButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handleCSV()} text="CSV 다운로드" />
-                                    {/* <SecondaryFormButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handleSVG()} text="SVG 다운로드" /> */}
-                                    <SecondaryFormButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handlePNG()} text="이미지 다운로드" />
                                 </div>
                             </div>
                             <div className="mb-5 mt-5 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
-                                <h5 className="mb-4 text-lg font-semibold dark:text-white-light">주간 접속자 (지난 8주)</h5>
+                                <div className="flex justify-between">
+                                    <h5 className="text-lg font-semibold dark:text-white-light">주간 접속자 (지난 8주)</h5>
+                                    <div className="flex justify-center gap-2">
+                                        <EditButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handleCSV()} text="CSV 다운로드" />
+                                        {/* <EditButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handlePNG()} text="이미지 다운로드" /> */}
+                                    </div>
+                                </div>
                                 {/* <div className="flex justify-between">
                                     <button className="btn btn-primary" onClick={() => handleDownload('weekly')}>주간 접속자 다운로드</button>
                                 </div> */}
                                 <div className="relative">
                                     {isMounted && (
-                                        <ReactApexChart id="weeklyChart" series={weeklyChart.series} options={weeklyChart.options} type="line" height={300} />
+                                        <ReactApexChart id="weeklyChart" series={weeklyChart.series} options={weeklyChart.options} type="line" height={200} />
                                     )}
-                                </div>
-                                <div className="mt-4 flex justify-center gap-2">
-                                    <SecondaryFormButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handleCSV()} text="CSV 다운로드" />
-                                    {/* <SecondaryFormButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handleSVG()} text="SVG 다운로드" /> */}
-                                    <SecondaryFormButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handlePNG()} text="이미지 다운로드" />
                                 </div>
                             </div>
                             <div className="mb-5 mt-5 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
-                                <h5 className="mb-4 text-lg font-semibold dark:text-white-light">월간 접속자 (지난 6개월)</h5>
+                                <div className="flex justify-between">
+                                    <h5 className="text-lg font-semibold dark:text-white-light">월간 접속자 (지난 6개월)</h5>
+                                    <div className="flex justify-center gap-2">
+                                        <EditButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handleCSV()} text="CSV 다운로드" />
+                                        {/* <EditButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handlePNG()} text="이미지 다운로드" /> */}
+                                    </div>
+                                </div>
                                 {/* <div className="flex justify-between">
                                     <button className="btn btn-primary" onClick={() => handleDownload('monthly')}>월간 접속자 다운로드</button>
                                 </div> */}
                                 <div className="relative">
                                     {isMounted && (
-                                        <ReactApexChart id="monthlyChart" series={monthlyChart.series} options={monthlyChart.options} type="line" height={300} />
+                                        <ReactApexChart id="monthlyChart" series={monthlyChart.series} options={monthlyChart.options} type="line" height={200} />
                                     )}
-                                </div>
-                                <div className="mt-4 flex justify-center gap-2">
-                                    <SecondaryFormButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handleCSV()} text="CSV 다운로드" />
-                                    {/* <SecondaryFormButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handleSVG()} text="SVG 다운로드" /> */}
-                                    <SecondaryFormButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handlePNG()} text="이미지 다운로드" />
                                 </div>
                             </div>
                         </div>
@@ -423,31 +423,29 @@ const ComponentsDashboardSales = () => {
                         <div className="space-y-6">
                             <div className="panel">
                                 <h4 className="mb-5 text-xl font-semibold dark:text-white-light">정보성 데이터 카드뷰</h4>
-                                <div className="mb-6 grid grid-cols-2 gap-6">
-                                    <div className="panel">
+                                <div className="grid grid-cols-2 gap-6">
+                                    <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
                                         <h5 className="mb-4 text-lg font-semibold dark:text-white-light">운영체제별 접속 추이</h5>
                                         <div className="relative">
                                             {isMounted && (
                                                 <ReactApexChart id="osChart" series={osChartConfig.series} options={osChartConfig.options} type="pie" height={300} />
                                             )}
                                         </div>
-                                        <div className="mt-4 flex justify-center gap-2">
-                                            <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleCSV()} text="CSV 다운로드" />
-                                            {/* <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleSVG()} text="SVG 다운로드" /> */}
-                                            <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handlePNG()} text="이미지 다운로드" />
+                                        <div className="mt-4 flex justify-center gap-2 hidden">
+                                            <EditButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleCSV()} text="CSV 다운로드" />
+                                            <EditButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handlePNG()} text="이미지 다운로드" />
                                         </div>
                                     </div>
-                                    <div className="panel">
+                                    <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
                                         <h5 className="mb-4 text-lg font-semibold dark:text-white-light">브라우저별 접속 추이</h5>
                                         <div className="relative">
                                             {isMounted && (
                                                 <ReactApexChart id="browserChart" series={browserChartConfig.series} options={browserChartConfig.options} type="pie" height={300} />
                                             )}
                                         </div>
-                                        <div className="mt-4 flex justify-center gap-2">
-                                            <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleCSV()} text="CSV 다운로드" />
-                                            {/* <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleSVG()} text="SVG 다운로드" /> */}
-                                            <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handlePNG()} text="이미지 다운로드" />
+                                        <div className="mt-4 flex justify-center gap-2 hidden">
+                                            <EditButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleCSV()} text="CSV 다운로드" />
+                                            <EditButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handlePNG()} text="이미지 다운로드" />
                                         </div>
                                     </div>
                                 </div>
@@ -458,7 +456,7 @@ const ComponentsDashboardSales = () => {
                                     <div className="relative text-center">
                                         {isMounted && (
                                             <>
-                                                <ReactApexChart series={cpuConfig.series} options={cpuConfig.options} type="radialBar" height={150} />
+                                                <ReactApexChart series={cpuConfig.series} options={cpuConfig.options} type="radialBar" height={300} />
                                                 <div className="mt-4 text-lg font-semibold">
                                                     CPU {systemStatus?.cpu ? calculatePercentage(systemStatus.cpu.usage, systemStatus.cpu.total) : 0}%
                                                 </div>
@@ -472,7 +470,7 @@ const ComponentsDashboardSales = () => {
                                     <div className="relative text-center">
                                         {isMounted && (
                                             <>
-                                                <ReactApexChart series={memoryConfig.series} options={memoryConfig.options} type="radialBar" height={150} />
+                                                <ReactApexChart series={memoryConfig.series} options={memoryConfig.options} type="radialBar" height={300} />
                                                 <div className="mt-4 text-lg font-semibold">
                                                     Memory {systemStatus?.memory ? calculatePercentage(systemStatus.memory.usage, systemStatus.memory.total) : 0}%
                                                 </div>
@@ -485,7 +483,7 @@ const ComponentsDashboardSales = () => {
                                     <div className="relative text-center">
                                         {isMounted && (
                                             <>
-                                                <ReactApexChart series={diskConfig.series} options={diskConfig.options} type="radialBar" height={150} />
+                                                <ReactApexChart series={diskConfig.series} options={diskConfig.options} type="radialBar" height={300} />
                                                 <div className="mt-4 text-lg font-semibold">
                                                     Disk {systemStatus?.disk ? calculatePercentage(systemStatus.disk.usage, systemStatus.disk.total) : 0}%
                                                 </div>
