@@ -39,7 +39,7 @@ import {
     RecognizedExperts,
     TotalExperts,
 } from '@/types/advisorySystem/types';
-import { CreateCmsScheduleSchema, CreateCnsutMngSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
+import { CreateCmsScheduleSchema, CreateCmsScheduleType, UpdateCmsCnsutStatusSchema, UpdateCmsCnsutStatusType } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import { useReactToPrint } from 'react-to-print';
 import { z } from 'zod';
 import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
@@ -47,6 +47,8 @@ import { EditButton, UnderlineButton } from '@/components/common/datatable/butto
 import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
 import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
 import CheckModal from '@/components/common/modal/check-modal';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 
 export interface TableRecord {
@@ -220,40 +222,8 @@ const AppConsultManagerListTable = () => {
     const [expertSearch, setExpertSearch] = useState('');
     const [recognizedExpertSearchType, setRecognizedExpertSearchType] = useState<any>('');
     const [recognizedExpertSearch, setRecognizedExpertSearch] = useState('');
-    const [errors, setErrors] = useState<Record<string, string>>({});
-
-    const [selectedCnsutProcessStatus, setSelectedCnsutProcessStatus] = useState<number>(0);
-    {/* 
-        333 : 접수중 --> 자문 승인 / 반려
-        334 : ?
-        335 : 자문완료
-
-        821 : 자문 준비중 --> 자문 중단
-        822 : 자문 진행중 --> 자문 중단
-        823 : 자문 완료
-
-    */}
-
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    const field = e.path
-                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-                        .join('')
-                        .replace(/^\./, '');
-                    acc[field] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-            }
-            return false;
-        }
-    };
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
     const columns2 = [
         {
@@ -401,6 +371,31 @@ const AppConsultManagerListTable = () => {
         // },
     ] as const;
     
+    ];
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+    } = useForm<CreateCmsScheduleType | UpdateCmsCnsutStatusType>({
+        resolver: zodResolver(cnsutMngCreate ? (CreateCmsScheduleSchema as any) : (UpdateCmsCnsutStatusSchema as any)),
+        defaultValues: cnsutScheduleRequest,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit((data) => {
+        // if (cnsutSchedule.launchFlag !== 'Y') {
+        //     setErrorsCustom((prev) => ({
+        //         ...prev,
+        //         launchFlag: '체크박스를 선택해주세요!',
+        //     }));
+        //     return;
+        // }
+
+        setIsCreateModalOpen(true);
+    });
+
     const fetchCnsutAppData = async () => {
         let reqDTO: GetCnsutAppRequestDTO = {
             compName: fixedFilters.compName,
@@ -571,10 +566,7 @@ const AppConsultManagerListTable = () => {
 
     const createCnsutMng = async (file: File) => {
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
-        const isValid = validateForm(CreateCnsutMngSchema, {
-            ...reqDTO,
-        });
-        if (!isValid) return;
+
         try {
             const response = await postCreateCnsutMng(file, reqDTO);
             setCnsutMngCreate(false);
@@ -585,10 +577,6 @@ const AppConsultManagerListTable = () => {
 
     const CreateSchedule = async () => {
         let reqDTO: CreateScheduleRequestDTO = cnsutScheduleRequest;
-        const isValid = validateForm(CreateCmsScheduleSchema, {
-            ...reqDTO,
-        });
-        if (!isValid) return;
         try {
             const response = await postCreateSchedule(reqDTO);
         } catch (error) {
@@ -795,7 +783,6 @@ const AppConsultManagerListTable = () => {
 
     const handleCloseCreateSchedule = () => {
         setModal3(false);
-        setErrors({});
         handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
         setSelectedExpert(null);
     };
@@ -1419,7 +1406,7 @@ const AppConsultManagerListTable = () => {
                                             </TabPanel>
                                             <TabPanel>
                                                 <div className="pt-5 sm:pt-8">
-                                                    <form>
+                                                    <form onSubmit={onSubmit}>
                                                         {cnsutMngCreate ? (
                                                             <>
                                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">

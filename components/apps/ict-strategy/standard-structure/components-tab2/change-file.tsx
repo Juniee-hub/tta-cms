@@ -13,10 +13,9 @@ type ChangeFileProp = {
     modelId: number | undefined;
     setData: React.Dispatch<React.SetStateAction<any[]>>;
     existFileName?: string;
-}
+};
 
 const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp) => {
-
     const [file, setFile] = useState<any>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
 
@@ -28,44 +27,43 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
 
     const CheckValidataion = () => {
         if (!file || file.length === 0) {
-            setErrors("새롭게 변경하고자 하는 파일을 선택해주세요.");
+            setErrors('새롭게 변경하고자 하는 파일을 선택해주세요.');
             return;
         }
 
         if (file) {
-            if (!file[0].name.includes(".csv")) {
+            if (!file[0].name.includes('.csv')) {
                 setFile([]);
-                setErrors("CSV 파일만 선택해주세요.");
+                setErrors('CSV 파일만 선택해주세요.');
                 return;
             }
         }
 
         if (!modelId) {
-            setErrors("유효한 모델 ID를 확인하세요!");
+            setErrors('유효한 모델 ID를 확인하세요!');
             return;
         }
 
         setIsChangeFileModalOpen(true);
-    }
+    };
 
     const handleBackCurrent = async () => {
-
         setIsChangeFileModalOpen(false);
 
         try {
             setIsLoading(true);
-    
+
             const reqDTO = { modelId: modelId as number };
             const response = await updateCSVFile(file, reqDTO);
-    
+
             if (!response || response.status === 400) {
-                throw new Error("CSV를 업데이트하는 중에 오류가 발생했습니다. 파일 또는 모델 ID를 확인하세요.");
+                throw new Error('CSV를 업데이트하는 중에 오류가 발생했습니다. 파일 또는 모델 ID를 확인하세요.');
             }
-    
-            const modelsResponse = await getModels({ upCodeId: 112 }) as unknown as DataModelsResponse[];
-            
+
+            const modelsResponse = (await getModels({ upCodeId: 112 })) as unknown as DataModelsResponse[];
+
             console.log(modelsResponse);
-            
+
             const formattedData: ManageData[] = modelsResponse
                 .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
                 .map((item) => ({
@@ -74,7 +72,7 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
                     techDivName: item.techDivName || '',
                     fileName: item.fileName,
                     filePath: item.filePath || '',
-                    csvUpdatedDate: item.csvUpdatedDate ? item.csvUpdatedDate.split("T")[0] : '',
+                    csvUpdatedDate: item.csvUpdatedDate ? item.csvUpdatedDate.split('T')[0] : '',
                     iconName: item.iconName,
                     iconPath: item.iconPath || '',
                     displayOrder: item.displayOrder,
@@ -82,13 +80,15 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
                     activeFlag: item.activeFlag,
                     actions: true,
                 }));
-    
-            setData(formattedData.map(item => ({
-                ...item,
-                id: generateUUID()
-            })));
+
+            setData(
+                formattedData.map((item) => ({
+                    ...item,
+                    id: generateUUID(),
+                }))
+            );
         } catch (error: any) {
-            console.error("err:", error);
+            console.error('err:', error);
             alert(error.message);
         } finally {
             setIsLoading(false);
@@ -102,7 +102,6 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
         setDeleteFileIds([...deleteFileIds, fileId]);
         setFile((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     };
-
 
     return (
         <div className="pt-5">
@@ -127,14 +126,7 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
             </div>
             <LoadingDialog isOpen={isLoading} />
 
-            <CheckModal
-                isOpen={isChangeFileModalOpen}
-                onClose={() => setIsChangeFileModalOpen(false)}
-                title="파일 변경"
-                message="파일을 변경하시겠습니까?"
-                onConfirm={handleBackCurrent}
-                type="etc"
-            />  
+            <CheckModal isOpen={isChangeFileModalOpen} onClose={() => setIsChangeFileModalOpen(false)} title="파일 변경" message="파일을 변경하시겠습니까?" onConfirm={handleBackCurrent} type="etc" />
         </div>
     );
 };
