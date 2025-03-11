@@ -1,7 +1,7 @@
 import ColorPicker from '@/components/colorPicker';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { CreateModelDataSchema, CmsUpdateModelColorSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
+import { CreateModelDataSchema, CmsUpdateModelColorSchema, CreateModelDataType } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
 import { CodeIdResponse, DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanVersionsResponse, KeywordLinkItem } from '@/types/icts/types';
 import { CreateModelRequest, DeleteKeywordLinkRequest, DeleteModelRequest, RequestCodeId, UpdateActiveFlagRequest, UpdateColorRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
@@ -22,6 +22,9 @@ import { ManageData, useDateTable } from './makeDataTab2';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { set } from 'lodash';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -60,6 +63,18 @@ const Dropdown_Searchtype = [
 ];
 
 export let Dropdown_Field: any[] = [{ accessor: '분야', value: '' }];
+
+const defaultFormData: any = {
+    bannerId: 0,
+    siteCodeId: 4,
+    siteCodeIdName: '',
+    title: '',
+    url: '',
+    activeFlag: 'Y',
+    displayOrder: 1,
+    imageInfoList: [],
+    deleteFileIds: [],
+};
 
 const ComponentsTab2 = () => {
     const {
@@ -151,12 +166,12 @@ const ComponentsTab2 = () => {
     const [techdivId, setTechDivId] = useState<number>(0);
     const [techDivCode, setTechDivCode] = useState<CodeIdResponse>([]);
     const [techDivName, setTechDivName] = useState<string>('');
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    //const [errors, setErrors] = useState<Record<string, string>>({});
     const [errorColor, setErrorColor] = useState<Record<string, string>>({});
     const [isLoading, setIsLoading] = useState(false);
     // rowNum을 추적하기 위한 state 추가
     const [lastRowNum, setLastRowNum] = useState(0);
-
+    const [rowData, setRowData] = useState<any>()
     const [isKeywordLinkDeleteModalOpen, setIsKeywordLinkDeleteModalOpen] = useState(false);
     const [isDataVisualizationModalOpen, setIsDataVisualizationModalOpen] = useState(false);
     
@@ -256,37 +271,23 @@ const ComponentsTab2 = () => {
     //     console.log('response api update model', response)
     // };
 
-    const validateForm = (schema, data, files) => {
-        const errors: any = {};
-        try {
-            schema.parse(data);
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                err.errors.forEach((e) => {
-                    errors[e.path[0]] = e.message;
-                });
-            }
-        }
-        if (!files.csvfile) errors.csvfile = 'csv 파일이 없습니다.';
-        if (!files.iconfile) errors.iconfile = '아이콘 이미지 파일이 없습니다.';
-        setErrors(errors);
-        return Object.keys(errors).length === 0;
-    };
-
-    const validateFormColor = (schema, data) => {
-        const errors: any = {};
-        try {
-            schema.parse(data);
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                err.errors.forEach((e) => {
-                    errors[e.path[0]] = e.message;
-                });
-            }
-        }
-        setErrorColor(errors);
-        return Object.keys(errors).length === 0;
-    };
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateModelDataType>({
+        resolver: zodResolver((CreateModelDataSchema as any)),
+        defaultValues: {
+            ...defaultFormData,
+            files: [],
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+    const onSubmit = handleSubmit(async (data) => {
+        handleCreateModel(rowData)
+    });
 
     const handleUpdateViewModel = async () => {
         setIsDataVisualizationModalOpen(false);
@@ -452,8 +453,8 @@ const ComponentsTab2 = () => {
                 color: row.color || '#000000',
                 activeFlag: 'Y',
             };
-            const isValid = validateForm(CreateModelDataSchema, reqDTO, { csvfile, iconfile });
-            if (!isValid) return;
+            console.log(reqDTO)
+
             setIsLoading(true);
             await createModel(reqDTO, csvfile, iconfile);
             fetchGetModels();
@@ -461,6 +462,7 @@ const ComponentsTab2 = () => {
             setNewRowIds((prev) => prev.filter((id) => id !== row.id));
             setIconFile(null);
             setCsvFile(null);
+            reset();
         } catch (error) {
             console.error('Failed to create model:', error);
         } finally {
@@ -505,8 +507,6 @@ const ComponentsTab2 = () => {
 
         if (columnId === 'color' && modelId !== 0) {
             try {
-                const isValid = validateFormColor(CmsUpdateModelColorSchema, { modelId, color });
-                if (!isValid) return;
 
                 await updateColor(request);
                 setErrorColor({});
@@ -637,6 +637,7 @@ const ComponentsTab2 = () => {
                                         if (selectedItem) {
                                             handleCellChange(row.index, 'techDivName', selectedItem.codeKrName);
                                             handleCellChange(row.index, 'techDivId', String(selectedItem.codeId));
+                                            setValue(`techDivId`, selectedItem.codeId, { shouldValidate: true });
                                         }
                                     }}
                                     className={`w-full rounded border px-2 py-1 text-center ${errors.techDivId ? 'border-red-500' : ''}`}
@@ -650,7 +651,7 @@ const ComponentsTab2 = () => {
                                         </option>
                                     ))}
                                 </select>
-                                {errors.techDivId && <ErrorMessage message={errors.techDivId} />}
+                                {errors?.techDivId?.message && <ErrorMessage message={errors.techDivId.message} />}
                             </div>
                         );
                     }
@@ -671,11 +672,12 @@ const ComponentsTab2 = () => {
                         setCsvFile(file);
 
                         if (file) {
+                            setValue('csvfile', file, { shouldValidate: true });
                             Papa.parse(file, {
                                 complete: (results) => {
                                     if (results.errors.length > 0) {
+                                        setValue('csvfile', null);
                                         const errorMessages = results.errors.map((err) => `Error at line ${err.row + 1}: ${err.message}`).join('\n');
-
                                         alert(`CSV Error:\n${errorMessages}`);
                                         if (fileInputRef.current) {
                                             fileInputRef.current.value = '';
@@ -739,7 +741,7 @@ const ComponentsTab2 = () => {
                                                 readOnly
                                                 className={`block w-full rounded border px-2 py-1 text-center ${errors.csvfile ? 'border-red-500' : ''}`}
                                             />
-                                            {errors.csvfile && <ErrorMessage message={errors.csvfile} />}
+                                            {errors?.csvfile?.message && <ErrorMessage message={errors.csvfile.message as any} />}
                                         </div>
                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
                                         <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => fileInputRef.current?.click()}>
@@ -795,7 +797,7 @@ const ComponentsTab2 = () => {
                         const file = e.target.files?.[0] || null;
 
                         setIconFile(file);
-
+                        setValue('iconfile', file, { shouldValidate: true });
                         if (file) {
                             setFileName(file.name);
                             await handleUpdateIconImg(file);
@@ -814,7 +816,7 @@ const ComponentsTab2 = () => {
                             ) : (
                                 <div>
                                     <p className="whitespace-nowrap text-gray-500">파일을 첨부해주세요</p>
-                                    {errors.iconfile && <ErrorMessage message={errors.iconfile} />}
+                                    {errors?.iconfile?.message && <ErrorMessage message={errors.iconfile.message as any} />}
                                 </div>
                             )}
 
@@ -828,7 +830,6 @@ const ComponentsTab2 = () => {
                 },
                 size: 200,
             },
-
             {
                 accessorKey: 'color',
                 header: '색상',
@@ -838,12 +839,11 @@ const ComponentsTab2 = () => {
                     const colorValue = cell.getValue() as string;
                     const defaultColor = colorValue.startsWith('#') ? colorValue : `#${colorValue}`;
                     const finalColor = defaultColor === '#' ? '#000000' : defaultColor;
-
-                    return <ColorPicker value={finalColor} onChange={(newColor) => handleCellChange(row.index, 'color', newColor)} showButton={true} errors={errorColor} />;
+                    setValue("color", "#000000")
+                    return <ColorPicker value={finalColor} onChange={(newColor) => {handleCellChange(row.index, 'color', newColor), setValue('color', newColor?newColor:'#000000', { shouldValidate: true })}} showButton={true} errors={errors.color?.message} />;
                 },
                 size: 60,
             },
-
             {
                 accessorKey: 'activeFlag',
                 header: '표시',
@@ -867,13 +867,15 @@ const ComponentsTab2 = () => {
                 enableSorting: false,
                 enableFiltering: false,
                 Cell: ({ row }) => {
+                    useEffect(() => {
+                        setRowData(row.original as ManageDataWithId);
+                    }, [row.original]);
                     const isNewRow = newRowIds.includes((row.original as ManageDataWithId).id);
-
                     return (
                         <Box className="flex gap-1" style={{ justifyContent: 'center' }}>
                             {!row.original.actions ? (
                                 <>
-                                    <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleCreateModel(row.original as ManageDataWithId)}>
+                                    <Button type='button' className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => {onSubmit();}}>
                                         저장
                                     </Button>
                                     <Button className="tta-btn tta-btn--sm tta-btn-secondary]" onClick={() => handleCancelNewRow((row.original as ManageDataWithId).id)}>
@@ -921,7 +923,7 @@ const ComponentsTab2 = () => {
                 },
             },
         ],
-        [data, errors, csvfile, iconfile]
+        [data, errors, csvfile, iconfile, rowData]
     );
 
     const fetchViewModels = async () => {
@@ -1284,7 +1286,7 @@ const ComponentsTab2 = () => {
                     </div>
                     <div className="mt-4 flex items-center justify-end">
                         <div className="flex gap-2">
-                            <ListFormButton text="목록" type="button" onClick={() => setShowRoadMap(false)} />
+                            <ListFormButton text="목록" type="button" onClick={() => {setShowRoadMap(false);}} />
                             <DeleteFormButton text="삭제" type="button" onClick={() => setIsKeywordLinkDeleteModalOpen(true)} disabled={selectedRows.size === 0} />
                             <CreateFormButton text="등록" type="button" onClick={openAddDialog} />
                         </div>
