@@ -196,7 +196,6 @@ const AdvisoryStandard = () => {
                                                                 label="내용"
                                                                 name="content"
                                                                 value={formData.content}
-                                                                readOnly
                                                                 site="cnsut"
                                                                 editorConfig={{
                                                                     id: 'content',

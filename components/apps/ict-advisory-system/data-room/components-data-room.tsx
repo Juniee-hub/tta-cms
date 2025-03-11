@@ -775,7 +775,6 @@ const DataRoomListTable = () => {
                                             error={errors.content}
                                             name="content"
                                             value={formData.content}
-                                            readOnly
                                             site="cnsut"
                                             editorConfig={{
                                                 id: 'content',

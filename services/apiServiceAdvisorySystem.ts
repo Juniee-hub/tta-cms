@@ -155,12 +155,33 @@ export const useApi = () => {
       console.error("API Error Message:", error.message);
     }
   };
+
+  const getBlobFile = async <T>(url: string, params?: Record<string, any>): Promise<T> => {
+
+    if (!url) {
+      return;
+    }
+
+    try {
+      const response = await axiosInstance.get(url, {
+        params,
+        responseType: 'blob', // receive blob data
+      });
+  
+      return response.data as T;  // return blob
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  };
+
   return {
     getImageFile,
     getData,
     postData,
     putData,
     deleteData,
-    postDataBlob
+    postDataBlob,
+    getBlobFile
   };
 };

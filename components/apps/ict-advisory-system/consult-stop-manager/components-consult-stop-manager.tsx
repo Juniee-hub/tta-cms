@@ -15,6 +15,7 @@ import { CnsutIdRequestDTO, GetInterruptionCnsutRequestDTO } from '@/types/advis
 import { GetInterruptionCnsutDetailResponse, InterruptionCnsuts } from '@/types/advisorySystem/types';
 import { ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { UnderlineButton } from '@/components/common/datatable/button';
+import { SelectFilter } from '@/components/common/search/select-filter';
 
 interface TableRecord {
     no: number;
@@ -25,19 +26,6 @@ interface TableRecord {
     expert: string;
     classify: string;
 }
-
-const rowData = [
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `2024.11.10`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `2024.11.07`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-    { no: '순번', companyName: `업체명`, consultTopic: `자문주제`, appDate: `신청일`, progressStatus: `중단 전 진행상태`, expert: `전문가`, classify: `구분` },
-];
 
 const defaultFilters = {
     compName: '',
@@ -101,7 +89,7 @@ const CompanyListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -110,22 +98,19 @@ const CompanyListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                //     {row.compName as ReactNode}
-                // </div>
                 <UnderlineButton onClick={() => handleClickDetail(row)} text={row.compName as ReactNode} />
             ),
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-            width: 200,
+            width: 250,
             textAlign: 'left',
         },
         {
             accessor: 'createdDate',
             title: '신청일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
         },
@@ -144,7 +129,7 @@ const CompanyListTable = () => {
         {
             accessor: 'cateNm',
             title: '구분',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
@@ -303,16 +288,12 @@ const CompanyListTable = () => {
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <div className="flex flex-col gap-1 md:flex-row md:items-center">
-                        <label className="mb-0 w-28 text-body-sm md:text-body-md">자문연도</label>
-                        <select className="form-select flex-1" value={filters.year} onChange={(e) => setFilters({ ...filters, year: e.target.value })}>
-                            {yearCols.map((year) => (
-                                <option key={year.accessor} value={year.accessor}>
-                                    {year.title}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                    <SelectFilter
+                        label="자문연도"
+                        value={filters.year}
+                        onChange={(value) => setFilters({ ...filters, year: value })}
+                        options={yearCols.map((year) => ({ value: year.accessor, label: year.title }))}
+                    />
                     <TextFilter
                         label="기업명"
                         value={filters.compName}
@@ -442,7 +423,7 @@ const CompanyListTable = () => {
                                                                         {
                                                                             label: '자문전문가',
                                                                             value: `${
-                                                                                cnsutDetail?.expertSelectionList?.map((expert) => `${expert.selectExpertNm} (${expert.typeNm})`).join(', ') || ''
+                                                                                cnsutDetail?.expertSelectionList?.map((expert) => `${expert.selectExpertNm || ''} (${expert.typeNm})`).join(', ') || ''
                                                                             }`,
                                                                         },
                                                                     ].map(({ label, value }, index) => (

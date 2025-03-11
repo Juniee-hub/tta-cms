@@ -43,7 +43,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
 
 const defaultFilters = {
     keyword: '',
@@ -132,7 +132,7 @@ const TechnologyClassifyManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -141,42 +141,36 @@ const TechnologyClassifyManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                //     {row.codeNameKr as ReactNode}
-                // </div>
                 <UnderlineButton onClick={() => handleClickDetail(row)} text={row.codeNameKr as ReactNode} />
             ),
         },
         {
             accessor: 'startDate',
             title: '시작일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.startDate.split('T')[0]}</div>,
         },
         {
             accessor: 'endDate',
             title: '종료일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.endDate.split('T')[0]}</div>,
         },
         {
             accessor: 'activeFlag',
             title: '표출여부',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'manager',
-            title: '관리(대분류)',
-            width: 75,
+            title: '관리',
+            width: 100,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickCodeCateManage(row)}>
-                //     {'관리' as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleClickCodeCateManage(row)} text={'관리' as ReactNode} />
+                <EditButton onClick={() => handleClickCodeCateManage(row)} text='수정' />
             ),
         },
     ];
@@ -247,9 +241,6 @@ const TechnologyClassifyManagerListTable = () => {
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateDetail(row)}>
-                //     {row.codeNameKr as ReactNode}
-                // </div>
                 <UnderlineButton onClick={() => handleClickMainCateDetail(row)} text={row.codeNameKr as ReactNode} />
             ),
         },
@@ -261,14 +252,11 @@ const TechnologyClassifyManagerListTable = () => {
         },
         {
             accessor: 'management',
-            title: '관리(중분류)',
+            title: '관리',
             sortable: false,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickMainCateManage(row)}>
-                //     {'관리' as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleClickMainCateManage(row)} text={'관리' as ReactNode} />
+                <EditButton onClick={() => handleClickMainCateManage(row)} text='수정' />
             ),
         },
         {
@@ -409,8 +397,10 @@ const TechnologyClassifyManagerListTable = () => {
                 codeNameKr: response.codeNameKr,
                 activeFlag: response.activeFlag,
             });
+            setPopup(true);
         } catch (error) {
             console.error('Error:', error);
+            setPopup(true);
         }
     };
 
@@ -441,8 +431,10 @@ const TechnologyClassifyManagerListTable = () => {
                 codeNameKr: response.codeNameKr,
                 activeFlag: response.activeFlag,
             });
+            setPopup1(true);
         } catch (error) {
             console.error('Error:', error);
+            setPopup1(true);
         }
     };
 
@@ -597,7 +589,7 @@ const TechnologyClassifyManagerListTable = () => {
         setSelectedCodeMainCate(rowData);
         fetchMainCateDetailData(rowData.codeId);
         setIsEdit(true);
-        setPopup(true);
+        // setPopup(true);
     };
 
     const handleCloseMainCateDetail = () => {
@@ -657,7 +649,7 @@ const TechnologyClassifyManagerListTable = () => {
         setSelectedCodeSubCate(rowData);
         fetchSubCateDetailData(rowData.codeId);
         setIsEdit(true);
-        setPopup1(true);
+        // setPopup1(true);
     };
 
     const handleCloseSubCateDetail = () => {
@@ -873,93 +865,26 @@ const TechnologyClassifyManagerListTable = () => {
                                                         maxLength={100}
                                                     />
 
-                                                    <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                        <label htmlFor="date" className="w-[6.25rem] shrink-0">
-                                                            게시기간
-                                                            <span className="text-red-500"> *</span>
-                                                        </label>
-                                                        <div className="flex gap-2">
-                                                            <Flatpickr
-                                                                value={isEdit ? updateCodeRequest?.startDate ?? '' : createCodeRequest?.startDate ?? ''}
-                                                                options={{
-                                                                    dateFormat: 'Y-m-d',
-                                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                                    defaultDate: new Date(),
-                                                                    locale: Korean,
-                                                                    disableMobile: true,
-                                                                    onReady: function (selectedDates, dateStr, instance) {
-                                                                        instance.monthElements.forEach((month) => {
-                                                                            month.style.order = '2';
-                                                                        });
-                                                                        instance.yearElements.forEach((year) => {
-                                                                            year.style.order = '1';
-                                                                        });
-                                                                    },
-                                                                }}
-                                                                className="form-input"
-                                                                onChange={(date) => {
-                                                                    const formattedDate = new Date((date[0] ?? new Date()).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+                                                    <FormField.DatePickerPeriod
+                                                        label="게시기간"
+                                                        startDate={isEdit ? updateCodeRequest?.startDate ?? '' : createCodeRequest?.startDate ?? ''}
+                                                        endDate={isEdit ? updateCodeRequest?.endDate ?? '' : createCodeRequest?.endDate ?? ''}
+                                                        onStartDateChange={(value) => {
+                                                            if (isEdit) {
+                                                                setUpdateCodeRequest({ ...updateCodeRequest, startDate: value });
+                                                            } else {
+                                                                setCreateCodeRequest({ ...createCodeRequest, startDate: value });
+                                                            }
+                                                        }}
+                                                        onEndDateChange={(value) => {
+                                                            if (isEdit) {
+                                                                setUpdateCodeRequest({ ...updateCodeRequest, endDate: value });
+                                                            } else {
+                                                                setCreateCodeRequest({ ...createCodeRequest, endDate: value });
+                                                            }
+                                                        }}
+                                                    />
 
-                                                                    if (isEdit) {
-                                                                        if (updateCodeRequest) {
-                                                                            setUpdateCodeRequest({
-                                                                                ...updateCodeRequest,
-                                                                                startDate: formattedDate,
-                                                                            });
-                                                                        }
-                                                                    } else {
-                                                                        if (createCodeRequest) {
-                                                                            setCreateCodeRequest({
-                                                                                ...createCodeRequest,
-                                                                                startDate: formattedDate,
-                                                                            });
-                                                                        }
-                                                                    }
-                                                                }}
-                                                                placeholder="시작일"
-                                                            />
-
-                                                            <Flatpickr
-                                                                value={isEdit ? updateCodeRequest?.endDate ?? '' : createCodeRequest?.endDate ?? ''}
-                                                                options={{
-                                                                    dateFormat: 'Y-m-d',
-                                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                                    defaultDate: new Date(),
-                                                                    locale: Korean,
-                                                                    disableMobile: true,
-                                                                    onReady: function (selectedDates, dateStr, instance) {
-                                                                        instance.monthElements.forEach((month) => {
-                                                                            month.style.order = '2';
-                                                                        });
-                                                                        instance.yearElements.forEach((year) => {
-                                                                            year.style.order = '1';
-                                                                        });
-                                                                    },
-                                                                }}
-                                                                className="form-input"
-                                                                onChange={(date) => {
-                                                                    const formattedDate = new Date((date[0] ?? new Date()).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-                                                                    if (isEdit) {
-                                                                        if (updateCodeRequest) {
-                                                                            setUpdateCodeRequest({
-                                                                                ...updateCodeRequest,
-                                                                                endDate: formattedDate,
-                                                                            });
-                                                                        }
-                                                                    } else {
-                                                                        if (createCodeRequest) {
-                                                                            setCreateCodeRequest({
-                                                                                ...createCodeRequest,
-                                                                                endDate: formattedDate,
-                                                                            });
-                                                                        }
-                                                                    }
-                                                                }}
-                                                                placeholder="종료일"
-                                                            />
-                                                        </div>
-                                                    </div>
                                                     <FormField.Radio
                                                         label="상태"
                                                         name="activeFlag"
@@ -983,6 +908,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         }}
                                                         required
                                                     />
+
                                                     {!isEdit && (
                                                         <div className="mb-4 gap-4 sm:flex">
                                                             <label htmlFor="active" className="w-[6.25rem] shrink-0">
@@ -1112,7 +1038,7 @@ const TechnologyClassifyManagerListTable = () => {
                                         <>
                                             <div className="pt-4">
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
-                                                <FormField.Input label="기술분류명" id="place" value={selectedCode?.codeNameKr} maxLength={100} placeholder="게시기간 표출" disabled />
+                                                <FormField.Input label="기술분류명" id="place" value={selectedCode?.codeNameKr} maxLength={100} placeholder="게시기간 표출" disabled count={false} />
                                                 <FormField.Input
                                                     label="게시기간"
                                                     id="programCode"
@@ -1120,6 +1046,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                     maxLength={100}
                                                     placeholder="게시기간 표출"
                                                     disabled
+                                                    count={false}
                                                 />
 
                                                 <DataTableWrapper
@@ -1220,6 +1147,7 @@ const TechnologyClassifyManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
                 <Transition appear show={popup} as={Fragment}>
                     <Dialog as="div" open={popup} onClose={() => handleCloseMainCateDetail()}>
                         <Transition.Child
@@ -1255,19 +1183,11 @@ const TechnologyClassifyManagerListTable = () => {
                                             }}
                                         />
                                         <ModalTitle title={isEdit ? '대분류명 수정' : '중분류명 등록'} />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCloseMainCateDetail()}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
+
                                         <>
                                             <div className="pt-4">
                                                 <FormField.Input
-                                                    label="중분류명"
+                                                    label="대분류명"
                                                     id="mainCateName"
                                                     value={isEdit ? updateCodeRequestMainCate?.codeNameKr ?? '' : createCodeRequestMainCate?.codeNameKr ?? ''}
                                                     onChange={(e) => {
@@ -1375,15 +1295,6 @@ const TechnologyClassifyManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={() => setPopup1(false)} />
                                         <ModalTitle title={isEdit ? '중분류명 수정' : '중분류명 등록'} />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setPopup1(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
                                         <>
                                             <div className="pt-4">
                                                 <FormField.Input

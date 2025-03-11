@@ -215,7 +215,7 @@ import {
 import { useApi } from './apiServiceAdvisorySystem';
 
 export const useApiAdvisorySystem = () => {
-    const { postData, getData, getImageFile, postDataBlob } = useApi();
+    const { postData, getData, getImageFile, postDataBlob, getBlobFile } = useApi();
 
     // 회원관리-기업
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
@@ -485,7 +485,7 @@ export const useApiAdvisorySystem = () => {
 
     const getDownloadCnsutExpertsRsltFile = async (fileid: number): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download/${fileid}`;
-        return postDataBlob<Blob>(url, {fileid: fileid});
+        return getBlobFile<Blob>(url);
     };
 
     const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<Blob> => {

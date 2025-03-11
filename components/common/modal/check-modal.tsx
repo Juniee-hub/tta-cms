@@ -58,20 +58,14 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText
                                         </p>
                                     )}
                                     <div className="mt-8 flex items-center justify-end gap-2">
-                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={onClose}>
-                                            취소
-                                        </button> */}
-                                        {/* {type !== 'delete' ? (
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={onConfirm}>
-                                                {buttonText2 ? buttonText2 : '확인'}
-                                            </button>
+                                        <ListFormButton type="button" text={buttonText1 ? buttonText1 : '취소'} onClick={onClose} />
+                                        {type !== 'delete' ? (
+                                            <CreateFormButton type="button" text={buttonText2 ? buttonText2 : '확인'} onClick={onConfirm} />
                                         ) : (
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={onConfirm}>
-                                                {buttonText2 ? buttonText2 : '삭제'}
-                                            </button>
-                                        )} */}
-                                        <ListFormButton type="button" text="취소" onClick={onClose} />
-                                        {type !== 'delete' ? <CreateFormButton type="button" text="확인" onClick={onConfirm} /> : <DeleteFormButton type="button" onClick={onConfirm} />}
+                                            <DeleteFormButton type="button" onClick={onConfirm} />
+                                        )}
+                                        {/* <ListFormButton type="button" text="취소" onClick={onClose} />
+                                        {type !== 'delete' ? <CreateFormButton type="button" text="확인" onClick={onConfirm} /> : <DeleteFormButton type="button" onClick={onConfirm} />} */}
                                     </div>
                                 </div>
                             </Dialog.Panel>

@@ -159,9 +159,16 @@ const AppConsultResultManagerListTable = () => {
     const [modal2, setModal2] = useState(false); // 자문결과 작성
     const [modal3, setModal3] = useState(false); // 설문조사
 
-    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isExpertResultApproveModalOpen, setIsExpertResultApproveModalOpen] = useState(false);
+    const [isUpdateModalOpen2, setIsUpdateModalOpen2] = useState(false);
+    const [isAdminOpinionModalOpen, setIsAdminOpinionModalOpen] = useState(false);
+    
+    const [selectedCnsutId, setSelectedCnsutId] = useState(0);
+    const [selectedScheduleId, setSelectedScheduleId] = useState(0);
+    
     const [expertIdCnsut, setExpertIdCnsut] = useState(null);
-
+    const [corpRsltIdCnsut, setCorpRsltIdCnsut] = useState(null);
+    
     const contentRef = useRef<HTMLDivElement>(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
 
@@ -506,13 +513,16 @@ const AppConsultResultManagerListTable = () => {
         }
     };
 
-    const updateAdminOpinion = async (cnsutId: number, scheduleId: number) => {
+    const updateAdminOpinion = async () => {
+
+        setIsAdminOpinionModalOpen(false);
+
         let reqDTO: AdminOpinionRequestDTO = {
             adminId: adminOpinionRequest.adminId,
             specialNotes: adminOpinionRequest.specialNotes,
             reference: adminOpinionRequest.reference,
-            cnsutId: cnsutId,
-            scheduleId: scheduleId,
+            cnsutId: selectedCnsutId,
+            scheduleId: selectedScheduleId,
         };
 
         try {
@@ -665,12 +675,19 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-        setIsUpdateModalOpen(false);
+        setIsExpertResultApproveModalOpen(false);
     };
 
-    const handleUpdateCnsutCompRsltStatus = async (corpRsltId: number) => {
-        await updateCnsutCompRsltStatus(corpRsltId);
+    const handleUpdateCnsutCompRsltStatus = async () => {
+        
+        setIsUpdateModalOpen2(false);
+
+        if (!corpRsltIdCnsut) return;
+        await updateCnsutCompRsltStatus(corpRsltIdCnsut);
         handleCloseAppDetail();
+        toast({
+            title: 'Update Success',
+        });
     };
 
     const handleClickSurvey = async (scheduleId: number) => {
@@ -814,43 +831,10 @@ const AppConsultResultManagerListTable = () => {
                             </SearchFilter>
                         </div>
 
-                        {/* 오른쪽 통계표 영역 (2)
-                        <div className="flex-1">
-                            <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                                <div className="mb-4 text-center text-xl font-semibold">{filters.cnsutYear ? filters.cnsutYear + '년' : '전체년도'} 자문 현황</div>
-                                <table className="mb-6 w-full table-auto border-collapse border border-gray-400">
-                                    <tbody>
-                                        <tr>
-                                            <td className="w-2/5 border bg-gray-100 px-4 py-2 font-bold">총합</td>
-                                            <td className="border px-4 py-2 text-center">{cnsutsAppStatistics.totals || 0}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="border bg-gray-100 px-4 py-2 font-bold">집중자문</td>
-                                            <td className="border px-4 py-2 text-center">{cnsutsAppStatistics.intensive || 0}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="border bg-gray-100 px-4 py-2 font-bold">표준특허자문</td>
-                                            <td className="border px-4 py-2 text-center">{cnsutsAppStatistics.standard || 0}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="border bg-gray-100 px-4 py-2 font-bold">단기자문</td>
-                                            <td className="border px-4 py-2 text-center">{cnsutsAppStatistics.shortTerm || 0}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="border bg-gray-100 px-4 py-2 font-bold">기타</td>
-                                            <td className="border px-4 py-2 text-center">{cnsutsAppStatistics.etc || 0}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div> */}
                         <AdvisoryStatus cnsutsAppStatistics={cnsutsAppStatistics} filters={filters} />
                     </div>
 
                     <div className="mb-4 flex items-center justify-end">
-                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => downloadCnsutResultExcel()}>
-                            다운로드
-                        </button> */}
                         <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutResultExcel()} />
                     </div>
                     <DataTableWrapper columns={columns} data={cnsutResultList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
@@ -858,31 +842,6 @@ const AppConsultResultManagerListTable = () => {
             </div>
 
             <RegionStatic />
-
-            {/* <div className="mt-6 overflow-x-auto">
-                <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>
-                <table className="min-w-full divide-y divide-gray-200 text-nowrap">
-                    <thead>
-                        <tr className="text-center">
-                            {Object.keys(regionStatistics).map((region, index) => (
-                                <th key={index} className="border px-4 py-2">
-                                    {StatsRegionName[region as keyof typeof StatsRegionName]}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr className="border-l border-r text-center">
-                            {Object.values(regionStatistics).map((value, index) => (
-                                <td key={index} className="border px-4 py-2">
-                                    {Number(value) || 0}
-                                </td>
-                            ))}
-                        </tr>
-                    </tbody>
-                </table>
-            </div> */}
-
             
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => handleCloseAppDetail()}>
@@ -903,15 +862,7 @@ const AppConsultResultManagerListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleCloseAppDetail} />
                                     <ModalTitle className="mb-4 text-heading-md font-bold" title="자문결과관리" />
-                                    {/* <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCloseAppDetail()}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div> */}
+
                                     <TabGroup className="">
                                         <div className="overflow-x-auto">
                                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
@@ -1063,20 +1014,6 @@ const AppConsultResultManagerListTable = () => {
                                                                                             label: '사업자등록증',
                                                                                             value: (
                                                                                                 <div className="flex gap-2">
-                                                                                                    {/* <button
-                                                                                                        type="button"
-                                                                                                        className="tta-btn tta-btn--md tta-btn-secondary"
-                                                                                                        onClick={() => downloadCnsutExpertsCertification(cnsutApplicationForm?.cnsutId)}
-                                                                                                    >
-                                                                                                        다운로드
-                                                                                                    </button>
-                                                                                                    <button
-                                                                                                        type="button"
-                                                                                                        className="tta-btn tta-btn--md tta-btn-secondary"
-                                                                                                        onClick={() => reactToPrintFn()}
-                                                                                                    >
-                                                                                                        인쇄
-                                                                                                    </button> */}
                                                                                                     <SecondaryFormButton
                                                                                                         type="button"
                                                                                                         text="다운로드"
@@ -1100,9 +1037,6 @@ const AppConsultResultManagerListTable = () => {
                                                             </div>
                                                         </div>
                                                         <div className={`mt-4 flex items-center justify-end`}>
-                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
-                                                                목록
-                                                            </button> */}
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
                                                         </div>
                                                     </div>
@@ -1262,10 +1196,6 @@ const AppConsultResultManagerListTable = () => {
                                                                                             >
                                                                                                 -
                                                                                             </div>
-                                                                                            // <div className="flex items-center gap-4">
-                                                                                            //     <div className="bg-black p-1 text-white">자문료 지급 신청서 파일업로드 버튼</div>
-                                                                                            //     <div>자문료 지급 신청서 파일.확장자</div>
-                                                                                            // </div>
                                                                                         ),
                                                                                     },
                                                                                 ].map(({ label, value }, index) => (
@@ -1282,41 +1212,19 @@ const AppConsultResultManagerListTable = () => {
                                                         </div>
                                                     </div>
                                                     <div className={`mt-4 flex flex-wrap items-center justify-end gap-2`}>
-                                                        {/* <button
-                                                            type="button"
-                                                            className="tta-btn tta-btn--md tta-btn-secondary"
-                                                            onClick={() => downloadCnsutExpertsRsltExcel(cnsutExpertsRslt?.scheduleId)}
-                                                            disabled={!cnsutExpertsRslt}
-                                                        >
-                                                            다운로드
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => reactToPrintFn()} disabled={!cnsutExpertsRslt}>
-                                                            인쇄
-                                                        </button> */}
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
                                                         <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExpertsRsltExcel(cnsutExpertsRslt?.scheduleId)} />
                                                         <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} disabled={!cnsutExpertsRslt} />
 
-                                                        {/* <button
-                                                            type="button"
-                                                            className="tta-btn tta-btn--md tta-btn-primary"
-                                                            onClick={() => handleUpdateCnsutExpertsRsltStatus(cnsutExpertsRslt?.expertRsltId)}
-                                                            disabled={!cnsutExpertsRslt}
-                                                        >
-                                                            승인
-                                                        </button> */}
                                                         <UpdateFormButton
                                                             type="button"
                                                             text="승인"
                                                             onClick={() => {
                                                                 setExpertIdCnsut(cnsutExpertsRslt?.expertRsltId);
-                                                                setIsUpdateModalOpen(true);
+                                                                setIsExpertResultApproveModalOpen(true);
                                                             }}
                                                             disabled={!cnsutExpertsRslt}
                                                         />
-                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
-                                                            목록
-                                                        </button> */}
                                                     </div>
                                                 </div>
                                             </TabPanel>
@@ -1325,7 +1233,7 @@ const AppConsultResultManagerListTable = () => {
                                                     <div className="border" ref={contentRef}>
                                                         <div className="grid grid-cols-1 divide-y">
                                                             <div className="w-full flex-1">
-                                                                <div className="grid grid-cols-1 divide-y break-keep">
+                                                                <div className="grid grid-cols-1 divide-y">
                                                                     {[
                                                                         { label: '업체명', value: cnsutCompRslt?.compName || '' },
                                                                         { label: '제목', value: cnsutCompRslt?.title || '' },
@@ -1402,37 +1310,6 @@ const AppConsultResultManagerListTable = () => {
                                                         </div>
                                                     </div>
                                                     <div className={`mt-4 flex flex-wrap items-center justify-end gap-2`}>
-                                                        {/* <button
-                                                            type="button"
-                                                            className="tta-btn tta-btn--md tta-btn-secondary"
-                                                            onClick={() => downloadCnsutCompRsltExcel(cnsutCompRslt?.scheduleId)}
-                                                            disabled={!cnsutCompRslt}
-                                                        >
-                                                            다운로드
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => reactToPrintFn()} disabled={!cnsutCompRslt}>
-                                                            인쇄
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="tta-btn tta-btn--md tta-btn-primary"
-                                                            onClick={() => handleClickSurvey(cnsutCompRslt?.scheduleId)}
-                                                            disabled={!cnsutCompRslt}
-                                                        >
-                                                            설문조사
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="tta-btn tta-btn--md tta-btn-primary"
-                                                            onClick={() => handleUpdateCnsutCompRsltStatus(cnsutCompRslt?.corpRsltId)}
-                                                            disabled={!cnsutCompRslt}
-                                                        >
-                                                            승인
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
-                                                            목록
-                                                        </button> */}
-
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
                                                         <SecondaryFormButton
                                                             type="button"
@@ -1445,7 +1322,10 @@ const AppConsultResultManagerListTable = () => {
                                                         <UpdateFormButton
                                                             type="button"
                                                             text="승인"
-                                                            onClick={() => handleUpdateCnsutCompRsltStatus(cnsutCompRslt?.corpRsltId)}
+                                                            onClick={() => {
+                                                                setCorpRsltIdCnsut(cnsutCompRslt?.corpRsltId);
+                                                                setIsUpdateModalOpen2(true);
+                                                            }}
                                                             disabled={!cnsutCompRslt}
                                                         />
                                                     </div>
@@ -1481,15 +1361,6 @@ const AppConsultResultManagerListTable = () => {
                                                                     >
                                                                         <ModalCloseButton handleCloseModal={handleCloseSurvey} />
                                                                         <ModalTitle title="설문내용" />
-                                                                        {/* <div className="flex justify-end">
-                                                                            <button
-                                                                                type="button"
-                                                                                onClick={() => handleCloseSurvey()}
-                                                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                                            >
-                                                                                <IconX />
-                                                                            </button>
-                                                                        </div> */}
                                                                         <>
                                                                             <div className="space-y-6 px-4 pt-4">
                                                                                 <div>
@@ -1565,15 +1436,6 @@ const AppConsultResultManagerListTable = () => {
                                                                             </div>
 
                                                                             <div className={`mt-4 flex items-center justify-end gap-2`}>
-                                                                                {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => setModal2(false)}>
-                                                                                    설문내용 다운로드
-                                                                                </button>
-                                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => setModal2(false)}>
-                                                                                    인쇄
-                                                                                </button>
-                                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurvey()}>
-                                                                                    닫기
-                                                                                </button> */}
                                                                                 <ListFormButton type="button" text="닫기" onClick={() => handleCloseSurvey()} />
                                                                                 <SecondaryFormButton type="button" text="설문내용 다운로드" onClick={() => setModal2(false)} />
                                                                                 <SecondaryFormButton type="button" text="인쇄" onClick={() => setModal2(false)} />
@@ -1597,21 +1459,11 @@ const AppConsultResultManagerListTable = () => {
                                                                 value: col.name,
                                                             }))}
                                                             value={adminOpinionRequest.adminId}
-                                                            onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e.target.value })}
+                                                            onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e })}
                                                             placeholder="배너그룹 선택"
                                                         />
 
                                                         <div className="mb-4 flex items-center justify-end gap-2">
-                                                            {/* <button
-                                                                type="button"
-                                                                className="tta-btn tta-btn--md tta-btn-primary"
-                                                                onClick={() => {
-                                                                    fetchCnsutChangeManager(selectedCnsutResult?.cnsutId);
-                                                                    setModal2(true);
-                                                                }}
-                                                            >
-                                                                담당관리자 변경 이력
-                                                            </button> */}
                                                             <CreateFormButton
                                                                 type="button"
                                                                 text="담당관리자 변경 이력"
@@ -1637,21 +1489,15 @@ const AppConsultResultManagerListTable = () => {
                                                         />
 
                                                         <div className={`mt-4 flex items-center justify-end gap-2`}>
-                                                            {/* <button
-                                                                type="button"
-                                                                className="tta-btn tta-btn--md tta-btn-primary"
-                                                                onClick={() => updateAdminOpinion(selectedCnsutResult?.cnsutId, selectedCnsutResult?.scheduleId)}
-                                                            >
-                                                                수정저장
-                                                            </button>
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
-                                                                목록
-                                                            </button> */}
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
                                                             <UpdateFormButton
                                                                 type="button"
-                                                                text="수정저장"
-                                                                onClick={() => updateAdminOpinion(selectedCnsutResult?.cnsutId, selectedCnsutResult?.scheduleId)}
+                                                                text="저장"
+                                                                onClick={() => {
+                                                                    setSelectedCnsutId(selectedCnsutResult?.cnsutId);
+                                                                    setSelectedScheduleId(selectedCnsutResult?.scheduleId);
+                                                                    setIsAdminOpinionModalOpen(true);
+                                                                }}
                                                             />
                                                         </div>
                                                     </form>
@@ -1686,15 +1532,6 @@ const AppConsultResultManagerListTable = () => {
                                                                     >
                                                                         <ModalCloseButton handleCloseModal={() => setModal2(false)} />
                                                                         <ModalTitle title="담당관리자 변경 이력" />
-                                                                        {/* <div className="flex justify-end">
-                                                                            <button
-                                                                                type="button"
-                                                                                onClick={() => setModal2(false)}
-                                                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                                            >
-                                                                                <IconX />
-                                                                            </button>
-                                                                        </div> */}
                                                                         <>
                                                                             <div className="pt-4">
                                                                                 <h1 className="mb-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1>
@@ -1741,9 +1578,6 @@ const AppConsultResultManagerListTable = () => {
                                                                                     minHeight={250}
                                                                                 />
                                                                                 <div className={`mt-4 flex items-center justify-end gap-2`}>
-                                                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal2(false)}>
-                                                                                        닫기
-                                                                                    </button> */}
                                                                                     <ListFormButton type="button" text="닫기" onClick={() => setModal2(false)} />
                                                                                 </div>
                                                                             </div>
@@ -1764,7 +1598,42 @@ const AppConsultResultManagerListTable = () => {
                 </Dialog>
             </Transition>
 
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateCnsutExpertsRsltStatus} type="update" />
+            {/* 전문가 자문 결과 승인 모달 */}
+            <CheckModal
+                isOpen={isExpertResultApproveModalOpen}
+                onClose={() => setIsExpertResultApproveModalOpen(false)}
+                onConfirm={handleUpdateCnsutExpertsRsltStatus}
+                type="update"
+                title="전문가 자문 결과 승인"
+                message="전문가 자문 결과를 승인하시겠습니까?"
+                buttonText2="승인"
+            />
+
+            {/* 기업 자문 결과 승인 모달 */}
+            <CheckModal
+                isOpen={isUpdateModalOpen2}
+                onClose={() => setIsUpdateModalOpen2(false)}
+                onConfirm={handleUpdateCnsutCompRsltStatus}
+                type="update"
+                title="기업 자문 결과 승인"
+                message="기업 자문 결과를 승인하시겠습니까?"
+                buttonText2="승인"
+            />
+
+            {/* 기업 자문 결과 승인 모달 */}
+            <CheckModal
+                isOpen={isAdminOpinionModalOpen}
+                onClose={() => setIsAdminOpinionModalOpen(false)}
+                onConfirm={updateAdminOpinion}
+                type="update"
+                title="관리자 의견 수정"
+                message="관리자 의견을 수정하시겠습니까?"
+                buttonText2="수정"
+            />
+
+
+
+
         </>
     );
 };
