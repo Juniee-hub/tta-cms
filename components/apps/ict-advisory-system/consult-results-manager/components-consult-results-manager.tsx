@@ -214,13 +214,13 @@ const AppConsultResultManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'compName',
             title: '업체명',
-            width: 100,
+            width: 250,
             textAlign: 'center',
             render: (row) => (
                 // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
@@ -232,46 +232,46 @@ const AppConsultResultManagerListTable = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-            width: 150,
+            // width: 150,
             textAlign: 'left',
         },
         {
             accessor: 'name',
             title: '전문가',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'progressStatusNm',
             title: '진행상태',
-            width: 75,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'startDate',
             title: '자문일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'cateNm',
             title: '자문구분',
-            width: 75,
+            width: 250,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
         {
             accessor: 'corpStatusNm',
             title: '결과작성 (기업)',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
         },
         {
             accessor: 'expertStatusNm',
             title: '결과작성 (전문가)',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
         },
@@ -974,7 +974,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         <div className="flex">
                                                                             <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
                                                                             <div className="w-full flex-1">
-                                                                                <div className="grid grid-cols-1 divide-y">
+                                                                                <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[
                                                                                         {
                                                                                             label: '자문희망일',
@@ -1004,7 +1004,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         <div className="flex">
                                                                             <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">자문전문가</div>
                                                                             <div className="w-full flex-1">
-                                                                                <div className="grid grid-cols-1 divide-y">
+                                                                                <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[{ label: '자문전문가', value: cnsutApplicationForm?.expertNm || '' }].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
                                                                                             <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
@@ -1017,7 +1017,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         <div className="flex">
                                                                             <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
                                                                             <div className="w-full flex-1">
-                                                                                <div className="grid grid-cols-1 divide-y">
+                                                                                <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[
                                                                                         { label: '업체명', value: cnsutApplicationForm?.compName || '' },
                                                                                         { label: '설립년도', value: `${cnsutApplicationForm?.estbYear || ''}년` },
@@ -1150,7 +1150,7 @@ const AppConsultResultManagerListTable = () => {
                                                                     <div className="flex">
                                                                         <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">자문활동 개요</div>
                                                                         <div className="w-full flex-1">
-                                                                            <div className="grid grid-cols-1 divide-y">
+                                                                            <div className="grid grid-cols-1 divide-y break-keep">
                                                                                 {[
                                                                                     { label: '자문제목', value: cnsutExpertsRslt?.title || '' },
                                                                                     { label: '자문내용 구분', value: cnsutExpertsRslt?.cateList?.map((cate) => cate.cateNm).join(', ') || '' },
@@ -1165,6 +1165,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                         value="대면자문"
                                                                                                         className="mr-2"
                                                                                                         checked={cnsutExpertsRslt?.consultationMethod === '대면자문'}
+                                                                                                        disabled={true}
                                                                                                     />
                                                                                                     <span className="tta-radio--checkmark"></span>
                                                                                                     <span className="ltr:pl-2 rtl:pr-2">대면자문</span>
@@ -1176,6 +1177,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                         value="비대면자문"
                                                                                                         className="mr-2"
                                                                                                         checked={cnsutExpertsRslt?.consultationMethod === '비대면자문'}
+                                                                                                        disabled={true}
                                                                                                     />
                                                                                                     <span className="tta-radio--checkmark"></span>
                                                                                                     <span className="ltr:pl-2 rtl:pr-2">비대면자문</span>
@@ -1247,16 +1249,23 @@ const AppConsultResultManagerListTable = () => {
                                                                             신청서
                                                                         </div>
                                                                         <div className="w-full flex-1">
-                                                                            <div className="grid grid-cols-1 divide-y">
+                                                                            <div className="grid grid-cols-1 divide-y break-keep">
                                                                                 {[
                                                                                     { label: '자문비용', value: `${cnsutExpertsRslt?.cnsutFee || ''}원` },
                                                                                     {
                                                                                         label: '자문료 지급 신청서 파일업로드',
                                                                                         value: (
-                                                                                            <div className="flex items-center gap-4">
-                                                                                                <div className="bg-black p-1 text-white">자문료 지급 신청서 파일업로드 버튼</div>
-                                                                                                <div>자문료 지급 신청서 파일.확장자</div>
+                                                                                            <div
+                                                                                                key={`file-fee`}
+                                                                                                className="cursor-pointer text-blue-600 hover:text-blue-800"
+                                                                                                // onClick={() => downloadCnsutExpertsRsltFile(0)}
+                                                                                            >
+                                                                                                -
                                                                                             </div>
+                                                                                            // <div className="flex items-center gap-4">
+                                                                                            //     <div className="bg-black p-1 text-white">자문료 지급 신청서 파일업로드 버튼</div>
+                                                                                            //     <div>자문료 지급 신청서 파일.확장자</div>
+                                                                                            // </div>
                                                                                         ),
                                                                                     },
                                                                                 ].map(({ label, value }, index) => (
@@ -1316,7 +1325,7 @@ const AppConsultResultManagerListTable = () => {
                                                     <div className="border" ref={contentRef}>
                                                         <div className="grid grid-cols-1 divide-y">
                                                             <div className="w-full flex-1">
-                                                                <div className="grid grid-cols-1 divide-y">
+                                                                <div className="grid grid-cols-1 divide-y break-keep">
                                                                     {[
                                                                         { label: '업체명', value: cnsutCompRslt?.compName || '' },
                                                                         { label: '제목', value: cnsutCompRslt?.title || '' },

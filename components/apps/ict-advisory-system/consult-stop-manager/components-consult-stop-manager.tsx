@@ -404,7 +404,7 @@ const CompanyListTable = () => {
                                                         <div className="flex">
                                                             <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
                                                             <div className="w-full flex-1">
-                                                                <div className="grid grid-cols-1 divide-y">
+                                                                <div className="grid grid-cols-1 divide-y break-keep">
                                                                     {[
                                                                         {
                                                                             label: '자문희망일',

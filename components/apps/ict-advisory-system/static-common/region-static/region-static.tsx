@@ -65,6 +65,7 @@ export const RegionStatic = () => {
     return (
         <div className="mt-6 overflow-x-auto">
             <ModalTitle title="지역별 통계" />
+            <div className="border-t-2 border-primary"></div>
             <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                 <thead>
                     <tr className="text-center">
@@ -85,6 +86,7 @@ export const RegionStatic = () => {
                     </tr>
                 </tbody>
             </table>
+            <div className="border-t-2 border-primary"></div>
         </div>
     );
 };

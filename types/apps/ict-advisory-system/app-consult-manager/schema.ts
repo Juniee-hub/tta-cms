@@ -29,9 +29,9 @@ export const CreateCmsScheduleSchema = z.object({
         .min(1, "장소는 필수 입력값입니다")
         .max(300, "장소는 300자를 초과할 수 없습니다"),
 
-    expertId: z.string()
+    expertId: z.number()
         .min(1, "전문가는 필수 입력값입니다")
-        .max(100, "전문가 ID값은 100자를 초과할 수 없습니다"),
+        .max(9223372036854775807, "전문가는 필수 입력값입니다"),
 });
 
 export const UpdateCmsCnsutStatusSchema = z.object({
