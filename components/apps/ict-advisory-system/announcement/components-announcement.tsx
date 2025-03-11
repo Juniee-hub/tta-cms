@@ -1,7 +1,7 @@
 'use client';
 
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { UnderlineButton, DeleteButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -16,6 +16,7 @@ import { GetNoticeResponse, Notices } from '@/types/advisorySystem/types';
 import { CreateNoticeRequestDTOSchema, CreateNoticeRequestSchema, UpdateNoticeRequestDTOSchema, UpdateNoticeRequestSchema } from '@/types/apps/ict-advisory-system/announcement/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -74,35 +75,44 @@ const AnnouncementListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 200,
+            width: 250,
             textAlign: 'left',
-            render: (row) => <UnderlineButton onClick={() => handleRowClick(row)} text={row.title as ReactNode} />,
         },
         {
             accessor: 'creator',
             title: '작성자',
-            width: 75,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 75,
+            width: 100,
             textAlign: 'center',
             render: (row) => <div>{row.createdDate.split('T')[0]}</div>,
         },
         {
             accessor: 'potShowFlag',
             title: '게시여부',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => <div className='flex items-center justify-center gap-2'>
+                <DeleteButton onClick={() => setIsDeleteModalOpen(true)} text="삭제" />
+                <EditButton onClick={() => handleRowClick(row)} text="수정" />
+            </div>,
+        }
     ] as DataTableColumn<Notices>[];
 
     const {
@@ -310,6 +320,11 @@ const AnnouncementListTable = () => {
         fetchGetNotices();
     };
 
+    const handleCloseModal = () => {
+        setModal(false);
+        handleResetForm();
+    };
+
     return (
         <div className="panel mt-6">
             <>
@@ -367,10 +382,7 @@ const AnnouncementListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton
-                                            handleCloseModal={() => {
-                                                setModal(false);
-                                                handleResetForm();
-                                            }}
+                                            handleCloseModal={handleCloseModal}
                                         />
                                         <ModalTitle title={isEdit ? '공지사항 세부 사항' : '공지사항 등록'} />
 
@@ -428,9 +440,9 @@ const AnnouncementListTable = () => {
                                                     activeDeleteFile={activeDeleteFile}
                                                     setActiveDeleteFile={setActiveDeleteFile}
                                                     handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                                    error={errors.files?.message}
-                                                    required={true}
-                                                    accept="image/*"
+                                                    // error={errors.files?.message}
+                                                    // required={true}
+                                                    accept="*.*"
                                                     register={register}
                                                     setValue={setValue}
                                                 />
@@ -443,7 +455,7 @@ const AnnouncementListTable = () => {
                                                             setModal(false);
                                                         }}
                                                     />
-                                                    {isEdit && <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />}
+                                                    {/* {isEdit && <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />} */}
                                                     {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" text="저장" />}
                                                 </div>
                                             </form>

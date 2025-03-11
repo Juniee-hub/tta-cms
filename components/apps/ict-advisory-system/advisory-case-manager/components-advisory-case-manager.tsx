@@ -1,10 +1,8 @@
 'use client';
 
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import { EditButton } from '@/components/common/datatable/button';
 import RegisterButton from '@/components/common/datatable/register-button';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
@@ -18,10 +16,7 @@ import { createCaseRequestDTO, createCaseRequestSchema, updateCaseRequestDTO, up
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Pagination } from '@mantine/core';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
+import { Fragment, useEffect, useRef, useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 
@@ -45,6 +40,12 @@ const cols = [
     { accessor: 'content', title: '내용' },
     { accessor: 'cnsutYear', title: '자문 진행 연도' },
 ];
+
+const cnsutYearOptions: { label: string; value: number }[] = [];
+const currentYear = new Date().getFullYear();
+for (let year = currentYear; year >= 2010; year--) {
+    cnsutYearOptions.push({ label: year.toString(), value: year });
+}
 
 const defaultFilters = {
     title: '',
@@ -74,22 +75,27 @@ const AdvisoryCaseManagerListTable = () => {
     const { postGetCaseManagement, postUpdateCaseOrder, getImage, postGetCase, postCreateCase, postUpdateCase, postDeleteCase } = useApiAdvisorySystem();
 
     const [searchtype, setSearchType] = useState('');
-
+    const [resetfilters, setResetfilters] = useState(false);
     const [formData, setFormData] = useState(defaultFormData);
 
     const [isEdit, setIsEdit] = useState(false);
 
-    const [file, setFile] = useState<any>(null);
+    const [file, setFile] = useState<File[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState<boolean>(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     // 미리보기 상태 추가
     const [previewModal, setPreviewModal] = useState(false);
+
+    // 파일 미리보기를 위한 URL 상태 추가
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
     // const [errors, setErrors] = useState<Record<string, string>>({});
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const {
         register,
@@ -110,6 +116,8 @@ const AdvisoryCaseManagerListTable = () => {
         } else {
             setIsCreateModalOpen(true);
         }
+    }, (errors) => {
+        console.log(errors);
     });
 
     const handleInputChange = (e: any) => {
@@ -118,7 +126,7 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const handleRemoveFile = () => {
-        setFile(null);
+        setFile([]);
         setFormData((prev) => ({
             ...prev,
             fileName: '',
@@ -126,38 +134,12 @@ const AdvisoryCaseManagerListTable = () => {
         setValue('file', null as unknown as File | string);
     };
 
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
-    };
-
-    // const validateForm = (schema, data) => {
-    //     try {
-    //         schema.parse(data);
-    //         setErrors({});
-    //         return true;
-    //     } catch (err) {
-    //         if (err instanceof z.ZodError) {
-    //             const formattedErrors = err.errors.reduce((acc, e) => {
-    //                 const field = e.path
-    //                     .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-    //                     .join('')
-    //                     .replace(/^\./, '');
-    //                 acc[field] = e.message;
-    //                 return acc;
-    //             }, {});
-    //             setErrors(formattedErrors);
-    //             console.log(formattedErrors);
-    //         }
-    //         return false;
-    //     }
-    // };
-
     const fetchCaseManagement = async (page: number) => {
         const request = {
-            title: filters.title,
-            compName: filters.compName,
-            content: filters.content,
-            cnsutYear: filters.cnsutYear,
+            title: fixedFilters.title,
+            compName: fixedFilters.compName,
+            content: fixedFilters.content,
+            cnsutYear: fixedFilters.cnsutYear,
         };
 
         const response = await postGetCaseManagement(request, page - 1, pageSize);
@@ -215,8 +197,15 @@ const AdvisoryCaseManagerListTable = () => {
             caseId: caseId,
         };
         const response = await postGetCase(request);
+
+        setIsDialogOpen(true);
+
         // setCaseData(response);
         setFormData(response as GetCaseResponse & UpdateCaseRequestDTO);
+        setFile([{
+            fileName: response.fileName,
+            filePath: response.filePath,
+        }]);
     };
 
     const createCase = async () => {
@@ -239,9 +228,8 @@ const AdvisoryCaseManagerListTable = () => {
             console.error('케이스 등록 실패:', error);
         }
 
-        setModal(false);
-        setSelectedCard(0);
-        setFormData(defaultFormData);
+        resetData();
+        fetchCaseManagement(page);
     };
 
     const updateCase = async () => {
@@ -266,34 +254,38 @@ const AdvisoryCaseManagerListTable = () => {
             console.error('케이스 수정 실패:', error);
         }
 
-        setModal(false);
-        setSelectedCard(0);
-        setFormData(defaultFormData);
+        resetData();
+        fetchCaseManagement(page);
     };
 
-    const deleteCase = async (caseId: number) => {
-        const request = {
-            caseId: caseId,
-        };
-        const response = await postDeleteCase(request);
+    const deleteCase = async () => {
+
+        setIsDeleteModalOpen(false);
+        setIsDialogOpen(false);
+
+        try {
+            const request = {
+                caseId: selectedCard,
+            };
+            const response = await postDeleteCase(request);
+        } catch (error) {
+            console.error('케이스 삭제 실패:', error);
+        }
+
+        resetData();
+        fetchCaseManagement(page);
     };
 
     const handleCardClick = (cardNum: number) => {
         setIsEdit(true);
         setSelectedCard(cardNum);
         getCase(cardNum);
-        setIsDialogOpen(true);
     };
 
     const handleEditClick = () => {
         setIsDialogOpen(false);
         setIsEdit(true);
         setModal(true);
-    };
-
-    const handleDeleteClick = () => {
-        deleteCase(selectedCard);
-        fetchCaseManagement(page);
     };
 
     const closeDialog = () => {
@@ -311,22 +303,14 @@ const AdvisoryCaseManagerListTable = () => {
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
-            const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-
-            if (!allowedTypes.includes(selectedFile.type)) {
-                alert('PDF 또는 DOCX 파일만 업로드 가능합니다.');
-                e.target.value = ''; // Reset file input
-                return;
-            }
-
-            setFile(selectedFile);
+            setFile([...file, selectedFile]);
             setValue('file', selectedFile, { shouldValidate: true });
         }
     };
 
     const handleResetData = () => {
         setFormData(defaultFormData);
-        setFile(null);
+        setFile([]);
         setSelectedCard(0);
     };
 
@@ -350,58 +334,32 @@ const AdvisoryCaseManagerListTable = () => {
         }
     };
 
-    const getPageNumbers = (): number[] => {
-        const pages: number[] = [];
-        const maxPagesToShow = 5;
-        const halfMaxPages = Math.floor(maxPagesToShow / 2);
-
-        // 검색 결과가 없을 때도 최소 1페이지 표시
-        const effectiveTotalPages = Math.max(1, totalPages);
-
-        let startPage = Math.max(1, page - halfMaxPages);
-        let endPage = Math.min(startPage + maxPagesToShow - 1, effectiveTotalPages);
-
-        // endPage가 최대값에 도달하면 startPage를 조정
-        if (endPage === effectiveTotalPages) {
-            startPage = Math.max(1, endPage - maxPagesToShow + 1);
-        }
-
-        // startPage가 1이면 endPage를 조정
-        if (startPage === 1) {
-            endPage = Math.min(maxPagesToShow, effectiveTotalPages);
-        }
-
-        for (let i = startPage; i <= endPage; i++) {
-            pages.push(i);
-        }
-
-        return pages;
-    };
-
-    // useEffect(() => {
-    //     let previousContent = '';
-    //     // Function to capture value on changes
-    //     const handleValueChange = () => {
-    //         const content = (window as any).DEXT5?.getBodyValue('content');
-    //         if (content !== previousContent) {
-    //             previousContent = content; // Update the previous content
-    //             setFormData((prev) => ({ ...prev, content }));
-    //         }
-    //     };
-
-    //     // Add a periodic check to simulate `onChange`
-    //     const interval = setInterval(() => {
-    //         handleValueChange();
-    //     }, 500);
-
-    //     return () => clearInterval(interval); // Clean up on unmount
-    // }, []);
-
     const resetFilters = () => {
+        setPage(1);
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        setPage(1);
-        fetchCaseManagement(page);
+        setResetfilters(true);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchCaseManagement(page);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
+    const resetData = () => {
+        setSelectedCard(0);
+        setIsDialogOpen(false);
+        setIsCreateModalOpen(false);
+        setIsUpdateModalOpen(false);
+        setIsDeleteModalOpen(false);
+        setModal(false);
+        setTimeout(() => {
+            setIsEdit(false);
+            setFormData(defaultFormData);
+            setFile([]);
+        }, 200);
     };
 
     const handleSearch = () => {
@@ -424,6 +382,69 @@ const AdvisoryCaseManagerListTable = () => {
             handleSearch();
         }
     };
+
+    const renderContent = useMemo(() => (content: string) => {
+        if (!content) return null;
+        
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = content;
+        const hasImages = tempDiv.querySelector('img') !== null;
+
+        if (hasImages) {
+            const firstImg = tempDiv.querySelector('img');
+            const imgSrc = firstImg
+                ?.getAttribute('src')
+                ?.replace(
+                    /^\/api\/v1\/cnsut\/web-editor\/image/,
+                    `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
+                );
+
+            return (
+                <>
+                    <div className="mb-2">
+                        <img src={imgSrc} alt="IMG" className="max-h-32 object-contain" />
+                    </div>
+                    <div className="mt-1 cursor-pointer text-sm text-blue-600">...더보기...</div>
+                </>
+            );
+        }
+
+        return (
+            <div
+                className="line-clamp-3 max-h-24 overflow-hidden text-gray-700"
+                style={{
+                    display: '-webkit-box',
+                    WebkitBoxOrient: 'vertical',
+                    WebkitLineClamp: 3,
+                }}
+            >
+                {tempDiv.textContent || ''}
+            </div>
+        );
+    }, []);
+
+    // 파일이 변경될 때 미리보기 URL 업데이트
+    useEffect(() => {
+        // 이전 URL 해제
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        // 새 파일이 있으면 URL 생성
+        if (file[0] && file[0] instanceof Blob) {
+            const newUrl = URL.createObjectURL(file[0]);
+            setPreviewUrl(newUrl);
+        } else {
+            setPreviewUrl(null);
+        }
+
+        // 컴포넌트 언마운트 시 URL 해제
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [file]);
 
     return (
         <div className="panel mt-6">
@@ -486,49 +507,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             <td className="w-20 py-2 align-top font-medium">내용</td>
                                             <td>
                                                 <div className="text-gray-700">
-                                                    {caseItem.content && (
-                                                        <>
-                                                            {(() => {
-                                                                const tempDiv = document.createElement('div');
-                                                                tempDiv.innerHTML = caseItem.content;
-                                                                const hasImages = tempDiv.querySelector('img') !== null;
-
-                                                                if (hasImages) {
-                                                                    // 이미지가 있는 경우
-                                                                    const firstImg = tempDiv.querySelector('img');
-                                                                    const imgSrc = firstImg
-                                                                        ?.getAttribute('src')
-                                                                        ?.replace(
-                                                                            /^\/api\/v1\/cnsut\/web-editor\/image/,
-                                                                            `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
-                                                                        );
-
-                                                                    return (
-                                                                        <>
-                                                                            <div className="mb-2">
-                                                                                <img src={imgSrc} alt="IMG" className="max-h-32 object-contain" />
-                                                                            </div>
-                                                                            <div className="mt-1 cursor-pointer text-sm text-blue-600">...더보기...</div>
-                                                                        </>
-                                                                    );
-                                                                } else {
-                                                                    // 이미지가 없는 경우
-                                                                    return (
-                                                                        <div
-                                                                            className="line-clamp-3 max-h-24 overflow-hidden text-gray-700"
-                                                                            style={{
-                                                                                display: '-webkit-box',
-                                                                                WebkitBoxOrient: 'vertical',
-                                                                                WebkitLineClamp: 3,
-                                                                            }}
-                                                                        >
-                                                                            {tempDiv.textContent || ''}
-                                                                        </div>
-                                                                    );
-                                                                }
-                                                            })()}
-                                                        </>
-                                                    )}
+                                                    {caseItem.content && renderContent(caseItem.content)}
                                                 </div>
                                             </td>
                                         </tr>
@@ -547,10 +526,6 @@ const AdvisoryCaseManagerListTable = () => {
                         </div>
                     </div>
                 ))}
-            </div>
-
-            <div className="mb-4 flex items-center justify-end gap-2 px-4">
-                <RegisterButton onClick={handleRegisterClick} />
             </div>
 
             <div className="mb-5 flex w-full flex-col items-center justify-center">
@@ -621,79 +596,55 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel className="w-full max-w-[60rem] transform overflow-hidden rounded-lg bg-white p-6 shadow-xl transition-all">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={closeDialog} />
                                     <ModalTitle title="자문사례관리" />
 
-                                    <>
-                                        <div className="mb-6 text-heading-md font-bold">
-                                            <div className="mb-4 flex flex-col sm:flex-row">
-                                                <label className="mb-2 flex w-full items-center justify-center text-center text-sm sm:mb-0 sm:w-24">
-                                                    제목
-                                                    {/* <span className="text-red-500 ml-1">*</span> */}
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <input
-                                                        type="text"
-                                                        className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none"
-                                                        placeholder="자문 사례 제목이 없습니다."
-                                                        value={formData?.title.replace(/<[^>]*>?/g, ' ') ?? ''}
-                                                        disabled={true}
-                                                        // required
-                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
-                                                    />
-                                                    {/* {!caseData?.title && (
-                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
-                                                    )} */}
-                                                </div>
-                                            </div>
+                                    <FormField.Input
+                                        label="기업명"
+                                        id="compName"
+                                        value={formData?.compName}
+                                        disabled={true}
+                                        count={false}
+                                    />
 
-                                            <div className="mb-4 flex flex-col sm:flex-row">
-                                                <label className="mb-2 flex w-full items-center justify-center text-center text-sm sm:mb-0 sm:w-24">
-                                                    자문 연도
-                                                    {/* <span className="text-red-500 ml-1">*</span> */}
-                                                </label>
-                                                <div className="w-full sm:w-44">
-                                                    <input
-                                                        type="text"
-                                                        className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none"
-                                                        placeholder="자문 연도가 없습니다."
-                                                        value={formData?.cnsutYear ?? ''}
-                                                        disabled={true}
-                                                        // required
-                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
-                                                    />
-                                                    {/* {!caseData?.cnsutYear && (
-                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
-                                                    )} */}
-                                                </div>
-                                            </div>
+                                    <FormField.Input
+                                        label="제목"
+                                        id="title"
+                                        value={formData?.title?.replace(/<[^>]*>?/g, ' ') ?? ''}
+                                        disabled={true}
+                                        count={false}
+                                    />
 
-                                            <div className="flex flex-col sm:flex-row">
-                                                <label className="mb-2 flex w-full items-center justify-center text-center text-sm sm:mb-0 sm:w-24">
-                                                    자문 사례
-                                                    {/* <span className="text-red-500 ml-1">*</span> */}
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <div
-                                                        className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none"
-                                                        style={{ minHeight: '12rem' }}
-                                                        dangerouslySetInnerHTML={{
-                                                            __html: formData?.content.replace(
-                                                                /src="\/api\/v1\/cnsut\/web-editor\/image/g,
-                                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
-                                                            ),
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="mt-4 flex flex-col items-center justify-end gap-2 sm:flex-row">
-                                            <ListFormButton type="button" text="목록" onClick={closeDialog} />
-                                            <DeleteFormButton type="button" onClick={handleDeleteClick} />
-                                            <UpdateFormButton type="button" onClick={handleEditClick} />
-                                        </div>
-                                    </>
+                                    <FormField.Input
+                                        label="자문 연도"
+                                        id="cnsutYear"
+                                        value={formData?.cnsutYear ?? ''}
+                                        disabled={true}
+                                        count={false}
+                                    />
+
+                                    <FormField.WebEditor
+                                        label="내용"
+                                        id="content"
+                                        value={formData?.content}
+                                        disabled={true}
+                                        readOnly={true}
+                                        site="cnsut"
+                                        editorConfig={{
+                                            id: 'content',
+                                            initData: formData?.content.replace(
+                                                /src="\/api\/v1\/cnsut\/web-editor\/image/g,
+                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
+                                            ),
+                                        }}
+                                    />
+
+                                    <div className="mt-4 flex flex-col items-center justify-end gap-2 sm:flex-row">
+                                        <ListFormButton type="button" text="목록" onClick={closeDialog} />
+                                        <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
+                                        <UpdateFormButton type="button" onClick={handleEditClick} />
+                                    </div>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -710,257 +661,182 @@ const AdvisoryCaseManagerListTable = () => {
                         handleResetData();
                     }}
                 >
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0" />
-                    </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 py-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton
-                                        handleCloseModal={() => {
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 py-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={() => {
                                             setModal(false);
                                             handleResetData();
                                         }}
                                     />
                                     <ModalTitle title={isEdit ? '자문사례 수정' : '자문사례 등록'} />
 
-                                    <>
-                                        {/* <h1 className="mb-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1> */}
+                                    <form onSubmit={onSubmit}>
+                                        <FormField.Input
+                                            label="기업명"
+                                            id="compName"
+                                            value={formData.compName}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('compName', e.target.value);
+                                            }}
+                                            error={errors.compName?.message}
+                                            required
+                                            maxLength={100}
+                                        />
 
-                                        <form onSubmit={onSubmit}>
-                                            <div className="items-start gap-5 sm:flex md:gap-10">
-                                                <FormField.Input
-                                                    label="기업명"
-                                                    id="compName"
-                                                    value={formData.compName}
-                                                    onChange={(e) => {
-                                                        handleInputChange(e);
-                                                        setValue('compName', e.target.value);
-                                                    }}
-                                                    error={errors.compName?.message}
-                                                    required
-                                                    maxLength={100}
-                                                />
+                                        <FormField.DatePicker
+                                            label="등록일"
+                                            value={isEdit ? formData.updatedDate : formData.createdDate}
+                                            onChange={(date) => {
+                                                if (isEdit) {
+                                                    setFormData((prev) => ({ ...prev, updatedDate: date }));
+                                                } else {
+                                                    setFormData((prev) => ({ ...prev, createdDate: date }));
+                                                }
+                                            }}
+                                            required
+                                        />
 
-                                                <label htmlFor="registrationDate" className="w-24 shrink-0 pt-2 sm:w-20">
-                                                    등록일
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <Flatpickr
-                                                        value={isEdit ? formData.updatedDate : formData.createdDate}
-                                                        options={{
-                                                            dateFormat: 'Y-m-d',
-                                                            position: isRtl ? 'auto right' : 'auto left',
-                                                            defaultDate: new Date(),
-                                                            locale: Korean,
-                                                            disableMobile: true,
-                                                            onReady: function (selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach((month) => {
-                                                                    month.style.order = '2';
-                                                                });
-                                                                instance.yearElements.forEach((year) => {
-                                                                    year.style.order = '1';
-                                                                });
-                                                            },
-                                                        }}
-                                                        onChange={(date) => setFormData((prev) => ({ ...prev, createdDate: date[0].toISOString() }))}
-                                                        className="form-input w-full pr-10"
-                                                        placeholder="2024.10.10"
-                                                    />
-                                                </div>
-                                            </div>
+                                        <FormField.Select
+                                            label="사례연도"
+                                            name="cnsutYear"
+                                            options={cnsutYearOptions}
+                                            value={formData.cnsutYear.toString() ?? ''}
+                                            onChange={(value) => {
+                                                if (typeof value === 'number' && value > 0) {
+                                                    setFormData((prev) => ({ ...prev, cnsutYear: value }));
+                                                    setValue('cnsutYear', value, { shouldValidate: true });
+                                                }
+                                            }}
+                                            error={errors.cnsutYear?.message}
+                                            required
+                                            placeholder="연도 선택"
+                                        />
 
-                                            <div className="mb-4 gap-4 sm:flex sm:justify-between md:gap-6">
-                                                <FormField.Select
-                                                    label="사례연도"
-                                                    name="cnsutYear"
-                                                    options={[
-                                                        { label: '2025', value: 2025 },
-                                                        { label: '2024', value: 2024 },
-                                                        { label: '2023', value: 2023 },
-                                                        { label: '2022', value: 2022 },
-                                                        { label: '2021', value: 2021 },
-                                                        { label: '2020', value: 2020 },
-                                                        { label: '2019', value: 2019 },
-                                                        { label: '2018', value: 2018 },
-                                                        { label: '2017', value: 2017 },
-                                                        { label: '2016', value: 2016 },
-                                                    ]}
-                                                    value={formData.cnsutYear ?? ''}
-                                                    onChange={(value) => {
-                                                        console.log('Selected Value:', value);
-                                                        if (typeof value === 'number' && value > 0) {
-                                                            setFormData((prev) => ({ ...prev, cnsutYear: value }));
-                                                            setValue('cnsutYear', value, { shouldValidate: true });
-                                                        }
-                                                    }}
-                                                    error={errors.cnsutYear?.message}
-                                                    required
-                                                    placeholder="연도 선택"
-                                                    className="!mb-0 flex-1"
-                                                />
+                                        <FormField.Checkbox
+                                            label="구분"
+                                            options={[
+                                                { 
+                                                    label: '표준적용', 
+                                                    value: 347, 
+                                                    checked: formData.cates.some((cate) => cate.cate === 347) 
+                                                },
+                                                { 
+                                                    label: '표준개발', 
+                                                    value: 348, 
+                                                    checked: formData.cates.some((cate) => cate.cate === 348) 
+                                                },
+                                                { 
+                                                    label: '동향파악', 
+                                                    value: 349, 
+                                                    checked: formData.cates.some((cate) => cate.cate === 349) 
+                                                }
+                                            ]}
+                                            onChange={(value, checked, options) => {
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    cates: checked 
+                                                        ? [...prev.cates, { 
+                                                            cate: value, 
+                                                            cateNm: options.find(opt => opt.value === value)?.label || ''
+                                                        }]
+                                                        : prev.cates.filter((cate) => cate.cate !== value)
+                                                }))
+                                            }}
+                                            required
+                                        />
 
-                                                <div className="flex flex-col md:flex-row">
-                                                    <label htmlFor="viewType" className="w-[6.25rem] shrink-0">
-                                                        구분
-                                                        <span className="ml-1 text-red-500">*</span>
-                                                    </label>
-                                                    <div className="flex-1">
-                                                        <div className="flex gap-4">
-                                                            <label className="inline-flex items-center">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    name="standardApplication"
-                                                                    className="form-checkbox hover:border-tta-bg/primary"
-                                                                    checked={formData.cates.some((cate) => cate.cate === 347)}
-                                                                    onChange={(e) =>
-                                                                        setFormData((prev) => ({
-                                                                            ...prev,
-                                                                            cates: e.target.checked
-                                                                                ? [...prev.cates, { cate: 347, cateNm: '표준적용' }]
-                                                                                : prev.cates.filter((cate) => cate.cate !== 347),
-                                                                        }))
-                                                                    }
-                                                                    required
-                                                                />
-                                                                <span className="text-sl ml-1 text-nowrap font-normal">표준적용</span>
-                                                            </label>
-                                                            <label className="inline-flex items-center">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    name="standardDevelopment"
-                                                                    className="form-checkbox hover:border-tta-bg/primary"
-                                                                    checked={formData.cates.some((cate) => cate.cate === 348)}
-                                                                    onChange={(e) =>
-                                                                        setFormData((prev) => ({
-                                                                            ...prev,
-                                                                            cates: e.target.checked
-                                                                                ? [...prev.cates, { cate: 348, cateNm: '표준개발' }]
-                                                                                : prev.cates.filter((cate) => cate.cate !== 348),
-                                                                        }))
-                                                                    }
-                                                                    // required
-                                                                />
-                                                                <span className="text-sl ml-1 text-nowrap font-normal">표준개발</span>
-                                                            </label>
-                                                            <label className="inline-flex items-center">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    name="trendAnalysis"
-                                                                    className="form-checkbox hover:border-tta-bg/primary"
-                                                                    checked={formData.cates.some((cate) => cate.cate === 349)}
-                                                                    onChange={(e) =>
-                                                                        setFormData((prev) => ({
-                                                                            ...prev,
-                                                                            cates: e.target.checked
-                                                                                ? [...prev.cates, { cate: 349, cateNm: '동향파악' }]
-                                                                                : prev.cates.filter((cate) => cate.cate !== 349),
-                                                                        }))
-                                                                    }
-                                                                    // required
-                                                                />
-                                                                <span className="text-sl ml-1 text-nowrap font-normal">동향파악</span>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="items-start gap-5 sm:flex md:gap-10">
-                                                <FormField.Input
-                                                    label="제목"
-                                                    id="title"
-                                                    type="text"
-                                                    value={formData.title}
-                                                    onChange={(e) => {
-                                                        handleInputChange(e);
-                                                        setValue('title', e.target.value);
-                                                    }}
-                                                    error={errors.title?.message}
-                                                    required
-                                                />
-                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
-                                                        파일선택
-                                                        <span className="ml-1 text-red-500">*</span>
-                                                    </label>
-                                                    <div className="flex grow flex-col gap-2">
-                                                        {/* 파일 선택 영역 */}
-                                                        <div className="grow flex-col">
-                                                            <div className="flex grow gap-2">
-                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                                <input
-                                                                    {...register('file')}
-                                                                    ref={(e) => {
-                                                                        register('file').ref(e);
-                                                                        fileInputRef.current = e;
-                                                                    }}
-                                                                    type="file"
-                                                                    className="hidden"
-                                                                    onChange={handleFileChange}
-                                                                    accept=".pdf, .docx"
-                                                                />
-                                                                <input
-                                                                    type="text"
-                                                                    placeholder="현재 등록된 파일이 없습니다."
-                                                                    value={file ? file.name : formData?.fileName || '선택된 파일이 없습니다.'}
-                                                                    readOnly
-                                                                    className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
-                                                                />
-                                                                {file && (
-                                                                    <FileDeleteButton
-                                                                        text="삭제"
-                                                                        onClick={() => {
-                                                                            handleRemoveFile();
-                                                                        }}
-                                                                    />
-                                                                )}
-                                                            </div>
+                                        <FormField.Input
+                                            label="제목"
+                                            id="title"
+                                            type="text"
+                                            value={formData.title}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('title', e.target.value);
+                                            }}
+                                            error={errors.title?.message}
+                                            required
+                                        />
 
-                                                            {errors.file && <ErrorMessage message={errors.file.message} />}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <FormField.WebEditor
-                                                label="본문 입력"
-                                                name="content"
-                                                value={formData.content}
-                                                required
-                                                site="cnsut"
-                                                editorConfig={{
-                                                    id: 'content',
-                                                    initData: formData.content,
+                                        <FormField.FileAttachmentForm
+                                            label="파일선택"
+                                            files={file}
+                                            setFiles={(newFile) => {
+                                                if (newFile && newFile.length > 0) {
+                                                    setFile(newFile);
+                                                    // form validation을 위해 setValue 호출
+                                                    setValue('file', newFile[0], { 
+                                                        shouldValidate: true,
+                                                        shouldDirty: true,
+                                                        shouldTouch: true  // 필드가 터치되었음을 표시
+                                                    });
+                                                } else {
+                                                    setFile([]);
+                                                    setValue('file', undefined);
+                                                }
+                                            }}
+                                            activeDeleteFile={activeDeleteFile}
+                                            setActiveDeleteFile={setActiveDeleteFile}
+                                            handleSetFileDeleteIds={handleRemoveFile}
+                                            required={true}
+                                            oneFile={true}
+                                            setValue={setValue}
+                                            register={register('file')}  // register 함수 직접 호출
+                                            error={errors.file?.message}
+                                        />
+
+                                        <FormField.WebEditor
+                                            label="본문 입력"
+                                            name="content"
+                                            value={formData.content}
+                                            required
+                                            site="cnsut"
+                                            editorConfig={{
+                                                id: 'content',
+                                                initData: formData.content,
+                                            }}
+                                        />
+
+                                        <div className="mt-4 flex items-center justify-end gap-2">
+                                            <ListFormButton
+                                                type="button"
+                                                text="취소"
+                                                onClick={() => {
+                                                    setModal(false);
                                                 }}
                                             />
-                                            <div className="mt-4 flex items-center justify-end gap-2">
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="취소"
-                                                    onClick={() => {
-                                                        setModal(false);
-                                                    }}
-                                                />
+                                            <SecondaryFormButton
+                                                type="button"
+                                                onClick={() => {
+                                                    setPreviewModal(true);
+                                                }}
+                                            />
+                                            {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
 
-                                                <SecondaryFormButton
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setPreviewModal(true);
-                                                    }}
-                                                />
-                                                {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
-                                            </div>
-                                        </form>
-                                    </>
+                                        </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -985,7 +861,8 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel className="w-full max-w-lg transform overflow-hidden rounded-lg bg-white p-6 shadow-xl transition-all">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[45rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+
                                     <ModalCloseButton handleCloseModal={() => setPreviewModal(false)} />
                                     <ModalTitle title="미리보기" />
                                     <div className="rounded-md border border-gray-200 p-4 shadow-sm">
@@ -1008,15 +885,24 @@ const AdvisoryCaseManagerListTable = () => {
                                                 <tr>
                                                     <td className="w-1/5 text-center font-medium">내용:</td>
                                                     <td>
-                                                        <div dangerouslySetInnerHTML={{ __html: formData.content }} className="whitespace-pre-wrap break-words text-gray-700" />
+                                                    <div
+                                                        className={`form-textarea min-h-[130px] resize-none`}
+                                                        style={{ minHeight: '12rem' }}
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: formData.content.replace(
+                                                                /src="\/api\/v1\/cnsut\/web-editor\/image/g,
+                                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
+                                                            ) || '',
+                                                        }}
+                                                    />
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
 
                                         <div className="mt-4 flex h-32 items-center justify-center rounded-md border border-gray-200 bg-gray-50">
-                                            {file ? (
-                                                <img src={URL.createObjectURL(file)} alt="미리보기" className="h-full w-full object-contain" />
+                                            {previewUrl ? (
+                                                <img src={previewUrl} alt="미리보기" className="h-full w-full object-contain" />
                                             ) : formData.filePath ? (
                                                 <img src={imageUrls[formData.filePath]} alt={formData.fileName} className="h-full w-full object-contain" />
                                             ) : (
@@ -1034,9 +920,13 @@ const AdvisoryCaseManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={createCase} type="create" />
 
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={updateCase} type="update" />
+
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={deleteCase} type="delete" />
+                
         </div>
     );
 };

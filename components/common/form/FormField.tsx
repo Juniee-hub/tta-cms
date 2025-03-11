@@ -1,16 +1,19 @@
-import { FileAttachmentButton } from '@/components/common/button/file';
-import DatePicker from '@/components/common/datepicker/date-picker';
+import Select from 'react-select';
+import { InputHTMLAttributes, TextareaHTMLAttributes, useState, useRef, useEffect } from 'react';
+import { getOracleLength, truncateByteLength } from '@/utils/string';
 import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
-import { removeHtmlTags } from '@/lib/utils';
-import { OptionSelectItem, selectStyles } from '@/utils/select';
-import { getOracleLength, truncateByteLength } from '@/utils/string';
-import { IconFile, IconFileSpreadsheet, IconPhoto } from '@tabler/icons-react';
 import { DEXT5Editor } from 'dext5editor-react';
+import DatePicker from '@/components/common/datepicker/date-picker';
+import { IconPhoto } from '@tabler/icons-react';
+import { IconFileSpreadsheet } from '@tabler/icons-react';
+import { IconFile } from '@tabler/icons-react';
 import Image from 'next/image';
-import { ChangeEvent, InputHTMLAttributes, TextareaHTMLAttributes, useEffect, useRef, useState } from 'react';
+import { ChangeEvent } from 'react';
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { UseFormSetValue } from 'react-hook-form';
-import Select from 'react-select';
+import { OptionSelectItem, selectStyles } from '@/utils/select';
+import { removeHtmlTags } from '@/lib/utils';
 
 interface BaseFieldProps {
     label: string;
@@ -59,6 +62,7 @@ interface WebEditorFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
     minWidth?: string;
     site?: string;
     setValue?: UseFormSetValue<any>;
+    readOnly?: boolean;
 }
 
 interface SelectFieldProps extends BaseFieldProps {
@@ -240,7 +244,7 @@ export const FormField = {
         );
     },
 
-    WebEditor: ({ label, error, className = '', setValue, required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', ...props }: WebEditorFieldProps) => {
+    WebEditor: ({ label, error, className = '', setValue, required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', readOnly=false, ...props }: WebEditorFieldProps) => {
         const config =
             site == 'portal'
                 ? {
@@ -252,38 +256,90 @@ export const FormField = {
                       ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
                   };
 
+        // if you this func, "HTML" and "TEXT" not open in Editor
+        // useEffect(() => {
+        //     let previousContent = '';
+        //     // Function to capture value on changes
+        //     const handleValueChange = () => {
+        //         const content = (window as any).DEXT5?.getBodyValue('content');
+        //         if (content !== previousContent && setValue) {
+        //             previousContent = content;
+        //             setValue(editorConfig.id, removeHtmlTags(content));
+        //         }
+        //     };
+
+        //     // Add a periodic check to simulate `onChange`
+        //     const interval = setInterval(() => {
+        //         handleValueChange();
+        //     }, 500);
+
+        //     return () => clearInterval(interval); // Clean up on unmount
+        // }, []);
+
+
+        const [isEditorReady, setIsEditorReady] = useState(false);
+
         useEffect(() => {
-            let previousContent = '';
-            // Function to capture value on changes
-            const handleValueChange = () => {
-                const content = (window as any).DEXT5?.getBodyValue('content');
-                if (content !== previousContent && setValue) {
-                    previousContent = content;
-                    setValue(editorConfig.id, removeHtmlTags(content));
+            const checkEditor = setInterval(() => {
+                if ((window as any).DEXT5 && (window as any).DEXT5.getEditor) {
+                    setIsEditorReady(true);
+                    clearInterval(checkEditor);
                 }
-            };
+            }, 100);
 
-            // Add a periodic check to simulate `onChange`
-            const interval = setInterval(() => {
-                handleValueChange();
-            }, 500);
-
-            return () => clearInterval(interval); // Clean up on unmount
+            return () => clearInterval(checkEditor);
         }, []);
 
+        useEffect(() => {
+            if (!isEditorReady || !setValue) return;
+
+            try {
+                const editorContent = (window as any).DEXT5.getBodyValue('content') || '';
+                setValue(editorConfig.id, removeHtmlTags(editorContent));
+            } catch (error) {
+                console.error('DEXT5 editor error:', error);
+            }
+        }, [isEditorReady, setValue]);
+
         return (
-            <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
-                    {label}
-                    {required && <RequiredMark />}
-                </label>
-                <div className="flex grow flex-col">
-                    <DEXT5Editor id={editorConfig.id} initData={editorConfig.initData} config={config} />
-                    <div className="mt-1 flex items-center justify-between">
-                        <ErrorMessage message={error} />
+            <>
+                {!readOnly ? (
+                    <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
+                        <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
+                            {label}
+                            {required && <RequiredMark />}
+                        </label>
+                        <div className="flex grow flex-col">
+                            <DEXT5Editor id={editorConfig.id} initData={editorConfig.initData} config={config} readOnly={readOnly} />
+                            <div className="mt-1 flex items-center justify-between">
+                                <ErrorMessage message={error} />
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
+                ) : (
+                    <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
+                        <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
+                            {label}
+                            {required && <RequiredMark />}
+                        </label>
+                        <div className="flex grow flex-col">
+                            <div
+                                className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                                style={{ minHeight: '12rem' }}
+                                dangerouslySetInnerHTML={{
+                                    __html: editorConfig?.initData?.replace(
+                                        /src="\/api\/v1\/cnsut\/web-editor\/image/g,
+                                        `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
+                                    ).replace(
+                                        /src="\/api\/v1\/portal\/web-editor\/image/g,
+                                        `src="${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/portal/web-editor/image`
+                                    ) || '',
+                                }}
+                            />
+                        </div>
+                    </div>
+                )}
+            </>
         );
     },
 
