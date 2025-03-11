@@ -63,5 +63,5 @@ export const UpdatePopupWindowRequestSchema = z.object({
 });
 
 // TypeScript types inferred from the schemas
-export type CreatePopupWindowRequestDTO = z.infer<typeof CreatePopupWindowRequestSchema>;
-export type UpdatePopupWindowRequestDTO = z.infer<typeof UpdatePopupWindowRequestSchema>;
+export type CreatePopupWindowFormRequestDTO = z.infer<typeof CreatePopupWindowRequestSchema>;
+export type UpdatePopupWindowFormRequestDTO = z.infer<typeof UpdatePopupWindowRequestSchema>;

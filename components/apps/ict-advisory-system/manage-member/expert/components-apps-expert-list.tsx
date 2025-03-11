@@ -1,12 +1,13 @@
 'use client';
 
-import { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
 
-import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton, DeleteFormButton } from '@/components/common/button/form';
-import { UnderlineButton, SecondaryButton } from '@/components/common/datatable/button';
+import { DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { SecondaryButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
@@ -22,8 +23,10 @@ import {
     UpdateExpertStatusRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { ExpertLog, Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
+import { UpdateCmsExpertInfoSchema, UpdateCmsExpertInfoType } from '@/types/apps/ict-advisory-system/manage-member/expert/schema';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
-import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const defaultFilters = {
     name: '',
@@ -132,65 +135,41 @@ const ExpertListTable = () => {
 
     const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel } = useApiAdvisorySystem();
 
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    
+    // const [errors, setErrors] = useState<Record<string, string>>({});
+
     const [search, setSearch] = useState('');
-    
+
     const [rejectReason, setRejectReason] = useState('');
-    const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
-    
+    // const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
+
     const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
 
-    const validateForm = (schema, data) => {
-        try {
-            schema.parse(data);
-            setErrors({});
-            return true;
-        } catch (err) {
-            if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-            }
-            return false;
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<UpdateCmsExpertInfoType>({
+        resolver: zodResolver(UpdateCmsExpertInfoSchema),
+        defaultValues: defaultExpertsAdditionalInfo,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(
+        () => {
+            updateExpertAdditionalInfo();
+            fetchExpertsData();
+            fetchExpertAppData(selectedExpert.username);
+            setShowDetails(false);
+        },
+        (errors) => {
+            console.log('errors', errors);
+            console.log('formData', expertsAdditionalInfo);
         }
-    };
-
-    const validateFields = () => {
-        const newErrors: Record<string, string> = {};
-
-        if (!expertsAdditionalInfo.publicFlag) newErrors.publicFlag = '외부 공개 여부를 선택해주세요.';
-        if (!expertsAdditionalInfo.type) newErrors.type = '전문가 분류를 선택해주세요.';
-        if (!expertsAdditionalInfo.cate) newErrors.cate = '구분을 선택해주세요.';
-
-        if (expertsAdditionalInfo.recognizedExpert && expertsAdditionalInfo.recognizedExpert.trim().length > 300) {
-            newErrors.recognizedExpert = '우수전문가 내용은 300자 이하로 입력해주세요.';
-        }
-
-        if (expertsAdditionalInfo.others && expertsAdditionalInfo.others.trim().length > 300) {
-            newErrors.others = '기타 내용은 300자 이하로 입력해주세요.';
-        }
-
-        setErrorsCustom(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
-
-    const handleSave = () => {
-        // const isValid = validateForm(UpdateCmsExpertInfoSchema, expertsAdditionalInfo);
-        const isValid = validateFields();
-        if (!isValid) return;
-
-        handleUpdateExpertAdditionalInfo();
-    };
-
-    const handleInputChange = (e: any) => {
-        const { id, value } = e.target;
-        setExpertsAdditionalInfo((prev) => ({ ...prev, [id]: value }));
-    };
+    );
 
     const fetchExpertsData = async () => {
         let reqDTO: GetExpertsRequestDTO = {
@@ -233,6 +212,25 @@ const ExpertListTable = () => {
         try {
             const response = await postGetExpertApp(reqDTO);
             setExpertApp(response);
+            console.log({ response });
+            setExpertsAdditionalInfo({
+                expertId: response?.expertId || '',
+                additionalInfo: response?.additionalInfo || '',
+                cate: response?.cateCd || 0,
+                others: response?.others || '',
+                publicFlag: response?.publicFlagCd || 0,
+                recognizedExpert: response?.recognizedExpert || '',
+                type: response?.typeCd || 0,
+            });
+            reset({
+                expertId: response?.expertId || '',
+                additionalInfo: response?.additionalInfo || '',
+                cate: response?.cateCd || 0,
+                others: response?.others || '',
+                publicFlag: response?.publicFlagCd || 0,
+                recognizedExpert: response?.recognizedExpert || '',
+                type: response?.typeCd || 0,
+            });
         } catch (error) {
             console.error('Error:', error);
         }
@@ -327,6 +325,7 @@ const ExpertListTable = () => {
             handleInitExpert();
             handleInitExpertAdditionalInfo();
         }, 100);
+        reset();
     };
 
     const handleRowClickLog = async (row) => {
@@ -364,17 +363,8 @@ const ExpertListTable = () => {
         setIsRejectModalOpen(false);
         await updateExpertStatus(expertApp.expertId, 297, rejectReason);
         await fetchExpertsData();
-        
-        setRejectReason('');
-    };
 
-    const handleUpdateExpertAdditionalInfo = async () => {
-        // setIsRejectModalOpen(false);
-        await updateExpertAdditionalInfo();
-        await fetchExpertsData();
-        await fetchExpertAppData(selectedExpert.username);
-        // setSelectedExpert(null);
-        setShowDetails(false);
+        setRejectReason('');
     };
 
     const handleDownload = async () => {
@@ -386,7 +376,7 @@ const ExpertListTable = () => {
     };
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
+    // const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const handleSearch = () => {
@@ -450,40 +440,40 @@ const ExpertListTable = () => {
         }
     }, [logPage, logPageSize]);
 
-    useEffect(() => {
-        if (expertApp) {
-            setExpertsAdditionalInfo({
-                expertId: expertApp?.expertId || '',
-                additionalInfo: expertApp?.additionalInfo || '',
-                cate: expertApp?.cateCd || 0,
-                others: expertApp?.others || '',
-                publicFlag: expertApp?.publicFlagCd || 0,
-                recognizedExpert: expertApp?.recognizedExpert || '',
-                type: expertApp?.typeCd || 0,
-            });
-        } else {
-            handleInitExpertAdditionalInfo();
-        }
-    }, [expertApp]);
+    // useEffect(() => {
+    //     if (expertApp) {
+    //         setExpertsAdditionalInfo({
+    //             expertId: expertApp?.expertId || '',
+    //             additionalInfo: expertApp?.additionalInfo || '',
+    //             cate: expertApp?.cateCd || 0,
+    //             others: expertApp?.others || '',
+    //             publicFlag: expertApp?.publicFlagCd || 0,
+    //             recognizedExpert: expertApp?.recognizedExpert || '',
+    //             type: expertApp?.typeCd || 0,
+    //         });
+    //     } else {
+    //         handleInitExpertAdditionalInfo();
+    //     }
+    // }, [expertApp]);
 
-    useEffect(() => {
-        let previousContent = '';
-        // Function to capture value on changes
-        const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('content');
-            if (content !== previousContent) {
-                previousContent = content; // Update the previous content
-                setExpertsAdditionalInfo((prev) => ({ ...prev, additionalInfo: content }));
-            }
-        };
+    // useEffect(() => {
+    //     let previousContent = '';
+    //     // Function to capture value on changes
+    //     const handleValueChange = () => {
+    //         const content = (window as any).DEXT5?.getBodyValue('content');
+    //         if (content !== previousContent) {
+    //             previousContent = content; // Update the previous content
+    //             setExpertsAdditionalInfo((prev) => ({ ...prev, additionalInfo: content }));
+    //         }
+    //     };
 
-        // Add a periodic check to simulate `onChange`
-        const interval = setInterval(() => {
-            handleValueChange();
-        }, 800);
+    //     // Add a periodic check to simulate `onChange`
+    //     const interval = setInterval(() => {
+    //         handleValueChange();
+    //     }, 800);
 
-        return () => clearInterval(interval); // Clean up on unmount
-    }, []);
+    //     return () => clearInterval(interval); // Clean up on unmount
+    // }, []);
 
     const columns1 = [
         {
@@ -726,11 +716,7 @@ const ExpertListTable = () => {
                 </Transition>
 
                 <Transition appear show={showDetails} as={Fragment}>
-                    <Dialog
-                        as="div"
-                        open={showDetails}
-                        onClose={handelCloseDetail}
-                    >
+                    <Dialog as="div" open={showDetails} onClose={handelCloseDetail}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -754,9 +740,7 @@ const ExpertListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton
-                                            handleCloseModal={handelCloseDetail}
-                                        />
+                                        <ModalCloseButton handleCloseModal={handelCloseDetail} />
                                         <ModalTitle title="전문가 정보 수정" />
 
                                         <TabGroup>
@@ -817,9 +801,13 @@ const ExpertListTable = () => {
                                                                         {expertApp?.expertAppEduReqDTOList?.map((degree, index) => (
                                                                             <div key={`edu-${index}`} className="flex flex-col md:flex-row md:items-center">
                                                                                 <div className="grid w-full grid-cols-5 gap-2 md:flex-1 md:gap-4">
-                                                                                    <label className="col-span-1 mb-1 font-normal md:mb-0 whitespace-normal break-all overflow-wrap-anywhere">{degree.typeNm}</label>
-                                                                                    <label className="col-span-2 mb-1 font-normal md:mb-0 whitespace-normal break-all overflow-wrap-anywhere">{degree.schoolName}</label>
-                                                                                    <label className="col-span-2 mb-1 text-right font-normal md:mb-0 whitespace-normal break-all overflow-wrap-anywhere">{`${degree.enrollmentDate} ~ ${degree.graduationDate}`}</label>
+                                                                                    <label className="overflow-wrap-anywhere col-span-1 mb-1 whitespace-normal break-all font-normal md:mb-0">
+                                                                                        {degree.typeNm}
+                                                                                    </label>
+                                                                                    <label className="overflow-wrap-anywhere col-span-2 mb-1 whitespace-normal break-all font-normal md:mb-0">
+                                                                                        {degree.schoolName}
+                                                                                    </label>
+                                                                                    <label className="overflow-wrap-anywhere col-span-2 mb-1 whitespace-normal break-all text-right font-normal md:mb-0">{`${degree.enrollmentDate} ~ ${degree.graduationDate}`}</label>
                                                                                 </div>
                                                                             </div>
                                                                         ))}
@@ -852,24 +840,25 @@ const ExpertListTable = () => {
                                                                                     <div key={rowIndex} className="flex flex-col md:flex-row md:items-center">
                                                                                         <div className="grid w-full grid-cols-4 gap-2 md:flex-1 md:gap-4">
                                                                                             {row.map((cate, idx) => {
-                                                                                            // 체크박스 체크 여부 결정
-                                                                                            const isChecked = expertApp?.expertAppTechMainCateReqDTOList?.some((item) => item.mainCateNm === cate.mainCateNm);
-                                                                                            return (
-                                                                                                <label key={`${cate.mainCateNm}-${idx}`} className="flex min-w-[120px] items-center gap-2">
-                                                                                                    <input
-                                                                                                        type="checkbox"
-                                                                                                        name={`tech_${cate.mainCateNm}`}
-                                                                                                        className="form-checkbox cursor-default"
-                                                                                                        checked={isChecked}
-                                                                                                    />
-                                                                                                    <span className="text-xs font-normal md:text-sm">{cate.mainCateNm}</span>
-                                                                                                </label>
+                                                                                                // 체크박스 체크 여부 결정
+                                                                                                const isChecked = expertApp?.expertAppTechMainCateReqDTOList?.some(
+                                                                                                    (item) => item.mainCateNm === cate.mainCateNm
+                                                                                                );
+                                                                                                return (
+                                                                                                    <label key={`${cate.mainCateNm}-${idx}`} className="flex min-w-[120px] items-center gap-2">
+                                                                                                        <input
+                                                                                                            type="checkbox"
+                                                                                                            name={`tech_${cate.mainCateNm}`}
+                                                                                                            className="form-checkbox cursor-default"
+                                                                                                            checked={isChecked}
+                                                                                                        />
+                                                                                                        <span className="text-xs font-normal md:text-sm">{cate.mainCateNm}</span>
+                                                                                                    </label>
                                                                                                 );
                                                                                             })}
                                                                                         </div>
                                                                                     </div>
-
-                                                                            ))}
+                                                                                ))}
                                                                         </div>
                                                                     </td>
                                                                 </tr>
@@ -877,7 +866,7 @@ const ExpertListTable = () => {
                                                                     <th className="border-r bg-gray-100 px-4 text-left">자문가능분야</th>
                                                                     <td className="whitespace-normal break-words">{expertApp?.cnsutAreas || ''}</td>
                                                                 </tr>
-                                                                
+
                                                                 <tr>
                                                                     <th rowSpan={3} className="border-r bg-gray-100 px-4 text-center">
                                                                         승인 정보
@@ -911,10 +900,7 @@ const ExpertListTable = () => {
                                                         </table>
                                                     </div>
                                                     <div className="mt-4 flex items-center justify-end gap-2">
-                                                        <ListFormButton
-                                                            type="button"
-                                                            onClick={handelCloseDetail}
-                                                        />
+                                                        <ListFormButton type="button" onClick={handelCloseDetail} />
                                                         {expertApp.statusCd === 295 && (
                                                             <>
                                                                 <DeleteFormButton type="button" text="반려" onClick={() => setIsRejectModal(true)} />
@@ -923,9 +909,9 @@ const ExpertListTable = () => {
                                                         )}
                                                     </div>
                                                 </TabPanel>
-                                            
-                                                <TabPanel> 
-                                                    <div className="w-full pt-4"> 
+
+                                                <TabPanel>
+                                                    <form className="w-full pt-4" onSubmit={onSubmit}>
                                                         <div className="">
                                                             {[
                                                                 { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag' },
@@ -947,31 +933,29 @@ const ExpertListTable = () => {
                                                                                     name={item.name}
                                                                                     value={item.codes[index]}
                                                                                     checked={expertsAdditionalInfo[item.name] === item.codes[index]}
-                                                                                    onChange={() => {
+                                                                                    onChange={(e) => {
                                                                                         setExpertsAdditionalInfo((prev) => ({ ...prev, [item.name]: item.codes[index] }));
-                                                                                        setErrorsCustom((prev) => ({ ...prev, [item.name]: '' })); // Xóa lỗi khi chọn
+                                                                                        setValue(item.name, item.codes[index]);
                                                                                     }}
                                                                                 />
                                                                                 <span className="tta-radio--checkmark"></span>
                                                                             </label>
                                                                         ))}
+                                                                        {<ErrorMessage message={errors?.[item.name]?.message} />}
                                                                     </div>
-                                                                    {errorsCustom[item.name] && <p className="self-start text-sm text-red-500">{errorsCustom[item.name]}</p>}
                                                                 </div>
                                                             ))}
                                                         </div>
 
                                                         <FormField.WebEditor
                                                             label="추가정보"
-                                                            onChange={(e) => {
-                                                                setExpertApp((prev) => ({ ...prev, additionalInfo: e.target.value }));
-                                                            }}
-                                                            error={errorsCustom.content}
+                                                            error={errors.additionalInfo?.message}
                                                             site="cnsut"
                                                             editorConfig={{
                                                                 id: 'content',
                                                                 initData: expertApp?.additionalInfo || '',
                                                             }}
+                                                            setValue={setValue}
                                                         />
 
                                                         <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
@@ -980,11 +964,11 @@ const ExpertListTable = () => {
                                                                 value={expertsAdditionalInfo.recognizedExpert || ''}
                                                                 onChange={(e) => {
                                                                     setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }));
-                                                                    setErrorsCustom((prev) => ({ ...prev, recognizedExpert: '' }));
+                                                                    setValue('recognizedExpert', e.target.value);
                                                                 }}
                                                                 maxLength={100}
                                                                 placeholder="우수전문가 입력"
-                                                                error={errorsCustom.recognizedExpert}
+                                                                error={errors.recognizedExpert?.message}
                                                             />
 
                                                             <FormField.Input
@@ -992,22 +976,19 @@ const ExpertListTable = () => {
                                                                 value={expertsAdditionalInfo.others || ''}
                                                                 onChange={(e) => {
                                                                     setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }));
-                                                                    setErrorsCustom((prev) => ({ ...prev, others: '' }));
+                                                                    setValue('others', e.target.value);
                                                                 }}
                                                                 maxLength={100}
                                                                 placeholder="기타 입력"
-                                                                error={errorsCustom.others}
+                                                                error={errors.others?.message}
                                                             />
                                                         </div>
 
                                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                                            <ListFormButton
-                                                                type="button"
-                                                                onClick={handelCloseDetail}
-                                                            />
-                                                            <UpdateFormButton type="button" text="저장" onClick={() => setIsSaveModalOpen(true)} />
+                                                            <ListFormButton type="button" onClick={handelCloseDetail} />
+                                                            <UpdateFormButton type="submit" text="저장" />
                                                         </div>
-                                                    </div>
+                                                    </form>
                                                 </TabPanel>
                                             </TabPanels>
                                         </TabGroup>
@@ -1053,9 +1034,7 @@ const ExpertListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton
-                                            handleCloseModal={handelCloseRejectModal}
-                                        />
+                                        <ModalCloseButton handleCloseModal={handelCloseRejectModal} />
                                         <ModalTitle title="반려 사유 입력" />
                                         <div className="p-4 sm:p-6">
                                             {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
@@ -1074,11 +1053,7 @@ const ExpertListTable = () => {
                                                 
                                             /> */}
                                             <div className="mt-4 flex justify-center gap-2 sm:mt-6">
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="취소"
-                                                    onClick={handelCloseRejectModal}
-                                                />
+                                                <ListFormButton type="button" text="취소" onClick={handelCloseRejectModal} />
                                                 <DeleteFormButton
                                                     type="button"
                                                     text="반려"
@@ -1094,7 +1069,7 @@ const ExpertListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-                
+
                 {/* 전문가 신청 승인 확인 모달 */}
                 <CheckModal
                     isOpen={isApproveModalOpen}
@@ -1105,7 +1080,7 @@ const ExpertListTable = () => {
                     title="전문가 신청 승인 확인"
                     message="전문가 신청을 승인하시겠습니까?"
                 />
-                
+
                 {/* 반려 확인 모달 */}
                 <CheckModal
                     isOpen={isRejectModalOpen}
