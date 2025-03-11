@@ -329,13 +329,13 @@ const AppConsultManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'compName',
             title: '기업명',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
@@ -347,52 +347,52 @@ const AppConsultManagerListTable = () => {
         {
             accessor: 'applicationTitle',
             title: <div style={{ textAlign: 'center' }}>신청주제</div>,
-            width: 150,
+            // width: 150,
             textAlign: 'left',
         },
         {
             accessor: 'createdDate',
             title: '신청일',
-            width: 75,
+            width: 125,
             textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'startDate',
             title: '자문일',
-            width: 75,
+            width: 125,
             textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'statusNm',
             title: '신청상태',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'progressStatusNm',
             title: '진행상태',
-            width: 75,
+            width: 125,
             textAlign: 'center',
         },
         {
             accessor: 'scheduleCnt',
             title: '자문횟수',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'cateNm',
             title: '구분',
-            width: 100,
+            width: 250,
             textAlign: 'center',
             render: (row) => <div className="text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
         {
             accessor: 'etc',
             title: '비고',
-            width: 50,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div
@@ -805,6 +805,7 @@ const AppConsultManagerListTable = () => {
     };
 
     const handleCreateSchedule = async () => {
+        console.log('selectedCnsutApp', cnsutScheduleRequest);
         await CreateSchedule();
         fetchCnsutSchedules(selectedCnsutApp.cnsutId);
         handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
@@ -1100,24 +1101,20 @@ const AppConsultManagerListTable = () => {
                                                                 <div className="border" ref={contentRef}>
                                                                     <div className="grid grid-cols-1 divide-y">
                                                                         <div className="flex">
-                                                                            <div className="flex w-28 items-center whitespace-nowrap border-r bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">
-                                                                                신청내용
-                                                                            </div>
-                                                                            <div>
+                                                                            <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-5 divide-x">
-                                                                                    <div className="bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">문서번호</div>
-                                                                                    <div className="col-span-4 p-2">{cnsutAppDetail?.cnsutDocumentNumber}</div>
-                                                                                </div>
-
-                                                                                <div className="grid grid-cols-5 divide-x">
-                                                                                    <div className="bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">신청목적</div>
-                                                                                    <div className="col-span-4 p-2 font-semibold">{cnsutAppDetail?.applicationTitle}</div>
-                                                                                </div>
-
-                                                                                <div className="grid grid-cols-5 divide-x">
-                                                                                    <div className="bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">자문내용구분</div>
-                                                                                    <div className="col-span-4 p-2">
-                                                                                        <div className="flex flex-wrap gap-4">
+                                                                                    <div className="col-span-5 divide-y">
+                                                                                        {[
+                                                                                            { label: '문서번호', value: cnsutAppDetail?.cnsutDocumentNumber || '' },
+                                                                                            { label: '신청목적', value: cnsutAppDetail?.applicationTitle || '' },
+                                                                                        ].map(({ label, value }, index) => (
+                                                                                            <div key={index} className="flex">
+                                                                                                <div className="flex w-28 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                                <div className="col-span-4 p-2">{value}</div>
+                                                                                            </div>
+                                                                                        ))}
+                                                                                        <div className="flex">
+                                                                                            <div className="flex w-28 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-bold">자문내용구분</div>
                                                                                             {[
                                                                                                 {
                                                                                                     label: '자문내용구분',
@@ -1128,7 +1125,7 @@ const AppConsultManagerListTable = () => {
                                                                                                 },
                                                                                             ].map((item, idx) => (
                                                                                                 <div className="flex flex-col md:flex-row md:items-center" key={`cnsutCate-${idx}`}>
-                                                                                                    <div className="flex flex-wrap gap-4">
+                                                                                                    <div className="flex flex-wrap gap-4 p-2">
                                                                                                         {item.options.map((option, index) => {
                                                                                                             return (
                                                                                                                 <label key={index} className="tta-checkbox">
@@ -1147,13 +1144,8 @@ const AppConsultManagerListTable = () => {
                                                                                                 </div>
                                                                                             ))}
                                                                                         </div>
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div className="grid grid-cols-5">
-                                                                                    <div className="bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">기술구분</div>
-                                                                                    <div className="col-span-4 border-l p-2">
-                                                                                        <div className="flex flex-wrap gap-4">
+                                                                                        <div className="flex">
+                                                                                            <div className="flex w-28 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-bold">기술구분</div>
                                                                                             {[
                                                                                                 {
                                                                                                     label: '기술구분',
@@ -1164,7 +1156,7 @@ const AppConsultManagerListTable = () => {
                                                                                                 },
                                                                                             ].map((item, idx) => (
                                                                                                 <div className="flex flex-col md:flex-row md:items-center" key={`mainCate-${idx}`}>
-                                                                                                    <div className="flex flex-wrap gap-4">
+                                                                                                    <div className="flex flex-wrap gap-4 p-2">
                                                                                                         {item.options.map((option, index) => {
                                                                                                             return (
                                                                                                                 <label key={index} className="tta-checkbox">
@@ -1183,10 +1175,9 @@ const AppConsultManagerListTable = () => {
                                                                                                 </div>
                                                                                             ))}
                                                                                         </div>
-                                                                                    </div>
-                                                                                    <div className="bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">세부기술구분</div>
-                                                                                    <div className="col-span-4 border-l p-2">
-                                                                                        <div className="flex flex-wrap gap-4">
+                                                                                        
+                                                                                        <div className="flex">
+                                                                                            <div className="flex w-28 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-bold">세부기술구분</div>
                                                                                             {[
                                                                                                 {
                                                                                                     label: '세부기술구분',
@@ -1199,7 +1190,7 @@ const AppConsultManagerListTable = () => {
                                                                                                 },
                                                                                             ].map((item, idx) => (
                                                                                                 <div className="flex flex-col md:flex-row md:items-center" key={`mainCate-${idx}`}>
-                                                                                                    <div className="flex flex-wrap gap-4">
+                                                                                                    <div className="flex flex-wrap gap-4 p-2">
                                                                                                         {item.value
                                                                                                             .filter((v) => v.subCateNm !== '기타')
                                                                                                             .map((subCate, index) => {
@@ -1239,95 +1230,48 @@ const AppConsultManagerListTable = () => {
                                                                                 </div>
 
                                                                                 <div className="grid grid-cols-5 divide-x border-t">
-                                                                                    <div className="row-span-2 flex items-center bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">신청사항</div>
+                                                                                    <div className="row-span-5 w-28 flex items-center bg-gray-100 p-2 font-bold">신청사항</div>
                                                                                     <div className="col-span-4 divide-y">
-                                                                                        <div className="grid grid-cols-2 divide-x">
-                                                                                            <div className="p-2">
-                                                                                                <div className="mb-2 font-semibold">자문희망일</div>
-                                                                                                <input
-                                                                                                    type="text"
-                                                                                                    className="form-input w-full"
-                                                                                                    value={
-                                                                                                        cnsutAppDetail?.desiredDateFirst && cnsutAppDetail?.desiredDateSecond
-                                                                                                            ? `${new Date(cnsutAppDetail.desiredDateFirst).toISOString().split('T')[0]} ~ ${
-                                                                                                                  new Date(cnsutAppDetail.desiredDateSecond).toISOString().split('T')[0]
-                                                                                                              }`
-                                                                                                            : ''
-                                                                                                    }
-                                                                                                    disabled={true}
-                                                                                                />
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="p-2">
-                                                                                            <div className="mb-2 font-semibold">참석 예정인원</div>
-                                                                                            <input
-                                                                                                type="text"
-                                                                                                className="form-input w-full"
-                                                                                                placeholder=""
-                                                                                                value={cnsutAppDetail?.expectedParticipantsCnt}
-                                                                                                disabled={true}
-                                                                                            />
-                                                                                        </div>
-                                                                                        <div className="p-2">
-                                                                                            <div className="mb-2 font-semibold">자문 신청 배경 및 목적</div>
-                                                                                            <textarea
-                                                                                                className="form-input w-full resize-none overflow-auto"
-                                                                                                rows={4}
-                                                                                                placeholder=""
-                                                                                                value={cnsutAppDetail?.applicationBackground}
-                                                                                                disabled={true}
-                                                                                            />
-                                                                                        </div>
-                                                                                        <div className="grid grid-cols-1">
-                                                                                            <div className="p-2">
-                                                                                                <div className="mb-2 font-semibold">자문요청사항</div>
-                                                                                                <textarea
-                                                                                                    className="form-textarea w-full"
-                                                                                                    rows={4}
-                                                                                                    placeholder=""
-                                                                                                    value={cnsutAppDetail?.requestDetails}
-                                                                                                    disabled={true}
-                                                                                                ></textarea>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="grid grid-cols-1">
-                                                                                            <div className="p-2">
-                                                                                                <div className="mb-2 font-semibold">
-                                                                                                    자문으로 기획 도는 구현하고자 하는 기술/제품/서비스 및 관련 표준
-                                                                                                </div>
-                                                                                                <textarea
-                                                                                                    className="form-textarea w-full"
-                                                                                                    rows={4}
-                                                                                                    placeholder=""
-                                                                                                    value={cnsutAppDetail?.targetTechStd}
-                                                                                                    disabled={true}
-                                                                                                ></textarea>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="grid grid-cols-1">
-                                                                                            <div className="p-2">
-                                                                                                <div className="mb-2 font-semibold">관련하여 추진중인 정부사업</div>
-                                                                                                <textarea
-                                                                                                    className="form-textarea w-full"
-                                                                                                    rows={2}
-                                                                                                    placeholder=""
-                                                                                                    value={cnsutAppDetail?.ongoingGovProjects}
-                                                                                                    disabled={true}
-                                                                                                ></textarea>
+                                                                                        <div className="flex">
+                                                                                            <div className="col-span-4 w-full flex-grow divide-y">
+                                                                                                {[
+                                                                                                    { label: '자문희망일', value: cnsutAppDetail?.desiredDateFirst && cnsutAppDetail?.desiredDateSecond
+                                                                                                        ? `${new Date(cnsutAppDetail.desiredDateFirst).toISOString().split('T')[0]} ~ ${
+                                                                                                              new Date(cnsutAppDetail.desiredDateSecond).toISOString().split('T')[0]
+                                                                                                          }`
+                                                                                                        : '' },
+                                                                                                    { label: '참석 예정인원', value: cnsutAppDetail?.expectedParticipantsCnt || '' },
+                                                                                                    { label: '자문 신청 배경 및 목적', value: cnsutAppDetail?.applicationBackground || '' },
+                                                                                                    {
+                                                                                                        label: '자문요청사항',
+                                                                                                        value: cnsutAppDetail?.requestDetails || '',
+                                                                                                    },
+                                                                                                    {
+                                                                                                        label: '자문으로 기획 도는 구현하고자 하는 기술/제품/서비스 및 관련 표준',
+                                                                                                        value: cnsutAppDetail?.targetTechStd || '',
+                                                                                                    },
+                                                                                                    { label: '관련하여 추진중인 정부사업', value: cnsutAppDetail?.ongoingGovProjects || '' },
+                                                                                                ].map(({ label, value }, index) => (
+                                                                                                    <div key={index} className="flex items-center">
+                                                                                                        <div className="w-28 col-span-1 flex-shrink-0 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                                        <div className="col-span-3 p-2">{value}</div>
+                                                                                                    </div>
+                                                                                                ))}
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
-                                                                                <div className="grid grid-cols-5 divide-x border-t">
-                                                                                    <div className="flex items-center bg-gray-100 p-2 text-body-sm font-bold md:text-body-md">자문 전문가</div>
-                                                                                    <div className="col-span-4 p-2">
-                                                                                        <input
-                                                                                            type="text"
-                                                                                            className="form-input w-full"
-                                                                                            placeholder=""
-                                                                                            value={cnsutAppDetail?.expertNm ?? '아직 전문가가 없습니다'}
-                                                                                            disabled={true}
-                                                                                        />
+
+                                                                                <div className="grid grid-cols-5 divide-x">
+                                                                                    <div className="col-span-5 divide-y">
+                                                                                        {[
+                                                                                            { label: '자문 전문가', value: cnsutAppDetail?.expertNm || '아직 전문가가 없습니다' },
+                                                                                        ].map(({ label, value }, index) => (
+                                                                                            <div key={index} className="flex">
+                                                                                                <div className="flex w-48 flex-shrink-0 items-center border-r border-t bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                                <div className="flex-grow border-t p-2">{value}</div>
+                                                                                            </div>
+                                                                                        ))}
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
@@ -1336,6 +1280,7 @@ const AppConsultManagerListTable = () => {
                                                                 </div>
                                                             </div>
                                                         </div>
+
                                                         <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
                                                             {/* <button
                                                                 type="button"
@@ -1531,10 +1476,10 @@ const AppConsultManagerListTable = () => {
                                                             <div className="border" ref={contentRef}>
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     <div className="flex">
-                                                                        <div className="flex w-28 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
+                                                                        {/* <div className="flex w-28 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div> */}
                                                                         <div className="w-full flex-1">
                                                                             <div className="grid grid-cols-5 divide-x">
-                                                                                <div className="row-span-2 bg-gray-100 p-2 font-bold">기업현황</div>
+                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-bold">기업현황</div>
                                                                                 <div className="col-span-4 divide-y">
                                                                                     {[
                                                                                         { label: '기업명', value: cnsutCompDetail?.compName || '' },
@@ -2273,7 +2218,7 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        {row.techMainCateList.map((item, index) => (
+                                                                        {row.techMainCateList?.map((item, index) => (
                                                                             <span key={index}>{item.mainCateNm}</span>
                                                                         ))}
                                                                     </div>
@@ -2370,7 +2315,7 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        {row.mainCateList.map((item, index) =>
+                                                                        {row.mainCateList?.map((item, index) =>
                                                                             index === row.mainCateList.length - 1 ? (
                                                                                 <span key={index}>{item.mainCateNm}</span>
                                                                             ) : (
