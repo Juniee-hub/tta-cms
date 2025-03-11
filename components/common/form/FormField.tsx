@@ -613,7 +613,7 @@ export const FormField = {
     },
 
     FileAttachmentForm: ({
-        label = "첨부파일",
+        label = '첨부파일',
         files,
         setFiles,
         setValue,
@@ -652,6 +652,10 @@ export const FormField = {
                     // Convert FileList to Array and add all selected files
                     const newFiles = Array.from(selectedFiles);
                     setFiles([...files, ...newFiles]);
+                    if (register && setValue) {
+                        register('files').onChange(e);
+                        setValue('files', [...files, ...newFiles]);
+                    }
                 }
 
                 if (setActiveDeleteFile) {
@@ -659,10 +663,6 @@ export const FormField = {
                 }
                 if (fileInputRef.current) {
                     fileInputRef.current.value = '';
-                }
-                if (register && setValue) {
-                    register('files').onChange(e);
-                    setValue('files', [...files, ...newFiles]);
                 }
             }
         };
@@ -800,7 +800,6 @@ export const FormField = {
                     register('file').onChange(e);
                     setValue('file', uploadedFile);
                 }
-
             }
         };
 
@@ -853,13 +852,13 @@ export const FormField = {
         );
     },
 
-    Checkbox: ({ 
-        label, 
-        options, 
-        onChange, 
-        error, 
-        className = '', 
-        required, 
+    Checkbox: ({
+        label,
+        options,
+        onChange,
+        error,
+        className = '',
+        required,
         minWidth = 'min-w-[6.25rem]',
         ...props
     }: {
