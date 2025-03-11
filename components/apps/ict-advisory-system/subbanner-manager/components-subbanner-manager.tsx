@@ -1,25 +1,27 @@
 'use client';
 
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
-import CheckModal from '@/components/common/modal/check-modal';
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
+import IconFilter from '@/components/common/icon/icon-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
-import { GetBannersRequestDTO, UpdateBannerRequestDTO } from '@/types/advisorySystem/parameters';
+import { CreateBannerRequestDTO, GetBannersRequestDTO, UpdateBannerRequestDTO } from '@/types/advisorySystem/parameters';
 import { Banners, GetBannerResponse } from '@/types/advisorySystem/types';
 import { CreateSubBannerSchema, CreateSubBannerType, UpdateSubBannerSchema, UpdateSubBannerType } from '@/types/apps/ict-advisory-system/subbanner-manager/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
+import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import { z } from 'zod';
 
 const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     bannerId: 0,
@@ -32,13 +34,6 @@ const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     imageInfoList: [],
     deleteFileIds: [],
 };
-
-const defaultFilters = {
-    title: '',
-    url: '',
-};
-
-let fixedFilters = defaultFilters;
 
 const SubbannerManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -53,9 +48,7 @@ const SubbannerManagerListTable = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [formData, setFormData] = useState(defaultFormData);
 
-    const [file, setFile] = useState<any>(null);
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const [deleteFileIds, setDeleteIds] = useState<any>([]);
+    const { postGetBanners, postGetBanner, postCreateBanner, postUpdateBanner, postDeleteBanner } = useApiAdvisorySystem();
 
     const {
         handleSubmit,
@@ -85,7 +78,7 @@ const SubbannerManagerListTable = () => {
             accessor: 'rowNum',
             title: '번호',
             textAlign: 'center',
-            width: 100,
+            width: 50,
         },
         {
             accessor: 'title',
@@ -93,46 +86,38 @@ const SubbannerManagerListTable = () => {
             textAlign: 'left',
             width: 200,
             render: (row) => (
-                <div className="text-left">
-                    {row.title}
-                </div>
+                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                //     {row.title as ReactNode}
+                // </div>
+                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title as ReactNode} />
             ),
         },
+        // {
+        //     accessor: 'bannerType',
+        //     title: '배너타입',
+        //     textAlign: 'center',
+        // width: 75,
+        // },
         {
             accessor: 'url',
             title: 'URL',
             textAlign: 'center',
-            width: 150,
+            width: 75,
             render: (row) => <div className="break-words text-center">{row.url}</div>,
         },
         {
             accessor: 'displayOrder',
             title: '표출 순서',
             textAlign: 'center',
-            width: 100,
+            width: 75,
         },
         {
             accessor: 'activeFlag',
             title: '표시 여부',
             textAlign: 'center',
-            width: 100,
+            width: 75,
         },
-        {
-            accessor: 'manage',
-            title: '관리',
-            textAlign: 'center',
-            width: 150,
-            render: (row) => (
-                <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {
-                        setSelectedBannerId(row.bannerId);
-                        setIsDeleteModalOpen(true);
-                    }} />
-                    <EditButton text="수정" onClick={() => handleRowClick(row)} />
-                </div>
-            ),
-        },
-    ] as DataTableColumn<Banners>[];
+    ];
 
     // 필터 상태 추가
     const [showFilters, setShowFilters] = useState(false);
@@ -141,10 +126,35 @@ const SubbannerManagerListTable = () => {
         url: '',
     });
 
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+    const resetFilters = () => {
+        setFilters({
+            title: '',
+            url: '',
+        });
+        setPage(1);
+        fetchGetBanners();
+    };
+
+    const handleSearch = () => {
+        if (page === 1) {
+            fetchGetBanners();
+        } else {
+            setPage(1);
+        }
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
     const fetchGetBanners = async () => {
         const request: GetBannersRequestDTO = {
-            title: fixedFilters.title,
-            url: fixedFilters.url,
+            title: filters.title,
+            url: filters.url,
         };
 
         try {
@@ -168,13 +178,9 @@ const SubbannerManagerListTable = () => {
         } catch (error) {
             console.error(error);
         }
-        setModal(true);
     };
 
     const handleCreateBanner = async () => {
-
-        setIsCreateModalOpen(false);
-
         const request = {
             siteCodeId: formData.siteCodeId,
             title: formData.title,
@@ -184,54 +190,48 @@ const SubbannerManagerListTable = () => {
         };
 
         try {
-            await postCreateBanner(file, request);
+            await postCreateBanner(selectedFile, request);
+            setModal(false);
+            fetchGetBanners();
+            handleResetData();
         } catch (error) {
             console.error(error);
         }
-        setModal(false);
-        fetchGetBanners();
-        handleResetData();
     };
 
     const handleUpdateBanner = async () => {
-
-        setIsUpdateModalOpen(false);
-
         const request = {
             bannerId: formData.bannerId,
             title: formData.title,
             url: formData.url,
             activeFlag: formData.activeFlag,
             displayOrder: formData.displayOrder,
-            deleteFileIds: deleteFileIds?.map((id) => parseInt(id)),
+            deleteFileIds: formData.deleteFileIds,
         };
 
         try {
-            await postUpdateBanner(file, request);
+            await postUpdateBanner(selectedFile, request);
+            setModal(false);
+            fetchGetBanners();
+            handleResetData();
         } catch (error) {
             console.error(error);
         }
-        setModal(false);
-        fetchGetBanners();
-        handleResetData();
     };
 
-    const handleDeleteBanner = async (bannerId: number) => {
-
-        setIsDeleteModalOpen(false);
-
+    const handleDeleteBanner = async () => {
         const request = {
-            bannerId: bannerId,
+            bannerId: formData.bannerId,
         };
 
         try {
             await postDeleteBanner(request);
+            setModal(false);
+            fetchGetBanners();
+            handleResetData();
         } catch (error) {
             console.error(error);
         }
-        setModal(false);
-        fetchGetBanners();
-        handleResetData();
     };
 
     const handleResetData = () => {
@@ -241,8 +241,17 @@ const SubbannerManagerListTable = () => {
         // setErrors({});
     };
 
+    useEffect(() => {
+        fetchGetBanners();
+    }, [page]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
+
     const handleRowClick = (row: Banners) => {
         setIsEditMode(true);
+        setModal(true);
         getBannerInfo(row.bannerId);
     };
 
@@ -251,12 +260,10 @@ const SubbannerManagerListTable = () => {
         setModal(true);
     };
 
-    const handleDeleteImage = () => {
-        setFile(null);
-        setImagePreview(null);
-        const deleteIdList = formData.imageInfoList?.map((image) => image.imageApi.split('/').pop() || '0');
-        setDeleteIds([...deleteFileIds, ...deleteIdList]);
-    };
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedFile(file);
 
             // 편집 모드이고 기존 이미지가 있는 경우
             if (isEditMode && formData.imageInfoList?.[0]) {
@@ -289,45 +296,92 @@ const SubbannerManagerListTable = () => {
         }
     };
 
-    const handleSearch = () => {
-        fixedFilters = {
-            title: filters.title,
-            url: filters.url,
-        };
-
-        if (page === 1) {
-            fetchGetBanners();
+    const handleDeleteImage = () => {
+        if (isEditMode && formData.imageInfoList?.[0]) {
+            // 기존 이미지를 삭제하는 경우 deleteFileIds에 추가
+            setFormData({
+                ...formData,
+                deleteFileIds: [...formData.deleteFileIds, parseInt(formData.imageInfoList[0].imageApi.split('/').pop() || '0')],
+                imageInfoList: [],
+            });
         } else {
-            setPage(1);
+            // 새로 업로드한 이미지를 삭제하는 경우
+            setSelectedFile(null);
+            setFormData({
+                ...formData,
+                imageInfoList: [],
+            });
+        }
+
+        // 파일 입력창 초기화
+        const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+        if (fileInput) {
+            fileInput.value = '';
         }
     };
-
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
-            handleSearch();
-        }
-    };
-
-    useEffect(() => {
-        fetchGetBanners();
-    }, [page]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-5">
-                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                        <TextFilter label="배너명" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
-                        <TextFilter label="URL" value={filters.url} onChange={(value) => setFilters({ ...filters, url: value })} placeholder="URL 검색어 입력" onKeyPress={handleKeyPress} />
-                    </SearchFilter>
+                    <div className="flex flex-wrap gap-4">
+                        <button type="button" className={`tta-btn tta-btn--md ${showFilters ? 'tta-btn-open' : 'tta-btn-secondary'}`} onClick={() => setShowFilters(!showFilters)}>
+                            <IconFilter />
+                            {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                        </button>
+
+                        {showFilters && (
+                            <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                                        <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">제목</label>
+                                        <input
+                                            type="text"
+                                            className="form-input flex-1"
+                                            value={filters.title}
+                                            onChange={(e) => setFilters({ ...filters, title: e.target.value })}
+                                            onKeyPress={handleKeyPress}
+                                            placeholder="제목 검색어 입력"
+                                        />
+                                    </div>
+
+                                    <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                                        <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">URL</label>
+                                        <input
+                                            type="text"
+                                            className="form-input flex-1"
+                                            value={filters.url}
+                                            onChange={(e) => setFilters({ ...filters, url: e.target.value })}
+                                            onKeyPress={handleKeyPress}
+                                            placeholder="URL 검색어 입력"
+                                        />
+                                    </div>
+
+                                    <div className="mt-4 flex justify-end gap-2">
+                                        <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                            초기화
+                                        </button>
+                                        <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            검색
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
-
+                {/* <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleCreate}>
+                        등록
+                    </button>
+                </div> */}
                 <RegisterButton onClick={handleCreate} />
-
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal} as={Fragment}>
@@ -501,26 +555,6 @@ const SubbannerManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-
-                {/* 등록 확인 모달 */}
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateBanner} type="create" />
-
-                {/* 수정 확인 모달 */}
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateBanner} type="update" />
-
-                {/* 삭제 확인 모달 */}
-                <CheckModal
-                    isOpen={isDeleteModalOpen}
-                    onClose={() => setIsDeleteModalOpen(false)}
-                    onConfirm={() => {
-                        if (selectedBannerId) {
-                            handleDeleteBanner(selectedBannerId);
-                            setSelectedBannerId(null);
-                            setIsDeleteModalOpen(false);
-                        }
-                    }}
-                    type="delete"
-                />
             </>
         </div>
     );
