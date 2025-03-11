@@ -1,25 +1,23 @@
 'use client';
 
-import { Dialog, Transition } from '@headlessui/react';
-import { DataTableColumn } from 'mantine-datatable';
-import { Fragment, ReactNode, useEffect, useState } from 'react';
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { Notices } from '@/types/advisorySystem/types';
-import { GetNoticeResponse } from '@/types/advisorySystem/types';
-import { CreateNoticeRequestDTO, UpdateNoticeRequestDTO } from '@/types/advisorySystem/parameters';
-import { CreateNoticeRequestDTOSchema, CreateNoticeRequestSchema, UpdateNoticeRequestDTOSchema, UpdateNoticeRequestSchema } from '@/types/apps/ict-advisory-system/announcement/schema';
-import { FormField } from '@/components/common/form/FormField';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import RegisterButton from '@/components/common/datatable/register-button';
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { CreateNoticeRequestDTO, UpdateNoticeRequestDTO } from '@/types/advisorySystem/parameters';
+import { GetNoticeResponse, Notices } from '@/types/advisorySystem/types';
+import { CreateNoticeRequestDTOSchema, CreateNoticeRequestSchema, UpdateNoticeRequestDTOSchema, UpdateNoticeRequestSchema } from '@/types/apps/ict-advisory-system/announcement/schema';
+import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import CheckModal from '@/components/common/modal/check-modal';
-import { UnderlineButton } from '@/components/common/datatable/button';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -63,8 +61,10 @@ const AnnouncementListTable = () => {
     
     const [formData, setFormData] = useState<GetNoticeResponse & UpdateNoticeRequestDTO>(defaultFormData);
     const [isEdit, setIsEdit] = useState(false);
+
     const [files, setFiles] = useState<File[]>([]);
-    const [activeDeleteFile, setActiveDeleteFile] = useState<boolean>(false);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -137,15 +137,23 @@ const AnnouncementListTable = () => {
         setFormData((prev) => ({ ...prev, [id]: value }));
     };
 
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
     const handleReset = () => {
         const resetFilters = {
             searchType: cols[0].accessor,
             keyword: '',
         };
+        setFiles([]);
+        setDeleteFileIds([]);
         setFilters(resetFilters);
         fixedFilter = defaultFilter;
         setPage(1);
         fetchGetNotices();
+        reset();
     };
 
     const fetchGetNotices = async () => {
@@ -166,7 +174,9 @@ const AnnouncementListTable = () => {
     const fetchGetNotice = async (boardId: number) => {
         try {
             const response = await postGetNotice({ boardId });
-            setFormData({ ...response, deleteFileIds: [], showFlag: '' });
+            setFormData({ ...response, deleteFileIds: [], showFlag: 'Y' });
+            reset({ ...response, deleteFileIds: [], showFlag: 'Y', files: response?.fileInfoResDTOs });
+            setFiles(response?.fileInfoResDTOs?.map(({ fileName, fileId }) => Object.assign({ fileId, fileName })) || []);
             setIsEdit(true);
             setModal(true);
             setFiles(response.fileInfoResDTOs? response.fileInfoResDTOs : [] );
@@ -214,7 +224,7 @@ const AnnouncementListTable = () => {
             boardId: formData.boardId,
             title: formData.title,
             content: formData.content,
-            deleteFileIds: formData.deleteFileIds,
+            deleteFileIds: deleteFileIds,
             showFlag: formData.showFlag,
         };
 
@@ -256,38 +266,22 @@ const AnnouncementListTable = () => {
     };
 
     const handleRegisterClick = () => {
+        setModal(true);
+        setIsEdit(false);
         handleResetForm();
-        setIsAnswerEditing(true);
     };
 
     const handleResetForm = () => {
         setFormData(defaultFormData);
         setFiles([]);
+        setDeleteFileIds([]);
         setIsEdit(false);
-    };
-
-    const handleFileDelete = (fileId: number) => {
-        setFormData((prev) => ({
-            ...prev,
-            fileInfoResDTOs: prev.fileInfoResDTOs.filter((file) => file.fileId !== fileId),
-            deleteFileIds: [...prev.deleteFileIds, fileId],
-        }));
-
-        const updatedFiles = files.filter((file) => file.fileId !== fileId);
-        setFiles(updatedFiles);
-
-        setValue('files', updatedFiles);
-
-        console.log('Updated deleteFileIds:', formData.deleteFileIds);
+        reset();
     };
 
     useEffect(() => {
         fetchGetNotices();
     }, [page, pageSize]);
-
-    useEffect(() => {
-        console.log(files);
-    }, [files]);
 
     const handleSearch = () => {
         fixedFilter = {
@@ -315,23 +309,6 @@ const AnnouncementListTable = () => {
         setPage(1);
         fetchGetNotices();
     };
-
-    const handleCloseModal = () => {
-        setModal(false);
-        setIsAnswerEditing(false);
-        setTimeout(() => {
-            handleResetForm();
-            setFiles([]);
-            setActiveDeleteFile(false);
-            setIsEdit(false);
-            reset({});
-        }, 100);
-    };
-
-
-    useEffect(() => {
-        console.log('Validation Errors:', errors);
-    }, [errors]);
 
     return (
         <div className="panel mt-6">
@@ -395,189 +372,82 @@ const AnnouncementListTable = () => {
                                                 handleResetForm();
                                             }}
                                         />
-                                        <ModalTitle title="공지사항 세부 사항" />
+                                        <ModalTitle title={isEdit ? '공지사항 세부 사항' : '공지사항 등록'} />
 
-                                        <form onSubmit={onSubmit}>
-                                            <FormField.Input
-                                                label="제목"
-                                                id="title"
-                                                value={formData.title}
-                                                count={false}
-                                                placeholder="공지사항 제목"
-                                                onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                required
-                                                error={errors.title?.message}
-                                            />
-
-                                            <FormField.DatePicker
-                                                label="등록일"
-                                                value={formData.createdDate ? formData.createdDate.split('T')[0] : ''}
-                                                onChange={() => {}}
-                                                readOnly
-                                            />
-
-                                            <FormField.Radio
-                                                label="게시 여부"
-                                                name="showFlag"
-                                                options={[
-                                                    { label: '활성화', value: 'Y' },
-                                                    { label: '비활성화', value: 'N' },
-                                                ]}
-                                                value={formData.showFlag as 'Y' | 'N'}
-                                                onChange={(value) => {
-                                                    setFormData((prev) => ({ ...prev, showFlag: value }));
-                                                    setValue('showFlag', value);
-                                                }}
-                                                error={errors.showFlag?.message}
-                                            />
-
-                                            <FormField.WebEditor
-                                                label="공지사항 상세"
-                                                id="content"
-                                                value={formData.content}
-                                                onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-                                                site="cnsut"
-                                                editorConfig={{
-                                                    id: 'content',
-                                                    initData: formData.content,
-                                                }}
-                                            />
-
-                                            <FormField.FileAttachmentForm
-                                                label="첨부파일"
-                                                files={files}
-                                                setFiles={setFiles}
-                                                activeDeleteFile={activeDeleteFile}
-                                                setActiveDeleteFile={setActiveDeleteFile}
-                                                handleSetFileDeleteIds={handleFileDelete}
-                                                required={true}
-                                            />
-
-                                            <div className="mt-4 flex items-center justify-end gap-2">
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="목록"
-                                                    onClick={() => {
-                                                        setModal(false);
+                                        <div className="pt-4">
+                                            <form onSubmit={onSubmit}>
+                                                <FormField.Input
+                                                    label="제목"
+                                                    id="title"
+                                                    value={formData.title}
+                                                    placeholder="공지사항 제목"
+                                                    onChange={(e) => {
+                                                        handleInputChange(e);
+                                                        setValue('title', e.target.value);
                                                     }}
+                                                    required
+                                                    maxLength={100}
+                                                    error={errors.title?.message}
                                                 />
-                                                <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
-                                                <UpdateFormButton type="submit" />
-                                            </div>
-                                        </form>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
+                                                {isEdit && (
+                                                    <div className="mb-4 items-center gap-4 sm:flex ">
+                                                        <FormField.Input label="등록일" id="createdDate" value={formData.createdDate ? formData.createdDate.split('T')[0] : ''} readOnly />
+                                                        <FormField.Input label="등록일" id="creator" value={formData.creator} readOnly />
+                                                    </div>
+                                                )}
 
-                <Transition appear show={isAnswerEditing} as={Fragment}>
-                    <Dialog
-                        as="div"
-                        open={isAnswerEditing}
-                        onClose={handleCloseModal}
-                    >
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 py-6 text-black dark:text-white-dark md:px-10 lg:px-20">
-                                        <ModalCloseButton
-                                            handleCloseModal={() => {
-                                                setIsAnswerEditing(false);
-                                                handleResetForm();
-                                            }}
-                                        />
-                                        <ModalTitle title="공지사항 등록" />
-                                        <form onSubmit={onSubmit}>
-                                            <FormField.Input
-                                                label="제목"
-                                                id="title"
-                                                value={formData.title}
-                                                placeholder="공지사항 제목"
-                                                onChange={(e) => {
-                                                    handleInputChange(e);
-                                                    setValue('title', e.target.value);
-                                                }}
-                                                required
-                                                maxLength={100}
-                                                error={errors.title?.message}
-                                            />
+                                                <FormField.Radio
+                                                    label="게시 여부"
+                                                    name="showFlag"
+                                                    options={[
+                                                        { label: '활성화', value: 'Y' },
+                                                        { label: '비활성화', value: 'N' },
+                                                    ]}
+                                                    value={formData.showFlag as 'Y' | 'N'}
+                                                    onChange={(value) => setFormData((prev) => ({ ...prev, showFlag: value }))}
+                                                    error={errors.showFlag?.message}
+                                                />
 
-                                            <FormField.Radio
-                                                label="게시 여부"
-                                                name="showFlag"
-                                                options={[
-                                                    { label: '활성화', value: 'Y' },
-                                                    { label: '비활성화', value: 'N' },
-                                                ]}
-                                                value={formData.showFlag as 'Y' | 'N'}
-                                                onChange={(value: 'Y' | 'N') => {
-                                                    setFormData((prev) => {
-                                                        if (!prev) return prev;
-                                                        return {
-                                                            ...prev,
-                                                            showFlag: value,
-                                                        };
-                                                    });
-                                                    setValue('showFlag', value);
-                                                }}
-                                                error={errors.showFlag?.message}
-                                            />
-
-                                            <FormField.WebEditor
-                                                label="공지사항 상세"
-                                                id="content"
-                                                value={formData.content}
-                                                onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-                                                site="cnsut"
-                                                editorConfig={{
-                                                    id: 'content',
-                                                    initData: formData.content,
-                                                }}
-                                            />
-
-                                            <FormField.FileAttachmentForm
-                                                label="첨부파일"
-                                                files={files}
-                                                setFiles={setFiles}
-                                                activeDeleteFile={activeDeleteFile}
-                                                setActiveDeleteFile={setActiveDeleteFile}
-                                                handleSetFileDeleteIds={handleFileDelete}
-                                                required={true}
-                                            />
-
-                                            <div className="mt-4 flex items-center justify-end gap-2">
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="취소"
-                                                    onClick={() => {
-                                                        setIsAnswerEditing(false);
-                                                        handleResetForm();
+                                                <FormField.WebEditor
+                                                    label="공지사항 상세"
+                                                    site="cnsut"
+                                                    name="content"
+                                                    value={formData.content || ''}
+                                                    editorConfig={{
+                                                        id: 'content',
+                                                        initData: formData.content || '',
                                                     }}
+                                                    required
+                                                    error={errors.content?.message}
+                                                    setValue={setValue}
                                                 />
-                                                <CreateFormButton type="submit" text="등록" />
-                                            </div>
-                                        </form>
+
+                                                <FormField.FileAttachmentForm
+                                                    files={files}
+                                                    setFiles={setFiles}
+                                                    activeDeleteFile={activeDeleteFile}
+                                                    setActiveDeleteFile={setActiveDeleteFile}
+                                                    handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                    error={errors.files?.message}
+                                                    required={true}
+                                                    accept="image/*"
+                                                    register={register}
+                                                    setValue={setValue}
+                                                />
+
+                                                <div className="mt-4 flex items-center justify-end gap-2">
+                                                    <ListFormButton
+                                                        type="button"
+                                                        text="목록"
+                                                        onClick={() => {
+                                                            setModal(false);
+                                                        }}
+                                                    />
+                                                    {isEdit && <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />}
+                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" text="저장" />}
+                                                </div>
+                                            </form>
+                                        </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

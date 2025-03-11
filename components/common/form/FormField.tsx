@@ -1,18 +1,16 @@
-import Select from 'react-select';
-import { InputHTMLAttributes, TextareaHTMLAttributes, useState, useRef } from 'react';
-import { getOracleLength, truncateByteLength } from '@/utils/string';
+import { FileAttachmentButton } from '@/components/common/button/file';
+import DatePicker from '@/components/common/datepicker/date-picker';
 import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
-import { DEXT5Editor } from 'dext5editor-react';
-import DatePicker from '@/components/common/datepicker/date-picker';
-import { IconPhoto } from '@tabler/icons-react';
-import { IconFileSpreadsheet } from '@tabler/icons-react';
-import { IconFile } from '@tabler/icons-react';
-import Image from 'next/image';
-import { ChangeEvent } from 'react';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
-import { UseFormSetValue } from 'react-hook-form';
+import { removeHtmlTags } from '@/lib/utils';
 import { OptionSelectItem, selectStyles } from '@/utils/select';
+import { getOracleLength, truncateByteLength } from '@/utils/string';
+import { IconFile, IconFileSpreadsheet, IconPhoto } from '@tabler/icons-react';
+import { DEXT5Editor } from 'dext5editor-react';
+import Image from 'next/image';
+import { ChangeEvent, InputHTMLAttributes, TextareaHTMLAttributes, useEffect, useRef, useState } from 'react';
+import { UseFormSetValue } from 'react-hook-form';
+import Select from 'react-select';
 
 interface BaseFieldProps {
     label: string;
@@ -60,6 +58,7 @@ interface WebEditorFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
     editorConfig: WebEditorConfig;
     minWidth?: string;
     site?: string;
+    setValue?: UseFormSetValue<any>;
 }
 
 interface SelectFieldProps extends BaseFieldProps {
@@ -96,6 +95,8 @@ interface FileAttachmentFormProps {
     label?: string;
     files: any[];
     setFiles: (files: any[]) => void;
+    register?: any;
+    setValue?: UseFormSetValue<any>;
     setActiveDeleteFile?: (active: boolean) => void;
     activeDeleteFile?: boolean;
     handleSetFileDeleteIds?: (fileId: number) => void;
@@ -142,7 +143,7 @@ const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 
 const ErrorMessage = ({ message }: { message?: string }) =>
     message ? (
-        <span className="mt-1 inline-flex gap-1 text-sm text-red-500 items-center">
+        <span className="mt-1 inline-flex items-center gap-1 text-sm text-red-500">
             <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                     d="M1.33337 7.99984C1.33337 11.6817 4.31814 14.6665 8.00004 14.6665C11.6819 14.6665 14.6667 11.6817 14.6667 7.99984C14.6667 4.31794 11.6819 1.33317 8.00004 1.33317C4.31814 1.33317 1.33337 4.31794 1.33337 7.99984Z"
@@ -195,7 +196,6 @@ export const FormField = {
                         <ErrorMessage message={error} />
                         {(props.type === 'text' || !props.type) && count && <CharacterCount current={length} max={maxLength} />}
                     </div>
-                    
                 </div>
             </div>
         );
@@ -240,7 +240,7 @@ export const FormField = {
         );
     },
 
-    WebEditor: ({ label, error, className = '', required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', ...props }: WebEditorFieldProps) => {
+    WebEditor: ({ label, error, className = '', setValue, required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', ...props }: WebEditorFieldProps) => {
         const config =
             site == 'portal'
                 ? {
@@ -251,6 +251,25 @@ export const FormField = {
                       HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
                       ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
                   };
+
+        useEffect(() => {
+            let previousContent = '';
+            // Function to capture value on changes
+            const handleValueChange = () => {
+                const content = (window as any).DEXT5?.getBodyValue('content');
+                if (content !== previousContent && setValue) {
+                    previousContent = content;
+                    setValue(editorConfig.id, removeHtmlTags(content));
+                }
+            };
+
+            // Add a periodic check to simulate `onChange`
+            const interval = setInterval(() => {
+                handleValueChange();
+            }, 500);
+
+            return () => clearInterval(interval); // Clean up on unmount
+        }, []);
 
         return (
             <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
@@ -541,6 +560,8 @@ export const FormField = {
         label = "첨부파일",
         files,
         setFiles,
+        setValue,
+        register,
         setActiveDeleteFile,
         handleSetFileDeleteIds,
         className = '',
@@ -583,11 +604,18 @@ export const FormField = {
                 if (fileInputRef.current) {
                     fileInputRef.current.value = '';
                 }
+                if (register && setValue) {
+                    register('files').onChange(e);
+                    setValue('files', [...files, ...newFiles]);
+                }
             }
         };
 
         const handleRemoveFile = (indexToRemove: number) => {
             setFiles([...files.filter((_, index) => index !== indexToRemove)]);
+            if (setValue) {
+                setValue('files', [...files.filter((_, index) => index !== indexToRemove)]);
+            }
             if (files.length - 1 === 0) {
                 if (setActiveDeleteFile) {
                     setActiveDeleteFile(false);
@@ -647,7 +675,8 @@ export const FormField = {
                 <div className={`mb-4 items-start justify-start gap-4 sm:flex ${className}`}>
                     <div className={`${minWidth} shrink-0 md:pt-2`}></div>
                     <div className="flex flex-wrap items-center gap-2">
-                        {files.length > 0 && !showFileName &&
+                        {files.length > 0 &&
+                            !showFileName &&
                             files.map((file: any, index: number) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                     {getFileIcon(file.fileName || file.name || file.imageName)}
