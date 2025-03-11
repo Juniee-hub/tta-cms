@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
 export const CreateModelDataSchema = z.object({
-    techDivId: z.number()
+    techDivId: z.number({
+        required_error: "기술분야를 입력해주세요."
+    })
         .min(1, "기술분야값은 1보다 작을 수 없습니다.")
         .max(9223372036854775807, "기술분야값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(value => value !== null, { message: "기술분야를 입력해주세요." }),
+        .refine(value => value !== 0, { message: "기술분야를 입력해주세요." }),
 
     color: z.string()
         .min(1, "색상은 1자 이상이어야 합니다.")
@@ -14,6 +16,8 @@ export const CreateModelDataSchema = z.object({
     activeFlag: z.string()
         .min(1, '활성화 여부를 입력해주세요')
         .regex(/^([YN])$/, "활성화 여부는 Y 또는 N 값만 허용합니다."),
+    csvfile: z.any().refine((file) => file, 'CSV 파일이 없습니다.'),
+    iconfile: z.any().refine((file) => file, '아이콘 이미지 파일이 없습니다.'),
 });
 
 export const UpdateViewModelSchema = z.object({
