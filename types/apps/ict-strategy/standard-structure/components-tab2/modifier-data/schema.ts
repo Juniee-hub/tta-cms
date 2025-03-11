@@ -38,9 +38,15 @@ export const UpdateEntrySchema = z.object({
         .min(1, "채택연도를 입력해주세요.")
         .max(200, "채택연도는 200자 이내여야 합니다."),
 
-    fusionService: z.number()
+    fusionService: z.union([
+    z.number()
         .min(1, "융합서비스값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "융합서비스값은 9223372036854775807보다 클 수 없습니다.")
+        .max(9223372036854775807, "융합서비스값은 9223372036854775807보다 클 수 없습니다."),
+    z.string()
+])
+    .nullable()
+    .optional()
+    .refine(val => val !== null && val !== undefined, { message: "융합서비스 값을 입력해주세요." }),
 });
 
 // Type for UpdateEntryReqDTO
