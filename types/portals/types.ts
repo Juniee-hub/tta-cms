@@ -608,6 +608,26 @@ export interface CMSMenuItem {
     outFlag: string;
 }
 
+export interface CMSMenuAuthItem {
+    upMenuId: number;
+    menuId: number;
+    menuName: string;
+    displayOrder: number;
+    activeFlag: string;
+    accessAuthedFlag: string;
+    hasContentFlag: string;
+}
+
+export interface UserMenuItem {
+    upMenuId: number;
+    menuId: number;
+    menuName: string;
+    displayOrder: number;
+    activeFlag: string;
+    accessAuthedFlag: string;
+    hasContentFlag: string;
+}
+
 export interface GetMenuDetailsResponse {
     cmsMenuId: number;
     cmsMenuNmKr: string;
@@ -743,4 +763,23 @@ export interface GetSystemErrorLogResponse {
     reason: string;
     createdDate: string;
     stackTrace: string;
+}
+
+export interface Codes {
+    codeId: number;
+    upCodeId: number;
+    codeLevel: number;
+    codeName: string;
+    activeFlag: string;
+    displayOrder: number;
+}
+
+export interface Code {
+    upCodeId: number;
+    upCodeName: string;
+    codeId: number;
+    codeLevel: number;
+    displayOrder: number;
+    activeFlag: string;
+    codeName: string;
 }

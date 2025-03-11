@@ -1,479 +1,479 @@
 'use client';
 
-import { IRootState } from '@/store';
-import { Dialog, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { ReactSortable } from 'react-sortablejs';
-import 'flatpickr/dist/flatpickr.css';
-import RegisterButton from '@/components/common/datatable/register-button';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
+import { useEffect, useState, useCallback, Fragment } from 'react';
 import { FormField } from '@/components/common/form/FormField';
-import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
-import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton } from '@/components/common/button/form';
+import { useApiPortals } from '@/services/icts';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { Dialog, Transition } from '@headlessui/react';
+import { ModalTitle } from '@/components/common/title/modal-title';
+import { ModalCloseButton } from '@/components/common/title/modal-title';
 import CheckModal from '@/components/common/modal/check-modal';
+import { GetCodesRequest } from '@/types/parameters';
 
-interface Data {
-    id: number;
-    category: string;
-    policyName: string;
-    createdDate: string;
+interface Code {
+    codeId: number;
+    upCodeId: number | null;
+    upCodeName: string | null;
+    codeName: string;
+    displayOrder: number;
+    activeFlag: string;
+    codeLevel: string;
+    subCodes?: Code[];
 }
 
-const rowData = [
-    {
-        id: 1,
-        category: '로드맵/전략맵',
-        policyName: '2024년도 로드맵/전략맵',
-        createdDate: '2023-12-01',
-    },
-    {
-        id: 2,
-        category: '로드맵/전략맵',
-        policyName: '2023년도 로드맵/전략맵',
-        createdDate: '2022-12-01',
-    },
-    {
-        id: 3,
-        category: '로드맵/전략맵',
-        policyName: '2022년도 로드맵/전략맵',
-        createdDate: '2021-12-01',
-    },
-    {
-        id: 4,
-        category: '로드맵/전략맵',
-        policyName: '2021년도 로드맵/전략맵',
-        createdDate: '2020-12-01',
-    },
-    {
-        id: 5,
-        category: '활용맵',
-        policyName: '2024년도 활용맵',
-        createdDate: '2023-12-01',
-    },
-    {
-        id: 6,
-        category: '활용맵',
-        policyName: '2023년도 활용맵',
-        createdDate: '2022-12-01',
-    },
-    {
-        id: 7,
-        category: '활용맵',
-        policyName: '2022년도 활용맵',
-        createdDate: '2021-12-01',
-    },
-    {
-        id: 8,
-        category: '활용맵',
-        policyName: '2021년도 활용맵',
-        createdDate: '2020-12-01',
-    },
-];
-
-interface CategoryItem {
-    id: number;
-    orderIndex: number;
-    category: string;
-    isActive: boolean;
+const defaultCreateFormData = {
+    codeName: '',
+    upCodeId: '',
+    activeFlag: 'Y',
 }
 
-const items1: CategoryItem[] = [
-    { id: 1, orderIndex: 1, category: '카테고리명을 입력해주세요', isActive: true },
-    { id: 2, orderIndex: 2, category: '카테고리명을 입력해주세요', isActive: false },
-    { id: 3, orderIndex: 3, category: '카테고리명을 입력해주세요', isActive: true },
-];
+type ActiveFlagType = 'Y' | 'N';
 
-const defaultFilters = {
-    activeFlag: '',
-    category: '',
-    surveyName: '',
-};
+export default function CodeManagerICT() {
+    const { postGetCodes, postCreateCode, postUpdateCode, postDeleteCode, postUpdateCodeDisplayOrder } = useApiPortals();
+    const [menuDataOriginal, setMenuDataOriginal] = useState<Code[]>([]);
+    const [menuData, setMenuData] = useState<Code[]>([]);
+    const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
+    const [selectedMenu, setSelectedMenu] = useState<Code | null>(null);
+    const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+    const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
 
-const activeflags = [
-    { accessor: '', title: '전체' },
-    { accessor: 'Y', title: '활성' },
-    { accessor: 'N', title: '비활성' },
-];
+    // 각 필드별 상태 추가
+    const [upCodeId, setUpCodeId] = useState<string>('');
+    const [codeId, setCodeId] = useState<string>('');
+    const [codeName, setCodeName] = useState('');
+    const [displayOrder, setDisplayOrder] = useState<string>('');
+    const [activeFlag, setActiveFlag] = useState<ActiveFlagType>('Y');
 
-// 고정 필터 추가
-let fixedFilters = defaultFilters;
-
-const CodeManagerICT = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
-    const [search, setSearch] = useState('');
-    const [showDialog, setShowDialog] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<Data | null>(null);
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const [isEdit, setIsEdit] = useState(false);
-    const [modalDel, setModalDel] = useState(false);
-    const [handler2, setHandler2] = useState(items1);
-    const [deleteId, setDeleteId] = useState<number | null>(null);
-
+    // 확인 모달 상태
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [rowIdDel, setRowIdDel] = useState<number | null>(null);
 
-    const [checkboxes, setCheckboxes] = useState({
-        '로드맵/전략맵': false,
-        활용맵: false,
-    });
-
-    const [formData, setFormData] = useState({
-        policyName: '',
-    });
-
-    const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
-    const [filters, setFilters] = useState(defaultFilters);
-
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { id, value } = e.target;
-        setFormData((prev) => ({
+    const toggleDropdown = useCallback((section: number) => {
+        setOpenSections((prev) => ({
             ...prev,
-            [id]: value,
+            [section]: !prev[section],
         }));
-    };
+    }, []);
 
-    const handleCheckboxChangeDropdown = (option) => {
-        setCheckboxes((prev) => ({
-            ...prev,
-            [option]: !prev[option],
-        }));
-    };
+    const buildTreeStructure = (codes: Code[]): Code[] => {
+        const codeMap: Record<number, Code> = {};
+        const rootCodes: Code[] = [];
 
-    useEffect(() => {
-        if (isEdit && !selectedDate) {
-            setSelectedDate(new Date());
-        }
-    }, [isEdit]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize, search]);
-
-    useEffect(() => {
-        const filteredData = rowData.filter((item) => item.policyName.toLowerCase().includes(search.toLowerCase()));
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData(filteredData.slice(from, to));
-    }, [page, pageSize, search]);
-
-    const openEditDialog = (row: Data) => {
-        setSelectedRow(row);
-        setFormData({
-            ...formData,
-            policyName: row.policyName,
+        // 모든 코드를 map에 저장합니다.
+        codes.forEach(code => {
+            codeMap[code.codeId] = { ...code, subCodes: [] };
         });
-        setIsEdit(true);
-        setShowDialog(true);
+
+        // 각 코드를 순회하며 부모 코드에 subCodes로 추가합니다.
+        codes.forEach(code => {
+            if (code.upCodeId !== null && codeMap[code.upCodeId]) {
+                codeMap[code.upCodeId].subCodes.push(codeMap[code.codeId]);
+            } else {
+                rootCodes.push(codeMap[code.codeId]);
+            }
+        });
+
+        // displayOrder로 정렬 (재귀적으로)
+        const sortByDisplayOrder = (codes: Code[]) => {
+            codes.sort((a, b) => a.displayOrder - b.displayOrder);
+            codes.forEach(code => {
+                if (code.subCodes && code.subCodes.length > 0) {
+                    sortByDisplayOrder(code.subCodes);
+                }
+            });
+        };
+
+        sortByDisplayOrder(rootCodes);
+        return rootCodes;
     };
 
-    const handleCloseDialog = () => {
+    const fetchMenuData = async () => {
 
+        const request: GetCodesRequest = {
+            codeId: 3,
+        };
+
+        try {
+            const response = await postGetCodes(request);
+            const treeStructure = buildTreeStructure(response);
+            setMenuData(treeStructure);
+            setMenuDataOriginal(response);
+        } catch (error) {
+            console.error('Error fetching menu data:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchMenuData();
+    }, []);
+
+    // 메뉴 선택 시 필드값 설정
+    const handleSelectMenu = (code: Code) => {
+        setSelectedMenu(code);
+        setUpCodeId(code.upCodeId?.toString() || '');
+        setCodeId(code.codeId.toString());
+        setCodeName(code.codeName);
+        setDisplayOrder(code.displayOrder.toString());
+        setActiveFlag(code.activeFlag as ActiveFlagType);
+        toggleDropdown(code.codeId);
+        setCreateFormData({ ...createFormData, upCodeId: code.codeId.toString() });
+    };
+
+    const handleCreateMenu = async () => {
+        if (!selectedMenu) return;
+        
+        try {
+            const payload = {
+                upCodeId: parseInt(createFormData.upCodeId),
+                codeNameKr: createFormData.codeName,
+                activeFlag: createFormData.activeFlag,
+            };
+
+            const response = await postCreateCode(payload);
+            console.log('Create response:', response);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error:', error);
+        } finally {
+            resetData();
+        }
+    };
+    
+
+    const handleUpdateMenu = async () => {
+        if (!selectedMenu) return;
+        
+        try {
+            const payload = {
+                codeId: parseInt(codeId),
+                upCodeId: upCodeId ? parseInt(upCodeId) : 0,
+                codeName: codeName,
+                activeFlag: activeFlag,
+                displayOrder: parseInt(displayOrder),
+            };
+
+            const response = await postUpdateCode(payload);
+            console.log('Update response:', response);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error:', error);
+        } finally {
+            resetData();
+        }
+    };
+
+    const handleDeleteMenu = async () => {
+        try {
+            const payload = {
+                codeId: selectedMenu?.codeId || 0,
+            };
+
+            const response = await postDeleteCode(payload);
+            console.log('Delete response:', response);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error:', error);
+        } finally {
+            resetData();
+        }
+        setSelectedMenu(null);
+    };
+
+    const resetData = () => {
         setIsCreateModalOpen(false);
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
-        
-        setShowDialog(false);
-        setTimeout(() => {
-            setIsEdit(false);
-            setSelectedRow(null);
-            setSelectedDate(undefined);
-            setFormData({
-                policyName: '',
-            });
-            setHandler2(items1);
-        }, 200);
+        setIsRegisterModalOpen(false);
+        setCreateFormData({...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId});
     };
 
-    const openAddDialog = () => {
-        setSelectedRow(null);
-        setSelectedDate(undefined);
-        setIsEdit(false);
-        setShowDialog(true);
+    // 최하위 항목인지 확인
+    const isLeafNode = (code: Code) => {
+        return !code.subCodes || code.subCodes.length === 0;
     };
 
-    const handleCheckboxChange = (id) => {
-        setHandler2(handler2.map((item) => (item.id === id ? { ...item, isActive: !item.isActive } : item)));
+    // 순서 변경 가능한 항목인지 확인
+    const isOrderChangeable = (code: Code, codes: Code[]) => {
+        // 같은 상위 코드를 가진 항목들 찾기
+        const siblings = codes.filter(c => 
+            c.upCodeId === code.upCodeId && 
+            c.codeLevel === code.codeLevel
+        );
+
+        // 2개 이상의 형제 항목이 있는지 확인
+        if (siblings.length < 2) return false;
+
+        // 모든 형제 항목의 displayOrder가 같은지 확인
+        const allSameDisplayOrder = siblings.every(sibling => sibling.displayOrder === siblings[0].displayOrder);
+
+        // displayOrder가 모두 같으면 순서 변경 불가
+        return !allSameDisplayOrder;
     };
 
-    const handleCategoryChange = (id, newValue) => {
-        setHandler2((prev) => prev.map((item) => (item.id === id ? { ...item, category: newValue } : item)));
-    };
+    // 같은 레벨의 이전/다음 항목 찾기
+    const findSiblings = (code: Code, codes: Code[]): { prev: Code | null; next: Code | null } => {
+        const siblings = codes.filter(c => 
+            c.upCodeId === code.upCodeId
+        );
 
-    const handleAddRow = () => {
-        const newRow = {
-            id: Date.now(),
-            orderIndex: handler2.length + 1,
-            category: '',
-            isActive: false,
+        siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+
+        const currentIndex = siblings.findIndex(c => c.codeId === code.codeId);
+
+        return {
+            prev: currentIndex > 0 ? siblings[currentIndex - 1] : null,
+            next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null
         };
-
-        setHandler2((prev) => [...prev, newRow]);
     };
 
-    const handleDelete = (id) => {
-        setHandler2((prev) => prev.filter((item) => item.id !== id));
-        setModalDel(false);
-        setDeleteId(null);
-    };
+    // displayOrder 변경 처리
+    const handleUpdateDisplayOrder = async (code: Code, direction: 'up' | 'down') => {
+        const { prev, next } = findSiblings(code, menuDataOriginal);
+        const targetCode = direction === 'up' ? prev : next;
 
-    const handleDeleteRow = () => {
-        setRowIdDel(null);
-        setIsDeleteModalOpen(false);
-    };
+        if (!targetCode) return;
 
-    const handleSearch = () => {
-        fixedFilters = {
-            activeFlag: filters.activeFlag,
-            category: filters.category,
-            surveyName: filters.surveyName,
-        };
+        const request = [
+            {
+                codeId: code.codeId,
+                displayOrder: targetCode.displayOrder,
+            },
+            {
+                codeId: targetCode.codeId,
+                displayOrder: code.displayOrder,
+            }
+        ];
 
-        if (page === 1) {
-            // fetchData
-        } else {
-            setPage(1);
+        try {
+            await postUpdateCodeDisplayOrder(request);
+            fetchMenuData();
+        } catch (error) {
+            console.error('Error updating display order:', error);
         }
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
-            handleSearch();
-        }
-    };
-
-    const resetFilters = () => {
-        setFilters(defaultFilters);
-        fixedFilters = defaultFilters;
-        setResetfilters(true);
-        setPage(1);
-    };
-
-    useEffect(() => {
-        if (resetfilters) {
-            setResetfilters(false);
-        }
-    }, [resetfilters]);
-
-    const columns = [
-        {
-            accessor: 'id',
-            title: '번호',
-            width: 100,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'category',
-            title: '버전',
-            width: 200,
-            textAlign: 'center',
-        },
-        {
-            accessor: '정책명',
-            title: '정책명',
-            // width: 250,
-            render: (row) => (
-                <UnderlineButton onClick={() => openEditDialog(row)} text={row.policyName} />
-                // <div className="cursor-pointer text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
-                //     {row.policyName}
-                // </div>
-            ),
-            textAlign: 'center',
-        },
-        {
-            accessor: 'createdDate',
-            title: '생성일',
-            width: 150,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'edit',
-            title: '관리',
-            width: 150,
-            textAlign: 'center',
-            render: (row: Data) => (
-                <div className="flex justify-center gap-2">
-                    <DeleteButton
-                        text="삭제"
-                        onClick={() => {
-                            setRowIdDel(row.id);
-                            setIsDeleteModalOpen(true);
-                        }}
-                    />
-                    <EditButton text="수정" onClick={() => openEditDialog(row)} />
+    const renderMenu = (codes: Code[]) =>
+        codes.map((code) => (
+            <li key={code.codeId} className="mb-2">
+                <div
+                    className="flex cursor-pointer items-center rounded p-2 hover:bg-gray-200"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectMenu(code);
+                    }}
+                >
+                    {isOrderChangeable(code, menuDataOriginal) && (
+                        <div className="flex mr-2">
+                            <button
+                                className="p-1 text-gray-500 hover:text-gray-700"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateDisplayOrder(code, 'up');
+                                }}
+                            >
+                                ↑
+                            </button>
+                            <button
+                                className="p-1 text-gray-500 hover:text-gray-700"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateDisplayOrder(code, 'down');
+                                }}
+                            >
+                                ↓
+                            </button>
+                        </div>
+                    )}
+                    {code.subCodes && code.subCodes.length > 0 && (
+                        <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                            {openSections[code.codeId] ? '-' : '+'}
+                        </span>
+                    )}
+                    <span className={code.activeFlag === 'N' ? 'text-gray-400' : ''}>
+                        {code.codeName}
+                    </span>
                 </div>
-            ),
-        },
-    ] as DataTableColumn<Data>[];
+                {openSections[code.codeId] && code.subCodes && code.subCodes.length > 0 && (
+                    <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                        {renderMenu(code.subCodes)}
+                    </ul>
+                )}
+            </li>
+        ));
 
     return (
-        <div className="panel mt-6">
-            <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter
-                        label="정책명"
-                        value={filters.surveyName}
-                        onChange={(value) => setFilters({ ...filters, surveyName: value })}
-                        placeholder="정책명 검색어 입력"
-                        onKeyPress={handleKeyPress}
-                    />
-                </SearchFilter>
+        <>
+            <div className="flex h-screen">
+                <div className="w-1/5 border-r border-gray-300 bg-gray-50 p-4">
+                    <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
+                </div>
 
-                <RegisterButton onClick={openAddDialog} />
+                {selectedMenu ? (
+                    <div className="flex-1 px-6">
+                        
+                        <RegisterButton
+                            text="하위 코드 등록"
+                            onClick={() => {setIsRegisterModalOpen(true)}}
+                        />
 
-                <DataTableWrapper data={recordsData} columns={columns} totalRecords={rowData.length} page={page} pageSize={pageSize} onPageChange={setPage} />
+                        <div className="border border-gray-300 p-4">
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="상위코드ID" 
+                                    name="upCodeId" 
+                                    value={upCodeId} 
+                                    onChange={(e) => setUpCodeId(e.target.value)} 
+                                    count={false} 
+                                    readOnly={true}
+                                />
+                            </div>
 
-                <Transition appear show={showDialog} as={Fragment}>
-                    <Dialog as="div" open={showDialog} onClose={handleCloseDialog} className="relative z-50">
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0 bg-[black]/60" />
-                        </Transition.Child>
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="코드ID" 
+                                    name="codeId" 
+                                    value={codeId} 
+                                    readOnly 
+                                    count={false} 
+                                />
+                            </div>
 
-                        <div className="fixed inset-0 overflow-y-auto">
-                            <div className="flex min-h-full items-center justify-center px-4 py-8">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={handleCloseDialog} />
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="코드명" 
+                                    name="codeName" 
+                                    value={codeName} 
+                                    onChange={(e) => setCodeName(e.target.value)} 
+                                    count={false} 
+                                />
+                            </div>
 
-                                        <ModalTitle title="정책명" />
+                            <div className="mb-4 flex items-center">
+                                <FormField.Input 
+                                    label="표시 순서" 
+                                    name="displayOrder" 
+                                    value={displayOrder} 
+                                    onChange={(e) => setDisplayOrder(e.target.value)} 
+                                    count={false} 
+                                    readOnly
+                                />
+                            </div>
 
-                                        <form>
-                                            <FormField.Select
-                                                label="구분"
-                                                name="type"
-                                                options={[
-                                                    { label: '구분', value: '' },
-                                                    { label: '로드맵/전략맵', value: 'roadmap' },
-                                                    { label: '활용맵', value: 'utilizationmap' },
-                                                ]}
-                                                placeholder=""
-                                                value={''}
-                                            />
-                                            <FormField.Input label="정책명" id="policyName" value={formData.policyName} maxLength={100} placeholder="텍스트 입력폼" onChange={handleInputChange} />
-                                            <FormField.Input
-                                                label="생성일"
-                                                id="createdDate"
-                                                value={isEdit ? selectedRow?.createdDate : '2023.12.01.'}
-                                                maxLength={100}
-                                                placeholder="텍스트 입력폼"
-                                                onChange={handleInputChange}
-                                                readOnly
-                                            />
-                                        </form>
-
-                                        <div className="h-8"></div>
-                                        <div className="mx-auto w-full">
-                                            <ModalTitle title="하위 카테고리" />
-
-                                            <RegisterButton onClick={handleAddRow} />
-
-                                            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
-                                                <table className="w-full border-collapse">
-                                                    <thead>
-                                                        <tr className="text-nowrap bg-slate-50">
-                                                            <th className="w-16 border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">번경</th>
-                                                            <th className="w-16 border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">순서</th>
-                                                            <th className="border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">카테고리명</th>
-                                                            {isEdit && <th className="border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">사용여부</th>}
-                                                            <th className="w-24 border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">삭제</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <ReactSortable
-                                                        tag="tbody"
-                                                        list={handler2}
-                                                        setList={setHandler2}
-                                                        animation={200}
-                                                        handle=".handle"
-                                                        dragClass="opacity-70"
-                                                        forceFallback={true}
-                                                        group="handler"
-                                                        ghostClass="gu-transit"
-                                                    >
-                                                        {handler2.map((item) => (
-                                                            <tr key={item.id} className="bg-white transition-colors duration-200 hover:bg-slate-50">
-                                                                <td className="border-b border-slate-200 p-3 text-center">
-                                                                    < button className="handle cursor-move rounded p-1 transition-colors duration-200 hover:bg-slate-100">⋮⋮</button>
-                                                                </td>
-                                                                <td className="border-b border-slate-200 p-3 text-center text-sm text-slate-600">{item.orderIndex}</td>
-                                                                <td className="text-nowrap border-b border-slate-200 p-3 text-center text-sm text-slate-600">
-                                                                    <input type="text" value={item.category} onChange={(e) => handleCategoryChange(item.id, e.target.value)} className="form-input" />
-                                                                </td>
-                                                                {isEdit && (
-                                                                    <td className="border-b border-slate-200 p-3 text-center">
-                                                                        <div className="flex justify-center">
-                                                                            <label className="tta-checkbox -mt-2">
-                                                                                <input type="checkbox" checked={item.isActive} onChange={() => handleCheckboxChange(item.id)} className="h-4 w-4" />
-                                                                                <span className="tta-checkbox--checkmark"></span>
-                                                                            </label>
-                                                                        </div>
-                                                                    </td>
-                                                                )}
-                                                                <td className="border-b border-slate-200 p-3 text-center">
-                                                                    <DeleteButton
-                                                                        text="삭제"
-                                                                        onClick={() => {
-                                                                            setModalDel(true);
-                                                                            setDeleteId(item.id);
-                                                                        }}
-                                                                    />
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                    </ReactSortable>
-                                                </table>
-                                            </div>
-                                            <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton type="button" onClick={handleCloseDialog} text={isEdit ? '목록' : '취소'} />
-                                                {isEdit ? (
-                                                    <UpdateFormButton type="submit" onClick={() => {setIsUpdateModalOpen(true);}} text="수정" />
-                                                ) : (
-                                                    <CreateFormButton type="submit" onClick={() => {setIsCreateModalOpen(true);}} text="등록" />
-                                                )}
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
+                            <div className="mb-4 flex items-center">
+                                <FormField.Radio
+                                    label="상태메뉴"
+                                    name="activeFlag"
+                                    options={[
+                                        { label: '활성화', value: 'Y' },
+                                        { label: '비활성화', value: 'N' },
+                                    ]}
+                                    value={activeFlag}
+                                    onChange={(value) => setActiveFlag(value as ActiveFlagType)}
+                                />
                             </div>
                         </div>
-                    </Dialog>
-                </Transition>
 
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCloseDialog} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleCloseDialog} type="update" />
-                <CheckModal isOpen={modalDel} onClose={() => setModalDel(false)} onConfirm={() => handleDelete(deleteId)} type="delete" />
-                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRow} type="delete" />
-            </>
-        </div>
+                        {/* Save Button */}
+                        <div className="mt-4 flex justify-end gap-2">
+                            <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
+                            <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex-1 px-6">                        
+                        <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
+                            <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            
+            <Transition appear show={isRegisterModalOpen} as={Fragment}>
+                <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
+
+                                    <ModalTitle title="하위 코드 등록" />
+
+                                    <div className="pt-4 items-center">
+                                        <FormField.Input 
+                                            label="상위코드ID" 
+                                            name="upCodeIdForCreate"
+                                            value={createFormData.upCodeId} 
+                                            count={false}
+                                            readOnly
+                                        />
+
+                                        <FormField.Input 
+                                            label="코드명" 
+                                            name="codeNameForCreate" 
+                                            value={createFormData.codeName} 
+                                            onChange={(e) => setCreateFormData({ ...createFormData, codeName: e.target.value })} 
+                                            count={false}
+                                        />
+
+                                        <FormField.Radio
+                                            label="활성화 여부"
+                                            name="activeFlagForCreate"
+                                            options={[
+                                                { label: '활성화', value: 'Y' },
+                                                { label: '비활성화', value: 'N' },
+                                            ]}
+                                            value={createFormData.activeFlag as ActiveFlagType}
+                                            onChange={(value) => setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType })}
+                                        />
+
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <ListFormButton
+                                                type="button"
+                                                text="목록"
+                                                onClick={() => {}}
+                                            />
+                                            <CreateFormButton
+                                                type="button"
+                                                text="등록"
+                                                onClick={() => {setIsCreateModalOpen(true)}}
+                                            />
+                                        </div>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
+
+            {/* 확인 모달들 */}
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+
+        </>
     );
-};
-
-export default CodeManagerICT;
+}

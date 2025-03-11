@@ -63,6 +63,12 @@ import {
     DeletePopupRequest,
     DeletePrivacyRequest,
     DeleteIpInfoRequest,
+    GetCodesRequest,
+    GetCodeRequest,
+    CreateCodeRequest,
+    UpdateCodeRequest,
+    DeleteCodeRequest,
+    UpdateCodeDisplayOrderRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -117,6 +123,10 @@ import {
     GetPublicationStatsRequest,
     GetPublicationStatsResponse,
     ManagerAuthResponse,
+    Codes,
+    Code,
+    CMSMenuAuthItem,
+    UserMenuItem,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -595,12 +605,34 @@ export const useApiPortals = () => {
         return postData<GetMenuAuthResponse>('/api/v1/portal/cms/menus/auth/get-menus', params);
     };
 
+
+    // 메뉴 관리
     const postGetCmsMenus = async (params: {}): Promise<GetMenusResponse> => {
         return postData<GetMenusResponse>('/api/v1/cms/menus/get-cms-menus', params);
     };
 
-    // 대시보드
+    const postGetUserMenusAuth = async (params: {}): Promise<CMSMenuAuthItem[]> => {
+        return postData<CMSMenuAuthItem[]>('/api/v1/cms/menus/auth/get-user-menus', params);
+    };
 
+    const postGetCmsMenusAuth = async (params: {}): Promise<UserMenuItem[]> => {
+        return postData<UserMenuItem[]>('/api/v1/cms/menus/auth/get-cms-menus', params);
+    };
+
+    const postCreateMenuAuth = async (params: {}): Promise<any> => {
+        return postData<any>('/api/v1/cms/menus/auth/create-menu', params);
+    };
+    
+    const postUpdateMenuAuth = async (params: {}): Promise<any> => {
+        return postData<any>('/api/v1/cms/menus/auth/update-menu', params);
+    };
+    
+    const postUpdateMenuDisplayOrderAuth = async (params: {}): Promise<any> => {
+        return postData<any>('/api/v1/cms/menus/auth/update-menu-display-order', params);
+    };
+    
+    
+    // 대시보드
     // 접속자 통계
     const postGetVisitorStatsDaily = async (params: {}): Promise<GetVisitorStatsResponse> => {
         const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily`
@@ -698,6 +730,38 @@ export const useApiPortals = () => {
         const url = `/api/v1/portal/cms/publications/statistic/monthly/csv`
         return postCSVData<Blob>(url, data);
     };
+
+
+    // 코드관리
+    const postGetCodes = async (data: GetCodesRequest): Promise<Codes[]> => {
+        const url = `/api/v1/portal/cms/codes/get-codes`
+        return postData<Codes[]>(url, data);
+    };
+
+    const postGetCode = async (data: GetCodeRequest): Promise<Code> => {
+        const url = `/api/v1/portal/cms/codes/get-code`
+        return postData<Code>(url, data);
+    };
+
+    const postCreateCode = async (data: CreateCodeRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/codes/create-code`
+        return postData<any>(url, data);
+    };
+
+    const postUpdateCode = async (data: UpdateCodeRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/codes/update-code`
+        return postData<any>(url, data);
+    };
+    
+    const postDeleteCode = async (data: DeleteCodeRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/codes/delete-code`
+        return postData<any>(url, data);
+    };
+    
+    const postUpdateCodeDisplayOrder = async (data: UpdateCodeDisplayOrderRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/codes/update-code-display-order`
+        return postData<any>(url, data);
+    };
     
     return {
         postBanners,
@@ -774,6 +838,12 @@ export const useApiPortals = () => {
         postUpdateAuth,
         postGetMenus,
         postGetCmsMenus,
+        postGetUserMenusAuth,
+        postGetCmsMenusAuth,
+        postCreateMenuAuth,
+        postGetUserMenusAuth,
+        postUpdateMenuAuth,
+        postUpdateMenuDisplayOrderAuth,
         postGetManagerAuths,
         postGetManagersAuths,
         postCreateManagerAuths,
@@ -800,5 +870,11 @@ export const useApiPortals = () => {
         postGetPublicationStatsDailyCsv,
         postGetPublicationStatsWeeklyCsv,
         postGetPublicationStatsMonthlyCsv,
+        postGetCodes,
+        postGetCode,
+        postCreateCode,
+        postUpdateCode,
+        postDeleteCode,
+        postUpdateCodeDisplayOrder,
     };
 };
