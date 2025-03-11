@@ -185,27 +185,27 @@ const TermsConditionsManagerTab = () => {
         setPastTotalRecords(0);
     };
 
-    const handleCreate = () => {
-        console.log('create');
-        handleEditorChange();
+    const handleCreate = async () => {
+        await handleEditorChange();
+        await handleCreatePolicy();
+        await handleGetPolicies();
         setIsCreateModalOpen(false);
-        handleCreatePolicy();
         handleCloseModal();
     };
 
-    const handleEditBanner = () => {
-        console.log('edit');
-        handleEditorChange();
+    const handleEditBanner = async () => {
+        await handleEditorChange();
+        await handleUpdatePolicy();
+        await handleGetPolicies();
         setIsUpdateModalOpen(false);
-        handleUpdatePolicy();
         handleCloseModal();
         setSelectedPolicyId(0);
     };
 
-    const handleDeleteBanner = () => {
-        console.log('delete');
+    const handleDeleteBanner = async () => {
+        await handleDeletePolicy();
+        await handleGetPolicies();
         setIsDeleteModalOpen(false);
-        handleDeletePolicy();
         handleCloseModal();
         setSelectedPolicyId(0);
     };
@@ -219,7 +219,7 @@ const TermsConditionsManagerTab = () => {
         setFormData((prev) => ({ ...prev, type: value }));
     };
 
-    const handleEditorChange = () => {
+    const handleEditorChange = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
         console.log(formData.content);
