@@ -257,18 +257,18 @@ export default function CodeManagerListTable() {
 
     const renderMenu = (codes: Code[]) =>
         codes.map((code) => (
-            <li key={code.codeId} className="mb-2">
+            <li key={code.codeId} className="">
                 <div
-                    className="flex cursor-pointer items-center rounded p-2 hover:bg-gray-200"
+                    className="flex cursor-pointer items-center rounded p-1 hover:bg-gray-200"
                     onClick={(e) => {
                         e.stopPropagation();
                         handleSelectMenu(code);
                     }}
                 >
                     {isOrderChangeable(code, menuDataOriginal) && (
-                        <div className="flex mr-2">
+                        <div className="flex mr-1">
                             <button
-                                className="p-1 text-gray-500 hover:text-gray-700"
+                                className="text-gray-500 hover:text-gray-700"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleUpdateDisplayOrder(code, 'up');
@@ -277,7 +277,7 @@ export default function CodeManagerListTable() {
                                 ↑
                             </button>
                             <button
-                                className="p-1 text-gray-500 hover:text-gray-700"
+                                className="px-1 text-gray-500 hover:text-gray-700"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleUpdateDisplayOrder(code, 'down');
@@ -306,89 +306,91 @@ export default function CodeManagerListTable() {
 
     return (
         <>
-            <div className="flex h-screen">
-                <div className="w-1/5 border-r border-gray-300 bg-gray-50 p-4">
+            <div className="flex h-[calc(100vh-160px)]">
+                <div className="min-w-[300px] w-1/5 border-r border-gray-300 bg-gray-50 py-4 max-h-full overflow-y-auto">
                     <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
                 </div>
 
-                {selectedMenu ? (
-                    <div className="flex-1 px-6">
-                        
-                        <RegisterButton
-                            text="하위 코드 등록"
-                            onClick={() => {setIsRegisterModalOpen(true)}}
-                        />
+                <div className="flex-1 max-h-full overflow-y-auto">
+                    {selectedMenu ? (
+                        <div className="flex-1 px-6">
+                            
+                            <RegisterButton
+                                text="하위 코드 등록"
+                                onClick={() => {setIsRegisterModalOpen(true)}}
+                            />
 
-                        <div className="border border-gray-300 p-4">
-                            <div className="mb-4 flex items-center">
-                                <FormField.Input 
-                                    label="상위코드ID" 
-                                    name="upCodeId" 
-                                    value={upCodeId} 
-                                    onChange={(e) => setUpCodeId(e.target.value)} 
-                                    count={false} 
-                                    readOnly={true}
-                                />
+                            <div className="border border-gray-300 p-4">
+                                <div className="mb-4 flex items-center">
+                                    <FormField.Input 
+                                        label="상위코드ID" 
+                                        name="upCodeId" 
+                                        value={upCodeId} 
+                                        onChange={(e) => setUpCodeId(e.target.value)} 
+                                        count={false} 
+                                        readOnly={true}
+                                    />
+                                </div>
+
+                                <div className="mb-4 flex items-center">
+                                    <FormField.Input 
+                                        label="코드ID" 
+                                        name="codeId" 
+                                        value={codeId} 
+                                        readOnly 
+                                        count={false} 
+                                    />
+                                </div>
+
+                                <div className="mb-4 flex items-center">
+                                    <FormField.Input 
+                                        label="코드명" 
+                                        name="codeName" 
+                                        value={codeName} 
+                                        onChange={(e) => setCodeName(e.target.value)} 
+                                        count={false} 
+                                    />
+                                </div>
+
+                                <div className="mb-4 flex items-center">
+                                    <FormField.Input 
+                                        label="표시 순서" 
+                                        name="displayOrder" 
+                                        value={displayOrder} 
+                                        onChange={(e) => setDisplayOrder(e.target.value)} 
+                                        count={false} 
+                                        readOnly
+                                    />
+                                </div>
+
+                                <div className="mb-4 flex items-center">
+                                    <FormField.Radio
+                                        label="상태메뉴"
+                                        name="activeFlag"
+                                        options={[
+                                            { label: '활성화', value: 'Y' },
+                                            { label: '비활성화', value: 'N' },
+                                        ]}
+                                        value={activeFlag}
+                                        onChange={(value) => setActiveFlag(value as ActiveFlagType)}
+                                    />
+                                </div>
                             </div>
 
-                            <div className="mb-4 flex items-center">
-                                <FormField.Input 
-                                    label="코드ID" 
-                                    name="codeId" 
-                                    value={codeId} 
-                                    readOnly 
-                                    count={false} 
-                                />
-                            </div>
-
-                            <div className="mb-4 flex items-center">
-                                <FormField.Input 
-                                    label="코드명" 
-                                    name="codeName" 
-                                    value={codeName} 
-                                    onChange={(e) => setCodeName(e.target.value)} 
-                                    count={false} 
-                                />
-                            </div>
-
-                            <div className="mb-4 flex items-center">
-                                <FormField.Input 
-                                    label="표시 순서" 
-                                    name="displayOrder" 
-                                    value={displayOrder} 
-                                    onChange={(e) => setDisplayOrder(e.target.value)} 
-                                    count={false} 
-                                    readOnly
-                                />
-                            </div>
-
-                            <div className="mb-4 flex items-center">
-                                <FormField.Radio
-                                    label="상태메뉴"
-                                    name="activeFlag"
-                                    options={[
-                                        { label: '활성화', value: 'Y' },
-                                        { label: '비활성화', value: 'N' },
-                                    ]}
-                                    value={activeFlag}
-                                    onChange={(value) => setActiveFlag(value as ActiveFlagType)}
-                                />
+                            {/* Save Button */}
+                            <div className="mt-4 flex justify-end gap-2">
+                                <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
+                                <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
                             </div>
                         </div>
-
-                        {/* Save Button */}
-                        <div className="mt-4 flex justify-end gap-2">
-                            <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
-                            <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
+                    ) : (
+                        <div className="flex-1 px-6">                        
+                            <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
+                                <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
+                            </div>
                         </div>
-                    </div>
-                ) : (
-                    <div className="flex-1 px-6">                        
-                        <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
-                            <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
-                        </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
             
