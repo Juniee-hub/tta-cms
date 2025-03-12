@@ -152,8 +152,6 @@ const SubbannerManagerListTable = () => {
         url: '',
     });
 
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
-
     const resetFilters = () => {
         setFilters({
             title: '',
@@ -221,7 +219,7 @@ const SubbannerManagerListTable = () => {
         };
 
         try {
-            await postCreateBanner(selectedFile, request);
+            await postCreateBanner(files, request);
             setModal(false);
             fetchGetBanners();
             handleResetData();
@@ -231,6 +229,17 @@ const SubbannerManagerListTable = () => {
     };
 
     const handleUpdateBanner = async () => {
+
+        let deleteFileIds_refine = deleteFileIds;
+
+        if (files.length > 0) {
+            formData.imageInfoList.forEach((file) => {
+                if (file.imageApi) {
+                    deleteFileIds_refine.push(parseInt(file.imageApi.split('/').pop() || '0'));
+                }
+            });
+        }
+
         setIsUpdateModalOpen(false);
 
         const request = {
@@ -239,11 +248,11 @@ const SubbannerManagerListTable = () => {
             url: formData.url,
             activeFlag: formData.activeFlag,
             displayOrder: formData.displayOrder,
-            deleteFileIds: formData.deleteFileIds,
+            deleteFileIds: deleteFileIds_refine,
         };
 
         try {
-            await postUpdateBanner(selectedFile, request);
+            await postUpdateBanner(files, request);
             setModal(false);
             fetchGetBanners();
             handleResetData();
@@ -271,7 +280,6 @@ const SubbannerManagerListTable = () => {
     const handleResetData = () => {
         setTimeout(() => {
             setFormData(defaultFormData);
-            setSelectedFile(null);
             reset();
             setFiles([]);
             setDeleteFileIds([]);
@@ -299,31 +307,7 @@ const SubbannerManagerListTable = () => {
 
     const handleSetFileDeleteIds = (fileId: number) => {
         setDeleteFileIds([...deleteFileIds, fileId]);
-        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
-    };
-
-    const handleDeleteImage = () => {
-        if (isEditMode && formData.imageInfoList?.[0]) {
-            // 기존 이미지를 삭제하는 경우 deleteFileIds에 추가
-            setFormData({
-                ...formData,
-                deleteFileIds: [...formData.deleteFileIds, parseInt(formData.imageInfoList[0].imageApi.split('/').pop() || '0')],
-                imageInfoList: [],
-            });
-        } else {
-            // 새로 업로드한 이미지를 삭제하는 경우
-            setSelectedFile(null);
-            setFormData({
-                ...formData,
-                imageInfoList: [],
-            });
-        }
-
-        // 파일 입력창 초기화
-        const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-        if (fileInput) {
-            fileInput.value = '';
-        }
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.imageApi.split('/').pop() !== fileId));
     };
 
     return (

@@ -140,6 +140,13 @@ const EmployeeAccessListTable = () => {
             const response = await postUserInfoDetail({ loginId });
             setFormData(response);
         } catch (err) {
+            setFormData({
+                loginId: '없는 계정 정보입니다.',
+                username: '없는 계정 정보입니다.',
+                department: '없는 계정 정보입니다.',
+                position: '없는 계정 정보입니다.',
+                company: '없는 계정 정보입니다.',
+            });
             console.error(err);
         }
         try {
@@ -441,9 +448,6 @@ const EmployeeAccessListTable = () => {
                     />
                 </SearchFilter>
 
-                {/* <h5 className="mb-5 text-lg font-semibold dark:text-white-light">
-                    직원 권한 관리 <span className="text-red-500">(TTA 직원 목록)</span>
-                </h5> */}
                 <DataTableWrapper data={recordsData} columns={main_columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={UserAuthDetailModal} as={Fragment}>
@@ -477,61 +481,98 @@ const EmployeeAccessListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <>
                                             <div>
-                                            <ModalCloseButton handleCloseModal={handleCloseAuthDetailModal} />
-                                            
-                                            <ModalTitle title="직원 권한 관리" />
-                                            
-                                            <FormField.Input label="회원 ID" id="title" value={formData.loginId} className="pointer-events-none" required maxLength={100} />
-                                                <FormField.Input label="성명" id="username" value={formData.username} className="pointer-events-none" required maxLength={100} />
-                                                <FormField.Input label="부서" id="department" value={formData.department} className="pointer-events-none" required maxLength={100} />
+                                                <ModalCloseButton handleCloseModal={handleCloseAuthDetailModal} />
+                                                
+                                                <ModalTitle title="직원 권한 관리" />
+                                                
+                                                <FormField.Input
+                                                    label="회원 ID"
+                                                    id="title"
+                                                    value={formData.loginId}
+                                                    className="pointer-events-none"
+                                                    required
+                                                    maxLength={100}
+                                                />
+                                                <FormField.Input
+                                                    label="성명"
+                                                    id="username"
+                                                    value={formData.username}
+                                                    className="pointer-events-none"
+                                                    required
+                                                    maxLength={100}
+                                                />
+                                                <FormField.Input
+                                                    label="부서"
+                                                    id="department"
+                                                    value={formData.department}
+                                                    className="pointer-events-none"
+                                                    required
+                                                    maxLength={100}
+                                                />
+
                                                 <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">
                                                     <label className="min-w-[6.25rem] shrink-0 font-bold md:pt-2">선택된 권한</label>
                                                     <div className="mb-8 min-h-[5rem] w-full rounded-md border border-tta-color/border-input-fill p-2 md:flex-1">
-                                                        {manageAuths2.length === 0 ? (
-                                                            <p>선택된 권한이 없습니다.</p>
-                                                        ) : (
-                                                            <div className="flex flex-wrap gap-2">
-                                                                {manageAuths2.map((auth, idx) => (
-                                                                    <div key={idx} className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
-                                                                        {auth.authName}
-                                                                        < button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
-                                                                            X
-                                                                        </button>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        )}
+                                                        {(() => {
+                                                            // 계정 정보가 없는 경우
+                                                            if (formData.loginId === '없는 계정 정보입니다.') {
+                                                                return <p className="text-red-500">없는 계정 정보입니다.</p>;
+                                                            }
+                                                            
+                                                            // 권한 목록이 비어있는 경우
+                                                            if (manageAuths2.length === 0) {
+                                                                return <p>선택된 권한이 없습니다.</p>;
+                                                            }
+                                                            
+                                                            // 권한 목록이 있는 경우
+                                                            return (
+                                                                <div className="flex flex-wrap gap-2">
+                                                                    {manageAuths2.map((auth, idx) => (
+                                                                        <div key={idx} className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
+                                                                            {auth.authName}
+                                                                            < button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
+                                                                                X
+                                                                            </button>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            );
+                                                        })()}
                                                     </div>
                                                 </div>
                                                 
                                                 <hr className="my-4 border-t border-gray-300" />
 
-                                                <ModalTitle title="권한 추가" />
+                                                {formData.loginId !== '없는 계정 정보입니다.' && (
+                                                    <>
+                                                        <ModalTitle title="권한 추가" />
 
-                                                <div className="mb-4 w-full">
-                                                    <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
-                                                        <TextFilter
-                                                            label="권한명"
-                                                            value={filters2.keyword}
-                                                            onChange={(value) => setFilters2({ ...filters2, keyword: value })}
-                                                            placeholder="권한명 검색어 입력"
-                                                            onKeyPress={handleKeyPress2}
+                                                        <div className="mb-4 w-full">
+                                                            <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
+                                                                <TextFilter
+                                                                    label="권한명"
+                                                                    value={filters2.keyword}
+                                                                    onChange={(value) => setFilters2({ ...filters2, keyword: value })}
+                                                                    placeholder="권한명 검색어 입력"
+                                                                    onKeyPress={handleKeyPress2}
+                                                                />
+                                                            </SearchFilter>
+                                                        </div>
+
+                                                        <DataTableWrapper
+                                                            data={auths}
+                                                            columns={sub_columns}
+                                                            totalRecords={DetailTotalRecords}
+                                                            page={DetailPage}
+                                                            pageSize={pageSize}
+                                                            onPageChange={setDetailPage}
                                                         />
-                                                    </SearchFilter>
-                                                </div>
-
-                                                <DataTableWrapper
-                                                    data={auths}
-                                                    columns={sub_columns}
-                                                    totalRecords={DetailTotalRecords}
-                                                    page={DetailPage}
-                                                    pageSize={pageSize}
-                                                    onPageChange={setDetailPage}
-                                                />
-                                            </div>
-                                            <div className="mt-4 flex items-center justify-end gap-2">
-                                                <ListFormButton text="목록" onClick={handleCloseAuthDetailModal} />
-                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
+                                                            <ListFormButton text="목록" onClick={handleCloseAuthDetailModal} />
+                                                            <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
+                                                        </div>
+                                                    </>
+                                                )}
                                             </div>
                                         </>
                                     </Dialog.Panel>

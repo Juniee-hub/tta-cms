@@ -238,6 +238,16 @@ const TTAStaffManagerListTable = () => {
                 company: response.company,
             });
         } catch (error) {
+            setFormData({
+                targetLoginId: '없는 계정 정보입니다.',
+                ttaStaffFlag: 'Y',
+                name: '없는 계정 정보입니다.',
+                department: '없는 계정 정보입니다.',
+                position: '없는 계정 정보입니다.',
+                company: '없는 계정 정보입니다.',
+            });
+
+
             console.error('Error fetching user detail:', error);
         }
         setUserDetailModal(true);
@@ -569,11 +579,30 @@ const TTAStaffManagerListTable = () => {
                                             {/* <div className="grid grid-cols-5 gap-px bg-gray-200"> */}
                                             <form onSubmit={onSubmit}>
                                                 <div>
-                                                    <FormField.Input label="회원 ID" name="targetLoginId" value={formData.targetLoginId || 'null'} count={false} readOnly required />
+                                                    <FormField.Input 
+                                                        label="회원 ID"
+                                                        name="targetLoginId"
+                                                        value={formData.targetLoginId || 'null'}
+                                                        count={false} 
+                                                        readOnly 
+                                                        required
+                                                    />
 
-                                                    <FormField.Input label="성명" name="name" value={formData.name || 'null'} count={false} readOnly />
+                                                    <FormField.Input 
+                                                        label="성명"
+                                                        name="name"
+                                                        value={formData.name || 'null'}
+                                                        count={false} 
+                                                        readOnly
+                                                    />
 
-                                                    <FormField.Input label="소속" name="company" value={formData.company || 'null'} count={false} readOnly />
+                                                    <FormField.Input 
+                                                        label="소속"
+                                                        name="company"
+                                                        value={formData.company || 'null'}
+                                                        count={false} 
+                                                        readOnly
+                                                    />
 
                                                     <FormField.Input
                                                         label="부서"
@@ -609,7 +638,9 @@ const TTAStaffManagerListTable = () => {
                                                             handleBackToList();
                                                         }}
                                                     />
-                                                    <UpdateFormButton type="submit" />
+                                                    {formData.targetLoginId !== '없는 계정 정보입니다.' &&  (
+                                                        <UpdateFormButton type="submit" />
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>

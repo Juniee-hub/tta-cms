@@ -727,7 +727,7 @@ export const FormField = {
                     <div className="flex-1">
                         <div className="flex grow gap-2">
                             {!readOnly && <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />}
-                            <input ref={fileInputRef} id="fileInput" type="file" accept={accept} onChange={handleFileChange} className="hidden" multiple />
+                            <input ref={fileInputRef} id="fileInput" type="file" accept={accept} onChange={handleFileChange} className="hidden" multiple={!onlyOneFile} />
                             <input
                                 type="text"
                                 id="attachment"
@@ -818,7 +818,7 @@ export const FormField = {
         return (
             <div className={`mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start ${className}`}>
                 <label htmlFor="image" className={`shrink-0 pt-2 text-left ${minWidth}`}>
-                    이미지
+                    {props.label || '이미지'}
                     {required && <span className="ml-1 text-red-500">*</span>}
                 </label>
                 <div className="flex grow flex-col gap-2">

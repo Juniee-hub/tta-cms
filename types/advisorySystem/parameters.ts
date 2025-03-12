@@ -789,6 +789,7 @@ export interface CreateMainManagerRequest {
 export interface UpdateMainManagerRequest extends CreateMainManagerRequest {
     bannerId: number;
     deleteFiles: number[];
+    deleteImage: number | null;
 }
 
 export interface GetPoliciesRequest {

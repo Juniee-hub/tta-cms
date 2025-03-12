@@ -88,6 +88,7 @@ const MemberManagerListTable = () => {
         try {
             if (!loginId) return;
             const response = await postUserInfoDetail({ loginId });
+            console.log(response);
             if (response) {
                 setEditmode(true);
                 setUserDetail(response);
@@ -97,6 +98,21 @@ const MemberManagerListTable = () => {
                 });
             }
         } catch (error) {
+            if ((userDetail?.loginId || userDetail?.username || userDetail?.company)){
+
+                setUserDetail({
+                    ...userDetail,
+                    email: '없는 계정 정보입니다.',
+                    industry: '없는 계정 정보입니다.',
+                    bizCategory: '없는 계정 정보입니다.',
+                    department: '없는 계정 정보입니다.',
+                    position: '없는 계정 정보입니다.',
+                    telephoneHead: '없는 계정 정보입니다.',
+                    telephoneMid: '없는 계정 정보입니다.',
+                    telephoneTail: ' 없는 계정 정보입니다.',
+                });
+
+            }
             console.error('Error fetching user detail:', error);
         }
     };
@@ -311,15 +327,52 @@ const MemberManagerListTable = () => {
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left">이메일</th>
-                                                        <td>{userDetail?.email || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                        <td>
+                                                            {(() => {
+                                                                if (!userDetail?.email) {
+                                                                    return <span className="text-red-500">마스킹 해제시 조회 가능</span>;
+                                                                }
+                                                                
+                                                                if (userDetail.email === '없는 계정 정보입니다.') {
+                                                                    return <span className="text-red-500">{userDetail.email}</span>;
+                                                                }
+                                                                
+                                                                return userDetail.email;
+                                                            })()}
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left">업종</th>
-                                                        <td>{userDetail?.industry || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                        <td>
+                                                            {(() => {
+                                                                if (!userDetail?.industry) {
+                                                                    return <span className="text-red-500">마스킹 해제시 조회 가능</span>;
+                                                                }
+                                                                
+                                                                if (userDetail.industry === '없는 계정 정보입니다.') {
+                                                                    return <span className="text-red-500">{userDetail.industry}</span>;
+                                                                }
+                                                                
+                                                                return userDetail.industry;
+                                                            })()}
+
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left">업무분야</th>
-                                                        <td>{userDetail?.bizCategory || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                        <td>
+                                                            {(() => {
+                                                                if (!userDetail?.bizCategory) {
+                                                                    return <span className="text-red-500">마스킹 해제시 조회 가능</span>;
+                                                                }
+                                                                
+                                                                if (userDetail.bizCategory === '없는 계정 정보입니다.') {
+                                                                    return <span className="text-red-500">{userDetail.bizCategory}</span>;
+                                                                }
+                                                                
+                                                                return userDetail.bizCategory;
+                                                            })()}
+                                                        </td>
                                                     </tr>
 
                                                     <tr>
@@ -329,22 +382,66 @@ const MemberManagerListTable = () => {
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left">연락처</th>
                                                         <td>
-                                                            {(userDetail?.telephoneHead && `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}`) || (
-                                                                <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>
-                                                            )}
+                                                            {(() => {
+                                                                if (!userDetail?.telephoneHead || !userDetail?.telephoneMid || !userDetail?.telephoneTail) {
+                                                                    return <span className="text-red-500">마스킹 해제시 조회 가능</span>;
+                                                                }
+                                                                
+                                                                if (userDetail.telephoneHead === '없는 계정 정보입니다.' || userDetail.telephoneMid === '없는 계정 정보입니다.' || userDetail.telephoneTail === '없는 계정 정보입니다.') {
+                                                                    return <span className="text-red-500">없는 계정 정보입니다.</span>;
+                                                                }
+                                                                
+                                                                return `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}`;
+                                                            })()}
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left">소속</th>
-                                                        <td>{userDetail?.company || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                        <td>
+                                                            {(() => {
+                                                                if (!userDetail?.company) {
+                                                                    return <span className="text-red-500">마스킹 해제시 조회 가능</span>;
+                                                                }
+                                                                
+                                                                if (userDetail.company === '없는 계정 정보입니다.') {
+                                                                    return <span className="text-red-500">없는 계정 정보입니다.</span>;
+                                                                }
+                                                                
+                                                                return userDetail.company;
+                                                            })()}
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left">부서</th>
-                                                        <td>{userDetail?.department || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                        <td>
+                                                            {(() => {
+                                                                if (!userDetail?.department) {
+                                                                    return <span className="text-red-500">마스킹 해제시 조회 가능</span>;
+                                                                }
+                                                                
+                                                                if (userDetail.department === '없는 계정 정보입니다.') {
+                                                                    return <span className="text-red-500">없는 계정 정보입니다.</span>;
+                                                                }
+                                                                
+                                                                return userDetail.department;
+                                                            })()}
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left">직위</th>
-                                                        <td>{userDetail?.position || <span className="text-red-500">{'마스킹 해제시 조회 가능'}</span>}</td>
+                                                        <td>
+                                                            {(() => {
+                                                                if (!userDetail?.position) {
+                                                                    return <span className="text-red-500">마스킹 해제시 조회 가능</span>;
+                                                                }
+                                                                
+                                                                if (userDetail.position === '없는 계정 정보입니다.') {
+                                                                    return <span className="text-red-500">없는 계정 정보입니다.</span>;
+                                                                }
+                                                                
+                                                                return userDetail.position;
+                                                            })()}
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>

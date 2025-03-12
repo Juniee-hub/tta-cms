@@ -774,14 +774,14 @@ export const useApiAdvisorySystem = () => {
         return postData<GetBannerResponse>(url, request);
     };
 
-    const postCreateBanner = async (file: File | null, request: CreateBannerRequestDTO): Promise<any> => {
-        const formData = createFormData(file, request, 'files');
+    const postCreateBanner = async (files: File[], request: CreateBannerRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
         const url = `/api/v1/cnsut/cms/banners/create-banner`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
 
-    const postUpdateBanner = async (file: File | null, request: UpdateBannerRequestDTO): Promise<any> => {
-        const formData = createFormData(file, request, 'files');
+    const postUpdateBanner = async (files: File[], request: UpdateBannerRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
         const url = `/api/v1/cnsut/cms/banners/update-banner`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
@@ -834,14 +834,15 @@ export const useApiAdvisorySystem = () => {
         return postData<any>('/api/v1/cnsut/web-editors/upload-image', formData, 'multipart/form-data');
     };
 
-    const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files'): FormData => {
+    // const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files'): FormData => {
+    const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files', image: File[] = []): FormData => {
         const formData = new FormData();
 
         // Append the file(s)
         if (Array.isArray(file)) {
             if (file.length > 0) {
                 file.forEach((f) => {
-                    if (f instanceof File || !(f as any).fileId) {
+                    if (f instanceof File || !( (f as any).fileId || (f as any).imageApi)) {
                         formData.append(paramName, f);
                     }
                 });
@@ -857,7 +858,7 @@ export const useApiAdvisorySystem = () => {
                 formData.append(paramName, emptyFile, 'empty-file');
             }
         }
-
+        
         // 'files' 키가 있는지 확인
         if (!formData.has(paramName)) {
             const emptyFile = new Blob([], { type: 'application/octet-stream' });
@@ -871,7 +872,20 @@ export const useApiAdvisorySystem = () => {
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
+        
+        // 메인베너때문에 추가
+        if (image && image.length > 0) {
+            image.forEach((f) => {
+                if (f instanceof File || !( (f as any).fileId || (f as any).imageApi)) {
+                    formData.append('image', f);
+                }
+            });
+        } else if (image instanceof File) {
+            formData.append('image', image);
+        } else {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append('image', emptyFile, 'empty-file');
+        }
         return formData;
     };
 
@@ -1162,16 +1176,21 @@ export const useApiAdvisorySystem = () => {
         return getImageFile<Blob>(url);
     };
 
-    const createMainManager = async (files: File[], request: CreateMainManagerRequest): Promise<any> => {
-        const formData = createFormData(files, request, 'files');
+    const createMainManager = async (files: File[], image: File[], request: CreateMainManagerRequest): Promise<any> => {
+        const formData = createFormData(files, request, 'files', image);
         const url = `/api/v1/cnsut/cms/main/create-main`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
 
-    const updateMainManager = async (files: File[], request: UpdateMainManagerRequest): Promise<any> => {
-        const formData = createFormData(files, request, 'files');
+    const updateMainManager = async (files: File[], image: File[], request: UpdateMainManagerRequest): Promise<any> => {
+        const formData = createFormData(files, request, 'files', image);
         const url = `/api/v1/cnsut/cms/main/update-main`;
         return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const getMainManagerThumbImage = async (imageId: number): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/main/image/${imageId}`;
+        return getImageFile<Blob>(url);
     };
 
     // 콘텐츠관리 - 약관관리
@@ -1404,6 +1423,7 @@ export const useApiAdvisorySystem = () => {
         getDownloadMainFile,
         createMainManager,
         updateMainManager,
+        getMainManagerThumbImage,
         getPolicies,
         getPolicy,
         createPolicy,

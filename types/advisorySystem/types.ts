@@ -1307,6 +1307,10 @@ export interface GetMainManagerResponse {
         fileId: number;
         fileName: string;
     }[];
+    thumbImage: {
+        imageId: number;
+        imageName: string;
+    } | null
 }
 
 export interface GetPoliciesResponse extends PageableResponse {

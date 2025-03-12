@@ -841,7 +841,6 @@ export const useApiPortals = () => {
         postGetUserMenusAuth,
         postGetCmsMenusAuth,
         postCreateMenuAuth,
-        postGetUserMenusAuth,
         postUpdateMenuAuth,
         postUpdateMenuDisplayOrderAuth,
         postGetManagerAuths,
