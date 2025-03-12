@@ -532,7 +532,7 @@ const AppConsultManagerListTable = () => {
         };
 
         try {
-            const response = await postGetCnsutScedules(reqDTO, page - 1, pageSize);
+            const response = await postGetCnsutScedules(reqDTO, cnsutSchedulesPage - 1, pageSize);
             setCnsutSchedules(response.content);
             setCnsutSchedulesTotalRecords(response.totalElements);
         } catch (error) {
@@ -986,8 +986,12 @@ const AppConsultManagerListTable = () => {
     }, [cnsutSchedulesPage]);
 
     useEffect(() => {
-        setCnsutSchedulesPage(1);
-    }, [cnsutSchedulesPageSize]);
+        fetchCnsutExpertsData();
+    }, [pageExpertsList]);
+
+    useEffect(() => {
+        fetchCnsutRecognizedExpertsData();
+    }, [pageRecognizedExpertsList]);
 
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
@@ -1715,10 +1719,10 @@ const AppConsultManagerListTable = () => {
                                                         <DataTableWrapper
                                                             columns={columns2}
                                                             data={cnsutSchedules}
-                                                            totalRecords={totalRecordsExpertsList}
-                                                            pageSize={pageSizeExpertsList}
-                                                            page={pageExpertsList}
-                                                            onPageChange={setPageExpertsList}
+                                                            totalRecords={cnsutSchedulesTotalRecords}
+                                                            pageSize={cnsutSchedulesPageSize}
+                                                            page={cnsutSchedulesPage}
+                                                            onPageChange={setCnsutSchedulesPage}
                                                         />
 
                                                         <div className="mt-4 flex items-center justify-end gap-1">
@@ -2000,8 +2004,9 @@ const AppConsultManagerListTable = () => {
                                                     columns={column_recognized_experts}
                                                     data={recognizedExpertsList}
                                                     totalRecords={totalRecordsRecognizedExpertsList}
-                                                    recordsPerPage={pageSizeRecognizedExpertsList}
+                                                    pageSize={pageSizeRecognizedExpertsList}
                                                     page={pageRecognizedExpertsList}
+                                                    onPageChange={setPageRecognizedExpertsList}
                                                 />
                                             </div>
 
@@ -2053,8 +2058,9 @@ const AppConsultManagerListTable = () => {
                                                     columns={column_all_experts}
                                                     data={expertsList}
                                                     totalRecords={totalRecordsExpertsList}
-                                                    recordsPerPage={pageSizeExpertsList}
+                                                    pageSize={pageSizeExpertsList}
                                                     page={pageExpertsList}
+                                                    onPageChange={setPageExpertsList}
                                                 />
                                             </div>
 
