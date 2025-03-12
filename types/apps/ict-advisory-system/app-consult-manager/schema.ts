@@ -1,88 +1,78 @@
 import { z } from 'zod';
 
 export const CreateCmsScheduleSchema = z.object({
-    cnsutId: z.number()
-        .min(1, "자문ID값은 필수 입력값입니다")
-        .refine(val => val !== null, { message: "자문ID값을 입력해주세요." }),
+    cnsutId: z
+        .number()
+        .min(1, '자문ID값은 필수 입력값입니다')
+        .refine((val) => val !== null, { message: '자문ID값을 입력해주세요.' }),
 
-    title: z.string()
-        .min(1, "자문주제에 대한 값은 필수 입력값입니다")
-        .max(300, "자문주제는 300자를 초과할 수 없습니다"),
+    title: z.string().min(1, '자문주제에 대한 값은 필수 입력값입니다').max(300, '자문주제는 300자를 초과할 수 없습니다'),
 
-    stdScheduleStart: z.string()
-        .min(1, "자문일정에 대한 값은 필수 입력값입니다"),
+    stdScheduleStart: z.string().min(1, '자문일정에 대한 값은 필수 입력값입니다'),
 
-    startTime: z.string()
-        .min(1, "시작시간에 대한 값은 필수 입력값입니다")
-        .max(6, "시작시간은 6자를 초과할 수 없습니다")
-        .refine(val => val !== "00:00", { message: "시작시간을 선택해주세요." }),
+    startTime: z
+        .string()
+        .min(1, '시작시간에 대한 값은 필수 입력값입니다')
+        .max(6, '시작시간은 6자를 초과할 수 없습니다')
+        .refine((val) => val !== '00:00', { message: '시작시간을 선택해주세요.' }),
 
-    endTime: z.string()
-        .min(1, "종료시간에 대한 값은 필수 입력값입니다")
-        .max(6, "종료시간은 6자를 초과할 수 없습니다")
-        .refine(val => val !== "00:00", { message: "종료시간을 선택해주세요." }),
+    endTime: z
+        .string()
+        .min(1, '종료시간에 대한 값은 필수 입력값입니다')
+        .max(6, '종료시간은 6자를 초과할 수 없습니다')
+        .refine((val) => val !== '00:00', { message: '종료시간을 선택해주세요.' }),
 
-    launchFlag: z.string()
-        .min(1, "점심시간 포함여부는 필수 입력값입니다"),
-        
-    place: z.string()
-        .min(1, "장소는 필수 입력값입니다")
-        .max(300, "장소는 300자를 초과할 수 없습니다"),
+    launchFlag: z.string().min(1, '점심시간 포함여부는 필수 입력값입니다'),
 
-    expertId: z.number()
-        .min(1, "전문가는 필수 입력값입니다")
-        .max(9223372036854775807, "전문가는 필수 입력값입니다"),
+    place: z.string().min(1, '장소는 필수 입력값입니다').max(300, '장소는 300자를 초과할 수 없습니다'),
+
+    expertId: z.number().min(1, '전문가는 필수 입력값입니다').max(9223372036854775807, '전문가는 필수 입력값입니다'),
 });
 
 export const UpdateCmsCnsutStatusSchema = z.object({
-    cnsutId: z.number()
-        .min(1, "자문ID값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "자문ID값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "자문ID값은 필수값입니다." }),
-        
-    status: z.number()
-        .min(1, "신청상태값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "신청상태값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "신청상태값은 필수값입니다." }),
-        
-    rejctReason: z.string()
-        .max(300, "사유는 300자를 초과할 수 없습니다")
-        .optional(),
+    cnsutId: z
+        .number()
+        .min(1, '자문ID값은 1보다 작을 수 없습니다.')
+        .max(9223372036854775807, '자문ID값은 9223372036854775807보다 클 수 없습니다.')
+        .refine((val) => val !== null, { message: '자문ID값은 필수값입니다.' }),
+
+    status: z
+        .number()
+        .min(1, '신청상태값은 1보다 작을 수 없습니다.')
+        .max(9223372036854775807, '신청상태값은 9223372036854775807보다 클 수 없습니다.')
+        .refine((val) => val !== null, { message: '신청상태값은 필수값입니다.' }),
+
+    rejctReason: z.string().max(300, '사유는 300자를 초과할 수 없습니다').optional(),
 });
 
 export const CreateCnsutMngSchema = z.object({
-    cate: z.number()
-        .min(1, "자문구분값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "자문구분값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "자문구분값은 필수 입력값입니다." }),
+    cate: z.preprocess((val) => Number(val), z.number().min(1, '자문구분값은 1보다 작을 수 없습니다.').max(9223372036854775807, '자문구분값은 9223372036854775807보다 클 수 없습니다.')),
 
-    adminId: z.string()
-        .min(1, "관리자ID값은 필수 입력값입니다")
-        .max(100, "관리자ID값은 100자를 초과할 수 없습니다"),
+    adminId: z.string().min(1, '관리자ID값은 필수 입력값입니다').max(100, '관리자ID값은 100자를 초과할 수 없습니다'),
 
-    adminNotes: z.string()
-        .optional(),
+    adminNotes: z.string().optional(),
 
-    cnsutId: z.number()
-        .min(1, "자문ID값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "자문ID값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "자문ID값은 필수 입력값입니다." }),
-        
-        approvalDate: z.string()
-        .min(1, "승인일은 필수 입력값입니다"),
+    // cnsutId: z
+    //     .number()
+    //     .min(1, '자문ID값은 1보다 작을 수 없습니다.')
+    //     .max(9223372036854775807, '자문ID값은 9223372036854775807보다 클 수 없습니다.')
+    //     .refine((val) => val !== null, { message: '자문ID값은 필수 입력값입니다.' }),
+
+    approvalDate: z.string().min(1, '승인일은 필수 입력값입니다'),
 });
 
 export const GetCmsCnsutScheduleUnitSchema = z.object({
-    scheduleId: z.number()
-        .min(1, "일정ID값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "일정ID값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "일정ID값은 필수 입력입니다." }),
-        
-    progressStatus: z.number()
-        .min(1, "진행 상태값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "진행 상태값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "진행 상태값은 필수 입력입니다." }),
+    scheduleId: z
+        .number()
+        .min(1, '일정ID값은 1보다 작을 수 없습니다.')
+        .max(9223372036854775807, '일정ID값은 9223372036854775807보다 클 수 없습니다.')
+        .refine((val) => val !== null, { message: '일정ID값은 필수 입력입니다.' }),
 
+    progressStatus: z
+        .number()
+        .min(1, '진행 상태값은 1보다 작을 수 없습니다.')
+        .max(9223372036854775807, '진행 상태값은 9223372036854775807보다 클 수 없습니다.')
+        .refine((val) => val !== null, { message: '진행 상태값은 필수 입력입니다.' }),
 });
 
 export type CreateCmsScheduleType = z.infer<typeof CreateCmsScheduleSchema>;
