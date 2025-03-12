@@ -183,6 +183,7 @@ const ConsultScheduleListTable = () => {
         handleSubmit,
         formState: { errors },
         setValue,
+        reset,
     } = useForm<CreateCmsScheduleType>({
         resolver: zodResolver(CreateCmsScheduleSchema),
         defaultValues: cnsutSchedule,
@@ -391,6 +392,7 @@ const ConsultScheduleListTable = () => {
 
         setIsCreateModalOpen(true);
     }, (errors) => {
+        console.log('formData', cnsutSchedule);
         console.log('errors', errors);
     });
 
@@ -434,12 +436,12 @@ const ConsultScheduleListTable = () => {
         setCompSearch('');
         setPageCnsutCompList(1);
         setModal4(false);
-        setCnsutSchedule((prev) => {
-            const updatedSchedule = { ...prev, cnsutId: comp.compId };
-            return updatedSchedule;
-        });
+        // setCnsutSchedule((prev) => {
+        //     const updatedSchedule = { ...prev, cnsutId: comp.compId };
+        //     return updatedSchedule;
+        // });
 
-        setValue('cnsutId', comp.compId, { shouldValidate: true });
+        // setValue('cnsutId', comp.compId, { shouldValidate: true });
     };
 
     const handleSelectCancelCnstComp = () => {
@@ -460,6 +462,13 @@ const ConsultScheduleListTable = () => {
         fetchCnsutAppData(compCnst.cnsutId);
         setPageCnsutCompList(1);
         setModal5(false);
+
+        setCnsutSchedule((prev) => {
+            const updatedSchedule = { ...prev, cnsutId: compCnst.cnsutId };
+            return updatedSchedule;
+        });
+
+        setValue('cnsutId', compCnst.cnsutId);
     };
 
     const handleCreateSchedule = async () => {
@@ -533,6 +542,7 @@ const ConsultScheduleListTable = () => {
             place: '',
             expertId: '',
         });
+        reset();
     };
 
     const handleSearchExpertsList = () => {
@@ -1054,15 +1064,25 @@ const ConsultScheduleListTable = () => {
                                                         label="기업명"
                                                         id="expertName"
                                                         value={selectedCnsutComp?.compName}
-                                                        error={errors.cnsutId?.message}
+                                                        error={selectedCnsutComp ? '' : "기업명을 필수 입력값입니다."}
                                                         required
-                                                        maxLength={500}
+                                                        readOnly
+                                                        // maxLength={500}
                                                         className="pointer-events-none w-full"
                                                     />
                                                     <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList} />
                                                 </div>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
-                                                    <FormField.Input label="신청주제" id="policyName" value={selectCompCnst?.applicationTitle} maxLength={500} className="pointer-events-none w-full" />
+                                                    <FormField.Input
+                                                        label="신청주제" 
+                                                        id="policyName" 
+                                                        value={selectCompCnst?.applicationTitle} 
+                                                        error={errors.cnsutId?.message}
+                                                        required
+                                                        readOnly
+                                                        // maxLength={500} 
+                                                        className="pointer-events-none w-full"
+                                                    />
                                                     <CreateFormButton
                                                         type="button"
                                                         text="찾아보기"
@@ -1081,7 +1101,7 @@ const ConsultScheduleListTable = () => {
                                                     }}
                                                     error={errors.title?.message}
                                                     required
-                                                    maxLength={500}
+                                                    // maxLength={300}
                                                 />
 
                                                 <FormField.DatePicker
@@ -1093,6 +1113,7 @@ const ConsultScheduleListTable = () => {
                                                             ...prev,
                                                             stdScheduleStart: dateObj,
                                                         }));
+                                                        setValue('stdScheduleStart', dateObj);
                                                     }}
                                                     error={errors.stdScheduleStart?.message}
                                                     required
