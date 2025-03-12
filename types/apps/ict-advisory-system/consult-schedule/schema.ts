@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
 export const CreateCmsScheduleSchema = z.object({
-    cnsutId: z
-        .number()
-        .min(1, '자문ID값은 1보다 작을 수 없습니다')
-        .refine((val) => val !== null, { message: '자문ID값은 필수 입력값입니다.' }),
+    cnsutId: z.number()
+        .min(1, '신청주제는 필수 입력값입니다.')
+        .refine(val => val !== null, { message: "신청주제는 필수 입력값입니다." }),
 
     title: z.string().min(1, '자문주제에 대한 값은 필수 입력값입니다').max(300, '자문주제는 300자를 초과할 수 없습니다'),
 

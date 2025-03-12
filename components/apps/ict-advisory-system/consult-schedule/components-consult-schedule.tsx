@@ -176,6 +176,7 @@ const ConsultScheduleListTable = () => {
         handleSubmit,
         formState: { errors },
         setValue,
+        reset,
     } = useForm<CreateCmsScheduleType>({
         resolver: zodResolver(CreateCmsScheduleSchema),
         defaultValues: cnsutSchedule,
@@ -367,6 +368,7 @@ const ConsultScheduleListTable = () => {
 
         setIsCreateModalOpen(true);
     }, (errors) => {
+        console.log('formData', cnsutSchedule);
         console.log('errors', errors);
     });
 
@@ -410,12 +412,12 @@ const ConsultScheduleListTable = () => {
         setCompSearch('');
         setPageCnsutCompList(1);
         setModal4(false);
-        setCnsutSchedule((prev) => {
-            const updatedSchedule = { ...prev, cnsutId: comp.compId };
-            return updatedSchedule;
-        });
+        // setCnsutSchedule((prev) => {
+        //     const updatedSchedule = { ...prev, cnsutId: comp.compId };
+        //     return updatedSchedule;
+        // });
 
-        setValue('cnsutId', comp.compId, { shouldValidate: true });
+        // setValue('cnsutId', comp.compId, { shouldValidate: true });
     };
 
     const handleSelectCancelCnstComp = () => {
@@ -436,6 +438,13 @@ const ConsultScheduleListTable = () => {
         fetchCnsutAppData(compCnst.cnsutId);
         setPageCnsutCompList(1);
         setModal5(false);
+
+        setCnsutSchedule((prev) => {
+            const updatedSchedule = { ...prev, cnsutId: compCnst.cnsutId };
+            return updatedSchedule;
+        });
+
+        setValue('cnsutId', compCnst.cnsutId);
     };
 
     const handleCreateSchedule = async () => {
@@ -456,7 +465,7 @@ const ConsultScheduleListTable = () => {
                 fetchSchedulesData();
             }
         } catch (error) {
-            console.error('Lỗi khi tạo lịch trình:', error);
+            console.error('Error:', error);
         }
     };
 
@@ -508,6 +517,7 @@ const ConsultScheduleListTable = () => {
             place: '',
             expertId: '',
         });
+        reset();
     };
 
     const handleSearchExpertsList = () => {
@@ -1059,19 +1069,25 @@ const ConsultScheduleListTable = () => {
                                                         label="기업명"
                                                         id="cnsutId"
                                                         value={selectedCnsutComp?.compName}
-                                                        error={errors.cnsutId?.message}
+                                                        error={selectedCnsutComp ? '' : "기업명을 필수 입력값입니다."}
                                                         required
-                                                        maxLength={100}
+                                                        readOnly
+                                                        // maxLength={500}
                                                         className="pointer-events-none w-full"
                                                     />
                                                     <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList} />
                                                 </div>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
-                                                    <FormField.Input label="신청주제" id="title" value={selectCompCnst?.applicationTitle} maxLength={100} className="pointer-events-none w-full" />
-
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCompCnstList} disabled={!selectedCnsutComp}>
-                                                        찾아보기
-                                                    </button> */}
+                                                    <FormField.Input
+                                                        label="신청주제" 
+                                                        id="policyName" 
+                                                        value={selectCompCnst?.applicationTitle} 
+                                                        error={errors.cnsutId?.message}
+                                                        required
+                                                        readOnly
+                                                        // maxLength={500} 
+                                                        className="pointer-events-none w-full"
+                                                    />
                                                     <CreateFormButton
                                                         type="button"
                                                         text="찾아보기"
@@ -1090,22 +1106,8 @@ const ConsultScheduleListTable = () => {
                                                     }}
                                                     error={errors.title?.message}
                                                     required
-                                                    maxLength={100}
+                                                    // maxLength={300}
                                                 />
-                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="date" className="w-[6.25rem] shrink-0 pt-2">
-                                                        자문일정 <span className="text-red-500">*</span>
-                                                    </label>
-                                                    <div className="flex grow flex-col">
-                                                        <Flatpickr
-                                                            options={{ dateFormat: 'Y-m-d' }}
-                                                            className={`form-input w-60 ${errors.stdScheduleStart ? 'border-red-500' : ''}`}
-                                                            onChange={(date) => setValue('stdScheduleStart', date[0]?.toISOString().split('T')[0] || '')}
-                                                            placeholder="자문일정 선택"
-                                                        />
-                                                        {errors.stdScheduleStart && <p className="text-sm text-red-500">{errors.stdScheduleStart.message}</p>}
-                                                    </div>
-                                                </div>
 
                                                 <FormField.DatePicker
                                                     label="자문일정"
@@ -1116,6 +1118,7 @@ const ConsultScheduleListTable = () => {
                                                             ...prev,
                                                             stdScheduleStart: dateObj,
                                                         }));
+                                                        setValue('stdScheduleStart', dateObj);
                                                     }}
                                                     error={errors.stdScheduleStart?.message}
                                                     required
@@ -1322,67 +1325,7 @@ const ConsultScheduleListTable = () => {
                                                     검색
                                                 </button>
                                             </div>
-                                            <div className="datatables">
-                                                <DataTable
-                                                    className="table-hover whitespace-nowrap"
-                                                    withTableBorder={true}
-                                                    withColumnBorders
-                                                    striped
-                                                    highlightOnHover
-                                                    records={recognizedExpertsList}
-                                                    noRecordsText="등록된 데이터가 없습니다."
-                                                    columns={[
-                                                        {
-                                                            accessor: 'expertName',
-                                                            title: '전문가 이름',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'techMainCateList',
-                                                            title: '전문분야',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                            render: (row) => (
-                                                                <div className="flex justify-center">
-                                                                    {row.techMainCateList.map((item, index) => (
-                                                                        <span key={index}>{item.mainCateNm}</span>
-                                                                    ))}
-                                                                </div>
-                                                            ),
-                                                        },
-                                                        {
-                                                            accessor: 'check',
-                                                            title: '선택',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                            render: (row) => (
-                                                                <div className="flex justify-center">
-                                                                    {/* <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
-                                                                        선택
-                                                                    </button> */}
-                                                                    <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
-                                                                </div>
-                                                            ),
-                                                        },
-                                                    ]}
-                                                    totalRecords={totalRecordsRecognizedExpertsList}
-                                                    recordsPerPage={pageSizeRecognizedExpertsList}
-                                                    page={pageRecognizedExpertsList}
-                                                    onPageChange={(p) => setPageRecognizedExpertsList(p)}
-                                                    minHeight={250}
-                                                    paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                                    paginationWithEdges
-                                                    paginationActiveBackgroundColor="blue"
-                                                    getPaginationControlProps={(control) => ({
-                                                        onClick: () => {
-                                                            if (control === 'first') setPageRecognizedExpertsList(1);
-                                                            else if (control === 'last') setPageRecognizedExpertsList(Math.ceil(totalRecordsRecognizedExpertsList / pageSizeRecognizedExpertsList));
-                                                        },
-                                                    })}
-                                                />
-                                            </div>
-
+                                            
                                             <DataTableWrapper data={recognizedExpertsList} columns={columns2} totalRecords={totalRecordsRecognizedExpertsList} page={pageRecognizedExpertsList} pageSize={pageSizeRecognizedExpertsList} onPageChange={(p) => setPageRecognizedExpertsList(p)}/>
 
                                             <div className="pt-4">
