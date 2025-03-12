@@ -84,6 +84,20 @@ module.exports = {
                     light: '#eaeaec',
                     'dark-light': 'rgba(59,63,92,.15)',
                 },
+                grey: {
+                    DEFAULT: '#32383E',
+                    50: '#D8D8D8',
+                    100: '#DDE7EE',
+                    200: '#f3f3f3',
+                    300: '#CDD7E1',
+                    400: '#9FA6AD',
+                    500: '#A2A2A2',
+                    600: '#F0F4F8',
+                    700: '#636B74',
+                    800: '#555E68',
+                    900: '#F0F4F8',
+                    light: '#F0F5FF',
+                },
                 black: {
                     DEFAULT: '#0e1726',
                     light: '#e3e4eb',
@@ -96,6 +110,7 @@ module.exports = {
                 },
                 blue: {
                     300: '#0053A0',
+                    400: "#0053A0",
                     900: '#00386B',
                     light: '#D1E9FF',
                 },

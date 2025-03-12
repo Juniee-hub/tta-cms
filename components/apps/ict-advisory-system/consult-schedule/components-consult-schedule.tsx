@@ -1,18 +1,23 @@
 'use client';
 import { IRootState } from '@/store';
-import { DateSelectArg } from '@fullcalendar/core';
+import { DateSelectArg, DayCellContentArg } from '@fullcalendar/core';
+import koLocale from '@fullcalendar/core/locales/ko';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import { Dialog, Select, Transition } from '@headlessui/react';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
-import { Fragment, use, useEffect, useState } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
+import dayjs from 'dayjs';
+import { DataTableColumn } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import {
     CreateScheduleRequestDTO,
@@ -30,25 +35,19 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { EditButton } from '@/components/common/datatable/button';
 import { AdvisoryCount } from '../static-common/advisory-count/advisory-count';
-import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const currentYear = new Date().getFullYear();
 
-const yearOptions = [...Array(currentYear - 2010 + 1)]
-    .map((_, i) => {
-        const year = currentYear - i;
-        return { label: `${year}년`, value: year };
-    });
+const yearOptions = [...Array(currentYear - 2010 + 1)].map((_, i) => {
+    const year = currentYear - i;
+    return { label: `${year}년`, value: year };
+});
 
-const monthOptions = [...Array(12)]
-    .map((_, i) => {
-        const month = i + 1;
-        return { label: `${month}월`, value: month };
-    });
-
+const monthOptions = [...Array(12)].map((_, i) => {
+    const month = i + 1;
+    return { label: `${month}월`, value: month };
+});
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -204,7 +203,7 @@ const ConsultScheduleListTable = () => {
                     editable: false,
                     overlap: false,
                     display: 'block',
-                    backgroundColor: 'blue',
+                    backgroundColor: '#4CAF50',
                     textColor: 'white',
                     // className: 'gray-200'
                 };
@@ -357,20 +356,22 @@ const ConsultScheduleListTable = () => {
         setCnsutSchedule((prev) => ({ ...prev, [id]: value }));
     };
 
-    const onSubmit = handleSubmit((data) => {
-        // if (cnsutSchedule.launchFlag !== 'Y') {
-        //     setErrorsCustom((prev) => ({
-        //         ...prev,
-        //         launchFlag: '체크박스를 선택해주세요!',
-        //     }));
-        //     return;
-        // }
+    const onSubmit = handleSubmit(
+        (data) => {
+            // if (cnsutSchedule.launchFlag !== 'Y') {
+            //     setErrorsCustom((prev) => ({
+            //         ...prev,
+            //         launchFlag: '체크박스를 선택해주세요!',
+            //     }));
+            //     return;
+            // }
 
-        setIsCreateModalOpen(true);
-    }, (errors) => {
-        console.log('formData', cnsutSchedule);
-        console.log('errors', errors);
-    });
+            setIsCreateModalOpen(true);
+        },
+        (errors) => {
+            console.log('errors', errors);
+        }
+    );
 
     const updatePostCreateSchedule = async () => {
         setCnsutSchedule((prev) => {
@@ -465,7 +466,7 @@ const ConsultScheduleListTable = () => {
                 fetchSchedulesData();
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.error('Error create schedule:', error);
         }
     };
 
@@ -597,15 +598,23 @@ const ConsultScheduleListTable = () => {
         }
     };
 
-    // useEffect(() => {
-    //     if (viewList) {
-    //         fetchSchedulesListData();
-    //         fetchSchedulesStatisticsData();
-    //     } else {
-    //         fetchSchedulesData();
-    //         fetchSchedulesStatisticsData();
-    //     }
-    // }, [viewList, page]);
+    const dayCellContent = (arg: DayCellContentArg) => {
+        return arg.date.getDate().toString();
+    };
+
+    const handleDatesSet = (arg: any) => {
+        const formattedTitle = dayjs(arg.view.currentStart).format('YYYY/MM');
+        const calendarApi = arg.view.calendar;
+        calendarApi.setOption('customButtons', {
+            customTitle: {
+                text: formattedTitle,
+            },
+        });
+    };
+
+    useEffect(() => {
+        validateForm(CreateCmsScheduleSchema, cnsutSchedule);
+    }, [cnsutSchedule]);
 
     useEffect(() => {
         if (viewList) {
@@ -702,13 +711,7 @@ const ConsultScheduleListTable = () => {
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words text-center">
-                    {row.techMainCateList?.map((item, index) => (
-                        <span key={index}>{item.mainCateNm}</span>
-                    )) || '데이터 없음'}
-                </div>
-            ),
+            render: (row) => <div className="flex justify-center">{row.techMainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',
@@ -740,13 +743,7 @@ const ConsultScheduleListTable = () => {
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words text-center">
-                    {row.techMainCateList?.map((item, index) => (
-                        <span key={index}>{item.mainCateNm}</span>
-                    )) || '데이터 없음'}
-                </div>
-            ),
+            render: (row) => <div className="flex justify-center">{row.techMainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',
@@ -837,7 +834,6 @@ const ConsultScheduleListTable = () => {
                     </div>
 
                     <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
-
                 </div>
                 <div className="my-4">
                     <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
@@ -866,11 +862,7 @@ const ConsultScheduleListTable = () => {
                             </button>
 
                             <div className="flex items-center gap-2">
-                                <select
-                                    value={year}
-                                    onChange={(e) => setYear(Number(e.target.value))}
-                                    className="rounded border p-2 text-lg"
-                                >
+                                <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded border p-2 text-lg">
                                     {yearOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
@@ -878,11 +870,7 @@ const ConsultScheduleListTable = () => {
                                     ))}
                                 </select>
 
-                                <select
-                                    value={month}
-                                    onChange={(e) => setMonth(Number(e.target.value))}
-                                    className="rounded border p-2 text-lg"
-                                >
+                                <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded border p-2 text-lg">
                                     {monthOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
@@ -920,7 +908,7 @@ const ConsultScheduleListTable = () => {
                         <FullCalendar
                             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                             initialView="dayGridMonth"
-                            locale="ko"
+                            locale={koLocale}
                             editable={true}
                             dayMaxEvents={true}
                             selectable={true}
@@ -942,11 +930,13 @@ const ConsultScheduleListTable = () => {
                                 setMonth(getMonth(newDate)); // 월 업데이트
                                 fetchSchedulesData(getYear(newDate), getMonth(newDate)); // 새로운 데이터 가져오기
                                 fetchSchedulesStatisticsData(getYear(newDate), getMonth(newDate));
+                                handleDatesSet(dateInfo);
                             }}
+                            dayCellContent={dayCellContent}
                             headerToolbar={{
-                                start: '',
-                                center: 'title',
-                                right: 'prev,next',
+                                start: 'prev,customTitle,next,today',
+                                center: '',
+                                end: '',
                             }}
                         />
                     </div>
@@ -1283,7 +1273,7 @@ const ConsultScheduleListTable = () => {
                                         <div className="pt-4">
                                             <h3 className="mb-2 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
                                             {/* <div className="mb-2 flex justify-end"> */}
-                                            <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center relative z-10">
+                                            <div className="relative z-10 mb-4 flex flex-col gap-4 md:flex-row md:items-center">
                                                 <select
                                                     className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                     value={recognizedExpertSearchType}
@@ -1325,12 +1315,19 @@ const ConsultScheduleListTable = () => {
                                                     검색
                                                 </button>
                                             </div>
-                                            
-                                            <DataTableWrapper data={recognizedExpertsList} columns={columns2} totalRecords={totalRecordsRecognizedExpertsList} page={pageRecognizedExpertsList} pageSize={pageSizeRecognizedExpertsList} onPageChange={(p) => setPageRecognizedExpertsList(p)}/>
+
+                                            <DataTableWrapper
+                                                data={recognizedExpertsList}
+                                                columns={columns2}
+                                                totalRecords={totalRecordsRecognizedExpertsList}
+                                                page={pageRecognizedExpertsList}
+                                                pageSize={pageSizeRecognizedExpertsList}
+                                                onPageChange={(p) => setPageRecognizedExpertsList(p)}
+                                            />
 
                                             <div className="pt-4">
                                                 <h3 className="mb-2 font-bold">2. 전체 전문가 목록에서 선택하기</h3>
-                                                <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center relative z-10">
+                                                <div className="relative z-10 mb-4 flex flex-col gap-4 md:flex-row md:items-center">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={expertSearchType}
@@ -1372,8 +1369,14 @@ const ConsultScheduleListTable = () => {
                                                         검색
                                                     </button>
                                                 </div>
-                                                <DataTableWrapper data={expertsList} columns={columns3} totalRecords={totalRecordsExpertsList} page={pageExpertsList} pageSize={pageSizeExpertsList} onPageChange={(p) => setPageExpertsList(p)}/>
-
+                                                <DataTableWrapper
+                                                    data={expertsList}
+                                                    columns={columns3}
+                                                    totalRecords={totalRecordsExpertsList}
+                                                    page={pageExpertsList}
+                                                    pageSize={pageSizeExpertsList}
+                                                    onPageChange={(p) => setPageExpertsList(p)}
+                                                />
                                             </div>
 
                                             <div className="mt-4 flex items-center justify-end">
@@ -1424,7 +1427,7 @@ const ConsultScheduleListTable = () => {
                                         <div className="pt-4">
                                             <div>
                                                 <h3 className="mb-2 font-bold">기업 목록에서 선택하기</h3>
-                                                <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center relative z-10">
+                                                <div className="relative z-10 mb-4 flex flex-col gap-4 md:flex-row md:items-center">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={compSearchType}
@@ -1467,8 +1470,14 @@ const ConsultScheduleListTable = () => {
                                                     </button>
                                                 </div>
 
-                                                <DataTableWrapper data={cnsutCompList} columns={columns4} totalRecords={totalRecordsCnsutCompList} page={pageCnsutCompList} pageSize={pageSizeCnsutCompList} onPageChange={(p) => setPageCnsutCompList(p)}/>
-
+                                                <DataTableWrapper
+                                                    data={cnsutCompList}
+                                                    columns={columns4}
+                                                    totalRecords={totalRecordsCnsutCompList}
+                                                    page={pageCnsutCompList}
+                                                    pageSize={pageSizeCnsutCompList}
+                                                    onPageChange={(p) => setPageCnsutCompList(p)}
+                                                />
                                             </div>
                                         </div>
                                     </>
@@ -1501,8 +1510,14 @@ const ConsultScheduleListTable = () => {
                                         <div className="pt-4">
                                             <h3 className="mb-4 text-center text-2xl font-bold">자문주제 선택하기</h3>
 
-                                            <DataTableWrapper data={selectCompCnstList} columns={columns5} totalRecords={totalRecordsSelectCompCnstList} page={pageSelectCompCnstList} pageSize={pageSizeSelectCompCnstList} onPageChange={(p) => setPageSelectCompCnstList(p)}/>
-                                  
+                                            <DataTableWrapper
+                                                data={selectCompCnstList}
+                                                columns={columns5}
+                                                totalRecords={totalRecordsSelectCompCnstList}
+                                                page={pageSelectCompCnstList}
+                                                pageSize={pageSizeSelectCompCnstList}
+                                                onPageChange={(p) => setPageSelectCompCnstList(p)}
+                                            />
                                         </div>
                                     </>
                                 </Dialog.Panel>
