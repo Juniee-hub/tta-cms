@@ -302,12 +302,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         },
         {
             accessor: 'title',
-            title: '제목',
-            width: 150,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 350,
+            textAlign: 'left',
             render: (record) => (
-                <div className="justify-left flex">
-                    {/* <UnderlineButton onClick={() => handleGetMainManager(record.bannerId)} text={record.title} /> */}
+                <div className="whitespace-pre-wrap break-words">
                     {record.title}
                 </div>
             ),
@@ -315,13 +314,13 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record) => <div className="text-center">{record.createdDate.split('T')[0]}</div>,
         },

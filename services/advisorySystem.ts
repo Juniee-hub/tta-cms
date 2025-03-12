@@ -211,6 +211,7 @@ import {
     UpdateMailTemplateRequest,
     GetMailTemplateRequest,
     CreateMailTemplateRequest,
+    SendMailsRequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -1004,6 +1005,12 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postSendMails = async (files: File[], request: SendMailsRequest): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/mail/send-mails`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
     const postGetFAQs = async (request: GetFAQsRequest, page = 0, size = 20): Promise<GetFAQsResponse> => {
         const url = `/api/v1/cnsut/cms/boards/get-faqs?page=${page}&size=${size}`;
         return postData<GetFAQsResponse>(url, request);
@@ -1357,6 +1364,7 @@ export const useApiAdvisorySystem = () => {
         postCreateMailTemplate,
         postUpdateMailTemplate,
         postDeleteMailTemplate,
+        postSendMails,
         postGetSchedulesStatistics,
         postSchedulesDownloadPDF,
         postSchedulesDownloadExcel,

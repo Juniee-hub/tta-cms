@@ -99,7 +99,6 @@ const EnterpriseListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
 
     const [rejectReason, setRejectReason] = useState<string>('');
-    const [regionStatistics, setRegionStatistics] = useState<any>(defaultStats);
 
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -119,15 +118,6 @@ const EnterpriseListTable = () => {
             const response = await postGetComps(reqDTO, page - 1, pageSize);
             setComps(response.content);
             setTotalRecords(response.totalElements);
-        } catch (error) {
-            console.error('Error:', error);
-        }
-    };
-
-    const fetchRegionStatistics = async () => {
-        try {
-            const response = await postGetRegionStatistics();
-            setRegionStatistics(response);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -287,10 +277,6 @@ const EnterpriseListTable = () => {
 
     // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
-        fetchRegionStatistics();
-    }, []);
-
-    useEffect(() => {
         fetchCompsData();
         if (resetfilters) {
             setResetfilters(false);
@@ -352,20 +338,17 @@ const EnterpriseListTable = () => {
         {
             accessor: 'compName',
             title: '기업명',
-            // width: 150,
+            width: 350,
             textAlign: 'center',
             render: (row) =>
                 notApproveFlag === null ? (
-                    // <div>{row.compName as ReactNode}</div>
-                    // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    //     {row.compName as ReactNode}
-                    // </div>
-                    <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
+                    <div className="whitespace-pre-wrap break-words">
+                        <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
+                    </div>
                 ) : (
-                    // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                    //     {row.compName as ReactNode}
-                    // </div>
-                    <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
+                    <div className="whitespace-pre-wrap break-words">
+                        <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
+                    </div>
                 ),
         },
         {
@@ -373,24 +356,44 @@ const EnterpriseListTable = () => {
             title: '사업자등록번호',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.compNum}
+                </div>
+            ),
         },
         {
             accessor: 'cnsutCnt',
             title: '자문받은횟수',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.cnsutCnt}
+                </div>
+            ),
         },
         {
             accessor: 'createDate',
             title: '등록일',
             width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.createdDate?.split('T')[0] || ''}
+                </div>
+            ),
         },
         {
             accessor: 'statusNm',
             title: '승인여부',
-            width: 100,
+            width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.statusNm}
+                </div>
+            ),
         },
         {
             accessor: 'historyManagement',

@@ -90,7 +90,7 @@ const QnAManagerListTable = () => {
         {
             accessor: 'processStatusName',
             title: '처리상태',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) =>
                 row.processStatusName === '답변완료' ? (
@@ -102,16 +102,16 @@ const QnAManagerListTable = () => {
         {
             accessor: 'qnaTypeName',
             title: '분야',
-            width: 150,
+            width: 250,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: '제목',
-            width: 250,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                <div className="text-left">
+                <div className="whitespace-pre-wrap break-words">
                     {row.title as ReactNode}
                 </div>
             ),
@@ -119,13 +119,13 @@ const QnAManagerListTable = () => {
         {
             accessor: 'creatorName',
             title: '작성자',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0],
         },

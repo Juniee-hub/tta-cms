@@ -512,32 +512,55 @@ const ExpertListTable = () => {
             title: '성명',
             width: 150,
             textAlign: 'center',
-            render: (row) => <UnderlineButton text={row.name} onClick={() => handleRowClick(row)} />,
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.name}
+                </div>
+            ),
         },
         {
             accessor: 'username',
             title: '아이디',
             width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.username}
+                </div>
+            ),
         },
         {
             accessor: 'currentWorkplace',
             title: '소속',
-            // width: 75,
+            width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.currentWorkplace}
+                </div>
+            ),
         },
         {
             accessor: 'position',
             title: '직위',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.position}
+                </div>
+            ),
         },
-
         {
             accessor: 'cateNm',
             title: '대분류',
             width: 100,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.cateNm}
+                </div>
+            ),
         },
         // {
         //     accessor: 'category',
@@ -558,13 +581,22 @@ const ExpertListTable = () => {
             title: '승인일자',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="break-words">{row.approvalDate ? `${row.approvalDate?.split('T')[0]}` : ''}</div>,
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.approvalDate ? `${row.approvalDate?.split('T')[0]}` : ''}
+                </div>
+            ),
         },
         {
             accessor: 'publicFlag',
             title: '외부공개여부',
             width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.publicFlag}
+                </div>
+            ),
         },
         // {
         //     accessor: 'expertType',
@@ -577,6 +609,11 @@ const ExpertListTable = () => {
             title: '구분',
             width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.typeNm}
+                </div>
+            ),
         },
         {
             accessor: 'historyManagement',

@@ -5,31 +5,23 @@ export const CreateCmsScheduleSchema = z.object({
         .min(1, '신청주제는 필수 입력값입니다.')
         .refine(val => val !== null, { message: "신청주제는 필수 입력값입니다." }),
 
-    title: z.string()
-        .min(1, "자문주제에 대한 값은 필수 입력값입니다")
-        .max(300, "자문주제는 300자를 초과할 수 없습니다"),
+    title: z.string().min(1, '자문주제에 대한 값은 필수 입력값입니다').max(300, '자문주제는 300자를 초과할 수 없습니다'),
 
-    stdScheduleStart: z.string()
-        .min(1, "자문일정에 대한 값은 필수 입력값입니다"),
+    stdScheduleStart: z
+        .string()
+        .min(1, '자문일정에 대한 값은 필수 입력값입니다')
+        .refine((date) => !isNaN(Date.parse(date)), {
+            message: '유효한 날짜를 선택하세요',
+        }),
+    // startTime: z.string().min(1, '시작시간에 대한 값은 필수 입력값입니다').max(6, '시작시간은 6자를 초과할 수 없습니다'),
 
-    startTime: z.string()
-        .min(1, "시작시간에 대한 값은 필수 입력값입니다")
-        .max(6, "시작시간은 6자를 초과할 수 없습니다"),
+    // endTime: z.string().min(1, '종료시간에 대한 값은 필수 입력값입니다').max(6, '종료시간은 6자를 초과할 수 없습니다'),
 
-    endTime: z.string()
-        .min(1, "종료시간에 대한 값은 필수 입력값입니다")
-        .max(6, "종료시간은 6자를 초과할 수 없습니다"),
+    // launchFlag: z.string().min(1, '점심시간 포함여부는 필수 입력값입니다'),
 
-    launchFlag: z.string()
-        .min(1, "점심시간 포함여부는 필수 입력값입니다"),
+    place: z.string().min(1, '장소는 필수 입력값입니다').max(300, '장소는 300자를 초과할 수 없습니다'),
 
-    place: z.string()
-        .min(1, "장소는 필수 입력값입니다")
-        .max(300, "장소는 300자를 초과할 수 없습니다"),
-
-    expertId: z.string()
-        .min(1, "전문가는 필수 입력값입니다")
-        .max(100, "전문가 ID값은 100자를 초과할 수 없습니다"),
+    expertId: z.preprocess((val) => (typeof val === 'string' ? Number(val) : val), z.number().min(1, '전문가 ID는 필수 입력값입니다')),
 });
 
 export type CreateCmsScheduleType = z.infer<typeof CreateCmsScheduleSchema>;

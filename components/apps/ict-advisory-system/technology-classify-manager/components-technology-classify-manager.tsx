@@ -1,24 +1,17 @@
 'use client';
 
-import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
-import 'flatpickr/dist/flatpickr.css';
 import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import {
-    GetTechCatesResponse,
     TechCates,
     GetTechCateDetailResponse,
-    GetMainCatesResponse,
     MainCates,
     GetMainCateDetailResponse,
-    GetsubCatesResponse,
     SubCates,
     GetSubCateDetailResponse,
 } from '@/types/advisorySystem/types';
@@ -35,7 +28,6 @@ import {
     UpdateSubCateRequestDTO,
     CreateSubCateRequestDTO,
 } from '@/types/advisorySystem/parameters';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
@@ -90,10 +82,6 @@ const TechnologyClassifyManagerListTable = () => {
     const [updateCodeRequestSubCate, setUpdateCodeRequestSubCate] = useState<UpdateSubCateRequestDTO | null>(null);
     const [createCodeRequestSubCate, setCreateCodeRequestSubCate] = useState<CreateSubCateRequestDTO | null>(null);
 
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'number',
-        direction: 'asc',
-    });
     const [modal, setModal] = useState(false); // 기술분류 수정/등록
     const [modal1, setModal1] = useState(false); // 대분류 상세
     const [modal2, setModal2] = useState(false); // 대분류 관리
@@ -102,7 +90,6 @@ const TechnologyClassifyManagerListTable = () => {
     const [isEdit, setIsEdit] = useState(false);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const {
@@ -137,11 +124,15 @@ const TechnologyClassifyManagerListTable = () => {
         },
         {
             accessor: 'codeNameKr',
-            title: '기술분류명',
-            width: 200,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>기술분류명</div>,
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                <UnderlineButton onClick={() => handleClickDetail(row)} text={row.codeNameKr as ReactNode} />
+                <UnderlineButton 
+                    onClick={() => handleClickDetail(row)} 
+                    text={row.codeNameKr as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
             ),
         },
         {
@@ -179,33 +170,40 @@ const TechnologyClassifyManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'codeNameKr',
-            title: '기술분류명',
-            width: 150,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>기술분류명</div>,
+            width: 250,
+            textAlign: 'left',
+            render: (row) => (
+                <UnderlineButton 
+                    onClick={() => handleClickDetail(row)} 
+                    text={row.codeNameKr as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
+            ),
         },
         {
             accessor: 'startDate',
             title: '시작일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'endDate',
             title: '종료일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="text-center">{new Date(row.endDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'activeFlag',
             title: '복사 적용',
-            width: 50,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
@@ -232,28 +230,32 @@ const TechnologyClassifyManagerListTable = () => {
         {
             accessor: 'displayOrder',
             title: '번호',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'codeNameKr',
-            title: '대분류명',
-            sortable: false,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>대분류명</div>,
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                <UnderlineButton onClick={() => handleClickMainCateDetail(row)} text={row.codeNameKr as ReactNode} />
+                <UnderlineButton 
+                    onClick={() => handleClickMainCateDetail(row)}
+                    text={row.codeNameKr as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
             ),
         },
         {
             accessor: 'activeFlag',
             title: '표출여부',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'management',
             title: '관리',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <EditButton onClick={() => handleClickMainCateManage(row)} text='수정' />
@@ -262,7 +264,7 @@ const TechnologyClassifyManagerListTable = () => {
         {
             accessor: 'changeOrder',
             title: '순번지정',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
@@ -281,31 +283,32 @@ const TechnologyClassifyManagerListTable = () => {
         {
             accessor: 'displayOrder',
             title: '번호',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'codeNameKr',
-            title: '중분류명',
-            sortable: false,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>중분류명</div>,
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSubCateDetail(row)}>
-                //     {row.codeNameKr as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleClickSubCateDetail(row)} text={row.codeNameKr as ReactNode} />
+                <UnderlineButton 
+                    onClick={() => handleClickSubCateDetail(row)} 
+                    text={row.codeNameKr as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
             ),
         },
         {
             accessor: 'activeFlag',
             title: '표출여부',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'changeOrder',
             title: '순번지정',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
@@ -769,11 +772,6 @@ const TechnologyClassifyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                {/* <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreate()}>
-                        신규 등록
-                    </button>
-                </div> */}
                 <RegisterButton onClick={() => handleClickCreate()} />
                 <DataTableWrapper columns={columns} data={techCatesList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <Transition appear show={modal} as={Fragment}>
@@ -821,21 +819,6 @@ const TechnologyClassifyManagerListTable = () => {
                                             }}
                                         />
                                         <ModalTitle title={isEdit ? '기술분류 수정' : '기술분류 등록'} />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    if (isEdit) {
-                                                        handleCloseDetail();
-                                                    } else {
-                                                        handleCloseCreate();
-                                                    }
-                                                }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
                                         <>
                                             <div className="pt-4">
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
@@ -883,6 +866,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                                 setCreateCodeRequest({ ...createCodeRequest, endDate: value });
                                                             }
                                                         }}
+                                                        required
                                                     />
 
                                                     <FormField.Radio
@@ -968,23 +952,11 @@ const TechnologyClassifyManagerListTable = () => {
                                                     )}
                                                     {isEdit ? (
                                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateTechCate()}>
-                                                                수정
-                                                            </button>
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
-                                                                목록
-                                                            </button> */}
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseDetail()} />
                                                             <UpdateFormButton type="button" onClick={() => handleUpdateTechCate()} />
                                                         </div>
                                                     ) : (
                                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateTechCate()}>
-                                                                등록
-                                                            </button>
-                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseCreate()}>
-                                                                목록
-                                                            </button> */}
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseCreate()} />
                                                             <CreateFormButton type="button" onClick={() => handleCreateTechCate()} />
                                                         </div>
@@ -1058,12 +1030,6 @@ const TechnologyClassifyManagerListTable = () => {
                                                     onPageChange={(newPage) => setPage(newPage)}
                                                 />
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={() => handleClickCreateMainCate()}>
-                                                        등록
-                                                    </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseCodeCateManage()}>
-                                                        목록
-                                                    </button> */}
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseCodeCateManage()} />
                                                     <CreateFormButton type="button" onClick={() => handleClickCreateMainCate()} />
                                                 </div>
@@ -1102,15 +1068,6 @@ const TechnologyClassifyManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseMainCateManage} />
                                         <ModalTitle title="중분류 관리" />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCloseMainCateManage()}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
                                         <>
                                             <div className="pt-4">
                                                 <FormField.Input label="대분류명" id="place" value={`${selectedCodeMainCate?.codeNameKr}`} maxLength={100} placeholder="대분류명" disabled />
@@ -1124,18 +1081,6 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSubCate()}>
-                                                        등록
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="tta-btn tta-btn--md tta-btn-tertiary"
-                                                        onClick={() => {
-                                                            handleCloseMainCateManage();
-                                                        }}
-                                                    >
-                                                        목록
-                                                    </button> */}
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseMainCateManage()} />
                                                     <CreateFormButton type="button" onClick={() => handleClickCreateSubCate()} />
                                                 </div>
@@ -1238,23 +1183,11 @@ const TechnologyClassifyManagerListTable = () => {
 
                                                 {isEdit ? (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
-                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateMainCate()}>
-                                                            수정
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseMainCateDetail()}>
-                                                            목록
-                                                        </button> */}
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseMainCateDetail()} />
                                                         <UpdateFormButton type="button" onClick={() => handleUpdateMainCate()} />
                                                     </div>
                                                 ) : (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
-                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateMainCate()}>
-                                                            등록
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseCreateMainCate()}>
-                                                            목록
-                                                        </button> */}
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateMainCate()} />
                                                         <CreateFormButton type="button" onClick={() => handleCreateMainCate()} />
                                                     </div>
@@ -1346,23 +1279,11 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
                                                 {isEdit ? (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
-                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateSubCate()}>
-                                                            수정
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSubCateDetail()}>
-                                                            목록
-                                                        </button> */}
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseSubCateDetail()} />
                                                         <UpdateFormButton type="button" onClick={() => handleUpdateSubCate()} />
                                                     </div>
                                                 ) : (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
-                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateSubCate()}>
-                                                            등록
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseCreateSubCate()}>
-                                                            목록
-                                                        </button> */}
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateSubCate()} />
                                                         <CreateFormButton type="button" onClick={() => handleCreateSubCate()} />
                                                     </div>

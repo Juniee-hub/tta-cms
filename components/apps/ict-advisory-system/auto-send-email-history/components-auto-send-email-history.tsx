@@ -2,18 +2,16 @@
 
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import DataTableWrapper from '@/components/common/datatable/data-table';
-import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { DeleteFormButton, ListFormButton } from '@/components/common/button/form';
 import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
-import IconFile from '@/components/icon/icon-file';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetAutoSendingMailRequestDTO, GetAutoSendingMailsRequestDTO } from '@/types/advisorySystem/parameters';
 import { AutoSendingMails, GetAutoSendingMailResponse } from '@/types/advisorySystem/types';
@@ -54,51 +52,63 @@ const AutoSendEmailHistoryListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'statusNm',
             title: '상태',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'sender',
             title: '발신자',
-            width: 100,
+            width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.sender}
+                </div>
+            )
         },
         {
             accessor: 'receiver',
             title: '수신자',
-            width: 100,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'title',
-            title: '제목',
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <UnderlineButton onClick={() => handleClickDetail(row)} className="text-left" text={row.title as ReactNode} />
+                <div className="whitespace-pre-wrap break-words">
+                    {row.receiver}
+                </div>
+            )
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 350,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.title}
+                </div>
             ),
         },
         {
             accessor: 'sendDate',
             title: '발송일자',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 <div className="text-center">
-                    {`${row.sendDate?.split('T')[0]}`}
+                    {`${row.sendDate?.split('T')[0] || ''}`}
                 </div>
             ),
         },
         {
             accessor: 'edit',
             title: '관리',
-            width: 100,
+            width: 200,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
@@ -109,10 +119,11 @@ const AutoSendEmailHistoryListTable = () => {
                             setIsDeleteModalOpen(true);
                         }}
                     />
+                    <EditButton text="내역 확인" onClick={() => handleClickDetail(row)} />
                 </div>
             ),
         },
-    ];
+    ] as DataTableColumn<AutoSendingMails>[];
 
     const { postGetAutoSendingMails, postGetAutoSendingMail, postDeleteAutoMail } = useApiAdvisorySystem();
 

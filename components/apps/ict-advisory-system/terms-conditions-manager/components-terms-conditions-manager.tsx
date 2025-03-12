@@ -1,28 +1,21 @@
 'use client';
 
-import IconX from '@/components/icon/icon-x';
-
 import { Fragment, useEffect, useState } from 'react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetMainManagerContent, GetMainManagerResponse, GetPolicyResponse, PoliciesContent } from '@/types/advisorySystem/types';
+import { GetPolicyResponse, PoliciesContent } from '@/types/advisorySystem/types';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import {
     CreatePolicyRequest,
-    DeleteMainManagerRequest,
     DeletePolicyRequest,
-    GetMainManagerRequest,
-    GetMainManagersRequest,
     GetPoliciesRequest,
     GetPolicyRequest,
     UpdatePolicyRequest,
 } from '@/types/advisorySystem/parameters';
-import { TextFilter } from '@/components/common/search/text-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
-import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
 
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, UpdateFormButton, ListFormButton, DeleteFormButton } from '@/components/common/button/form';
@@ -30,7 +23,6 @@ import CheckModal from '@/components/common/modal/check-modal';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import { DatePickerPeriodFilter } from '@/components/common/search/datepicker-filter';
 
-import { DEXT5Editor } from 'dext5editor-react';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFormData: GetPolicyResponse = {
@@ -159,7 +151,7 @@ const TermsConditionsManagerTab = () => {
         };
 
         try {
-            const response = await updatePolicy(request);
+            await updatePolicy(request);
         } catch (error) {
             console.error(error);
         }
@@ -171,7 +163,7 @@ const TermsConditionsManagerTab = () => {
         };
 
         try {
-            const response = await deletePolicy(request);
+            await deletePolicy(request);
         } catch (error) {
             console.error(error);
         }
@@ -356,41 +348,50 @@ const TermsConditionsManagerTab = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'displayOrder',
             title: '표출 순서',
-            width: 50,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'type',
             title: '구분',
-            width: 50,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: '이용약관명',
-            width: 150,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>이용약관명</div>,
+            width: 350,
+            textAlign: 'left',
             render: (record) => (
-                <div className="justify-left flex">
-                    <UnderlineButton onClick={() => handleGetPolicy(record.policyId)} text={record.title} />
+                <div className="whitespace-pre-wrap break-words">
+                    {record.title}
                 </div>
             ),
         },
         {
             accessor: 'displayPeriod',
             title: '표출 기간',
-            width: 100,
+            width: 300,
             textAlign: 'center',
             render: (record) => (
                 <div className="text-center">
                     {record.startDate ? record.startDate.split('T')[0] : ''} ~ {record.endDate ? record.endDate.split('T')[0] : ''}
                 </div>
+            ),
+        },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 100,
+            textAlign: 'center',
+            render: (record) => (
+                <EditButton text="수정" onClick={() => handleGetPolicy(record.policyId)} />
             ),
         },
     ] as DataTableColumn<PoliciesContent>[];

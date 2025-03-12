@@ -483,7 +483,7 @@ const AdvisoryCaseManagerListTable = () => {
                                     }
                                 }}
                             />
-                            <EditButton text="수정" onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)} />
+                            <EditButton text="순서 수정" onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)} />
                         </div>
 
                         {/* 카드 내용 */}

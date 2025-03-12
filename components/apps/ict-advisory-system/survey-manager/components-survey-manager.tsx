@@ -1,15 +1,9 @@
 'use client';
 
-import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetSurveysResponse, Surveys, GetSurveyResponse, GetSurveyItemsResponse, SurveyItems, GetSurveyItemResponse } from '@/types/advisorySystem/types';
@@ -56,19 +50,11 @@ const ServeyManagerListTable = () => {
     const [surveysListCopy, setSurveysListCopy] = useState<GetSurveysResponse>([]);
     const [totalRecordsCopy, setTotalRecordsCopy] = useState(0);
 
-    const [pageItem, setPageItem] = useState(1);
-    const PAGE_SIZES_ITEM = [10, 20, 30, 50, 100];
-    const [pageSizeItem, setPageSizeItem] = useState(PAGE_SIZES_ITEM[0]);
     const [surveyItemsList, setSurveyItemsList] = useState<GetSurveyItemsResponse>([]);
     const [totalRecordsItem, setTotalRecordsItem] = useState(0);
     const [selectedSurveyItem, setSelectedSurveyItem] = useState<GetSurveyItemResponse | null>(null);
     const [updateSurveyItemRequest, setUpdateSurveyItemRequest] = useState<UpdateSurveyItemRequestDTO | null>(null);
     const [createSurveyItemRequest, setCreateSurveyItemRequest] = useState<CreateSurveyItemRequestDTO | null>(null);
-
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'number',
-        direction: 'asc',
-    });
 
     const [modal, setModal] = useState(false); // 설문 수정/등록
     const [modal1, setModal1] = useState(false); // 설문 항목 관리
@@ -104,9 +90,6 @@ const ServeyManagerListTable = () => {
 
     const cols = [{ accessor: 'title', title: '설문제목' }];
 
-    const [surveySearch, setSurveySearch] = useState<string>('');
-    const [surveySearchType, setSurveySearchType] = useState<string | null>(cols[0].accessor);
-
     const [surveySearchCopy, setSurveySearchCopy] = useState<string>('');
     const [surveySearchTypeCopy, setSurveySearchTypeCopy] = useState<string | null>(cols[0].accessor);
 
@@ -120,10 +103,14 @@ const ServeyManagerListTable = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>설문 제목</div>,
-            width: 250,
+            width: 350,
             textAlign: 'left',
             render: (row) => (
-                <UnderlineButton onClick={() => handleClickSurveyDetail(row)} text={row.title as ReactNode} />
+                <UnderlineButton 
+                    onClick={() => handleClickSurveyDetail(row)} 
+                    text={row.title as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
             ),
         },
         {
@@ -161,51 +148,52 @@ const ServeyManagerListTable = () => {
         {
             accessor: 'displayOrder',
             title: '번호',
-            sortable: false,
             textAlign: 'center',
+            width: 100,
         },
         {
             accessor: 'itemQuestion',
             title: '설문항목',
-            sortable: false,
             textAlign: 'center',
+            width: 350,
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyItemDetail(row)}>
-                //     {row.itemQuestion as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleClickSurveyItemDetail(row)} text={row.itemQuestion as ReactNode} />
+                <UnderlineButton 
+                    onClick={() => handleClickSurveyItemDetail(row)} 
+                    text={row.itemQuestion as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
             ),
         },
         {
             accessor: 'respTypeNm',
             title: '형식',
-            sortable: false,
             textAlign: 'center',
+            width: 150,
         },
         {
             accessor: 'optionCount',
             title: '보기개수',
-            sortable: false,
             textAlign: 'center',
+            width: 150,
         },
 
         {
             accessor: 'duplicateRespFlag',
             title: '중복설정',
-            sortable: false,
             textAlign: 'center',
+            width: 150,
         },
         {
             accessor: 'activeFlag',
             title: '표출여부',
-            sortable: false,
             textAlign: 'center',
+            width: 150,
         },
         {
             accessor: 'orderNumber',
             title: '순번지정',
-            sortable: false,
             textAlign: 'center',
+            width: 150,
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderDown(row)}>
@@ -223,27 +211,30 @@ const ServeyManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            sortable: false,
             textAlign: 'center',
+            width: 100,
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>설문 제목</div>,
-            sortable: false,
             textAlign: 'left',
+            width: 350,
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">{row.title}</div>
+            ),
         },
         {
             accessor: 'postingStartDate',
             title: '시작일',
-            sortable: false,
             textAlign: 'center',
+            width: 150,
             render: (row) => <div className="text-center">{new Date(row.postingStartDate).toISOString().split('T')[0]}</div>,
         },
         {
             accessor: 'postingEndDate',
             title: '종료일',
-            sortable: false,
             textAlign: 'center',
+            width: 150,
             render: (row) => <div className="text-center">{new Date(row.postingEndDate).toISOString().split('T')[0]}</div>,
         },
         {
@@ -251,6 +242,7 @@ const ServeyManagerListTable = () => {
             title: '적용',
             sortable: false,
             textAlign: 'center',
+            width: 100,
             render: (row) => (
                 <div 
                     className="flex items-center justify-center cursor-pointer"
@@ -586,6 +578,7 @@ const ServeyManagerListTable = () => {
                 <RegisterButton onClick={() => handleClickCreateSurvey()} />
 
                 <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+
                 <Transition appear show={modal1} as={Fragment}>
                     <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
                         <Transition.Child
@@ -613,15 +606,6 @@ const ServeyManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={() => setModal1(false)} />
                                         <ModalTitle title="설문관리 상세" />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setModal1(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
                                         <>
                                             <div className="pt-4">
                                                 <FormField.Input label="설문제목" id="programCode" value={`${selectedSurveys?.title}`} maxLength={100} placeholder="설문제목" readOnly />
@@ -643,14 +627,8 @@ const ServeyManagerListTable = () => {
                                                 />
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSurveyItem()}>
-                                                        등록
-                                                    </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSurveyManage()}>
-                                                        목록
-                                                    </button> */}
                                                     <ListFormButton type="button" text="목록" onClick={() => handleClickCreateSurveyItem()} />
-                                                    <CreateFormButton type="button" onClick={() => handleCloseSurveyManage()} />
+                                                    <UpdateFormButton type="button" onClick={() => handleCloseSurveyManage()} />
                                                 </div>
                                             </div>
                                         </>
@@ -688,15 +666,6 @@ const ServeyManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseSurveyItemDetail} />
                                         <ModalTitle title={isEdit ? '설문항목 수정' : '설문항목 등록'} />
-                                        {/* <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCloseSurveyItemDetail()}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div> */}
                                         <div className="pt-4">
                                             {isEdit ? (
                                                 <>
@@ -1156,7 +1125,7 @@ const ServeyManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[65rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseSurveyDetail} />
                                         <ModalTitle title={isEdit ? '설문관리 수정' : '설문관리 등록'} />
                                         <div className="pt-4">

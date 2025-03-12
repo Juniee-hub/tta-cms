@@ -82,8 +82,6 @@ const CompanyListTable = () => {
     ];
 
     const [cnsutSearch, setCnsutSearch] = useState<string>('');
-    const [cnsutSearchType, setCnsutSearchType] = useState<string | null>(cols[0].accessor);
-    const [cnsutYear, setCnsutYear] = useState<string>('');
 
     const columns = [
         {
@@ -98,14 +96,23 @@ const CompanyListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <UnderlineButton onClick={() => handleClickDetail(row)} text={row.compName as ReactNode} />
+                <UnderlineButton 
+                    onClick={() => handleClickDetail(row)} 
+                    text={row.compName as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
             ),
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-            width: 250,
+            width: 350,
             textAlign: 'left',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.title}
+                </div>
+            ),
         },
         {
             accessor: 'createdDate',
@@ -117,13 +124,13 @@ const CompanyListTable = () => {
         {
             accessor: 'beforeProgressStatusNm',
             title: '중단 전 진행상태',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'expertNm',
             title: '전문가',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
@@ -131,7 +138,11 @@ const CompanyListTable = () => {
             title: '구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words text-center">
+                    {row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}
+                </div>
+                ),
         },
         // {
         //     accessor: 'activate',

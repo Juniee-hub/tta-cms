@@ -127,8 +127,13 @@ const PopupWindownManagerListTable = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 300,
+            width: 350,
             textAlign: 'left',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.title}
+                </div>
+            ),
         },
         {
             accessor: 'startDate',
@@ -137,8 +142,6 @@ const PopupWindownManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div>
-                    {/* {new Date(row.startDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })} ~{' '}
-                    {new Date(row.endDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })} */}
                     {row.startDate.split('T')[0]} ~ {row.endDate.split('T')[0]}
                 </div>
             ),
@@ -148,14 +151,22 @@ const PopupWindownManagerListTable = () => {
             title: '링크URL',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="break-words text-center">{row.url}</div>,
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.url}
+                </div>
+            ),
         },
         {
             accessor: 'activeFlag',
             title: '게시상태',
             width: 100,
             textAlign: 'center',
-            render: (row) => <div className="flex items-center justify-center gap-2">{row.activeFlag === 'Y' ? '게시' : '미게시'}</div>,
+            render: (row) => (
+                <div className="flex items-center justify-center gap-2">
+                    {row.activeFlag === 'Y' ? '게시' : '미게시'}
+                </div>
+            ),
         },
         {
             accessor: 'edit',

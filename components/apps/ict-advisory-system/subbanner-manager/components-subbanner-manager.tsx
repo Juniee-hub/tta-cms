@@ -1,14 +1,13 @@
 'use client';
 
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
+import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
 import { CreateBannerRequestDTO, GetBannersRequestDTO, UpdateBannerRequestDTO } from '@/types/advisorySystem/parameters';
@@ -16,12 +15,10 @@ import { Banners, GetBannerResponse } from '@/types/advisorySystem/types';
 import { CreateSubBannerSchema, CreateSubBannerType, UpdateSubBannerSchema, UpdateSubBannerType } from '@/types/apps/ict-advisory-system/subbanner-manager/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
-import { DataTable } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import { z } from 'zod';
 
 const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     bannerId: 0,
@@ -50,6 +47,15 @@ const SubbannerManagerListTable = () => {
 
     const { postGetBanners, postGetBanner, postCreateBanner, postUpdateBanner, postDeleteBanner } = useApiAdvisorySystem();
 
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deleteBannerId, setDeleteBannerId] = useState<number>(0);
+
+    const [files, setFiles] = useState<File[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState<boolean>(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
     const {
         handleSubmit,
         formState: { errors },
@@ -67,10 +73,12 @@ const SubbannerManagerListTable = () => {
 
     const onSubmit = handleSubmit(async (data) => {
         if (isEditMode) {
-            handleUpdateBanner();
+            setIsUpdateModalOpen(true);
         } else {
-            handleCreateBanner();
+            setIsCreateModalOpen(true);
         }
+    }, (errors) => {
+        console.log(errors);
     });
 
     const columns = [
@@ -78,18 +86,17 @@ const SubbannerManagerListTable = () => {
             accessor: 'rowNum',
             title: '번호',
             textAlign: 'center',
-            width: 50,
+            width: 100,
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>배너명</div>,
             textAlign: 'left',
-            width: 200,
+            width: 350,
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                //     {row.title as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title as ReactNode} />
+                <div className="whitespace-pre-wrap break-words">
+                    {row.title}
+                </div>
             ),
         },
         // {
@@ -102,22 +109,41 @@ const SubbannerManagerListTable = () => {
             accessor: 'url',
             title: 'URL',
             textAlign: 'center',
-            width: 75,
-            render: (row) => <div className="break-words text-center">{row.url}</div>,
+            width: 200,
+            render: (row) => (
+                <div className="break-words text-center">
+                    {row.url}
+                </div>
+            ),
         },
         {
             accessor: 'displayOrder',
             title: '표출 순서',
             textAlign: 'center',
-            width: 75,
+            width: 150,
         },
         {
             accessor: 'activeFlag',
             title: '표시 여부',
             textAlign: 'center',
-            width: 75,
+            width: 150,
         },
-    ];
+        {
+            accessor: 'manage',
+            title: '관리',
+            textAlign: 'center',
+            width: 150,
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setDeleteBannerId(row.bannerId);
+                        setIsDeleteModalOpen(true);
+                    }} />
+                    <EditButton text="수정" onClick={() => handleRowClick(row)} />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<Banners>[];
 
     // 필터 상태 추가
     const [showFilters, setShowFilters] = useState(false);
@@ -175,12 +201,17 @@ const SubbannerManagerListTable = () => {
             const response = await postGetBanner(request);
             setFormData({ ...response, deleteFileIds: [] });
             reset({ ...response, files: response.imageInfoList || [] });
+            setFiles(response.imageInfoList || []);
+            setValue('files', response.imageInfoList || []);
         } catch (error) {
             console.error(error);
         }
+        setModal(true);
     };
 
     const handleCreateBanner = async () => {
+        setIsCreateModalOpen(false);
+
         const request = {
             siteCodeId: formData.siteCodeId,
             title: formData.title,
@@ -200,6 +231,8 @@ const SubbannerManagerListTable = () => {
     };
 
     const handleUpdateBanner = async () => {
+        setIsUpdateModalOpen(false);
+
         const request = {
             bannerId: formData.bannerId,
             title: formData.title,
@@ -220,13 +253,14 @@ const SubbannerManagerListTable = () => {
     };
 
     const handleDeleteBanner = async () => {
+        setIsDeleteModalOpen(false);
+
         const request = {
-            bannerId: formData.bannerId,
+            bannerId: deleteBannerId,
         };
 
         try {
             await postDeleteBanner(request);
-            setModal(false);
             fetchGetBanners();
             handleResetData();
         } catch (error) {
@@ -235,10 +269,14 @@ const SubbannerManagerListTable = () => {
     };
 
     const handleResetData = () => {
-        setFormData(defaultFormData);
-        setSelectedFile(null);
-        reset();
-        // setErrors({});
+        setTimeout(() => {
+            setFormData(defaultFormData);
+            setSelectedFile(null);
+            reset();
+            setFiles([]);
+            setDeleteFileIds([]);
+            // setErrors({});
+        }, 200);
     };
 
     useEffect(() => {
@@ -251,7 +289,6 @@ const SubbannerManagerListTable = () => {
 
     const handleRowClick = (row: Banners) => {
         setIsEditMode(true);
-        setModal(true);
         getBannerInfo(row.bannerId);
     };
 
@@ -260,40 +297,9 @@ const SubbannerManagerListTable = () => {
         setModal(true);
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setSelectedFile(file);
-
-            // 편집 모드이고 기존 이미지가 있는 경우
-            if (isEditMode && formData.imageInfoList?.[0]) {
-                // 기존 이미지 ID를 deleteFileIds에 추가
-                const imageId = parseInt(formData.imageInfoList[0].imageApi.split('/').pop() || '0');
-                setFormData({
-                    ...formData,
-                    deleteFileIds: [...formData.deleteFileIds, imageId],
-                    imageInfoList: [
-                        {
-                            imageName: file.name,
-                            imageApi: '',
-                        },
-                    ],
-                });
-                setValue('files', formData.imageInfoList);
-            } else {
-                // 새로운 파일 정보로 업데이트
-                setFormData({
-                    ...formData,
-                    imageInfoList: [
-                        {
-                            imageName: file.name,
-                            imageApi: '',
-                        },
-                    ],
-                });
-                setValue('files', [file]);
-            }
-        }
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     };
 
     const handleDeleteImage = () => {
@@ -376,11 +382,7 @@ const SubbannerManagerListTable = () => {
                         )}
                     </div>
                 </div>
-                {/* <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleCreate}>
-                        등록
-                    </button>
-                </div> */}
+
                 <RegisterButton onClick={handleCreate} />
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
@@ -437,6 +439,7 @@ const SubbannerManagerListTable = () => {
                                                             setFormData((prev) => ({ ...prev, title: e.target.value }));
                                                             setValue('title', e.target.value);
                                                         }}
+                                                        required
                                                         error={errors.title?.message}
                                                     />
 
@@ -450,6 +453,7 @@ const SubbannerManagerListTable = () => {
                                                             setFormData((prev) => ({ ...prev, url: e.target.value }));
                                                             setValue('url', e.target.value);
                                                         }}
+                                                        required
                                                         error={errors.url?.message}
                                                     />
 
@@ -463,6 +467,7 @@ const SubbannerManagerListTable = () => {
                                                             setFormData((prev) => ({ ...prev, displayOrder: parseInt(e.target.value) }));
                                                             setValue('displayOrder', parseInt(e.target.value));
                                                         }}
+                                                        required
                                                         error={errors.displayOrder?.message}
                                                     />
 
@@ -478,9 +483,23 @@ const SubbannerManagerListTable = () => {
                                                             setFormData((prev) => ({ ...prev, activeFlag: value }));
                                                             setValue('activeFlag', value);
                                                         }}
+                                                        required
                                                         error={errors.activeFlag?.message}
                                                     />
 
+                                                    <FormField.FileAttachmentForm
+                                                        label="이미지 첨부"
+                                                        files={files}
+                                                        setFiles={setFiles}
+                                                        activeDeleteFile={activeDeleteFile}
+                                                        setActiveDeleteFile={setActiveDeleteFile}
+                                                        handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                        required={true}
+                                                        error={errors.files?.message}
+                                                        onlyOneFile={true}
+                                                        setValue={setValue}
+                                                    />
+{/* 
                                                     <div className="flex flex-col gap-4 md:flex-row md:items-center">
                                                         <label className="min-w-[6.25rem]">이미지 첨부</label>
                                                         <div className="flex-1">
@@ -533,7 +552,7 @@ const SubbannerManagerListTable = () => {
                                                             </div>
                                                             <ErrorMessage message={errors.files?.message} />
                                                         </div>
-                                                    </div>
+                                                    </div> */}
                                                 </div>
                                             </div>
 
@@ -545,7 +564,7 @@ const SubbannerManagerListTable = () => {
                                                         handleResetData();
                                                     }}
                                                 />
-                                                {isEditMode && <DeleteFormButton type="button" onClick={handleDeleteBanner} />}
+                                                {/* {isEditMode && <DeleteFormButton type="button" onClick={handleDeleteBanner} />} */}
                                                 {isEditMode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
@@ -555,6 +574,28 @@ const SubbannerManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <CheckModal
+                    isOpen={isCreateModalOpen}
+                    onClose={() => setIsCreateModalOpen(false)}
+                    onConfirm={handleCreateBanner}
+                    type="create"
+                />
+
+                <CheckModal
+                    isOpen={isUpdateModalOpen}
+                    onClose={() => setIsUpdateModalOpen(false)}
+                    onConfirm={handleUpdateBanner}
+                    type="update"
+                />
+
+                <CheckModal
+                    isOpen={isDeleteModalOpen}
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    onConfirm={handleDeleteBanner}
+                    type="delete"
+                />
+
             </>
         </div>
     );

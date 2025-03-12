@@ -81,8 +81,11 @@ const AnnouncementListTable = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 250,
+            width: 350,
             textAlign: 'left',
+            render: (row) => {
+                return <div className="whitespace-pre-wrap break-words">{row.title}</div>;
+            },
         },
         {
             accessor: 'creator',
@@ -93,14 +96,14 @@ const AnnouncementListTable = () => {
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div>{row.createdDate.split('T')[0]}</div>,
         },
         {
             accessor: 'potShowFlag',
             title: '게시여부',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
