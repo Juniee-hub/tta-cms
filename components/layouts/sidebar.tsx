@@ -49,8 +49,14 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         try {
             const response = await postGetCmsMenus({});
             
-            const menuData = response;
+            console.log('response', response);
+            
+            // 임시 menuId가 122인 항목 제거
+            const filteredData = response.filter(menu => menu.menuId !== 122);
+            const menuData = filteredData;
             const hierarchicalMenu = buildTree(menuData);
+
+            console.log('response', hierarchicalMenu);
 
             // 메뉴 데이터를 사이드바 형식으로 변환
             const formattedMenu = hierarchicalMenu.map(menu => formatMenuForSidebar(menu));
@@ -84,6 +90,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                 tree[menu.upMenuId].push(menuDict[menu.menuId]);
             }
         });
+        // console.log('tree', tree);
         
         // displayOrder로 정렬된 122 키의 메뉴 반환
         return (tree[122] || []).sort((a, b) => a.displayOrder - b.displayOrder);
