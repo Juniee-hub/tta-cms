@@ -4,15 +4,20 @@ import { IRootState } from '@/store';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
+import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
+import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
+import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
@@ -35,27 +40,13 @@ import {
     GetCnsutAppDetailResponse,
     GetCnsutCompDetailResponse,
     GetCnsutsAppStatisticsResponse,
-    GetRegionStatisticsResponse,
     RecognizedExperts,
     TotalExperts,
 } from '@/types/advisorySystem/types';
-import {
-    CreateCmsScheduleSchema,
-    CreateCmsScheduleType,
-    CreateCnsutMngSchema,
-    CreateCnsutMngType,
-    UpdateCmsCnsutStatusSchema,
-    UpdateCmsCnsutStatusType,
-} from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
-import { useReactToPrint } from 'react-to-print';
-import { z } from 'zod';
-import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
-import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
-import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
-import CheckModal from '@/components/common/modal/check-modal';
+import { CreateCnsutMngSchema, CreateCnsutMngType } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useReactToPrint } from 'react-to-print';
 
 export interface TableRecord {
     id: number;
