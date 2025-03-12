@@ -189,7 +189,10 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
 
         const findActiveMenu = (menus: any[], parentLabels: string[] = []) => {
             for (const item of menus) {
-                if (item.href === pathName) {
+                const isUrlMatch = item.href === pathName || 
+                                   (item.href && pathName.startsWith(item.href + '/'));
+                
+                if (isUrlMatch) {
                     setSubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
                     updateBreadcrumbs(item.label, parentLabels);
                     return true;
@@ -234,17 +237,37 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     }, [pathName, filteredMenuData]);
 
     const isMenuActive = (item: any): boolean => {
+        // 활용맵 특수 처리: /apps/utilization-map/로 시작하는 URL이면 /apps/utilization-map 메뉴를 활성화
+        if (item.href === '/apps/utilization-map' && pathName.startsWith('/apps/utilization-map/')) {
+            return true;
+        }
+        
         if (item.href === pathName) return true;
         if (item.subSubmenu) {
-            return item.subSubmenu.some((subitem: any) => subitem.href === pathName);
+            return item.subSubmenu.some((subitem: any) => {
+                // 서브메뉴 항목도 동일하게 경로 시작 부분으로 비교
+                if (subitem.href && pathName.startsWith(subitem.href + '/')) {
+                    return true;
+                }
+                return subitem.href === pathName;
+            });
         }
         if (item.submenu) {
             return item.submenu.some((subitem: any) => {
                 if (subitem.subSubmenu) {
                     return subitem.subSubmenu.some((subsubitem: any) => {
+                        // 하위 메뉴도 경로 시작 부분으로 비교
+                        if (subsubitem.href && pathName.startsWith(subsubitem.href + '/')) {
+                            return true;
+                        }
                         if (subsubitem.href === pathName) return true;
                         if (subsubitem.sub2Submenu) {
-                            return subsubitem.sub2Submenu.some((sub2item: any) => sub2item.href === pathName);
+                            return subsubitem.sub2Submenu.some((sub2item: any) => {
+                                if (sub2item.href && pathName.startsWith(sub2item.href + '/')) {
+                                    return true;
+                                }
+                                return sub2item.href === pathName;
+                            });
                         }
                         return false;
                     });
@@ -258,9 +281,18 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const isSubMenuActive = (subitem: any): boolean => {
         if (subitem.subSubmenu) {
             return subitem.subSubmenu.some((subsubitem: any) => {
+                // 경로 시작 부분으로 비교
+                if (subsubitem.href && pathName.startsWith(subsubitem.href + '/')) {
+                    return true;
+                }
                 if (subsubitem.href === pathName) return true;
                 if (subsubitem.sub2Submenu) {
-                    return subsubitem.sub2Submenu.some((sub2item: any) => sub2item.href === pathName);
+                    return subsubitem.sub2Submenu.some((sub2item: any) => {
+                        if (sub2item.href && pathName.startsWith(sub2item.href + '/')) {
+                            return true;
+                        }
+                        return sub2item.href === pathName;
+                    });
                 }
                 return false;
             });
@@ -269,17 +301,33 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     };
 
     const isSubSubmenuActive = (subsubitem: any): boolean => {
+        if (subsubitem.href && pathName.startsWith(subsubitem.href + '/')) {
+            return true;
+        }
         if (subsubitem.href === pathName) return true;
         if (subsubitem.sub2Submenu) {
-            return subsubitem.sub2Submenu.some((sub2item: any) => sub2item.href === pathName);
+            return subsubitem.sub2Submenu.some((sub2item: any) => {
+                if (sub2item.href && pathName.startsWith(sub2item.href + '/')) {
+                    return true;
+                }
+                return sub2item.href === pathName;
+            });
         }
         return false;
     };
 
     const isSub2MenuActive = (sub2item: any): boolean => {
+        if (sub2item.href && pathName.startsWith(sub2item.href + '/')) {
+            return true;
+        }
         if (sub2item.href === pathName) return true;
         if (sub2item.sub3Submenu) {
-            return sub2item.sub3Submenu.some((sub3item: any) => sub3item.href === pathName);
+            return sub2item.sub3Submenu.some((sub3item: any) => {
+                if (sub3item.href && pathName.startsWith(sub3item.href + '/')) {
+                    return true;
+                }
+                return sub3item.href === pathName;
+            });
         }
         return false;
     };
@@ -316,7 +364,11 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         <div className={semidark ? 'dark' : ''}>
             <nav className="sidebar fixed bottom-0 top-0 z-50 w-[260px] bg-blue-900 shadow-lg transition-all duration-300 dark:bg-black">
                 <div className="flex items-center justify-between p-4">
-                    <Link href="/" className="main-logo flex items-center">
+                    <Link 
+                        href="/" 
+                        className="main-logo flex items-center"
+                        onClick={() => updateBreadcrumbs('홈 (대시보드)')}
+                    >
                         <img src="/assets/logo.svg.svg" alt="logo" className="w-full" />
                     </Link>
                     <button
