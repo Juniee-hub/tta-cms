@@ -1,5 +1,4 @@
 'use client';
-import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { DateSelectArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -7,11 +6,8 @@ import interactionPlugin from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { Dialog, Select, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, use, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
 import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
@@ -34,9 +30,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { ButtonFilter } from '@/components/common/search/button-filter';
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { EditButton } from '@/components/common/datatable/button';
 import { AdvisoryCount } from '../static-common/advisory-count/advisory-count';
@@ -664,19 +657,24 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: '자문명',
-            width: 200,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>자문명</div>,
+            width: 350,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.title}
+                </div>
+            ),
         },
         {
             accessor: 'status',
             title: '자문기간',
-            width: 100,
+            width: 250,
             textAlign: 'center',
             render: (record: any) => {
                 return `${record.startDate.split('T')[0]} ~ ${record.endDate.split('T')[0]}`;
@@ -685,7 +683,7 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'place',
             title: '자문장소',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
     ] as DataTableColumn<Schedules>[];
@@ -694,16 +692,21 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'expertName',
             title: '전문가 이름',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.expertName}
+                </div>
+            ),
         },
         {
             accessor: 'techMainCateList',
             title: '전문분야',
-            sortable: false,
+            width: 300,
             textAlign: 'center',
             render: (row) => (
-                <div className="flex justify-center">
+                <div className="whitespace-pre-wrap break-words text-center">
                     {row.techMainCateList?.map((item, index) => (
                         <span key={index}>{item.mainCateNm}</span>
                     )) || '데이터 없음'}
@@ -713,7 +716,7 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'check',
             title: '선택',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
@@ -727,16 +730,21 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'expertName',
             title: '전문가 이름',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.expertName}
+                </div>
+            ),
         },
         {
             accessor: 'techMainCateList',
             title: '전문분야',
-            sortable: false,
+            width: 300,
             textAlign: 'center',
             render: (row) => (
-                <div className="flex justify-center">
+                <div className="whitespace-pre-wrap break-words text-center">
                     {row.techMainCateList?.map((item, index) => (
                         <span key={index}>{item.mainCateNm}</span>
                     )) || '데이터 없음'}
@@ -746,7 +754,7 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'check',
             title: '선택',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
@@ -760,19 +768,24 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'compName',
             title: '기업 이름',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.compName}
+                </div>
+            ),
         },
         {
             accessor: 'check',
             title: '선택',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
@@ -786,19 +799,24 @@ const ConsultScheduleListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'applicationTitle',
             title: '자문 주제',
-            sortable: false,
-            textAlign: 'center',
+            width: 350,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.applicationTitle}
+                </div>
+            ),
         },
         {
             accessor: 'check',
             title: '선택',
-            sortable: false,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">

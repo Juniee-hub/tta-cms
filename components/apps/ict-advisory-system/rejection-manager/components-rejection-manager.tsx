@@ -1,17 +1,9 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, ReactNode } from 'react';
-import { useSelector } from 'react-redux';
-import { Dialog, Transition } from '@headlessui/react';
-import IconX from '@/components/icon/icon-x';
+import { useEffect, useState } from 'react';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetUnsubscribeMembersResponse, UnsubscribeMembers } from '@/types/advisorySystem/types';
+import { GetUnsubscribeMembersResponse } from '@/types/advisorySystem/types';
 import { GetUnsubscribeMembersRequestDTO, UpdateUnsubscribeRequestDTO } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -37,13 +29,6 @@ const RejectionManagerListTable = () => {
     const [membersList, setMembersList] = useState<GetUnsubscribeMembersResponse>([]);
     const [checkedMembers, setCheckedMembers] = useState<string[]>([]);
 
-    // show/hide
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'select',
-        direction: 'asc',
-    });
-
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const columns = [
@@ -81,31 +66,31 @@ const RejectionManagerListTable = () => {
         {
             accessor: 'name',
             title: '성명',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'memberId',
             title: '아이디',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'memberType',
             title: '회원구분',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'email',
             title: '이메일',
-            width: 150,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'unsubscribeDate',
             title: '수신거부일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
     ] as const;

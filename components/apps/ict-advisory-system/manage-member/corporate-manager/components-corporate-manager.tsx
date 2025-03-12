@@ -289,8 +289,13 @@ const ComponentsCorporateManager = () => {
         {
             accessor: 'department',
             title: '소속부서',
-            // width: 150,
+            width: 250,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.department}
+                </div>
+            ),
         },
         {
             accessor: 'statusNm',
@@ -314,7 +319,11 @@ const ComponentsCorporateManager = () => {
             title: '수정일',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div>{row.updatedDate.split('T')[0]}</div>,
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.updatedDate.split('T')[0]}
+                </div>
+            ),
         },
     ] as DataTableColumn<CompManagers>[];
 

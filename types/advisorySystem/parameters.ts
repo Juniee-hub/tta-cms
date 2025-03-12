@@ -649,6 +649,18 @@ export interface DeleteMailTemplateRequest {
     mailTemplateId: number;
 }
 
+export interface SendMailsRequest {
+    title: string;
+    content: string;
+    reserveYn: string;
+    reserveDate: string | null;
+    email: string;
+    mailReceiverList: {
+        email: string;
+        name: string;
+    }[];
+}
+
 export interface GetFAQsRequest {
     title: string;
 }

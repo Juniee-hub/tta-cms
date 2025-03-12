@@ -11,7 +11,6 @@ import { useSelector } from 'react-redux';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { FormField } from '@/components/common/form/FormField';
-import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
@@ -226,11 +225,11 @@ const FAQListTable = () => {
         },
         {
             accessor: 'title',
-            title: '제목',
-            width: 250,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                <div className="text-left">
+                <div className="whitespace-pre-wrap break-words">
                     {row.title as ReactNode}
                 </div>
                 // <UnderlineButton onClick={() => handleRowClick(row)} className="text-left" text={row.title as ReactNode} />
@@ -246,7 +245,7 @@ const FAQListTable = () => {
         {
             accessor: 'viewCount',
             title: '조회수',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {

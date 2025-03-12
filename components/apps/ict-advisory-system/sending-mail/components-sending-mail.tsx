@@ -8,7 +8,7 @@ import Select from 'react-select';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetMembersResponse, Members, GetAllMainCateResponse } from '@/types/advisorySystem/types';
-import { GetMembersRequestDTO, GetAllMainCateRequestDTO, GetMailTemplatesRequestDTO } from '@/types/advisorySystem/parameters';
+import { GetMembersRequestDTO, GetAllMainCateRequestDTO, GetMailTemplatesRequestDTO, SendMailsRequest } from '@/types/advisorySystem/parameters';
 import { FormField } from '@/components/common/form/FormField';
 import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 import SearchFilter from '@/components/common/search/search-form';
@@ -72,14 +72,14 @@ const SendingMailTable = () => {
     const [modal, setModal] = useState(false);
     const [mailTemplates, setMailTemplates] = useState<any>([]);
     const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
-    const [sendtype, setSendType] = useState<any>(null);
+    const [sendtype, setSendType] = useState<string>('Y');
     const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
     const [adminInfo, setAdminInfo] = useState<any>(null);
     const [adminInfos, setAdminInfos] = useState<any>([]);
     const [selectedEmail, setSelectedEmail] = useState('');
 
-    const { postGetMembers, postGetAllMainCate, postGetMailTemplates, getAdminInfo, getAdminInfos } = useApiAdvisorySystem();
+    const { postGetMembers, postGetAllMainCate, postGetMailTemplates, getAdminInfo, getAdminInfos, postSendMails } = useApiAdvisorySystem();
 
     const [mainCateList, setMainCateList] = useState<any[]>([]);
     const [checkedMainCateList, setCheckedMainCateList] = useState<[]>([]);
@@ -98,7 +98,7 @@ const SendingMailTable = () => {
         {
             accessor: 'activate',
             title: '선택',
-            width: 50,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex h-full items-center justify-center">
@@ -123,25 +123,30 @@ const SendingMailTable = () => {
         {
             accessor: 'memberId',
             title: '아이디',
-            width: 75,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
-            width: 75,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'email',
             title: '이메일',
-            width: 125,
+            width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.email}
+                </div>
+            ),
         },
         {
             accessor: 'createdDate',
             title: '가입일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 <div className="text-center">
@@ -225,8 +230,27 @@ const SendingMailTable = () => {
     };
 
     const handleCreate = async () => {
-        console.log('handleCreate');
+
         setIsCreateModalOpen(false);
+
+        const request: SendMailsRequest = {
+            title: selectedTemplate.title,
+            content: selectedTemplate.content,
+            reserveYn: sendtype,
+            reserveDate: selectedDate.toISOString().replace(/\.\d{3}Z$/, "Z") || null, 
+            email: selectedEmail,
+            mailReceiverList: checkedMembers.map((member) => ({
+                email: member.email,
+                name: member.name,
+            })),
+        };
+
+        try {
+            await postSendMails(files, request);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        
         setModal(false);
     };
 
@@ -256,7 +280,7 @@ const SendingMailTable = () => {
             const adminInfoResponses = await getAdminInfos();
             setAdminInfos(adminInfoResponses);
             //console.log("Admin Infosss:", adminInfoResponses);
-            setSelectedEmail(adminInfoResponse.name);
+            setSelectedEmail(adminInfoResponse.email);
         } catch (error) {
             console.error('Error fetching mail templates', error);
         }
@@ -264,11 +288,22 @@ const SendingMailTable = () => {
     };
 
     const handleChange = (e) => {
-        setSelectedEmail(e.target.value);
+        // setSelectedEmail(e.target.value);
+        setSelectedEmail(e);
     };
 
     const handleCloseSendMail = () => {
         setModal(false);
+        resetData();
+    };
+
+    const resetData = () => {
+        setTimeout(() => {
+            setSelectedTemplate(null);
+            setSelectedDate(new Date());
+            setSendType('Y');
+            setSelectedEmail('');
+        }, 200);
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -504,7 +539,7 @@ const SendingMailTable = () => {
                                         name="type"
                                         options={adminInfos.map((admin) => ({
                                             label: admin.email,
-                                            value: admin.name,
+                                            value: admin.email,
                                         }))}
                                         value={selectedEmail}
                                         onChange={handleChange}
@@ -589,7 +624,7 @@ const SendingMailTable = () => {
                 onConfirm={handleCreate}
                 type="create"
                 title="예약 발송"
-                content="예약 발송 하시겠습니까?"
+                message="예약 발송 하시겠습니까?"
             />
 
         </div>

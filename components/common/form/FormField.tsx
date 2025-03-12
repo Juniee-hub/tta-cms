@@ -648,16 +648,28 @@ export const FormField = {
             if (selectedFiles && selectedFiles.length > 0) {
                 if (onlyOneFile) {
                     setFiles([selectedFiles[0]]);
+                    if (register || setValue) {
+                        if (register) {
+                            register('files').onChange(e);
+                        }
+                        if (setValue) {
+                            setValue('files', [selectedFiles[0]]);
+                        }
+                    }
                 } else {
                     // Convert FileList to Array and add all selected files
                     const newFiles = Array.from(selectedFiles);
                     setFiles([...files, ...newFiles]);
-                    if (register && setValue) {
-                        register('files').onChange(e);
-                        setValue('files', [...files, ...newFiles]);
+                    if (register || setValue) {
+                        if (register) {
+                            register('files').onChange(e);
+                        }
+                        if (setValue) {
+                            setValue('files', [...files, ...newFiles]);
+                        }
                     }
                 }
-
+                
                 if (setActiveDeleteFile) {
                     setActiveDeleteFile(true);
                 }
@@ -740,8 +752,8 @@ export const FormField = {
                                         {file.fileName || file.name || file.imageName}
                                     </span>
                                     {!readOnly &&
-                                        (file.fileId && handleSetFileDeleteIds ? (
-                                            <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)} className="text-red-500 hover:text-red-700">
+                                        ((file.fileId || file.imageApi) && handleSetFileDeleteIds ? (
+                                            <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId || file.imageApi.split('/').pop())} className="text-red-500 hover:text-red-700">
                                                 <IconX className="!h-4 !w-4" />
                                             </button>
                                         ) : (

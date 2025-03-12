@@ -1,24 +1,22 @@
 'use client';
 
-import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
-import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import IconPdf from '@/components/icon/icon-pdf';
 import { DataRoom, GetRepositoryLinkResponse, GetDataRoomDetailResponse, GetCodeInfosResponse } from '@/types/advisorySystem/types';
-import { UpdateRepositoryLinkRequestDTO, CreateRepositoryRequestDTO, UpdateRepositoryRequestDTO } from '@/types/advisorySystem/parameters';
+import { UpdateRepositoryRequestDTO } from '@/types/advisorySystem/parameters';
 import { FormField } from '@/components/common/form/FormField';
-import { z } from 'zod';
 import { CreateRepositoryRequestDTOSchema, CreateRepositoryRequestSchema, UpdateRepositoryRequestDTOSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -97,7 +95,6 @@ const DataRoomListTable = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState<DataRoom[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [tabName, setTabName] = useState<string>('');
 
     const [modal, setModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -106,8 +103,6 @@ const DataRoomListTable = () => {
     const [formData, setFormData] = useState<GetDataRoomDetailResponse & UpdateRepositoryRequestDTO>(defaultFormData);
     const [linkFormData, setLinkFormData] = useState<GetRepositoryLinkResponse>(defaultLinkFormData);
 
-    // const [mainCateId, setMainCateId] = useState<number>(Number(menuTabs[0].mainCate));
-    // const [mainCateCEId, setMainCateCEId] = useState<number>(Number(menuTabs[0].mainCate)); // create, edit
     const [subCateId, setSubCateId] = useState<number | null>(null);
 
     const [mainCodeInfos, setMainCodeInfos] = useState<GetCodeInfosResponse>([]);
@@ -129,31 +124,28 @@ const DataRoomListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'mainCateName',
             title: '분류',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 200,
+            width: 350,
             textAlign: 'left',
-            render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                //     {row.title}
-                // </div>
-                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title} />
-            ),
+            render: (row) => {
+                return <div className="whitespace-pre-wrap break-words">{row.title}</div>;
+            },
         },
         {
             accessor: 'publishedDate',
             title: '발행일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => {
                 return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
@@ -162,11 +154,19 @@ const DataRoomListTable = () => {
         {
             accessor: 'files',
             title: '첨부파일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => {
-                // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
                 return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
+            },
+        },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => {
+                return <EditButton text="수정" onClick={() => handleRowClick(row)} />;
             },
         },
     ] as DataTableColumn<DataRoom>[];
@@ -175,31 +175,25 @@ const DataRoomListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'mainCateName',
             title: '분류',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 200,
+            // width: 200,
             textAlign: 'left',
-            render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                //     {row.title}
-                // </div>
-                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title} />
-            ),
         },
         {
             accessor: 'publishedDate',
             title: '발행일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => {
                 return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
@@ -208,12 +202,20 @@ const DataRoomListTable = () => {
         {
             accessor: 'files',
             title: '첨부파일',
-            width: 75,
+            width: 150,
+            textAlign: 'center',
             render: (row) => {
-                // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
                 return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
             },
+        },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 150,
             textAlign: 'center',
+            render: (row) => {
+                return <EditButton text="수정" onClick={() => handleRowClick(row)} />;
+            },
         },
     ] as DataTableColumn<DataRoom>[];
 

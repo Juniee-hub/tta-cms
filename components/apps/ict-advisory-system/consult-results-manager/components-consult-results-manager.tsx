@@ -1,14 +1,8 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconX from '@/components/icon/icon-x';
-import { IRootState } from '@/store';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
-import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import {
@@ -44,6 +38,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
 import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
+
 const menuTabs = [
     {
         label: '자문신청서',
@@ -58,48 +53,6 @@ const menuTabs = [
         label: '관리자 의견',
     },
 ];
-
-const defaultStats = {
-    seoul: 0,
-    busan: 0,
-    daegu: 0,
-    incheon: 0,
-    gwangju: 0,
-    daejeon: 0,
-    ulsan: 0,
-    sejong: 0,
-    gyeonggi: 0,
-    gangwon: 0,
-    chungbuk: 0,
-    chungnam: 0,
-    jeonbuk: 0,
-    jeonnam: 0,
-    gyeongbuk: 0,
-    gyeongnam: 0,
-    jeju: 0,
-    total: 0,
-};
-
-const StatsRegionName = {
-    seoul: '서울',
-    busan: '부산',
-    daegu: '대구',
-    incheon: '인천',
-    gwangju: '광주',
-    daejeon: '대전',
-    ulsan: '울산',
-    sejong: '세종',
-    gyeonggi: '경기',
-    gangwon: '강원',
-    chungbuk: '충북',
-    chungnam: '충남',
-    jeonbuk: '전북',
-    jeonnam: '전남',
-    gyeongbuk: '경북',
-    gyeongnam: '경남',
-    jeju: '제주',
-    total: '총계',
-};
 
 const defaultFilters = {
     compName: '',
@@ -214,7 +167,6 @@ const AppConsultResultManagerListTable = () => {
     const [cnsutResultSearchType, setCnsutResultSearchType] = useState<string | null>(cols[0].accessor);
     const [cnsutResultYear, setCnsutResultYear] = useState<string>('');
 
-    const [regionStatistics, setRegionStatistics] = useState<GetRegionStatisticsResponse>(defaultStats);
     const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse>(defaultCnsutsAppStatistics);
 
     const columns = [
@@ -227,20 +179,26 @@ const AppConsultResultManagerListTable = () => {
         {
             accessor: 'compName',
             title: '업체명',
-            width: 250,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
-                // <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
-                //     {row.compName as ReactNode}
-                // </div>
-                <UnderlineButton onClick={() => handleClickAppDetail(row)} text={row.compName as ReactNode} />
+                <UnderlineButton 
+                    onClick={() => handleClickAppDetail(row)} 
+                    text={row.compName as ReactNode} 
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                />
             ),
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-            // width: 150,
+            width: 350,
             textAlign: 'left',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.title}
+                </div>
+            ),
         },
         {
             accessor: 'name',
@@ -264,23 +222,23 @@ const AppConsultResultManagerListTable = () => {
         {
             accessor: 'cateNm',
             title: '자문구분',
-            width: 250,
+            width: 150,
             textAlign: 'center',
-            render: (row) => <div className="text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
         {
             accessor: 'corpStatusNm',
             title: '결과작성 (기업)',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
         },
         {
             accessor: 'expertStatusNm',
             title: '결과작성 (전문가)',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
         },
         // {
         //     accessor: 'activate',
@@ -475,16 +433,6 @@ const AppConsultResultManagerListTable = () => {
             setCnsutsAppStatistics(response);
         } catch (error) {
             setCnsutsAppStatistics(defaultCnsutsAppStatistics);
-            console.error('Error:', error);
-        }
-    };
-
-    const fetchRegionStatistics = async () => {
-        try {
-            const response = await postGetRegionStatistics();
-            setRegionStatistics(response);
-        } catch (error) {
-            setRegionStatistics(defaultStats);
             console.error('Error:', error);
         }
     };
@@ -750,10 +698,6 @@ const AppConsultResultManagerListTable = () => {
 
     // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
-        fetchRegionStatistics();
-    }, []);
-
-    useEffect(() => {
         fetchCnsutResultData();
         if (resetfilters) {
             setResetfilters(false);
@@ -783,9 +727,6 @@ const AppConsultResultManagerListTable = () => {
     }, [cnsutSchedulesPageSize]);
 
     useEffect(() => {
-        if (!regionStatistics) {
-            fetchRegionStatistics();
-        }
         fetchCnsutsAppStatistics();
     }, [cnsutResultYear]);
 
