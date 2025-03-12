@@ -612,9 +612,9 @@ const ConsultScheduleListTable = () => {
         });
     };
 
-    useEffect(() => {
-        validateForm(CreateCmsScheduleSchema, cnsutSchedule);
-    }, [cnsutSchedule]);
+    // useEffect(() => {
+    //     validateForm(CreateCmsScheduleSchema, cnsutSchedule);
+    // }, [cnsutSchedule]);
 
     useEffect(() => {
         if (viewList) {
@@ -671,11 +671,7 @@ const ConsultScheduleListTable = () => {
             title: <div style={{ textAlign: 'center' }}>자문명</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.title}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
         },
         {
             accessor: 'status',
@@ -700,11 +696,7 @@ const ConsultScheduleListTable = () => {
             title: '전문가 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.expertName}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
         },
         {
             accessor: 'techMainCateList',
@@ -732,11 +724,7 @@ const ConsultScheduleListTable = () => {
             title: '전문가 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.expertName}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
         },
         {
             accessor: 'techMainCateList',
@@ -770,11 +758,7 @@ const ConsultScheduleListTable = () => {
             title: '기업 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.compName}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.compName}</div>,
         },
         {
             accessor: 'check',
@@ -801,11 +785,7 @@ const ConsultScheduleListTable = () => {
             title: '자문 주제',
             width: 350,
             textAlign: 'left',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.applicationTitle}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
         },
         {
             accessor: 'check',
@@ -1059,7 +1039,7 @@ const ConsultScheduleListTable = () => {
                                                         label="기업명"
                                                         id="cnsutId"
                                                         value={selectedCnsutComp?.compName}
-                                                        error={selectedCnsutComp ? '' : "기업명을 필수 입력값입니다."}
+                                                        error={selectedCnsutComp ? '' : '기업명을 필수 입력값입니다.'}
                                                         required
                                                         readOnly
                                                         // maxLength={500}
@@ -1069,13 +1049,13 @@ const ConsultScheduleListTable = () => {
                                                 </div>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input
-                                                        label="신청주제" 
-                                                        id="policyName" 
-                                                        value={selectCompCnst?.applicationTitle} 
+                                                        label="신청주제"
+                                                        id="policyName"
+                                                        value={selectCompCnst?.applicationTitle}
                                                         error={errors.cnsutId?.message}
                                                         required
                                                         readOnly
-                                                        // maxLength={500} 
+                                                        // maxLength={500}
                                                         className="pointer-events-none w-full"
                                                     />
                                                     <CreateFormButton
