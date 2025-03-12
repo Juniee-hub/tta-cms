@@ -278,10 +278,10 @@ const AppConsultManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <UnderlineButton 
-                    onClick={() => handleClickAppDetail(row)} 
-                    text={row.compName as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                <UnderlineButton
+                    onClick={() => handleClickAppDetail(row)}
+                    text={row.compName as ReactNode}
+                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -290,11 +290,7 @@ const AppConsultManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>신청주제</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.applicationTitle}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
         },
         {
             accessor: 'createdDate',
@@ -333,7 +329,9 @@ const AppConsultManagerListTable = () => {
             title: '구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>
+            ),
         },
         {
             accessor: 'etc',
@@ -342,7 +340,7 @@ const AppConsultManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div
-                    className={row.status === 390 ? 'whitespace-pre-wrap break-words cursor-pointer text-blue-600 hover:text-blue-800' : ''}
+                    className={row.status === 390 ? 'cursor-pointer whitespace-pre-wrap break-words text-blue-600 hover:text-blue-800' : ''}
                     onClick={() => {
                         handleClickAppReject(row);
                     }}
@@ -405,6 +403,72 @@ const AppConsultManagerListTable = () => {
 
         setIsApproveConsultManagerModalOpen(true);
     });
+
+    const column_recognized_experts = [
+        {
+            accessor: 'expertName',
+            title: '전문가 이름',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
+        },
+        {
+            accessor: 'techMainCateList',
+            title: '전문분야',
+            width: 300,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words text-center">
+                    {row.techMainCateList?.map((item, index) => (
+                        <span key={index}>{item.mainCateNm}</span>
+                    ))}
+                </div>
+            ),
+        },
+        {
+            accessor: 'check',
+            title: '선택',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
+                </div>
+            ),
+        },
+    ];
+
+    const column_all_experts = [
+        {
+            accessor: 'expertName',
+            title: '전문가 이름',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
+        },
+        {
+            accessor: 'mainCateList',
+            title: '전문분야',
+            width: 300,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words text-center">
+                    {row.mainCateList?.map((item, index) => (index === row.mainCateList.length - 1 ? <span key={index}>{item.mainCateNm}</span> : <span key={index}>{item.mainCateNm}, </span>))}
+                </div>
+            ),
+        },
+        {
+            accessor: 'check',
+            title: '선택',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    <EditButton text="선택" onClick={() => handleSelectExpert(row)} />
+                </div>
+            ),
+        },
+    ];
 
     const fetchCnsutAppData = async () => {
         let reqDTO: GetCnsutAppRequestDTO = {
