@@ -96,10 +96,10 @@ const CompanyListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <UnderlineButton 
-                    onClick={() => handleClickDetail(row)} 
-                    text={row.compName as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                <UnderlineButton
+                    onClick={() => handleClickDetail(row)}
+                    text={row.compName as ReactNode}
+                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -108,11 +108,7 @@ const CompanyListTable = () => {
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.title}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
         },
         {
             accessor: 'createdDate',
@@ -138,11 +134,7 @@ const CompanyListTable = () => {
             title: '구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words text-center">
-                    {row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}
-                </div>
-                ),
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
         // {
         //     accessor: 'activate',
@@ -296,7 +288,7 @@ const CompanyListTable = () => {
     }, [pageSize]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <SelectFilter
@@ -315,9 +307,6 @@ const CompanyListTable = () => {
                     <TextFilter label="자문주제" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="자문주제 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <div className="mb-4 flex items-center justify-end">
-                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => downloadInterruptionCnsutExcel()}>
-                        다운로드
-                    </button> */}
                     <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadInterruptionCnsutExcel()} />
                 </div>
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
@@ -458,9 +447,6 @@ const CompanyListTable = () => {
                                             </div>
                                         </div>
                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseDetail()}>
-                                                목록
-                                            </button> */}
                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseDetail()} />
                                         </div>
                                     </Dialog.Panel>

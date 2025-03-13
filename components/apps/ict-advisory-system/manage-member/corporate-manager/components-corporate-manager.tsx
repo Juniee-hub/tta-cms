@@ -369,7 +369,7 @@ const ComponentsCorporateManager = () => {
     }, [pageSize]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter label="담당자명" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />

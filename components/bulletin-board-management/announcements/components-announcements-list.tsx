@@ -77,11 +77,13 @@ const ComponentsAnnouncementsList = () => {
             accessor: 'showFlagId',
             title: '번호',
             textAlign: 'center',
+            width: 100,
         },
         {
             accessor: 'siteNameEng',
             title: '사이트명',
             textAlign: 'center',
+            width: 250,
             render: (row: NoticeSiteShow) => {
                 const matchingRow = announcementsSiteData.find((item) => item.title === row.siteNameEng);
                 if (matchingRow) {
@@ -98,11 +100,13 @@ const ComponentsAnnouncementsList = () => {
             accessor: 'showFlag',
             title: '표출여부',
             textAlign: 'center',
+            width: 150,
         },
         {
             accessor: 'detail',
             title: '관리',
             textAlign: 'center',
+            width: 100,
             render: (row: NoticeSiteShow) => (
                 <div className="flex justify-center">
                     <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} />
@@ -112,7 +116,7 @@ const ComponentsAnnouncementsList = () => {
     ] as DataTableColumn<NoticeSiteShow>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <DataTableWrapper data={noticeSiteShows} columns={columns} paginationBool={false} />
 
             <Transition appear show={addContactModal} as={Fragment}>

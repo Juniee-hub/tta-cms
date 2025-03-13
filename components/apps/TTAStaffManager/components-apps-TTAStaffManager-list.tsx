@@ -328,68 +328,89 @@ const TTAStaffManagerListTable = () => {
             accessor: 'rowNum',
             title: '번호',
             width: 100,
-            // hidden: hideCols.includes('number'),
             textAlign: 'center',
         },
         {
             accessor: 'loginId',
             title: 'ID',
-            // width: 150,
-            // hidden: hideCols.includes('id'),
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.loginId}
+                </div>
+            ),
         },
         {
             accessor: 'name',
             title: '이름',
-            // width: 100,
+            width: 150,
             textAlign: 'center',
-            // render: (record: UserInfo) => (
-            //     <div className="flex justify-center">
-            //         <UnderlineButton onClick={() => openUserDetail(record.loginId)} text={record.name} />
-            //     </div>
-            // ),
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.name}
+                </div>
+            ),
         },
         {
             accessor: 'company',
             title: '소속',
-            // width: 200,
-            // hidden: hideCols.includes('company'),
+            width: 200,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.company}
+                </div>
+            ),
         },
         {
             accessor: 'department',
             title: '부서',
-            // width: 150,
-            // hidden: hideCols.includes('department'),
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.department}
+                </div>
+            ),
         },
         {
             accessor: 'position',
             title: '직위',
-            // width: 150,
-            // hidden: hideCols.includes('position'),
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.position}
+                </div>
+            ),
         },
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
             width: 150,
-            // hidden: hideCols.includes('activationStatus'),
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.activeFlag}
+                </div>
+            ),
         },
         {
             accessor: 'lastLoginDate',
-            title: '포털 마지막 접속일',
+            title: '마지막 접속일',
             width: 200,
-            // hidden: hideCols.includes('lastLoginDate'),
             textAlign: 'center',
-            render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.lastLoginDate?.split('T')[0].split(' ')[0]}
+                </div>
+            ),
         },
         {
             accessor: 'delete',
             title: '관리',
             width: 150,
-            // hidden: hideCols.includes('delete'),
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex items-center justify-center gap-2">
@@ -465,7 +486,7 @@ const TTAStaffManagerListTable = () => {
     }, [formData, reset]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <SearchConditionFilter

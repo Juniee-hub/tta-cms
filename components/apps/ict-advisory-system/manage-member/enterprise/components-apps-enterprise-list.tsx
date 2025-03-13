@@ -466,7 +466,7 @@ const EnterpriseListTable = () => {
     ] as DataTableColumn<CompLog>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter

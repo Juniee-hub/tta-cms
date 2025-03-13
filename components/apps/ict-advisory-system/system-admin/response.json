@@ -1,0 +1,753 @@
+[{
+        "codeId": 4,
+        "upCodeId": 1,
+        "codeName": "ICT표준기술자문시스템",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 1
+    },
+    {
+        "codeId": 294,
+        "upCodeId": 4,
+        "codeName": "신청상태",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 295,
+        "upCodeId": 294,
+        "codeName": "승인대기",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 296,
+        "upCodeId": 294,
+        "codeName": "승인",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 297,
+        "upCodeId": 294,
+        "codeName": "반려",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 298,
+        "upCodeId": 4,
+        "codeName": "외부공개여부",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 299,
+        "upCodeId": 298,
+        "codeName": "공개",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 300,
+        "upCodeId": 298,
+        "codeName": "미공개",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 301,
+        "upCodeId": 4,
+        "codeName": "전문가분류",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 302,
+        "upCodeId": 301,
+        "codeName": "내부전문가",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 303,
+        "upCodeId": 301,
+        "codeName": "외부전문가",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 304,
+        "upCodeId": 4,
+        "codeName": "구분",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 305,
+        "upCodeId": 304,
+        "codeName": "산업계",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 306,
+        "upCodeId": 304,
+        "codeName": "학계",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 307,
+        "upCodeId": 304,
+        "codeName": "연구소",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 795,
+        "upCodeId": 304,
+        "codeName": "정부관계자",
+        "displayOrder": 4,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 796,
+        "upCodeId": 304,
+        "codeName": "없음",
+        "displayOrder": 5,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 327,
+        "upCodeId": 4,
+        "codeName": "카테고리",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 328,
+        "upCodeId": 327,
+        "codeName": "개요",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 329,
+        "upCodeId": 327,
+        "codeName": "자문구분 및 유형",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 330,
+        "upCodeId": 327,
+        "codeName": "표준활용가이드",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 331,
+        "upCodeId": 4,
+        "codeName": "진행상태",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 332,
+        "upCodeId": 331,
+        "codeName": "신청서작성중",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 333,
+        "upCodeId": 331,
+        "codeName": "접수중",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 821,
+        "upCodeId": 331,
+        "codeName": "자문준비중",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 822,
+        "upCodeId": 331,
+        "codeName": "자문진행중",
+        "displayOrder": 4,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 334,
+        "upCodeId": 331,
+        "codeName": "결과접수중",
+        "displayOrder": 5,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 335,
+        "upCodeId": 331,
+        "codeName": "자문완료",
+        "displayOrder": 6,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 336,
+        "upCodeId": 331,
+        "codeName": "자문중단",
+        "displayOrder": 7,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 346,
+        "upCodeId": 4,
+        "codeName": "자문구분",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 347,
+        "upCodeId": 346,
+        "codeName": "표준적용",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 348,
+        "upCodeId": 346,
+        "codeName": "표준개발",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 349,
+        "upCodeId": 346,
+        "codeName": "동향파악",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 357,
+        "upCodeId": 4,
+        "codeName": "활동상태",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 358,
+        "upCodeId": 357,
+        "codeName": "활동중",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 359,
+        "upCodeId": 357,
+        "codeName": "활동정지",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 360,
+        "upCodeId": 357,
+        "codeName": "담당자변경신청",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 558,
+        "upCodeId": 357,
+        "codeName": "활동중지신청",
+        "displayOrder": 4,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 361,
+        "upCodeId": 4,
+        "codeName": "학위유형",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 362,
+        "upCodeId": 361,
+        "codeName": "학사",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 363,
+        "upCodeId": 361,
+        "codeName": "석사",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 364,
+        "upCodeId": 361,
+        "codeName": "박사",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 386,
+        "upCodeId": 4,
+        "codeName": "자문신청상태",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 387,
+        "upCodeId": 386,
+        "codeName": "자문승인",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 388,
+        "upCodeId": 386,
+        "codeName": "자문대기",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 389,
+        "upCodeId": 386,
+        "codeName": "자문반려",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 390,
+        "upCodeId": 386,
+        "codeName": "자문중단",
+        "displayOrder": 4,
+        "activeFlag": "N",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 391,
+        "upCodeId": 4,
+        "codeName": "타입",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 392,
+        "upCodeId": 391,
+        "codeName": "찾아보기",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 393,
+        "upCodeId": 391,
+        "codeName": "직접입력",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 394,
+        "upCodeId": 391,
+        "codeName": "TTA에서 추천바람",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 715,
+        "upCodeId": 4,
+        "codeName": "기업 자문결과 첨부파일 타입",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 716,
+        "upCodeId": 715,
+        "codeName": "자문참석자명단",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 717,
+        "upCodeId": 715,
+        "codeName": "기타첨부파일",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 718,
+        "upCodeId": 4,
+        "codeName": "전문가 자문결과 첨부파일 타입",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 719,
+        "upCodeId": 718,
+        "codeName": "경비신청서",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 720,
+        "upCodeId": 718,
+        "codeName": "자문자료",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 721,
+        "upCodeId": 718,
+        "codeName": "자문료 지급 신청서",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 722,
+        "upCodeId": 4,
+        "codeName": "전문가 자문결과 자문방법 구분",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 723,
+        "upCodeId": 722,
+        "codeName": "대면자문",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 724,
+        "upCodeId": 722,
+        "codeName": "서면자문",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 741,
+        "upCodeId": 4,
+        "codeName": "설문 문답형식",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 805,
+        "upCodeId": 741,
+        "codeName": "선다형",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 806,
+        "upCodeId": 741,
+        "codeName": "입력형",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 781,
+        "upCodeId": 4,
+        "codeName": "사업장 규모 구분",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 782,
+        "upCodeId": 781,
+        "codeName": "1 ~ 10인미만",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 783,
+        "upCodeId": 781,
+        "codeName": "10 ~ 50인미만",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 784,
+        "upCodeId": 781,
+        "codeName": "50 ~ 100인미만",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 785,
+        "upCodeId": 781,
+        "codeName": "100 ~ 300인미만",
+        "displayOrder": 4,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 786,
+        "upCodeId": 781,
+        "codeName": "300인 이상",
+        "displayOrder": 5,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 787,
+        "upCodeId": 4,
+        "codeName": "자문관리 구분",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 788,
+        "upCodeId": 787,
+        "codeName": "집중자문",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 789,
+        "upCodeId": 787,
+        "codeName": "표준특허자문",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 790,
+        "upCodeId": 787,
+        "codeName": "단기자문",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 791,
+        "upCodeId": 787,
+        "codeName": "기타",
+        "displayOrder": 4,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 797,
+        "upCodeId": 4,
+        "codeName": "결과작성상태",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 798,
+        "upCodeId": 797,
+        "codeName": "미작성",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 799,
+        "upCodeId": 797,
+        "codeName": "작성완료",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 800,
+        "upCodeId": 797,
+        "codeName": "승인완료",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 801,
+        "upCodeId": 4,
+        "codeName": "전문가 자문결과 첨부파일 타입",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 802,
+        "upCodeId": 801,
+        "codeName": "경비신청서",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 803,
+        "upCodeId": 801,
+        "codeName": "자문자료",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 804,
+        "upCodeId": 801,
+        "codeName": "자문료 지급 신청서",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 841,
+        "upCodeId": 4,
+        "codeName": "기업 매출액 구분",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 842,
+        "upCodeId": 841,
+        "codeName": "1억미만",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 843,
+        "upCodeId": 841,
+        "codeName": "1 ~ 10억미만",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 844,
+        "upCodeId": 841,
+        "codeName": "10 ~ 50억미만",
+        "displayOrder": 3,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 845,
+        "upCodeId": 841,
+        "codeName": "50 ~ 100억미만",
+        "displayOrder": 4,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 846,
+        "upCodeId": 841,
+        "codeName": "100 ~ 500억미만",
+        "displayOrder": 5,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 847,
+        "upCodeId": 841,
+        "codeName": "500 ~ 1000억미만",
+        "displayOrder": 6,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 848,
+        "upCodeId": 841,
+        "codeName": "1000억이상",
+        "displayOrder": 7,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 1020,
+        "upCodeId": 4,
+        "codeName": "메인관리분류",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 2
+    },
+    {
+        "codeId": 1021,
+        "upCodeId": 1020,
+        "codeName": "TTA ICT 표준활용정석",
+        "displayOrder": 1,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    },
+    {
+        "codeId": 1022,
+        "upCodeId": 1020,
+        "codeName": "메인화면 동영상",
+        "displayOrder": 2,
+        "activeFlag": "Y",
+        "codeLevel": 3
+    }
+]

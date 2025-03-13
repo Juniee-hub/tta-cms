@@ -353,7 +353,7 @@ const EmployeeAccessListTable = () => {
         {
             accessor: 'position',
             title: '부여된 권한명',
-            // width: 150,
+            width: 350,
             textAlign: 'center',
             render: (record: ManagersAuth) => (
                 <Tippy
@@ -368,18 +368,8 @@ const EmployeeAccessListTable = () => {
                     <span>
                         {record.auths?.length > 0 ? (
                             record.auths?.map((auth) => auth.authName).join(', ')
-                            // <UnderlineButton
-                            //     onClick={() => handleOpenDetail(record.loginId)}
-                            //     text={record.auths?.map((auth) => auth.authName).join(', ')}
-                            //     span_className="underline cursor-pointer text-blue-500 hover:text-blue-700 block truncate"
-                            // />
                         ) : (
                             "부여된 권한이 없습니다"
-                            // <UnderlineButton
-                            //     onClick={() => handleOpenDetail(record.loginId)}
-                            //     text="부여된 권한이 없습니다"
-                            //     span_className="underline cursor-pointer text-black hover:text-black/50 block truncate"
-                            // />
                         )}
                     </span>
                 </Tippy>
@@ -401,7 +391,7 @@ const EmployeeAccessListTable = () => {
             accessor: 'permissions',
             textAlign: 'center',
             title: '선택',
-            width: 75,
+            width: 100,
             render: (record) => (
                 <div className="flex items-center justify-center">
                     <label className="tta-checkbox -mt-5 ml-2">
@@ -413,28 +403,33 @@ const EmployeeAccessListTable = () => {
         },
         {
             accessor: 'authName',
-            title: '권한명',
-            // width: 150,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>권한명</div>,
+            width: 350,
+            textAlign: 'left',
+            render: (record) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.authName}
+                </div>
+            ),
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 200,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'updatedDate',
             title: '수정일',
-            width: 200,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
     ] as DataTableColumn<AuthInfo>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <SearchConditionFilter

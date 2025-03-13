@@ -363,243 +363,245 @@ export default function TreeMenu() {
         ));
 
     return (
-        <>
-            <div className="flex h-[calc(100vh-160px)]">
-                <div className="min-w-[300px] w-1/5 border-r border-gray-300 bg-gray-50 py-4 max-h-full overflow-y-auto">
-                <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
-                </div>
+        <div className="panel mt-0">
+            <>
+                <div className="flex h-[calc(100vh-160px)]">
+                    <div className="min-w-[300px] w-1/5 border-r border-gray-300 bg-gray-50 py-4 max-h-full overflow-y-auto">
+                    <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
+                    </div>
 
-                <div className="flex-1 max-h-full overflow-y-auto">
-                    {selectedMenu ? (
-                        <div className="flex-1 px-6">
-                            
-                            <RegisterButton
-                                text="하위 코드 등록"
-                                onClick={() => {setIsRegisterModalOpen(true)}}
-                            />
+                    <div className="flex-1 max-h-full overflow-y-auto">
+                        {selectedMenu ? (
+                            <div className="flex-1 px-6">
+                                
+                                <RegisterButton
+                                    text="하위 코드 등록"
+                                    onClick={() => {setIsRegisterModalOpen(true)}}
+                                />
 
-                            <div className="border border-gray-300 p-4">
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="상위메뉴ID" 
-                                        name="upMenuId" 
-                                        value={getFormData.upMenuId} 
-                                        onChange={(e) => setGetFormData({ ...getFormData, upMenuId: parseInt(e.target.value) })} 
-                                        count={false} 
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="메뉴ID" 
-                                        name="menuId" 
-                                        value={getFormData.menuId} 
-                                        readOnly 
-                                        count={false} 
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="메뉴명" 
-                                        name="menuName" 
-                                        value={getFormData.menuName} 
-                                        onChange={(e) => setGetFormData({ ...getFormData, menuName: e.target.value })} 
-                                        count={false} 
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="표시 순서" 
-                                        name="displayOrder" 
-                                        value={getFormData.displayOrder} 
-                                        onChange={(e) => setGetFormData({ ...getFormData, displayOrder: parseInt(e.target.value) })} 
-                                        count={false} 
-                                        readOnly
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Radio
-                                        label="활성여부"
-                                        name="activeFlag"
-                                        options={[
-                                            { label: '활성화', value: 'Y' },
-                                            { label: '비활성화', value: 'N' },
-                                        ]}
-                                        value={getFormData.activeFlag as ActiveFlagType}
-                                        onChange={(value) => setGetFormData({ ...getFormData, activeFlag: value as ActiveFlagType })}
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Radio
-                                        label="로그인여부"
-                                        name="accessAuthedFlag"
-                                        options={[
-                                            { label: '비로그인', value: 'N' },
-                                            { label: '로그인', value: 'Y' },
-                                        ]}
-                                        value={getFormData.accessAuthedFlag as ActiveFlagType}
-                                        onChange={(value) => setGetFormData({ ...getFormData, accessAuthedFlag: value as ActiveFlagType })}
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="메뉴URL" 
-                                        name="menuUrl" 
-                                        value={getFormData.menuUrl || ''} 
-                                        onChange={(e) => setGetFormData({ ...getFormData, menuUrl: e.target.value })} 
-                                        count={false} 
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.WebEditor
-                                        label="콘텐츠"
-                                        name="content"
-                                        value={getFormData.content || ''}
-                                        site="cnsut"
-                                        editorConfig={{
-                                            id: 'content',
-                                            initData: getFormData.content || '',
-                                        }}
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Save Button */}
-                            <div className="mt-4 flex justify-end gap-2">
-                                <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
-                                <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="flex-1 px-6">                        
-                            <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
-                                <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            
-            <Transition appear show={isRegisterModalOpen} as={Fragment}>
-                <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
-                        <div className="fixed inset-0" />
-                    </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
-
-                                    <ModalTitle title="하위 코드 등록" />
-
-                                    <div className="pt-4 items-center">
+                                <div className="border border-gray-300 p-4">
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Input 
                                             label="상위메뉴ID" 
-                                            name="upMenuIdForCreate"
-                                            value={createFormData.upMenuId} 
-                                            count={false}
-                                            readOnly
+                                            name="upMenuId" 
+                                            value={getFormData.upMenuId} 
+                                            onChange={(e) => setGetFormData({ ...getFormData, upMenuId: parseInt(e.target.value) })} 
+                                            count={false} 
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="메뉴ID" 
+                                            name="menuId" 
+                                            value={getFormData.menuId} 
+                                            readOnly 
+                                            count={false} 
+                                        />
+                                    </div>
+
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Input 
                                             label="메뉴명" 
-                                            name="menuNameForCreate" 
-                                            value={createFormData.menuName} 
-                                            onChange={(e) => setCreateFormData({ ...createFormData, menuName: e.target.value })} 
-                                            count={false}
+                                            name="menuName" 
+                                            value={getFormData.menuName} 
+                                            onChange={(e) => setGetFormData({ ...getFormData, menuName: e.target.value })} 
+                                            count={false} 
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="표시 순서" 
+                                            name="displayOrder" 
+                                            value={getFormData.displayOrder} 
+                                            onChange={(e) => setGetFormData({ ...getFormData, displayOrder: parseInt(e.target.value) })} 
+                                            count={false} 
+                                            readOnly
+                                        />
+                                    </div>
+
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Radio
-                                            label="활성화 여부"
-                                            name="activeFlagForCreate"
+                                            label="활성여부"
+                                            name="activeFlag"
                                             options={[
                                                 { label: '활성화', value: 'Y' },
                                                 { label: '비활성화', value: 'N' },
                                             ]}
-                                            value={createFormData.activeFlag as ActiveFlagType}
-                                            onChange={(value) => setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType })}
+                                            value={getFormData.activeFlag as ActiveFlagType}
+                                            onChange={(value) => setGetFormData({ ...getFormData, activeFlag: value as ActiveFlagType })}
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Radio
-                                            label="로그인 여부"
-                                            name="accessAuthedFlagForCreate"
+                                            label="로그인여부"
+                                            name="accessAuthedFlag"
                                             options={[
                                                 { label: '비로그인', value: 'N' },
                                                 { label: '로그인', value: 'Y' },
                                             ]}
-                                            value={createFormData.accessAuthedFlag as ActiveFlagType}
-                                            onChange={(value) => setCreateFormData({ ...createFormData, accessAuthedFlag: value as ActiveFlagType })}
+                                            value={getFormData.accessAuthedFlag as ActiveFlagType}
+                                            onChange={(value) => setGetFormData({ ...getFormData, accessAuthedFlag: value as ActiveFlagType })}
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Input 
                                             label="메뉴URL" 
-                                            name="menuUrlForCreate" 
-                                            value={createFormData.menuUrl} 
-                                            onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })} 
-                                            count={false}
+                                            name="menuUrl" 
+                                            value={getFormData.menuUrl || ''} 
+                                            onChange={(e) => setGetFormData({ ...getFormData, menuUrl: e.target.value })} 
+                                            count={false} 
                                         />
+                                    </div>
 
-                                        <FormField.WebEditor 
-                                            label="콘텐츠" 
-                                            name="contentForCreate" 
-                                            value={createFormData.content || ''} 
-                                            onChange={(e) => setCreateFormData({ ...createFormData, content: e.target.value })} 
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.WebEditor
+                                            label="콘텐츠"
+                                            name="content"
+                                            value={getFormData.content || ''}
                                             site="cnsut"
                                             editorConfig={{
-                                                id: 'contentForCreate',
-                                                initData: createFormData.content || '',
+                                                id: 'content',
+                                                initData: getFormData.content || '',
                                             }}
                                         />
-
-                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                            <ListFormButton
-                                                type="button"
-                                                text="목록"
-                                                onClick={() => {}}
-                                            />
-                                            <CreateFormButton
-                                                type="button"
-                                                text="등록"
-                                                onClick={() => {setIsCreateModalOpen(true)}}
-                                            />
-                                        </div>
                                     </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
+                                </div>
+
+                                {/* Save Button */}
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
+                                    <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex-1 px-6">                        
+                                <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
+                                    <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
+                                </div>
+                            </div>
+                        )}
                     </div>
-                </Dialog>
-            </Transition>
+                </div>
 
-            {/* 확인 모달들 */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
-            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+                
+                <Transition appear show={isRegisterModalOpen} as={Fragment}>
+                    <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
 
-        </>
+                                        <ModalTitle title="하위 코드 등록" />
+
+                                        <div className="pt-4 items-center">
+                                            <FormField.Input 
+                                                label="상위메뉴ID" 
+                                                name="upMenuIdForCreate"
+                                                value={createFormData.upMenuId} 
+                                                count={false}
+                                                readOnly
+                                            />
+
+                                            <FormField.Input 
+                                                label="메뉴명" 
+                                                name="menuNameForCreate" 
+                                                value={createFormData.menuName} 
+                                                onChange={(e) => setCreateFormData({ ...createFormData, menuName: e.target.value })} 
+                                                count={false}
+                                            />
+
+                                            <FormField.Radio
+                                                label="활성화 여부"
+                                                name="activeFlagForCreate"
+                                                options={[
+                                                    { label: '활성화', value: 'Y' },
+                                                    { label: '비활성화', value: 'N' },
+                                                ]}
+                                                value={createFormData.activeFlag as ActiveFlagType}
+                                                onChange={(value) => setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType })}
+                                            />
+
+                                            <FormField.Radio
+                                                label="로그인 여부"
+                                                name="accessAuthedFlagForCreate"
+                                                options={[
+                                                    { label: '비로그인', value: 'N' },
+                                                    { label: '로그인', value: 'Y' },
+                                                ]}
+                                                value={createFormData.accessAuthedFlag as ActiveFlagType}
+                                                onChange={(value) => setCreateFormData({ ...createFormData, accessAuthedFlag: value as ActiveFlagType })}
+                                            />
+
+                                            <FormField.Input 
+                                                label="메뉴URL" 
+                                                name="menuUrlForCreate" 
+                                                value={createFormData.menuUrl} 
+                                                onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })} 
+                                                count={false}
+                                            />
+
+                                            <FormField.WebEditor 
+                                                label="콘텐츠" 
+                                                name="contentForCreate" 
+                                                value={createFormData.content || ''} 
+                                                onChange={(e) => setCreateFormData({ ...createFormData, content: e.target.value })} 
+                                                site="cnsut"
+                                                editorConfig={{
+                                                    id: 'contentForCreate',
+                                                    initData: createFormData.content || '',
+                                                }}
+                                            />
+
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton
+                                                    type="button"
+                                                    text="목록"
+                                                    onClick={() => {}}
+                                                />
+                                                <CreateFormButton
+                                                    type="button"
+                                                    text="등록"
+                                                    onClick={() => {setIsCreateModalOpen(true)}}
+                                                />
+                                            </div>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
+                {/* 확인 모달들 */}
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
+                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+
+            </>
+        </div>
     );
 }

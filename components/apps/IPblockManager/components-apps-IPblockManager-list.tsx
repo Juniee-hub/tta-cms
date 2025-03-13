@@ -16,7 +16,6 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { z } from 'zod';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { DeleteIpInfoRequest } from '@/types/parameters';
 import { toast } from '@/hooks/use-toast';
@@ -266,6 +265,10 @@ const IPblockManagerListTable = () => {
         }
     }, [page, resetfilters]);
 
+    useEffect(() => {
+        setValue('permitFlag', formData.permitFlag);
+    }, [formData.permitFlag, setValue]);
+    
     const columns = [
         {
             accessor: 'rowNum',
@@ -275,20 +278,30 @@ const IPblockManagerListTable = () => {
         },
         {
             accessor: 'name',
-            title: '관리용 이름',
-            width: 200,
-            textAlign: 'center',
+            title: <div className="text-center">관리용 이름</div>,
+            width: 350,
+            textAlign: 'left',
+            render: (record: GetIpsItem) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.name}
+                </div>
+            ),
         },
         {
             accessor: 'ipAddr',
             title: 'IP주소',
             width: 200,
             textAlign: 'center',
+            render: (record: GetIpsItem) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.ipAddr}
+                </div>
+            ),
         },
         {
             accessor: 'permit_flag',
             title: '허용/차단',
-            width: 100,
+            width: 200,
             textAlign: 'center',
             render: (record) => <span>{record.permitFlag === 'Y' ? '허용' : '차단'}</span>,
         },
@@ -312,12 +325,8 @@ const IPblockManagerListTable = () => {
         },
     ] as DataTableColumn<GetIpsItem>[];
 
-    useEffect(() => {
-        setValue('permitFlag', formData.permitFlag);
-    }, [formData.permitFlag, setValue]);
-
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <ButtonFilter
                     label="허용/차단"

@@ -95,27 +95,27 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const [level5Value, setLevel5Value] = useState<number>(0);
     const [level6Value, setLevel6Value] = useState<number>(0);
     const [level7Value, setLevel7Value] = useState<number>(0);
-    const [rowData, setRowData] = useState<LevelEntry>()
+    const [rowData, setRowData] = useState<LevelEntry>();
 
-        const {
-            handleSubmit,
-            formState: { errors },
-            setValue,
-            getValues,
-            reset,
-        } = useForm<UpdateEntryType>({
-            resolver: zodResolver((UpdateEntrySchema as any)),
-            defaultValues: {
-                ...defaultFormData,
-            },
-            mode: 'onSubmit',
-            reValidateMode: 'onSubmit',
-        });
-        console.log(errors)
-        console.log(getValues())
-        const onSubmit = handleSubmit(async (data) => {
-            handleUpdateEntry(rowData)
-        });
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        getValues,
+        reset,
+    } = useForm<UpdateEntryType>({
+        resolver: zodResolver(UpdateEntrySchema as any),
+        defaultValues: {
+            ...defaultFormData,
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+    console.log(errors);
+    console.log(getValues());
+    const onSubmit = handleSubmit(async (data) => {
+        handleUpdateEntry(rowData);
+    });
 
     const handleDeleteRow = async (row: LevelEntry) => {
         const response = await deleteEntry({
@@ -153,7 +153,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             acceptedYear: cleanValue(currentRecord.acceptedYear),
             fusionService: fusionServiceValue,
         };
-        
+
         const response = await updateEntry(request);
         console.log('response api update entry', response);
         if (response) {
@@ -356,11 +356,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             cellsClassName: 'bg-gray-100',
             cell: ({ row }: { row: LevelEntry }) => {
                 return (
-                <div className="bg-gray-100" style={{ lineHeight: '1.5', minWidth: '150px' }}>
-                    {row.categoryName || '-'}
-                </div>    
-                )   
-            }
+                    <div className="bg-gray-100" style={{ lineHeight: '1.5', minWidth: '150px' }}>
+                        {row.categoryName || '-'}
+                    </div>
+                );
+            },
         },
         {
             accessor: 'stdOrg',
@@ -377,34 +377,29 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 useEffect(() => {
                     setValue(`stdOrg1`, row.stdOrg1 || '', { shouldValidate: true });
                 }, [row.stdOrg1]);
-                return(
+                return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.stdOrg1?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.stdOrg1?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, stdOrg1: e.target.innerText.trim() || null } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg1: e.target.innerText.trim() || null } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`stdOrg1`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.stdOrg1 || ''}
                         </div>
-                            
-                        {rowData?.entryId === row.entryId && errors.stdOrg1?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.stdOrg1?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.stdOrg1?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg1?.message}</span>}
                     </>
-                )}
+                );
+            },
         },
         {
             accessor: 'stdOrg2',
@@ -417,29 +412,23 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.stdOrg2?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.stdOrg2?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, stdOrg2: e.target.innerText.trim() || null } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg2: e.target.innerText.trim() || null } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`stdOrg2`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.stdOrg2 || ''}
                         </div>
-                        
-                        {rowData?.entryId === row.entryId && errors.stdOrg2?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.stdOrg2?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.stdOrg2?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg2?.message}</span>}
                     </>
                 );
             },
@@ -455,29 +444,23 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.stdOrg3?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.stdOrg3?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, stdOrg3: e.target.innerText.trim() || null } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg3: e.target.innerText.trim() || null } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`stdOrg3`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.stdOrg3 || ''}
                         </div>
-                        
-                        {rowData?.entryId === row.entryId && errors.stdOrg3?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.stdOrg3?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.stdOrg3?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg3?.message}</span>}
                     </>
                 );
             },
@@ -493,29 +476,23 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.stdNum?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.stdNum?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText.trim() } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText.trim() } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`stdNum`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.stdNum || ''}
                         </div>
-                        
-                        {rowData?.entryId === row.entryId && errors.stdNum?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.stdNum?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.stdNum?.message && <span className="mt-1 text-sm text-red-500">{errors.stdNum?.message}</span>}
                     </>
                 );
             },
@@ -531,30 +508,24 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.stdName?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.stdName?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '150px' }}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, stdName: e.target.innerText.trim() } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdName: e.target.innerText.trim() } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`stdName`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.stdName || ''}
                         </div>
-                        
-                        {rowData?.entryId === row.entryId && errors.stdName?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.stdName?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.stdName?.message && <span className="mt-1 text-sm text-red-500">{errors.stdName?.message}</span>}
                     </>
                 );
             },
@@ -570,30 +541,24 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.stdDesc?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.stdDesc?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '200px' }}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText.trim() } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText.trim() } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`stdDesc`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.stdDesc || ''}
                         </div>
-                        
-                        {rowData?.entryId === row.entryId && errors.stdDesc?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.stdDesc?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.stdDesc?.message && <span className="mt-1 text-sm text-red-500">{errors.stdDesc?.message}</span>}
                     </>
                 );
             },
@@ -606,34 +571,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 useEffect(() => {
                     setValue(`url`, row.url || '', { shouldValidate: true });
                 }, [row.url]);
-                
+
                 return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.url?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.url?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '200px' }}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, url: e.target.innerText.trim() } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, url: e.target.innerText.trim() } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`url`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.url || ''}
                         </div>
-                        
-                        {rowData?.entryId === row.entryId && errors.url?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.url?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.url?.message && <span className="mt-1 text-sm text-red-500">{errors.url?.message}</span>}
                     </>
                 );
             },
@@ -646,34 +605,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 useEffect(() => {
                     setValue(`acceptedYear`, row.acceptedYear || '', { shouldValidate: true });
                 }, [row.acceptedYear]);
-                
+
                 return (
                     <>
                         <div
-                            className={`w-full overflow-auto border p-1 ${
-                                errors.acceptedYear?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                            }`}
+                            className={`w-full overflow-auto border p-1 ${errors.acceptedYear?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '200px' }}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
-                                const updatedRecords = recordsData.map((record) =>
-                                    record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText.trim() } : record
-                                );
-                                
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText.trim() } : record));
+
                                 reset();
                                 setRecordsData(updatedRecords);
                                 setValue(`acceptedYear`, e.target.innerText.trim(), { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             {row.acceptedYear || ''}
                         </div>
-                        
-                        {rowData?.entryId === row.entryId && errors.acceptedYear?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.acceptedYear?.message}</span>
-                        )}
+
+                        {rowData?.entryId === row.entryId && errors.acceptedYear?.message && <span className="mt-1 text-sm text-red-500">{errors.acceptedYear?.message}</span>}
                     </>
                 );
             },
@@ -686,29 +639,21 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 useEffect(() => {
                     setValue(`fusionService`, row.fusionService || '', { shouldValidate: true });
                 }, [row.fusionService]);
-                
+
                 return (
                     <>
                         <div className="flex items-center justify-center border">
                             <select
-                                className={`form-select min-w-[200px] ${
-                                    errors.fusionService?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                }`}
-                                value={
-                                    mainCodeList && mainCodeList.length > 0
-                                        ? mainCodeList.find((code) => code.codeId === row.fusionService)?.codeNameKR || row.fusionService || ''
-                                        : ''
-                                }
+                                className={`form-select min-w-[200px] ${errors.fusionService?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                                value={mainCodeList && mainCodeList.length > 0 ? mainCodeList.find((code) => code.codeId === row.fusionService)?.codeNameKR || row.fusionService || '' : ''}
                                 onChange={(e) => {
                                     const selectedCode = mainCodeList.find((code) => code.codeNameKR === e.target.value);
-                                    const updatedRecords = recordsData.map((record) =>
-                                        record.entryId === row.entryId ? { ...record, fusionService: selectedCode?.codeId || null } : record
-                                    );
+                                    const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, fusionService: selectedCode?.codeId || null } : record));
                                     reset();
                                     setRecordsData(updatedRecords);
                                     setValue(`fusionService`, selectedCode?.codeId, { shouldValidate: true });
                                     reset(row);
-                                    setRowData(row)
+                                    setRowData(row);
                                 }}
                             >
                                 <option value="" hidden={true}>
@@ -727,9 +672,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 )}
                             </select>
                         </div>
-                        {rowData?.entryId === row.entryId && errors.fusionService?.message && (
-                            <span className="mt-1 text-sm text-red-500">{errors.fusionService?.message}</span>
-                        )}
+                        {rowData?.entryId === row.entryId && errors.fusionService?.message && <span className="mt-1 text-sm text-red-500">{errors.fusionService?.message}</span>}
                     </>
                 );
             },
@@ -754,23 +697,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             title: '관리',
             render: (row, index) => (
                 <div className="flex gap-1">
-                    {/* <button
-                        type="button"
-                        className="tta-btn tta-btn--sm tta-btn-primary text-nowrap"
-                        onClick={() => {
-                            handleUpdateEntry(row);
-                        }}
-                    >
-                        수정
-                    </button>
-                    <button type="button" className="tta-btn tta-btn--sm tta-btn-delete mx-auto text-nowrap" onClick={() => handleDeleteRow(row)}>
-                        삭제
-                    </button> */}
                     <EditButton
                         className="tta-btn tta-btn--sm tta-btn-primary text-nowrap"
                         onClick={() => {
                             reset();
-                            setValue("entryId", row.entryId, { shouldValidate: true });
+                            setValue('entryId', row.entryId, { shouldValidate: true });
                             setRowData(row);
                             reset(row);
                             onSubmit();
@@ -1066,18 +997,10 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 />
                             )}
                         </div>
-                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => GetLevelEntrys(levelvalue)}>
-                            검색
-                        </button> */}
+
                         <CreateFormButton type="button" text="검색" onClick={() => GetLevelEntrys(levelvalue)} />
                     </div>
                     <div className="flex gap-2">
-                        {/* <button type="button" onClick={onBackSearch} className="tta-btn tta-btn--md tta-btn-secondary">
-                            표준번호로 검색
-                        </button>
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
-                            분류체계 선택
-                        </button> */}
                         <SecondaryFormButton type="button" text="표준번호로 검색" onClick={onBackSearch} />
                         <CreateFormButton type="button" text="분류체계 선택" />
                     </div>
@@ -1094,9 +1017,6 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 <DataTableWrapper columns={columns} data={recordsData} paginationBool={false} />
 
                 <div className="mt-5 flex justify-center">
-                    {/* <button className="tta-btn tta-btn--md tta-btn-primary" onClick={onBack}>
-                        확인
-                    </button> */}
                     <CreateFormButton type="button" text="확인" onClick={onBack} />
                 </div>
 

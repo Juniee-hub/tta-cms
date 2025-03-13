@@ -135,7 +135,7 @@ const CommonDetailCodeListTable = () => {
     }, [sortStatus]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
@@ -243,9 +243,6 @@ const CommonDetailCodeListTable = () => {
                         withTableBorder={true}
                     />
                     <div className="mb-4 flex items-center justify-end gap-2">
-                        {/* <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
-                            등록
-                        </button> */}
                         <CreateFormButton type="button" text="등록" onClick={handleRegisterClick} />
                     </div>
                 </div>
@@ -354,15 +351,6 @@ const CommonDetailCodeListTable = () => {
                                                             </select>
                                                         </div>
                                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                                            {/* <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleEditClick}>
-                                                                수정
-                                                            </button>
-                                                            <button type="button" className="btn btn-danger text-nowrap text-white">
-                                                                삭제
-                                                            </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                목록
-                                                            </button> */}
                                                             <ListFormButton
                                                                 type="button"
                                                                 text="목록"
@@ -448,15 +436,6 @@ const CommonDetailCodeListTable = () => {
                                                             {isEditMode ? (
                                                                 isReadOnly ? (
                                                                     <>
-                                                                        {/* <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleEditClick}>
-                                                                            수정
-                                                                        </button>
-                                                                        <button type="button" className="btn btn-danger text-nowrap text-white">
-                                                                            삭제
-                                                                        </button>
-                                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                            목록
-                                                                        </button> */}
                                                                         <ListFormButton
                                                                             type="button"
                                                                             text="목록"
@@ -469,12 +448,6 @@ const CommonDetailCodeListTable = () => {
                                                                     </>
                                                                 ) : (
                                                                     <>
-                                                                        {/* <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                            목록
-                                                                        </button>
-                                                                        <button type="button" className="btn btn-primary text-nowrap text-white">
-                                                                            저장
-                                                                        </button> */}
                                                                         <ListFormButton
                                                                             type="button"
                                                                             text="목록"
@@ -487,12 +460,6 @@ const CommonDetailCodeListTable = () => {
                                                                 )
                                                             ) : (
                                                                 <>
-                                                                    {/* <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                        목록
-                                                                    </button>
-                                                                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setIsReadOnly(false)}>
-                                                                        저장
-                                                                    </button> */}
                                                                     <ListFormButton
                                                                         type="button"
                                                                         text="목록"

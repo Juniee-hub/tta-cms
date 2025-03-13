@@ -537,7 +537,7 @@ const DataRoomListTable = () => {
 
     return (
         <>
-            <div className="panel mt-6">
+            <div className="panel mt-0">
                 <>
                     <TabGroup className="panel" onChange={(index) => setActiveTab(index)}>
                         <div className="margin-top overflow-x-auto">

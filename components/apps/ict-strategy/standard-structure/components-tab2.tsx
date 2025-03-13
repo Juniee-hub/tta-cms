@@ -171,10 +171,10 @@ const ComponentsTab2 = () => {
     const [isLoading, setIsLoading] = useState(false);
     // rowNum을 추적하기 위한 state 추가
     const [lastRowNum, setLastRowNum] = useState(0);
-    const [rowData, setRowData] = useState<any>()
+    const [rowData, setRowData] = useState<any>();
     const [isKeywordLinkDeleteModalOpen, setIsKeywordLinkDeleteModalOpen] = useState(false);
     const [isDataVisualizationModalOpen, setIsDataVisualizationModalOpen] = useState(false);
-    
+
     const [isRowDeleteModalOpen, setIsRowDeleteModalOpen] = useState(false);
 
     const [isRow, setIsRow] = useState('');
@@ -277,7 +277,7 @@ const ComponentsTab2 = () => {
         setValue,
         reset,
     } = useForm<CreateModelDataType>({
-        resolver: zodResolver((CreateModelDataSchema as any)),
+        resolver: zodResolver(CreateModelDataSchema as any),
         defaultValues: {
             ...defaultFormData,
             files: [],
@@ -286,7 +286,7 @@ const ComponentsTab2 = () => {
         reValidateMode: 'onSubmit',
     });
     const onSubmit = handleSubmit(async (data) => {
-        handleCreateModel(rowData)
+        handleCreateModel(rowData);
     });
 
     const handleUpdateViewModel = async () => {
@@ -374,7 +374,6 @@ const ComponentsTab2 = () => {
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
-
     };
 
     const handleUploadClick = () => {
@@ -453,7 +452,7 @@ const ComponentsTab2 = () => {
                 color: row.color || '#000000',
                 activeFlag: 'Y',
             };
-            console.log(reqDTO)
+            console.log(reqDTO);
 
             setIsLoading(true);
             await createModel(reqDTO, csvfile, iconfile);
@@ -507,7 +506,6 @@ const ComponentsTab2 = () => {
 
         if (columnId === 'color' && modelId !== 0) {
             try {
-
                 await updateColor(request);
                 setErrorColor({});
             } catch (error) {
@@ -839,8 +837,17 @@ const ComponentsTab2 = () => {
                     const colorValue = cell.getValue() as string;
                     const defaultColor = colorValue.startsWith('#') ? colorValue : `#${colorValue}`;
                     const finalColor = defaultColor === '#' ? '#000000' : defaultColor;
-                    setValue("color", "#000000")
-                    return <ColorPicker value={finalColor} onChange={(newColor) => {handleCellChange(row.index, 'color', newColor), setValue('color', newColor?newColor:'#000000', { shouldValidate: true })}} showButton={true} errors={errors.color?.message} />;
+                    setValue('color', '#000000');
+                    return (
+                        <ColorPicker
+                            value={finalColor}
+                            onChange={(newColor) => {
+                                handleCellChange(row.index, 'color', newColor), setValue('color', newColor ? newColor : '#000000', { shouldValidate: true });
+                            }}
+                            showButton={true}
+                            errors={errors.color?.message}
+                        />
+                    );
                 },
                 size: 60,
             },
@@ -875,7 +882,13 @@ const ComponentsTab2 = () => {
                         <Box className="flex gap-1" style={{ justifyContent: 'center' }}>
                             {!row.original.actions ? (
                                 <>
-                                    <Button type='button' className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => {onSubmit();}}>
+                                    <Button
+                                        type="button"
+                                        className="tta-btn tta-btn--sm tta-btn-primary"
+                                        onClick={() => {
+                                            onSubmit();
+                                        }}
+                                    >
                                         저장
                                     </Button>
                                     <Button className="tta-btn tta-btn--sm tta-btn-secondary]" onClick={() => handleCancelNewRow((row.original as ManageDataWithId).id)}>
@@ -992,12 +1005,6 @@ const ComponentsTab2 = () => {
                     <div className="mb-4 flex items-center justify-between">
                         <h1 className="text-xl font-bold text-gray-900">데이터 목록</h1>
                         <div className="flex gap-2">
-                            {/* <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModifierData(true)}>
-                                데이터 수정
-                            </button>
-                            <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAddRow}>
-                                분야 추가
-                            </button> */}
                             <UpdateFormButton type="button" text="데이터 수정" onClick={() => setModifierData(true)} />
                             <CreateFormButton type="button" text="분야 추가" onClick={handleAddRow} />
                         </div>
@@ -1286,7 +1293,13 @@ const ComponentsTab2 = () => {
                     </div>
                     <div className="mt-4 flex items-center justify-end">
                         <div className="flex gap-2">
-                            <ListFormButton text="목록" type="button" onClick={() => {setShowRoadMap(false);}} />
+                            <ListFormButton
+                                text="목록"
+                                type="button"
+                                onClick={() => {
+                                    setShowRoadMap(false);
+                                }}
+                            />
                             <DeleteFormButton text="삭제" type="button" onClick={() => setIsKeywordLinkDeleteModalOpen(true)} disabled={selectedRows.size === 0} />
                             <CreateFormButton text="등록" type="button" onClick={openAddDialog} />
                         </div>
@@ -1323,7 +1336,6 @@ const ComponentsTab2 = () => {
             />
             <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId} />
             <LoadingDialog isOpen={isLoading} />
-
 
             {/* 데이터 시각화 형태 적용 확인 */}
             <CheckModal

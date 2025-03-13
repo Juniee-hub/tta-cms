@@ -242,13 +242,6 @@ const ComponentsDataRoomList = () => {
         setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     };
 
-    // dext5
-    // const updateWebEditorContent = () => {
-    //     const editorContent = (window as any).DEXT5.getBodyValue('content');
-    //     setValue('content', editorContent);
-    //     formData.content = editorContent;
-    // };
-
     const onSubmit = handleSubmit(async (data) => {
         // updateWebEditorContent();
 
@@ -331,18 +324,16 @@ const ComponentsDataRoomList = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            sortable: false,
             width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: '제목',
-            maxWidth: 500,
-            sortable: false,
-            textAlign: 'center',
+            title: <div className='text-center'>제목</div>,
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                <div className="max-w-[500px] truncate text-left" title={row.title}>
+                <div className="whitespace-pre-wrap break-words" title={row.title}>
                     {row.title}
                 </div>
             ),
@@ -356,7 +347,6 @@ const ComponentsDataRoomList = () => {
         {
             accessor: 'creatorNm',
             title: '등록자명',
-            sortable: false,
             width: 150,
             textAlign: 'center',
         },
@@ -392,7 +382,7 @@ const ComponentsDataRoomList = () => {
     }, [files, setValue]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}

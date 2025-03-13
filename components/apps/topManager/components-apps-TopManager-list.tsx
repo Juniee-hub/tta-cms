@@ -241,7 +241,7 @@ const TopManagerListTable = () => {
     ] as DataTableColumn<UserInfo>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <DataTableWrapper data={recordsData} columns={Master_columns} paginationBool={false} />
 
             <Transition appear show={modal2} as={Fragment}>

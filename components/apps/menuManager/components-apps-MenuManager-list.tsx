@@ -19,6 +19,8 @@ interface CMS_Menu {
     accessAuthedFlag: string;
     menuUrl: string | null;
     hasContentFlag: string;
+    // content: string | null;
+    
     subMenus: CMS_Menu[];
 }
 
@@ -30,6 +32,8 @@ interface User_Menu {
     displayOrder: number;
     accessAuthedFlag: string;
     hasContentFlag: string;
+    // content: string | null;
+    
     subMenus: User_Menu[];
 }
 
@@ -55,6 +59,7 @@ export default function TreeMenu() {
         postCreateMenuAuth,
         postUpdateMenuAuth,
         postUpdateMenuDisplayOrderAuth,
+        postGetMenuContent,
     } = useApiPortals();
     
     const [cmsMenuData, setCmsMenuData] = useState<CMS_Menu[]>([]);
@@ -197,12 +202,14 @@ export default function TreeMenu() {
             const userTreeStructure = buildUserMenuTreeStructure(userResponse);
             setUserMenuTreeData(userTreeStructure);
 
-            // 초기 섹션 닫기 상태 설정 (모든 메뉴를 닫힌 상태로 설정)
-            const initialOpenSections: Record<number, boolean> = {};
-            [...cmsResponse, ...userResponse].forEach(menu => {
-                initialOpenSections[menu.menuId] = false;
-            });
-            setOpenSections(initialOpenSections);
+            // 최초 로드 시에만 모든 메뉴를 닫힌 상태로 초기화
+            if (Object.keys(openSections).length === 0) {
+                const initialOpenSections: Record<number, boolean> = {};
+                [...cmsResponse, ...userResponse].forEach(menu => {
+                    initialOpenSections[menu.menuId] = false;
+                });
+                setOpenSections(initialOpenSections);
+            }
         } catch (error) {
             console.error('Error fetching menu data:', error);
         }
@@ -212,24 +219,55 @@ export default function TreeMenu() {
         fetchMenuData();
     }, []);
 
+    const getMenuContent = async (menuId: number) => {
+        const request = {
+            menuId: menuId,
+        };
+
+        try {
+            const response = await postGetMenuContent(request);
+            setContent(response.content);
+            return response;
+        } catch (error) {
+            console.error('Error fetching menu content:', error);
+            return null;
+        }
+    };
+
     // 메뉴 선택 시 필드값 설정
-    const handleSelectMenu = (menu: Menu) => {
+    const handleSelectMenu = async (menu: Menu) => {
+        setHasContentFlag('N');
         setSelectedMenu(menu);
+        // 클릭 시 이전 content를 초기화
+        setContent(''); // 이전 content를 초기화합니다.
+
+        try {
+            const response = await getMenuContent(menu.menuId);
+            // 데이터가 로드된 후에 content를 설정합니다.
+            if (response && response.content) {
+                setContent(response.content); // 새로운 content를 설정합니다.
+            }
+        } catch (error) {
+            console.error('Error fetching menu content:', error);
+        }
+
         setUpMenuId(menu.upMenuId?.toString() || '');
         setMenuId(menu.menuId.toString());
         setMenuName(menu.menuName);
         setDisplayOrder(menu.displayOrder.toString());
         setActiveFlag(menu.activeFlag as ActiveFlagType);
         setAccessAuthedFlag(menu.accessAuthedFlag as ActiveFlagType);
-        setMenuUrl(menu?.menuUrl ? menu.menuUrl : null);
         setHasContentFlag(menu.hasContentFlag as ActiveFlagType);
-        setContent(menu.content || '');
+
+        setMenuUrl(menu?.menuUrl ? menu.menuUrl : null);
 
         toggleDropdown(menu.menuId);
         setCreateFormData({ ...createFormData, upMenuId: menu.menuId.toString() });
     };
 
     const handleCreateMenu = async () => {
+        setIsCreateModalOpen(false);
+
         if (!selectedMenu) return;
 
         const editorContent = (window as any).DEXT5.getBodyValue('content');
@@ -243,7 +281,7 @@ export default function TreeMenu() {
                 accessAuthedFlag: createFormData.accessAuthedFlag,
                 menuUrl: createFormData.menuUrl || null,
                 // hasContentFlag: createFormData.hasContentFlag,
-                // content: createFormData.content || null,
+                content: createFormData.hasContentFlag === "Y" ? createFormData.content || null : null,
             };
 
             const response = await postCreateMenuAuth(request);
@@ -272,17 +310,17 @@ export default function TreeMenu() {
                 accessAuthedFlag: accessAuthedFlag,
                 menuUrl: menuUrl,
                 // hasContentFlag: hasContentFlag,
-                // content: editorContent,
+                content: hasContentFlag === "Y" ? editorContent : null,
             };
 
             const response = await postUpdateMenuAuth(payload);
             console.log('Update response:', response);
-            fetchMenuData();
         } catch (error) {
             console.error('Error:', error);
         } finally {
             resetData();
         }
+        fetchMenuData();
     };
 
     const handleDeleteMenu = async () => {
@@ -296,12 +334,12 @@ export default function TreeMenu() {
             // API가 존재한다고 가정
             // const response = await postDeleteMenuAuth(payload);
             console.log('Delete payload:', payload);
-            fetchMenuData();
         } catch (error) {
             console.error('Error:', error);
         } finally {
             resetData();
         }
+        fetchMenuData();
         setSelectedMenu(null);
     };
 
@@ -316,7 +354,6 @@ export default function TreeMenu() {
     // displayOrder 변경 처리
     const handleUpdateDisplayOrder = async (menu: Menu, direction: 'up' | 'down') => {
         try {
-            console.log('메뉴 정보:', menu);
             
             // 특정 속성으로 타입을 구분하기보다는 출처를 기준으로 구분하는 것이 더 정확합니다
             let isUserMenu = false;
@@ -326,8 +363,6 @@ export default function TreeMenu() {
             let foundInCms = cmsMenuData.some(m => m.menuId === menu.menuId);
             let foundInUser = userMenuData.some(m => m.menuId === menu.menuId);
             
-            console.log('CMS에서 찾음:', foundInCms);
-            console.log('User에서 찾음:', foundInUser);
             
             // 두 배열에서 모두 찾지 못한 경우 (트리 구조에서만 존재하는 경우)
             if (!foundInCms && !foundInUser) {
@@ -340,7 +375,6 @@ export default function TreeMenu() {
                 menuSource = foundInUser ? 'User' : 'CMS';
             }
             
-            console.log('메뉴 소스:', menuSource);
             
             // 소스에 따라 적절한 배열에서 형제 찾기
             let siblings = [];
@@ -350,12 +384,9 @@ export default function TreeMenu() {
                 siblings = cmsMenuData.filter(m => m.upMenuId === menu.upMenuId);
             }
             
-            console.log('찾은 형제 메뉴 수:', siblings.length);
-            console.log('형제 메뉴:', siblings.map(s => ({id: s.menuId, name: s.menuName})));
             
             // 형제가 없으면 이동 불가
             if (siblings.length <= 1) {
-                console.log('형제 메뉴가 없거나 하나뿐이어서 이동할 수 없습니다.');
                 return;
             }
             
@@ -364,10 +395,9 @@ export default function TreeMenu() {
             
             // 현재 메뉴의 인덱스 찾기
             const currentIndex = siblings.findIndex(m => m.menuId === menu.menuId);
-            console.log('현재 인덱스:', currentIndex, '총 형제:', siblings.length);
             
             if (currentIndex === -1) {
-                console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
+                // console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
                 return;
             }
             
@@ -376,20 +406,15 @@ export default function TreeMenu() {
             
             // 범위 체크
             if (targetIndex < 0) {
-                console.log('이미 첫 번째 항목입니다. 위로 이동할 수 없습니다.');
                 return;
             }
             
             if (targetIndex >= siblings.length) {
-                console.log('이미 마지막 항목입니다. 아래로 이동할 수 없습니다.');
                 return;
             }
             
             const targetMenu = siblings[targetIndex];
             
-            console.log('순서 변경 정보:');
-            console.log('- 현재 메뉴:', menu.menuName, '(순서:', menu.displayOrder, ')');
-            console.log('- 대상 메뉴:', targetMenu.menuName, '(순서:', targetMenu.displayOrder, ')');
             
             // 요청 데이터 생성
             const request = [
@@ -403,19 +428,15 @@ export default function TreeMenu() {
                 }
             ];
             
-            console.log('API 요청 데이터:', request);
             
             // API 호출 - 여기가 실제 API를 호출하는 부분입니다
             const response = await postUpdateMenuDisplayOrderAuth(request);
-            console.log('API 응답:', response);
             
             // 성공 시 데이터 다시 로드
             if (response) {
-                console.log('순서 변경 성공! 데이터를 다시 로드합니다.');
                 await fetchMenuData();
             }
         } catch (error) {
-            console.error('순서 변경 오류:', error);
         }
     };
 
@@ -554,202 +575,82 @@ export default function TreeMenu() {
         ));
 
     return (
-        <>
-            <div className="flex h-[calc(100vh-160px)]">
-                <div className="min-w-[300px] w-1/5 border-r border-gray-300 bg-gray-50 py-4 max-h-full overflow-y-auto">
-                    <h2 className="mb-2 font-bold">CMS 메뉴</h2>
-                    <ul className="list-none text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul>
-                    
-                    <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2>
-                    <ul className="list-none text-sm">{renderUserMenu(userMenuTreeData)}</ul>
-                </div>
+        <div className="panel mt-0">
+            <>
+                <div className="flex h-[calc(100vh-160px)]">
+                    <div className="min-w-[300px] w-1/5 border-r border-gray-300 py-4 max-h-full overflow-y-auto">
+                        <h2 className="mb-2 font-bold">CMS 메뉴</h2>
+                        <ul className="list-none text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul>
+                        
+                        <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2>
+                        <ul className="list-none text-sm">{renderUserMenu(userMenuTreeData)}</ul>
+                    </div>
 
-                <div className="flex-1 max-h-full overflow-y-auto">
-                    {selectedMenu ? (
-                        <div className="flex-1 px-6">
-                            <RegisterButton
-                                text="하위 메뉴 등록"
-                                onClick={() => {setIsRegisterModalOpen(true)}}
-                            />
+                    <div className="flex-1 max-h-full overflow-y-auto">
+                        {selectedMenu ? (
+                            <div className="flex-1 px-6">
+                                <RegisterButton
+                                    text="하위 메뉴 등록"
+                                    onClick={() => {setIsRegisterModalOpen(true)}}
+                                />
 
-                            <div className="border border-gray-300 p-4">
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="상위메뉴ID" 
-                                        name="upMenuId" 
-                                        value={upMenuId} 
-                                        onChange={(e) => setUpMenuId(e.target.value)} 
-                                        count={false} 
-                                        readOnly={true}
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="메뉴ID" 
-                                        name="menuId" 
-                                        value={menuId} 
-                                        readOnly 
-                                        count={false} 
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="메뉴명" 
-                                        name="menuName" 
-                                        value={menuName} 
-                                        onChange={(e) => setMenuName(e.target.value)} 
-                                        count={false} 
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="표시 순서" 
-                                        name="displayOrder" 
-                                        value={displayOrder} 
-                                        onChange={(e) => setDisplayOrder(e.target.value)} 
-                                        count={false} 
-                                        readOnly
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Radio
-                                        label="상태메뉴"
-                                        name="activeFlag"
-                                        options={[
-                                            { label: '활성화', value: 'Y' },
-                                            { label: '비활성화', value: 'N' },
-                                        ]}
-                                        value={activeFlag}
-                                        onChange={(value) => setActiveFlag(value as ActiveFlagType)}
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Radio
-                                        label="로그인 여부"
-                                        name="accessAuthedFlagForCreate"
-                                        options={[
-                                            { label: '로그인 필요', value: 'Y' },
-                                            { label: '로그인 불필요', value: 'N' },
-                                        ]}
-                                        value={createFormData.accessAuthedFlag as ActiveFlagType}
-                                        onChange={(value) => setCreateFormData({ ...createFormData, accessAuthedFlag: value as ActiveFlagType })}
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input
-                                        label="메뉴 URL"
-                                        name="menuUrlForCreate"
-                                        value={createFormData.menuUrl || ''}
-                                        onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })}
-                                    />
-                                </div>
-
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Radio
-                                        label="컨텐츠 여부"
-                                        name="hasContentFlagForCreate"
-                                        options={[
-                                            { label: '컨텐츠 있음', value: 'Y' },
-                                            { label: '컨텐츠 없음', value: 'N' },
-                                        ]}
-                                        value={hasContentFlag}
-                                        onChange={(value) => setHasContentFlag(value as ActiveFlagType)}
-                                    />
-                                </div>
-
-                                {hasContentFlag === 'Y' && (
-                                    <FormField.WebEditor
-                                        label="내용"
-                                        site="portal"
-                                        name="content"
-                                        value={content}
-                                        onChange={(e) => setContent(e.target.value)}
-                                        editorConfig={{
-                                            id: 'content',
-                                            initData: content || '',
-                                        }}
-                                    />
-                                )}
-                            </div>
-
-                            <div className="mt-4 flex justify-end gap-2">
-                                <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
-                                <UpdateFormButton text="수정" onClick={() => {setIsUpdateModalOpen(true)}} />
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="flex-1 px-6">                        
-                            <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
-                                <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            <Transition appear show={isRegisterModalOpen} as={Fragment}>
-                <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
-                        <div className="fixed inset-0" />
-                    </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
-
-                                    <ModalTitle title="하위 메뉴 등록" />
-
-                                    <form>
+                                <div className="border border-gray-300 p-4">
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Input 
                                             label="상위메뉴ID" 
-                                            name="upMenuIdForCreate"
-                                            value={createFormData.upMenuId} 
-                                            count={false}
-                                            readOnly
+                                            name="upMenuId" 
+                                            value={upMenuId} 
+                                            onChange={(e) => setUpMenuId(e.target.value)} 
+                                            count={false} 
+                                            readOnly={true}
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="메뉴ID" 
+                                            name="menuId" 
+                                            value={menuId} 
+                                            readOnly 
+                                            count={false} 
+                                        />
+                                    </div>
+
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Input 
                                             label="메뉴명" 
-                                            name="menuNameForCreate" 
-                                            value={createFormData.menuNameKr} 
-                                            onChange={(e) => setCreateFormData({ ...createFormData, menuNameKr: e.target.value })} 
-                                            count={false}
+                                            name="menuName" 
+                                            value={menuName} 
+                                            onChange={(e) => setMenuName(e.target.value)} 
+                                            count={false} 
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="표시 순서" 
+                                            name="displayOrder" 
+                                            value={displayOrder} 
+                                            onChange={(e) => setDisplayOrder(e.target.value)} 
+                                            count={false} 
+                                            readOnly
+                                        />
+                                    </div>
+
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Radio
-                                            label="활성화 여부"
-                                            name="activeFlagForCreate"
+                                            label="상태메뉴"
+                                            name="activeFlag"
                                             options={[
                                                 { label: '활성화', value: 'Y' },
                                                 { label: '비활성화', value: 'N' },
                                             ]}
-                                            value={createFormData.activeFlag as ActiveFlagType}
-                                            onChange={(value) => setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType })}
+                                            value={activeFlag}
+                                            onChange={(value) => setActiveFlag(value as ActiveFlagType)}
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Radio
                                             label="로그인 여부"
                                             name="accessAuthedFlagForCreate"
@@ -757,18 +658,22 @@ export default function TreeMenu() {
                                                 { label: '로그인 필요', value: 'Y' },
                                                 { label: '로그인 불필요', value: 'N' },
                                             ]}
-                                            value={createFormData.accessAuthedFlag as ActiveFlagType}
-                                            onChange={(value) => setCreateFormData({ ...createFormData, accessAuthedFlag: value as ActiveFlagType })}
+                                            value={accessAuthedFlag as ActiveFlagType}
+                                            onChange={(value) => setAccessAuthedFlag(value as ActiveFlagType)}
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Input
                                             label="메뉴 URL"
                                             name="menuUrlForCreate"
-                                            value={createFormData.menuUrl || ''}
-                                            onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })}
+                                            value={menuUrl || ''}
+                                            onChange={(e) => setMenuUrl(e.target.value)}
                                             count={false}
                                         />
+                                    </div>
 
+                                    <div className="mb-4 flex items-center">
                                         <FormField.Radio
                                             label="컨텐츠 여부"
                                             name="hasContentFlagForCreate"
@@ -776,50 +681,166 @@ export default function TreeMenu() {
                                                 { label: '컨텐츠 있음', value: 'Y' },
                                                 { label: '컨텐츠 없음', value: 'N' },
                                             ]}
-                                            value={createFormData.hasContentFlag as ActiveFlagType}
-                                            onChange={(value) => setCreateFormData({ ...createFormData, hasContentFlag: value as ActiveFlagType })}
-                                        /> 
+                                            value={hasContentFlag}
+                                            onChange={(value) => setHasContentFlag(value as ActiveFlagType)}
+                                        />
+                                    </div>
 
-                                        {createFormData.hasContentFlag === 'Y' && (
-                                            <FormField.WebEditor
-                                                label="내용"
-                                                site="portal"
-                                                name="content"
-                                                value={createFormData.content || ''}
-                                                editorConfig={{
-                                                    id: 'content',
-                                                    initData: createFormData.content || '',
-                                                }}
-                                            />
-                                        )}
+                                    {hasContentFlag === 'Y' && (
+                                        <FormField.WebEditor
+                                            label="내용"
+                                            site="portal"
+                                            name="content"
+                                            value={content}
+                                            onChange={(e) => setContent(e.target.value)}
+                                            editorConfig={{
+                                                id: 'content',
+                                                initData: content || '',
+                                            }}
+                                        />
+                                    )}
+                                </div>
 
-                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                            <ListFormButton
-                                                type="button"
-                                                text="목록"
-                                                onClick={() => {}}
-                                            />
-                                            <CreateFormButton
-                                                type="button"
-                                                text="등록"
-                                                onClick={() => {setIsCreateModalOpen(true)}}
-                                            />
-                                        </div>
-                                    </form>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
+                                    <UpdateFormButton text="수정" onClick={() => {setIsUpdateModalOpen(true)}} />
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex-1 px-6">                        
+                                <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
+                                    <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
+                                </div>
+                            </div>
+                        )}
                     </div>
-                </Dialog>
-            </Transition>
+                </div>
 
-            {/* 확인 모달들 */}
-            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
-            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" /> */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={() => setIsCreateModalOpen(false)} type="create" />    
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => setIsUpdateModalOpen(false)} type="update" />
-            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={() => setIsDeleteModalOpen(false)} type="delete" />
-        </>
+                <Transition appear show={isRegisterModalOpen} as={Fragment}>
+                    <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
+
+                                        <ModalTitle title="하위 메뉴 등록" />
+
+                                        <form>
+                                            <FormField.Input 
+                                                label="상위메뉴ID" 
+                                                name="upMenuIdForCreate"
+                                                value={createFormData.upMenuId} 
+                                                count={false}
+                                                readOnly
+                                            />
+
+                                            <FormField.Input 
+                                                label="메뉴명" 
+                                                name="menuNameForCreate" 
+                                                value={createFormData.menuNameKr} 
+                                                onChange={(e) => setCreateFormData({ ...createFormData, menuNameKr: e.target.value })} 
+                                                count={false}
+                                            />
+
+                                            <FormField.Radio
+                                                label="활성화 여부"
+                                                name="activeFlagForCreate"
+                                                options={[
+                                                    { label: '활성화', value: 'Y' },
+                                                    { label: '비활성화', value: 'N' },
+                                                ]}
+                                                value={createFormData.activeFlag as ActiveFlagType}
+                                                onChange={(value) => setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType })}
+                                            />
+
+                                            <FormField.Radio
+                                                label="로그인 여부"
+                                                name="accessAuthedFlagForCreate"
+                                                options={[
+                                                    { label: '로그인 필요', value: 'Y' },
+                                                    { label: '로그인 불필요', value: 'N' },
+                                                ]}
+                                                value={createFormData.accessAuthedFlag as ActiveFlagType}
+                                                onChange={(value) => setCreateFormData({ ...createFormData, accessAuthedFlag: value as ActiveFlagType })}
+                                            />
+
+                                            <FormField.Input
+                                                label="메뉴 URL"
+                                                name="menuUrlForCreate"
+                                                value={createFormData.menuUrl || ''}
+                                                onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })}
+                                                count={false}
+                                            />
+
+                                            <FormField.Radio
+                                                label="컨텐츠 여부"
+                                                name="hasContentFlagForCreate"
+                                                options={[
+                                                    { label: '컨텐츠 있음', value: 'Y' },
+                                                    { label: '컨텐츠 없음', value: 'N' },
+                                                ]}
+                                                value={createFormData.hasContentFlag as ActiveFlagType}
+                                                onChange={(value) => setCreateFormData({ ...createFormData, hasContentFlag: value as ActiveFlagType })}
+                                            /> 
+
+                                            {createFormData.hasContentFlag === 'Y' && (
+                                                <FormField.WebEditor
+                                                    label="내용"
+                                                    site="portal"
+                                                    name="content"
+                                                    value={createFormData.content || ''}
+                                                    editorConfig={{
+                                                        id: 'content',
+                                                        initData: createFormData.content || '',
+                                                    }}
+                                                />
+                                            )}
+
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton
+                                                    type="button"
+                                                    text="목록"
+                                                    onClick={() => {}}
+                                                />
+                                                <CreateFormButton
+                                                    type="button"
+                                                    text="등록"
+                                                    onClick={() => {setIsCreateModalOpen(true)}}
+                                                />
+                                            </div>
+                                        </form>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
+                {/* 확인 모달들 */}
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
+                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+            </>
+        </div>
     );
 }

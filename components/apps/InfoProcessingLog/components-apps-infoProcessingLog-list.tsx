@@ -117,60 +117,104 @@ const InfoProcessingLogListTable = () => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.rowNum}
+                </div>
+            ),
         },
         {
             accessor: 'targetUser',
             title: '정보주체 ID',
-            // width: 150,
+            width: 150,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.targetUser}
+                </div>
+            ),
         },
         {
             accessor: 'targetUserName',
             title: '정보주체 이름',
-            // width: 150,
+            width: 150,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.targetUserName}
+                </div>
+            ),
         },
         {
             accessor: 'creator',
             title: '취급자정보 ID',
-            // width: 150,
+            width: 150,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.creator}
+                </div>
+            ),
         },
         {
             accessor: 'creatorName',
             title: '취급자정보 이름',
-            // width: 150,
+            width: 150,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.creatorName}
+                </div>
+            ),
         },
         {
             accessor: 'taskType',
             title: '수행업무',
-            // width: 100,
+            width: 100,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.taskType}
+                </div>
+            ),
         },
         {
             accessor: 'purpose',
             title: '목적',
-            // width: 150,
+            width: 150,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.purpose}
+                </div>
+            ),
         },
         {
             accessor: 'taskUserIp',
             title: '접속지',
-            width: 150,
+            width: 200,
             textAlign: 'center',
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.taskUserIp}
+                </div>
+            ),
         },
         {
             accessor: 'createdDate',
             title: '접속일자',
             width: 150,
             textAlign: 'center',
-            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+            render: (record: AuditLog) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.createdDate?.split('T')[0].split(' ')[0]}
+                </div>
+            ),
         },
     ] as any;
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter
                 onSearch={handleSearch}
                 onReset={resetFilters}

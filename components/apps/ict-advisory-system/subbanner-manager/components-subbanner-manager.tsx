@@ -311,7 +311,7 @@ const SubbannerManagerListTable = () => {
     };
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <div className="mb-5">
                     <div className="flex flex-wrap gap-4">

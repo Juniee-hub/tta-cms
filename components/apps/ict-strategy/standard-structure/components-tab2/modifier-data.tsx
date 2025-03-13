@@ -86,25 +86,25 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
 
     const [rowData, setRowData] = useState<EntryData>();
 
-        const {
-            handleSubmit,
-            formState: { errors },
-            setValue,
-            getValues,
-            reset,
-        } = useForm<UpdateEntryType>({
-            resolver: zodResolver((UpdateEntrySchema as any)),
-            defaultValues: {
-                ...defaultFormData,
-            },
-            mode: 'onSubmit',
-            reValidateMode: 'onSubmit',
-        });
-        console.log(errors)
-        console.log(getValues())
-        const onSubmit = handleSubmit(async (data) => {
-            setIsUpdateModalOpen(true);
-        });
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        getValues,
+        reset,
+    } = useForm<UpdateEntryType>({
+        resolver: zodResolver(UpdateEntrySchema as any),
+        defaultValues: {
+            ...defaultFormData,
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+    console.log(errors);
+    console.log(getValues());
+    const onSubmit = handleSubmit(async (data) => {
+        setIsUpdateModalOpen(true);
+    });
 
     const handleSearch = async (key: string) => {
         if (key.trim() === '') {
@@ -246,321 +246,270 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             title: '표준화기구',
             textAlign: 'center',
             cellsClassName: 'bg-gray-100',
-            render: (row: EntryData) => (
-                <div className="w-full overflow-auto bg-gray-100">
-                    {row.stdOrg || ''}
-                </div>
-            ),
+            render: (row: EntryData) => <div className="w-full overflow-auto bg-gray-100">{row.stdOrg || ''}</div>,
         },
         {
-                    accessor: 'stdOrg1',
-                    title: '표준화기구 구분1',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`stdOrg1`, row.stdOrg1 || '', { shouldValidate: true });
-                        }, [row.stdOrg1]);
-                        return(
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.stdOrg1?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, stdOrg1: e.target.innerText.trim() || null } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`stdOrg1`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.stdOrg1 || ''}
-                                </div>
-                                    
-                                {rowData?.entryId === row.entryId && errors.stdOrg1?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.stdOrg1?.message}</span>
-                                )}
-                            </>
-                        )}
-                },
+            accessor: 'stdOrg1',
+            title: '표준화기구 구분1',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`stdOrg1`, row.stdOrg1 || '', { shouldValidate: true });
+                }, [row.stdOrg1]);
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.stdOrg1?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg1: e.target.innerText.trim() || null } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`stdOrg1`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.stdOrg1 || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.stdOrg1?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg1?.message}</span>}
+                    </>
+                );
+            },
+        },
         {
-                    accessor: 'stdOrg2',
-                    title: '표준화기구 구분2',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`stdOrg2`, row.stdOrg2 || '', { shouldValidate: true });
-                        }, [row.stdOrg2]);
-                        return (
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.stdOrg2?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, stdOrg2: e.target.innerText.trim() || null } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`stdOrg2`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.stdOrg2 || ''}
-                                </div>
-                                
-                                {rowData?.entryId === row.entryId && errors.stdOrg2?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.stdOrg2?.message}</span>
-                                )}
-                            </>
-                        );
-                    },
-                },
-                {
-                    accessor: 'stdOrg3',
-                    title: '표준화기구 구분3',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`stdOrg3`, row.stdOrg3 || '', { shouldValidate: true });
-                        }, [row.stdOrg3]);
-                        return (
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.stdOrg3?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, stdOrg3: e.target.innerText.trim() || null } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`stdOrg3`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.stdOrg3 || ''}
-                                </div>
-                                
-                                {rowData?.entryId === row.entryId && errors.stdOrg3?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.stdOrg3?.message}</span>
-                                )}
-                            </>
-                        );
-                    },
-                },
+            accessor: 'stdOrg2',
+            title: '표준화기구 구분2',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`stdOrg2`, row.stdOrg2 || '', { shouldValidate: true });
+                }, [row.stdOrg2]);
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.stdOrg2?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg2: e.target.innerText.trim() || null } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`stdOrg2`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.stdOrg2 || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.stdOrg2?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg2?.message}</span>}
+                    </>
+                );
+            },
+        },
         {
-                    accessor: 'stdNum',
-                    title: '표준번호',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`stdNum`, row.stdNum || '', { shouldValidate: true });
-                        }, [row.stdNum]);
-                        return (
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.stdNum?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText.trim() } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`stdNum`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.stdNum || ''}
-                                </div>
-                                
-                                {rowData?.entryId === row.entryId && errors.stdNum?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.stdNum?.message}</span>
-                                )}
-                            </>
-                        );
-                    },
-                },
+            accessor: 'stdOrg3',
+            title: '표준화기구 구분3',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`stdOrg3`, row.stdOrg3 || '', { shouldValidate: true });
+                }, [row.stdOrg3]);
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.stdOrg3?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdOrg3: e.target.innerText.trim() || null } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`stdOrg3`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.stdOrg3 || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.stdOrg3?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg3?.message}</span>}
+                    </>
+                );
+            },
+        },
         {
-                    accessor: 'stdName',
-                    title: '표준명',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`stdName`, row.stdName || '', { shouldValidate: true });
-                        }, [row.stdName]);
-                        return (
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.stdName?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    style={{ lineHeight: '1.5', minWidth: '150px' }}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, stdName: e.target.innerText.trim() } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`stdName`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.stdName || ''}
-                                </div>
-                                
-                                {rowData?.entryId === row.entryId && errors.stdName?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.stdName?.message}</span>
-                                )}
-                            </>
-                        );
-                    },
-                },
+            accessor: 'stdNum',
+            title: '표준번호',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`stdNum`, row.stdNum || '', { shouldValidate: true });
+                }, [row.stdNum]);
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.stdNum?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdNum: e.target.innerText.trim() } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`stdNum`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.stdNum || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.stdNum?.message && <span className="mt-1 text-sm text-red-500">{errors.stdNum?.message}</span>}
+                    </>
+                );
+            },
+        },
         {
-                    accessor: 'stdDesc',
-                    title: '주요내용',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`stdDesc`, row.stdDesc || '', { shouldValidate: true });
-                        }, [row.stdDesc]);
-                        return (
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.stdDesc?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    style={{ lineHeight: '1.5', minWidth: '200px' }}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText.trim() } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`stdDesc`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.stdDesc || ''}
-                                </div>
-                                
-                                {rowData?.entryId === row.entryId && errors.stdDesc?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.stdDesc?.message}</span>
-                                )}
-                            </>
-                        );
-                    },
-                },
-                {
-                    accessor: 'url',
-                    title: '표준URL',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`url`, row.url || '', { shouldValidate: true });
-                        }, [row.url]);
-                        
-                        return (
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.url?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    style={{ lineHeight: '1.5', minWidth: '200px' }}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, url: e.target.innerText.trim() } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`url`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.url || ''}
-                                </div>
-                                
-                                {rowData?.entryId === row.entryId && errors.url?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.url?.message}</span>
-                                )}
-                            </>
-                        );
-                    },
-                },
+            accessor: 'stdName',
+            title: '표준명',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`stdName`, row.stdName || '', { shouldValidate: true });
+                }, [row.stdName]);
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.stdName?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            style={{ lineHeight: '1.5', minWidth: '150px' }}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdName: e.target.innerText.trim() } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`stdName`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.stdName || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.stdName?.message && <span className="mt-1 text-sm text-red-500">{errors.stdName?.message}</span>}
+                    </>
+                );
+            },
+        },
         {
-                    accessor: 'acceptedYear',
-                    title: '채택연도',
-                    textAlign: 'center',
-                    render: (row: EntryData) => {
-                        useEffect(() => {
-                            setValue(`acceptedYear`, row.acceptedYear || '', { shouldValidate: true });
-                        }, [row.acceptedYear]);
-                        
-                        return (
-                            <>
-                                <div
-                                    className={`w-full overflow-auto border p-1 ${
-                                        errors.acceptedYear?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'
-                                    }`}
-                                    style={{ lineHeight: '1.5', minWidth: '200px' }}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText.trim() } : record
-                                        );
-                                        
-                                        reset();
-                                        setRecordsData(updatedRecords);
-                                        setValue(`acceptedYear`, e.target.innerText.trim(), { shouldValidate: true });
-                                        reset(row);
-                                        setRowData(row)
-                                    }}
-                                >
-                                    {row.acceptedYear || ''}
-                                </div>
-                                
-                                {rowData?.entryId === row.entryId && errors.acceptedYear?.message && (
-                                    <span className="mt-1 text-sm text-red-500">{errors.acceptedYear?.message}</span>
-                                )}
-                            </>
-                        );
-                    },
-                },
+            accessor: 'stdDesc',
+            title: '주요내용',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`stdDesc`, row.stdDesc || '', { shouldValidate: true });
+                }, [row.stdDesc]);
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.stdDesc?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            style={{ lineHeight: '1.5', minWidth: '200px' }}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, stdDesc: e.target.innerText.trim() } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`stdDesc`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.stdDesc || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.stdDesc?.message && <span className="mt-1 text-sm text-red-500">{errors.stdDesc?.message}</span>}
+                    </>
+                );
+            },
+        },
+        {
+            accessor: 'url',
+            title: '표준URL',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`url`, row.url || '', { shouldValidate: true });
+                }, [row.url]);
+
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.url?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            style={{ lineHeight: '1.5', minWidth: '200px' }}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, url: e.target.innerText.trim() } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`url`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.url || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.url?.message && <span className="mt-1 text-sm text-red-500">{errors.url?.message}</span>}
+                    </>
+                );
+            },
+        },
+        {
+            accessor: 'acceptedYear',
+            title: '채택연도',
+            textAlign: 'center',
+            render: (row: EntryData) => {
+                useEffect(() => {
+                    setValue(`acceptedYear`, row.acceptedYear || '', { shouldValidate: true });
+                }, [row.acceptedYear]);
+
+                return (
+                    <>
+                        <div
+                            className={`w-full overflow-auto border p-1 ${errors.acceptedYear?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
+                            style={{ lineHeight: '1.5', minWidth: '200px' }}
+                            contentEditable
+                            suppressContentEditableWarning={true}
+                            onBlur={(e) => {
+                                const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, acceptedYear: e.target.innerText.trim() } : record));
+
+                                reset();
+                                setRecordsData(updatedRecords);
+                                setValue(`acceptedYear`, e.target.innerText.trim(), { shouldValidate: true });
+                                reset(row);
+                                setRowData(row);
+                            }}
+                        >
+                            {row.acceptedYear || ''}
+                        </div>
+
+                        {rowData?.entryId === row.entryId && errors.acceptedYear?.message && <span className="mt-1 text-sm text-red-500">{errors.acceptedYear?.message}</span>}
+                    </>
+                );
+            },
+        },
         {
             accessor: 'fusionService',
             title: '융합서비스',
@@ -581,7 +530,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                 setRecordsData(updatedRecords);
                                 setValue(`fusionService`, selectedCode?.codeId, { shouldValidate: true });
                                 reset(row);
-                                setRowData(row)
+                                setRowData(row);
                             }}
                         >
                             <option value="" hidden={true}>
@@ -618,9 +567,9 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                     <EditButton
                         text="수정"
                         onClick={() => {
-                            setRowData(row)
-                            setValue("entryId", row.entryId, { shouldValidate: true });
-                            onSubmit()
+                            setRowData(row);
+                            setValue('entryId', row.entryId, { shouldValidate: true });
+                            onSubmit();
                         }}
                     />
                 </div>
@@ -652,15 +601,6 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                 }}
                             />
 
-                            {/* <button 
-                                type="button" 
-                                className="tta-btn tta-btn--md tta-btn-primary"
-                                onClick={() => {
-                                    handleSearch(search);
-                                }}
-                            >
-                                검색
-                            </button> */}
                             <SearchFormButton
                                 type="button"
                                 text="검색"
@@ -670,22 +610,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                             />
                         </div>
                         <div className="flex gap-2">
-                            {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
-                                표준번호로 검색
-                            </button> */}
                             <SearchFormButton type="button" text="표준번호로 검색" />
-                            {/* <button type="button" className="btn btn-dark" onClick={() => { setActiveClassification(true); handleGetLevel() }}> */}
-                            {/* <button
-                                type="button"
-                                className="tta-btn tta-btn--md tta-btn-secondary"
-                                onClick={() => {
-                                    setSearch('');
-                                    setRecordsData([]);
-                                    setActiveClassification(true);
-                                }}
-                            >
-                                분류체계 선택
-                            </button> */}
                             <SecondaryFormButton
                                 type="button"
                                 text="분류체계 선택"

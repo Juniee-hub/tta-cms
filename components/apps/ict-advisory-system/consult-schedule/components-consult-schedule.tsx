@@ -1206,9 +1206,6 @@ const ConsultScheduleListTable = () => {
                                                         count={false}
                                                     />
 
-                                                    {/* <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchExpertsList}>
-                                                        찾아보기
-                                                    </button> */}
                                                     <CreateFormButton
                                                         type="button"
                                                         text="찾아보기"
@@ -1360,14 +1357,6 @@ const ConsultScheduleListTable = () => {
                                             </div>
 
                                             <div className="mt-4 flex items-center justify-end">
-                                                {/* <button
-                                                    className="tta-btn tta-btn--md tta-btn-primary"
-                                                    onClick={() => {
-                                                        handleSelectCancelExpert();
-                                                    }}
-                                                >
-                                                    취소
-                                                </button> */}
                                                 <ListFormButton
                                                     type="button"
                                                     text="취소"

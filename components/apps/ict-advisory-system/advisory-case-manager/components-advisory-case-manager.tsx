@@ -447,7 +447,7 @@ const AdvisoryCaseManagerListTable = () => {
     }, [file]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 입력" onKeyPress={handleKeyPress} />
                 <TextFilter label="업체명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="업체명 입력" onKeyPress={handleKeyPress} />

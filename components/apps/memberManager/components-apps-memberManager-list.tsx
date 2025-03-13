@@ -216,20 +216,30 @@ const MemberManagerListTable = () => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.rowNum}
+                </div>
+            ),
         },
         {
             accessor: 'loginId',
             title: 'ID',
-            // width: 100,
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.loginId}
+                </div>
+            ),
         },
         {
             accessor: 'name',
             title: '이름',
-            // width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="flex justify-center">
+                <div className="whitespace-pre-wrap break-words">
                     <UnderlineButton onClick={() => handleMaskUser(record.loginId)} text={record.name} />
                 </div>
             ),
@@ -237,33 +247,51 @@ const MemberManagerListTable = () => {
         {
             accessor: 'company',
             title: '소속',
-            // width: 100,
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.company}
+                </div>
+            ),
         },
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
-            width: 125,
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.activeFlag}
+                </div>
+            ),
         },
         {
             accessor: 'createdDate',
             title: '포털 최초 접속일',
             width: 150,
             textAlign: 'center',
-            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.createdDate?.split('T')[0].split(' ')[0]}
+                </div>
+            ),
         },
         {
             accessor: 'lastLoginDate',
             title: '포털 마지막 접속일',
             width: 200,
             textAlign: 'center',
-            render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.lastLoginDate?.split('T')[0].split(' ')[0]}
+                </div>
+            ),
         },
     ] as DataTableColumn<UserInfo>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}

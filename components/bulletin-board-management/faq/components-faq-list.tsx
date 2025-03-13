@@ -333,12 +333,12 @@ const ComponentsFaqList = () => {
         },
         {
             accessor: 'title',
-            title: '제목',
+            title: <div className='text-center'>제목</div>,
             sortable: false,
-            width: 250,
-            textAlign: 'center',
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                <div className="truncate text-left" title={row.title}>
+                <div className="whitespace-pre-wrap break-words" title={row.title}>
                     {row.title}
                 </div>
             ),
@@ -384,7 +384,7 @@ const ComponentsFaqList = () => {
     ] as DataTableColumn<GetBoardsItem>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}

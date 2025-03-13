@@ -27,6 +27,12 @@ interface MenuItem {
     sub3Submenu?: MenuItem[];
 }
 
+// localStorage 관련 상수 추가
+const SUBMENU_STORAGE_KEY = 'sidebarSubmenuOpen';
+const SUBSUBMENU_STORAGE_KEY = 'sidebarSubSubmenuOpen';
+const SUB2MENU_STORAGE_KEY = 'sidebarSub2SubmenuOpen';
+const SUB3MENU_STORAGE_KEY = 'sidebarSub3SubmenuOpen';
+
 const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const updateStatus = useSelector((state: IRootState) => state.menu.updateStatus);
     const { postGetCmsMenus } = useApiPortals();
@@ -34,10 +40,34 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const pathName = usePathname();
     const themeConfig = useSelector((state: IRootState) => state.themeConfig);
     const semidark = themeConfig.semidark;
-    const [submenuOpen, setSubmenuOpen] = useState<{ [key: string]: boolean }>({});
-    const [subSubmenuOpen, setSubSubmenuOpen] = useState<{ [key: string]: boolean }>({});
-    const [sub2SubmenuOpen, setSub2SubmenuOpen] = useState<{ [key: string]: boolean }>({});
-    const [sub3SubmenuOpen, setSub3SubmenuOpen] = useState<{ [key: string]: boolean }>({});
+    const [submenuOpen, setSubmenuOpen] = useState<{ [key: string]: boolean }>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = localStorage.getItem(SUBMENU_STORAGE_KEY);
+            return saved ? JSON.parse(saved) : {};
+        }
+        return {};
+    });
+    const [subSubmenuOpen, setSubSubmenuOpen] = useState<{ [key: string]: boolean }>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = localStorage.getItem(SUBSUBMENU_STORAGE_KEY);
+            return saved ? JSON.parse(saved) : {};
+        }
+        return {};
+    });
+    const [sub2SubmenuOpen, setSub2SubmenuOpen] = useState<{ [key: string]: boolean }>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = localStorage.getItem(SUB2MENU_STORAGE_KEY);
+            return saved ? JSON.parse(saved) : {};
+        }
+        return {};
+    });
+    const [sub3SubmenuOpen, setSub3SubmenuOpen] = useState<{ [key: string]: boolean }>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = localStorage.getItem(SUB3MENU_STORAGE_KEY);
+            return saved ? JSON.parse(saved) : {};
+        }
+        return {};
+    });
     const [activePath, setActivePath] = useState<string | null>(null);
     const updateBreadcrumbs = (currentLabel: string, parentLabels: string[] = []) => {
         setBreadcrumbs([...parentLabels, currentLabel]);
@@ -193,7 +223,11 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                    (item.href && pathName.startsWith(item.href + '/'));
                 
                 if (isUrlMatch) {
-                    setSubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                    setSubmenuOpen((prev) => {
+                        const newState = { ...prev, [item.label]: true };
+                        localStorage.setItem(SUBMENU_STORAGE_KEY, JSON.stringify(newState));
+                        return newState;
+                    });
                     updateBreadcrumbs(item.label, parentLabels);
                     return true;
                 }
@@ -201,7 +235,11 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                 if (item.submenu) {
                     const found = findActiveMenu(item.submenu, [...parentLabels, item.label]);
                     if (found) {
-                        setSubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        setSubmenuOpen((prev) => {
+                            const newState = { ...prev, [item.label]: true };
+                            localStorage.setItem(SUBMENU_STORAGE_KEY, JSON.stringify(newState));
+                            return newState;
+                        });
                         return true;
                     }
                 }
@@ -209,7 +247,11 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                 if (item.subSubmenu) {
                     const found = findActiveMenu(item.subSubmenu, [...parentLabels, item.label]);
                     if (found) {
-                        setSubSubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        setSubSubmenuOpen((prev) => {
+                            const newState = { ...prev, [item.label]: true };
+                            localStorage.setItem(SUBSUBMENU_STORAGE_KEY, JSON.stringify(newState));
+                            return newState;
+                        });
                         return true;
                     }
                 }
@@ -217,7 +259,11 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                 if (item.sub2Submenu) {
                     const found = findActiveMenu(item.sub2Submenu, [...parentLabels, item.label]);
                     if (found) {
-                        setSub2SubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        setSub2SubmenuOpen((prev) => {
+                            const newState = { ...prev, [item.label]: true };
+                            localStorage.setItem(SUB2MENU_STORAGE_KEY, JSON.stringify(newState));
+                            return newState;
+                        });
                         return true;
                     }
                 }
@@ -225,7 +271,11 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                 if (item.sub3Submenu) {
                     const found = findActiveMenu(item.sub3Submenu, [...parentLabels, item.label]);
                     if (found) {
-                        setSub3SubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        setSub3SubmenuOpen((prev) => {
+                            const newState = { ...prev, [item.label]: true };
+                            localStorage.setItem(SUB3MENU_STORAGE_KEY, JSON.stringify(newState));
+                            return newState;
+                        });
                         return true;
                     }
                 }
@@ -332,33 +382,82 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         return false;
     };
 
+    // 상태 변경 함수 수정 - localStorage에 저장 추가
     const toggleMenu = (menu: string) => {
-        setSubmenuOpen((prev) => ({
-            ...prev,
-            [menu]: !prev[menu],
-        }));
+        setSubmenuOpen((prev) => {
+            const newState = {
+                ...prev,
+                [menu]: !prev[menu],
+            };
+            localStorage.setItem(SUBMENU_STORAGE_KEY, JSON.stringify(newState));
+            return newState;
+        });
     };
 
     const toggleSubMenu = (menu: string) => {
-        setSubSubmenuOpen((prev) => ({
-            ...prev,
-            [menu]: !prev[menu],
-        }));
+        setSubSubmenuOpen((prev) => {
+            const newState = {
+                ...prev,
+                [menu]: !prev[menu],
+            };
+            localStorage.setItem(SUBSUBMENU_STORAGE_KEY, JSON.stringify(newState));
+            return newState;
+        });
     };
 
     const toggleSub2Menu = (menu: string) => {
-        setSub2SubmenuOpen((prev) => ({
-            ...prev,
-            [menu]: !prev[menu],
-        }));
+        setSub2SubmenuOpen((prev) => {
+            const newState = {
+                ...prev,
+                [menu]: !prev[menu],
+            };
+            localStorage.setItem(SUB2MENU_STORAGE_KEY, JSON.stringify(newState));
+            return newState;
+        });
     };
 
     const toggleSub3Menu = (menu: string) => {
-        setSub3SubmenuOpen((prev) => ({
-            ...prev,
-            [menu]: !prev[menu],
-        }));
+        setSub3SubmenuOpen((prev) => {
+            const newState = {
+                ...prev,
+                [menu]: !prev[menu],
+            };
+            localStorage.setItem(SUB3MENU_STORAGE_KEY, JSON.stringify(newState));
+            return newState;
+        });
     };
+
+    const resetSidebarState = () => {
+        localStorage.removeItem(SUBMENU_STORAGE_KEY);
+        localStorage.removeItem(SUBSUBMENU_STORAGE_KEY);
+        localStorage.removeItem(SUB2MENU_STORAGE_KEY);
+        localStorage.removeItem(SUB3MENU_STORAGE_KEY);
+        setSubmenuOpen({});
+        setSubSubmenuOpen({});
+        setSub2SubmenuOpen({});
+        setSub3SubmenuOpen({});
+    };
+
+    const handleHomeClick = () => {
+        updateBreadcrumbs('홈 (대시보드)');
+        resetSidebarState();
+    };
+
+    // 로그인 시 상태 초기화 (예시)
+    useEffect(() => {
+        // 로그인 이벤트를 감지하여 상태 초기화
+        const handleLogin = () => {
+            resetSidebarState();
+        };
+
+        // 예시: 로그인 이벤트 리스너 추가
+        window.addEventListener('login', handleLogin);
+
+        // 컴포넌트 언마운트 시 이벤트 리스너 제거
+        return () => {
+            window.removeEventListener('login', handleLogin);
+        };
+    }, []);
 
     return (
         <div className={semidark ? 'dark' : ''}>
@@ -367,7 +466,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                     <Link 
                         href="/" 
                         className="main-logo flex items-center"
-                        onClick={() => updateBreadcrumbs('홈 (대시보드)')}
+                        onClick={handleHomeClick}
                     >
                         <img src="/assets/logo.svg.svg" alt="logo" className="w-full" />
                     </Link>
