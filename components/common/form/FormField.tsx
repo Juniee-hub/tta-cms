@@ -202,7 +202,8 @@ export const FormField = {
                 <div className="flex grow flex-col">
                     <input
                         className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''} ${bgColor}`}
-                        // {...props}
+                        type={props.type}
+                        id={props.id}
                         value={props.value || ''}
                         onChange={handleChange}
                         onKeyPress={handleKeyPress}
