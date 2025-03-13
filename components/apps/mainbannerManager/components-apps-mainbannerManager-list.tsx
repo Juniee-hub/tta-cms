@@ -609,9 +609,6 @@ const MainBannerListTable = () => {
                                                         </div>
                                                     ))}
                                                     <div className="flex justify-end">
-                                                        {/* <button type="button" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField}>
-                                                            <span className="">텍스트 추가 +</span>
-                                                        </button> */}
                                                         <SecondaryFormButton type="button" text="텍스트 추가 +" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField} />
                                                     </div>
                                                 </div>

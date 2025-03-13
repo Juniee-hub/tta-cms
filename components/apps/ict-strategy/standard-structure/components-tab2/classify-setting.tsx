@@ -9,7 +9,12 @@ import { ClassificationLevelsResponse } from '@/types/icts/types';
 import { getClassificationLevelsRequest, updateClassificationRequest } from '@/types/parameters';
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 import { z } from 'zod';
-import { ClassificationLevelsResponseSchema, ClassificationLevelsResponseType, UpdateClassificationLevelsResponseSchema, UpdateClassificationLevelsResponseType } from '@/types/apps/ict-strategy/standard-structure/components-tab2/classify-setting/schema';
+import {
+    ClassificationLevelsResponseSchema,
+    ClassificationLevelsResponseType,
+    UpdateClassificationLevelsResponseSchema,
+    UpdateClassificationLevelsResponseType,
+} from '@/types/apps/ict-strategy/standard-structure/components-tab2/classify-setting/schema';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { useForm } from 'react-hook-form';
@@ -23,13 +28,13 @@ type HierarchyLevelsProps = {
 };
 
 const defaultFormData: ClassificationLevelsResponseType = {
-    modelId: 0,  
-    levelId: 0,  
-    name: "",  
-    lv: 0, 
-    upLevelId: null, 
-    displayOrder: 0, 
-    isClassification: "Y",  
+    modelId: 0,
+    levelId: 0,
+    name: '',
+    lv: 0,
+    upLevelId: null,
+    displayOrder: 0,
+    isClassification: 'Y',
 };
 
 interface ClassificationLevelsResponseWithChildren extends ClassificationLevelsResponse {
@@ -65,35 +70,34 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     const [lastDisplayOrder, setLastDisplayOrder] = useState(0);
     const [deleteList, setDeleteList] = useState<number[]>([]);
 
-
     const [isUpdateItemModalOpen, setIsUpdateItemModalOpen] = useState(false);
     const [isAddItemModalOpen, setIsAddItemModalOpen] = useState(false);
     const [isUpdateClassificationModalOpen, setIsUpdateClassificationModalOpen] = useState(false);
     const [isDeleteItemModalOpen, setIsDeleteItemModalOpen] = useState(false);
     let deleteItem = {} as ClassificationLevelsResponseWithChildren;
 
-        const {
-            handleSubmit,
-            formState: { errors },
-            setValue,
-            getValues,
-            reset,
-        } = useForm<ClassificationLevelsResponseType | UpdateClassificationLevelsResponseType>({
-            resolver: zodResolver(!isModalOpen?(ClassificationLevelsResponseSchema as any):UpdateClassificationLevelsResponseSchema),
-            defaultValues: {
-                ...defaultFormData,
-            },
-            mode: 'onSubmit',
-            reValidateMode: 'onSubmit',
-        });
-        
-        const onSubmit = handleSubmit(async (data) => {
-            if (!isModalOpen) {
-                setIsAddItemModalOpen(true)
-            }else{
-                setIsUpdateItemModalOpen(true)
-            }
-        });
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        getValues,
+        reset,
+    } = useForm<ClassificationLevelsResponseType | UpdateClassificationLevelsResponseType>({
+        resolver: zodResolver(!isModalOpen ? (ClassificationLevelsResponseSchema as any) : UpdateClassificationLevelsResponseSchema),
+        defaultValues: {
+            ...defaultFormData,
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (!isModalOpen) {
+            setIsAddItemModalOpen(true);
+        } else {
+            setIsUpdateItemModalOpen(true);
+        }
+    });
 
     const getClassificationLevelsData = async () => {
         const request: getClassificationLevelsRequest = {
@@ -123,7 +127,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     const handleUpdateClassification = async () => {
-
         setIsUpdateClassificationModalOpen(false);
 
         // 하위 항목이 있는 경우 isClassification을 'N'으로 설정하고
@@ -175,9 +178,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
     const handleDeleteClassification = (item: ClassificationLevelsResponseWithChildren) => {
         deleteItem = item;
-        setIsDeleteItemModalOpen(true)
-
-    }
+        setIsDeleteItemModalOpen(true);
+    };
 
     const handleDeleteItem = (item: ClassificationLevelsResponseWithChildren = deleteItem) => {
         if (item) {
@@ -205,7 +207,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 return removeItem(prev);
             });
         }
-        
+
         deleteItem = {} as ClassificationLevelsResponseWithChildren;
     };
 
@@ -342,7 +344,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
             if (lastdisplayOrder) {
                 setLastDisplayOrder(lastdisplayOrder + 1);
-                setValue("displayOrder", lastdisplayOrder + 1, {shouldValidate: true})
+                setValue('displayOrder', lastdisplayOrder + 1, { shouldValidate: true });
             }
         }
     }, [selectedAddLevel, classificationLevels]);
@@ -365,7 +367,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     const addNewItem = async () => {
-
         setIsAddItemModalOpen(false);
 
         const newItem: ClassificationLevelsResponseWithChildren = {
@@ -418,7 +419,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 return addToChildren(prev);
             });
         }
-        reset()
+        reset();
         setNewItemName('');
         setNewItemIsClassification('N');
         setIsAddItemModal(false);
@@ -524,8 +525,12 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                             </button>
                                         </div>
                                         <div className="flex-1 cursor-pointer px-2 py-1">
-                                            <span className="cursor-pointer truncate hover:bg-gray-200" onClick={() => {handleCellClick(item, level), setValue("displayOrder", item.displayOrder, {shouldValidate: true})
-}}>
+                                            <span
+                                                className="cursor-pointer truncate hover:bg-gray-200"
+                                                onClick={() => {
+                                                    handleCellClick(item, level), setValue('displayOrder', item.displayOrder, { shouldValidate: true });
+                                                }}
+                                            >
                                                 {item.name}
                                             </span>
                                         </div>
@@ -564,7 +569,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                     <div className="flex gap-2">
                         <button
                             onClick={() => handleRemoveLevel(totalLevels)}
-                            className={`flex items-center tta-btn tta-btn--md ${totalLevels <= 1 ? 'cursor-not-allowed bg-red-300' : 'tta-btn-delete'}`}
+                            className={`tta-btn tta-btn--md flex items-center ${totalLevels <= 1 ? 'cursor-not-allowed bg-red-300' : 'tta-btn-delete'}`}
                             disabled={totalLevels <= 1}
                         >
                             <IconMinus className="mr-1 h-4 w-4" />
@@ -572,7 +577,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                         </button>
                         <button
                             onClick={handleAddLevel}
-                            className={`flex items-center tta-btn tta-btn--md ${totalLevels >= MAX_LEVELS ? 'cursor-not-allowed bg-blue-300' : 'tta-btn-primary'}`}
+                            className={`tta-btn tta-btn--md flex items-center ${totalLevels >= MAX_LEVELS ? 'cursor-not-allowed bg-blue-300' : 'tta-btn-primary'}`}
                             disabled={totalLevels >= MAX_LEVELS}
                         >
                             <IconPlus className="mr-1 h-4 w-4" />
@@ -619,8 +624,22 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 </div>
 
                 <Transition appear show={isModalOpen} as={Fragment}>
-                    <Dialog as="div" className="relative z-50" onClose={() => {setIsModalOpen(false), reset()}}>
-                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                    <Dialog
+                        as="div"
+                        className="relative z-50"
+                        onClose={() => {
+                            setIsModalOpen(false), reset();
+                        }}
+                    >
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
                             <div className="fixed inset-0 bg-black bg-opacity-25" />
                         </Transition.Child>
 
@@ -639,7 +658,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                         <div className="flex justify-end">
                                             <button
                                                 type="button"
-                                                onClick={() => {setIsModalOpen(false), reset()}}
+                                                onClick={() => {
+                                                    setIsModalOpen(false), reset();
+                                                }}
                                                 className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                             >
                                                 <IconX />
@@ -650,9 +671,16 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                             <form>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                     <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
-                                                    <div className='flex flex-col items-start'>
-                                                    <input type="text" className={`form-input  ${errors.name?.message? "!border-red-500": ""}`} value={selectedCell.name} onChange={(e) => {setSelectedCell({ ...selectedCell, name: e.target.value }), setValue("name", e.target.value, {shouldValidate:true})}} />
-                                                    {errors.name?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.name.message}</span>}
+                                                    <div className="flex flex-col items-start">
+                                                        <input
+                                                            type="text"
+                                                            className={`form-input  ${errors.name?.message ? '!border-red-500' : ''}`}
+                                                            value={selectedCell.name}
+                                                            onChange={(e) => {
+                                                                setSelectedCell({ ...selectedCell, name: e.target.value }), setValue('name', e.target.value, { shouldValidate: true });
+                                                            }}
+                                                        />
+                                                        {errors.name?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.name.message}</span>}
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
@@ -665,7 +693,10 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                     name="classification"
                                                                     value="Y"
                                                                     checked={selectedCell.isClassification === 'Y'}
-                                                                    onChange={(e) => {setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' }), setValue("isClassification", e.target.value as 'Y' | 'N', {shouldValidate:true})}}
+                                                                    onChange={(e) => {
+                                                                        setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' }),
+                                                                            setValue('isClassification', e.target.value as 'Y' | 'N', { shouldValidate: true });
+                                                                    }}
                                                                     className="mr-2"
                                                                     disabled={selectedCell.haveChildren}
                                                                 />
@@ -677,7 +708,10 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                     name="classification"
                                                                     value="N"
                                                                     checked={selectedCell.isClassification === 'N' || selectedCell.haveChildren}
-                                                                    onChange={(e) => {setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' }), setValue("isClassification", e.target.value as 'Y' | 'N', {shouldValidate:true})}}
+                                                                    onChange={(e) => {
+                                                                        setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' }),
+                                                                            setValue('isClassification', e.target.value as 'Y' | 'N', { shouldValidate: true });
+                                                                    }}
                                                                     className="mr-2"
                                                                     disabled={selectedCell.haveChildren}
                                                                 />
@@ -688,13 +722,13 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                 </div>
                                                 {selectedCell.haveChildren ? <div className="text-center text-sm text-red-500">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div> : null}
                                                 <div className="mt-8 flex justify-end gap-2">
-                                                    {/* <button type="button" className="btn btn-primary" onClick={handleUpdateCell}>
-                                                        수정
-                                                    </button>
-                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setIsModalOpen(false)}>
-                                                        취소
-                                                    </button> */}
-                                                    <ListFormButton text="취소" type="button" onClick={() => {setIsModalOpen(false), reset()}} />
+                                                    <ListFormButton
+                                                        text="취소"
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setIsModalOpen(false), reset();
+                                                        }}
+                                                    />
                                                     <UpdateFormButton text="수정" type="button" onClick={() => onSubmit()} />
                                                 </div>
                                             </form>
@@ -708,7 +742,15 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
                 <Transition appear show={isAddItemModal} as={Fragment}>
                     <Dialog as="div" className="relative z-50" onClose={() => (setIsAddItemModal(false), reset())}>
-                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
                             <div className="fixed inset-0 bg-black bg-opacity-25" />
                         </Transition.Child>
 
@@ -727,7 +769,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                         <div className="flex justify-end">
                                             <button
                                                 type="button"
-                                                onClick={() => {setIsAddItemModal(false), reset()}}
+                                                onClick={() => {
+                                                    setIsAddItemModal(false), reset();
+                                                }}
                                                 className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                             >
                                                 <IconX />
@@ -745,7 +789,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                             id="parentLevel"
                                                             className={`form-select ${errors.upLevelId?.message ? 'border !border-red-500' : ''}`}
                                                             value={selectedParentId ?? ''}
-                                                            onChange={(e) => {setSelectedParentId(Number(e.target.value)), setValue("upLevelId", Number(e.target.value), {shouldValidate: true})}}
+                                                            onChange={(e) => {
+                                                                setSelectedParentId(Number(e.target.value)), setValue('upLevelId', Number(e.target.value), { shouldValidate: true });
+                                                            }}
                                                         >
                                                             <option value="" hidden={true}>
                                                                 상위 레벨을 선택하세요
@@ -768,7 +814,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                             className={`form-input ${errors.name?.message ? 'border !border-red-500' : ''}`}
                                                             placeholder="새 항목 이름 입력"
                                                             value={newItemName}
-                                                            onChange={(e) => {setNewItemName(e.target.value), setValue("name", e.target.value, {shouldValidate: true})}}
+                                                            onChange={(e) => {
+                                                                setNewItemName(e.target.value), setValue('name', e.target.value, { shouldValidate: true });
+                                                            }}
                                                         />
                                                         {errors.name?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.name.message}</span>}
                                                     </div>
@@ -805,13 +853,23 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                 </div>
 
                                                 <div className="mt-8 flex justify-end gap-2">
-                                                    <ListFormButton text="취소" type="button" onClick={() => {setIsAddItemModal(false), reset()}} />
-                                                    <UpdateFormButton text="저장" type="button" onClick={() => {
-                                                        setValue("levelId", Date.now(), {shouldValidate: true}),
-                                                        setValue("isClassification", "N", {shouldValidate: true}),
-                                                        setValue("modelId", modelId, {shouldValidate: true}),
-                                                        onSubmit()
-                                                        }} />
+                                                    <ListFormButton
+                                                        text="취소"
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setIsAddItemModal(false), reset();
+                                                        }}
+                                                    />
+                                                    <UpdateFormButton
+                                                        text="저장"
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setValue('levelId', Date.now(), { shouldValidate: true }),
+                                                                setValue('isClassification', 'N', { shouldValidate: true }),
+                                                                setValue('modelId', modelId, { shouldValidate: true }),
+                                                                onSubmit();
+                                                        }}
+                                                    />
                                                 </div>
                                             </form>
                                         </div>
@@ -823,35 +881,13 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 </Transition>
             </div>
 
-            <CheckModal
-                isOpen={isAddItemModalOpen}
-                onClose={() => setIsAddItemModalOpen(false)}
-                title="항목 추가"
-                message="항목을 추가하시겠습니까?"
-                onConfirm={addNewItem}
-                type="create"
-            />
+            <CheckModal isOpen={isAddItemModalOpen} onClose={() => setIsAddItemModalOpen(false)} title="항목 추가" message="항목을 추가하시겠습니까?" onConfirm={addNewItem} type="create" />
 
-            <CheckModal
-                isOpen={isUpdateItemModalOpen}
-                onClose={() => setIsUpdateItemModalOpen(false)}
-                onConfirm={handleUpdateCell}
-                type="update"
-            />
+            <CheckModal isOpen={isUpdateItemModalOpen} onClose={() => setIsUpdateItemModalOpen(false)} onConfirm={handleUpdateCell} type="update" />
 
-            <CheckModal
-                isOpen={isUpdateClassificationModalOpen}
-                onClose={() => setIsUpdateClassificationModalOpen(false)}
-                onConfirm={handleUpdateClassification}
-                type="update"
-            />
+            <CheckModal isOpen={isUpdateClassificationModalOpen} onClose={() => setIsUpdateClassificationModalOpen(false)} onConfirm={handleUpdateClassification} type="update" />
 
-            <CheckModal
-                isOpen={isDeleteItemModalOpen}
-                onClose={() => setIsDeleteItemModalOpen(false)}
-                onConfirm={handleDeleteItem}
-                type="delete"
-            />
+            <CheckModal isOpen={isDeleteItemModalOpen} onClose={() => setIsDeleteItemModalOpen(false)} onConfirm={handleDeleteItem} type="delete" />
         </>
     );
 };
