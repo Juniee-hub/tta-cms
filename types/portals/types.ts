@@ -400,6 +400,7 @@ export interface GetPublicationStatsRequest {
 }
 
 export interface UserInfo {
+    rowNum: number;
     loginId: string; // User's login ID
     name: string; // User's name
     company: string; // Company name
@@ -513,6 +514,7 @@ export interface GetIpResponse {
 }
 
 export interface AuditLog {
+    rowNum: number;
     auditLogId: number;
     siteCodeId: number;
     siteCodeNameKr: string;
@@ -577,7 +579,8 @@ export interface AuthInfoResponse {
 export interface GetAuthResponse {
     authId: number;
     authName: string;
-    cmsAuthMenuIds: number[];
+    // cmsAuthMenuIds: number[];
+    cmsAuthMenus: CMSMenuItem[];
 }
 
 export interface UpdateAuthRequest {
@@ -616,6 +619,8 @@ export interface CMSMenuAuthItem {
     activeFlag: string;
     accessAuthedFlag: string;
     hasContentFlag: string;
+    // content: string | null;
+    // menuUrl: string | null;
 }
 
 export interface UserMenuItem {
@@ -626,6 +631,8 @@ export interface UserMenuItem {
     activeFlag: string;
     accessAuthedFlag: string;
     hasContentFlag: string;
+    // content: string | null;
+    // menuUrl: string | null;
 }
 
 export interface GetMenuDetailsResponse {
@@ -677,6 +684,33 @@ export interface MenuAuth {
 export interface GetMenuAuthResponse {
     status: number;
     result: MenuAuth[];
+}
+
+export interface CreateMenuAuthRequest {
+    menuNameKr: string;
+    activeFlag: string;
+    upMenuId: number;
+    accessAuthedFlag: string;
+    menuUrl: string | null;
+    content: string | null;
+}
+
+export interface UpdateMenuAuthRequest {
+    menuId: number;
+    menuNameKr: string;
+    activeFlag: string;
+    accessAuthedFlag: string;
+    menuUrl: string | null;
+    content: string | null;
+}
+
+export interface UpdateMenuDisplayOrderAuthRequest {
+    menuId: number;
+    displayOrder: number;
+}
+
+export interface GetMenuContentRequest {
+    menuId: number;
 }
 
 export interface GetVisitorStatsResponse {

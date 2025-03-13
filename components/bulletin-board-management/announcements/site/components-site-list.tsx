@@ -343,39 +343,35 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             accessor: 'rowNum',
             title: '번호',
             width: 100,
-            sortable: false,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: '제목',
-            sortable: false,
-            textAlign: 'center', // 헤더는 가운데 정렬
+            title: <div className='text-center'>제목</div>,
+            width: 350,
+            textAlign: 'left', // 헤더는 가운데 정렬
             render: (row) => (
-                <div className="min-w-[300px] max-w-[700px] truncate text-left" title={row.title}>
+                <div className="whitespace-pre-wrap break-words" title={row.title}>
                     {row.title}
-                </div> // 너비 제한 추가
+                </div>
             ),
         },
         {
             accessor: 'creator',
             title: '등록자',
             width: 150,
-            sortable: false,
             textAlign: 'center',
         },
         {
             accessor: 'creatorNm',
             title: '등록자명',
             width: 150,
-            sortable: false,
             textAlign: 'center',
         },
         {
             accessor: 'createdDate',
             title: '등록일',
             width: 150,
-            sortable: false,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
@@ -383,31 +379,27 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             accessor: 'fileId',
             title: '첨부파일',
             width: 100,
-            sortable: false,
+            textAlign: 'center',
             render: (row) => {
                 return row.fileId ? <IconPdf className="!mx-auto" /> : null;
             },
-            textAlign: 'center',
         },
         {
             accessor: 'downloadCount',
             title: '다운로드 수',
             width: 125,
-            sortable: false,
             textAlign: 'center',
         },
         {
             accessor: 'potShowFlag',
             title: '표출여부',
             width: 100,
-            sortable: false,
             textAlign: 'center',
         },
         {
             accessor: 'action',
             title: '관리',
             width: 150,
-            sortable: false,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">

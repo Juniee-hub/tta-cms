@@ -20,21 +20,30 @@ const ComponentsAuthLoginForm = () => {
         setCredentials((prevState) => ({ ...prevState, [name]: value }));
     };
 
+    const resetSidebarState = () => {
+        localStorage.removeItem('sidebarSubmenuOpen');
+        localStorage.removeItem('sidebarSubSubmenuOpen');
+        localStorage.removeItem('sidebarSub2SubmenuOpen');
+        localStorage.removeItem('sidebarSub3SubmenuOpen');
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         const response = await postLogin({ loginId: credentials.username, password: credentials.password });
+        resetSidebarState();
         if (response.isSuccess === 'Y') {
             setLoginError('');
             setCookie(null, 'token', response.token, {
                 maxAge: 60 * 60 * 24, // 1 day in seconds
                 path: '/', // Available throughout the app
             });
-            router.push('/');
             localStorage.setItem('user', JSON.stringify({ username: credentials.username }));
+            router.push('/');
             toast({
                 title: 'Login Success',
             });
+            // window.location.reload();
         } else {
             setLoginError('아이디 또는 비밀번호를 확인해주세요.');
             toast({

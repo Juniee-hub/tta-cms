@@ -127,6 +127,10 @@ import {
     Code,
     CMSMenuAuthItem,
     UserMenuItem,
+    UpdateMenuAuthRequest,
+    CreateMenuAuthRequest,
+    UpdateMenuDisplayOrderAuthRequest,
+    GetMenuContentRequest,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -619,18 +623,21 @@ export const useApiPortals = () => {
         return postData<UserMenuItem[]>('/api/v1/cms/menus/auth/get-cms-menus', params);
     };
 
-    const postCreateMenuAuth = async (params: {}): Promise<any> => {
+    const postCreateMenuAuth = async (params: CreateMenuAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/create-menu', params);
     };
     
-    const postUpdateMenuAuth = async (params: {}): Promise<any> => {
+    const postUpdateMenuAuth = async (params: UpdateMenuAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/update-menu', params);
     };
     
-    const postUpdateMenuDisplayOrderAuth = async (params: {}): Promise<any> => {
+    const postUpdateMenuDisplayOrderAuth = async (params: UpdateMenuDisplayOrderAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/update-menu-display-order', params);
     };
-    
+
+    const postGetMenuContent = async (params: GetMenuContentRequest): Promise<any> => {
+        return postData<any>('/api/v1/cms/menus/auth/get-menu-content', params);
+    };
     
     // 대시보드
     // 접속자 통계
@@ -843,6 +850,7 @@ export const useApiPortals = () => {
         postCreateMenuAuth,
         postUpdateMenuAuth,
         postUpdateMenuDisplayOrderAuth,
+        postGetMenuContent,
         postGetManagerAuths,
         postGetManagersAuths,
         postCreateManagerAuths,

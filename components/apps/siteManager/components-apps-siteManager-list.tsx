@@ -216,14 +216,19 @@ const SiteManagerListTable = () => {
         {
             accessor: 'contentType',
             title: '사이트ID',
-            // width: 100,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'contentTypeName',
             title: '사이트명',
-            // width: 100,
+            width: 350,
             textAlign: 'center',
+            render: (record: ContentCode) => {
+                return <div className="whitespace-pre-wrap break-words">
+                    {record.contentTypeName}
+                </div>;
+            },
         },
         {
             accessor: 'edit',

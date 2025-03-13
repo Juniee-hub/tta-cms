@@ -322,17 +322,16 @@ const ComponentsQAndAList = () => {
             accessor: 'processStatus',
             title: '처리상태',
             width: 150,
-            render: ({ processStatus }: any) => <span className={`${processStatus === '답변완료' ? 'text-blue-600' : 'text-red-600'}`}>{processStatus}</span>,
             textAlign: 'center',
+            render: ({ processStatus }: any) => <span className={`${processStatus === '답변완료' ? 'text-blue-600' : 'text-red-600'}`}>{processStatus}</span>,
         },
         {
             accessor: 'title',
             title: '제목',
-            maxWidth: 500,
-            sortable: false,
-            textAlign: 'center',
+            width: 350,
+            textAlign: 'left',
             render: (row) => (
-                <div className="max-w-[500px] truncate text-left" title={row.title}>
+                <div className="whitespace-pre-wrap break-words" title={row.title}>
                     {row.title}
                 </div>
             ),

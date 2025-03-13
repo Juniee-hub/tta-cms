@@ -427,7 +427,7 @@ const MainBannerListTable = () => {
             accessor: 'bannerContents',
             title: '텍스트',
             textAlign: 'center',
-            // width: 350,
+            width: 350,
             render: (row) => {
                 const sortedContents = row.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
 

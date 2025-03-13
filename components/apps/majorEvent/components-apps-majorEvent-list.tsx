@@ -267,7 +267,7 @@ const MajorEventListTable = () => {
         {
             accessor: 'siteNameKr',
             title: '사이트명',
-            // width: 150,
+            width: 350,
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center">
@@ -277,9 +277,6 @@ const MajorEventListTable = () => {
                         }}
                         text={(record as StdScheduleSite).siteNameKr}
                     />
-                    {/* <button onClick={() => handleOpenSiteCode(record.siteCodeId)} className="w-full text-center text-blue-500 underline">
-                        {(record as StdScheduleSite).siteNameKr}
-                    </button> */}
                 </div>
             ),
         },
@@ -317,9 +314,13 @@ const MajorEventListTable = () => {
         },
         {
             accessor: 'title',
-            title: '행사명',
-            width: 250,
-            textAlign: 'center',
+            title: <div className="flex justify-center">행사명</div>,
+            width: 350,
+            textAlign: 'left',
+            render: (record: StdSchedule) => 
+                <div className="whitespace-pre-wrap break-words">
+                    {record.title}
+                </div>
         },
         {
             accessor: 'eventPeriod',

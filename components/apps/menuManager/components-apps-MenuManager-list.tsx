@@ -19,6 +19,8 @@ interface CMS_Menu {
     accessAuthedFlag: string;
     menuUrl: string | null;
     hasContentFlag: string;
+    // content: string | null;
+    
     subMenus: CMS_Menu[];
 }
 
@@ -30,6 +32,8 @@ interface User_Menu {
     displayOrder: number;
     accessAuthedFlag: string;
     hasContentFlag: string;
+    // content: string | null;
+    
     subMenus: User_Menu[];
 }
 
@@ -55,6 +59,7 @@ export default function TreeMenu() {
         postCreateMenuAuth,
         postUpdateMenuAuth,
         postUpdateMenuDisplayOrderAuth,
+        postGetMenuContent,
     } = useApiPortals();
     
     const [cmsMenuData, setCmsMenuData] = useState<CMS_Menu[]>([]);
@@ -197,12 +202,14 @@ export default function TreeMenu() {
             const userTreeStructure = buildUserMenuTreeStructure(userResponse);
             setUserMenuTreeData(userTreeStructure);
 
-            // 초기 섹션 닫기 상태 설정 (모든 메뉴를 닫힌 상태로 설정)
-            const initialOpenSections: Record<number, boolean> = {};
-            [...cmsResponse, ...userResponse].forEach(menu => {
-                initialOpenSections[menu.menuId] = false;
-            });
-            setOpenSections(initialOpenSections);
+            // 최초 로드 시에만 모든 메뉴를 닫힌 상태로 초기화
+            if (Object.keys(openSections).length === 0) {
+                const initialOpenSections: Record<number, boolean> = {};
+                [...cmsResponse, ...userResponse].forEach(menu => {
+                    initialOpenSections[menu.menuId] = false;
+                });
+                setOpenSections(initialOpenSections);
+            }
         } catch (error) {
             console.error('Error fetching menu data:', error);
         }
@@ -212,24 +219,55 @@ export default function TreeMenu() {
         fetchMenuData();
     }, []);
 
+    const getMenuContent = async (menuId: number) => {
+        const request = {
+            menuId: menuId,
+        };
+
+        try {
+            const response = await postGetMenuContent(request);
+            setContent(response.content);
+            return response;
+        } catch (error) {
+            console.error('Error fetching menu content:', error);
+            return null;
+        }
+    };
+
     // 메뉴 선택 시 필드값 설정
-    const handleSelectMenu = (menu: Menu) => {
+    const handleSelectMenu = async (menu: Menu) => {
+        setHasContentFlag('N');
         setSelectedMenu(menu);
+        // 클릭 시 이전 content를 초기화
+        setContent(''); // 이전 content를 초기화합니다.
+
+        try {
+            const response = await getMenuContent(menu.menuId);
+            // 데이터가 로드된 후에 content를 설정합니다.
+            if (response && response.content) {
+                setContent(response.content); // 새로운 content를 설정합니다.
+            }
+        } catch (error) {
+            console.error('Error fetching menu content:', error);
+        }
+
         setUpMenuId(menu.upMenuId?.toString() || '');
         setMenuId(menu.menuId.toString());
         setMenuName(menu.menuName);
         setDisplayOrder(menu.displayOrder.toString());
         setActiveFlag(menu.activeFlag as ActiveFlagType);
         setAccessAuthedFlag(menu.accessAuthedFlag as ActiveFlagType);
-        setMenuUrl(menu?.menuUrl ? menu.menuUrl : null);
         setHasContentFlag(menu.hasContentFlag as ActiveFlagType);
-        setContent(menu.content || '');
+
+        setMenuUrl(menu?.menuUrl ? menu.menuUrl : null);
 
         toggleDropdown(menu.menuId);
         setCreateFormData({ ...createFormData, upMenuId: menu.menuId.toString() });
     };
 
     const handleCreateMenu = async () => {
+        setIsCreateModalOpen(false);
+
         if (!selectedMenu) return;
 
         const editorContent = (window as any).DEXT5.getBodyValue('content');
@@ -243,7 +281,7 @@ export default function TreeMenu() {
                 accessAuthedFlag: createFormData.accessAuthedFlag,
                 menuUrl: createFormData.menuUrl || null,
                 // hasContentFlag: createFormData.hasContentFlag,
-                // content: createFormData.content || null,
+                content: createFormData.hasContentFlag === "Y" ? createFormData.content || null : null,
             };
 
             const response = await postCreateMenuAuth(request);
@@ -272,17 +310,17 @@ export default function TreeMenu() {
                 accessAuthedFlag: accessAuthedFlag,
                 menuUrl: menuUrl,
                 // hasContentFlag: hasContentFlag,
-                // content: editorContent,
+                content: hasContentFlag === "Y" ? editorContent : null,
             };
 
             const response = await postUpdateMenuAuth(payload);
             console.log('Update response:', response);
-            fetchMenuData();
         } catch (error) {
             console.error('Error:', error);
         } finally {
             resetData();
         }
+        fetchMenuData();
     };
 
     const handleDeleteMenu = async () => {
@@ -296,12 +334,12 @@ export default function TreeMenu() {
             // API가 존재한다고 가정
             // const response = await postDeleteMenuAuth(payload);
             console.log('Delete payload:', payload);
-            fetchMenuData();
         } catch (error) {
             console.error('Error:', error);
         } finally {
             resetData();
         }
+        fetchMenuData();
         setSelectedMenu(null);
     };
 
@@ -316,7 +354,6 @@ export default function TreeMenu() {
     // displayOrder 변경 처리
     const handleUpdateDisplayOrder = async (menu: Menu, direction: 'up' | 'down') => {
         try {
-            console.log('메뉴 정보:', menu);
             
             // 특정 속성으로 타입을 구분하기보다는 출처를 기준으로 구분하는 것이 더 정확합니다
             let isUserMenu = false;
@@ -326,8 +363,6 @@ export default function TreeMenu() {
             let foundInCms = cmsMenuData.some(m => m.menuId === menu.menuId);
             let foundInUser = userMenuData.some(m => m.menuId === menu.menuId);
             
-            console.log('CMS에서 찾음:', foundInCms);
-            console.log('User에서 찾음:', foundInUser);
             
             // 두 배열에서 모두 찾지 못한 경우 (트리 구조에서만 존재하는 경우)
             if (!foundInCms && !foundInUser) {
@@ -340,7 +375,6 @@ export default function TreeMenu() {
                 menuSource = foundInUser ? 'User' : 'CMS';
             }
             
-            console.log('메뉴 소스:', menuSource);
             
             // 소스에 따라 적절한 배열에서 형제 찾기
             let siblings = [];
@@ -350,12 +384,9 @@ export default function TreeMenu() {
                 siblings = cmsMenuData.filter(m => m.upMenuId === menu.upMenuId);
             }
             
-            console.log('찾은 형제 메뉴 수:', siblings.length);
-            console.log('형제 메뉴:', siblings.map(s => ({id: s.menuId, name: s.menuName})));
             
             // 형제가 없으면 이동 불가
             if (siblings.length <= 1) {
-                console.log('형제 메뉴가 없거나 하나뿐이어서 이동할 수 없습니다.');
                 return;
             }
             
@@ -364,10 +395,9 @@ export default function TreeMenu() {
             
             // 현재 메뉴의 인덱스 찾기
             const currentIndex = siblings.findIndex(m => m.menuId === menu.menuId);
-            console.log('현재 인덱스:', currentIndex, '총 형제:', siblings.length);
             
             if (currentIndex === -1) {
-                console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
+                // console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
                 return;
             }
             
@@ -376,20 +406,15 @@ export default function TreeMenu() {
             
             // 범위 체크
             if (targetIndex < 0) {
-                console.log('이미 첫 번째 항목입니다. 위로 이동할 수 없습니다.');
                 return;
             }
             
             if (targetIndex >= siblings.length) {
-                console.log('이미 마지막 항목입니다. 아래로 이동할 수 없습니다.');
                 return;
             }
             
             const targetMenu = siblings[targetIndex];
             
-            console.log('순서 변경 정보:');
-            console.log('- 현재 메뉴:', menu.menuName, '(순서:', menu.displayOrder, ')');
-            console.log('- 대상 메뉴:', targetMenu.menuName, '(순서:', targetMenu.displayOrder, ')');
             
             // 요청 데이터 생성
             const request = [
@@ -403,19 +428,15 @@ export default function TreeMenu() {
                 }
             ];
             
-            console.log('API 요청 데이터:', request);
             
             // API 호출 - 여기가 실제 API를 호출하는 부분입니다
             const response = await postUpdateMenuDisplayOrderAuth(request);
-            console.log('API 응답:', response);
             
             // 성공 시 데이터 다시 로드
             if (response) {
-                console.log('순서 변경 성공! 데이터를 다시 로드합니다.');
                 await fetchMenuData();
             }
         } catch (error) {
-            console.error('순서 변경 오류:', error);
         }
     };
 
@@ -814,12 +835,9 @@ export default function TreeMenu() {
             </Transition>
 
             {/* 확인 모달들 */}
-            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
-            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" /> */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={() => setIsCreateModalOpen(false)} type="create" />    
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => setIsUpdateModalOpen(false)} type="update" />
-            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={() => setIsDeleteModalOpen(false)} type="delete" />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
         </>
     );
 }

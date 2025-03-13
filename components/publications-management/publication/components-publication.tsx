@@ -355,16 +355,13 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            // width: 250,
+            width: 350,
             textAlign: 'left',
-            // render: (record: Publication) => (
-            //     <UnderlineButton
-            //         onClick={() => {
-            //             handlePublicationDetail(record);
-            //         }}
-            //         text={record.title}
-            //     />
-            // ),
+            render: (record: Publication) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {record.title}
+                </div>
+            ),
         },
         {
             accessor: 'publishedDate',

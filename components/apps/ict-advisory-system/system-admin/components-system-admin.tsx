@@ -398,7 +398,7 @@ export default function TreeMenu() {
                     ) : (
                         <div className="flex-1 px-6">                        
                             <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
-                                <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
+                                <p className="text-lg font-medium">업데이트할 코드를 선택해주세요.</p>
                             </div>
                         </div>
                     )}
