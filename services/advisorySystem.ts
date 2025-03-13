@@ -441,7 +441,7 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
-    const postCreateCnsutMng = async (file: File, reqDTO: CreateCnsutMngRequestDTO): Promise<any> => {
+    const postCreateCnsutMng = async (reqDTO: CreateCnsutMngRequestDTO, file?: File): Promise<any> => {
         // Create FormData
         const formData = new FormData();
 

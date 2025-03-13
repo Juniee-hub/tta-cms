@@ -46,7 +46,7 @@ export const UpdateCmsCnsutStatusSchema = z.object({
 });
 
 export const CreateCnsutMngSchema = z.object({
-    cate: z.preprocess((val) => Number(val), z.number().min(1, '자문구분값은 1보다 작을 수 없습니다.').max(9223372036854775807, '자문구분값은 9223372036854775807보다 클 수 없습니다.')),
+    cate: z.preprocess((val) => Number(val), z.number().min(1, '자문구분값은 필수 선택값입니다.').max(9223372036854775807, '자문구분값은 필수 선택값입니다.')),
 
     adminId: z.string().min(1, '관리자ID값은 필수 입력값입니다').max(100, '관리자ID값은 100자를 초과할 수 없습니다'),
 

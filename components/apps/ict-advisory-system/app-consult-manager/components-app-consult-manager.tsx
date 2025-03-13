@@ -398,9 +398,11 @@ const AppConsultManagerListTable = () => {
         formState: { errors },
         setValue,
         register,
+        reset,
     } = useForm<CreateCnsutMngType>({
         resolver: zodResolver(CreateCnsutMngSchema),
         defaultValues: {
+            cate: 0,
             adminId: '',
             adminNotes: '',
             approvalDate: '',
@@ -413,6 +415,7 @@ const AppConsultManagerListTable = () => {
         console.log('Validation Errors:', errors);
     }, [errors]);
     const onSubmit = handleSubmit((data) => {
+        console.log('data', data);
         // if (cnsutSchedule.launchFlag !== 'Y') {
         //     setErrorsCustom((prev) => ({
         //         ...prev,
@@ -658,11 +661,15 @@ const AppConsultManagerListTable = () => {
         }
     };
 
-    const createCnsutMng = async (file: File) => {
+    const createCnsutMng = async (file: File | null) => {
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
 
         try {
-            const response = await postCreateCnsutMng(file, reqDTO);
+            if (file) {
+                const response = await postCreateCnsutMng(reqDTO, file);
+            } else {
+                const response = await postCreateCnsutMng(reqDTO);
+            }
             setCnsutMngCreate(false);
         } catch (error) {
             console.error('Error:', error);
@@ -816,6 +823,7 @@ const AppConsultManagerListTable = () => {
         setCnsutSchedulesPage(1);
         setFile(null);
         handleInitCnsutMngRequest();
+        reset();
     };
 
     const handleInitCnsutMngRequest = (cnsutId: number = 0) => {
@@ -846,6 +854,8 @@ const AppConsultManagerListTable = () => {
         setModal(false);
         if (file instanceof File) {
             await createCnsutMng(file);
+        } else {
+            await createCnsutMng(null);
         }
         if (selectedCnsutApp) {
             await fetchCnsutMng(selectedCnsutApp.cnsutId);
@@ -1533,7 +1543,7 @@ const AppConsultManagerListTable = () => {
                                                         {cnsutMngCreate ? (
                                                             <>
                                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                    <label htmlFor="active" className="min-w-[6.75rem] shrink-0">
+                                                                    <label htmlFor="active" className="min-w-[7.25rem] shrink-0">
                                                                         자문구분
                                                                     </label>
                                                                     <div className="flex flex-col">
@@ -1585,6 +1595,7 @@ const AppConsultManagerListTable = () => {
                                                                         setValue('adminNotes', e.target.value);
                                                                     }}
                                                                     error={errors.adminNotes?.message}
+                                                                    minWidth="min-w-[7.25rem]"
                                                                 />
 
                                                                 <FormField.Select
@@ -1595,11 +1606,15 @@ const AppConsultManagerListTable = () => {
                                                                         value: col.memberId,
                                                                     }))}
                                                                     {...register('adminId')}
-                                                                    onChange={(value) => setValue('adminId', value)}
+                                                                    onChange={(value) => {
+                                                                        setValue('adminId', value);
+                                                                        setCnsutMngRequest((prev) => ({ ...prev, adminId: value }));
+                                                                    }}
+                                                                    minWidth="min-w-[7.25rem]"
                                                                 />
 
                                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                    <label className="w-[6.25rem] shrink-0" htmlFor="version">
+                                                                    <label className="w-[7.25rem] shrink-0" htmlFor="version">
                                                                         신청접수 승인일
                                                                     </label>
                                                                     <div className="flex w-full flex-col">
@@ -1638,7 +1653,7 @@ const AppConsultManagerListTable = () => {
                                                                 </div>
 
                                                                 <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
-                                                                    <label htmlFor="image" className="w-[6.25rem] shrink-0 pt-2 text-left">
+                                                                    <label htmlFor="image" className="w-[7.25rem] shrink-0 pt-2 text-left">
                                                                         파일선택
                                                                     </label>
                                                                     <div className="flex grow flex-col gap-2">
@@ -1658,17 +1673,17 @@ const AppConsultManagerListTable = () => {
                                                                                     placeholder="현재 등록된 파일이 없습니다."
                                                                                     value={file ? file.name : ''}
                                                                                     readOnly
-                                                                                    className={`form-input rounded-md ${file && 'rounded-none'}`}
+                                                                                    className={`form-input rounded-md ${file && 'rounded'}`}
                                                                                 />
-                                                                            </div>
-                                                                            {file && (
-                                                                                <FileDeleteButton
+                                                                                {file && (
+                                                                                    <FileDeleteButton
                                                                                     text="삭제"
                                                                                     onClick={() => {
                                                                                         handleRemoveFile();
                                                                                     }}
-                                                                                />
-                                                                            )}
+                                                                                    />
+                                                                                )}
+                                                                            </div>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -1680,7 +1695,7 @@ const AppConsultManagerListTable = () => {
                                                         ) : (
                                                             <>
                                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                    <label htmlFor="active" className="min-w-[6.75rem] shrink-0">
+                                                                    <label htmlFor="active" className="min-w-[7.25rem] shrink-0">
                                                                         자문구분
                                                                     </label>
                                                                     {[
@@ -1718,20 +1733,20 @@ const AppConsultManagerListTable = () => {
                                                                     id="policyName"
                                                                     value={cnsutMngRequest.adminNotes}
                                                                     placeholder="관리자 기술사항 입력"
-                                                                    disabled
-                                                                    minWidth="min-w-[7.00rem]"
+                                                                    readOnly
+                                                                    minWidth="min-w-[7.25rem]"
                                                                 />
-                                                                <FormField.Input label="담당관리자" id="adminName" value={cnsutMngRequest.adminId} placeholder="" disabled minWidth="min-w-[7.00rem]" />
+                                                                <FormField.Input label="담당관리자" id="adminName" value={cnsutMngRequest.adminName} placeholder="" readOnly minWidth="min-w-[7.25rem]" />
                                                                 <FormField.Input
                                                                     label="신청접수 승인일"
                                                                     id="approvalDate"
                                                                     value={cnsutMngRequest.approvalDate}
                                                                     placeholder=""
-                                                                    disabled
-                                                                    minWidth="min-w-[7.00rem]"
+                                                                    readOnly
+                                                                    minWidth="min-w-[7.25rem]"
                                                                 />
 
-                                                                <FormField.Input label=" 파일첨부" id="approvalDate" value={file ? file : ''} placeholder="" disabled minWidth="min-w-[7.00rem]" />
+                                                                <FormField.Input label=" 파일첨부" id="approvalDate" value={file ? file : ''} placeholder="" readOnly minWidth="min-w-[7.25rem]" />
 
                                                                 <div className="mb-4 mt-4 flex items-center justify-end gap-1">
                                                                     <CreateFormButton
