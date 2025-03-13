@@ -22,7 +22,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnnouncementFormSchema, AnnouncementFormType, AnnouncementUpdateFormSchema, AnnouncementUpdateFormType } from '@/types/bulletin-board/schema';
-
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 type SiteProp = {
     siteCodeId: number;
     title: string;
@@ -251,14 +251,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
-        const validContent = editorContent
-            .replace(/<[^>]*>/g, '')
-            .replace(/&nbsp;/g, '')
-            .trim();
-
-        setValue('content', validContent);
-        setFormData({ ...formData, content: editorContent });
 
         if (isEdit) {
             setIsUpdateModalOpen(true);
@@ -514,7 +506,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     initData: formData.content,
                                                 }}
                                                 required
-                                                // error={errors.content?.message}
+                                                error={errors.content?.message}
                                             />
 
                                             <FormField.FileAttachmentForm
@@ -530,7 +522,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                             <div className="mt-8 flex items-center justify-end gap-2">
                                                 <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
 
-                                                {isEdit ? <UpdateFormButton text="수정" type="submit" /> : <CreateFormButton text="등록" type="submit" />}
+                                                {isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> : 
+                                                    <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
                                             </div>
                                         </form>
                                     </Dialog.Panel>

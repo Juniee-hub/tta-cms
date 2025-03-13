@@ -135,6 +135,7 @@ export interface StdScheduleSiteResponse {
     showFlagId: number;
     siteCodeId: number;
     siteNameEng: string;
+    siteNameKr: string;
     showFlag: string; // "Y" or "N"
 }
 

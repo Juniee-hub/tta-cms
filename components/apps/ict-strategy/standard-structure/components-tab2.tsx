@@ -50,7 +50,7 @@ export const generateUUID = () => {
 // ]
 
 export const Dropdown_Type = [
-    { accessor: '종류', value: '' },
+    // { accessor: '종류', value: '' },
     { accessor: '전체', value: 'all' },
     { accessor: '로드맵', value: 162 },
     { accessor: '전략맵', value: 163 },
@@ -188,14 +188,17 @@ const ComponentsTab2 = () => {
     }, [data]);
 
     const loadKeywordLinks = async (page = currentPage, pageSize = itemsPerPage, Fieldtype = fieldtype, Typetype = typetype, Searchtype = searchtype, Search = search) => {
-        if (Typetype === 'all') {
-            Typetype = '';
-        }
-
+        
         if (techdivId && !Fieldtype) {
             Fieldtype = techdivId;
         } else if (techdivId && Fieldtype) {
             Fieldtype = techdivId;
+        }
+
+        if (Typetype === 'all') {
+            Typetype = '';
+            Searchtype = '';
+
         }
 
         const request = {
@@ -1110,22 +1113,6 @@ const ComponentsTab2 = () => {
                     <div className="table-responsive mb-5">
                         <h1 className="my-6 text-lg font-bold">로드맵 전략맵 키워드 연결 관리</h1>
                         <div className="mb-6 flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* <select
-                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                value={fieldtype}
-                                onChange={(e) => {
-                                    setFieldType(e.target.value);
-                                    setCurrentPage(1);
-                                    loadKeywordLinks(currentPage, itemsPerPage, e.target.value, typetype, searchtype, search);
-                                }}
-                            >
-                                {Dropdown_Field.map((col, i) => (
-                                    <option key={i} value={col.value} hidden={col.value === ''}>
-                                        {col.accessor}
-                                    </option>
-                                ))}
-                            </select> */}
-
                             <div className="flex h-10 w-full cursor-default items-center rounded-md border border-white-light bg-gray-100 px-2 text-sm font-bold text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4">
                                 {Dropdown_Field.find((col) => col.value === techdivId)?.accessor || 'N/A'}
                             </div>
@@ -1136,13 +1123,18 @@ const ComponentsTab2 = () => {
                                 onChange={(e) => {
                                     setTypeType(e.target.value);
                                     setCurrentPage(1);
-                                    loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, searchtype, search);
                                     if (e.target.value === '162') {
                                         setSearchType('target_tech_name');
+                                        loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, 'target_tech_name', search);
                                     } else if (e.target.value === '163') {
                                         setSearchType('focused_std_item_name');
+                                        loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, 'focused_std_item_name', search);
+                                    } else if (e.target.value === 'all') {
+                                        setSearchType('');
+                                        loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, '', search);
                                     } else {
                                         setSearchType(e.target.value);
+                                        loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, searchtype, search);
                                     }
                                 }}
                             >

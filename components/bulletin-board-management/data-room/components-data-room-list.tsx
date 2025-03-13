@@ -19,6 +19,8 @@ import { Fragment } from 'react';
 import { CreateFormButton, UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 import { FormField } from '@/components/common/form/FormField';
 import { CreateBoardRequest, DeleteBoardRequest, UpdateBoardRequest } from '@/types/parameters';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
+
 const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'creator', title: '등록자' },
@@ -448,7 +450,7 @@ const ComponentsDataRoomList = () => {
                                                 initData: formData.content || '',
                                             }}
                                             required
-                                            // error={errors.content?.message}
+                                            error={errors.content?.message}
                                         />
 
                                         <FormField.FileAttachmentForm
@@ -463,7 +465,8 @@ const ComponentsDataRoomList = () => {
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit ? <UpdateFormButton text="수정" type="submit" /> : <CreateFormButton text="등록" type="submit" />}
+                                            {isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> :
+                                             <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
                                         </div>
                                     </form>
                                 </Dialog.Panel>

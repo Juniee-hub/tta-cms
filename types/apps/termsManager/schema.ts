@@ -12,11 +12,13 @@ export const CreatePrivacyPolicySchema = z.object({
 
     title: z.string().min(1, '제목은 필수 입력 항목입니다').max(300, '제목은 1 ~ 300자 이하만 가능합니다'),
 
-    // content: z.string()
-    //     .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
-    //     .refine((val) => val.length > 0, {
-    //         message: "약관 내용은 필수값입니다",
-    //     }),
+    content: z.string({
+        required_error: '약관 내용은 필수값입니다',
+    })
+        .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
+        .refine((val) => val.length > 0, {
+            message: "약관 내용은 필수값입니다",
+        }),
 
     activeFlag: z
         .string()
@@ -31,11 +33,13 @@ export const UpdatePrivacyPolicySchema = z.object({
 
     title: z.string().min(1, '제목은 필수 입력 항목입니다').max(300, '제목은 1 ~ 300자 이하만 가능합니다'),
 
-    // content: z.string()
-    //         .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
-    //         .refine((val) => val.length > 0, {
-    //             message: "약관 내용은 필수값입니다",
-    //         }),
+    content: z.string({
+        required_error: '약관 내용은 필수값입니다',
+    })
+            .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
+            .refine((val) => val.length > 0, {
+                message: "약관 내용은 필수값입니다",
+            }),
 
     activeFlag: z
         .string()

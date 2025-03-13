@@ -27,6 +27,7 @@ import { UpdateCmsExpertInfoSchema, UpdateCmsExpertInfoType } from '@/types/apps
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 const defaultFilters = {
     name: '',
@@ -160,16 +161,21 @@ const ExpertListTable = () => {
 
     const onSubmit = handleSubmit(
         () => {
-            updateExpertAdditionalInfo();
-            fetchExpertsData();
-            fetchExpertAppData(selectedExpert.username);
-            setShowDetails(false);
+            setIsSaveModalOpen(true);
         },
         (errors) => {
             console.log('errors', errors);
             console.log('formData', expertsAdditionalInfo);
         }
     );
+
+    const handleSave = () => {
+        setIsSaveModalOpen(false);
+        updateExpertAdditionalInfo();
+        fetchExpertsData();
+        fetchExpertAppData(selectedExpert.username);
+        setShowDetails(false);
+    };
 
     const fetchExpertsData = async () => {
         let reqDTO: GetExpertsRequestDTO = {
@@ -294,12 +300,15 @@ const ExpertListTable = () => {
     };
 
     const updateExpertAdditionalInfo = async () => {
+
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+
         let reqDTO: UpdateExpertAdditionalInfoRequestDTO = {
             expertId: expertsAdditionalInfo.expertId,
             publicFlag: expertsAdditionalInfo.publicFlag,
             type: expertsAdditionalInfo.type,
             cate: expertsAdditionalInfo.cate,
-            additionalInfo: expertsAdditionalInfo.additionalInfo,
+            additionalInfo: editorContent,
             recognizedExpert: expertsAdditionalInfo.recognizedExpert || null,
             others: expertsAdditionalInfo.others || null,
         };
@@ -514,7 +523,7 @@ const ExpertListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="whitespace-pre-wrap break-words">
-                    {row.name}
+                    <UnderlineButton text={row.name} onClick={() => handleRowClick(row)} />
                 </div>
             ),
         },
@@ -986,13 +995,14 @@ const ExpertListTable = () => {
 
                                                         <FormField.WebEditor
                                                             label="추가정보"
-                                                            error={errors.additionalInfo?.message}
                                                             site="cnsut"
                                                             editorConfig={{
                                                                 id: 'content',
                                                                 initData: expertApp?.additionalInfo || '',
                                                             }}
                                                             setValue={setValue}
+                                                            required={true}
+                                                            error={errors.additionalInfo?.message}
                                                         />
 
                                                         <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
@@ -1003,7 +1013,7 @@ const ExpertListTable = () => {
                                                                     setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }));
                                                                     setValue('recognizedExpert', e.target.value);
                                                                 }}
-                                                                maxLength={100}
+                                                                maxLength={300}
                                                                 placeholder="우수전문가 입력"
                                                                 error={errors.recognizedExpert?.message}
                                                             />
@@ -1015,7 +1025,7 @@ const ExpertListTable = () => {
                                                                     setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }));
                                                                     setValue('others', e.target.value);
                                                                 }}
-                                                                maxLength={100}
+                                                                maxLength={300}
                                                                 placeholder="기타 입력"
                                                                 error={errors.others?.message}
                                                             />
@@ -1023,7 +1033,7 @@ const ExpertListTable = () => {
 
                                                         <div className="mt-4 flex items-center justify-end gap-2">
                                                             <ListFormButton type="button" onClick={handelCloseDetail} />
-                                                            <UpdateFormButton type="submit" text="저장" />
+                                                            <UpdateFormButton type="submit" text="저장" onClick={() => handleUpdateContent({ setValue, parameterName: 'additionalInfo' })} />
                                                         </div>
                                                     </form>
                                                 </TabPanel>
@@ -1040,9 +1050,7 @@ const ExpertListTable = () => {
                 <CheckModal
                     isOpen={isSaveModalOpen}
                     onClose={() => setIsSaveModalOpen(false)}
-                    onConfirm={() => {
-                        handleSave();
-                    }}
+                    onConfirm={handleSave}
                     type="save"
                 />
 
