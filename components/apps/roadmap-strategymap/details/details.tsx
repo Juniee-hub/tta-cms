@@ -556,7 +556,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
     return (
         <>
-            <div className="panel mt-6">
+            <div className="panel mt-0">
                 <div className="mb-5 flex items-center">
                     <button
                         type="button"

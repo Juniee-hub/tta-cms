@@ -682,7 +682,7 @@ const PermissionsManagerListTable = () => {
     ] as DataTableColumn<AuthInfo>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter label="권한명" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="권한명 검색어 입력" onKeyPress={handleKeyPress} />

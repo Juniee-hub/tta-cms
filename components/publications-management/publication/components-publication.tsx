@@ -415,7 +415,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     ] as DataTableColumn<Publication>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 {category_list.length > 0 && (
                     <SelectFilter

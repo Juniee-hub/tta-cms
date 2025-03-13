@@ -370,7 +370,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     ] as DataTableColumn<GetMainManagerContent>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 {/* <SearchFilter
                     onSearch={handleSearch}

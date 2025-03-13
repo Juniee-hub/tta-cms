@@ -429,7 +429,7 @@ const EmployeeAccessListTable = () => {
     ] as DataTableColumn<AuthInfo>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <SearchConditionFilter

@@ -116,7 +116,7 @@ const ComponentsAnnouncementsList = () => {
     ] as DataTableColumn<NoticeSiteShow>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <DataTableWrapper data={noticeSiteShows} columns={columns} paginationBool={false} />
 
             <Transition appear show={addContactModal} as={Fragment}>

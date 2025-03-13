@@ -353,7 +353,7 @@ const MajorEventListTable = () => {
     ] as DataTableColumn<StdSchedule>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <DataTableWrapper data={stdScheduleSites} columns={site_columns} paginationBool={false} />
             <Transition appear show={siteDisplayFlagModal} as={Fragment}>
                 <Dialog

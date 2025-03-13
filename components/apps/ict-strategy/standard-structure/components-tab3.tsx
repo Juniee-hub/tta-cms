@@ -272,7 +272,7 @@ const ComponentsTab3 = () => {
                                         <ModalTitle title={'키워드 별 상세 표준 정보 목록'} />
 
                                         {/* Filter and Search Section */}
-                                        <div className="panel mt-6">
+                                        <div className="panel mt-0">
                                             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                                 <SearchConditionFilter
                                                     label="검색 조건"

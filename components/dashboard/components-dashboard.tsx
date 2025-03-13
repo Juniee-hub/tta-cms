@@ -366,7 +366,7 @@ const ComponentsDashboardSales = () => {
     return (
         <>
             <div>
-                <div className="pt-5">
+                <div>
                     <div className="mb-6 grid grid-cols-2 gap-6">
                         <div className="panel">
                             <h4 className="mb-5 text-xl font-semibold dark:text-white-light">접속자 현황</h4>

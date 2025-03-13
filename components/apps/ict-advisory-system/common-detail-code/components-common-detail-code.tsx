@@ -135,7 +135,7 @@ const CommonDetailCodeListTable = () => {
     }, [sortStatus]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">

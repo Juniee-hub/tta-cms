@@ -421,7 +421,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     }, [files, setValue]);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <PreviouslyButton text="이전으로" onClick={handleBack} />
 

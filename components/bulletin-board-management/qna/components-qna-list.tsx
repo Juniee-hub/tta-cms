@@ -86,6 +86,8 @@ const ComponentsQAndAList = () => {
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
+    const [isExistAnswer, setIsExistAnswer] = useState(false);
+
     const {
         handleSubmit,
         formState: { errors },
@@ -149,6 +151,7 @@ const ComponentsQAndAList = () => {
     };
 
     const handleClickEditButton = async (boardId: number) => {
+        setIsExistAnswer(false);
         try {
             const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
             const answer = answersResponse.find((answer) => answer.answerId === Math.max(...answersResponse.map((a) => a.answerId)));
@@ -157,6 +160,7 @@ const ComponentsQAndAList = () => {
             console.log(answersResponse);
 
             if (boardDetails && answersResponse.length > 0) {
+                setIsExistAnswer(true);
                 setFormData({
                     ...defaultParams,
                     ...boardDetails,
@@ -166,6 +170,7 @@ const ComponentsQAndAList = () => {
                 setIsEdit(true);
             } else {
                 // 답변이 없는 경우
+                setIsExistAnswer(false);
                 setFormData({
                     ...defaultParams,
                     ...boardDetails,
@@ -356,33 +361,44 @@ const ComponentsQAndAList = () => {
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
-            accessor: 'action',
-            title: '답변달기',
-            width: 125,
-            textAlign: 'center',
-            render: (row) => (
-                <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />
-            ),
-        },
-        {
-            accessor: 'action1',
+            accessor: 'manage',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
-                <DeleteButton
-                    text="삭제"
-                    onClick={() => {
-                        setSelectedBoardId(row.boardId);
-                        setIsDeleteModalOpen(true);
-                    }}
-                />
+                <div className="flex justify-center gap-2">
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedBoardId(row.boardId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
+                    {row.processStatus === '답변완료' ? 
+                        <EditButton text="답변확인" onClick={() => handleClickEditButton(row.boardId)} /> : 
+                        <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />}
+                </div>
             ),
         },
+        // {
+        //     accessor: 'action1',
+        //     title: '관리',
+        //     width: 100,
+        //     textAlign: 'center',
+        //     render: (row) => (
+        //         <DeleteButton
+        //             text="삭제"
+        //             onClick={() => {
+        //                 setSelectedBoardId(row.boardId);
+        //                 setIsDeleteModalOpen(true);
+        //             }}
+        //         />
+        //     ),
+        // },
     ] as any;
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
@@ -468,6 +484,7 @@ const ComponentsQAndAList = () => {
                                                 setValue('answer', e.target.value);
                                             }}
                                             required
+                                            disabled={isExistAnswer}
                                         />
 
                                         <FormField.FileAttachmentForm
@@ -476,12 +493,18 @@ const ComponentsQAndAList = () => {
                                             activeDeleteFile={activeDeleteFile}
                                             setActiveDeleteFile={setActiveDeleteFile}
                                             handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                            readOnly={isExistAnswer}
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {setIsUpdateModalOpen(true)}} />}
-                                            {!isEdit && <CreateFormButton text="등록" type="button" onClick={() => {setIsCreateModalOpen(true)}} />}
+                                            {!isExistAnswer && (
+                                                <>
+                                                    {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {setIsUpdateModalOpen(true)}} />}
+                                                    {!isEdit && <CreateFormButton text="답변등록" type="button" onClick={() => {setIsCreateModalOpen(true)}} />}
+                                                </>
+                                            )}
+                                            
                                         </div>
                                     </form>
                                 </Dialog.Panel>

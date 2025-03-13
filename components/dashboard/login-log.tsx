@@ -56,7 +56,7 @@ const LoginHistoryTable = () => {
     ] as DataTableColumn<LoginLog>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <h4 className="mb-5 text-xl font-semibold dark:text-white-light">로그인 이력</h4>
             <DataTableWrapper data={recordsData} columns={columns} paginationBool={false}/>
         </div>

@@ -146,7 +146,7 @@ const AdvisoryStandard = () => {
 
     return (
         <>
-            <div className="panel mt-6">
+            <div className="panel mt-0">
                 <div className="mt-6">
                     <DataTableWrapper columns={columns} data={contentCodes} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 

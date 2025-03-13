@@ -278,7 +278,7 @@ const SiteManagerListTable = () => {
 
     return (
         <>
-            <div className="panel mt-6">
+            <div className="panel mt-0">
                 <DataTableWrapper data={contentCodes} columns={site_columns} paginationBool={false} />
 
                 <Transition appear show={SiteManageModal} as={Fragment}>

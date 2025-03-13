@@ -577,7 +577,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     return (
         <>
-            <div className="panel mt-6">
+            <div className="panel mt-0">
                 <div className="mb-5 flex items-center">
                     <button type="button" className=" btn btn-outline-dark text-nowrap" onClick={() => handleBack()}>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="bi bi-arrow-left-short" viewBox="0 0 16 16">

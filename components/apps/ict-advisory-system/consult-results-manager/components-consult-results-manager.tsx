@@ -732,7 +732,7 @@ const AppConsultResultManagerListTable = () => {
 
     return (
         <>
-            <div className="panel mt-6">
+            <div className="panel mt-0">
                 <>
                     <div className="mb-6 gap-6 md:flex">
                         {/* 왼쪽 검색 필터 영역 (3) */}

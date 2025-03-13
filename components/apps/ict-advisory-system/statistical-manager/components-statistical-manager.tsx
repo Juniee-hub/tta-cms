@@ -144,7 +144,7 @@ const StatisticalManagerListTable = () => {
     
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <>
                 <StatisticsSearchFilter onSearch={() => {}} onReset={() => {}}>
 

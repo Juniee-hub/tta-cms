@@ -194,14 +194,15 @@ export const FormField = {
 
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
+                {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
+                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
                     <input
                         className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''} ${bgColor}`}
-                        {...props}
+                        // {...props}
                         value={props.value || ''}
                         onChange={handleChange}
                         onKeyPress={handleKeyPress}
@@ -217,7 +218,7 @@ export const FormField = {
         );
     },
 
-    TextArea: ({ label, error, className = '', maxLength, required, count = true, rows = 3, minWidth = 'min-w-[6.25rem]', ...props }: TextAreaFieldProps) => {
+    TextArea: ({ label, error, className = '', maxLength, required, count = true, rows = 3, minWidth = 'min-w-[6.25rem]', disabled, ...props }: TextAreaFieldProps) => {
         const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -236,13 +237,14 @@ export const FormField = {
 
         return (
             <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
+                {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
+                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
                     <textarea
-                        className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                        className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''} ${disabled ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
                         {...props}
                         value={props.value || ''}
                         onChange={handleChange}
@@ -416,7 +418,8 @@ export const FormField = {
         return (
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                    <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
+                    {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
+                    <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
                         {label}
                         {required && <RequiredMark />}
                     </label>
@@ -441,7 +444,8 @@ export const FormField = {
 
                 {files.length > 0 && (
                     <div className={`mb-4 items-start gap-4 text-sm sm:flex ${className}`}>
-                        <div className={`${minWidth} shrink-0 md:pt-2`}></div>
+                        {/* <div className={`${minWidth} shrink-0 md:pt-2`}></div> */}
+                        // {/* <div className={`${minWidth} font-semibold shrink-0 md:pt-2`}></div> */}
                         <div className="flex flex-wrap items-center gap-2">
                             {files.map((file, index) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
@@ -517,7 +521,8 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
+                {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
+                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -559,7 +564,8 @@ export const FormField = {
     }: DatePickerPeriodFieldProps) => {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
+                {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
+                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -605,7 +611,8 @@ export const FormField = {
     }: DatePickerFieldProps) => {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
-                <label className={`${minWidth} shrink-0 md:pt-2`}>
+                {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
+                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -732,7 +739,8 @@ export const FormField = {
         return (
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                    <label className={`${minWidth} shrink-0 md:pt-2`}>
+                    {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
+                    <label className={`${minWidth} font-semibold shrink-0 md:pt-2`}>
                         {label}
                         {required && <span className="ml-1 text-red-500">*</span>}
                     </label>
@@ -745,7 +753,7 @@ export const FormField = {
                                 id="attachment"
                                 placeholder={placeholder}
                                 value={files.length > 0 ? (showFileName ? files.map((file) => file.fileName || file.name).join(', ') : files.length + '개의 파일이 선택됨') : placeholder}
-                                readOnly
+                                // readOnly
                                 className={`form-input rounded-md rounded-r-md ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
                             />
                         </div>
@@ -753,7 +761,8 @@ export const FormField = {
                     </div>
                 </div>
                 <div className={`mb-4 items-start justify-start gap-4 sm:flex ${className}`}>
-                    <div className={`${minWidth} shrink-0 md:pt-2`}></div>
+                    {/* <div className={`${minWidth} shrink-0 md:pt-2`}></div> */}
+                    <div className={`${minWidth} font-semibold shrink-0 md:pt-2`}></div>
                     <div className="flex flex-wrap items-center gap-2">
                         {files.length > 0 &&
                             !showFileName &&
@@ -864,7 +873,7 @@ export const FormField = {
                                 type="text"
                                 placeholder="현재 등록된 파일이 없습니다."
                                 value={files?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
-                                readOnly
+                                // readOnly
                                 className={`form-input rounded-md rounded-r-md ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
                             />
                             {/* {!readOnly && (files || imagePreview) && <FileDeleteButton text="삭제" onClick={handleRemoveFile} />} */}

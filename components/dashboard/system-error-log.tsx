@@ -103,7 +103,7 @@ const SystemErrorLogTable = () => {
     ] as DataTableColumn<SystemErrorLog>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <h4 className="mb-5 text-xl font-semibold dark:text-white-light">시스템 에러 로그</h4>
 
             <DataTableWrapper data={recordsData} columns={columns} paginationBool={false} />

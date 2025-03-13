@@ -485,7 +485,7 @@ const MainBannerListTable = () => {
     ] as DataTableColumn<Banner>[];
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <ButtonFilter
                     label="배너그룹"
