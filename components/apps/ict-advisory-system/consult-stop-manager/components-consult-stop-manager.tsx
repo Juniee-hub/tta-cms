@@ -290,7 +290,7 @@ const CompanyListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadInterruptionCnsutExcel()} />}>
                     <SelectFilter
                         label="자문연도"
                         value={filters.year}
@@ -306,9 +306,7 @@ const CompanyListTable = () => {
                     />
                     <TextFilter label="자문주제" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="자문주제 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
-                <div className="mb-4 flex items-center justify-end">
-                    <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadInterruptionCnsutExcel()} />
-                </div>
+                
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal} as={Fragment}>

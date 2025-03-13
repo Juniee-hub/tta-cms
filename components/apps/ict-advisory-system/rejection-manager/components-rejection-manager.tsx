@@ -220,7 +220,21 @@ const RejectionManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                    additionalComponent={
+                        <div className="flex items-center justify-end gap-2">
+                            <SecondaryFormButton
+                                type="button"
+                                text="엑셀 다운로드"
+                                onClick={() => {
+                                    fetchUnsubscribeMembersDownloadExcelData();
+                                }}
+                            />
+                            <RegisterButton onClick={handleUpdateUnsubscribe} />
+                            <UpdateFormButton type="button" text="해제" onClick={handleUpdateSubscribe} />
+                        </div>
+                    }
+                >
                     <FormField.Select
                         label="담당관리자"
                         name="type"
@@ -237,17 +251,6 @@ const RejectionManagerListTable = () => {
                     <TextFilter label="이메일" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
 
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <SecondaryFormButton
-                        type="button"
-                        text="엑셀 다운로드"
-                        onClick={() => {
-                            fetchUnsubscribeMembersDownloadExcelData();
-                        }}
-                    />
-                    <RegisterButton onClick={handleUpdateUnsubscribe} />
-                    <UpdateFormButton type="button" text="해제" onClick={handleUpdateSubscribe} />
-                </div>
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>
         </div>

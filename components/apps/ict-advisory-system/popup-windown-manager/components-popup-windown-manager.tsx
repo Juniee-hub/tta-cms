@@ -420,7 +420,7 @@ const PopupWindownManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleCreateClick} />}>
                     <ButtonFilter
                         label="게시상태"
                         value={filters.activeFlag}
@@ -449,7 +449,6 @@ const PopupWindownManagerListTable = () => {
                     />
                 </SearchFilter>
 
-                <RegisterButton onClick={handleCreateClick} />
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal2} as={Fragment}>

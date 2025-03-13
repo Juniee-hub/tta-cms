@@ -539,9 +539,9 @@ const DataRoomListTable = () => {
         <>
             <div className="panel mt-0">
                 <>
-                    <TabGroup className="panel" onChange={(index) => setActiveTab(index)}>
+                    <TabGroup className="" onChange={(index) => setActiveTab(index)}>
                         <div className="margin-top overflow-x-auto">
-                            <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
+                            <TabList className="mt-0 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
                                 {menuTabs.map((item, i) => (
                                     <Tab as={Fragment} key={`tab-ict-${i}`}>
                                         {({ selected }) => (
@@ -560,7 +560,7 @@ const DataRoomListTable = () => {
                         <TabPanels>
                             <TabPanel>
                                 <div className="mt-6">
-                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleCreateClick} />}>
                                         <SearchConditionFilter
                                             label="검색 조건"
                                             searchType={filters.searchType}
@@ -574,8 +574,6 @@ const DataRoomListTable = () => {
                                             onKeyPress={handleKeyPress}
                                         />
                                     </SearchFilter>
-
-                                    <RegisterButton onClick={handleCreateClick} />
 
                                     <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                                 </div>
@@ -583,7 +581,7 @@ const DataRoomListTable = () => {
 
                             <TabPanel>
                                 <div className="mt-6">
-                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleCreateClick} />}>
                                         <SearchConditionFilter
                                             label="검색 조건"
                                             searchType={filters.searchType}
@@ -597,8 +595,6 @@ const DataRoomListTable = () => {
                                             onKeyPress={handleKeyPress}
                                         />
                                     </SearchFilter>
-
-                                    <RegisterButton onClick={handleCreateClick} />
 
                                     <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                                 </div>

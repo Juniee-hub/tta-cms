@@ -561,7 +561,7 @@ const ServeyManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleClickCreateSurvey()} />}>
                     <TextFilter
                         label="설문제목"
                         value={filters.keyword}
@@ -570,12 +570,6 @@ const ServeyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                {/* <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={(row) => handleClickCreateSurvey()}>
-                        등록
-                    </button>
-                </div> */}
-                <RegisterButton onClick={() => handleClickCreateSurvey()} />
 
                 <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 

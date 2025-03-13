@@ -333,7 +333,7 @@ const AnnouncementListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilter}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilter} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
                     <ButtonFilter
                         label="허용/차단"
                         value={filters.searchType}
@@ -352,8 +352,6 @@ const AnnouncementListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <RegisterButton onClick={handleRegisterClick} />
 
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 

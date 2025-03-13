@@ -455,7 +455,14 @@ const TermsConditionsManagerTab = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                    additionalComponent={
+                        <RegisterButton onClick={() => {
+                            setModal(true);
+                            console.log(pastPoliciesData);
+                        }} />
+                    }
+                >
                     <ButtonFilter
                         label="구분"
                         value={filters.type}
@@ -523,13 +530,6 @@ const TermsConditionsManagerTab = () => {
                         }}
                     />
                 </SearchFilter>
-
-                <RegisterButton
-                    onClick={() => {
-                        setModal(true);
-                        console.log(pastPoliciesData);
-                    }}
-                />
 
                 <DataTableWrapper columns={columns} data={policiesData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 

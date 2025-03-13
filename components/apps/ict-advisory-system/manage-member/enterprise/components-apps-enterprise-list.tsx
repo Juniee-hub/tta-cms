@@ -468,7 +468,20 @@ const EnterpriseListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                    additionalComponent={
+                        <div className="mb-4 flex items-center justify-end gap-2">
+                            <ListFormButton
+                                text={notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
+                                onClick={() => {
+                                    setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
+                                    setPage(1);
+                                }}
+                            />
+                            <SecondaryFormButton text="다운로드" onClick={handleDownload} />
+                        </div>
+                    }
+                >
                     <TextFilter
                         label="기업명"
                         value={filters.compName}
@@ -486,17 +499,6 @@ const EnterpriseListTable = () => {
                         minWidth="min-w-[7.00rem]"
                     />
                 </SearchFilter>
-
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <ListFormButton
-                        text={notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
-                        onClick={() => {
-                            setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
-                            setPage(1);
-                        }}
-                    />
-                    <SecondaryFormButton text="다운로드" onClick={handleDownload} />
-                </div>
 
                 <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 

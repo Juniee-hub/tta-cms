@@ -684,11 +684,9 @@ const PermissionsManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
                     <TextFilter label="권한명" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="권한명 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
-
-                <RegisterButton onClick={handleRegisterClick} />
 
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
 

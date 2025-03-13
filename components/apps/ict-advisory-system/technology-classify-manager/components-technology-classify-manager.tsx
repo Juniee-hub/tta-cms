@@ -763,7 +763,7 @@ const TechnologyClassifyManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleClickCreate()} />}>
                     <TextFilter
                         label="기술분류명"
                         value={filters.keyword}
@@ -772,8 +772,9 @@ const TechnologyClassifyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <RegisterButton onClick={() => handleClickCreate()} />
+                
                 <DataTableWrapper columns={columns} data={techCatesList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+                
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog
                         as="div"

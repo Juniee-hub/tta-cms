@@ -810,13 +810,24 @@ const ConsultScheduleListTable = () => {
                             <CreateFormButton type="button" text="담당관리자" />
                             <ListFormButton type="button" text="연도별" />
                             <ListFormButton type="button" text="월별" />
-                        </div> */}
+                            </div> */}
+                        <div className="flex flex-row justify-between">
+                            <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
+                            <div className="flex gap-2">
+                                <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
+                                <CreateFormButton
+                                    type="button"
+                                    text="자문 일정 추가"
+                                    onClick={() => {
+                                        setModal(true);
+                                        handleInitCnsutSchedule();
+                                    }}
+                                />
+                            </div>
+                        </div>
                     </div>
 
                     <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
-                </div>
-                <div className="my-4">
-                    <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
                 </div>
 
                 {viewList && (
@@ -921,17 +932,6 @@ const ConsultScheduleListTable = () => {
                         />
                     </div>
                 )}
-                <div className="mt-4 flex justify-end gap-2">
-                    <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
-                    <CreateFormButton
-                        type="button"
-                        text="자문 일정 추가"
-                        onClick={() => {
-                            setModal(true);
-                            handleInitCnsutSchedule();
-                        }}
-                    />
-                </div>
             </div>
 
             <Transition appear show={modal2} as={Fragment}>

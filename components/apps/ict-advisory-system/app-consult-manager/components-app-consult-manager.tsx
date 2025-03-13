@@ -1041,7 +1041,7 @@ const AppConsultManagerListTable = () => {
                     <div className="mb-6 gap-6 md:flex">
                         {/* 왼쪽 검색 필터 영역 (3) */}
                         <div className="md:w-3/4">
-                            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExcel()} />}>
                                 <div className="flex flex-col gap-1 md:flex-row md:items-center">
                                     <label className="mb-0 w-28 text-body-sm md:text-body-md">자문연도</label>
                                     <select className="form-select flex-1" value={filters.cnsutDate} onChange={(e) => setFilters({ ...filters, cnsutDate: e.target.value })}>
@@ -1079,9 +1079,6 @@ const AppConsultManagerListTable = () => {
                         <AdvisoryStatus cnsutsAppStatistics={cnsutsAppStatistics} filters={filters} />
                     </div>
 
-                    <div className="mb-4 flex items-center justify-end">
-                        <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExcel()} />
-                    </div>
                     <DataTableWrapper columns={columns} data={cnsutAppList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>
             </div>

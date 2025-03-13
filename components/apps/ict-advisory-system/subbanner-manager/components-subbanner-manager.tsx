@@ -19,6 +19,10 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
+
+
 
 const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     bannerId: 0,
@@ -30,6 +34,11 @@ const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     displayOrder: 1,
     imageInfoList: [],
     deleteFileIds: [],
+};
+
+const defaultFilters = {
+    title: '',
+    url: '',
 };
 
 const SubbannerManagerListTable = () => {
@@ -153,10 +162,7 @@ const SubbannerManagerListTable = () => {
     });
 
     const resetFilters = () => {
-        setFilters({
-            title: '',
-            url: '',
-        });
+        setFilters(defaultFilters);
         setPage(1);
         fetchGetBanners();
     };
@@ -286,6 +292,7 @@ const SubbannerManagerListTable = () => {
             // setErrors({});
         }, 200);
     };
+    
 
     useEffect(() => {
         fetchGetBanners();
@@ -313,61 +320,12 @@ const SubbannerManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <div className="mb-5">
-                    <div className="flex flex-wrap gap-4">
-                        <button type="button" className={`tta-btn tta-btn--md ${showFilters ? 'tta-btn-open' : 'tta-btn-secondary'}`} onClick={() => setShowFilters(!showFilters)}>
-                            <IconFilter />
-                            {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                        </button>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleCreate} />}>
+                    <TextFilter label="제목" placeholder="제목 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} onKeyPress={handleKeyPress} />
 
-                        {showFilters && (
-                            <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                                        <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">제목</label>
-                                        <input
-                                            type="text"
-                                            className="form-input flex-1"
-                                            value={filters.title}
-                                            onChange={(e) => setFilters({ ...filters, title: e.target.value })}
-                                            onKeyPress={handleKeyPress}
-                                            placeholder="제목 검색어 입력"
-                                        />
-                                    </div>
+                    <TextFilter label="URL" placeholder="URL 검색어 입력" value={filters.url} onChange={(value) => setFilters({ ...filters, url: value })} onKeyPress={handleKeyPress} />
+                </SearchFilter>
 
-                                    <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                                        <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">URL</label>
-                                        <input
-                                            type="text"
-                                            className="form-input flex-1"
-                                            value={filters.url}
-                                            onChange={(e) => setFilters({ ...filters, url: e.target.value })}
-                                            onKeyPress={handleKeyPress}
-                                            placeholder="URL 검색어 입력"
-                                        />
-                                    </div>
-
-                                    <div className="mt-4 flex justify-end gap-2">
-                                        <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                            초기화
-                                        </button>
-                                        <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                            </svg>
-                                            검색
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                <RegisterButton onClick={handleCreate} />
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal} as={Fragment}>

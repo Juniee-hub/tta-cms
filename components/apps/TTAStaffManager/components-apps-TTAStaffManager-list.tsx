@@ -488,7 +488,7 @@ const TTAStaffManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleOpenListNone()} />}>
                     <SearchConditionFilter
                         searchType={filters.searchType}
                         keyword={filters.keyword}
@@ -498,8 +498,6 @@ const TTAStaffManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <RegisterButton onClick={() => handleOpenListNone()} />
 
                 <DataTableWrapper data={users} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

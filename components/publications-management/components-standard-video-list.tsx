@@ -365,7 +365,7 @@ const ComponentsStandardVideoList = () => {
 
     return (
         <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
                 <SelectFilter
                     label="분류"
                     value={filters.videoType}
@@ -379,8 +379,6 @@ const ComponentsStandardVideoList = () => {
 
                 <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
             </SearchFilter>
-
-            <RegisterButton onClick={handleRegisterClick} />
 
             <DataTableWrapper data={videos} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

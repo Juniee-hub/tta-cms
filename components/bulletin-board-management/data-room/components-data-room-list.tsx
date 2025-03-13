@@ -385,7 +385,7 @@ const ComponentsDataRoomList = () => {
 
     return (
         <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openRegisterForm} />}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
                     keyword={filters.keyword}
@@ -400,8 +400,6 @@ const ComponentsDataRoomList = () => {
                     onEndDateChange={(value) => setEndDate(new Date(value))}
                 />
             </SearchFilter>
-
-            <RegisterButton onClick={openRegisterForm} />
 
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

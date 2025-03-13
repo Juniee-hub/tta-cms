@@ -420,7 +420,7 @@ const UtilizationMap = () => {
     return (
         <>
             <div className="panel mt-0">
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
                     <SearchConditionFilter 
                         label="검색 조건"
                         searchType={filters.searchType}
@@ -431,7 +431,6 @@ const UtilizationMap = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <RegisterButton onClick={handleRegisterClick} />
 
                 <DataTableWrapper data={utilizationmaps} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
                 

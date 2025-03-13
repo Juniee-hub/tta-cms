@@ -357,7 +357,14 @@ const SendingMailTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                    additionalComponent={
+                        <div className="flex items-center justify-end gap-2">
+                            <SecondaryFormButton type="button" text="메일 템플릿 관리" onClick={() => setTemplateModal(true)} />
+                            <SecondaryFormButton type="button" text="메일 발송 예약" onClick={() => handleClickSendMail()} disabled={checkedMembers?.length === 0} />
+                        </div>
+                    }
+                >
                     <ButtonFilter
                         label="구분"
                         value={filters.isCompany}
@@ -418,8 +425,8 @@ const SendingMailTable = () => {
                         onKeyPress={handleKeyPress}
                     />
 
-                    <div className="flex items-center gap-4">
-                        <label className="w-[6.25rem] pt-2 font-bold">활동분야</label>
+                    <div className="flex items-start gap-4">
+                        <label className="w-[6.25rem] pt-4 font-bold">활동분야</label>
                         <div className="w-full flex-1">
                             <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
                                 <div className="flex flex-wrap gap-4 md:gap-6">
@@ -503,11 +510,6 @@ const SendingMailTable = () => {
                         </div>
                     </div>
                 </SearchFilter>
-
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <SecondaryFormButton type="button" text="메일 템플릿 관리" onClick={() => setTemplateModal(true)} />
-                    <SecondaryFormButton type="button" text="메일 발송 예약" onClick={() => handleClickSendMail()} disabled={checkedMembers?.length === 0} />
-                </div>
 
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>

@@ -292,6 +292,7 @@ export default function TreeMenu() {
                                 <RegisterButton
                                     text="하위 코드 등록"
                                     onClick={() => { setIsRegisterModalOpen(true) }}
+                                    className="mb-4 flex items-center justify-end"
                                 />
 
                                 <div className="border border-gray-300 p-4">

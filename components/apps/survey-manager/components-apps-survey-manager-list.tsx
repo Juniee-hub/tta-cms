@@ -731,7 +731,7 @@ const SurveyManager = () => {
     return (
         <>
             <div className="panel mt-0">
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openAddDialog} />}>
                     <SelectFilter
                         label="구분"
                         value={filters.category}
@@ -757,7 +757,6 @@ const SurveyManager = () => {
                     <TextFilter label="설문명" value={filters.surveyName} onChange={(value) => setFilters({ ...filters, surveyName: value })} placeholder="설문명 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
 
-                <RegisterButton onClick={openAddDialog} />
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={showDialog} as={Fragment}>

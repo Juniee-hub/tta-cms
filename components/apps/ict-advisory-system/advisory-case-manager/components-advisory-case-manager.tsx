@@ -448,7 +448,7 @@ const AdvisoryCaseManagerListTable = () => {
 
     return (
         <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
                 <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 입력" onKeyPress={handleKeyPress} />
                 <TextFilter label="업체명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="업체명 입력" onKeyPress={handleKeyPress} />
                 <TextFilter label="내용" value={filters.content} onChange={(value) => setFilters({ ...filters, content: value })} placeholder="내용 입력" onKeyPress={handleKeyPress} />
@@ -460,10 +460,6 @@ const AdvisoryCaseManagerListTable = () => {
                     onKeyPress={handleKeyPress}
                 />
             </SearchFilter>
-
-            <div className="px-4">
-                <RegisterButton onClick={handleRegisterClick} />
-            </div>
 
             <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 {caseManagementData.map((caseItem) => (

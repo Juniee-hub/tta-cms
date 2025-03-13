@@ -327,7 +327,7 @@ const IPblockManagerListTable = () => {
 
     return (
         <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleOpen} text="등록" />}>
                 <ButtonFilter
                     label="허용/차단"
                     value={filters.permitFlag}
@@ -351,8 +351,6 @@ const IPblockManagerListTable = () => {
                     onKeyPress={handleKeyPress}
                 />
             </SearchFilter>
-
-            <RegisterButton onClick={handleOpen} text="등록" />
 
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

@@ -279,7 +279,7 @@ const FAQListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
                     <SearchConditionFilter
                         searchType={filters.keyword}
                         keyword={filters.keyword}
@@ -289,10 +289,6 @@ const FAQListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <RegisterButton onClick={handleRegisterClick} />
-                </div>
 
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 

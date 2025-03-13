@@ -385,7 +385,7 @@ const ComponentsFaqList = () => {
 
     return (
         <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => setOpenModal(true)} />}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
                     keyword={filters.keyword}
@@ -400,8 +400,6 @@ const ComponentsFaqList = () => {
                     onEndDateChange={(value) => setEndDate(new Date(value))}
                 />
             </SearchFilter>
-
-            <RegisterButton onClick={() => setOpenModal(true)} />
 
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

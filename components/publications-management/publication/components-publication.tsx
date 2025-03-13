@@ -415,8 +415,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     ] as DataTableColumn<Publication>[];
 
     return (
-        <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+        <div className="">
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={onOpenModalCreate} />}>
                 {category_list.length > 0 && (
                     <SelectFilter
                         label="구분"
@@ -437,8 +437,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                     onKeyPress={handleKeyPress}
                 />
             </SearchFilter>
-
-            <RegisterButton onClick={onOpenModalCreate} />
 
             <DataTableWrapper data={publications} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

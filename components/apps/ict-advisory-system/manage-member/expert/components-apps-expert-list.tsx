@@ -681,7 +681,21 @@ const ExpertListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                    additionalComponent={
+                        <div className="mb-4 flex items-center justify-end gap-2">
+                            <ListFormButton
+                                type="button"
+                                text={notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
+                                onClick={() => {
+                                    setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
+                                    setPage(1);
+                                }}
+                            />
+                            <SecondaryFormButton type="button" text="다운로드" onClick={handleDownload} />
+                        </div>
+                    }
+                >
                     <TextFilter label="성명" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="성명 검색어 입력" onKeyPress={handleKeyPress} />
 
                     <TextFilter label="아이디" value={filters.userId} onChange={(value) => setFilters({ ...filters, userId: value })} placeholder="아이디 검색어 입력" onKeyPress={handleKeyPress} />
@@ -694,18 +708,6 @@ const ExpertListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <ListFormButton
-                        type="button"
-                        text={notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
-                        onClick={() => {
-                            setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
-                            setPage(1);
-                        }}
-                    />
-                    <SecondaryFormButton type="button" text="다운로드" onClick={handleDownload} />
-                </div>
 
                 <DataTableWrapper columns={columns1} data={experts} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 

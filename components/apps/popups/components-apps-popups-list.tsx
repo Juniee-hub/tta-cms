@@ -422,11 +422,9 @@ const PopUpsListTable = () => {
 
     return (
         <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleOpenModalCreate} />}>
                 <TextFilter label="타이틀" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="타이틀 검색어 입력" onKeyPress={handleKeyPress} />
             </SearchFilter>
-
-            <RegisterButton onClick={handleOpenModalCreate} />
 
             <DataTableWrapper data={popups} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

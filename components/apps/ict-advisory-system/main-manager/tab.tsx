@@ -386,7 +386,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                     />
                 </SearchFilter> */}
 
-                <RegisterButton onClick={() => setModal(true)} />
+                <RegisterButton onClick={() => setModal(true)} className="mb-4 flex items-center justify-end"/>
 
                 <DataTableWrapper columns={columns} data={mainManagerData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 

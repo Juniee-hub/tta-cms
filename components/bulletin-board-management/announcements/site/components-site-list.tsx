@@ -415,9 +415,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     return (
         <div className="panel mt-0">
             <>
-                <PreviouslyButton text="이전으로" onClick={handleBack} />
-
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                    additionalComponent={
+                        <div className="flex gap-2">
+                            <PreviouslyButton text="이전으로" onClick={handleBack} />
+                            <RegisterButton onClick={openRegisterForm} />
+                        </div>
+                    }>
                     <SearchConditionFilter
                         searchType={filters.searchType}
                         keyword={filters.keyword}
@@ -432,8 +436,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         onEndDateChange={(value) => setEndDate(new Date(value))}
                     />
                 </SearchFilter>
-
-                <RegisterButton onClick={openRegisterForm} />
 
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
