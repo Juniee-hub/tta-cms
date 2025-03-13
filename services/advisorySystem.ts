@@ -100,6 +100,7 @@ import {
     GetSchedulesDetailRequestDTO,
     GetSelectCompCnstListRequestDTO,
     CreateScheduleRequestDTO,
+    UpdateScheduleRequestDTO,
     GetCnsutCompListRequestDTO,
     GetCnsutExpertsRequestDTO,
     GetCnsutAppRequestDTO,
@@ -351,6 +352,11 @@ export const useApiAdvisorySystem = () => {
 
     const postCreateSchedule = async (request: CreateScheduleRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/schedules/create-schedule`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateSchedule = async (request: UpdateScheduleRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-schedule`;
         return postData<any>(url, request);
     };
 
@@ -1435,5 +1441,6 @@ export const useApiAdvisorySystem = () => {
         deleteCode,
         updateCodeDisplayOrder,
         getPreviewImage,
+        postUpdateSchedule,
     };
 };

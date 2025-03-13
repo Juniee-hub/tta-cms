@@ -35,11 +35,12 @@ interface EditButtonProps {
     onClick: () => void;
     className?: string;
     text?: string;
+    disabled?: boolean;
 }
 
-const EditButton = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-primary' }: EditButtonProps) => {
+const EditButton = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-primary', disabled = false }: EditButtonProps) => {
     return (
-        <button onClick={onClick} className={className}>
+        <button onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>
         </button>
     );

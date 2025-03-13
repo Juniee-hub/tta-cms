@@ -31,6 +31,7 @@ import {
     GetCnsutAppRequestDTO,
     GetCnsutExpertsRequestDTO,
     UpdateCnsutStatusRequestDTO,
+    UpdateScheduleRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import {
     CnsutApps,
@@ -163,6 +164,8 @@ const AppConsultManagerListTable = () => {
     const [isApproveConsultModalOpen, setIsApproveConsultModalOpen] = useState(false);
     const [isApproveConsultManagerModalOpen, setIsApproveConsultManagerModalOpen] = useState(false);
     const [isCreateScheduleModalOpen, setIsCreateScheduleModalOpen] = useState(false);
+    const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
+    const [selectedSchedule, setSelectedSchedule] = useState<CnsutSchedules | null>(null);
 
     const [radioValue, setRadioValue] = useState('접수대기');
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -189,6 +192,7 @@ const AppConsultManagerListTable = () => {
         getDownloadCnsutExpertsRsltFile,
         postGetCnsutsAppStatistics,
         postDownloadCnsutExcel,
+        postUpdateSchedule,
     } = useApiAdvisorySystem();
 
     const cols = [
@@ -262,6 +266,20 @@ const AppConsultManagerListTable = () => {
             title: '진행상황',
             sortable: false,
             textAlign: 'center',
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <EditButton text="자문완료" onClick={() => {
+                        setSelectedSchedule(row);
+                        setIsUpdateScheduleModalOpen(true);
+                    }} disabled={row.progressStatus !== 822} />
+                </div>
+            ),            
         },
     ];
 
@@ -658,6 +676,22 @@ const AppConsultManagerListTable = () => {
         }
         setModal3(false);
         setSelectedExpert(null);
+    };
+
+    const UpdateSchedule = async (row: CnsutSchedules | null, status: number) => {
+        if (!row) return;
+        let reqDTO: UpdateScheduleRequestDTO = {
+            scheduleId: row.scheduleId,
+            progressStatus: status,
+        };
+        try {
+            const response = await postUpdateSchedule(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        fetchCnsutSchedules(selectedCnsutApp.cnsutId);
+        setSelectedSchedule(null);
+        setIsUpdateScheduleModalOpen(false);
     };
 
     const updateCnsutStatus = async (cnsutId: number, status: number, rejectReason: string | null) => {
@@ -2174,6 +2208,16 @@ const AppConsultManagerListTable = () => {
                 title="자문 일정 등록"
                 message="자문 일정을 등록하시겠습니까?"
                 buttonText2="등록"
+            />
+            {/* 자문일정 결과접수로 수정 확인 */}
+            <CheckModal
+                isOpen={isUpdateScheduleModalOpen}
+                onClose={() => setIsUpdateScheduleModalOpen(false)}
+                onConfirm={() => UpdateSchedule(selectedSchedule, 334)}
+                type="update"
+                title="자문 일정 결과접수로 수정"
+                message="자문 일정을 결과접수로 수정하시겠습니까?"
+                buttonText2="수정"
             />
         </>
     );

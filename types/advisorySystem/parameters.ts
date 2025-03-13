@@ -128,6 +128,11 @@ export interface CreateScheduleRequestDTO {
     expertId: string;
 }
 
+export interface UpdateScheduleRequestDTO {
+    scheduleId: number;
+    progressStatus: number;
+}
+
 export interface GetCnsutAppRequestDTO {
     cnsutId: number;
     compName: string;
