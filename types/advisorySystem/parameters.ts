@@ -348,7 +348,7 @@ export interface UpdateNoticeRequestDTO {
     title: string;
     content: string;
     deleteFileIds: number[];
-    showFlag: string;
+    potShowFlag: string;
 }
 
 export interface DeleteNoticeRequestDTO {

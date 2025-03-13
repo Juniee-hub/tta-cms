@@ -14,6 +14,7 @@ import { FileAttachmentButton, FileDeleteButton } from '@/components/common/butt
 import { UseFormSetValue } from 'react-hook-form';
 import { OptionSelectItem, selectStyles } from '@/utils/select';
 import { removeHtmlTags } from '@/lib/utils';
+import { FormColor } from '@/components/common/color/form-color';
 
 interface BaseFieldProps {
     label: string;
@@ -201,7 +202,7 @@ export const FormField = {
                 </label>
                 <div className="flex grow flex-col">
                     <input
-                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''} ${bgColor}`}
+                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? FormColor.readOnlyColor : ''} ${bgColor}`}
                         type={props.type}
                         id={props.id}
                         value={props.value || ''}
@@ -245,7 +246,7 @@ export const FormField = {
                 </label>
                 <div className="flex grow flex-col">
                     <textarea
-                        className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''} ${disabled ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                        className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? FormColor.readOnlyColor : ''} ${disabled ? FormColor.disabledColor : ''}`}
                         {...props}
                         value={props.value || ''}
                         onChange={handleChange}
@@ -339,7 +340,7 @@ export const FormField = {
                         </label>
                         <div className="flex grow flex-col">
                             <div
-                                className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                                className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${readOnly ? FormColor.readOnlyColor : ''}`}
                                 style={{ minHeight: '12rem' }}
                                 dangerouslySetInnerHTML={{
                                     __html: editorConfig?.initData?.replace(
@@ -755,7 +756,7 @@ export const FormField = {
                                 placeholder={placeholder}
                                 value={files.length > 0 ? (showFileName ? files.map((file) => file.fileName || file.name).join(', ') : files.length + '개의 파일이 선택됨') : placeholder}
                                 // readOnly
-                                className={`form-input rounded-md rounded-r-md ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                                className={`form-input rounded-md rounded-r-md ${readOnly ? FormColor.readOnlyColor : ''}`}
                             />
                         </div>
                         {files.length === 0 && <ErrorMessage message={error} />}
@@ -875,7 +876,7 @@ export const FormField = {
                                 placeholder="현재 등록된 파일이 없습니다."
                                 value={files?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
                                 // readOnly
-                                className={`form-input rounded-md rounded-r-md ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                                className={`form-input rounded-md rounded-r-md ${error ? 'border-red-500' : ''} ${readOnly ? FormColor.readOnlyColor : ''}`}
                             />
                             {/* {!readOnly && (files || imagePreview) && <FileDeleteButton text="삭제" onClick={handleRemoveFile} />} */}
                         </div>

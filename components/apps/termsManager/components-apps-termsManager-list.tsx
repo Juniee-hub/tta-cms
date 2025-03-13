@@ -19,6 +19,7 @@ import { CreatePrivacyPolicySchema, CreatePrivacyPolicyType, UpdatePrivacyPolicy
 import { Fragment, useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 const defaultValue = {
     privacyPolicyId: 0,
@@ -441,6 +442,7 @@ const TermsManagerListTable = () => {
                                                             initData: formData.content,
                                                         }}
                                                         minWidth="min-w-[7rem]"
+                                                        error={errors.content?.message}
                                                     />
                                                 </div>
                                             </div>
@@ -453,7 +455,8 @@ const TermsManagerListTable = () => {
                                                     }}
                                                 />
                                                 {/* {showEditForm ? <UpdateFormButton type="button" onClick={handleCreatePrivacy} /> : <CreateFormButton type="button" onClick={handleUpdatePrivacy} />} */}
-                                                {showEditForm ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                {showEditForm ? <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> :
+                                                 <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
                                             </div>
                                         </form>
                                     </div>

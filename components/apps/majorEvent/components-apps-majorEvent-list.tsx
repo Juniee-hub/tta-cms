@@ -389,17 +389,14 @@ const MajorEventListTable = () => {
                                                 <form onSubmit={onSubmit}>
                                                     <FormField.Input
                                                         label="사이트명"
-                                                        id="siteNameEng"
-                                                        value={formData.siteNameEng}
-                                                        onChange={(e) => {
-                                                            handleInputChange(e);
-                                                            setValue('siteNameEng', e.target.value);
-                                                        }}
-                                                        readOnly
-                                                        error={errors.siteNameEng?.message}
+                                                        id="siteNameKr"
+                                                        value={formData.siteNameKr}
                                                         required
+                                                        readOnly
                                                         maxLength={100}
+                                                        count={false}
                                                     />
+
                                                     <FormField.Radio
                                                         label="표출여부"
                                                         name="activeFlag"
@@ -510,9 +507,23 @@ const MajorEventListTable = () => {
                                     <ModalTitle title={`주요행사 상세`}/>
 
                                     <div className="">
-                                        <FormField.Input label="행사명" id="title" value={formDataSchedule.title} maxLength={100} readOnly/>
+                                        <FormField.Input
+                                            label="행사명"
+                                            id="title"
+                                            value={formDataSchedule.title}
+                                            maxLength={100}
+                                            readOnly
+                                            count={false}
+                                        />
 
-                                        <FormField.Input label="구분" id="relatedOrg" value={formDataSchedule.siteNameEng} readOnly maxLength={100} />
+                                        <FormField.Input
+                                            label="구분"
+                                            id="relatedOrg"
+                                            value={formDataSchedule.siteNameEng}
+                                            readOnly
+                                            maxLength={100}
+                                            count={false}
+                                        />
 
                                         <FormField.Radio
                                             label="표출여부"

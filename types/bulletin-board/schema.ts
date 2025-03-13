@@ -41,12 +41,12 @@ export const AnnouncementFormSchema = z.object({
         })
         .describe('표출여부'),
 
-    // content: z
-    //     .string({
-    //         required_error: '내용을 입력해주세요',
-    //     })
-    //     .min(1, { message: '내용을 입력해주세요' })
-    //     .describe('내용'),
+    content: z
+        .string({
+            required_error: '내용을 입력해주세요',
+        })
+        .min(1, { message: '내용을 입력해주세요' })
+        .describe('내용'),
 
     files: z.array(fileInstanceSchema).min(0, '파일 목록은 비어 있을 수 없습니다').default([]),
 });
@@ -57,7 +57,9 @@ export const AnnouncementUpdateFormSchema = z.object({
     // boardId: z.number().describe('boardId'),
     // siteCodeId: z.number().describe('siteCodeId'),
     title: z
-        .string()
+        .string({
+            required_error: '제목을 입력해주세요',
+        })
         .min(1, { message: '제목을 입력해주세요' })
         .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
@@ -73,12 +75,12 @@ export const AnnouncementUpdateFormSchema = z.object({
         })
         .describe('표출여부'),
 
-    // content: z
-    //     .string({
-    //         required_error: '내용을 입력해주세요',
-    //     })
-    //     .min(1, { message: '내용을 입력해주세요' })
-    //     .describe('내용'),
+    content: z
+        .string({
+            required_error: '내용을 입력해주세요',
+        })
+        .min(1, { message: '내용을 입력해주세요' })
+        .describe('내용'),
     files: z
         .array(z.union([fileInstanceSchema, storedFileSchema]))
         .min(0, '파일 목록은 비어 있을 수 없습니다')
@@ -124,7 +126,9 @@ export const FaqFormSchema = z.object({
 export const FaqUpdateFormSchema = z.object({
     boardId: z.number().describe('boardId').optional(),
     title: z
-        .string()
+        .string({
+            required_error: '제목을 입력해주세요',
+        })
         .min(1, { message: 'FAQ 제목은 필수 입력 항목입니다' })
         .max(200, { message: 'FAQ 제목은 200자 이하만 가능합니다' })
         .refine(oracleMaxLength(200), { message: 'FAQ 제목은 200자 이하만 가능합니다' })
@@ -137,7 +141,9 @@ export const FaqUpdateFormSchema = z.object({
     question: z.string().min(1, { message: 'FAQ 내용을 입력해주세요' }).describe('Q 내용'),
 
     answer: z
-        .string()
+        .string({
+            required_error: 'FAQ 답변 내용을 입력해주세요.',
+        })
         .min(1, { message: 'FAQ 답변 내용을 입력해주세요.' })
         .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
         .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
@@ -154,7 +160,9 @@ export const FaqUpdateFormSchema = z.object({
 //#region 수정 - QNA
 export const QnaCreateFormSchema = z.object({
     answer: z
-        .string()
+        .string({
+            required_error: 'Qna 답변 내용을 입력해주세요.',
+        })
         .min(1, { message: 'Qna 답변 내용을 입력해주세요.' })
         .max(1300, { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
         .refine(oracleMaxLength(1300), { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
@@ -165,13 +173,20 @@ export const QnaCreateFormSchema = z.object({
 //#region 등록 - 자료실
 export const DataRoomFormSchema = z.object({
     title: z
-        .string()
+        .string({
+            required_error: '제목을 입력해주세요',
+        })
         .min(1, { message: '제목을 입력해주세요' })
         .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
 
-    // content: z.string().min(1, { message: '내용을 입력해주세요' }).describe('자료설명'),
+    content: z
+        .string({
+            required_error: '내용을 입력해주세요',
+        })
+        .min(1, { message: '내용을 입력해주세요' })
+        .describe('내용'),
 
     files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
 });
@@ -181,12 +196,21 @@ export const DataRoomFormSchema = z.object({
 export const DataRoomUpdateFormSchema = z.object({
     // boardId: z.number().describe('boardId'),
     title: z
-        .string()
+        .string({
+            required_error: '제목을 입력해주세요',
+        })
         .min(1, { message: '제목을 입력해주세요' })
         .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
-    // content: z.string().min(1, { message: '내용을 입력해주세요' }).describe('자료설명'),
+
+    content: z
+        .string({
+            required_error: '내용을 입력해주세요',
+        })
+        .min(1, { message: '내용을 입력해주세요' })
+        .describe('내용'),
+
     files: z
         .array(z.union([fileInstanceSchema, storedFileSchema]))
         .min(1, '파일 목록은 비어 있을 수 없습니다')

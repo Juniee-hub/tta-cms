@@ -6,15 +6,13 @@ import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton } 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { Dialog, Transition } from '@headlessui/react';
-import { ModalTitle } from '@/components/common/title/modal-title';
-import { ModalCloseButton } from '@/components/common/title/modal-title';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import CheckModal from '@/components/common/modal/check-modal';
 import { GetMenusResponse } from '@/types/advisorySystem/types';
-import { parse } from 'path';
 
 interface Menus {
     menuId: number;
-    upMenuId: number;
+    upMenuId: number | null;
     menuName: string;
     accessAuthedFlag: string;
     displayOrder: number;
@@ -32,12 +30,11 @@ const defaultCreateFormData = {
     activeFlag: 'Y',
     menuUrl: '',
     content: '',
-
 }
 
 const defaultGetFormData: Menus = {
     menuId: 0,
-    upMenuId: 0,
+    upMenuId: null,
     menuName: '',
     displayOrder: 0,
     accessAuthedFlag: 'N',
@@ -52,33 +49,16 @@ type ActiveFlagType = 'Y' | 'N';
 
 export default function TreeMenu() {
     const { getMenus, createMenu, updateMenu, deleteMenu, updateMenuDisplayOrder } = useApiAdvisorySystem();
-    const [menuDataOriginal, setMenuDataOriginal] = useState<GetMenusResponse>({} as GetMenusResponse);
     const [menuData, setMenuData] = useState<Menus[]>([]);
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
     const [selectedMenu, setSelectedMenu] = useState<Menus | null>(null);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
-    const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
-    const [getFormData, setGetFormData] = useState(defaultGetFormData);
-
-    // 각 필드별 상태 추가
-    let cmsMenuId: number[] = []
-    let userMenuId: number[] = []
-
-    // const [upMenuId, setUpMenuId] = useState<string>('');
-    // const [menuId, setMenuId] = useState<string>('');
-    // const [menuName, setMenuName] = useState('');
-    // const [displayOrder, setDisplayOrder] = useState<string>('');
-    // const [accessAuthedFlag, setAccessAuthedFlag] = useState<ActiveFlagType>('Y');
-    // const [activeFlag, setActiveFlag] = useState<ActiveFlagType>('Y');
-    // const [menuUrl, setMenuUrl] = useState('');
-    // const [contentFlag, setContentFlag] = useState('');
-    // const [content, setContent] = useState('');
-
-    // 확인 모달 상태
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
+    const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
+    const [getFormData, setGetFormData] = useState(defaultGetFormData);
+    const [hasContentFlag, setHasContentFlag] = useState<string>('N');
     const toggleDropdown = useCallback((section: number) => {
         setOpenSections((prev) => ({
             ...prev,
@@ -87,63 +67,32 @@ export default function TreeMenu() {
     }, []);
 
     const buildTreeStructure = (codes: GetMenusResponse): Menus[] => {
-        // codeLevel 별로 코드 그룹화
-        const codesByLevel = new Map<number, Menus[]>();
-        
-        // 각 레벨별로 코드 분류
-        codes.cmsMenuList.forEach(code => {
-            if (!codesByLevel.has(code.upMenuId)) {
-                codesByLevel.set(code.upMenuId, []);
-            }
-            codesByLevel.get(code.upMenuId)?.push({ ...code, subMenus: [] });
-            cmsMenuId.push(code.menuId);
-        });
-        codes.userMenuList.forEach(code => {
-            if (!codesByLevel.has(code.upMenuId)) {
-                codesByLevel.set(code.upMenuId, []);
-            }
-            codesByLevel.get(code.upMenuId)?.push({ ...code, subMenus: [] });
-            userMenuId.push(code.menuId);
+        const menuMap: Record<number, Menus> = {};
+        const rootMenus: Menus[] = [];
+
+        [...codes.cmsMenuList, ...codes.userMenuList].forEach(menu => {
+            menuMap[menu.menuId] = { ...menu, subMenus: [] };
         });
 
-        // 최상위 레벨(1) 코드 가져오기
-        const rootCodes = codesByLevel.get(1) || [];
+        Object.values(menuMap).forEach(menu => {
+            if (menu.upMenuId !== null && menuMap[menu.upMenuId]) {
+                menuMap[menu.upMenuId].subMenus.push(menu);
+            } else {
+                rootMenus.push(menu);
+            }
+        });
 
-        // 각 레벨에 대해 부모-자식 관계 설정
-        for (let level = 2; level <= Math.max(...Array.from(codesByLevel.keys())); level++) {
-            const currentLevelCodes = codesByLevel.get(level) || [];
-            
-            currentLevelCodes.forEach(currentCode => {
-                if (currentCode.upMenuId) {
-                    // 모든 이전 레벨의 코드들 중에서 부모 찾기
-                    for (let parentLevel = 1; parentLevel < level; parentLevel++) {
-                        const parentLevelCodes = codesByLevel.get(parentLevel) || [];
-                        const parentCode = parentLevelCodes.find(p => p.menuId === currentCode.upMenuId);
-                        
-                        if (parentCode) {
-                            if (!parentCode.subMenus) {
-                                parentCode.subMenus = [];
-                            }
-                            parentCode.subMenus.push(currentCode);
-                            break;
-                        }
-                    }
-                }
-            });
-        }
-
-        // displayOrder로 정렬 (재귀적으로)
-        const sortByDisplayOrder = (codes: Menus[]) => {
-            codes.sort((a, b) => a.displayOrder - b.displayOrder);
-            codes.forEach(code => {
-                if (code.subMenus && code.subMenus.length > 0) {
-                    sortByDisplayOrder(code.subMenus);
+        const sortByDisplayOrder = (menus: Menus[]) => {
+            menus.sort((a, b) => a.displayOrder - b.displayOrder);
+            menus.forEach(menu => {
+                if (menu.subMenus.length > 0) {
+                    sortByDisplayOrder(menu.subMenus);
                 }
             });
         };
 
-        sortByDisplayOrder(rootCodes);
-        return rootCodes;
+        sortByDisplayOrder(rootMenus);
+        return rootMenus;
     };
 
     const fetchMenuData = async () => {
@@ -151,7 +100,6 @@ export default function TreeMenu() {
             const response = await getMenus();
             const treeStructure = buildTreeStructure(response);
             setMenuData(treeStructure);
-            setMenuDataOriginal(response);
         } catch (error) {
             console.error('Error fetching menu data:', error);
         }
@@ -161,24 +109,14 @@ export default function TreeMenu() {
         fetchMenuData();
     }, []);
 
-    // 메뉴 선택 시 필드값 설정
-    const handleSelectMenu = (code: Menus) => {
-        setSelectedMenu(code);
+    const handleSelectMenu = (menu: Menus) => {
+        setHasContentFlag('N');
 
-        toggleDropdown(code.menuId);
-        setCreateFormData({ ...createFormData, upMenuId: code.menuId.toString() });
-
-        setGetFormData({ ...getFormData, ...code });
-
-        // setUpMenuId(code.upMenuId?.toString() || '');
-        // setMenuName(code.menuName);
-        // setAccessAuthedFlag(code.accessAuthedFlag as ActiveFlagType);
-        // setActiveFlag(code.activeFlag as ActiveFlagType);
-        // setMenuId(code.menuId.toString());
-        // setDisplayOrder(code.displayOrder.toString());
-        // setMenuUrl(code.menuUrl);
-        // setContentFlag(code.contentFlag);
-        // setContent(code.content || '');
+        setSelectedMenu(menu);
+        setHasContentFlag(menu.contentFlag);
+        toggleDropdown(menu.menuId);
+        setCreateFormData({ ...createFormData, upMenuId: menu.menuId.toString() });
+        setGetFormData({ ...getFormData, ...menu });
     };
 
     const handleCreateMenu = async () => {
@@ -313,50 +251,28 @@ export default function TreeMenu() {
         }
     };
 
-    const renderMenu = (codes: Menus[]) =>
-        codes.map((code) => (
-            <li key={code.menuId} className="">
+    const renderMenu = (menus: Menus[]) =>
+        menus.map((menu) => (
+            <li key={menu.menuId} className="">
                 <div
                     className="flex cursor-pointer items-center rounded p-1 hover:bg-gray-200"
                     onClick={(e) => {
                         e.stopPropagation();
-                        handleSelectMenu(code);
+                        handleSelectMenu(menu);
                     }}
                 >
-                    {isOrderChangeable(code, menuData) && (
-                        <div className="flex mr-2">
-                            <button
-                                className="text-gray-500 hover:text-gray-700"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleUpdateDisplayOrder(code, 'up');
-                                }}
-                            >
-                                ↑
-                            </button>
-                            <button
-                                className="px-1 text-gray-500 hover:text-gray-700"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleUpdateDisplayOrder(code, 'down');
-                                }}
-                            >
-                                ↓
-                            </button>
-                        </div>
-                    )}
-                    {code.subMenus && code.subMenus.length > 0 && (
+                    {menu.subMenus.length > 0 && (
                         <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                            {openSections[code.menuId] ? '-' : '+'}
+                            {openSections[menu.menuId] ? '-' : '+'}
                         </span>
                     )}
-                    <span className={code.activeFlag === 'N' ? 'text-gray-400' : ''}>
-                        {code.menuName}
+                    <span className={menu.activeFlag === 'N' ? 'text-gray-400' : ''}>
+                        {menu.menuName}
                     </span>
                 </div>
-                {openSections[code.menuId] && code.subMenus && code.subMenus.length > 0 && (
+                {openSections[menu.menuId] && menu.subMenus.length > 0 && (
                     <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                        {renderMenu(code.subMenus)}
+                        {renderMenu(menu.subMenus)}
                     </ul>
                 )}
             </li>
@@ -367,56 +283,55 @@ export default function TreeMenu() {
             <>
                 <div className="flex h-[calc(100vh-160px)]">
                     <div className="min-w-[300px] w-1/5 border-r border-gray-300 bg-gray-50 py-4 max-h-full overflow-y-auto">
-                    <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
+                        <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
                     </div>
 
                     <div className="flex-1 max-h-full overflow-y-auto">
                         {selectedMenu ? (
                             <div className="flex-1 px-6">
-                                
                                 <RegisterButton
                                     text="하위 코드 등록"
-                                    onClick={() => {setIsRegisterModalOpen(true)}}
+                                    onClick={() => { setIsRegisterModalOpen(true) }}
                                 />
 
                                 <div className="border border-gray-300 p-4">
                                     <div className="mb-4 flex items-center">
-                                        <FormField.Input 
-                                            label="상위메뉴ID" 
-                                            name="upMenuId" 
-                                            value={getFormData.upMenuId} 
-                                            onChange={(e) => setGetFormData({ ...getFormData, upMenuId: parseInt(e.target.value) })} 
-                                            count={false} 
+                                        <FormField.Input
+                                            label="상위메뉴ID"
+                                            name="upMenuId"
+                                            value={getFormData.upMenuId?.toString() || ''}
+                                            onChange={(e) => setGetFormData({ ...getFormData, upMenuId: parseInt(e.target.value) })}
+                                            count={false}
                                         />
                                     </div>
 
                                     <div className="mb-4 flex items-center">
-                                        <FormField.Input 
-                                            label="메뉴ID" 
-                                            name="menuId" 
-                                            value={getFormData.menuId} 
-                                            readOnly 
-                                            count={false} 
+                                        <FormField.Input
+                                            label="메뉴ID"
+                                            name="menuId"
+                                            value={getFormData.menuId.toString()}
+                                            readOnly
+                                            count={false}
                                         />
                                     </div>
 
                                     <div className="mb-4 flex items-center">
-                                        <FormField.Input 
-                                            label="메뉴명" 
-                                            name="menuName" 
-                                            value={getFormData.menuName} 
-                                            onChange={(e) => setGetFormData({ ...getFormData, menuName: e.target.value })} 
-                                            count={false} 
+                                        <FormField.Input
+                                            label="메뉴명"
+                                            name="menuName"
+                                            value={getFormData.menuName}
+                                            onChange={(e) => setGetFormData({ ...getFormData, menuName: e.target.value })}
+                                            count={false}
                                         />
                                     </div>
 
                                     <div className="mb-4 flex items-center">
-                                        <FormField.Input 
-                                            label="표시 순서" 
-                                            name="displayOrder" 
-                                            value={getFormData.displayOrder} 
-                                            onChange={(e) => setGetFormData({ ...getFormData, displayOrder: parseInt(e.target.value) })} 
-                                            count={false} 
+                                        <FormField.Input
+                                            label="표시 순서"
+                                            name="displayOrder"
+                                            value={getFormData.displayOrder.toString()}
+                                            onChange={(e) => setGetFormData({ ...getFormData, displayOrder: parseInt(e.target.value) })}
+                                            count={false}
                                             readOnly
                                         />
                                     </div>
@@ -448,37 +363,39 @@ export default function TreeMenu() {
                                     </div>
 
                                     <div className="mb-4 flex items-center">
-                                        <FormField.Input 
-                                            label="메뉴URL" 
-                                            name="menuUrl" 
-                                            value={getFormData.menuUrl || ''} 
-                                            onChange={(e) => setGetFormData({ ...getFormData, menuUrl: e.target.value })} 
-                                            count={false} 
+                                        <FormField.Input
+                                            label="메뉴URL"
+                                            name="menuUrl"
+                                            value={getFormData.menuUrl || ''}
+                                            onChange={(e) => setGetFormData({ ...getFormData, menuUrl: e.target.value })}
+                                            count={false}
                                         />
                                     </div>
-
-                                    <div className="mb-4 flex items-center">
-                                        <FormField.WebEditor
-                                            label="콘텐츠"
+                                    
+                                    {hasContentFlag === 'Y' && (
+                                        // <div className="mb-4 flex items-center">
+                                            <FormField.WebEditor
+                                                label="콘텐츠"
                                             name="content"
                                             value={getFormData.content || ''}
                                             site="cnsut"
                                             editorConfig={{
                                                 id: 'content',
-                                                initData: getFormData.content || '',
-                                            }}
-                                        />
-                                    </div>
+                                                    initData: getFormData.content || '',
+                                                }}
+                                            />
+                                        // </div>
+                                    )}
+                                    
                                 </div>
 
-                                {/* Save Button */}
                                 <div className="mt-4 flex justify-end gap-2">
-                                    <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
-                                    <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
+                                    <DeleteFormButton text="삭제" onClick={() => { setIsDeleteModalOpen(true) }} />
+                                    <UpdateFormButton text="저장" onClick={() => { setIsUpdateModalOpen(true) }} />
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex-1 px-6">                        
+                            <div className="flex-1 px-6">
                                 <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
                                     <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
                                 </div>
@@ -487,7 +404,6 @@ export default function TreeMenu() {
                     </div>
                 </div>
 
-                
                 <Transition appear show={isRegisterModalOpen} as={Fragment}>
                     <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
                         <Transition.Child
@@ -518,19 +434,19 @@ export default function TreeMenu() {
                                         <ModalTitle title="하위 코드 등록" />
 
                                         <div className="pt-4 items-center">
-                                            <FormField.Input 
-                                                label="상위메뉴ID" 
+                                            <FormField.Input
+                                                label="상위메뉴ID"
                                                 name="upMenuIdForCreate"
-                                                value={createFormData.upMenuId} 
+                                                value={createFormData.upMenuId}
                                                 count={false}
                                                 readOnly
                                             />
 
-                                            <FormField.Input 
-                                                label="메뉴명" 
-                                                name="menuNameForCreate" 
-                                                value={createFormData.menuName} 
-                                                onChange={(e) => setCreateFormData({ ...createFormData, menuName: e.target.value })} 
+                                            <FormField.Input
+                                                label="메뉴명"
+                                                name="menuNameForCreate"
+                                                value={createFormData.menuName}
+                                                onChange={(e) => setCreateFormData({ ...createFormData, menuName: e.target.value })}
                                                 count={false}
                                             />
 
@@ -556,19 +472,19 @@ export default function TreeMenu() {
                                                 onChange={(value) => setCreateFormData({ ...createFormData, accessAuthedFlag: value as ActiveFlagType })}
                                             />
 
-                                            <FormField.Input 
-                                                label="메뉴URL" 
-                                                name="menuUrlForCreate" 
-                                                value={createFormData.menuUrl} 
-                                                onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })} 
+                                            <FormField.Input
+                                                label="메뉴URL"
+                                                name="menuUrlForCreate"
+                                                value={createFormData.menuUrl}
+                                                onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })}
                                                 count={false}
                                             />
 
-                                            <FormField.WebEditor 
-                                                label="콘텐츠" 
-                                                name="contentForCreate" 
-                                                value={createFormData.content || ''} 
-                                                onChange={(e) => setCreateFormData({ ...createFormData, content: e.target.value })} 
+                                            <FormField.WebEditor
+                                                label="콘텐츠"
+                                                name="contentForCreate"
+                                                value={createFormData.content || ''}
+                                                onChange={(e) => setCreateFormData({ ...createFormData, content: e.target.value })}
                                                 site="cnsut"
                                                 editorConfig={{
                                                     id: 'contentForCreate',
@@ -580,12 +496,12 @@ export default function TreeMenu() {
                                                 <ListFormButton
                                                     type="button"
                                                     text="목록"
-                                                    onClick={() => {}}
+                                                    onClick={() => { }}
                                                 />
                                                 <CreateFormButton
                                                     type="button"
                                                     text="등록"
-                                                    onClick={() => {setIsCreateModalOpen(true)}}
+                                                    onClick={() => { setIsCreateModalOpen(true) }}
                                                 />
                                             </div>
                                         </div>
@@ -596,11 +512,9 @@ export default function TreeMenu() {
                     </Dialog>
                 </Transition>
 
-                {/* 확인 모달들 */}
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />    
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
-
             </>
         </div>
     );

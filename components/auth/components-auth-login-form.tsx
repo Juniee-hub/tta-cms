@@ -6,7 +6,7 @@ import { useApiAuth } from '@/services/auth';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { setCookie } from 'nookies';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const ComponentsAuthLoginForm = () => {
     const router = useRouter();
@@ -14,6 +14,7 @@ const ComponentsAuthLoginForm = () => {
     const { postLogin } = useApiAuth();
     const [credentials, setCredentials] = useState({ username: '', password: '' });
     const [loginError, setLoginError] = useState<string>('');
+    const [isCapsLockOn, setIsCapsLockOn] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -53,6 +54,25 @@ const ComponentsAuthLoginForm = () => {
         }
     };
 
+    const handleKeyUp = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.nativeEvent instanceof KeyboardEvent) {
+            setIsCapsLockOn(e.nativeEvent.getModifierState('CapsLock'));
+        }
+    };
+
+    useEffect(() => {
+        const handleCapsLockWarning = (e: KeyboardEvent) => {
+            if (e instanceof KeyboardEvent) {
+                setIsCapsLockOn(e.getModifierState('CapsLock'));
+            }
+        };
+
+        window.addEventListener('keyup', handleCapsLockWarning);
+        return () => {
+            window.removeEventListener('keyup', handleCapsLockWarning);
+        };
+    }, []);
+
     return (
         <form className="space-y-5 dark:text-white" onSubmit={handleSubmit}>
             <div className="grid gap-1">
@@ -65,6 +85,7 @@ const ComponentsAuthLoginForm = () => {
                         placeholder="아이디를 입력해주세요."
                         value={credentials.username}
                         onChange={handleChange}
+                        onKeyUp={handleKeyUp}
                         className="form-input ps-10 placeholder:text-white-dark"
                     />
                     <span className="absolute start-4 top-1/2 -translate-y-1/2">
@@ -80,6 +101,7 @@ const ComponentsAuthLoginForm = () => {
                         name="password"
                         value={credentials.password}
                         onChange={handleChange}
+                        onKeyUp={handleKeyUp}
                         type="password"
                         placeholder="비밀번호를 입력해주세요."
                         className="form-input ps-10 placeholder:text-white-dark"
@@ -89,6 +111,7 @@ const ComponentsAuthLoginForm = () => {
                     </span>
                 </div>
             </div>
+            {isCapsLockOn && <p className="text-red-600 text-center">Caps Lock이 켜져 있습니다.</p>}
             {loginError && <p className="mb-0 mt-0 text-center text-red-600">{loginError}</p>}
             <button type="submit" className="btn btn-gradient !mt-6 w-full border-0 text-body-sm uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)] md:text-body-md">
                 로그인

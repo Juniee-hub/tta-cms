@@ -1,6 +1,5 @@
 'use client';
 
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { useEffect, useState } from 'react';
 
 import { ButtonFilter } from '@/components/common/search/button-filter';
@@ -10,6 +9,7 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetUserInfoAuditLogsRequestDTO } from '@/types/advisorySystem/parameters';
 import { UserInfoAuditLogs } from '@/types/advisorySystem/types';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import { DataTableColumn } from 'mantine-datatable';
 
 const cols = [
     { accessor: '정보주체 이름', title: '정보주체 이름' },
@@ -30,7 +30,7 @@ let fixedFilters = defaultFilters;
 const PersonalInfoAccessHistoryTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[1]);
     const [userInfoAuditLogs, setUserInfoAuditLogs] = useState<UserInfoAuditLogs[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
 
@@ -52,7 +52,7 @@ const PersonalInfoAccessHistoryTable = () => {
         {
             accessor: 'targetUserName',
             title: '정보주체 이름',
-            // width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
@@ -64,7 +64,7 @@ const PersonalInfoAccessHistoryTable = () => {
         {
             accessor: 'creatorName',
             title: '취급자 이름',
-            // width: 100,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -96,7 +96,7 @@ const PersonalInfoAccessHistoryTable = () => {
                 return `${date} ${time}`;
             },
         },
-    ];
+    ] as DataTableColumn<UserInfoAuditLogs>[];
 
     const fetchUserInfoAuditLogsData = async () => {
         let reqDTO: GetUserInfoAuditLogsRequestDTO = {
@@ -106,7 +106,7 @@ const PersonalInfoAccessHistoryTable = () => {
         };
 
         try {
-            const response = await postGetUserInfoAuditLogs(reqDTO, page - 1, 20);
+            const response = await postGetUserInfoAuditLogs(reqDTO, page - 1, pageSize);
             setUserInfoAuditLogs(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {

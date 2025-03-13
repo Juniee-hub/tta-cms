@@ -4,7 +4,6 @@ import { IRootState } from '@/store';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
@@ -322,7 +321,10 @@ const AppConsultManagerListTable = () => {
             title: '자문일',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
+            render: (row) => 
+                <div className="text-center">
+                    {row.startDate ? new Date(row.startDate).toISOString().split('T')[0] : ''}
+                </div>,
         },
         {
             accessor: 'statusNm',

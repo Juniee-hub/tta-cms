@@ -19,7 +19,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'content', title: '내용' },
@@ -36,6 +36,7 @@ const defaultFormData: GetNoticeResponse & UpdateNoticeRequestDTO & CreateNotice
     fileInfoResDTOs: [],
     deleteFileIds: [],
     showFlag: 'Y',
+    potShowFlag: 'Y',
 };
 
 const defaultFilter = {
@@ -135,6 +136,7 @@ const AnnouncementListTable = () => {
     });
 
     const onSubmit = handleSubmit(async (data) => {
+
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {
@@ -187,8 +189,8 @@ const AnnouncementListTable = () => {
     const fetchGetNotice = async (boardId: number) => {
         try {
             const response = await postGetNotice({ boardId });
-            setFormData({ ...response, deleteFileIds: [], showFlag: 'Y' });
-            reset({ ...response, deleteFileIds: [], showFlag: 'Y', files: response?.fileInfoResDTOs });
+            setFormData({ ...response, deleteFileIds: [], showFlag: response.potShowFlag });
+            reset({ ...response, deleteFileIds: [], showFlag: response.potShowFlag, files: response?.fileInfoResDTOs });
             setFiles(response?.fileInfoResDTOs?.map(({ fileName, fileId }) => Object.assign({ fileId, fileName })) || []);
             setIsEdit(true);
             setModal(true);
@@ -196,7 +198,7 @@ const AnnouncementListTable = () => {
 
             setValue("boardId", response.boardId);
             setValue("title", response.title);
-            setValue("showFlag", response.showFlag);
+            setValue("showFlag", response.potShowFlag);
             // setValue('files', response.fileInfoResDTOs);
         } catch (error) {
             console.error('Error fetching notice:', error);
@@ -238,7 +240,7 @@ const AnnouncementListTable = () => {
             title: formData.title,
             content: formData.content,
             deleteFileIds: deleteFileIds,
-            showFlag: formData.showFlag,
+            potShowFlag: formData.showFlag,
         };
 
         try {
@@ -413,7 +415,7 @@ const AnnouncementListTable = () => {
 
                                                 <FormField.Radio
                                                     label="게시 여부"
-                                                    name="showFlag"
+                                                    name="potShowFlag"
                                                     options={[
                                                         { label: '활성화', value: 'Y' },
                                                         { label: '비활성화', value: 'N' },
@@ -459,7 +461,8 @@ const AnnouncementListTable = () => {
                                                         }}
                                                     />
                                                     {/* {isEdit && <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />} */}
-                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" text="저장" />}
+                                                    {isEdit ? <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> :
+                                                     <CreateFormButton type="submit" text="저장" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
                                                 </div>
                                             </form>
                                         </div>

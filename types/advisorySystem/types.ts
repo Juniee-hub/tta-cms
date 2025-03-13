@@ -963,7 +963,7 @@ export interface GetNoticeResponse {
     createdDate: string;
     updatedDate: string;
     fileInfoResDTOs: File[];
-    showFlag: string;
+    potShowFlag: string;
 }
 
 // 정보관리 - 자료실
