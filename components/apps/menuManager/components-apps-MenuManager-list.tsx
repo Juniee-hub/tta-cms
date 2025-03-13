@@ -657,8 +657,8 @@ export default function TreeMenu() {
                                             { label: '로그인 필요', value: 'Y' },
                                             { label: '로그인 불필요', value: 'N' },
                                         ]}
-                                        value={createFormData.accessAuthedFlag as ActiveFlagType}
-                                        onChange={(value) => setCreateFormData({ ...createFormData, accessAuthedFlag: value as ActiveFlagType })}
+                                        value={accessAuthedFlag as ActiveFlagType}
+                                        onChange={(value) => setAccessAuthedFlag(value as ActiveFlagType)}
                                     />
                                 </div>
 
@@ -666,8 +666,9 @@ export default function TreeMenu() {
                                     <FormField.Input
                                         label="메뉴 URL"
                                         name="menuUrlForCreate"
-                                        value={createFormData.menuUrl || ''}
-                                        onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })}
+                                        value={menuUrl || ''}
+                                        onChange={(e) => setMenuUrl(e.target.value)}
+                                        count={false}
                                     />
                                 </div>
 

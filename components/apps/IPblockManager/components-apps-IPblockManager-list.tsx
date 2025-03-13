@@ -278,9 +278,9 @@ const IPblockManagerListTable = () => {
         },
         {
             accessor: 'name',
-            title: '관리용 이름',
+            title: <div className="text-center">관리용 이름</div>,
             width: 350,
-            textAlign: 'center',
+            textAlign: 'left',
             render: (record: GetIpsItem) => (
                 <div className="whitespace-pre-wrap break-words">
                     {record.name}
@@ -301,7 +301,7 @@ const IPblockManagerListTable = () => {
         {
             accessor: 'permit_flag',
             title: '허용/차단',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (record) => <span>{record.permitFlag === 'Y' ? '허용' : '차단'}</span>,
         },

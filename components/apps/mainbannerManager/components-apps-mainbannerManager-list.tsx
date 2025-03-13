@@ -425,16 +425,18 @@ const MainBannerListTable = () => {
         },
         {
             accessor: 'bannerContents',
-            title: '텍스트',
-            textAlign: 'center',
+            title: <div className="text-center">텍스트</div>,
+            textAlign: 'left',
             width: 350,
             render: (row) => {
                 const sortedContents = row.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
 
                 return (
-                    <div className="whitespace-normal break-words">
+                    <div className="whitespace-pre-wrap break-words">
                         {sortedContents.map((name, index) => (
-                            <div key={index}>{name}</div>
+                            <div key={index} className="mb-[10px] last:mb-0">
+                                <li className="list-inside list-disc ml-4 text-left">{name}</li>
+                            </div>
                         ))}
                     </div>
                 );
@@ -449,7 +451,7 @@ const MainBannerListTable = () => {
         },
         {
             accessor: 'imageUrl',
-            // width: 200,
+            width: 200,
             title: '이미지',
             textAlign: 'center',
             render: ({ imageUrl, title }: Banner) => {

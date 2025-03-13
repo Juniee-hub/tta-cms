@@ -619,8 +619,7 @@ export interface CMSMenuAuthItem {
     activeFlag: string;
     accessAuthedFlag: string;
     hasContentFlag: string;
-    // content: string | null;
-    // menuUrl: string | null;
+    menuUrl: string | null;
 }
 
 export interface UserMenuItem {
@@ -631,8 +630,7 @@ export interface UserMenuItem {
     activeFlag: string;
     accessAuthedFlag: string;
     hasContentFlag: string;
-    // content: string | null;
-    // menuUrl: string | null;
+    menuUrl: string | null;
 }
 
 export interface GetMenuDetailsResponse {

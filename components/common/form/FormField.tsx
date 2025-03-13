@@ -182,6 +182,16 @@ export const FormField = {
             props.onChange?.(e);
         };
 
+        const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+            if (props.type === 'number') {
+                const charCode = e.charCode;
+                // 숫자와 백스페이스, 화살표 키만 허용
+                if (charCode < 48 || charCode > 57) {
+                    e.preventDefault();
+                }
+            }
+        };
+
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
@@ -194,6 +204,8 @@ export const FormField = {
                         {...props}
                         value={props.value || ''}
                         onChange={handleChange}
+                        onKeyPress={handleKeyPress}
+                        min={props.type === 'number' ? 1 : undefined}
                     />
 
                     <div className="mt-1 flex items-center justify-between">

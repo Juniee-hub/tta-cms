@@ -134,7 +134,7 @@ const PermissionsManagerListTable = () => {
 
         sortByDisplayOrder(rootMenus);
 
-        console.log('구성된 CMS 메뉴 트리:', rootMenus);
+        // console.log('구성된 CMS 메뉴 트리:', rootMenus);
         return rootMenus?.[0]?.subMenus || [];
     };
 
@@ -143,15 +143,15 @@ const PermissionsManagerListTable = () => {
             // postGetMenus에서 postGetCmsMenus로 변경
             const response = await postGetCmsMenus({});
             setMenuORG(response);
-            console.log('원본 CMS 메뉴 데이터:', response);
+            // console.log('원본 CMS 메뉴 데이터:', response);
             
             // 트리 구조 생성
             const menuTree = buildCmsMenuTreeStructure(response);
-            console.log('구성된 CMS 메뉴 트리:', menuTree);
+            // console.log('구성된 CMS 메뉴 트리:', menuTree);
             
             setMenus(menuTree);
         } catch (error) {
-            console.log(error);
+            // console.log(error);
         }
     };
 
@@ -204,6 +204,16 @@ const PermissionsManagerListTable = () => {
         }
     });
 
+    const handleCloseModal = () => {
+        setModalOpen(false);
+        setTimeout(() => {
+            setFormData(defaultValue);
+            setExistMenuIds([]);
+            setDeletedMenuIds([]);
+            reset(defaultValue);
+        }, 200);
+    };
+
     const openUserDetail = async (authId: number) => {
         try {
             const response = await postGetAuth({ authId });
@@ -211,6 +221,15 @@ const PermissionsManagerListTable = () => {
             setExistMenuIds(response.cmsAuthMenus.map(menu => menu.menuId));
             setValue('authName', response.authName);
             setValue('cmsMenuIds', response.cmsAuthMenus.map(menu => menu.menuId));
+
+            // 선택된 권한이 1뎁스들만 열리도록 설정
+            const initialOpenDepth = response.cmsAuthMenus
+                .filter(menu => menu.upMenuId === null)
+                .reduce((acc, menu) => {
+                    return { ...acc, [`system-${menu.menuId}`]: true };
+                }, {});
+            setOpenSelectedSections(initialOpenDepth);
+
         } catch (error) {
             console.log(error);
         }
@@ -322,16 +341,6 @@ const PermissionsManagerListTable = () => {
         fetchAuths(currentPage);
     };
     
-    const handleCloseModal = () => {
-        setModalOpen(false);
-        setTimeout(() => {
-            setFormData(defaultValue);
-            setExistMenuIds([]);
-            setDeletedMenuIds([]);
-            reset(defaultValue);
-        }, 200);
-    };
-
     const handleMenuClick = (menu: MenuItem) => {
         console.log('메뉴 클릭:', menu.cmsMenuId);
 
