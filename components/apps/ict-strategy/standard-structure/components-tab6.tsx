@@ -9,6 +9,7 @@ import { useApiPortals } from '@/services/icts';
 import { CreateMaintenanceRequest } from '@/types/parameters';
 import { CreateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
+import { convertKoreanDateToISO } from '@/components/common/datepicker/UTC-to-KTC';
 const minuteOptions = Array.from({ length: 60 }, (_, i) => ({
     value: i.toString().padStart(2, '0'),
     label: i.toString().padStart(2, '0'),
@@ -59,9 +60,16 @@ const ComponentsTab6 = () => {
     };
 
     const handleSubmit = () => {
+
+        setIsRegisterModalOpen(false);
+
+        let startDateString = convertKoreanDateToISO(formData.startDate);
+
+        let endDateString = convertKoreanDateToISO(formData.endDate);
+
         const request = {
-            startDate: formData.startDate,
-            endDate: formData.endDate,
+            startDate: startDateString,
+            endDate: endDateString,
             content: formData.content,
         };
 
@@ -71,7 +79,6 @@ const ComponentsTab6 = () => {
             console.error(error);
         }
 
-        setIsRegisterModalOpen(false)
         setFormData(defaultFormData);
     };
 
@@ -110,7 +117,17 @@ const ComponentsTab6 = () => {
                                 onChange={(option) => handleTimeChange('start', 'hour', option?.value || '00')}
                                 options={hourOptions} 
                                 isSearchable={false} 
-                                className="text-nowrap min-w-[100px] text-sm" 
+                                className="text-nowrap min-w-[100px] text-sm relative z-20"
+                                menuPortalTarget={document.body}
+                                styles={{
+                                    menuPortal: (base) => ({ 
+                                        ...base, 
+                                        zIndex: 9999
+                                    }),
+                                    menu: (base) => ({
+                                        ...base,
+                                    })
+                                }}
                             />
                             <span className="text-sm">시 </span>
                             <Select 
@@ -118,7 +135,17 @@ const ComponentsTab6 = () => {
                                 onChange={(option) => handleTimeChange('start', 'minute', option?.value || '00')}
                                 options={minuteOptions} 
                                 isSearchable={false} 
-                                className="text-nowrap min-w-[100px] text-sm" 
+                                className="text-nowrap min-w-[100px] text-sm relative z-20" 
+                                menuPortalTarget={document.body}
+                                styles={{
+                                    menuPortal: (base) => ({ 
+                                        ...base, 
+                                        zIndex: 9999
+                                    }),
+                                    menu: (base) => ({
+                                        ...base,
+                                    })
+                                }}
                             />
                             <span className="text-sm">분</span>
                         </div>
@@ -154,7 +181,17 @@ const ComponentsTab6 = () => {
                                 onChange={(option) => handleTimeChange('end', 'hour', option?.value || '00')}
                                 options={hourOptions} 
                                 isSearchable={false} 
-                                className="min-w-[100px] text-sm"
+                                className="min-w-[100px] text-sm relative z-10"
+                                menuPortalTarget={document.body}
+                                styles={{
+                                    menuPortal: (base) => ({ 
+                                        ...base, 
+                                        zIndex: 9999
+                                    }),
+                                    menu: (base) => ({
+                                        ...base,
+                                    })
+                                }}
                             />
                             <span className="text-sm">시 </span>
                             <Select 
@@ -162,7 +199,17 @@ const ComponentsTab6 = () => {
                                 onChange={(option) => handleTimeChange('end', 'minute', option?.value || '00')}
                                 options={minuteOptions} 
                                 isSearchable={false} 
-                                className="min-w-[100px] text-sm"
+                                className="min-w-[100px] text-sm relative z-10"
+                                menuPortalTarget={document.body}
+                                styles={{
+                                    menuPortal: (base) => ({ 
+                                        ...base, 
+                                        zIndex: 9999
+                                    }),
+                                    menu: (base) => ({
+                                        ...base,
+                                    })
+                                }}
                             />
                             <span className="text-sm">분</span>
                         </div>

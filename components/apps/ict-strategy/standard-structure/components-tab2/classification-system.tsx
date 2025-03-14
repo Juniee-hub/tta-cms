@@ -287,42 +287,49 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     useEffect(() => {
         if (modelvalue > 0) {
             GetLevelDropDown(modelvalue, 1, null);
+            GetLevelEntrys(levelvalue)
         }
     }, [modelvalue]);
 
     useEffect(() => {
         if (level1Value > 0) {
             GetLevelDropDown(modelvalue, 2, level1Value);
+            GetLevelEntrys(levelvalue)
         }
     }, [level1Value]);
 
     useEffect(() => {
         if (level2Value > 0) {
             GetLevelDropDown(modelvalue, 3, level2Value);
+            GetLevelEntrys(levelvalue)
         }
     }, [level2Value]);
 
     useEffect(() => {
         if (level3Value > 0) {
             GetLevelDropDown(modelvalue, 4, level3Value);
+            GetLevelEntrys(levelvalue)
         }
     }, [level3Value]);
 
     useEffect(() => {
         if (level4Value > 0) {
             GetLevelDropDown(modelvalue, 5, level4Value);
+            GetLevelEntrys(levelvalue)
         }
     }, [level4Value]);
 
     useEffect(() => {
         if (level5Value > 0) {
             GetLevelDropDown(modelvalue, 6, level5Value);
+            GetLevelEntrys(levelvalue)
         }
     }, [level5Value]);
 
     useEffect(() => {
         if (level6Value > 0) {
             GetLevelDropDown(modelvalue, 7, level6Value);
+            GetLevelEntrys(levelvalue)
         }
     }, [level6Value]);
 
@@ -350,7 +357,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
     const columns = [
         {
-            accessor: 'levelId',
+            accessor: 'categoryName',
             title: '표준분류',
             textAlign: 'center',
             cellsClassName: 'bg-gray-100',
@@ -998,7 +1005,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             )}
                         </div>
 
-                        <CreateFormButton type="button" text="검색" onClick={() => GetLevelEntrys(levelvalue)} />
+                        {/* <CreateFormButton type="button" text="검색" onClick={() => GetLevelEntrys(levelvalue)} /> */}
                     </div>
                     <div className="flex gap-2">
                         <SecondaryFormButton type="button" text="표준번호로 검색" onClick={onBackSearch} />

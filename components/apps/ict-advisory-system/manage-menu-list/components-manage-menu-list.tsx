@@ -377,14 +377,14 @@ export default function TreeMenu() {
                                         // <div className="mb-4 flex items-center">
                                             <FormField.WebEditor
                                                 label="콘텐츠"
-                                            name="content"
-                                            value={getFormData.content || ''}
-                                            site="cnsut"
-                                            editorConfig={{
-                                                id: 'content',
-                                                    initData: getFormData.content || '',
-                                                }}
-                                            />
+                                                name="content"
+                                                value={getFormData.content || ''}
+                                                site="cnsut"
+                                                editorConfig={{
+                                                    id: 'content',
+                                                        initData: getFormData.content || '',
+                                                    }}
+                                                />
                                         // </div>
                                     )}
                                     

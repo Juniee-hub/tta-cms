@@ -16,6 +16,8 @@ import { OptionSelectItem, selectStyles } from '@/utils/select';
 import { removeHtmlTags } from '@/lib/utils';
 import { FormColor } from '@/components/common/color/form-color';
 
+export const FormLabel = 'font-medium shrink-0 md:pt-2';
+
 interface BaseFieldProps {
     label: string;
     error?: string;
@@ -196,7 +198,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -240,7 +242,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -264,11 +266,11 @@ export const FormField = {
         const config =
             site == 'portal'
                 ? {
-                      HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
+                      HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
                       ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
                   }
                 : {
-                      HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                      HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/web-editor',
                       ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
                   };
 
@@ -321,7 +323,7 @@ export const FormField = {
             <>
                 {!readOnly ? (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth} font-medium shrink-0 pt-2`} htmlFor={props.id}>
+                        <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                             {label}
                             {required && <RequiredMark />}
                         </label>
@@ -343,13 +345,15 @@ export const FormField = {
                                 className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${readOnly ? FormColor.readOnlyColor : ''}`}
                                 style={{ minHeight: '12rem' }}
                                 dangerouslySetInnerHTML={{
-                                    __html: editorConfig?.initData?.replace(
-                                        /src="\/api\/v1\/cnsut\/web-editor\/image/g,
-                                        `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
-                                    ).replace(
-                                        /src="\/api\/v1\/portal\/web-editor\/image/g,
-                                        `src="${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/portal/web-editor/image`
-                                    ) || '',
+                                    // __html: editorConfig?.initData?
+                                    // .replace(
+                                    //     /src="\/api\/v1\/cnsut\/web-editor\/image/g,
+                                    //     `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
+                                    // ).replace(
+                                    //     /src="\/api\/v1\/portal\/web-editor\/image/g,
+                                    //     `src="${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/portal/web-editor/image`
+                                    // ) || '',
+                                    __html: editorConfig?.initData || '',
                                 }}
                             />
                         </div>
@@ -421,7 +425,7 @@ export const FormField = {
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                     {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                    <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
+                    <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                         {label}
                         {required && <RequiredMark />}
                     </label>
@@ -491,7 +495,7 @@ export const FormField = {
         props?: any;
     }) => (
         <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-            <label className={`${minWidth} font-medium shrink-0`} htmlFor={props.id}>
+            <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                 {label}
                 {required && <RequiredMark />}
             </label>
@@ -523,7 +527,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -566,7 +570,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -613,7 +617,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
                 {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
-                <label className={`${minWidth} font-medium shrink-0 md:pt-2`}>
+                <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -741,7 +745,7 @@ export const FormField = {
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                     {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
-                    <label className={`${minWidth} font-medium shrink-0 md:pt-2`}>
+                    <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                         {label}
                         {required && <span className="ml-1 text-red-500">*</span>}
                     </label>
@@ -906,7 +910,7 @@ export const FormField = {
         props?: any;
     }) => (
         <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-            <label className={`${minWidth} shrink-0 font-medium`} htmlFor={props.id}>
+            <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                 {label}
                 {required && <RequiredMark />}
             </label>
