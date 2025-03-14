@@ -208,6 +208,10 @@
         @apply relative block cursor-pointer select-none pl-7 text-body-md font-normal;
     }
 
+    .tta-radio--disabled {
+        @apply relative block select-none pl-7 text-body-md font-normal cursor-not-allowed;
+    }
+
     /* Hide the browser's default radio button */
     .tta-radio input {
         position: absolute;
@@ -218,6 +222,20 @@
     }
 
     /* Create a custom radio button */
+    .tta-radio--checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+        @apply border bg-white;
+    }
+
+    .tta-radio--disabled .tta-radio--checkmark {
+        @apply border-tta-color/border-disabled;
+    }
+
     .tta-radio--checkmark {
         position: absolute;
         top: 0;

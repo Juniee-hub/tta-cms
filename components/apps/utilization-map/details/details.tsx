@@ -32,7 +32,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
-
+import { PreviouslyButton } from '@/components/common/button/form';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -578,15 +578,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     return (
         <>
             <div className="panel mt-0">
-                <div className="mb-5 flex items-center">
-                    <button type="button" className=" btn btn-outline-dark text-nowrap" onClick={() => handleBack()}>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                            <path fillRule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                        </svg>
-                        <span>이전으로</span>
-                    </button>
-                </div>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} 
+                    additionalComponent={
+                        <div className="flex items-center gap-2">
+                            <PreviouslyButton text="이전으로" onClick={handleBack} />
+                            <RegisterButton onClick={handleRegisterClickDetail} />
+                        </div>
+                    }
+                >
                     <SearchConditionFilter
                         label="검색 조건"
                         searchType={filters.searchType}
@@ -597,8 +596,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <RegisterButton onClick={handleRegisterClickDetail} />
 
                 <DataTableWrapper data={utilizationmapsDetails} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 

@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form';
 import { DataTableColumn } from 'mantine-datatable';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { PreviouslyButton } from '@/components/common/button/form';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -560,18 +561,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
                     additionalComponent={
                         <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                className=" btn btn-outline-dark text-nowrap"
-                                onClick={() => {
-                                    handleBack();
-                                }}
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                    <path fillRule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                                </svg>
-                                <span>이전으로</span>
-                            </button>
+                            <PreviouslyButton text="이전으로" onClick={handleBack} />
                             <RegisterButton onClick={handleRegisterClickDetail} />
                         </div>
                     }

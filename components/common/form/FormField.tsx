@@ -498,10 +498,10 @@ export const FormField = {
             <div className="flex grow flex-col">
                 <div className="flex gap-4">
                     {options.map((option) => (
-                        <label key={option.value} className="tta-radio">
+                        <label key={option.value} className={`tta-radio ${readOnly ? 'cursor-not-allowed' : ''}`}>
                             {option.label}
                             <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')} disabled={readOnly} />
-                            <span className="tta-radio--checkmark"></span>
+                            <span className={`tta-radio--checkmark ${readOnly ? 'cursor-not-allowed' : ''}`}></span>
                         </label>
                     ))}
                 </div>

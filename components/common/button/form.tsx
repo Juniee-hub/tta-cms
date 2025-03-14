@@ -94,7 +94,7 @@ interface PreviouslyButtonProps {
 // 이전으로
 const PreviouslyButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-tertiary' }: PreviouslyButtonProps) => {
     return (
-        <button className={`mb-2 ${className}`} onClick={onClick}>
+        <button className={`${className}`} onClick={onClick}>
             <IconArrowBackward />
             <span>{text}</span>
         </button>

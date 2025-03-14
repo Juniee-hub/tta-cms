@@ -369,7 +369,7 @@ const PopUpsListTable = () => {
         },
         {
             accessor: 'title',
-            title: '타이틀',
+            title: '제목',
             width: 350,
             textAlign: 'center',
             render: (record: PopupInfo) => <div className="whitespace-normal break-words text-left">{record.title}</div>,
