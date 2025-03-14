@@ -190,6 +190,15 @@ export interface CreateCnsutMngRequestDTO {
     approvalDate: string;
 }
 
+export interface UpdateCnsutMngRequestDTO {
+    managementId: number;
+    cnsutId: number;
+    cate: number;
+    adminId: string;
+    adminNotes: string;
+    deleteFiles: number[];
+}
+
 // 자문관리 - 자문결과관리
 export interface GetCnsutResultRequestDTO {
     cnsutYear: string | null;

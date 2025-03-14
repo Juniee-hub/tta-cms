@@ -213,6 +213,7 @@ import {
     GetMailTemplateRequest,
     CreateMailTemplateRequest,
     SendMailsRequest,
+    UpdateCnsutMngRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -426,9 +427,9 @@ export const useApiAdvisorySystem = () => {
         return postData<GetAdminManagersResponse[]>(url, request);
     };
 
-    const postGetCnsutMng = async (request: CnsutIdRequestDTO): Promise<GetCnsutMngResponse[]> => {
+    const postGetCnsutMng = async (request: CnsutIdRequestDTO): Promise<GetCnsutMngResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/get-cnsut-mng`;
-        return postData<GetCnsutMngResponse[]>(url, request);
+        return postData<GetCnsutMngResponse>(url, request);
     };
 
     const postGetCnsutScedules = async (request: CnsutIdRequestDTO, page = 0, size = 20): Promise<GetCnsutSchedulesResponse> => {
@@ -462,6 +463,12 @@ export const useApiAdvisorySystem = () => {
 
         // Send the POST request
         return postData<any>('/api/v1/cnsut/cms/consultations/create-cnsut-mng', formData, 'multipart/form-data');
+    };
+
+    const postUpdateCnsutMng = async (request: UpdateCnsutMngRequestDTO, file: File[] | File | null): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-cnsut-mng`;
+        const formData = createFormData(file, request, "files");
+        return postData<any>(url, formData, 'multipart/form-data');
     };
 
     // 자문관리 - 자문결과관리
@@ -841,7 +848,7 @@ export const useApiAdvisorySystem = () => {
     };
 
     // const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files'): FormData => {
-    const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files', image: File[] = []): FormData => {
+    const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files', image: File[] = [], imageParamName: string = 'image', imageBoolean: boolean = false): FormData => {
         const formData = new FormData();
 
         // Append the file(s)
@@ -880,17 +887,19 @@ export const useApiAdvisorySystem = () => {
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
         
         // 메인베너때문에 추가
-        if (image && image.length > 0) {
-            image.forEach((f) => {
-                if (f instanceof File || !( (f as any).fileId || (f as any).imageApi)) {
-                    formData.append('image', f);
-                }
-            });
-        } else if (image instanceof File) {
-            formData.append('image', image);
-        } else {
-            const emptyFile = new Blob([], { type: 'application/octet-stream' });
-            formData.append('image', emptyFile, 'empty-file');
+        if (imageBoolean) {
+            if (image && image.length > 0) {
+                image.forEach((f) => {
+                    if (f instanceof File || !( (f as any).fileId || (f as any).imageApi)) {
+                        formData.append(imageParamName, f);
+                    }
+                });
+            } else if (image instanceof File) {
+                formData.append(imageParamName, image);
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append(imageParamName, emptyFile, 'empty-file');
+            }
         }
         return formData;
     };
@@ -1183,13 +1192,13 @@ export const useApiAdvisorySystem = () => {
     };
 
     const createMainManager = async (files: File[], image: File[], request: CreateMainManagerRequest): Promise<any> => {
-        const formData = createFormData(files, request, 'files', image);
+        const formData = createFormData(files, request, 'files', image, 'image', true);
         const url = `/api/v1/cnsut/cms/main/create-main`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
 
     const updateMainManager = async (files: File[], image: File[], request: UpdateMainManagerRequest): Promise<any> => {
-        const formData = createFormData(files, request, 'files', image);
+        const formData = createFormData(files, request, 'files', image, 'image', true);
         const url = `/api/v1/cnsut/cms/main/update-main`;
         return postData<any>(url, formData, 'multipart/form-data');
     };
@@ -1299,6 +1308,7 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutScedules,
         postUpdateCnsutScedules,
         postCreateCnsutMng,
+        postUpdateCnsutMng,
         postGetCnsutResult,
         postDownloadCnsutResultExcel,
         postGetCnsutApplicationForm,

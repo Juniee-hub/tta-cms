@@ -778,8 +778,8 @@ export const FormField = {
                                         {file.fileName || file.name || file.imageName}
                                     </span>
                                     {!readOnly &&
-                                        ((file.fileId || file.imageApi) && handleSetFileDeleteIds ? (
-                                            <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId || file.imageApi.split('/').pop())} className="text-red-500 hover:text-red-700">
+                                        ((file.fileId || file.imageApi || file.mgnFileId) && handleSetFileDeleteIds ? (
+                                            <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId ? file.fileId : file.imageApi ? file.imageApi.split('/').pop() : file.mgnFileId)} className="text-red-500 hover:text-red-700">
                                                 <IconX className="!h-4 !w-4" />
                                             </button>
                                         ) : (
@@ -858,7 +858,7 @@ export const FormField = {
                         )}
                     </div>
 
-                    <div className="flex">
+                    <div className="flex-1">
                         <div className="flex grow gap-2">
                             <FileAttachmentButton text="파일선택" onClick={handleUploadClick} disabled={readOnly} />
                             <input

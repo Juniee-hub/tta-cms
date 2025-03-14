@@ -230,8 +230,9 @@ const RejectionManagerListTable = () => {
                                     fetchUnsubscribeMembersDownloadExcelData();
                                 }}
                             />
-                            <RegisterButton onClick={handleUpdateUnsubscribe} />
-                            <UpdateFormButton type="button" text="해제" onClick={handleUpdateSubscribe} />
+                            
+                            <RegisterButton onClick={handleUpdateUnsubscribe} disabled={checkedMembers?.length === 0} />
+                            <UpdateFormButton type="button" text="해제" onClick={handleUpdateSubscribe} disabled={checkedMembers?.length === 0} />
                         </div>
                     }
                 >

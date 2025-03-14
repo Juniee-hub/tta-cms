@@ -15,7 +15,7 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton
 import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
-import { FormField } from '@/components/common/form/FormField';
+import { FormField, FormLabel } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -29,6 +29,7 @@ import {
     GetAllMainCateRequestDTO,
     GetCnsutAppRequestDTO,
     GetCnsutExpertsRequestDTO,
+    UpdateCnsutMngRequestDTO,
     UpdateCnsutStatusRequestDTO,
     UpdateScheduleRequestDTO,
 } from '@/types/advisorySystem/parameters';
@@ -47,6 +48,7 @@ import { CreateCnsutMngSchema, CreateCnsutMngType } from '@/types/apps/ict-advis
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
+import { DataTableColumn } from 'mantine-datatable';
 
 export interface TableRecord {
     id: number;
@@ -129,16 +131,21 @@ const AppConsultManagerListTable = () => {
     const contentRef = useRef<HTMLDivElement>(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
 
-    const [file, setFile] = useState<File | string | null>(null);
+    const [files, setFiles] = useState<any[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState<boolean>(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const [cnsutMngCreate, setCnsutMngCreate] = useState(false);
-    const [cnsutMngRequest, setCnsutMngRequest] = useState<CreateCnsutMngRequestDTO>({
+    const [cnsutMngRequest, setCnsutMngRequest] = useState<CreateCnsutMngRequestDTO | UpdateCnsutMngRequestDTO>({
+        managementId: 0,
         cate: 788,
         adminId: '',
         adminNotes: '',
         cnsutId: 0,
         approvalDate: '',
+        deleteFiles: [],
     });
 
     const [cnsutScheduleRequest, setCnsutScheduleRequest] = useState<CreateScheduleRequestDTO>({
@@ -184,6 +191,7 @@ const AppConsultManagerListTable = () => {
         postGetCnsutScedules,
         postUpdateCnsutScedules,
         postCreateCnsutMng,
+        postUpdateCnsutMng,
         postCreateSchedule,
         postGetCnsutExperts,
         postGetRecognizedExperts,
@@ -227,49 +235,55 @@ const AppConsultManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            sortable: false,
+            // sortable: false,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: '자문주제',
-            sortable: false,
-            textAlign: 'center',
+            title: <div style={{ textAlign: 'center' }}>자문주제</div>,
+            width: 350,
+            textAlign: 'left',
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
         },
         {
             accessor: 'startDate',
             title: '자문일정',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.startDate ? new Date(row.startDate).toISOString().split('T')[0] : ''}</div>,
         },
         {
             accessor: 'cnsutTime',
             title: '자문시간',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.cnsutTime}</div>,
         },
         {
             accessor: 'place',
             title: '자문장소',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'expertName',
             title: '전문가',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.expertName}</div>,
         },
         {
             accessor: 'progressStatusName',
             title: '진행상황',
-            sortable: false,
+            width: 150,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.progressStatusName}</div>,
         },
         {
             accessor: 'edit',
             title: '관리',
-            sortable: false,
+            width: 200,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
@@ -360,12 +374,12 @@ const AppConsultManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div
-                    className={row.status === 390 ? 'cursor-pointer whitespace-pre-wrap break-words text-blue-600 hover:text-blue-800' : ''}
+                    className={row.status === 389 ? 'cursor-pointer whitespace-pre-wrap break-words text-blue-600 hover:text-blue-800' : ''}
                     onClick={() => {
                         handleClickAppReject(row);
                     }}
                 >
-                    {row.status === 390 ? ('비고' as ReactNode) : ''}
+                    {row.status === 389 ? ('비고' as ReactNode) : ''}
                 </div>
             ),
         },
@@ -391,7 +405,7 @@ const AppConsultManagerListTable = () => {
         //         </div>
         //     ),
         // },
-    ];
+    ] as DataTableColumn<CnsutApps>[];
 
     const {
         handleSubmit,
@@ -567,6 +581,7 @@ const AppConsultManagerListTable = () => {
         try {
             const response = await postGetAdminManagers();
             setAdminManagers(response);
+            console.log('response', response);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -581,19 +596,26 @@ const AppConsultManagerListTable = () => {
             const response = await postGetCnsutMng(reqDTO);
             if (response) {
                 setCnsutMngRequest({
+                    managementId: response.managementId,
                     cate: response.cateId,
                     adminId: response.adminId,
                     adminNotes: response.adminNote,
-                    cnsutId: response.cnsutId,
+                    cnsutId: cnsutId,
                     approvalDate: response.approvalDate,
-                    adminName: response.adminName,
                 });
                 if (response.cnsutMngAttaFileList?.length > 0) {
-                    setFile(response.cnsutMngAttaFileList[0].fileName);
+                    setFiles(response.cnsutMngAttaFileList);
                 } else {
-                    setFile(null);
+                    setFiles([]);
                 }
+
                 setCnsutMngCreate(false);
+
+                setValue('cate', response.cateId);
+                setValue('adminId', response.adminId);
+                setValue('adminNotes', response.adminNote);
+                setValue('approvalDate', response.approvalDate);
+                
             } else {
                 handleInitCnsutMngRequest(cnsutId);
                 setCnsutMngCreate(true);
@@ -601,6 +623,8 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+
+        setValue('cnsutId', cnsutId);
     };
 
     const fetchCnsutExpertsData = async () => {
@@ -662,7 +686,11 @@ const AppConsultManagerListTable = () => {
     };
 
     const createCnsutMng = async (file: File | null) => {
+        setCnsutMngCreate(false);
+        
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
+
+        reqDTO.approvalDate = reqDTO.approvalDate?.split('T')[0];
 
         try {
             if (file) {
@@ -670,7 +698,25 @@ const AppConsultManagerListTable = () => {
             } else {
                 const response = await postCreateCnsutMng(reqDTO);
             }
-            setCnsutMngCreate(false);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const updateCnsutMng = async (files) => {
+        setCnsutMngCreate(false);
+        
+        let reqDTO: UpdateCnsutMngRequestDTO = {
+            managementId: cnsutMngRequest.managementId,
+            cate: cnsutMngRequest.cate,
+            adminId: cnsutMngRequest.adminId,
+            adminNotes: cnsutMngRequest.adminNotes,
+            cnsutId: cnsutMngRequest.cnsutId,
+            deleteFiles: deleteFileIds,
+        };
+
+        try {
+            const response = await postUpdateCnsutMng(reqDTO, files);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -715,6 +761,11 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+    };
+
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.mgnFileId !== fileId));
     };
 
     const downloadCnsutUnitExcel = async (cnsutId: number) => {
@@ -821,7 +872,8 @@ const AppConsultManagerListTable = () => {
         setCnsutAppDetail(null);
         setCnsutSchedules([]);
         setCnsutSchedulesPage(1);
-        setFile(null);
+        setFiles([]);
+        setDeleteFileIds([]);
         handleInitCnsutMngRequest();
         reset();
     };
@@ -851,25 +903,36 @@ const AppConsultManagerListTable = () => {
 
     const handleCreateCnsutMng = async () => {
         setIsApproveConsultManagerModalOpen(false);
-        setModal(false);
-        if (file instanceof File) {
-            await createCnsutMng(file);
+        // setModal(false);
+        if (files.length > 0) {
+            await createCnsutMng(files[0]);
         } else {
             await createCnsutMng(null);
         }
+        // if (selectedCnsutApp) {
+        //     await fetchCnsutMng(selectedCnsutApp.cnsutId);
+        //     handleInitCnsutMngRequest(selectedCnsutApp.cnsutId);
+        // }
+        // setFiles([]);
+    };
+
+    const handleUpdateCnsutMng = async () => {
+        setIsApproveConsultManagerModalOpen(false);
+        await updateCnsutMng(files);
         if (selectedCnsutApp) {
             await fetchCnsutMng(selectedCnsutApp.cnsutId);
-            handleInitCnsutMngRequest(selectedCnsutApp.cnsutId);
+            // handleInitCnsutMngRequest(selectedCnsutApp.cnsutId);
         }
-        setFile(null);
+        // setFiles([]);
+        setDeleteFileIds([]);
     };
 
     const handleUpdateCnsutStatus = (status: number, rejectReason: string | null) => {
-        if (status === 389) {
+        if (status === 390) {
             setIsStopConsultModalOpen(false);
             setModal2(false);
             setModal(false);
-        } else if (status === 390) {
+        } else if (status === 389) {
             setIsRejectConsultModalOpen(false);
             setModal3(false);
             setModal(false);
@@ -913,21 +976,6 @@ const AppConsultManagerListTable = () => {
             handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
         }
         setSelectedExpert(null);
-    };
-
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
-            setFile(uploadedFile);
-        }
-    };
-
-    const handleRemoveFile = () => {
-        setFile(null);
-    };
-
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
     };
 
     const handleSearchExpertsList = () => {
@@ -1540,230 +1588,105 @@ const AppConsultManagerListTable = () => {
                                             <TabPanel>
                                                 <div className="pt-5 sm:pt-8">
                                                     <form onSubmit={onSubmit}>
-                                                        {cnsutMngCreate ? (
-                                                            <>
-                                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                    <label htmlFor="active" className="min-w-[7.25rem] shrink-0">
-                                                                        자문구분
-                                                                    </label>
-                                                                    <div className="flex flex-col">
-                                                                        <div>
-                                                                            {[
-                                                                                {
-                                                                                    label: '자문구분',
-                                                                                    options: ['집중자문', '표준특허자문', '단기자문', '기타'],
-                                                                                    codes: [788, 789, 790, 791],
-                                                                                    name: 'cate',
-                                                                                },
-                                                                            ].map((item, idx) => (
-                                                                                <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
-                                                                                    <div className="flex flex-wrap gap-4">
-                                                                                        {item.options.map((option, index) => (
-                                                                                            <label key={index} className="tta-radio">
-                                                                                                {option}
-                                                                                                <input
-                                                                                                    type="radio"
-                                                                                                    {...register('cate')}
-                                                                                                    value={item.codes[index]}
-                                                                                                    checked={cnsutMngRequest.cate === item.codes[index]}
-                                                                                                    onChange={(e) => {
-                                                                                                        const newValue = parseInt(e.target.value, 10);
-                                                                                                        setCnsutMngRequest((prev) => ({ ...prev, cate: newValue }));
-                                                                                                        setValue('cate', newValue, { shouldValidate: true });
-                                                                                                    }}
-                                                                                                />
-
-                                                                                                <span className="tta-radio--checkmark"></span>
-                                                                                            </label>
-                                                                                        ))}
-                                                                                    </div>
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-                                                                        {errors.cate && <p className="text-sm text-red-500">{errors.cate?.message}</p>}
-                                                                    </div>
-                                                                </div>
-
-                                                                <FormField.Input
-                                                                    label="신청주제"
-                                                                    id="adminNotes"
-                                                                    value={cnsutMngRequest.adminNotes}
-                                                                    maxLength={100}
-                                                                    placeholder="관리자 기술사항 입력"
-                                                                    onChange={(e) => {
-                                                                        handleInputChange(e);
-                                                                        setValue('adminNotes', e.target.value);
-                                                                    }}
-                                                                    error={errors.adminNotes?.message}
-                                                                    minWidth="min-w-[7.25rem]"
-                                                                />
-
-                                                                <FormField.Select
-                                                                    label="담당관리자"
-                                                                    error={errors.adminId?.message}
-                                                                    options={adminManagers.map((col) => ({
-                                                                        label: col.name,
-                                                                        value: col.memberId,
-                                                                    }))}
-                                                                    {...register('adminId')}
-                                                                    onChange={(value) => {
-                                                                        setValue('adminId', value);
-                                                                        setCnsutMngRequest((prev) => ({ ...prev, adminId: value }));
-                                                                    }}
-                                                                    minWidth="min-w-[7.25rem]"
-                                                                />
-
-                                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                    <label className="w-[7.25rem] shrink-0" htmlFor="version">
-                                                                        신청접수 승인일
-                                                                    </label>
-                                                                    <div className="flex w-full flex-col">
-                                                                        <Flatpickr
-                                                                            value={selectedDate}
-                                                                            options={{
-                                                                                dateFormat: 'Y-m-d',
-                                                                                position: 'auto left',
-                                                                                defaultDate: new Date(),
-                                                                                locale: Korean,
-                                                                                disableMobile: true,
-                                                                                onReady: function (selectedDates, dateStr, instance) {
-                                                                                    instance.monthElements.forEach((month) => {
-                                                                                        month.style.order = '2';
-                                                                                    });
-                                                                                    instance.yearElements.forEach((year) => {
-                                                                                        year.style.order = '1';
-                                                                                    });
-                                                                                },
-                                                                            }}
-                                                                            className={`form-input ${errors.approvalDate ? 'border-red-500' : ''}`}
-                                                                            onChange={(date) => {
-                                                                                const formattedDate = new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-                                                                                setCnsutMngRequest((prev) => ({
-                                                                                    ...prev,
-                                                                                    approvalDate: formattedDate,
-                                                                                }));
-
-                                                                                setValue('approvalDate', formattedDate, { shouldValidate: true });
-                                                                            }}
-                                                                            placeholder="자문일정 선택"
-                                                                        />
-                                                                        {errors.approvalDate && <p className="mt-1 text-sm text-red-500">{errors.approvalDate?.message}</p>}
-                                                                    </div>
-                                                                </div>
-
-                                                                <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
-                                                                    <label htmlFor="image" className="w-[7.25rem] shrink-0 pt-2 text-left">
-                                                                        파일선택
-                                                                    </label>
-                                                                    <div className="flex grow flex-col gap-2">
-                                                                        <div className="gap flex">
-                                                                            <div className="flex grow gap-2">
-                                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                                                <input
-                                                                                    ref={fileInputRef}
-                                                                                    id="fileInput"
-                                                                                    type="file"
-                                                                                    accept=".pdf, .docx"
-                                                                                    onChange={handleFileChange}
-                                                                                    className="hidden"
-                                                                                />
-                                                                                <input
-                                                                                    type="text"
-                                                                                    placeholder="현재 등록된 파일이 없습니다."
-                                                                                    value={file ? file.name : ''}
-                                                                                    readOnly
-                                                                                    className={`form-input rounded-md ${file && 'rounded'}`}
-                                                                                />
-                                                                                {file && (
-                                                                                    <FileDeleteButton
-                                                                                    text="삭제"
-                                                                                    onClick={() => {
-                                                                                        handleRemoveFile();
-                                                                                    }}
-                                                                                    />
-                                                                                )}
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div className="mb-4 mt-4 flex items-center justify-end gap-1">
-                                                                    <CreateFormButton type="submit" text="저장" />
-                                                                </div>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                    <label htmlFor="active" className="min-w-[7.25rem] shrink-0">
-                                                                        자문구분
-                                                                    </label>
+                                                        <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                            <label htmlFor="active" className={`min-w-[6.25rem] ${FormLabel}`}>
+                                                                자문구분
+                                                            </label>
+                                                            <div className="flex flex-col">
+                                                                <div>
                                                                     {[
                                                                         {
                                                                             label: '자문구분',
                                                                             options: ['집중자문', '표준특허자문', '단기자문', '기타'],
                                                                             codes: [788, 789, 790, 791],
                                                                             name: 'cate',
-                                                                            value: cnsutMngRequest,
                                                                         },
                                                                     ].map((item, idx) => (
                                                                         <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
                                                                             <div className="flex flex-wrap gap-4">
-                                                                                {item.options.map((option, index) => {
-                                                                                    return (
-                                                                                        <label key={index} className="tta-radio">
-                                                                                            {option}
-                                                                                            <input
-                                                                                                type="radio"
-                                                                                                name={item.name}
-                                                                                                className=""
-                                                                                                disabled={true}
-                                                                                                checked={item.value?.cate === item.codes[index]}
-                                                                                            />
-                                                                                            <span className="tta-radio--checkmark"></span>
-                                                                                        </label>
-                                                                                    );
-                                                                                })}
+                                                                                {item.options.map((option, index) => (
+                                                                                    <label key={index} className="tta-radio">
+                                                                                        {option}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            {...register('cate')}
+                                                                                            value={item.codes[index]}
+                                                                                            checked={cnsutMngRequest.cate === item.codes[index]}
+                                                                                            onChange={(e) => {
+                                                                                                const newValue = parseInt(e.target.value, 10);
+                                                                                                setCnsutMngRequest((prev) => ({ ...prev, cate: newValue }));
+                                                                                                setValue('cate', newValue, { shouldValidate: true });
+                                                                                            }}
+                                                                                        />
+
+                                                                                        <span className="tta-radio--checkmark"></span>
+                                                                                    </label>
+                                                                                ))}
                                                                             </div>
                                                                         </div>
                                                                     ))}
                                                                 </div>
-                                                                <FormField.Input
-                                                                    label="신청주제"
-                                                                    id="policyName"
-                                                                    value={cnsutMngRequest.adminNotes}
-                                                                    placeholder="관리자 기술사항 입력"
-                                                                    readOnly
-                                                                    minWidth="min-w-[7.25rem]"
-                                                                />
-                                                                <FormField.Input label="담당관리자" id="adminName" value={cnsutMngRequest.adminName} placeholder="" readOnly minWidth="min-w-[7.25rem]" />
-                                                                <FormField.Input
-                                                                    label="신청접수 승인일"
-                                                                    id="approvalDate"
-                                                                    value={cnsutMngRequest.approvalDate}
-                                                                    placeholder=""
-                                                                    readOnly
-                                                                    minWidth="min-w-[7.25rem]"
-                                                                />
-
-                                                                <FormField.Input label=" 파일첨부" id="approvalDate" value={file ? file : ''} placeholder="" readOnly minWidth="min-w-[7.25rem]" />
-
-                                                                <div className="mb-4 mt-4 flex items-center justify-end gap-1">
-                                                                    <CreateFormButton
-                                                                        type="button"
-                                                                        text="저장"
-                                                                        onClick={() => {
-                                                                            setIsApproveConsultManagerModalOpen(true);
-                                                                        }}
-                                                                        disabled={true}
-                                                                    />
-                                                                </div>
-                                                            </>
-                                                        )}
-                                                        <div className="mb-2 mt-8 rounded border bg-black p-2 text-white">자문일정</div>
-                                                        <div className="mb-4 flex items-center justify-end gap-2">
-                                                            <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate} />
+                                                                {errors.cate && <p className="text-sm text-red-500">{errors.cate?.message}</p>}
+                                                            </div>
                                                         </div>
+
+                                                        <FormField.Input
+                                                            label="신청주제"
+                                                            id="adminNotes"
+                                                            value={cnsutMngRequest.adminNotes}
+                                                            maxLength={100}
+                                                            placeholder="관리자 기술사항 입력"
+                                                            onChange={(e) => {
+                                                                handleInputChange(e);
+                                                                setValue('adminNotes', e.target.value);
+                                                            }}
+                                                            error={errors.adminNotes?.message}
+                                                            // minWidth="min-w-[7.25rem]"
+                                                            required
+                                                        />
+
+                                                        <FormField.Select
+                                                            label="담당관리자"
+                                                            error={errors.adminId?.message}
+                                                            value={cnsutMngRequest.adminId}
+                                                            options={adminManagers.map((col) => ({
+                                                                label: col.name,
+                                                                value: col.memberId,
+                                                            }))}
+                                                            {...register('adminId')}
+                                                            onChange={(value) => {
+                                                                setValue('adminId', value);
+                                                                setCnsutMngRequest((prev) => ({ ...prev, adminId: value }));
+                                                            }}
+                                                            // minWidth="min-w-[7.25rem]"
+                                                            required
+                                                        />
+
+                                                        <FormField.DatePicker
+                                                            label="신청 승인일"
+                                                            value={cnsutMngRequest.approvalDate}
+                                                            onChange={(date) => {
+                                                                setCnsutMngRequest((prev) => ({ ...prev, approvalDate: date }));
+                                                                setValue('approvalDate', date);
+                                                            }}
+                                                            required
+                                                        />
+
+                                                        
+                                                        <FormField.FileAttachmentForm
+                                                            label="첨부파일"
+                                                            files={files}
+                                                            setFiles={setFiles}
+                                                            activeDeleteFile={activeDeleteFile}
+                                                            setActiveDeleteFile={setActiveDeleteFile}
+                                                            handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                            onlyOneFile={true}
+                                                        />
+
+                                                        <div className="mb-4 flex items-center justify-end gap-2">
+                                                            <CreateFormButton type="submit" text={cnsutMngCreate ? "저장" : "수정"} />
+                                                        </div>
+
                                                         <DataTableWrapper
                                                             columns={columns2}
                                                             data={cnsutSchedules}
@@ -1773,8 +1696,9 @@ const AppConsultManagerListTable = () => {
                                                             onPageChange={setCnsutSchedulesPage}
                                                         />
 
-                                                        <div className="mt-4 flex items-center justify-end gap-1">
+                                                        <div className="mt-4 flex items-center justify-end gap-2">
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
+                                                            <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate}/>
                                                         </div>
                                                         <Transition appear show={modal3} as={Fragment}>
                                                             <Dialog as="div" open={modal3} onClose={() => handleCloseCreateSchedule()}>
@@ -1833,7 +1757,7 @@ const AppConsultManagerListTable = () => {
                                                                                         />
 
                                                                                         <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                                            <label className="min-w-[6.25rem] shrink-0 md:pt-2">자문시간</label>
+                                                                                            <label className={`min-w-[6.25rem] ${FormLabel}`}>자문시간</label>
                                                                                             <div className="flex flex-col">
                                                                                                 <div className="flex items-center space-x-2">
                                                                                                     {/* Start Time */}
@@ -2173,7 +2097,7 @@ const AppConsultManagerListTable = () => {
             <CheckModal
                 isOpen={isStopConsultModalOpen}
                 onClose={() => setIsStopConsultModalOpen(false)}
-                onConfirm={() => handleUpdateCnsutStatus(389, rejectReason)}
+                onConfirm={() => handleUpdateCnsutStatus(390, rejectReason)}
                 type="delete"
                 title="자문 중단"
                 message="자문을 중단하시겠습니까?"
@@ -2184,7 +2108,7 @@ const AppConsultManagerListTable = () => {
             <CheckModal
                 isOpen={isRejectConsultModalOpen}
                 onClose={() => setIsRejectConsultModalOpen(false)}
-                onConfirm={() => handleUpdateCnsutStatus(390, rejectReason)}
+                onConfirm={() => handleUpdateCnsutStatus(389, rejectReason)}
                 type="update"
                 title="자문 반려"
                 message="자문을 반려하시겠습니까?"
@@ -2206,11 +2130,11 @@ const AppConsultManagerListTable = () => {
             <CheckModal
                 isOpen={isApproveConsultManagerModalOpen}
                 onClose={() => setIsApproveConsultManagerModalOpen(false)}
-                onConfirm={handleCreateCnsutMng}
+                onConfirm={cnsutMngCreate ? handleCreateCnsutMng : handleUpdateCnsutMng}
                 type="update"
                 title="자문 관리"
-                message="자문 내역을 저장하시겠습니까?"
-                buttonText2="저장"
+                message={cnsutMngCreate ? "자문 내역을 저장하시겠습니까?" : "자문 내역을 수정하시겠습니까?"}
+                buttonText2={cnsutMngCreate ? "저장" : "수정"}
             />
 
             {/* 자문일정 등록 확인 */}

@@ -487,6 +487,7 @@ export interface GetAdminManagersResponse {
 }
 
 export interface GetCnsutMngResponse {
+    managementId: number;
     cateId: number;
     cateName: string;
     adminNote: string;

@@ -52,11 +52,11 @@ export const CreateCnsutMngSchema = z.object({
 
     adminNotes: z.string().optional(),
 
-    // cnsutId: z
-    //     .number()
-    //     .min(1, '자문ID값은 1보다 작을 수 없습니다.')
-    //     .max(9223372036854775807, '자문ID값은 9223372036854775807보다 클 수 없습니다.')
-    //     .refine((val) => val !== null, { message: '자문ID값은 필수 입력값입니다.' }),
+    cnsutId: z
+        .number()
+        .min(1, '자문ID값은 1보다 작을 수 없습니다.')
+        .max(9223372036854775807, '자문ID값은 9223372036854775807보다 클 수 없습니다.')
+        .refine((val) => val !== null, { message: '자문ID값은 필수 입력값입니다.' }),
 
     approvalDate: z.string().min(1, '승인일은 필수 입력값입니다'),
 });

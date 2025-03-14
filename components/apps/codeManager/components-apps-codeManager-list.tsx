@@ -41,6 +41,7 @@ export default function CodeManagerListTable() {
 
     // 각 필드별 상태 추가
     const [upCodeId, setUpCodeId] = useState<string>('');
+    const [upCodeName, setUpCodeName] = useState<string>('');
     const [codeId, setCodeId] = useState<string>('');
     const [codeName, setCodeName] = useState('');
     const [displayOrder, setDisplayOrder] = useState<string>('');
@@ -114,6 +115,7 @@ export default function CodeManagerListTable() {
     const handleSelectMenu = (code: Code) => {
         setSelectedMenu(code);
         setUpCodeId(code.upCodeId?.toString() || '');
+        setUpCodeName(code.upCodeName || '');
         setCodeId(code.codeId.toString());
         setCodeName(code.codeName);
         setDisplayOrder(code.displayOrder.toString());
@@ -329,6 +331,17 @@ export default function CodeManagerListTable() {
                                             name="upCodeId" 
                                             value={upCodeId} 
                                             onChange={(e) => setUpCodeId(e.target.value)} 
+                                            count={false} 
+                                            readOnly={true}
+                                        />
+                                    </div>
+
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="상위코드명" 
+                                            name="upCodeName" 
+                                            value={upCodeName} 
+                                            onChange={(e) => setUpCodeName(e.target.value)} 
                                             count={false} 
                                             readOnly={true}
                                         />

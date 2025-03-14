@@ -12,6 +12,7 @@ import CheckModal from '@/components/common/modal/check-modal';
 
 interface CMS_Menu {
     upMenuId: number | null;
+    upMenuName: string | null;
     menuId: number;
     menuName: string;
     displayOrder: number;
@@ -26,6 +27,7 @@ interface CMS_Menu {
 
 interface User_Menu {
     upMenuId: number | null;
+    upMenuName: string | null;
     menuId: number;
     menuName: string;
     activeFlag: string;
@@ -74,6 +76,7 @@ export default function TreeMenu() {
 
     // 각 필드별 상태 추가
     const [upMenuId, setUpMenuId] = useState<string>('');
+    const [upMenuName, setUpMenuName] = useState<string>('');
     const [menuId, setMenuId] = useState<string>('');
     const [menuName, setMenuName] = useState('');
     const [displayOrder, setDisplayOrder] = useState<string>('');
@@ -252,6 +255,7 @@ export default function TreeMenu() {
         }
 
         setUpMenuId(menu.upMenuId?.toString() || '');
+        setUpMenuName(menu.upMenuName || '');
         setMenuId(menu.menuId.toString());
         setMenuName(menu.menuName);
         setDisplayOrder(menu.displayOrder.toString());
@@ -602,6 +606,17 @@ export default function TreeMenu() {
                                             name="upMenuId" 
                                             value={upMenuId} 
                                             onChange={(e) => setUpMenuId(e.target.value)} 
+                                            count={false} 
+                                            readOnly={true}
+                                        />
+                                    </div>
+
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="상위메뉴명" 
+                                            name="upMenuName" 
+                                            value={upMenuName} 
+                                            onChange={(e) => setUpMenuName(e.target.value)} 
                                             count={false} 
                                             readOnly={true}
                                         />

@@ -605,6 +605,7 @@ export type GetMenusResponse = CMSMenuItem[];
 export interface CMSMenuItem {
     menuId: number;
     upMenuId: number | null;
+    upMenuName: string | null;
     menuName: string;
     menuUrl: string;
     displayOrder: number;
@@ -614,6 +615,7 @@ export interface CMSMenuItem {
 
 export interface CMSMenuAuthItem {
     upMenuId: number;
+    upMenuName: string | null;
     menuId: number;
     menuName: string;
     displayOrder: number;

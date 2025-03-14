@@ -4,12 +4,13 @@ interface RegisterButtonProps {
     onClick: () => void;
     text?: string;
     className?: string;
+    disabled?: boolean;
 }
 
-const RegisterButton = ({ onClick, text = '등록', className = "flex items-center justify-end" }: RegisterButtonProps) => {
+const RegisterButton = ({ onClick, text = '등록', className = "flex items-center justify-end", disabled = false }: RegisterButtonProps) => {
     return (
         <div className={className}>
-            <button onClick={onClick} className="tta-btn tta-btn-primary tta-btn--md">
+            <button onClick={onClick} className={`tta-btn tta-btn-primary tta-btn--md`} disabled={disabled}>
                 <IconPlus />
                 <span>{text}</span>
             </button>

@@ -396,8 +396,8 @@ const MainBannerListTable = () => {
     const columns = [
         {
             accessor: 'displayOrder',
-            title: '번호',
-            width: 100,
+            title: '우선순위',
+            width: 150,
             textAlign: 'center',
         },
         {
@@ -430,10 +430,11 @@ const MainBannerListTable = () => {
             width: 350,
             render: (row) => {
                 const sortedContents = row.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
+                const notnullContents = sortedContents.filter((content) => content !== null);
 
                 return (
                     <div className="whitespace-pre-wrap break-words">
-                        {sortedContents.map((name, index) => (
+                        {notnullContents.map((name, index) => (
                             <div key={index} className="mb-[10px] last:mb-0">
                                 <li className="list-inside list-disc ml-4 text-left">{name}</li>
                             </div>
@@ -595,7 +596,7 @@ const MainBannerListTable = () => {
                                                         <div className="flex gap-2" key={`form-content-${index}`}>
                                                             <input
                                                                 type="text"
-                                                                placeholder="추가 텍스트 입력"
+                                                                placeholder="텍스트 입력"
                                                                 className="form-input w-full pr-10"
                                                                 value={typeof value === 'string' ? value : value.contentName || ''}
                                                                 onChange={(e) => handleChange(e, index)}
@@ -608,9 +609,9 @@ const MainBannerListTable = () => {
                                                             ) : null}
                                                         </div>
                                                     ))}
-                                                    <div className="flex justify-end">
+                                                    {/* <div className="flex justify-end">
                                                         <SecondaryFormButton type="button" text="텍스트 추가 +" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField} />
-                                                    </div>
+                                                    </div> */}
                                                 </div>
                                             </div>
 
