@@ -109,7 +109,7 @@ const ConsultScheduleListTable = () => {
         endTime: '00:00',
         launchFlag: 'N',
         place: '',
-        expertId: 0,
+        expertId: '',
     });
 
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -164,8 +164,8 @@ const ConsultScheduleListTable = () => {
     const [recognizedExpertSearch, setRecognizedExpertSearch] = useState('');
 
     const [adminId, setAdminId] = useState<string>('');
-    const [year, setYear] = useState<string | number>(new Date().getFullYear());
-    const [month, setMonth] = useState<string | number>(new Date().getMonth() + 1);
+    const [year, setYear] = useState<string | number>(getYear(now));
+    const [month, setMonth] = useState<string | number>(getMonth(now));
     const [date, setDate] = useState<string>(getDate(now));
     const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
 
@@ -378,7 +378,7 @@ const ConsultScheduleListTable = () => {
             const updatedSchedule = {
                 ...prev,
                 cnsutId: selectCompCnst?.cnsutId || prev.cnsutId,
-                expertId: selectedExpert?.expertId || prev.expertId,
+                expertId: selectedExpert?.expertId || '',
                 stdScheduleStart: selectedDate?.toISOString().split('T')[0] || '',
             };
 
@@ -392,9 +392,9 @@ const ConsultScheduleListTable = () => {
         setMonth(getMonth(now));
     };
 
-    const handleSetSelectedDate = async (dateInfo: DateSelectArg) => {
-        await fetchSchedulesDetailData(dateInfo.startStr);
+    const handleSetSelectedDate = (dateInfo: DateSelectArg) => {
         setSelectedDate(dateInfo.start);
+        fetchSchedulesDetailData(dateInfo.startStr);
         setModal2(true);
     };
 
@@ -452,34 +452,35 @@ const ConsultScheduleListTable = () => {
         try {
             const response = await postCreateSchedule(cnsutSchedule);
 
-            
-            
+            setModal(false);
+            setIsCreateModalOpen(false);
+
+            handleInitCnsutSchedule();
+            setSelectedCnsutComp(null);
+            setSelectCompCnst(null);
+            setSelectedExpert(null);
+
             if (viewList) {
                 fetchSchedulesListData();
             } else {
                 fetchSchedulesData();
             }
-            
-            setIsCreateModalOpen(false);
-            setModal(false);
-            setTimeout(() => {
-                setSelectedCnsutComp(null);
-                setSelectCompCnst(null);
-                setSelectedExpert(null);
-            }, 100);
-            
         } catch (error) {
             console.error('Error create schedule:', error);
         }
     };
 
     const handleCreateCancelSchedule = () => {
+        setSelectedCnsutComp(null);
+        setSelectCompCnst(null);
+        setSelectedExpert(null);
         setModal(false);
-        setTimeout(() => {
-            setSelectedCnsutComp(null);
-            setSelectCompCnst(null);
-            setSelectedExpert(null);
-        }, 100);
+        handleInitCnsutSchedule();
+        if (viewList) {
+            fetchSchedulesListData();
+        } else {
+            fetchSchedulesData();
+        }
     };
 
     const handleChangeCnsutSchedule = (field, value) => {
@@ -515,10 +516,9 @@ const ConsultScheduleListTable = () => {
             endTime: '00:00',
             launchFlag: 'N',
             place: '',
-            expertId: 0,
+            expertId: '',
         });
         reset();
-        setModal(true);
     };
 
     const handleSearchExpertsList = () => {
@@ -540,7 +540,7 @@ const ConsultScheduleListTable = () => {
         setRecognizedExpertSearch('');
         setCnsutSchedule((prev) => ({
             ...prev,
-            expertId: Number(expert.expertId),
+            expertId: String(selectedExpert?.expertId),
         }));
         setValue('expertId', Number(expert.expertId), { shouldValidate: true });
     };
@@ -800,8 +800,8 @@ const ConsultScheduleListTable = () => {
             accessor: 'applicationTitle',
             title: '자문 주제',
             width: 350,
-            textAlign: 'center',
-            render: (row) => <div className="text-left whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
+            textAlign: 'left',
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
         },
         {
             accessor: 'check',
@@ -826,51 +826,33 @@ const ConsultScheduleListTable = () => {
                             <CreateFormButton type="button" text="담당관리자" />
                             <ListFormButton type="button" text="연도별" />
                             <ListFormButton type="button" text="월별" />
-                            </div> */}
-                        {/* <div className="flex flex-row justify-between">
-                            <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
-                            <div className="flex gap-2">
-                                <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
-                                <CreateFormButton
-                                    type="button"
-                                    text="자문 일정 추가"
-                                    onClick={() => {
-                                        setModal(true);
-                                        handleInitCnsutSchedule();
-                                    }}
-                                />
-                            </div>
                         </div> */}
                     </div>
 
-                    <div className="mb-5 w-full md:w-1/4">
-                        <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
-                    </div>
-                </div>
-                <div className="my-4">
-                    <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => {setViewList(!viewList)}} />
+                    <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
                 </div>
 
-                <div className="flex flex-row items-center justify-between">
-                    <div className="flex items-center justify-start gap-4">
-                        <button
-                            onClick={() => {
-                                const newDate = new Date(Number(year), Number(month) - 2, 1);
-                                const newYear = newDate.getFullYear();
-                                const newMonth = newDate.getMonth() + 1;
+                {viewList && (
+                    <div>
+                        <div className="mb-4 flex items-center justify-center gap-4">
+                            <button
+                                onClick={() => {
+                                    const newDate = new Date(Number(year), Number(month) - 2, 1);
+                                    const newYear = newDate.getFullYear();
+                                    const newMonth = newDate.getMonth() + 1;
 
-                                // 년도 범위 체크 (2010년 ~ 현재년도)
-                                if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
-                                    setYear(newYear);
-                                    setMonth(newMonth);
-                                }
-                            }}
-                            className="rounded p-2 hover:bg-gray-100"
-                        >
-                            <span>
-                                <IconArrowLeft />
-                            </span>
-                        </button>
+                                    // 년도 범위 체크 (2010년 ~ 현재년도)
+                                    if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
+                                        setYear(newYear);
+                                        setMonth(newMonth);
+                                    }
+                                }}
+                                className="rounded p-2 hover:bg-gray-100"
+                            >
+                                <span>
+                                    <IconArrowLeft />
+                                </span>
+                            </button>
 
                             <div className="flex items-center gap-2">
                                 <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded border p-2 text-lg">
@@ -892,43 +874,30 @@ const ConsultScheduleListTable = () => {
                                 </select>
                             </div>
 
-                        <button
-                            onClick={() => {
-                                const newDate = new Date(Number(year), Number(month), 1);
-                                const newYear = newDate.getFullYear();
-                                const newMonth = newDate.getMonth() + 1;
+                            <button
+                                onClick={() => {
+                                    const newDate = new Date(Number(year), Number(month), 1);
+                                    const newYear = newDate.getFullYear();
+                                    const newMonth = newDate.getMonth() + 1;
 
-                                // 년도 범위 체크 (2010년 ~ 현재년도)
-                                if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
-                                    setYear(newYear);
-                                    setMonth(newMonth);
-                                }
-                            }}
-                            className="rounded p-2 hover:bg-gray-100"
-                        >
-                            <span>
-                                <IconArrowRight />
-                            </span>
-                        </button>
+                                    // 년도 범위 체크 (2010년 ~ 현재년도)
+                                    if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
+                                        setYear(newYear);
+                                        setMonth(newMonth);
+                                    }
+                                }}
+                                className="rounded p-2 hover:bg-gray-100"
+                            >
+                                <span>
+                                    <IconArrowRight />
+                                </span>
+                            </button>
+                        </div>
                     </div>
-
-                    <div className="flex gap-2">
-                        <ListFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
-                        <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
-                        <CreateFormButton
-                            type="button"
-                            text="자문 일정 추가"
-                            onClick={() => {
-                                handleInitCnsutSchedule();
-                            }}
-                        />
-                    </div>
-                </div>
+                )}
 
                 {viewList ? (
-                    <div className="w-full mt-5">
-                        <DataTableWrapper data={schedules} columns={columns1} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
-                    </div>
+                    <DataTableWrapper data={schedules} columns={columns1} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
                 ) : (
                     <div className="calendar-wrapper cursor-pointer">
                         <FullCalendar
@@ -942,17 +911,6 @@ const ConsultScheduleListTable = () => {
                             droppable={false}
                             select={(info) => {
                                 handleSetSelectedDate(info);
-                            }}
-                            eventClick={(info) => {
-                                const data = {
-                                    start: info.event.start,
-                                    end: info.event.end,
-                                    startStr: info.event.startStr?.split('T')[0],
-                                    endStr: info.event.endStr?.split('T')[0],
-                                    allDay: info.event.allDay,
-                                };
-
-                                handleSetSelectedDate(data);
                             }}
                             showNonCurrentDates={true}
                             eventBackgroundColor="#808080"
@@ -971,13 +929,24 @@ const ConsultScheduleListTable = () => {
                             }}
                             dayCellContent={dayCellContent}
                             headerToolbar={{
-                                start: '',
+                                start: 'prev,customTitle,next,today',
                                 center: '',
                                 end: '',
                             }}
                         />
                     </div>
                 )}
+                <div className="mt-4 flex justify-end gap-2">
+                   <ListFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
+                        <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
+                        <CreateFormButton
+                            type="button"
+                            text="자문 일정 추가"
+                            onClick={() => {
+                                handleInitCnsutSchedule();
+                            }}
+                        />
+                </div>
             </div>
 
             <Transition appear show={modal2} as={Fragment}>
@@ -986,9 +955,7 @@ const ConsultScheduleListTable = () => {
                     open={modal2}
                     onClose={() => {
                         setModal2(false);
-                        setTimeout(() => {
-                            setSchedulesDetail([]);
-                        }, 100);
+                        setSchedulesDetail([]);
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -1009,32 +976,33 @@ const ConsultScheduleListTable = () => {
                                     <ModalCloseButton
                                         handleCloseModal={() => {
                                             setModal2(false);
-                                            setTimeout(() => {
-                                                setSchedulesDetail([]);
-                                            }, 100);
+                                            setSchedulesDetail([]);
                                         }}
                                     />
-                                    <ModalTitle title="자문 일정 정보 요약" />
+                                    <ModalTitle title="자문일정 상세" />
                                     <>
+                                        {/* {' '} */}
                                         <div className="pt-4">
-                                            <table className="w-full table-auto border-collapse border-t-2 border-b-2 border-primary">
+                                            <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div>
+                                            {/* <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1> */}
+                                            <table className="w-full table-auto border-collapse border bg-white">
                                                 <thead>
-                                                    <tr className="text-center text-xl font-bold text-primary">
-                                                        <th className="border-b bg-gray-50 p-4 w-1/3">기업명</th>
-                                                        <th className="border-b bg-gray-50 p-4 w-2/3">내용 요약</th>
+                                                    <tr className="bg-gray-200">
+                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">기업명</th>
+                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">내용 요약</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     {schedulesDetail.length > 0 ? (
                                                         schedulesDetail.map((schedule, index) => (
                                                             <tr key={index}>
-                                                                <td className="border-b px-4 py-2 whitespace-pre-wrap break-words text-center">{schedule.compNm}</td>
-                                                                <td className="border-b px-4 py-2 whitespace-pre-wrap break-words text-left">{schedule.summary}</td>
+                                                                <td className="border px-4 py-2 text-center">{schedule.compNm}</td>
+                                                                <td className="border px-4 py-2 text-left">{schedule.summary}</td>
                                                             </tr>
                                                         ))
                                                     ) : (
                                                         <tr>
-                                                            <td colSpan={2} className="border px-4 py-2 text-center h-12">
+                                                            <td colSpan={2} className="border px-4 py-2 text-center">
                                                                 자문일정이 없습니다.
                                                             </td>
                                                         </tr>
@@ -1053,7 +1021,12 @@ const ConsultScheduleListTable = () => {
                 <Dialog
                     as="div"
                     open={modal}
-                    onClose={handleCreateCancelSchedule}
+                    onClose={() => {
+                        setModal(false);
+                        setSelectedCnsutComp(null);
+                        setSelectCompCnst(null);
+                        setSelectedExpert(null);
+                    }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -1081,7 +1054,7 @@ const ConsultScheduleListTable = () => {
                                                         label="기업명"
                                                         id="cnsutId"
                                                         value={selectedCnsutComp?.compName}
-                                                        error={selectedCnsutComp ? '' : '기업명은 필수 입력 항목입니다.'}
+                                                        error={selectedCnsutComp ? '' : '기업명을 필수 입력값입니다.'}
                                                         required
                                                         readOnly
                                                         // maxLength={500}
@@ -1431,7 +1404,7 @@ const ConsultScheduleListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleSelectCancelCnstComp} />
                                     <ModalTitle title="기업 목록" />
                                     <>
@@ -1514,19 +1487,23 @@ const ConsultScheduleListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={() => setModal5(false)} />
+                                    <ModalTitle title="자문주제" />
+                                    <>
+                                        <div className="pt-4">
+                                            <h3 className="mb-4 text-center text-2xl font-bold">자문주제 선택하기</h3>
 
-                                    <ModalTitle title="자문주제 선택하기" />
-
-                                    <DataTableWrapper
-                                        data={selectCompCnstList}
-                                        columns={columns5}
-                                        totalRecords={totalRecordsSelectCompCnstList}
-                                        page={pageSelectCompCnstList}
-                                        pageSize={pageSizeSelectCompCnstList}
-                                        onPageChange={(p) => setPageSelectCompCnstList(p)}
-                                    />
+                                            <DataTableWrapper
+                                                data={selectCompCnstList}
+                                                columns={columns5}
+                                                totalRecords={totalRecordsSelectCompCnstList}
+                                                page={pageSelectCompCnstList}
+                                                pageSize={pageSizeSelectCompCnstList}
+                                                onPageChange={(p) => setPageSelectCompCnstList(p)}
+                                            />
+                                        </div>
+                                    </>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
