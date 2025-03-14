@@ -12,9 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useApiPortals } from '@/services/portals';
 import { setUpdateStatus } from '@/store/menuSlice';
 
-const except_Menu = [
-    "표준화포탈", "ICT 표준화 전략", "ICT 자문시스템"
-]
+const except_Menu = ['표준화포탈', 'ICT 표준화 전략', 'ICT 자문시스템'];
 
 type BreadProp = {
     setBreadcrumbs: (newBreadcrumbs: string[]) => void;
@@ -91,20 +89,19 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const fetchMenuData = async () => {
         try {
             const response = await postGetCmsMenus({});
-            
+
             console.log('response', response);
-            
+
             // 임시 menuId가 122인 항목 제거
-            const filteredData = response.filter(menu => menu.menuId !== 122);
+            const filteredData = response.filter((menu) => menu.menuId !== 122);
             const menuData = filteredData;
             const hierarchicalMenu = buildTree(menuData);
 
             console.log('response', hierarchicalMenu);
 
             // 메뉴 데이터를 사이드바 형식으로 변환
-            const formattedMenu = hierarchicalMenu.map(menu => formatMenuForSidebar(menu));
+            const formattedMenu = hierarchicalMenu.map((menu) => formatMenuForSidebar(menu));
             setFilteredMenuData(formattedMenu);
-            
         } catch (error) {
             console.error('Error fetching menu data:', error);
         }
@@ -113,17 +110,17 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const buildTree = (data) => {
         const menuDict = {};
         const tree = {};
-        
+
         // 첫 번째 패스: 모든 메뉴 항목을 사전에 추가
         data.forEach((menu) => {
             menuDict[menu.menuId] = {
                 ...menu,
                 children: [],
                 label: menu.menuName || menu.label,
-                href: menu.menuUrl
+                href: menu.menuUrl,
             };
         });
-        
+
         // 두 번째 패스: 부모-자식 관계 구성
         data.forEach((menu) => {
             if (menu.upMenuId in menuDict) {
@@ -134,7 +131,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
             }
         });
         // console.log('tree', tree);
-        
+
         // displayOrder로 정렬된 122 키의 메뉴 반환
         return (tree[122] || []).sort((a, b) => a.displayOrder - b.displayOrder);
     };
@@ -142,62 +139,62 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const formatMenuForSidebar = (menu): MenuItem => {
         const formattedMenu: MenuItem = {
             label: menu.label,
-            href: menu.href
+            href: menu.href,
         };
 
         if (menu.children && menu.children.length > 0) {
             const sortedChildren = menu.children.sort((a, b) => a.displayOrder - b.displayOrder);
-            
+
             // 모든 자식이 href를 가지고 있는지 확인
-            const allChildrenHaveUrls = sortedChildren.every(child => child.href);
-            
+            const allChildrenHaveUrls = sortedChildren.every((child) => child.href);
+
             if (allChildrenHaveUrls) {
                 // 모든 자식이 href를 가지고 있으면 subSubmenu로 처리
-                formattedMenu.subSubmenu = sortedChildren.map(child => ({
+                formattedMenu.subSubmenu = sortedChildren.map((child) => ({
                     label: child.label,
-                    href: child.href
+                    href: child.href,
                 }));
             } else {
                 // 일반적인 submenu 처리
-                formattedMenu.submenu = sortedChildren.map(child => {
+                formattedMenu.submenu = sortedChildren.map((child) => {
                     const subMenu: MenuItem = {
                         label: child.label,
-                        href: child.href
+                        href: child.href,
                     };
 
                     if (child.children && child.children.length > 0) {
                         const sortedSubChildren = child.children.sort((a, b) => a.displayOrder - b.displayOrder);
-                        
-                        subMenu.subSubmenu = sortedSubChildren.map(subChild => {
+
+                        subMenu.subSubmenu = sortedSubChildren.map((subChild) => {
                             const subSubMenu: MenuItem = {
                                 label: subChild.label,
-                                href: subChild.href
+                                href: subChild.href,
                             };
-                            
+
                             // 3뎁스 메뉴의 자식들(4뎁스) 처리
                             if (subChild.children && subChild.children.length > 0) {
                                 const sortedSub2Children = subChild.children.sort((a, b) => a.displayOrder - b.displayOrder);
-                                
-                                subSubMenu.sub2Submenu = sortedSub2Children.map(sub2Child => {
+
+                                subSubMenu.sub2Submenu = sortedSub2Children.map((sub2Child) => {
                                     const sub2Menu: MenuItem = {
                                         label: sub2Child.label,
-                                        href: sub2Child.href
+                                        href: sub2Child.href,
                                     };
-                                    
+
                                     // 4뎁스 메뉴의 자식들(5뎁스) 처리
                                     if (sub2Child.children && sub2Child.children.length > 0) {
                                         const sortedSub3Children = sub2Child.children.sort((a, b) => a.displayOrder - b.displayOrder);
-                                        
-                                        sub2Menu.sub3Submenu = sortedSub3Children.map(sub3Child => ({
+
+                                        sub2Menu.sub3Submenu = sortedSub3Children.map((sub3Child) => ({
                                             label: sub3Child.label,
-                                            href: sub3Child.href
+                                            href: sub3Child.href,
                                         }));
                                     }
-                                    
+
                                     return sub2Menu;
                                 });
                             }
-                            
+
                             return subSubMenu;
                         });
                     }
@@ -232,9 +229,8 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
 
         const findActiveMenu = (menus: any[], parentLabels: string[] = []) => {
             for (const item of menus) {
-                const isUrlMatch = item.href === pathName || 
-                                   (item.href && pathName.startsWith(item.href + '/'));
-                
+                const isUrlMatch = item.href === pathName || (item.href && pathName.startsWith(item.href + '/'));
+
                 if (isUrlMatch) {
                     setSubmenuOpen((prev) => {
                         const newState = { ...prev, [item.label]: true };
@@ -299,12 +295,14 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         findActiveMenu(filteredMenuData);
     }, [pathName, filteredMenuData]);
 
+    const activePaths = new Set(['/apps/utilization-map', '/apps/roadmap-strategymap', '/apps/bulletin-board-management/announcements']);
+
     const isMenuActive = (item: any): boolean => {
         // 활용맵 특수 처리: /apps/utilization-map/로 시작하는 URL이면 /apps/utilization-map 메뉴를 활성화
-        if (item.href === '/apps/utilization-map' && pathName.startsWith('/apps/utilization-map/')) {
+        if (activePaths.has(item.href) && pathName.startsWith(item.href + '/')) {
             return true;
         }
-        
+
         if (item.href === pathName) return true;
         if (item.subSubmenu) {
             return item.subSubmenu.some((subitem: any) => {
@@ -478,11 +476,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         <div className={semidark ? 'dark' : ''}>
             <nav className="sidebar fixed bottom-0 top-0 z-50 w-[260px] bg-blue-900 shadow-lg transition-all duration-300 dark:bg-black">
                 <div className="flex items-center justify-between p-4">
-                    <Link 
-                        href="/" 
-                        className="main-logo flex items-center"
-                        onClick={handleHomeClick}
-                    >
+                    <Link href="/" className="main-logo flex items-center" onClick={handleHomeClick}>
                         <img src="/assets/logo.svg.svg" alt="logo" className="w-full" />
                     </Link>
                     <button
@@ -537,7 +531,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                   onClick={() => updateBreadcrumbs(subitem.label, [item.label])}
                                                                   className={`nav-link rounded-md 
                                                                     ${
-                                                                        pathName === subitem.href
+                                                                        pathName === subitem.href || isMenuActive(subitem)
                                                                             ? '!bg-blue-light font-semibold text-blue-300 dark:!bg-gray-900'
                                                                             : 'hover:!bg-gray-50/50 hover:!text-white'
                                                                     }
@@ -583,7 +577,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                       href={subsubitem.href}
                                                                                       onClick={() => updateBreadcrumbs(subsubitem.label, [item.label, subitem.label])}
                                                                                       className={`nav-link rounded-md ${
-                                                                                          pathName === subsubitem.href && isSubSubmenuActive(subsubitem)
+                                                                                          pathName === subsubitem.href || isSubSubmenuActive(subsubitem)
                                                                                               ? '!bg-blue-light font-semibold text-blue-300'
                                                                                               : 'hover:!bg-gray-50/50 hover:!text-white'
                                                                                       }`}
@@ -618,7 +612,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                           />
                                                                                       </button>
                                                                                       <AnimateHeight duration={300} height={sub2SubmenuOpen[subsubitem.label] ? 'auto' : 0}>
-                                                                                          <ul className="mt-1 flex flex-col gap-1 border-l border-gray-300 pl-4 dark:border-gray-700 !bg-[#ffffff]/10">
+                                                                                          <ul className="mt-1 flex flex-col gap-1 border-l border-gray-300 !bg-[#ffffff]/10 pl-4 dark:border-gray-700">
                                                                                               {subsubitem.sub2Submenu?.map((sub2item, sub2Index) => (
                                                                                                   <li key={sub2Index}>
                                                                                                       {sub2item.sub3Submenu ? (
