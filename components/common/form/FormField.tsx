@@ -196,16 +196,17 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
                     <input
-                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? FormColor.readOnlyColor : ''} ${bgColor}`}
+                        className={`form-input ${error ? 'border-red-500' : ''} ${bgColor}`}
                         type={props.type}
                         id={props.id}
                         value={props.value || ''}
+                        readOnly={props.readOnly}
                         onChange={handleChange}
                         onKeyPress={handleKeyPress}
                         min={props.type === 'number' ? 1 : undefined}
@@ -239,8 +240,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -321,7 +321,7 @@ export const FormField = {
             <>
                 {!readOnly ? (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
+                        <label className={`${minWidth} font-medium shrink-0 pt-2`} htmlFor={props.id}>
                             {label}
                             {required && <RequiredMark />}
                         </label>
@@ -421,7 +421,7 @@ export const FormField = {
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                     {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                    <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
+                    <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
                         {label}
                         {required && <RequiredMark />}
                     </label>
@@ -491,7 +491,7 @@ export const FormField = {
         props?: any;
     }) => (
         <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-            <label className={`${minWidth} shrink-0`} htmlFor={props.id}>
+            <label className={`${minWidth} font-medium shrink-0`} htmlFor={props.id}>
                 {label}
                 {required && <RequiredMark />}
             </label>
@@ -500,7 +500,7 @@ export const FormField = {
                     {options.map((option) => (
                         <label key={option.value} className="tta-radio">
                             {option.label}
-                            <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')} />
+                            <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')} disabled={readOnly} />
                             <span className="tta-radio--checkmark"></span>
                         </label>
                     ))}
@@ -523,8 +523,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -538,7 +537,7 @@ export const FormField = {
                         components={{ IndicatorSeparator: () => null }}
                         onChange={handleChange}
                         value={options.find((option) => option.value === selectedValue) || null}
-                        isDisabled={disabled}
+                        isDisabled={disabled || readOnly}
                         menuPosition="fixed"
                     />
                     <ErrorMessage message={error} />
@@ -567,7 +566,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 {/* <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}> */}
-                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth} font-medium shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -614,7 +613,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
                 {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
-                <label className={`${minWidth} font-semibold shrink-0 md:pt-2`}>
+                <label className={`${minWidth} font-medium shrink-0 md:pt-2`}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -742,7 +741,7 @@ export const FormField = {
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                     {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
-                    <label className={`${minWidth} font-semibold shrink-0 md:pt-2`}>
+                    <label className={`${minWidth} font-medium shrink-0 md:pt-2`}>
                         {label}
                         {required && <span className="ml-1 text-red-500">*</span>}
                     </label>
@@ -840,7 +839,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start ${className}`}>
-                <label htmlFor="image" className={`shrink-0 pt-2 text-left ${minWidth}`}>
+                <label htmlFor="image" className={`shrink-0 pt-2 text-left font-medium ${minWidth}`}>
                     {props.label || '이미지'}
                     {required && <span className="ml-1 text-red-500">*</span>}
                 </label>
@@ -857,7 +856,7 @@ export const FormField = {
 
                     <div className="flex">
                         <div className="flex grow gap-2">
-                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
+                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} disabled={readOnly} />
                             <input
                                 ref={(e) => {
                                     if (register) {
@@ -907,7 +906,7 @@ export const FormField = {
         props?: any;
     }) => (
         <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-            <label className={`${minWidth} shrink-0`} htmlFor={props.id}>
+            <label className={`${minWidth} shrink-0 font-medium`} htmlFor={props.id}>
                 {label}
                 {required && <RequiredMark />}
             </label>

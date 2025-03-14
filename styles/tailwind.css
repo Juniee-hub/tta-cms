@@ -460,7 +460,7 @@
     }
 
     .form-input:read-only {
-        @apply border-[#888EA8] bg-[#C4C7D4] text-[#000000];
+        @apply border-[#888EA8] bg-[#f1f2f3] text-[#000000];
         /* @apply border-[#888EA8] bg-[#C4C7D4] text-[#888EA8]; */
     }
 

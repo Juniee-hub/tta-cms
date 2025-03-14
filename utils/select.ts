@@ -10,8 +10,8 @@ export const selectStyles = {
         borderRadius: '6px',
         boxShadow: state.isFocused ? '0px 5px 15px rgba(0, 0, 0, 0.07)' : 0,
         borderColor: state.isFocused ? '#112FBB' : '#888EA8',
-        backgroundColor: state.isDisabled ? '#C4C7D4' : 'white',
-        color: state.isDisabled ? '#888EA8' : '#171A1C', // Text color for disabled
+        backgroundColor: state.isDisabled ? '#f1f2f3' : 'white',
+        color: state.isDisabled ? '#0E1726' : 'black', // Text color for disabled
         cursor: state.isDisabled ? 'not-allowed' : 'default',
         '&:hover': {
             borderColor: state.isFocused ? '#153AEA' : '#888EA8',
@@ -37,12 +37,20 @@ export const selectStyles = {
             opacity: 0.5,
         };
     },
-    option: (base, { isFocused, isSelected }) => {
+    option: (base, { isFocused, isSelected, isDisabled }) => {
         return {
             ...base,
             backgroundColor: isFocused ? '#E6E6E6' : isSelected ? '#CCCCCC' : '#FFFFFF',
-            color: '#171A1C',
+            color: isDisabled ? '#0E1726' : '#171A1C',
             width: 'auto',
         };
     },
+    singleValue: (provided, state) => ({
+        ...provided,
+        color: state.isDisabled ? '#0E1726' : '#171A1C',
+    }),
+    input: (provided, state) => ({
+        ...provided,
+        color: state.isDisabled ? '#0E1726' : '#171A1C',
+    }),
 };

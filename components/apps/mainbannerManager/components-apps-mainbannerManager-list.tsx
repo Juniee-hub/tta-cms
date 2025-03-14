@@ -587,7 +587,7 @@ const MainBannerListTable = () => {
                                             />
 
                                             <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                <label htmlFor="additionalText" className="min-w-[6.25rem] shrink-0 pt-2">
+                                                <label htmlFor="additionalText" className="min-w-[6.25rem] shrink-0 pt-2 font-medium">
                                                     텍스트
                                                 </label>
                                                 <div className="flex-1 space-y-2">

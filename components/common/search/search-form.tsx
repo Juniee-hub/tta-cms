@@ -30,7 +30,7 @@ const SearchFilter = ({ onSearch, onReset, initialFilters, children, className =
                         {children}
 
                         <div className="mt-4 flex justify-end gap-2">
-                            <DeleteFormButton type="button" text="초기화" onClick={onReset} />
+                            <DeleteFormButton type="button" text="초기화" onClick={onReset} className="tta-btn tta-btn--md tta-btn-tertiary" />
                             <SearchFormButton type="button" text="검색" onClick={onSearch} />
                         </div>
                     </div>

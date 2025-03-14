@@ -2,11 +2,12 @@
 interface FileAttachmentButtonProps {
     onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
     text?: string;
+    disabled?: boolean;
 }
 
-const FileAttachmentButton = ({ onClick, text = '파일 선택' }: FileAttachmentButtonProps) => {
+const FileAttachmentButton = ({ onClick, text = '파일 선택', disabled = false }: FileAttachmentButtonProps) => {
     return (
-        <button type="button" onClick={onClick} className="tta-btn tta-btn--md tta-btn-secondary shrink-0 rounded-md">
+        <button type="button" onClick={onClick} className="tta-btn tta-btn--md tta-btn-secondary shrink-0 rounded-md" disabled={disabled}>
             <span>{text}</span>
         </button>
     );

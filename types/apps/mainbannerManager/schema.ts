@@ -20,9 +20,8 @@ export const MainBannerFormSchema = z.object({
         .max(2, "사이트 코드는 2만 가능합니다"),
     
     type: z.string()
-        .min(1, "종류는 필수 입력 항목입니다")
-        // .regex(/^(banner|carousel)$/, "종류는 banner 또는 carousel만 가능합니다"),
-        .regex(/^(banner|carousel)$/, "종류는 캐러셀 또는 배너 가능합니다"),
+        .min(1, "배너그룹은 필수 입력 항목입니다")
+        .regex(/^(banner|carousel)$/, "배너그룹은 캐러셀 또는 배너 가능합니다"),
     
     activeFlag: z.string()
         .min(1, "사용여부는 필수 입력 항목입니다")
@@ -70,8 +69,8 @@ export const MainBannerUpdateFormSchema = z.object({
         .max(9223372036854775806, "배너 ID는 9223372036854775806 이하만 가능합니다"),
     
     type: z.string()
-        .min(1, "종류는 필수 입력 항목입니다")
-        .regex(/^(banner|carousel)$/, "종류는 banner 또는 carousel만 가능합니다"),
+        .min(1, "배너그룹은 필수 입력 항목입니다")
+        .regex(/^(banner|carousel)$/, "배너그룹은 캐러셀 또는 배너 가능합니다"),
     
     title: z.string()
         .min(1, "배너명은 필수 입력 항목입니다")
