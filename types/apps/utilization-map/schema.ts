@@ -15,9 +15,11 @@ export const CreateCmsUtilizationmapSchema = z.object({
 
     mainCodeId: z
         .number()
-        .min(1, '정책은 1보다 작을 수 없습니다.')
-        .max(9223372036854775807, '정책은 9223372036854775807보다 클 수 없습니다.')
-        .refine((val) => val !== null, { message: '정책을 입력해주세요' }),
+        .min(1, '정책은 필수 입력 항목입니다')
+        .max(9223372036854775807, '정책은 필수 입력 항목입니다')
+        // .min(1, '정책은 1보다 작을 수 없습니다.')
+        // .max(9223372036854775807, '정책은 9223372036854775807보다 클 수 없습니다.')
+        .refine((val) => val !== null, { message: '정책은 필수 입력 항목입니다' }),
 });
 
 export const UpdateCmsUtilizationmapSchema = z.object({

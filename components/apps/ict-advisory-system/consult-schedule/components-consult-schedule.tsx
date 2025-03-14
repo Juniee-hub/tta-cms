@@ -1039,7 +1039,7 @@ const ConsultScheduleListTable = () => {
                                                         label="기업명"
                                                         id="cnsutId"
                                                         value={selectedCnsutComp?.compName}
-                                                        error={selectedCnsutComp ? '' : '기업명을 필수 입력값입니다.'}
+                                                        error={selectedCnsutComp ? '' : '기업명을 필수 입력 항목입니다.'}
                                                         required
                                                         readOnly
                                                         // maxLength={500}

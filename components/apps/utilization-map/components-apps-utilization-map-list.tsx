@@ -115,6 +115,8 @@ const UtilizationMap = () => {
     });
 
     const onSubmit = handleSubmit((data) => {
+        console.log(data);
+
         if (isDeleteModalOpen) {
             setIsDeleteModalOpen(true);
         } else if (isEdit) {
@@ -214,7 +216,6 @@ const UtilizationMap = () => {
                 publishedDate: formData.publishedDate,
                 activeFlag: formData.activeFlag,
             });
-            console.log('Utilizationmaps created without user details:', response);
             setIsEdit(false);
             handleResetForm();
             setShowDialog(false);
@@ -222,7 +223,6 @@ const UtilizationMap = () => {
             fetchUtilizationmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
-            setShowDialog(false);
         }
     };
 
@@ -239,7 +239,7 @@ const UtilizationMap = () => {
             setShowDialog(false);
             handleResetForm();
             fetchUtilizationmaps(page);
-            setIsDeleteModalOpen(false);
+            setIsCreateModalOpen(false);
         } catch (error) {
             console.error('Error creating banner:', error);
             setShowDialog(false);
