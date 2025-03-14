@@ -9,9 +9,12 @@ import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useDispatch, useSelector } from 'react-redux';
 import IconCaretsDown from '../icon/icon-carets-down';
 import { usePathname } from 'next/navigation';
-import { menuData } from '../data';
 import { useApiPortals } from '@/services/portals';
 import { setUpdateStatus } from '@/store/menuSlice';
+
+const except_Menu = [
+    "표준화포탈", "ICT 표준화 전략", "ICT 자문시스템"
+]
 
 type BreadProp = {
     setBreadcrumbs: (newBreadcrumbs: string[]) => void;
@@ -68,11 +71,21 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         }
         return {};
     });
-    const [activePath, setActivePath] = useState<string | null>(null);
+
+    let isRedirected = false;
+
+    useEffect(() => {
+        isRedirected = true;
+    }, [pathName]);
+
     const updateBreadcrumbs = (currentLabel: string, parentLabels: string[] = []) => {
-        setBreadcrumbs([...parentLabels, currentLabel]);
-        setActiveMenuName(currentLabel);
+        if (isRedirected && !except_Menu.includes(currentLabel)) {
+            setBreadcrumbs([...parentLabels, currentLabel]);
+            setActiveMenuName(currentLabel);
+            isRedirected = false;
+        }
     };
+
     const [filteredMenuData, setFilteredMenuData] = useState<any[]>([]);
 
     const fetchMenuData = async () => {
@@ -439,8 +452,10 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     };
 
     const handleHomeClick = () => {
+        isRedirected = true;
         updateBreadcrumbs('홈 (대시보드)');
         resetSidebarState();
+        isRedirected = false;
     };
 
     // 로그인 시 상태 초기화 (예시)

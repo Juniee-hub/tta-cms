@@ -307,11 +307,20 @@ const PopUpsListTable = () => {
         const popupInfo = await postGetPopup(record.popupId);
         setEditmode(true);
         setModal(true);
+        
+         // Adjust to Korean time
+        let startDate = new Date(popupInfo.startDate);
+        startDate.setHours(startDate.getHours() + 9, 0, 0, 0);
+        let startDateString = startDate.toISOString();
+        
+        let endDate = new Date(popupInfo.endDate);
+        endDate.setHours(endDate.getHours() + 9, 0, 0, 0);
+        let endDateString = endDate.toISOString();
 
         const initialEditData = {
             ...popupInfo,
-            startDate: new Date(popupInfo.startDate).toISOString(),
-            endDate: new Date(popupInfo.endDate).toISOString(),
+            startDate: startDateString,
+            endDate: endDateString,
         };
 
         setFormData(initialEditData);
@@ -400,11 +409,11 @@ const PopUpsListTable = () => {
             render: (row) => row.createdDate?.split('T')[0],
         },
         {
-            accessor: 'endDate',
+            accessor: 'updatedDate',
             title: '수정일',
             width: 150,
             textAlign: 'center',
-            render: (row) => row.endDate?.split('T')[0],
+            render: (row) => row.updatedDate?.split('T')[0],
         },
         {
             accessor: 'edit',

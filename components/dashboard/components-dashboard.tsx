@@ -1,7 +1,7 @@
 'use client';
 
 import { IRootState } from '@/store';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { useSelector } from 'react-redux';
 import { useApiPortals } from '@/services/portals';
@@ -109,7 +109,7 @@ const ComponentsDashboardSales = () => {
 
     const monthlyChart: any = LINE_CHART_OPTIONS(monthlyStats, 'dashboard_monthly', '접속자 수');
 
-    const osChartConfig: any = {
+    const osChartConfig = useMemo(() => ({
         series: osStats.map((stat: any) => stat.totalCount) || [],
         options: {
             chart: {
@@ -129,9 +129,9 @@ const ComponentsDashboardSales = () => {
                 }
             }
         }
-    };
+    }), [osStats]);
 
-    const browserChartConfig: any = {
+    const browserChartConfig = useMemo(() => ({
         series: browserStats.map((stat: any) => stat.totalCount) || [],
         options: {
             chart: {
@@ -151,7 +151,7 @@ const ComponentsDashboardSales = () => {
                 }
             }
         }
-    };
+    }), [browserStats]);
 
     const calculatePercentage = (usage: number, total: number): number => {
         return Math.round((usage / total) * 100);
@@ -450,6 +450,7 @@ const ComponentsDashboardSales = () => {
                                     </div>
                                 </div>
                             </div>
+                            
                             <div className="panel">
                                 <h5 className="mb-4 text-lg font-semibold dark:text-white-light">시스템 상태</h5> 
                                 <div className="grid grid-cols-3 gap-4">
