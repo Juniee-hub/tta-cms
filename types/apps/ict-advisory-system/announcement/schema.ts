@@ -25,7 +25,7 @@ export const CreateNoticeRequestSchema = z.object({
         .string()
         .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
         .refine((val) => val.length > 0, {
-            message: '약관 내용은 필수값입니다',
+            message: '약관 내용은 필수 입력 항목입니다',
         }),
     files: z.array(fileOrImageSchema).min(1, '파일 목록은 비어 있을 수 없습니다'),
 });
@@ -39,7 +39,7 @@ export const UpdateNoticeRequestSchema = z.object({
         .string()
         .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
         .refine((val) => val.length > 0, {
-            message: '약관 내용은 필수값입니다',
+            message: '약관 내용은 필수 입력 항목입니다',
         }),
     deleteFileIds: z.array(z.number().int().positive('삭제 파일 ID는 양의 정수여야 합니다')).optional(),
     // files: z.array(fileOrImageSchema).min(1, '파일 목록은 비어 있을 수 없습니다'),

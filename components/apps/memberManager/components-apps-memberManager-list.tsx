@@ -118,11 +118,11 @@ const MemberManagerListTable = () => {
     };
 
     const handleMaskUser = async (loginId: string) => {
-        setShowDetailTable(true);
         setEditmode(false);
         try {
             const response = await postMaskedUserInfo({ loginId });
             setUserDetail(response);
+            setShowDetailTable(true);
         } catch (error) {
             console.error('Error masking user:', error);
         }
@@ -159,13 +159,18 @@ const MemberManagerListTable = () => {
 
     const handleClose = () => {
         setShowDetailTable(false);
-        setUserDetail(null);
-        setEditmode(false);
+        setTimeout(() => {
+            setUserDetail(null);
+            setEditmode(false);
+        }, 200);
     };
 
     const handleCloseModal2 = () => {
         setModal2(false);
-        setFormData(defaultValue);
+        setTimeout(() => {
+            setFormData(defaultValue);
+            reset(defaultValue);
+        }, 200);
     };
 
     const handleSearch = () => {
@@ -520,8 +525,10 @@ const MemberManagerListTable = () => {
                                                     options={[{ label: '조회', value: '조회' }]}
                                                     value={formData.taskType}
                                                     onChange={(value) => {
-                                                        setFormData({ ...formData, taskType: value.target.value });
-                                                        setValue('taskType', value.target.value);
+                                                        const newValue = typeof value === 'object' && value !== null && 'target' in value ? 
+                                                            value.target.value : value;
+                                                        setFormData({ ...formData, taskType: newValue });
+                                                        setValue('taskType', newValue);
                                                     }}
                                                     error={errors.taskType?.message}
                                                     required

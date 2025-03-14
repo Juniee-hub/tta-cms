@@ -145,18 +145,18 @@ const TTAStaffManagerListTable = () => {
     }, [currentPageFlagN]);
 
     const handleOpenListNone = async () => {
-        setRegisterModal(true);
         const requestData = {
             searchType: fixedFilters2.searchType,
             keyword: fixedFilters2.keyword,
             ttaStaffFlag: 'N',
         };
-
+        
         try {
             const response = await postUserInfosAll(requestData);
             setUsersFlagN(response.content);
             setTotalRecordsFlagN(response.totalElements);
             setCurrentPageFlagN(1);
+            setRegisterModal(true);
         } catch (error) {
             console.error(error);
         }
@@ -218,12 +218,16 @@ const TTAStaffManagerListTable = () => {
 
     const handleCloseRegisterModal = () => {
         setRegisterModal(false);
-        setSelectedUsers([]);
+        setTimeout(() => {
+            setSelectedUsers([]);
+        }, 200);
     };
 
     const handleCloseUserDetailModal = () => {
         setUserDetailModal(false);
-        setFormData(defaultValue);
+        setTimeout(() => {
+            setFormData(defaultValue);
+        }, 200);
     };
 
     const openUserDetail = async (loginId: string) => {

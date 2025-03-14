@@ -7,7 +7,7 @@ export const CreateCmsRoadmapDetailSchema = z.object({
         .number()
         .min(1, '카테고리값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '카테고리값은 9223372036854775807보다 클 수 없습니다.')
-        .refine((val) => val !== null, { message: '카테고리는 필수값 입니다.' }),
+        .refine((val) => val !== null, { message: '카테고리는 필수 입력 항목입니다.' }),
 
     writer: z.string().min(1, '저자를 입력하세요').max(200, '저자는 200자 이내여야 합니다.'),
 

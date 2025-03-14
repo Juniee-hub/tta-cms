@@ -289,7 +289,7 @@ const IPblockManagerListTable = () => {
         },
         {
             accessor: 'ipAddr',
-            title: 'IP주소',
+            title: 'IP 주소',
             width: 200,
             textAlign: 'center',
             render: (record: GetIpsItem) => (
@@ -393,7 +393,7 @@ const IPblockManagerListTable = () => {
                                             </div>
                                             <div className="mb-4 items-start justify-between">
                                                 <FormField.Input
-                                                    label="IP주소"
+                                                    label="IP 주소"
                                                     id="ipAddr"
                                                     value={formData.ipAddr}
                                                     maxLength={100}

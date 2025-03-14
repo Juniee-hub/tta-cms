@@ -5,7 +5,7 @@ export const UpdateCmsRoadmapSchema = z.object({
         .number()
         .min(1, '로드맵 ID 값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '로드맵 ID 값은 9223372036854775807보다 클 수 없습니다.')
-        .refine((val) => val !== null, { message: '로드맵 ID 값은 필수값 입니다.' }),
+        .refine((val) => val !== null, { message: '로드맵 ID 값은 필수 입력 항목입니다.' }),
 
     publishedDate: z.string().refine((val) => val !== null, { message: '활용맵 발행일을 입력해주세요' }),
 
@@ -35,9 +35,9 @@ export const CreateCmsRoadmapSchema = z.object({
         .number()
         .min(1, '(로드맵/전략맵, 활용맵)구분값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '(로드맵/전략맵, 활용맵)구분값은 9223372036854775807보다 클 수 없습니다.')
-        .refine((val) => val !== null, { message: '(로드맵/전략맵, 활용맵)구분값은 필수값 입니다.' }),
+        .refine((val) => val !== null, { message: '(로드맵/전략맵, 활용맵)구분값은 필수 입력 항목입니다.' }),
 
-    publishedDate: z.string().min(1, '로드맵/전략맵 발행일은 필수값 입니다.'),
+    publishedDate: z.string().min(1, '로드맵/전략맵 발행일은 필수 입력 항목입니다.'),
 
     activeFlag: z
         .string()
@@ -48,7 +48,7 @@ export const CreateCmsRoadmapSchema = z.object({
         .number()
         .min(1, '정책값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '정책값은 9223372036854775807보다 클 수 없습니다.')
-        .refine((val) => val !== null, { message: '정책은 필수값 입니다.' }),
+        .refine((val) => val !== null, { message: '정책은 필수 입력 항목입니다.' }),
 
     file: z.custom<File>((val) => {
         console.log('val', val);

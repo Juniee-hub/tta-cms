@@ -146,7 +146,7 @@ const CommonDetailCodeListTable = () => {
                                 btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                                 button={
                                     <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">제목</span>
                                         <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                     </div>
                                 }

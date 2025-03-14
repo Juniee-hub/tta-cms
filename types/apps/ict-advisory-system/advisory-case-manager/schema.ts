@@ -16,7 +16,7 @@ export const createCaseRequestSchema = z.object({
     //     .string()
     //     .transform((val) => cleanContent(val))
     //     .refine((val) => val.length > 0, {
-    //         message: '약관 내용은 필수값입니다',
+    //         message: '약관 내용은 필수 입력 항목입니다',
     //     }),
     // caseCateReqDTOList: z.array(z.number().int().positive('카테고리 ID는 양의 정수여야 합니다')).min(1, { message: '최소 하나의 카테고리를 선택해 주세요' }),
     file: z.custom<File>((val) => {
@@ -33,7 +33,7 @@ export const updateCaseRequestSchema = z.object({
     //     .string()
     //     .transform((val) => cleanContent(val))
     //     .refine((val) => val.length > 0, {
-    //         message: '약관 내용은 필수값입니다',
+    //         message: '약관 내용은 필수 입력 항목입니다',
     //     }),
     cnsutYear: z.number().int().positive('연도는 양의 정수여야 합니다'),
     createdDate: z.string().datetime().optional(),

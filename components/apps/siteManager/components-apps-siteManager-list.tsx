@@ -18,6 +18,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { Form, useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 const menuTabs = [
     {
@@ -76,7 +77,7 @@ const SiteManagerListTable = () => {
 
     const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail } = useApiPortals();
 
-    const { handleSubmit, setValue } = useForm<UpdateCmsContentType>({
+    const { handleSubmit, setValue, formState: { errors } } = useForm<UpdateCmsContentType>({
         resolver: zodResolver(UpdateCmsContentSchema),
         defaultValues: defaultValue,
         mode: 'onSubmit',
@@ -164,7 +165,7 @@ const SiteManagerListTable = () => {
         }
     });
 
-    const handleUpdateContent = async () => {
+    const handleUpdate = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -213,12 +214,12 @@ const SiteManagerListTable = () => {
             width: 100,
             textAlign: 'center',
         },
-        {
-            accessor: 'contentType',
-            title: '사이트ID',
-            width: 100,
-            textAlign: 'center',
-        },
+        // {
+        //     accessor: 'contentType',
+        //     title: '사이트ID',
+        //     width: 100,
+        //     textAlign: 'center',
+        // },
         {
             accessor: 'contentTypeName',
             title: '사이트명',
@@ -326,12 +327,14 @@ const SiteManagerListTable = () => {
                                                         label="내용"
                                                         name="content"
                                                         value={formData.content}
-                                                        // readOnly
                                                         site="portal"
                                                         editorConfig={{
                                                             id: 'content',
                                                             initData: formData.content,
                                                         }}
+                                                        required
+                                                        error={errors.content?.message}
+                                                        // readOnly
                                                     />
                                                 </div>
                                             )}
@@ -346,7 +349,7 @@ const SiteManagerListTable = () => {
                                                         }}
                                                         />
                                                     <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
-                                                    <UpdateFormButton type="submit" />
+                                                    <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>
                                                 </div>
                                             </div>
                                         </form>
@@ -516,7 +519,7 @@ const SiteManagerListTable = () => {
 
                 <CheckModal isOpen={isLoadModalOpen} onClose={() => setIsLoadModalOpen(false)} onConfirm={() => onUpdateDetailContentVersion(contentDetail?.contentId || 0)} type="etc" title="불러오기 요청 확인" typeText="불러오기 요청 확인"/>
                 
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
             </div>
         </>
     );

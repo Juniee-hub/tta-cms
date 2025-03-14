@@ -360,7 +360,7 @@ const TermsManagerListTable = () => {
 
                                                 <div className="mb-4 items-start justify-between">
                                                     <FormField.Input
-                                                        label="타이틀"
+                                                        label="제목"
                                                         id="title"
                                                         value={formData.title || ''}
                                                         onChange={(e) => {

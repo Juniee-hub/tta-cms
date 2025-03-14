@@ -7,7 +7,7 @@ export const ExampleFormSchema = z.object({
         .describe('제목'),
 
     content: z.string()
-        .min(1, { message: '내용을 입력해주세요' })
+        .min(1, { message: '내용은 필수 입력 항목입니다' })
         .max(2000, { message: '내용은 최대 2000자까지 입력 가능합니다' })
         .describe('내용'),
 
