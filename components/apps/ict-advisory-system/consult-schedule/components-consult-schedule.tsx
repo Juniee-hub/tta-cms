@@ -209,7 +209,7 @@ const ConsultScheduleListTable = () => {
                 };
             });
             setEvents(events);
-            console.log(events);
+            //console.log(events);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -304,7 +304,7 @@ const ConsultScheduleListTable = () => {
             reqDTO.cateList = [];
         }
 
-        console.log(reqDTO);
+        //console.log(reqDTO);
 
         try {
             const response = await postGetCnsutExperts(reqDTO, pageExpertsList - 1, pageSizeExpertsList);
@@ -659,6 +659,22 @@ const ConsultScheduleListTable = () => {
         setRecognizedExpertSearch('');
     }, [setModal3]);
 
+    
+    const updateTime = () => {
+        const currentYear = new Date().getFullYear();
+        const currentMonth = new Date().getMonth() + 1;
+        setYear(currentYear);
+        setMonth(currentMonth);
+    };
+    useEffect(() => {
+        //updateTime()
+    }, []);
+
+    useEffect(() => {
+        console.log("year1 ",year)
+        console.log("month1 ",month)
+    }, [year, month]);
+
     const columns1 = [
         {
             accessor: 'rowNum',
@@ -816,7 +832,7 @@ const ConsultScheduleListTable = () => {
                     <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
                 </div>
                 <div className="my-4">
-                    <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
+                    <CreateFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => {setViewList(!viewList)}} />
                 </div>
 
                 {viewList && (
@@ -843,6 +859,7 @@ const ConsultScheduleListTable = () => {
 
                             <div className="flex items-center gap-2">
                                 <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded border p-2 text-lg">
+                                    <option value={year}>{parseInt(year, 10)}년</option>
                                     {yearOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
@@ -851,6 +868,7 @@ const ConsultScheduleListTable = () => {
                                 </select>
 
                                 <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded border p-2 text-lg">
+                                    <option value={month}>{parseInt(month, 10)}월</option>
                                     {monthOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
