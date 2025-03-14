@@ -71,15 +71,16 @@ const ComponentsTab6 = () => {
             console.error(error);
         }
 
+        setIsRegisterModalOpen(false)
         setFormData(defaultFormData);
     };
 
     return (
         <>
             <div className="pt-5">
-                <h1 className="text-xl font-bold text-gray-900 mb-8">시스템 관리</h1>
-                <form className="mt-8 overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
-                    <div className="mb-6 mt-6 items-center justify-start gap-5 sm:flex md:gap-10">
+                <h1 className="text-xl font-bold text-gray-900 mb-4 pt-1">시스템 관리</h1>
+                <form className="overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
+                    <div className="mb-4 mt-4 items-center justify-start gap-5 sm:flex md:gap-10">
                         <label className="text-nowrap w-full shrink-0 sm:w-40" htmlFor="version">
                             점검 시작 일시
                         </label>
@@ -123,7 +124,7 @@ const ComponentsTab6 = () => {
                         </div>
                     </div>
 
-                    <div className="mb-6 mt-6 items-center justify-start gap-5 sm:flex md:gap-10">
+                    <div className="mb-4 mt-4 items-center justify-start gap-5 sm:flex md:gap-10">
                         <label className="text-nowrap w-32 shrink-0 sm:w-40" htmlFor="version">
                             점검 종료 일시
                         </label>
@@ -167,7 +168,7 @@ const ComponentsTab6 = () => {
                         </div>
                     </div>
 
-                    <div className="mb-6 mt-6 items-center justify-between gap-5 sm:flex md:gap-10">
+                    <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
                         <label className="text-nowrap w-32 shrink-0 sm:w-40" htmlFor="version">
                             점검 안내 문구
                         </label>
@@ -179,7 +180,7 @@ const ComponentsTab6 = () => {
                         />
                     </div>
                 </form>
-                <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
+                <div className={`mt-4 flex flex-col items-center justify-center sm:flex-row`}>
                     <CreateFormButton text="등록" onClick={() => setIsRegisterModalOpen(true)} />
                 </div>
                 
