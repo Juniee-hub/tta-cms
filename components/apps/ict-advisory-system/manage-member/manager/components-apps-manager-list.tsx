@@ -215,18 +215,18 @@ const ManagerListTable = () => {
         }
     };
 
-    const fetchAdminsDataTarget = async (searchType = targetSearchType, keyword = targetSearch) => {
+    const fetchAdminsDataTarget = async () => {
         let reqDTO: GetAdminsRequestDTO = {
             adminId: fixedFiltersTarget.adminId || null,
             department: fixedFiltersTarget.department || null,
             phoneNumber: fixedFiltersTarget.phoneNumber || null,
         };
 
-        if (keyword === null) {
-            setTargetSearchType(null);
-        } else {
-            reqDTO[searchType] = keyword;
-        }
+        // if (keyword === null) {
+        //     setTargetSearchType(null);
+        // } else {
+        //     reqDTO[searchType] = keyword;
+        // }
 
         try {
             const response = await postGetAdmins(reqDTO, targetPage - 1, targetPageSize);
@@ -265,6 +265,7 @@ const ManagerListTable = () => {
         setTargetSearch('');
         setTargetPage(1);
         setTargetAdmin(null);
+        resetFiltersTarget();
     };
 
     // 메인 검색 필터
@@ -319,6 +320,7 @@ const ManagerListTable = () => {
             department: filtersTarget.department,
             phoneNumber: filtersTarget.phoneNumber,
         };
+        
 
         if (targetPage === 1) {
             fetchAdminsDataTarget();
@@ -339,14 +341,15 @@ const ManagerListTable = () => {
     // 필터 초기화
     const resetFiltersTarget = () => {
         setFiltersTarget(defaultFilters);
+        fixedFiltersTarget = defaultFilters;
         setResetfiltersTarget(true);
         setTargetPage(1);
     };
 
     // 필터나 페이지 변경 시 API 호출
-    useEffect(() => {
-        fetchAdminsDataTarget();
-    }, []);
+    // useEffect(() => {
+    //     fetchAdminsDataTarget();
+    // }, []);
 
     useEffect(() => {
         fetchAdminsDataTarget();
@@ -405,7 +408,7 @@ const ManagerListTable = () => {
                 <DataTableWrapper columns={columns} data={admins} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                    <Dialog as="div" open={modal} onClose={handleCancelCreateAdminTransfer}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"

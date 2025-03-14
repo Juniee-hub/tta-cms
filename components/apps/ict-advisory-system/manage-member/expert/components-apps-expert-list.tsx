@@ -1003,7 +1003,7 @@ const ExpertListTable = () => {
                                                                 initData: expertApp?.additionalInfo || '',
                                                             }}
                                                             setValue={setValue}
-                                                            required={true}
+                                                            // required={true}
                                                             error={errors.additionalInfo?.message}
                                                         />
 

@@ -125,7 +125,7 @@ export interface CreateScheduleRequestDTO {
     endTime: string;
     launchFlag: string;
     place: string;
-    expertId: string;
+    expertId: number;
 }
 
 export interface UpdateScheduleRequestDTO {
