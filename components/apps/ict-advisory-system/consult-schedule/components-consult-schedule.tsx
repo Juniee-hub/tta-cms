@@ -908,6 +908,17 @@ const ConsultScheduleListTable = () => {
                             select={(info) => {
                                 handleSetSelectedDate(info);
                             }}
+                            eventClick={(info) => {
+                                const data = {
+                                    start: info.event.start,
+                                    end: info.event.end,
+                                    startStr: info.event.startStr?.split('T')[0],
+                                    endStr: info.event.endStr?.split('T')[0],
+                                    allDay: info.event.allDay,
+                                };
+
+                                handleSetSelectedDate(data);
+                            }}
                             showNonCurrentDates={true}
                             eventBackgroundColor="#808080"
                             eventBorderColor="#e5e7eb"
@@ -964,30 +975,27 @@ const ConsultScheduleListTable = () => {
                                             setSchedulesDetail([]);
                                         }}
                                     />
-                                    <ModalTitle title="자문일정 상세" />
+                                    <ModalTitle title="자문 일정 정보 요약" />
                                     <>
-                                        {/* {' '} */}
                                         <div className="pt-4">
-                                            <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div>
-                                            {/* <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1> */}
-                                            <table className="w-full table-auto border-collapse border bg-white">
+                                            <table className="w-full table-auto border-collapse border-t-2 border-b-2 border-primary">
                                                 <thead>
-                                                    <tr className="bg-gray-200">
-                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">기업명</th>
-                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">내용 요약</th>
+                                                    <tr className="text-center text-xl font-bold text-primary">
+                                                        <th className="border-b bg-gray-50 p-4 w-1/3">기업명</th>
+                                                        <th className="border-b bg-gray-50 p-4 w-2/3">내용 요약</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     {schedulesDetail.length > 0 ? (
                                                         schedulesDetail.map((schedule, index) => (
                                                             <tr key={index}>
-                                                                <td className="border px-4 py-2 text-center">{schedule.compNm}</td>
-                                                                <td className="border px-4 py-2 text-left">{schedule.summary}</td>
+                                                                <td className="border-b px-4 py-2 whitespace-pre-wrap break-words text-center">{schedule.compNm}</td>
+                                                                <td className="border-b px-4 py-2 whitespace-pre-wrap break-words text-left">{schedule.summary}</td>
                                                             </tr>
                                                         ))
                                                     ) : (
                                                         <tr>
-                                                            <td colSpan={2} className="border px-4 py-2 text-center">
+                                                            <td colSpan={2} className="border px-4 py-2 text-center h-12">
                                                                 자문일정이 없습니다.
                                                             </td>
                                                         </tr>
