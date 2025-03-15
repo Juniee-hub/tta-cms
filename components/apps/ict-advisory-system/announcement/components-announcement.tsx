@@ -72,6 +72,8 @@ const AnnouncementListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+    const [selectedNotice, setSelectedNotice] = useState<number|null>(null);
+
     const columns = [
         {
             accessor: 'rowNum',
@@ -113,7 +115,10 @@ const AnnouncementListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => <div className='flex items-center justify-center gap-2'>
-                <DeleteButton onClick={() => setIsDeleteModalOpen(true)} text="삭제" />
+                <DeleteButton onClick={() => {
+                    setSelectedNotice(row.boardId);
+                    setIsDeleteModalOpen(true);
+                }} text="삭제" />
                 <EditButton onClick={() => handleRowClick(row)} text="수정" />
             </div>,
         }
@@ -255,17 +260,18 @@ const AnnouncementListTable = () => {
     };
 
     const fetchDeleteNotice = async () => {
+        if (!selectedNotice) return;
 
         setIsDeleteModalOpen(false);
 
         const request = {
-            boardId: formData.boardId,
+            boardId: selectedNotice,
         };
 
         try {
             const response = await postDeleteNotice(request);
             setIsDeleteModalOpen(false);
-            fetchDeleteNotice();
+            // fetchDeleteNotice();
             fetchGetNotices();
         } catch (error) {
             console.error('Error deleting notice:', error);
@@ -348,7 +354,7 @@ const AnnouncementListTable = () => {
                         label="분류코드명"
                         value={filters.keyword}
                         onChange={(value) => setFilters({ ...filters, keyword: value })}
-                        placeholder="분류코드명 검색어 입력"
+                        placeholder="검색어 입력"
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
