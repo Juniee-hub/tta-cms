@@ -1292,7 +1292,8 @@ const AppConsultManagerListTable = () => {
                                                                                 <div className="divide-y border-t">
                                                                                     <div className="grid grid-cols-5">
                                                                                         <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">자문 전문가</div>
-                                                                                        <div className="col-span-4 p-2">{cnsutAppDetail?.expertNm || '아직 전문가가 없습니다'}</div>
+                                                                                        {/* <div className="col-span-4 p-2">{cnsutAppDetail?.expertNm || '아직 전문가가 없습니다'}</div> */}
+                                                                                        <div className="col-span-4 p-2">{cnsutAppDetail?.directInput ? `직접입력: ${cnsutAppDetail?.directInput}` : cnsutAppDetail?.expertList.map((item) => item.expertNm).join(', ') || '-'}</div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>

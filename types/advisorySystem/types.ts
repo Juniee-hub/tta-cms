@@ -455,7 +455,10 @@ export interface GetCnsutAppDetailResponse {
     cnsutTechMainCateReqDTOList: CnsutTechMainCateReqDTOList[];
     cnsutCateReqDTOList: CnsutCateReqDTOList[];
     expertId: null;
-    expertNm: null;
+    expertList: {
+        expertId: string;
+        expertNm: string;
+    }[];
 }
 
 export interface GetCnsutCompDetailResponse {
