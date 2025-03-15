@@ -807,7 +807,7 @@ const ConsultScheduleListTable = () => {
     return (
         <div>
             <div className="panel mb-5">
-                <div className="flex w-full flex-col gap-4 md:flex-row md:gap-6">
+                <div className="flex w-full flex-col gap-4 md:flex-row md:gap-6 mb-6">
                     <div className="md:w-3/4">
                         {/* 추후 사용 예정 */}
                         {/* <div className="flex gap-2">
@@ -823,7 +823,7 @@ const ConsultScheduleListTable = () => {
                 </div>
 
                 
-                    <div className={!viewList ? "flex flex-row items-center justify-end -mb-12" : "flex flex-row items-center justify-between mb-7"}>
+                    <div className={!viewList ? "flex flex-row items-center justify-end -mb-12" : "flex flex-row items-center justify-between mb-6"}>
                         {viewList && (<div className="flex items-center justify-center gap-4">
                             <button
                                 onClick={() => {
