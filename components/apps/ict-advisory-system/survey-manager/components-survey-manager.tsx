@@ -52,6 +52,9 @@ const ServeyManagerListTable = () => {
 
     const [surveyItemsList, setSurveyItemsList] = useState<GetSurveyItemsResponse>([]);
     const [totalRecordsItem, setTotalRecordsItem] = useState(0);
+    const PAGE_SIZES_ITEM = [10, 20, 30, 50, 100];
+    const [pageSizeItem, setPageSizeItem] = useState(PAGE_SIZES_ITEM[0]);
+    const [pageItem, setPageItem] = useState(1);
     const [selectedSurveyItem, setSelectedSurveyItem] = useState<GetSurveyItemResponse | null>(null);
     const [updateSurveyItemRequest, setUpdateSurveyItemRequest] = useState<UpdateSurveyItemRequestDTO | null>(null);
     const [createSurveyItemRequest, setCreateSurveyItemRequest] = useState<CreateSurveyItemRequestDTO | null>(null);
@@ -155,12 +158,12 @@ const ServeyManagerListTable = () => {
             accessor: 'itemQuestion',
             title: '설문항목',
             textAlign: 'center',
-            width: 350,
+            width: 250,
             render: (row) => (
                 <UnderlineButton 
                     onClick={() => handleClickSurveyItemDetail(row)} 
                     text={row.itemQuestion as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700 text-left"
                 />
             ),
         },
@@ -168,32 +171,32 @@ const ServeyManagerListTable = () => {
             accessor: 'respTypeNm',
             title: '형식',
             textAlign: 'center',
-            width: 150,
+            width: 100,
         },
         {
             accessor: 'optionCount',
             title: '보기개수',
             textAlign: 'center',
-            width: 150,
+            width: 100,
         },
 
         {
             accessor: 'duplicateRespFlag',
             title: '중복설정',
             textAlign: 'center',
-            width: 150,
+            width: 100,
         },
         {
             accessor: 'activeFlag',
             title: '표출여부',
             textAlign: 'center',
-            width: 150,
+            width: 100,
         },
         {
             accessor: 'orderNumber',
             title: '순번지정',
             textAlign: 'center',
-            width: 150,
+            width: 100,
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderDown(row)}>
@@ -318,7 +321,7 @@ const ServeyManagerListTable = () => {
         };
 
         try {
-            const response = await postGetSurveyItems(reqDTO);
+            const response = await postGetSurveyItems(reqDTO, pageItem - 1, pageSizeItem);
             setSurveyItemsList(response.content);
             setTotalRecordsItem(response.totalElements);
         } catch (error) {
@@ -416,6 +419,14 @@ const ServeyManagerListTable = () => {
         }
     };
 
+    const handleSurveySearchCopy = () => {
+        if (pageCopy === 1) {
+            fetchSurveysDataCopy();
+        } else {
+            setPageCopy(1);
+        }
+    };
+
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             handleSearch();
@@ -439,8 +450,12 @@ const ServeyManagerListTable = () => {
 
     const handleCloseSurveyDetail = () => {
         setModal(false);
-        setSelectedSurveys(null);
-        setUpdateSurveyRequest(null);
+        setTimeout(() => {
+            setSelectedSurveys(null);
+            setUpdateSurveyRequest(null);
+            setCreateSurveyRequest(null);
+            setPageCopy(1);
+        }, 100);
     };
 
     const handleUpdateSurvey = async () => {
@@ -503,9 +518,11 @@ const ServeyManagerListTable = () => {
 
     const handleCloseSurveyItemDetail = () => {
         setPopup(false);
-        setSelectedSurveyItem(null);
-        setUpdateSurveyItemRequest(null);
-        setCreateSurveyItemRequest(null);
+        setTimeout(() => {
+            setSelectedSurveyItem(null);
+            setUpdateSurveyItemRequest(null);
+            setCreateSurveyItemRequest(null);
+        }, 100);
     };
 
     const handleUpdateSurveyItem = async () => {
@@ -530,13 +547,23 @@ const ServeyManagerListTable = () => {
 
     const handleCloseCreateSurveyItem = () => {
         setPopup(false);
-        setCreateSurveyItemRequest(null);
+        setTimeout(() => {
+            setCreateSurveyItemRequest(null);
+        }, 100);
     };
 
     const handleCreateSurveyItem = async () => {
         await createSurveyItem();
         await fetchSurveyItems(selectedSurveys.surveyId);
         handleCloseCreateSurveyItem();
+    };
+
+    const handleCloseSurveyDetailItems = () => {
+        setModal1(false);
+        setTimeout(() => {
+            setSelectedSurveys(null);
+            setPageItem(1);
+        }, 100);
     };
 
     useEffect(() => {
@@ -551,12 +578,20 @@ const ServeyManagerListTable = () => {
     }, [pageSize]);
 
     useEffect(() => {
+        setPageItem(1);
+    }, [pageSizeItem]);
+
+    useEffect(() => {
         fetchSurveysDataCopy();
     }, [pageCopy]);
 
     useEffect(() => {
         setPageCopy(1);
     }, [pageSizeCopy]);
+
+    useEffect(() => {
+        fetchSurveyItems(selectedSurveys?.surveyId);
+    }, [pageItem]);
 
     return (
         <div className="panel mt-0">
@@ -574,7 +609,7 @@ const ServeyManagerListTable = () => {
                 <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal1} as={Fragment}>
-                    <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
+                    <Dialog as="div" open={modal1} onClose={handleCloseSurveyDetailItems}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -598,7 +633,7 @@ const ServeyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={() => setModal1(false)} />
+                                        <ModalCloseButton handleCloseModal={handleCloseSurveyDetailItems} />
                                         <ModalTitle title="설문관리 상세" />
                                         <>
                                             <div className="pt-4">
@@ -614,15 +649,15 @@ const ServeyManagerListTable = () => {
                                                 <DataTableWrapper
                                                     columns={columns2}
                                                     data={surveyItemsList}
-                                                    totalRecords={totalRecords}
-                                                    pageSize={pageSize}
-                                                    page={page}
-                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                    totalRecords={totalRecordsItem}
+                                                    pageSize={pageSizeItem}
+                                                    page={pageItem}
+                                                    onPageChange={(newPage) => setPageItem(newPage)}
                                                 />
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <ListFormButton type="button" text="목록" onClick={() => handleClickCreateSurveyItem()} />
-                                                    <UpdateFormButton type="button" onClick={() => handleCloseSurveyManage()} />
+                                                    <ListFormButton type="button" text="목록" onClick={handleCloseSurveyDetailItems} />
+                                                    <UpdateFormButton type="button" text="설문추가" onClick={() => handleClickCreateSurveyItem()} />
                                                 </div>
                                             </div>
                                         </>
@@ -767,7 +802,7 @@ const ServeyManagerListTable = () => {
                                                             value={updateSurveyItemRequest?.itemQuestion ?? ''}
                                                             maxLength={300}
                                                             onChange={(e) => {
-                                                                setCreateSurveyItemRequest((prev) => {
+                                                                setUpdateSurveyItemRequest((prev) => {
                                                                     if (!prev) return prev;
                                                                     return {
                                                                         ...prev,
@@ -1199,7 +1234,7 @@ const ServeyManagerListTable = () => {
                                                 />
                                                 {!isEdit && (
                                                     <div className="mb-4 gap-4 sm:flex">
-                                                        <label htmlFor="active" className="w-[6.25rem] shrink-0">
+                                                        <label htmlFor="active" className="w-[6.25rem] shrink-0 break-keep font-medium">
                                                             기존데이터 복사 여부
                                                         </label>
                                                         <div className="flex w-full flex-wrap gap-4">
@@ -1246,9 +1281,10 @@ const ServeyManagerListTable = () => {
                                                                     className="w-full"
                                                                     columns={columns3}
                                                                     data={surveysListCopy}
-                                                                    totalRecords={totalRecords}
-                                                                    pageSize={pageSize}
-                                                                    page={page}
+                                                                    totalRecords={totalRecordsCopy}
+                                                                    pageSize={pageSizeCopy}
+                                                                    page={pageCopy}
+                                                                    onPageChange={(page) => setPageCopy(page)}
                                                                 />
                                                             </div>
                                                         </div>
