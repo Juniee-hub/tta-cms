@@ -1321,7 +1321,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                                     name={`group-${index}-${itemIndex}`}
                                                                                                                     className="mr-2 h-4 w-4"
                                                                                                                     checked={
-                                                                                                                        cnsutResponse.surveyResItemList.filter(
+                                                                                                                        cnsutResponse?.surveyResItemList.filter(
                                                                                                                             (resItem) =>
                                                                                                                                 resItem.surveyItemId === surveyItem.surveyItemId &&
                                                                                                                                 resItem.optionResNumber === itemIndex + 1
@@ -1334,12 +1334,12 @@ const AppConsultResultManagerListTable = () => {
                                                                                                                         type="text"
                                                                                                                         className="form-input mx-2 flex-1"
                                                                                                                         value={
-                                                                                                                            cnsutResponse.surveyResItemList.filter(
+                                                                                                                            cnsutResponse?.surveyResItemList.filter(
                                                                                                                                 (resItem) =>
                                                                                                                                     resItem.surveyItemId === surveyItem.surveyItemId &&
                                                                                                                                     resItem.optionResNumber === itemIndex + 1
                                                                                                                             ).length > 0
-                                                                                                                                ? cnsutResponse.surveyResItemList.filter(
+                                                                                                                                ? cnsutResponse?.surveyResItemList.filter(
                                                                                                                                       (resItem) =>
                                                                                                                                           resItem.surveyItemId === surveyItem.surveyItemId &&
                                                                                                                                           resItem.optionResNumber === itemIndex + 1
@@ -1357,10 +1357,10 @@ const AppConsultResultManagerListTable = () => {
                                                                                                         type="text"
                                                                                                         className="form-input mx-2 flex-1"
                                                                                                         value={
-                                                                                                            cnsutResponse.surveyResItemList.filter(
+                                                                                                            cnsutResponse?.surveyResItemList.filter(
                                                                                                                 (resItem) => resItem.surveyItemId === surveyItem.surveyItemId
                                                                                                             ).length > 0
-                                                                                                                ? cnsutResponse.surveyResItemList.filter(
+                                                                                                                ? cnsutResponse?.surveyResItemList.filter(
                                                                                                                       (resItem) => resItem.surveyItemId === surveyItem.surveyItemId
                                                                                                                   )[0].textRes
                                                                                                                 : ''

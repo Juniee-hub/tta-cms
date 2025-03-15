@@ -14,7 +14,7 @@ interface ButtonFilterProps {
 
 export const ButtonFilter = ({ label, value, options, onChange, onChangeComplete, minWidth='min-w-[6.25rem]' }: ButtonFilterProps) => (
     <div className="flex items-center gap-4">
-        <label className={`mb-0 ${minWidth} text-body-sm md:text-body-md`}>{label}</label>
+        <label className={`mb-0 ${minWidth} text-body-sm md:text-body-md font-medium`}>{label}</label>
         <div className="flex gap-2">
             {options.map((option) => (
                 <button

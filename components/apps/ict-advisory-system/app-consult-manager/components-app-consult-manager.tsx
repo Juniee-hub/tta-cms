@@ -1581,7 +1581,7 @@ const AppConsultManagerListTable = () => {
 
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                        <SecondaryFormButton type="button" text="다운로드" onClick={() => cnsutAppDetaildownloadCnsutCompExcel(cnsutAppDetail?.cnsutId)} />
+                                                        <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)} />
                                                         <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                     </div>
                                                 </div>

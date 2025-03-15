@@ -267,6 +267,7 @@ export interface GetMainCatesRequestDTO {
 export interface UpdateMainCateDisplayOrderRequestDTO {
     codeId: number;
     direction: string;
+    type: string;
 }
 
 export interface UpdateMainCateRequestDTO {
