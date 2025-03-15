@@ -516,9 +516,10 @@ const ConsultScheduleListTable = () => {
             endTime: '00:00',
             launchFlag: 'N',
             place: '',
-            expertId: '',
+            expertId: 0,
         });
         reset();
+        setModal(true);
     };
 
     const handleSearchExpertsList = () => {
@@ -538,7 +539,7 @@ const ConsultScheduleListTable = () => {
         setExpertSearchType(null);
         setRecognizedExpertSearchType(null);
         setRecognizedExpertSearch('');
-        setCnsutSchedule((prev) => ({
+        setCnsutSchedule((prev: any) => ({
             ...prev,
             expertId: String(selectedExpert?.expertId),
         }));
@@ -660,20 +661,7 @@ const ConsultScheduleListTable = () => {
     }, [setModal3]);
 
     
-    const updateTime = () => {
-        const currentYear = new Date().getFullYear();
-        const currentMonth = new Date().getMonth() + 1;
-        setYear(currentYear);
-        setMonth(currentMonth);
-    };
-    useEffect(() => {
-        //updateTime()
-    }, []);
 
-    useEffect(() => {
-        console.log("year1 ",year)
-        console.log("month1 ",month)
-    }, [year, month]);
 
     const columns1 = [
         {
@@ -800,8 +788,8 @@ const ConsultScheduleListTable = () => {
             accessor: 'applicationTitle',
             title: '자문 주제',
             width: 350,
-            textAlign: 'left',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
+            textAlign: 'center',
+            render: (row) => <div className="text-left whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
         },
         {
             accessor: 'check',
@@ -829,12 +817,14 @@ const ConsultScheduleListTable = () => {
                         </div> */}
                     </div>
 
-                    <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
+                    <div className="mb-5 w-full md:w-1/4">
+                        <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
+                    </div>
                 </div>
 
-                {viewList && (
-                    <div>
-                        <div className="mb-4 flex items-center justify-center gap-4">
+                
+                    <div className={!viewList ? "flex flex-row items-center justify-end -mb-12" : "flex flex-row items-center justify-between mb-7"}>
+                        {viewList && (<div className="flex items-center justify-center gap-4">
                             <button
                                 onClick={() => {
                                     const newDate = new Date(Number(year), Number(month) - 2, 1);
@@ -892,9 +882,21 @@ const ConsultScheduleListTable = () => {
                                     <IconArrowRight />
                                 </span>
                             </button>
-                        </div>
+                        </div>)}
+                        
+                        <div className="flex gap-2 z-0">
+                        <ListFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
+                        <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
+                        <CreateFormButton
+                            type="button"
+                            text="자문 일정 추가"
+                            onClick={() => {
+                                handleInitCnsutSchedule();
+                            }}
+                        />
                     </div>
-                )}
+                    </div>
+                
 
                 {viewList ? (
                     <DataTableWrapper data={schedules} columns={columns1} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
@@ -936,17 +938,6 @@ const ConsultScheduleListTable = () => {
                         />
                     </div>
                 )}
-                <div className="mt-4 flex justify-end gap-2">
-                   <ListFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
-                        <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
-                        <CreateFormButton
-                            type="button"
-                            text="자문 일정 추가"
-                            onClick={() => {
-                                handleInitCnsutSchedule();
-                            }}
-                        />
-                </div>
             </div>
 
             <Transition appear show={modal2} as={Fragment}>
