@@ -411,6 +411,7 @@ const TechnologyClassifyManagerListTable = () => {
         let reqDTO: GetSubCatesRequestDTO = {
             mainCateCodeId: mainCateCodeId,
         };
+        console.log(reqDTO);
 
         try {
             const response = await postGetSubCates(reqDTO, pageSubCate - 1, pageSizeSubCate);
@@ -451,10 +452,11 @@ const TechnologyClassifyManagerListTable = () => {
         }
     };
 
-    const UpdateMainCateDisplayOrderData = async (codeId: number, direction: string) => {
+    const UpdateMainCateDisplayOrderData = async (codeId: number, direction: string, type: string) => {
         let reqDTO: UpdateMainCateDisplayOrderRequestDTO = {
             codeId: codeId,
             direction: direction,
+            type: type,
         };
 
         try {
@@ -486,6 +488,7 @@ const TechnologyClassifyManagerListTable = () => {
 
     const CreateTechCateData = async () => {
         let reqDTO: CreateTechCateDetailRequestDTO = createCodeRequest;
+        console.log(reqDTO);
 
         try {
             const response = await postCreateTechCate(reqDTO);
@@ -583,8 +586,8 @@ const TechnologyClassifyManagerListTable = () => {
         setSelectedCode(null);
     };
 
-    const handleChangeOrder = async (rowData: MainCates, direction: string) => {
-        await UpdateMainCateDisplayOrderData(rowData.codeId, direction);
+    const handleChangeOrder = async (rowData: MainCates, direction: string, type: string="main") => {
+        await UpdateMainCateDisplayOrderData(rowData.codeId, direction, type);
         await fetchMainCateData(rowData.techCateCodeId);
     };
 
@@ -643,8 +646,8 @@ const TechnologyClassifyManagerListTable = () => {
         handleCloseCreateMainCate();
     };
 
-    const handleChangeOrderSubCate = async (rowData: SubCates, direction: string) => {
-        await UpdateMainCateDisplayOrderData(rowData.codeId, direction);
+    const handleChangeOrderSubCate = async (rowData: SubCates, direction: string, type: string="sub") => {
+        await UpdateMainCateDisplayOrderData(rowData.codeId, direction, type);
         await fetchSubCateData(rowData.mainCateCodeId);
     };
 
@@ -676,7 +679,7 @@ const TechnologyClassifyManagerListTable = () => {
             codeNameKr: '',
             activeFlag: '',
         });
-        setPopup(true);
+        setPopup1(true);
     };
 
     const handleCloseCreateSubCate = () => {
@@ -855,37 +858,37 @@ const TechnologyClassifyManagerListTable = () => {
                                                         endDate={isEdit ? updateCodeRequest?.endDate ?? '' : createCodeRequest?.endDate ?? ''}
                                                         onStartDateChange={(value) => {
                                                             if (isEdit) {
-                                                                setUpdateCodeRequest({ ...updateCodeRequest, startDate: value });
+                                                                setUpdateCodeRequest({ ...updateCodeRequest, startDate: value.split('T')[0] });
                                                             } else {
-                                                                setCreateCodeRequest({ ...createCodeRequest, startDate: value });
+                                                                setCreateCodeRequest({ ...createCodeRequest, startDate: value.split('T')[0] });
                                                             }
                                                         }}
                                                         onEndDateChange={(value) => {
                                                             if (isEdit) {
-                                                                setUpdateCodeRequest({ ...updateCodeRequest, endDate: value });
+                                                                setUpdateCodeRequest({ ...updateCodeRequest, endDate: value.split('T')[0] });
                                                             } else {
-                                                                setCreateCodeRequest({ ...createCodeRequest, endDate: value });
+                                                                setCreateCodeRequest({ ...createCodeRequest, endDate: value.split('T')[0] });
                                                             }
                                                         }}
                                                         required
                                                     />
 
                                                     <FormField.Radio
-                                                        label="상태"
+                                                        label="표출여부"
                                                         name="activeFlag"
                                                         options={[
                                                             { label: '사용', value: 'Y' },
                                                             { label: '미사용', value: 'N' },
                                                         ]}
-                                                        value={updateCodeRequestMainCate?.activeFlag as 'Y' | 'N'}
+                                                        value={isEdit ? updateCodeRequest?.activeFlag as 'Y' | 'N' : createCodeRequest?.activeFlag as 'Y' | 'N'}
                                                         onChange={(value) => {
                                                             if (isEdit) {
-                                                                setUpdateCodeRequestMainCate((prev) => ({
+                                                                setUpdateCodeRequest((prev) => ({
                                                                     ...prev!,
                                                                     activeFlag: value,
                                                                 }));
                                                             } else {
-                                                                setUpdateCodeRequestMainCate((prev) => ({
+                                                                setCreateCodeRequest((prev) => ({
                                                                     ...prev!,
                                                                     activeFlag: value,
                                                                 }));
@@ -896,7 +899,7 @@ const TechnologyClassifyManagerListTable = () => {
 
                                                     {!isEdit && (
                                                         <div className="mb-4 gap-4 sm:flex">
-                                                            <label htmlFor="active" className="w-[6.25rem] shrink-0">
+                                                            <label htmlFor="active" className="w-[6.25rem] shrink-0 break-keep">
                                                                 기존데이터 복사 여부
                                                             </label>
                                                             <div className="flex w-full flex-wrap gap-4">
@@ -1011,14 +1014,14 @@ const TechnologyClassifyManagerListTable = () => {
                                         <>
                                             <div className="pt-4">
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
-                                                <FormField.Input label="기술분류명" id="place" value={selectedCode?.codeNameKr} maxLength={100} placeholder="게시기간 표출" disabled count={false} />
+                                                <FormField.Input label="기술분류명" id="place" value={selectedCode?.codeNameKr} maxLength={100} placeholder="" readOnly count={false} />
                                                 <FormField.Input
                                                     label="게시기간"
                                                     id="programCode"
                                                     value={`${selectedCode?.startDate.split('T')[0]} ~ ${selectedCode?.endDate.split('T')[0]}`}
                                                     maxLength={100}
-                                                    placeholder="게시기간 표출"
-                                                    disabled
+                                                    placeholder=""
+                                                    readOnly
                                                     count={false}
                                                 />
 
@@ -1071,7 +1074,7 @@ const TechnologyClassifyManagerListTable = () => {
                                         <ModalTitle title="중분류 관리" />
                                         <>
                                             <div className="pt-4">
-                                                <FormField.Input label="대분류명" id="place" value={`${selectedCodeMainCate?.codeNameKr}`} maxLength={100} placeholder="대분류명" disabled />
+                                                <FormField.Input label="대분류명" id="place" value={`${selectedCodeMainCate?.codeNameKr}`} maxLength={100} placeholder="대분류명" readOnly />
                                                 <DataTableWrapper
                                                     columns={columns4}
                                                     data={subCateList}
@@ -1128,7 +1131,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 }
                                             }}
                                         />
-                                        <ModalTitle title={isEdit ? '대분류명 수정' : '중분류명 등록'} />
+                                        <ModalTitle title={isEdit ? '대분류명 수정' : '대분류명 등록'} />
 
                                         <>
                                             <div className="pt-4">
@@ -1159,14 +1162,14 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="상태"
+                                                    label="표출여부"
                                                     name="activeFlag"
                                                     required
                                                     options={[
                                                         { label: '사용', value: 'Y' },
                                                         { label: '미사용', value: 'N' },
                                                     ]}
-                                                    value={updateCodeRequestMainCate?.activeFlag as 'Y' | 'N'}
+                                                    value={isEdit ? updateCodeRequestMainCate?.activeFlag as 'Y' | 'N' : createCodeRequestMainCate?.activeFlag as 'Y' | 'N'}
                                                     onChange={(value) => {
                                                         if (isEdit) {
                                                             setUpdateCodeRequestMainCate((prev) => ({
@@ -1174,7 +1177,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                                 activeFlag: value,
                                                             }));
                                                         } else {
-                                                            setUpdateCodeRequestMainCate((prev) => ({
+                                                            setCreateCodeRequestMainCate((prev) => ({
                                                                 ...prev!,
                                                                 activeFlag: value,
                                                             }));
@@ -1233,22 +1236,22 @@ const TechnologyClassifyManagerListTable = () => {
                                             <div className="pt-4">
                                                 <FormField.Input
                                                     label="중분류명"
-                                                    id="mainCateName"
+                                                    id="subCateName"
                                                     value={isEdit ? updateCodeRequestSubCate?.codeNameKr ?? '' : createCodeRequestSubCate?.codeNameKr ?? ''}
                                                     onChange={(e) => {
                                                         if (isEdit) {
                                                             if (updateCodeRequestSubCate) {
-                                                                setUpdateCodeRequestSubCate({
-                                                                    ...updateCodeRequestSubCate,
+                                                                setUpdateCodeRequestSubCate((prev) => ({
+                                                                    ...prev!,
                                                                     codeNameKr: e.target.value,
-                                                                });
+                                                                }));
                                                             }
                                                         } else {
                                                             if (createCodeRequestSubCate) {
-                                                                setCreateCodeRequestSubCate({
-                                                                    ...createCodeRequestSubCate,
+                                                                setCreateCodeRequestSubCate((prev) => ({
+                                                                    ...prev!,
                                                                     codeNameKr: e.target.value,
-                                                                });
+                                                                }));
                                                             }
                                                         }
                                                     }}
@@ -1263,7 +1266,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         { label: '사용', value: 'Y' },
                                                         { label: '미사용', value: 'N' },
                                                     ]}
-                                                    value={updateCodeRequestSubCate?.activeFlag as 'Y' | 'N'}
+                                                    value={isEdit ? updateCodeRequestSubCate?.activeFlag as 'Y' | 'N' : createCodeRequestSubCate?.activeFlag as 'Y' | 'N'}
                                                     onChange={(value) => {
                                                         if (isEdit) {
                                                             setUpdateCodeRequestSubCate((prev) => ({
@@ -1271,7 +1274,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                                 activeFlag: value,
                                                             }));
                                                         } else {
-                                                            setUpdateCodeRequestSubCate((prev) => ({
+                                                            setCreateCodeRequestSubCate((prev) => ({
                                                                 ...prev!,
                                                                 activeFlag: value,
                                                             }));
