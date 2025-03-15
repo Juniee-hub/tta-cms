@@ -661,7 +661,7 @@ const ConsultScheduleListTable = () => {
     }, [setModal3]);
 
     useEffect(() => {
-        setCalendarKey((prevKey) => prevKey + 1);
+        //setCalendarKey((prevKey) => prevKey + 1);
     }, [year, month]);
 
 
@@ -923,7 +923,7 @@ const ConsultScheduleListTable = () => {
                             eventTextColor="#000000"
                             eventColor="#ffffff"
                             height="auto"
-                            initialDate={`${year}-${month}-01`}
+                            //initialDate={`${year}-${month}-01`}
                             datesSet={(dateInfo) => {
                                 const newDate = new Date(dateInfo.start); // 새로운 시작 날짜
                                 newDate.setDate(newDate.getDate() + 15); // 15일 더하기
