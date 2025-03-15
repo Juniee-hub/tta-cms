@@ -198,7 +198,8 @@ const AdvisoryCaseManagerListTable = () => {
         };
         const response = await postGetCase(request);
 
-        setIsDialogOpen(true);
+        // setIsDialogOpen(true);
+        setModal(true);
 
         // setCaseData(response);
         setFormData(response as GetCaseResponse & UpdateCaseRequestDTO);
@@ -293,6 +294,14 @@ const AdvisoryCaseManagerListTable = () => {
         handleResetData();
     };
 
+    const handleCloseModal = () => {
+        setModal(false);
+        setTimeout(() => {
+            handleResetData();
+            resetData();
+        }, 100);
+    };
+
     const handleRegisterClick = () => {
         setFormData(defaultFormData);
         setIsEdit(false);
@@ -358,6 +367,7 @@ const AdvisoryCaseManagerListTable = () => {
         setTimeout(() => {
             setIsEdit(false);
             setFormData(defaultFormData);
+            reset();
             setFile([]);
         }, 200);
     };
@@ -652,10 +662,7 @@ const AdvisoryCaseManagerListTable = () => {
                 <Dialog
                     as="div"
                     open={modal}
-                    onClose={() => {
-                        setModal(false);
-                        handleResetData();
-                    }}
+                    onClose={resetData}
                 >
                         <Transition.Child
                             as={Fragment}
@@ -680,10 +687,7 @@ const AdvisoryCaseManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 py-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={() => {
-                                            setModal(false);
-                                            handleResetData();
-                                        }}
+                                        <ModalCloseButton handleCloseModal={resetData}
                                     />
                                     <ModalTitle title={isEdit ? '자문사례 수정' : '자문사례 등록'} />
 
@@ -819,9 +823,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             <ListFormButton
                                                 type="button"
                                                 text="취소"
-                                                onClick={() => {
-                                                    setModal(false);
-                                                }}
+                                                onClick={resetData}
                                             />
                                             <SecondaryFormButton
                                                 type="button"
