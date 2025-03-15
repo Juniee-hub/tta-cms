@@ -168,7 +168,7 @@ const ConsultScheduleListTable = () => {
     const [month, setMonth] = useState<string | number>(getMonth(now));
     const [date, setDate] = useState<string>(getDate(now));
     const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
-
+    const [calendarKey, setCalendarKey] = useState(0);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const {
@@ -660,7 +660,9 @@ const ConsultScheduleListTable = () => {
         setRecognizedExpertSearch('');
     }, [setModal3]);
 
-    
+    useEffect(() => {
+        setCalendarKey((prevKey) => prevKey + 1);
+    }, [year, month]);
 
 
     const columns1 = [
@@ -903,6 +905,7 @@ const ConsultScheduleListTable = () => {
                 ) : (
                     <div className="calendar-wrapper cursor-pointer">
                         <FullCalendar
+                            key={calendarKey}
                             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                             initialView="dayGridMonth"
                             locale={koLocale}
@@ -920,6 +923,7 @@ const ConsultScheduleListTable = () => {
                             eventTextColor="#000000"
                             eventColor="#ffffff"
                             height="auto"
+                            initialDate={`${year}-${month}-01`}
                             datesSet={(dateInfo) => {
                                 const newDate = new Date(dateInfo.start); // 새로운 시작 날짜
                                 newDate.setDate(newDate.getDate() + 15); // 15일 더하기
