@@ -9,6 +9,9 @@ import { Dialog, Transition } from '@headlessui/react';
 import { ModalTitle } from '@/components/common/title/modal-title';
 import { ModalCloseButton } from '@/components/common/title/modal-title';
 import CheckModal from '@/components/common/modal/check-modal';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CreateCmsCodeSchema, UpdateCmsCodeSchema, CreateCmsCodeType, UpdateCmsCodeType } from '@/types/apps/ict-advisory-system/system-admin/schema';
 
 interface Code {
     codeId: number;
@@ -22,7 +25,7 @@ interface Code {
 
 const defaultCreateFormData = {
     codeName: '',
-    upCodeId: '',
+    upCodeId: 0,
     activeFlag: 'Y',
 }
 
@@ -38,7 +41,7 @@ export default function TreeMenu() {
     const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
 
     // 각 필드별 상태 추가
-    const [upCodeId, setUpCodeId] = useState<string>('');
+    const [upCodeId, setUpCodeId] = useState<number>(0);
     const [codeId, setCodeId] = useState<string>('');
     const [codeName, setCodeName] = useState('');
     const [displayOrder, setDisplayOrder] = useState<string>('');
@@ -48,6 +51,54 @@ export default function TreeMenu() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const {
+        handleSubmit: handleMainSubmit,
+        formState: { errors: mainErrors },
+        setValue: setMainValue,
+        reset: resetMainForm,
+    } = useForm<CreateCmsCodeType | UpdateCmsCodeType>({
+        resolver: zodResolver(selectedMenu ? UpdateCmsCodeSchema : CreateCmsCodeSchema),
+        defaultValues: defaultCreateFormData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const {
+        handleSubmit: handleRegisterSubmit,
+        formState: { errors: registerErrors },
+        setValue: setRegisterValue,
+        reset: resetRegisterForm,
+    } = useForm<CreateCmsCodeType>({
+        resolver: zodResolver(CreateCmsCodeSchema),
+        defaultValues: defaultCreateFormData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onMainSubmit = handleMainSubmit(async (data) => {
+        if (selectedMenu) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
+    });
+
+    const onRegisterSubmit = handleRegisterSubmit(
+        async (data) => {
+            setIsCreateModalOpen(true);
+        },
+        (errors) => {
+            console.log('errors', errors);
+            console.log('createFormData', createFormData);
+
+            // 에러가 발생한 필드의 값을 출력
+            Object.keys(errors).forEach((field) => {
+                const value = createFormData[field as keyof CreateCmsCodeType];
+                console.log(`Error in field ${field}:`, value);
+            });
+        }
+    );
 
     const toggleDropdown = useCallback((section: number) => {
         setOpenSections((prev) => ({
@@ -125,14 +176,31 @@ export default function TreeMenu() {
 
     // 메뉴 선택 시 필드값 설정
     const handleSelectMenu = (code: Code) => {
+        resetMainForm({
+            upCodeId: code.codeId,
+            codeId: code.codeId,
+            codeName: code.codeName,
+            activeFlag: code.activeFlag as ActiveFlagType,
+        });
+
         setSelectedMenu(code);
-        setUpCodeId(code.upCodeId?.toString() || '');
+        setUpCodeId(code.upCodeId || 0);
         setCodeId(code.codeId.toString());
         setCodeName(code.codeName);
         setDisplayOrder(code.displayOrder.toString());
         setActiveFlag(code.activeFlag as ActiveFlagType);
         toggleDropdown(code.codeId);
-        setCreateFormData({ ...createFormData, upCodeId: code.codeId.toString() });
+        setCreateFormData({ ...createFormData, upCodeId: code.codeId });
+
+        // defaultValues 설정
+        setMainValue('upCodeId', code.codeId);
+        setMainValue('codeId', code.codeId);
+        setMainValue('codeName', code.codeName);
+        setMainValue('activeFlag', code.activeFlag as ActiveFlagType);
+
+        setRegisterValue('upCodeId', code.codeId);
+        console.log(typeof code.codeId)
+        setRegisterValue('activeFlag', code.activeFlag as ActiveFlagType);
     };
 
     const handleCreateMenu = async () => {
@@ -140,7 +208,7 @@ export default function TreeMenu() {
         
         try {
             const payload = {
-                upCodeId: parseInt(createFormData.upCodeId),
+                upCodeId: createFormData.upCodeId,
                 codeName: createFormData.codeName,
                 activeFlag: createFormData.activeFlag,
             };
@@ -162,7 +230,7 @@ export default function TreeMenu() {
         try {
             const payload = {
                 codeId: parseInt(codeId),
-                upCodeId: upCodeId ? parseInt(upCodeId) : 0,
+                upCodeId: upCodeId,
                 codeName: codeName,
                 activeFlag: activeFlag,
                 displayOrder: parseInt(displayOrder),
@@ -202,6 +270,17 @@ export default function TreeMenu() {
         setIsRegisterModalOpen(false);
         setCreateFormData(defaultCreateFormData);
     };
+
+    const handleCloseRegisterModal = () => {
+        setIsRegisterModalOpen(false);
+        setCreateFormData({...createFormData, codeName: '', activeFlag: 'Y'});
+
+        resetRegisterForm({
+            upCodeId: 0,
+            codeName: '',
+            activeFlag: 'Y',
+        });
+    };1
 
     // 최하위 항목인지 확인
     const isLeafNode = (code: Code) => {
@@ -335,65 +414,83 @@ export default function TreeMenu() {
                             />
 
                             <div className="border border-gray-300 p-4">
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="상위코드ID" 
-                                        name="upCodeId" 
-                                        value={upCodeId} 
-                                        onChange={(e) => setUpCodeId(e.target.value)} 
-                                        count={false} 
-                                    />
-                                </div>
+                                <form onSubmit={onMainSubmit}>
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="상위코드ID"
+                                            name="upCodeId" 
+                                            value={upCodeId} 
+                                            onChange={(e) => {
+                                                setUpCodeId(Number(e.target.value))
+                                                setMainValue('upCodeId', Number(e.target.value))
+                                            }} 
+                                            count={false} 
+                                            required
+                                            error={mainErrors.upCodeId?.message}
+                                        />
+                                    </div>
 
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="코드ID" 
-                                        name="codeId" 
-                                        value={codeId} 
-                                        readOnly 
-                                        count={false} 
-                                    />
-                                </div>
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="코드ID" 
+                                            name="codeId" 
+                                            value={codeId} 
+                                            readOnly 
+                                            count={false} 
+                                            required
+                                            // error={mainErrors.codeId?.message}
+                                        />
+                                    </div>
 
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="코드명" 
-                                        name="codeName" 
-                                        value={codeName} 
-                                        onChange={(e) => setCodeName(e.target.value)} 
-                                        count={false} 
-                                    />
-                                </div>
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="코드명" 
+                                            name="codeName" 
+                                            value={codeName} 
+                                            onChange={(e) => {
+                                                setCodeName(e.target.value)
+                                                setMainValue('codeName', e.target.value)
+                                            }} 
+                                            count={false} 
+                                            required
+                                            error={mainErrors.codeName?.message}
+                                        />
+                                    </div>
 
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Input 
-                                        label="표시 순서" 
-                                        name="displayOrder" 
-                                        value={displayOrder} 
-                                        onChange={(e) => setDisplayOrder(e.target.value)} 
-                                        count={false} 
-                                        readOnly
-                                    />
-                                </div>
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="표시 순서" 
+                                            name="displayOrder" 
+                                            value={displayOrder} 
+                                            count={false} 
+                                            readOnly
+                                            required
+                                        />
+                                    </div>
 
-                                <div className="mb-4 flex items-center">
-                                    <FormField.Radio
-                                        label="상태메뉴"
-                                        name="activeFlag"
-                                        options={[
-                                            { label: '활성화', value: 'Y' },
-                                            { label: '비활성화', value: 'N' },
-                                        ]}
-                                        value={activeFlag}
-                                        onChange={(value) => setActiveFlag(value as ActiveFlagType)}
-                                    />
-                                </div>
-                            </div>
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Radio
+                                            label="상태메뉴"
+                                            name="activeFlag"
+                                            options={[
+                                                { label: '활성화', value: 'Y' },
+                                                { label: '비활성화', value: 'N' },
+                                            ]}
+                                            value={activeFlag}
+                                            onChange={(value) => {
+                                                setActiveFlag(value as ActiveFlagType)
+                                                setMainValue('activeFlag', value as ActiveFlagType)
+                                            }}
+                                            required
+                                            error={mainErrors.activeFlag?.message}
+                                        />
+                                    </div>
 
-                            {/* Save Button */}
-                            <div className="mt-4 flex justify-end gap-2">
-                                <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
-                                <UpdateFormButton text="저장" onClick={() => {setIsUpdateModalOpen(true)}} />
+                                    <div className="mt-4 flex justify-end gap-2">
+                                        <DeleteFormButton text="삭제" onClick={() => {setIsDeleteModalOpen(true)}} />
+                                        <UpdateFormButton text="저장" type="submit" />
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     ) : (
@@ -408,7 +505,7 @@ export default function TreeMenu() {
 
             
             <Transition appear show={isRegisterModalOpen} as={Fragment}>
-                <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
+                <Dialog as="div" open={isRegisterModalOpen} onClose={handleCloseRegisterModal}>
                     <Transition.Child
                         as={Fragment}
                         enter="ease-out duration-300"
@@ -432,25 +529,31 @@ export default function TreeMenu() {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
+                                    <ModalCloseButton handleCloseModal={handleCloseRegisterModal} />
 
                                     <ModalTitle title="하위 코드 등록" />
 
-                                    <div className="pt-4 items-center">
+                                    <form onSubmit={onRegisterSubmit}>
                                         <FormField.Input 
                                             label="상위코드ID" 
                                             name="upCodeIdForCreate"
                                             value={createFormData.upCodeId} 
                                             count={false}
                                             readOnly
+                                            required
                                         />
 
                                         <FormField.Input 
                                             label="코드명" 
                                             name="codeNameForCreate" 
                                             value={createFormData.codeName} 
-                                            onChange={(e) => setCreateFormData({ ...createFormData, codeName: e.target.value })} 
+                                            onChange={(e) => {
+                                                setCreateFormData({ ...createFormData, codeName: e.target.value });
+                                                setRegisterValue('codeName', e.target.value);
+                                            }} 
                                             count={false}
+                                            required
+                                            error={registerErrors.codeName?.message}
                                         />
 
                                         <FormField.Radio
@@ -461,7 +564,12 @@ export default function TreeMenu() {
                                                 { label: '비활성화', value: 'N' },
                                             ]}
                                             value={createFormData.activeFlag as ActiveFlagType}
-                                            onChange={(value) => setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType })}
+                                            onChange={(value) => {
+                                                setCreateFormData({ ...createFormData, activeFlag: value as ActiveFlagType });
+                                                setRegisterValue('activeFlag', value);
+                                            }}
+                                            required
+                                            error={registerErrors.activeFlag?.message}
                                         />
 
                                         <div className={`mt-8 flex items-center justify-end gap-2`}>
@@ -471,12 +579,11 @@ export default function TreeMenu() {
                                                 onClick={() => {}}
                                             />
                                             <CreateFormButton
-                                                type="button"
+                                                type="submit"
                                                 text="등록"
-                                                onClick={() => {setIsCreateModalOpen(true)}}
                                             />
                                         </div>
-                                    </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>

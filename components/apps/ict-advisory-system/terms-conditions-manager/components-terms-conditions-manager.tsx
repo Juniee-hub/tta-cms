@@ -24,13 +24,17 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import { DatePickerPeriodFilter } from '@/components/common/search/datepicker-filter';
 
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CreateCmsPolicySchema, UpdateCmsPolicySchema, CreateCmsPolicyType, UpdateCmsPolicyType } from '@/types/apps/ict-advisory-system/terms-conditions-manager/schema';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 const defaultFormData: GetPolicyResponse = {
     policyId: 0,
     title: '',
     content: '',
     type: '',
-    displayOrder: 0,
+    displayOrder: 1,
     startDate: '',
     endDate: '',
 };
@@ -87,6 +91,34 @@ const TermsConditionsManagerTab = () => {
 
     const [modalKey, setModalKey] = useState(0);
 
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateCmsPolicyType | UpdateCmsPolicyType>({
+        resolver: zodResolver(isEdit ? UpdateCmsPolicySchema : CreateCmsPolicySchema),
+        defaultValues: defaultFormData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
+    }, (errors) => {
+        console.log('errors', errors);
+        console.log('formData', formData);
+
+        Object.keys(errors).forEach((field) => {
+            const value = formData[field as keyof CreateCmsPolicyType];
+            console.log(`Error in field ${field}:`, value);
+        });
+    });
+
     const handleGetPolicies = async () => {
         const request: GetPoliciesRequest = {
             type: fixedFilters.type,
@@ -114,6 +146,7 @@ const TermsConditionsManagerTab = () => {
         try {
             const response = await getPolicy(request);
             setFormData(response);
+            reset(response);
         } catch (error) {
             console.error(error);
         }
@@ -175,6 +208,7 @@ const TermsConditionsManagerTab = () => {
         setIsEdit(false);
         setPastPoliciesData([]);
         setPastTotalRecords(0);
+        reset(defaultFormData);
     };
 
     const handleCreate = async () => {
@@ -185,7 +219,7 @@ const TermsConditionsManagerTab = () => {
         handleCloseModal();
     };
 
-    const handleEditBanner = async () => {
+    const handleUpdate = async () => {
         await handleEditorChange();
         await handleUpdatePolicy();
         await handleGetPolicies();
@@ -220,6 +254,7 @@ const TermsConditionsManagerTab = () => {
     const handleDateChange = (type: 'startDate' | 'endDate', value: string) => {
         const newDate = new Date(value);
         const today = new Date(new Date().getTime() + 9 * 60 * 60 * 1000);
+        console.log('today', today);
         today.setHours(0, 0, 0, 0);
 
         if (type === 'startDate') {
@@ -228,6 +263,7 @@ const TermsConditionsManagerTab = () => {
                     ...prev,
                     startDate: today.toISOString(),
                 }));
+                setValue('startDate', today.toISOString());
                 return;
             }
 
@@ -237,11 +273,14 @@ const TermsConditionsManagerTab = () => {
                     startDate: value,
                     endDate: value,
                 }));
+                setValue('startDate', value);
+                setValue('endDate', value);
             } else {
                 setFormData((prev) => ({
                     ...prev,
                     startDate: value,
                 }));
+                setValue('startDate', value);
             }
         } else {
             if (formData.startDate && new Date(value) < new Date(formData.startDate)) {
@@ -250,11 +289,14 @@ const TermsConditionsManagerTab = () => {
                     startDate: value,
                     endDate: value,
                 }));
+                setValue('startDate', value);
+                setValue('endDate', value);
             } else {
                 setFormData((prev) => ({
                     ...prev,
                     endDate: value,
                 }));
+                setValue('endDate', value);
             }
         }
     };
@@ -284,6 +326,8 @@ const TermsConditionsManagerTab = () => {
     };
 
     const handleGetPolicyForPastVersion = async (policyId: number) => {
+
+        reset(defaultFormData);
         
         setIsLoadPrevVersionModalOpen(false);
 
@@ -305,6 +349,7 @@ const TermsConditionsManagerTab = () => {
                 startDate: tomorrow.toISOString(),
                 endDate: '9999-12-31T00:00:00',
             }));
+            reset({...response, startDate: tomorrow.toISOString(), endDate: '9999-12-31T00:00:00'});
         } catch (error) {
             console.error(error);
         }
@@ -560,14 +605,20 @@ const TermsConditionsManagerTab = () => {
                                     <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseModal} />
                                         <ModalTitle title={isEdit ? '약관관리 수정' : '약관관리 등록'} />
-                                        {/* <div className="flex justify-end">
-                                            <button type="button" onClick={handleCloseModal} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                                <IconX />
-                                            </button>
-                                        </div> */}
 
-                                        <div className="pt-4">
-                                            <FormField.Select label="구분값" name="type" options={type_config} onChange={handleSelectChange} value={formData.type} required />
+                                        <form onSubmit={onSubmit}>
+                                            <FormField.Select
+                                                label="구분값"
+                                                name="type"
+                                                options={type_config}
+                                                onChange={(value) => {
+                                                    handleSelectChange(value);
+                                                    setValue('type', value);
+                                                }}
+                                                value={formData.type}
+                                                required
+                                                error={errors.type?.message}
+                                            />
 
                                             <FormField.Input
                                                 label="표출 순서"
@@ -576,7 +627,10 @@ const TermsConditionsManagerTab = () => {
                                                 value={formData.displayOrder}
                                                 onChange={(e) => {
                                                     handleInputChange(e);
+                                                    setValue('displayOrder', Number(e.target.value) || 0);
                                                 }}
+                                                required
+                                                error={errors.displayOrder?.message}
                                             />
 
                                             <FormField.Input
@@ -585,7 +639,10 @@ const TermsConditionsManagerTab = () => {
                                                 value={formData.title}
                                                 onChange={(e) => {
                                                     handleInputChange(e);
+                                                    setValue('title', e.target.value);
                                                 }}
+                                                required
+                                                error={errors.title?.message}
                                             />
 
                                             <FormField.DatePickerPeriod
@@ -594,9 +651,15 @@ const TermsConditionsManagerTab = () => {
                                                 endDate={formData.endDate}
                                                 onStartDateChange={(value) => handleDateChange('startDate', value)}
                                                 onEndDateChange={(value) => handleDateChange('endDate', value)}
-                                                startPlaceholder="시작일"
-                                                endPlaceholder="종료일"
-                                                minDate={isEdit ? undefined : minDate}
+                                                startPlaceholder={isEdit ? formData.startDate.split('T')[0] : '시작일'}
+                                                endPlaceholder={isEdit ? formData.endDate.split('T')[0] : '종료일'}
+                                                minDate={minDate}
+                                                required
+                                                error={[
+                                                    errors.startDate?.message ? errors.startDate?.message : '',
+                                                    errors.startDate?.message ? '-' : '',
+                                                    errors.endDate?.message ? errors.endDate?.message : '',
+                                                ].filter(Boolean).join(' ')}
                                             />
 
                                             <FormField.WebEditor
@@ -608,6 +671,8 @@ const TermsConditionsManagerTab = () => {
                                                     id: 'content',
                                                     initData: formData.content,
                                                 }}
+                                                required
+                                                error={errors.content?.message}
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
@@ -626,20 +691,30 @@ const TermsConditionsManagerTab = () => {
 
                                                 {!isEdit && (
                                                     <CreateFormButton
-                                                        type="button"
+                                                        type="submit"
                                                         text="등록"
                                                         onClick={() => {
-                                                            setIsCreateModalOpen(true);
+                                                            handleUpdateContent({
+                                                                setValue: setValue,
+                                                                setFormData: setFormData,
+                                                                formData: formData,
+                                                                parameterName: 'content',
+                                                            });
                                                         }}
                                                     />
                                                 )}
 
                                                 {isEdit && (
                                                     <UpdateFormButton
-                                                        type="button"
+                                                        type="submit"
                                                         text="수정"
                                                         onClick={() => {
-                                                            setIsUpdateModalOpen(true);
+                                                            handleUpdateContent({
+                                                                setValue: setValue,
+                                                                setFormData: setFormData,
+                                                                formData: formData,
+                                                                parameterName: 'content',
+                                                            });
                                                         }}
                                                     />
                                                 )}
@@ -655,7 +730,7 @@ const TermsConditionsManagerTab = () => {
                                                 onPageChange={setPastPage}
                                                 totalRecords={pastTotalRecords}
                                             />
-                                        </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
@@ -679,7 +754,7 @@ const TermsConditionsManagerTab = () => {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
 
                 {/* 수정 확인 모달 */}
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditBanner} type="update" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
 
                 {/* 삭제 확인 모달 */}
                 <CheckModal

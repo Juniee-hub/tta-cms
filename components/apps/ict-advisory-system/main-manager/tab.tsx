@@ -11,7 +11,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { CreateMainManagerRequest, DeleteMainManagerRequest, GetMainManagerRequest, GetMainManagersRequest, UpdateMainManagerRequest } from '@/types/advisorySystem/parameters';
 import { TextFilter } from '@/components/common/search/text-filter';
 import SearchFilter from '@/components/common/search/search-form';
-import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
 import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
 
@@ -19,6 +19,9 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, UpdateFormButton, ListFormButton, DeleteFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CreateCmsMainSchema, UpdateCmsMainSchema, CreateCmsMainType, UpdateCmsMainType } from '@/types/apps/ict-advisory-system/main-manager/schema';
 
 interface MainManagerTabProps {
     type: number | null;
@@ -101,6 +104,41 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBannerId, setSelectedBannerId] = useState<number>(0);
 
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateCmsMainType | UpdateCmsMainType>({
+        resolver: zodResolver(isEdit ? UpdateCmsMainSchema : CreateCmsMainSchema),
+        defaultValues: defaultFormData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
+    }, (errors) => {
+        console.log('errors', errors);
+        console.log('formData', formData);
+
+        Object.keys(errors).forEach((field) => {
+            const value = formData[field as keyof CreateCmsMainType];
+            console.log(`Error in field ${field}:`, value);
+        });
+    });
+
+    const openModal = () => {
+        setValue('type', 0);
+        setValue('subType', '');
+
+        setModal(true);
+    };
+
     const fetchMainManagers = async () => {
         const request: GetMainManagersRequest = {
             type: type,
@@ -116,6 +154,9 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     };
 
     const handleGetMainManager = async (bannerId: number) => {
+        setValue('type', 0);
+        setValue('subType', '');
+
         setIsEdit(true);
         setSelectedBannerId(bannerId);
 
@@ -128,6 +169,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             setFormData(response as FormDataType);
             setFiles(response.mainBannerFileInfos);
             setImageFiles(response.thumbImage);
+            reset(response);
 
             if (response.thumbImage) {
                 console.log(response.thumbImage);
@@ -209,6 +251,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     const handleCloseModal = () => {
         setModal(false);
         setTimeout(() => {
+            reset();
             setFormData(defaultFormData);
             setIsEdit(false);
             setDeleteFileIds([]);
@@ -252,17 +295,18 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         handleCreateMainManager();
         handleCloseModal();
         setIsCreateModalOpen(false);
+        reset();
     };
 
     const handleEditBanner = () => {
         handleUpdateMainManager();
         handleCloseModal();
-        setIsUpdateModalOpen(false);
+            setIsUpdateModalOpen(false);
+        reset();
         setSelectedBannerId(0); // closeModal에 넣으면 안됨
     };
 
     const handleDeleteBanner = () => {
-        handleCloseModal();
         handleDeleteMainManager(selectedBannerId);
         setIsDeleteModalOpen(false);
         setSelectedBannerId(0);
@@ -361,7 +405,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             title: '관리',
             width: 100,
             textAlign: 'center',
-            render: (record) => <div className="text-center">
+            render: (record) => <div className="flex justify-center gap-2">
+                <DeleteButton text="삭제" onClick={() => {
+                    setSelectedBannerId(record.bannerId);
+                    setIsDeleteModalOpen(true);
+                }} />
                 <EditButton text="수정" onClick={() => {
                     handleGetMainManager(record.bannerId)
                 }} />
@@ -386,7 +434,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                     />
                 </SearchFilter> */}
 
-                <RegisterButton onClick={() => setModal(true)} className="mb-4 flex items-center justify-end"/>
+                <RegisterButton onClick={openModal} className="mb-4 flex items-center justify-end"/>
 
                 <DataTableWrapper columns={columns} data={mainManagerData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
@@ -419,23 +467,20 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                         <ModalCloseButton handleCloseModal={handleCloseModal} />
                                         
                                         <ModalTitle title={isEdit ? '메인관리 수정' : '메인관리 등록'} />
-                                        
-                                        {/* <div className="flex justify-end">
-                                            <button type="button" onClick={handleCloseModal} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                                <IconX />
-                                            </button>
-                                        </div> */}
 
-                                        <div className="pt-4">
+                                        <form onSubmit={onSubmit}>
                                             <FormField.Select
                                                 label="구분값"
                                                 name="type"
                                                 options={type_config}
                                                 onChange={(e) => {
-                                                    setFormData((prev) => ({ ...prev, type: e }));
+                                                    setFormData((prev) => ({ ...prev, type: parseInt(e) }));
+                                                    setValue('type', parseInt(e));
                                                 }}
                                                 value={!isEdit ? type : formData.type.toString()}
                                                 className={'relative z-20'}
+                                                required
+                                                error={errors.type?.message}
                                             />
 
                                             {formData.type.toString() !== '1022' && (
@@ -445,10 +490,13 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     options={subType_config_1021}
                                                     onChange={(e) => {
                                                         setFormData((prev) => ({ ...prev, subType: e }));
+                                                        setValue('subType', e);
                                                     }}
                                                     value={formData.subType?.toString()}
                                                     disabled={formData.type.toString() !== '1021'}
                                                     readOnly={formData.type.toString() !== '1021'}
+                                                    required
+                                                    error={errors.subType?.message}
                                                 />
                                             )}
 
@@ -461,7 +509,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     setFormData((prev) => ({ ...prev, displayOrder: parseInt(e.target.value) }));
                                                 }}
                                                 count={false}
-                                                // readOnly
+                                                required
+                                                error={errors.displayOrder?.message}
                                             />
 
                                             <FormField.Input
@@ -470,9 +519,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                 value={formData.title}
                                                 onChange={(e) => {
                                                     setFormData((prev) => ({ ...prev, title: e.target.value }));
+                                                    setValue('title', e.target.value);
                                                 }}
                                                 count={false}
-                                                // readOnly
+                                                required
+                                                error={errors.title?.message}
                                             />
 
                                             <FormField.Radio
@@ -485,8 +536,10 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                 value={formData.activeFlag as 'Y' | 'N'}
                                                 onChange={(e) => {
                                                     handleRadioChange(e);
+                                                    setValue('activeFlag', e);
                                                 }}
-                                                // readOnly
+                                                required
+                                                error={errors.activeFlag?.message}
                                             />
 
                                             <FormField.FileAttachmentForm
@@ -521,7 +574,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
 
-                                                {isEdit && (
+                                                {/* {isEdit && (
                                                     <DeleteFormButton
                                                         type="button"
                                                         text="삭제"
@@ -530,29 +583,23 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                             setIsDeleteModalOpen(true);
                                                         }}
                                                     />
-                                                )}
+                                                )} */}
 
                                                 {!isEdit && (
                                                     <CreateFormButton
-                                                        type="button"
+                                                        type="submit"
                                                         text="등록"
-                                                        onClick={() => {
-                                                            setIsCreateModalOpen(true);
-                                                        }}
                                                     />
                                                 )}
 
                                                 {isEdit && (
                                                     <UpdateFormButton
-                                                        type="button"
+                                                        type="submit"
                                                         text="수정"
-                                                        onClick={() => {
-                                                            setIsUpdateModalOpen(true);
-                                                        }}
                                                     />
                                                 )}
                                             </div>
-                                        </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
