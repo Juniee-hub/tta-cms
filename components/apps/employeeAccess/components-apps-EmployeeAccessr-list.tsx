@@ -506,7 +506,7 @@ const EmployeeAccessListTable = () => {
                                                 />
 
                                                 <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">
-                                                    <label className="min-w-[6.25rem] shrink-0 font-bold md:pt-2">선택된 권한</label>
+                                                    <label className="min-w-[6.25rem] shrink-0 font-medium md:pt-2">선택된 권한</label>
                                                     <div className="mb-8 min-h-[5rem] w-full rounded-md border border-tta-color/border-input-fill p-2 md:flex-1">
                                                         {(() => {
                                                             // 계정 정보가 없는 경우

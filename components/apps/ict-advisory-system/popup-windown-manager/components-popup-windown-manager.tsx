@@ -507,7 +507,7 @@ const PopupWindownManagerListTable = () => {
                                             />
 
                                             <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                <label className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
                                                     팝업창 위치
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
@@ -536,7 +536,7 @@ const PopupWindownManagerListTable = () => {
                                             </div>
 
                                             <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                <label className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
                                                     팝업창 크기
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>

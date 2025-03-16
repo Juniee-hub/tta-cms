@@ -10,6 +10,8 @@ import { KeywordLinkItem } from '@/types/icts/types';
 import { set } from 'lodash';
 import { UpdateFormButton, CreateFormButton, ListFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+
 
 interface RoadmapDialogProps {
     showDialog: boolean;
@@ -535,24 +537,21 @@ const RoadmapDialog = ({
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button type="button" onClick={handleClose} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
-                                    <div className="mb-6 text-heading-md font-bold">{isEdit ? '로드맵 전략맵 키워드 연결 상세' : '로드맵 전략맵 키워드 연결 등록'}</div>
+                                    <ModalCloseButton handleCloseModal={handleClose} />
+                                    <ModalTitle title={isEdit ? '로드맵 전략맵 키워드 연결 수정' : '로드맵 전략맵 키워드 연결 등록'} />
+
                                     <div className="">
                                         <form>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="type" className="w-24 shrink-0">
+                                                <label htmlFor="type" className="w-24 shrink-0 font-medium">
                                                     분야
                                                 </label>
-                                                <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                     {Dropdown_Field.find((col) => col.value === techdivId)?.accessor || 'N/A'}
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="type" className="w-24 shrink-0">
+                                                <label htmlFor="type" className="w-24 shrink-0 font-medium">
                                                     종류
                                                 </label>
                                                 {!isEdit ? (
@@ -582,13 +581,13 @@ const RoadmapDialog = ({
                                                         ))}
                                                     </select>
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                         {formData.subCodeNm}
                                                     </div>
                                                 )}
                                             </div>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                     Lv.1
                                                 </label>
                                                 {(levels[1][1] && levels[1][1].length > 0) || isEdit ? (
@@ -621,17 +620,17 @@ const RoadmapDialog = ({
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.levelId1Nm}
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
                                                 )}
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                     Lv.2
                                                 </label>
                                                 {(levels[2][1] && levels[2][1].length > 0) || isEdit ? (
@@ -664,17 +663,17 @@ const RoadmapDialog = ({
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.levelId2Nm}
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
                                                 )}
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                     Lv.3
                                                 </label>
                                                 {(levels[3][1] && levels[3][1].length > 0) || isEdit ? (
@@ -709,17 +708,17 @@ const RoadmapDialog = ({
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.levelId3Nm}
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
                                                 )}
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                     Lv.4
                                                 </label>
                                                 {(levels[4][1] && levels[4][1].length > 0) || isEdit ? (
@@ -754,17 +753,17 @@ const RoadmapDialog = ({
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.levelId4Nm}
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
                                                 )}
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                     Lv.5
                                                 </label>
                                                 {(levels[5][1] && levels[5][1].length > 0) || isEdit ? (
@@ -797,17 +796,17 @@ const RoadmapDialog = ({
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.levelId5Nm}
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
                                                 )}
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                     버전
                                                 </label>
                                                 {ictPlanMasters && ictPlanMasters.length > 0 ? (
@@ -834,17 +833,17 @@ const RoadmapDialog = ({
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.version}
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
                                                 )}
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                     문서 선택
                                                 </label>
                                                 {formData.version && ictPlanDetails && ictPlanDetails.length > 0 ? (
@@ -871,19 +870,19 @@ const RoadmapDialog = ({
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.ictDetailTitle}
                                                         </div>
                                                     )
                                                 ) : (
-                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4 font-bold dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
                                                 )}
                                             </div>
 
                                             {typeNm === '로드맵' && (
                                                 <>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="activate" className="w-24 shrink-0">
+                                                        <label htmlFor="activate" className="w-24 shrink-0 font-medium">
                                                             전략 검색기준 페이지
                                                         </label>
                                                         <input
@@ -898,7 +897,7 @@ const RoadmapDialog = ({
                                                                 }));
                                                             }}
                                                         />
-                                                        <div className="text-lg font-bold">~</div>
+                                                        <div className="text-lg ">~</div>
                                                         <input
                                                             type="text"
                                                             className="form-input"
@@ -933,7 +932,7 @@ const RoadmapDialog = ({
                                                 />
                                             </div> */}
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium break-keep">
                                                     표준화 대상 기술명
                                                 </label>
                                                 {!isEdit && typeNm === '전략맵' ? (
@@ -1000,7 +999,7 @@ const RoadmapDialog = ({
                                                         <div key={item.id} className="mb-4">
                                                             {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-10"> */}
                                                             <div className="mb-1 items-center gap-1 sm:flex md:gap-10">
-                                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium break-keep">
                                                                     중점 표준화 항목명
                                                                 </label>
                                                                 <div className="w-full flex-1">
@@ -1028,7 +1027,7 @@ const RoadmapDialog = ({
                                                             </div>
                                                             <div className="mt-1 items-center gap-5 sm:flex md:gap-10">
                                                                 {/* <div className="items-center gap-5 sm:flex md:gap-10"> */}
-                                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium break-keep">
                                                                     전략 검색 기준 페이지
                                                                 </label>
                                                                 <div className="flex items-center gap-2">

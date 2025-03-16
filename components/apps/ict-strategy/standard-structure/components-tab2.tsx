@@ -1113,7 +1113,7 @@ const ComponentsTab2 = () => {
                     <div className="table-responsive mb-5">
                         <h1 className="my-6 text-lg font-bold">로드맵 전략맵 키워드 연결 관리</h1>
                         <div className="mb-6 flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            <div className="flex h-10 w-full cursor-default items-center rounded-md border border-white-light bg-gray-100 px-2 text-sm font-bold text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4">
+                            <div className="flex h-10 w-full cursor-default items-center rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4">
                                 {Dropdown_Field.find((col) => col.value === techdivId)?.accessor || 'N/A'}
                             </div>
 

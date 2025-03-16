@@ -88,7 +88,7 @@ const ComponentsTab6 = () => {
                 <h1 className="text-xl font-bold text-gray-900 mb-4 pt-1">시스템 관리</h1>
                 <form className="overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
                     <div className="mb-4 mt-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                        <label className="text-nowrap w-full shrink-0 sm:w-40" htmlFor="version">
+                        <label className="text-nowrap w-full shrink-0 sm:w-40 font-medium" htmlFor="version">
                             점검 시작 일시
                         </label>
                         <div className="flex items-center justify-start gap-4">
@@ -152,7 +152,7 @@ const ComponentsTab6 = () => {
                     </div>
 
                     <div className="mb-4 mt-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                        <label className="text-nowrap w-32 shrink-0 sm:w-40" htmlFor="version">
+                        <label className="text-nowrap w-32 shrink-0 sm:w-40 font-medium" htmlFor="version">
                             점검 종료 일시
                         </label>
                         <div className="flex items-center justify-start gap-4">
@@ -216,7 +216,7 @@ const ComponentsTab6 = () => {
                     </div>
 
                     <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                        <label className="text-nowrap w-32 shrink-0 sm:w-40" htmlFor="version">
+                        <label className="text-nowrap w-32 shrink-0 sm:w-40 font-medium" htmlFor="version">
                             점검 안내 문구
                         </label>
                         <textarea 

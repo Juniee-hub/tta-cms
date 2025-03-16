@@ -537,7 +537,7 @@ const RoadmapStrategyMapList = () => {
                                                 />
 
                                                 <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
                                                         대표이미지
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>

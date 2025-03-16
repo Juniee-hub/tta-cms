@@ -682,7 +682,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
                                         <ModalCloseButton handleCloseModal={handleCloseModal} />
 
-                                        <ModalTitle title={isEditDetail ? '활용맵 하위 컨텐츠 상세' : '활용맵 하위 컨텐츠 등록'} />
+                                        <ModalTitle title={isEditDetail ? '활용맵 하위 컨텐츠 수정' : '활용맵 하위 컨텐츠 등록'} />
 
                                         <div className="">
                                             <form onSubmit={onSubmit}>
@@ -758,7 +758,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                     required
                                                 />
                                                 <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
                                                         PDF파일
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>

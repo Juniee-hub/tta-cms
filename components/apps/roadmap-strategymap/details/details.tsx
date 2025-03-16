@@ -231,6 +231,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     // Event Handlers
     const handleEditClickDetail = async (record: RoadmapsDetails) => {
         setFormDataDetails(defaultFormDataDetails);
+        setIsEditDetail(true);
 
         const requestData: RoadmapsDetailRequest = {
             detailId: record.detailId,
@@ -246,10 +247,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 ...filteredResponse,
             }));
 
-            if (response.fileName) {
-                setFile({ name: response.fileName } as File);
-            }
-
             reset({
                 masterId: masterId,
                 title: response.title ?? '',
@@ -259,11 +256,14 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 file: undefined,
             });
 
-            setSelectedDate(new Date(response.publishedDate || new Date()));
+            if (response.fileName) {
+                setFile({ name: response.fileName } as File);
+            }
 
-            setIsEditDetail(true);
-            setShowDialogDetail(true);
+            setSelectedDate(new Date(response.publishedDate || new Date()));
             setValue('subCodeId', response.subCodeId);
+            
+            setShowDialogDetail(true);
         } catch (error) {
             console.error('Error fetching details:', error);
         }
@@ -277,6 +277,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleRegisterClickDetail = () => {
+        setIsEditDetail(false);
         setFile(null);
         setValue('file', null as unknown as File | string);
         reset(defaultFormDataDetails);
@@ -286,7 +287,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             fileName: null,
         });
         setSelectedDate(undefined);
-        setIsEditDetail(false);
         setShowDialogDetail(true);
     };
 
@@ -655,7 +655,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalTitle title={isEditDetail ? '로드맵/전략맵 하위 컨텐츠 상세' : '로드맵/전략맵 하위 컨텐츠 등록'} />
+                                        <ModalTitle title={isEditDetail ? '로드맵/전략맵 하위 컨텐츠 수정' : '로드맵/전략맵 하위 컨텐츠 등록'} />
                                         
                                         <ModalCloseButton handleCloseModal={handleSetCloseModal} />
                                         
@@ -729,7 +729,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                 />
 
                                                 <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
                                                         PDF파일
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>

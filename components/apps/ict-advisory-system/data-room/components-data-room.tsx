@@ -800,7 +800,7 @@ const DataRoomListTable = () => {
 
                                         <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                             <div className="gap-5 sm:flex md:gap-9">
-                                                <div className="flex w-24 shrink-0 items-center text-nowrap font-bold sm:w-20">다운로드여부</div>
+                                                <div className="flex w-24 shrink-0 items-center text-nowrap font-medium sm:w-20">다운로드여부</div>
                                                 <label className="flex cursor-pointer items-center">
                                                     <input
                                                         type="checkbox"

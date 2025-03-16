@@ -1,5 +1,5 @@
 import TabsStandard from '@/components/apps/ict-strategy/standard-structure/tabs-standard';
-import Link from 'next/link';
+// import Link from 'next/link';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
