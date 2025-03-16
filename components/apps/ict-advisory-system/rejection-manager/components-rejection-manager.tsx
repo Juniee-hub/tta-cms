@@ -231,8 +231,9 @@ const RejectionManagerListTable = () => {
                                 }}
                             />
                             
-                            <RegisterButton onClick={handleUpdateUnsubscribe} disabled={checkedMembers?.length === 0} />
-                            <UpdateFormButton type="button" text="해제" onClick={handleUpdateSubscribe} disabled={checkedMembers?.length === 0} />
+                            {/* <RegisterButton onClick={handleUpdateUnsubscribe} disabled={checkedMembers?.length === 0} /> */}
+                            <UpdateFormButton type="button" text="수신거부 해제" onClick={handleUpdateSubscribe} disabled={checkedMembers?.length === 0} />
+                            <UpdateFormButton type="button" text="수신거부 등록" onClick={handleUpdateUnsubscribe} disabled={checkedMembers?.length === 0} />
                         </div>
                     }
                 >

@@ -14,7 +14,7 @@ import {
     UpdatePolicyRequest,
 } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
-import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
 
 import RegisterButton from '@/components/common/datatable/register-button';
@@ -86,6 +86,7 @@ const TermsConditionsManagerTab = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeleteRow, setIsDeleteRow] = useState<number>(0);
 
     const [selectedPolicyId, setSelectedPolicyId] = useState<number>(0);
 
@@ -192,11 +193,12 @@ const TermsConditionsManagerTab = () => {
 
     const handleDeletePolicy = async () => {
         const request: DeletePolicyRequest = {
-            policyId: formData.policyId,
+            policyId: isDeleteRow,
         };
 
         try {
             await deletePolicy(request);
+            setIsDeleteRow(0);
         } catch (error) {
             console.error(error);
         }
@@ -433,10 +435,13 @@ const TermsConditionsManagerTab = () => {
         {
             accessor: 'manage',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record) => (
-                <EditButton text="수정" onClick={() => handleGetPolicy(record.policyId)} />
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {setIsDeleteRow(record.policyId); setIsDeleteModalOpen(true);}} />
+                    <EditButton text="수정" onClick={() => handleGetPolicy(record.policyId)} />
+                </div>
             ),
         },
     ] as DataTableColumn<PoliciesContent>[];
@@ -678,7 +683,7 @@ const TermsConditionsManagerTab = () => {
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
 
-                                                {isEdit && (
+                                                {/* {isEdit && (
                                                     <DeleteFormButton
                                                         type="button"
                                                         text="삭제"
@@ -687,7 +692,7 @@ const TermsConditionsManagerTab = () => {
                                                             setIsDeleteModalOpen(true);
                                                         }}
                                                     />
-                                                )}
+                                                )} */}
 
                                                 {!isEdit && (
                                                     <CreateFormButton
@@ -761,7 +766,7 @@ const TermsConditionsManagerTab = () => {
                     isOpen={isDeleteModalOpen}
                     onClose={() => setIsDeleteModalOpen(false)}
                     onConfirm={() => {
-                        if (selectedPolicyId) {
+                        if (isDeleteRow) {
                             handleDeletePolicy();
                             setIsDeleteModalOpen(false);
                         }
