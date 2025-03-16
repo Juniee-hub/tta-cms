@@ -362,7 +362,7 @@ const FAQListTable = () => {
                                                         id: 'content',
                                                         initData: formData.content || '',
                                                     }}
-                                                    required
+                                                    // required
                                                 />
 {/* 
                                                 <FormField.TextArea
