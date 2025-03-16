@@ -9,7 +9,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { useApiPortals } from '@/services/portals';
-import { QnaCreateFormSchema, QnaCreateFormType } from '@/types/bulletin-board/schema';
+import { QnaCreateFormSchema, QnaCreateFormType, QnaUpdateFormSchema, QnaUpdateFormType } from '@/types/bulletin-board/schema';
 import { GetBoardsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -93,8 +93,8 @@ const ComponentsQAndAList = () => {
         formState: { errors },
         setValue,
         reset,
-    } = useForm<QnaCreateFormType>({
-        resolver: zodResolver(QnaCreateFormSchema),
+    } = useForm<QnaCreateFormType | QnaUpdateFormType>({
+        resolver: zodResolver(isEdit ? QnaUpdateFormSchema : QnaCreateFormSchema),
         defaultValues: defaultParams as any,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -157,7 +157,7 @@ const ComponentsQAndAList = () => {
             const answer = answersResponse.find((answer) => answer.answerId === Math.max(...answersResponse.map((a) => a.answerId)));
             setValue('answer', answer?.answer || '');
 
-            console.log(answersResponse);
+            // console.log(answersResponse);
 
             if (boardDetails && answersResponse.length > 0) {
                 setIsExistAnswer(true);
@@ -238,6 +238,7 @@ const ComponentsQAndAList = () => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
+        console.log(data);
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {
@@ -375,8 +376,8 @@ const ComponentsQAndAList = () => {
                         }}
                     />
                     {row.processStatus === '답변완료' ? 
-                        <EditButton text="답변확인" onClick={() => handleClickEditButton(row.boardId)} /> : 
-                        <EditButton text="답변달기" onClick={() => handleClickEditButton(row.boardId)} />}
+                        <EditButton text="답변수정" onClick={() => handleClickEditButton(row.boardId)} /> : 
+                        <EditButton text="답변등록" onClick={() => handleClickEditButton(row.boardId)} />}
                 </div>
             ),
         },
@@ -435,7 +436,7 @@ const ComponentsQAndAList = () => {
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleReset} />
-                                    <ModalTitle title="Q&A 관리 상세" />
+                                    <ModalTitle title={isEdit ? "Q&A 답변수정" : "Q&A 답변등록"} />
 
                                     <form onSubmit={onSubmit}>
                                         <FormField.Input
@@ -484,7 +485,8 @@ const ComponentsQAndAList = () => {
                                                 setValue('answer', e.target.value);
                                             }}
                                             required
-                                            disabled={isExistAnswer}
+                                            error={errors.answer?.message}
+                                            // disabled={isExistAnswer}
                                         />
 
                                         <FormField.FileAttachmentForm
@@ -498,13 +500,8 @@ const ComponentsQAndAList = () => {
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {!isExistAnswer && (
-                                                <>
-                                                    {isEdit && <UpdateFormButton text="수정" type="button" onClick={() => {setIsUpdateModalOpen(true)}} />}
-                                                    {!isEdit && <CreateFormButton text="답변등록" type="button" onClick={() => {setIsCreateModalOpen(true)}} />}
-                                                </>
-                                            )}
-                                            
+                                            {isEdit && <UpdateFormButton text="답변수정" type="submit" />}
+                                            {!isEdit && <CreateFormButton text="답변등록" type="submit" />}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
