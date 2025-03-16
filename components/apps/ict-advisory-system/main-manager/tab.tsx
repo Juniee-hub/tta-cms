@@ -491,6 +491,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     onChange={(e) => {
                                                         setFormData((prev) => ({ ...prev, subType: e }));
                                                         setValue('subType', e);
+                                                        setFiles([]);
+                                                        setImageFiles(null);
                                                     }}
                                                     value={formData.subType?.toString()}
                                                     disabled={formData.type.toString() !== '1021'}
