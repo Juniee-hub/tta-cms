@@ -91,7 +91,7 @@ const DataRoomListTable = () => {
 
     // show/hide
     const [page, setPage] = useState(1);
-    const PAGE_SIZES = [2, 10, 20, 30, 50, 100];
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState<DataRoom[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
@@ -607,7 +607,7 @@ const DataRoomListTable = () => {
                                             <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
+                                                className="form-input w-full rounded border-gray-300 md:flex-1"
                                                 placeholder="표준해설서 링크"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
@@ -628,7 +628,7 @@ const DataRoomListTable = () => {
                                             <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
+                                                className="form-input w-full rounded border-gray-300 md:flex-1"
                                                 placeholder="간행물 링크"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
@@ -649,7 +649,7 @@ const DataRoomListTable = () => {
                                             <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
+                                                className="form-input w-full rounded border-gray-300 md:flex-1"
                                                 placeholder="활용맵 링크"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
@@ -670,7 +670,7 @@ const DataRoomListTable = () => {
                                             <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
+                                                className="form-input w-full rounded border-gray-300 md:flex-1"
                                                 placeholder="전략맵 링크"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
