@@ -853,29 +853,32 @@ const AppConsultManagerListTable = () => {
         setCheckedCnsutApps([]);
     };
 
-    const handleClickAppDetail = (cnsutApp: CnsutApps) => {
+    const handleClickAppDetail = async (cnsutApp: CnsutApps) => {
+        await fetchCnsutAppDataDetail(cnsutApp.cnsutId);
+        await fetchCnsutCompDetail(cnsutApp.cnsutId);
+        await fetchCnsutSchedules(cnsutApp.cnsutId);
+        await fetchCnsutMng(cnsutApp.cnsutId);
+        await fetchAdminManagers();
+        await fetchAllMainCateData();
+        handleInitCnsutScheduleRequest(cnsutApp.cnsutId);
+
         setSelectedCnsutProcessStatus(cnsutApp.progressStatus);
         setSelectedCnsutApp(cnsutApp);
-        fetchCnsutAppDataDetail(cnsutApp.cnsutId);
-        fetchCnsutCompDetail(cnsutApp.cnsutId);
-        fetchCnsutSchedules(cnsutApp.cnsutId);
-        fetchCnsutMng(cnsutApp.cnsutId);
-        handleInitCnsutScheduleRequest(cnsutApp.cnsutId);
-        fetchAdminManagers();
-        fetchAllMainCateData();
         setModal(true);
     };
 
     const handleCloseAppDetail = () => {
         setModal(false);
-        setSelectedCnsutApp(null);
-        setCnsutAppDetail(null);
-        setCnsutSchedules([]);
-        setCnsutSchedulesPage(1);
-        setFiles([]);
-        setDeleteFileIds([]);
-        handleInitCnsutMngRequest();
-        reset();
+        setTimeout(() => {
+            setSelectedCnsutApp(null);
+            setCnsutAppDetail(null);
+            setCnsutSchedules([]);
+            setCnsutSchedulesPage(1);
+            setFiles([]);
+            setDeleteFileIds([]);
+            handleInitCnsutMngRequest();
+            reset();
+        }, 200);
     };
 
     const handleInitCnsutMngRequest = (cnsutId: number = 0) => {
@@ -1590,7 +1593,7 @@ const AppConsultManagerListTable = () => {
                                                 <div className="pt-5 sm:pt-8">
                                                     <form onSubmit={onSubmit}>
                                                         <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                            <label htmlFor="active" className={`min-w-[6.25rem] ${FormLabel}`}>
+                                                            <label htmlFor="active" className={`min-w-[7.5rem] ${FormLabel}`}>
                                                                 자문구분
                                                             </label>
                                                             <div className="flex flex-col">
@@ -1632,18 +1635,19 @@ const AppConsultManagerListTable = () => {
                                                         </div>
 
                                                         <FormField.Input
-                                                            label="신청주제"
+                                                            label="관리자 기술사항"
                                                             id="adminNotes"
                                                             value={cnsutMngRequest.adminNotes}
-                                                            maxLength={100}
+                                                            // maxLength={100}
                                                             placeholder="관리자 기술사항 입력"
                                                             onChange={(e) => {
                                                                 handleInputChange(e);
                                                                 setValue('adminNotes', e.target.value);
                                                             }}
-                                                            error={errors.adminNotes?.message}
-                                                            // minWidth="min-w-[7.25rem]"
-                                                            required
+                                                            count={false}
+                                                            // error={errors.adminNotes?.message}
+                                                            minWidth="min-w-[7.5rem]"
+                                                            // required
                                                         />
 
                                                         <FormField.Select
@@ -1659,18 +1663,19 @@ const AppConsultManagerListTable = () => {
                                                                 setValue('adminId', value);
                                                                 setCnsutMngRequest((prev) => ({ ...prev, adminId: value }));
                                                             }}
-                                                            // minWidth="min-w-[7.25rem]"
+                                                            minWidth="min-w-[7.5rem]"
                                                             required
                                                         />
 
                                                         <FormField.DatePicker
-                                                            label="신청 승인일"
+                                                            label="신청접수 승인일"
                                                             value={cnsutMngRequest.approvalDate}
                                                             onChange={(date) => {
                                                                 setCnsutMngRequest((prev) => ({ ...prev, approvalDate: date }));
                                                                 setValue('approvalDate', date);
                                                             }}
                                                             required
+                                                            minWidth="min-w-[7.5rem]"
                                                         />
 
                                                         
@@ -1682,6 +1687,7 @@ const AppConsultManagerListTable = () => {
                                                             setActiveDeleteFile={setActiveDeleteFile}
                                                             handleSetFileDeleteIds={handleSetFileDeleteIds}
                                                             onlyOneFile={true}
+                                                            minWidth="min-w-[7.5rem]"
                                                         />
 
                                                         <div className="mb-4 flex items-center justify-end gap-2">
