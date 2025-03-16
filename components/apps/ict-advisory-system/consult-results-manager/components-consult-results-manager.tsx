@@ -957,7 +957,6 @@ const AppConsultResultManagerListTable = () => {
                                                                                                         text="다운로드"
                                                                                                         onClick={() => downloadCnsutExpertsCertification(cnsutApplicationForm?.cnsutId)}
                                                                                                     />
-                                                                                                    <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                                                                 </div>
                                                                                             ),
                                                                                         }, // 수정필요. 다운로드가 필요할 듯함
@@ -974,8 +973,9 @@ const AppConsultResultManagerListTable = () => {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className={`mt-4 flex items-center justify-end`}>
+                                                        <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
+                                                            <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                         </div>
                                                     </div>
                                                 </>

@@ -31,6 +31,8 @@ import CheckModal from '@/components/common/modal/check-modal';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { useForm } from 'react-hook-form';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
+
 
 const defaultFilters = {
     title: '',
@@ -659,7 +661,7 @@ const PopupWindownManagerListTable = () => {
                                                         handleResetData();
                                                     }}
                                                 />
-                                                {isEditMode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                {isEditMode ? <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> : <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
                                             </div>
                                         </form>
                                     </Dialog.Panel>

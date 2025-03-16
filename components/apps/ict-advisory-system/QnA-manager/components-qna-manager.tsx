@@ -15,8 +15,9 @@ import { CreateQnARequest, DeleteQnARequest, GetQnARequest, GetQnAsRequest, Upda
 import { GetQnAResponse, QnAs } from '@/types/advisorySystem/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
-import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { Fragment, ReactNode, useEffect, useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
+import { useReactToPrint } from 'react-to-print';
 
 interface RegisterFormData {
     boardId: number;
@@ -77,6 +78,9 @@ const QnAManagerListTable = () => {
     const [isCreateCheckModal, setIsCreateCheckModal] = useState(false);
     const [isUpdateCheckModal, setIsUpdateCheckModal] = useState(false);
     const [isDeleteCheckModal, setIsDeleteCheckModal] = useState(false);
+
+    const contentRef = useRef<HTMLDivElement>(null);
+    const reactToPrintFn = useReactToPrint({ contentRef });
 
     const { postGetQnAs, postDownloadQnAs, postGetQnA, postCreateQnA, postUpdateQnA, postDeleteQnA } = useApiAdvisorySystem();
 
@@ -396,8 +400,8 @@ const QnAManagerListTable = () => {
                         >
                             <div className="fixed inset-0" />
                         </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60" >
+                            <div className="flex min-h-screen items-center justify-center px-4" ref={contentRef}>
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
@@ -472,14 +476,15 @@ const QnAManagerListTable = () => {
                                             accept='*.*'
                                         />
 
-                                        <div className="mt-8 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
-                                            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                <SecondaryFormButton type="button" text="인쇄" />
-                                                <SecondaryFormButton type="button" text="답글 이메일 발송" />
-                                            </div>
+                                        <div className="mt-8 flex w-full flex-col items-center justify-end gap-4 sm:flex-row">
+                                            {/* <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"> */}
+                                                {/* <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} /> */}
+                                                {/* <SecondaryFormButton type="button" text="답글 이메일 발송" /> */}
+                                            {/* </div> */}
 
                                             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                                                 <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
+                                                <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                 <DeleteFormButton type="button" text="답변삭제" onClick={() => setIsDeleteCheckModal(true)} />
                                                 {formData?.answerList?.length > 0 ? (
                                                     <UpdateFormButton type="button" text="답변수정" onClick={() => setIsUpdateCheckModal(true)} />

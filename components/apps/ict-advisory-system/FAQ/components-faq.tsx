@@ -330,8 +330,8 @@ const FAQListTable = () => {
                                                     onChange={(e) => {
                                                         setFormData({ ...formData, title: e.target.value });
                                                     }}
-                                                    readOnly={isEditMode}
-                                                    count={!isEditMode}
+                                                    // readOnly={isEditMode}
+                                                    // count={!isEditMode}
                                                 />
 
                                                 {isEditMode && (
