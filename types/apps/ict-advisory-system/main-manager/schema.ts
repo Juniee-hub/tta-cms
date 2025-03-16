@@ -24,6 +24,14 @@ export const CreateCmsMainSchema = z.object({
         .refine((val) => val === 'Y' || val === 'N', { 
             message: "반영여부는 Y 또는 N 값만 허용합니다." 
         }),
+        
+    url: z.string()
+        .url('올바른 URL 형식을 입력해주세요.')
+        .max(1000, 'URL은 1000자 이내여야 합니다.')
+        .refine(
+            (val) => val.startsWith('http://') || val.startsWith('https://'),
+            { message: 'URL은 http:// 또는 https://로 시작해야 합니다.' }
+        ),
 }).refine((data) => {
     // type이 1021인 경우 subType이 필수이며 '01' 또는 '02'여야 함
     if (data.type === 1021) {
@@ -62,6 +70,14 @@ export const UpdateCmsMainSchema = z.object({
         .refine((val) => val === 'Y' || val === 'N', { 
             message: "반영여부는 Y 또는 N 값만 허용합니다." 
         }),
+    
+    url: z.string()
+        .url('올바른 URL 형식을 입력해주세요.')
+        .max(1000, 'URL은 1000자 이내여야 합니다.')
+        .refine(
+            (val) => val.startsWith('http://') || val.startsWith('https://'),
+            { message: 'URL은 http:// 또는 https://로 시작해야 합니다.' }
+        ),
     
     deleteFiles: z.array(z.number()).optional(),
 }).refine((data) => {

@@ -545,7 +545,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             />
 
                                             <FormField.FileAttachmentForm
-                                                label={formData.type.toString() === '1022' ? '동영상 파일' : '첨부 파일'}
+                                                label={formData.type.toString() === '1022' ? '동영상 파일' : formData.subType === '01' ? '이미지 파일' : formData.subType === '02' ? 'PDF 파일' : '첨부 파일'}
                                                 files={files}
                                                 setFiles={setFiles}
                                                 activeDeleteFile={activeDeleteFile}

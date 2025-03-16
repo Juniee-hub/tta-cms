@@ -293,23 +293,40 @@ export default function TreeMenu() {
     };
 
     // displayOrder 변경 처리
-    const handleUpdateDisplayOrder = async (code: Menus, direction: 'up' | 'down') => {
-        const { prev, next } = findSiblings(code, menuData);
-        const targetCode = direction === 'up' ? prev : next;
-
-        if (!targetCode) return;
-
+    const handleUpdateDisplayOrder = async (menu: Menus, direction: 'up' | 'down', siblings: Menus[]) => {
+        // 이미 정렬된 형제들을 받아서 사용
+        siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+        
+        // 현재 메뉴의 인덱스 찾기
+        const currentIndex = siblings.findIndex(m => m.menuId === menu.menuId);
+        
+        if (currentIndex === -1) {
+            console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
+            return;
+        }
+        
+        // 이동할 방향에 따라 대상 메뉴 선택
+        const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+        
+        // 범위 체크
+        if (targetIndex < 0 || targetIndex >= siblings.length) {
+            return;
+        }
+        
+        const targetMenu = siblings[targetIndex];
+        
+        // 요청 데이터 생성
         const request = [
             {
-                menuId: code.menuId,
-                displayOrder: targetCode.displayOrder,
+                menuId: menu.menuId,
+                displayOrder: targetMenu.displayOrder,
             },
             {
-                menuId: targetCode.menuId,
-                displayOrder: code.displayOrder,
+                menuId: targetMenu.menuId,
+                displayOrder: menu.displayOrder,
             }
         ];
-
+        
         try {
             await updateMenuDisplayOrder(request);
             fetchMenuData();
@@ -324,31 +341,72 @@ export default function TreeMenu() {
     };
 
     const renderMenu = (menus: Menus[]) =>
-        menus.map((menu) => (
-            <li key={menu.menuId} className="">
-                <div
-                    className="flex cursor-pointer items-center rounded p-1 hover:bg-gray-200"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        handleSelectMenu(menu);
-                    }}
-                >
-                    {menu.subMenus.length > 0 && (
-                        <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                            {openSections[menu.menuId] ? '-' : '+'}
+        menus.map((menu) => {
+            // 현재 렌더링 중인 메뉴들(같은 레벨의 형제들) 중에서 같은 부모를 가진 항목들 찾기
+            const siblings = menus.filter(m => m.upMenuId === menu.upMenuId);
+            // 형제가 2개 이상인 경우에만 순서 변경 버튼 표시
+            const showOrderButtons = siblings.length > 1;
+            
+            // 현재 메뉴의 형제 중 첫 번째인지, 마지막인지 확인
+            siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+            const isFirst = siblings[0].menuId === menu.menuId;
+            const isLast = siblings[siblings.length - 1].menuId === menu.menuId;
+            
+            return (
+                <li key={menu.menuId} className="">
+                    <div
+                        className="flex cursor-pointer items-center rounded p-1 hover:bg-gray-200"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleSelectMenu(menu);
+                        }}
+                    >
+                        {/* 순서 변경 버튼은 형제가 2개 이상인 경우에만 표시 */}
+                        {showOrderButtons && (
+                            <div className="flex mr-1">
+                                <button
+                                    className={`text-gray-500 ${!isFirst ? 'hover:text-gray-700' : 'opacity-50 cursor-not-allowed'}`}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!isFirst) {
+                                            handleUpdateDisplayOrder(menu, 'up', siblings);
+                                        }
+                                    }}
+                                    disabled={isFirst}
+                                >
+                                    ↑
+                                </button>
+                                <button
+                                    className={`px-1 text-gray-500 ${!isLast ? 'hover:text-gray-700' : 'opacity-50 cursor-not-allowed'}`}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!isLast) {
+                                            handleUpdateDisplayOrder(menu, 'down', siblings);
+                                        }
+                                    }}
+                                    disabled={isLast}
+                                >
+                                    ↓
+                                </button>
+                            </div>
+                        )}
+                        {menu.subMenus.length > 0 && (
+                            <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                {openSections[menu.menuId] ? '-' : '+'}
+                            </span>
+                        )}
+                        <span className={menu.activeFlag === 'N' ? 'text-gray-400' : ''}>
+                            {menu.menuName}
                         </span>
+                    </div>
+                    {openSections[menu.menuId] && menu.subMenus.length > 0 && (
+                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                            {renderMenu(menu.subMenus)}
+                        </ul>
                     )}
-                    <span className={menu.activeFlag === 'N' ? 'text-gray-400' : ''}>
-                        {menu.menuName}
-                    </span>
-                </div>
-                {openSections[menu.menuId] && menu.subMenus.length > 0 && (
-                    <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                        {renderMenu(menu.subMenus)}
-                    </ul>
-                )}
-            </li>
-        ));
+                </li>
+            )
+        });
 
     return (
         <div className="panel mt-0">

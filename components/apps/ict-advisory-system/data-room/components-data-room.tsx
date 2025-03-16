@@ -764,20 +764,34 @@ const DataRoomListTable = () => {
                                             count={false}
                                         />
 
-                                        <FormField.WebEditor
-                                            label="내용"
-                                            site="content"
-                                            name="content"
-                                            value={formData.content}
-                                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                                            required
-                                            error={errors.content?.message}
-                                            setValue={setValue}
-                                            editorConfig={{
+                                        {formData.mainCate === 366 ? (
+                                            <FormField.Input
+                                                label="링크"
+                                                name="content"
+                                                value={formData.content}
+                                                onChange={(e) => {
+                                                    setFormData({ ...formData, content: e.target.value });
+                                                    setValue('content', e.target.value);
+                                                }}
+                                                required
+                                                error={errors.content?.message}
+                                            />
+                                        ) : (
+                                            <FormField.WebEditor
+                                                label="내용"
+                                                site="content"
+                                                name="content"
+                                                value={formData.content}
+                                                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                                required
+                                                error={errors.content?.message}
+                                                setValue={setValue}
+                                                editorConfig={{
                                                 id: 'content',
                                                 initData: formData.content,
-                                            }}
-                                        />
+                                                }}
+                                            />
+                                        )}
 
                                         <FormField.FileAttachmentForm
                                             files={attachedFiles}
