@@ -1,46 +1,43 @@
 'use client';
 
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import {
-    GetCnsutResultRequestDTOResponse,
-    GetCnsutApplicationForm,
-    CnsutResult,
-    CnsutSchedules,
-    CnsutExpertsResultResponse,
-    GetAdminManagersResponse,
-    GetCnsutChangeManagerResponse,
-    GetCnsutsAppStatisticsResponse,
-    GetRegionStatisticsResponse,
-} from '@/types/advisorySystem/types';
-import {
-    GetCnsutResultRequestDTO,
-    CnsutIdRequestDTO,
-    CnsutRsltRequestDTO,
-    ExpertRsltIdRequestDTO,
-    CorpRsltIdRequestDTO,
-    AdminOpinionRequestDTO,
-    GetCnsutAppRequestDTO,
-    GetCnsutsAppStatisticsRequestDTO,
-} from '@/types/advisorySystem/parameters';
-import { useReactToPrint } from 'react-to-print';
+import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
+import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
+import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import { FormField } from '@/components/common/form/FormField';
-import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
-import CheckModal from '@/components/common/modal/check-modal';
-import { useToast } from '@/hooks/use-toast';
-import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { UnderlineButton } from '@/components/common/datatable/button';
-import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
-import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
-import { useForm } from 'react-hook-form';
-import { UpdateCmsExpertCnsutStatusSchema, UpdateCmsExpertCnsutStatusType } from '@/types/apps/ict-advisory-system/consult-results-manager/schema';
+import { useToast } from '@/hooks/use-toast';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import {
+    AdminOpinionRequestDTO,
+    CnsutIdRequestDTO,
+    CnsutRsltRequestDTO,
+    CorpRsltIdRequestDTO,
+    ExpertRsltIdRequestDTO,
+    GetCnsutResultRequestDTO,
+    GetCnsutsAppStatisticsRequestDTO
+} from '@/types/advisorySystem/parameters';
+import {
+    CnsutExpertsResultResponse,
+    CnsutResult,
+    CnsutSchedules,
+    GetAdminManagersResponse,
+    GetCnsutApplicationForm,
+    GetCnsutChangeManagerResponse,
+    GetCnsutsAppStatisticsResponse
+} from '@/types/advisorySystem/types';
+import { CreateCmsAdminOpinionReqDTO, CreateCmsAdminOpinionReqDTOType } from '@/types/apps/ict-advisory-system/consult-results-manager/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { useReactToPrint } from 'react-to-print';
 
 const menuTabs = [
     {
@@ -187,8 +184,8 @@ const AppConsultResultManagerListTable = () => {
             setValue,
             reset,
             getValues,
-        } = useForm<UpdateCmsExpertCnsutStatusType>({
-            resolver: zodResolver((UpdateCmsExpertCnsutStatusSchema as any)),
+        } = useForm<CreateCmsAdminOpinionReqDTOType>({
+            resolver: zodResolver((CreateCmsAdminOpinionReqDTO as any)),
             defaultValues: defaultFormData as any,
             mode: 'onSubmit',
             reValidateMode: 'onSubmit',
@@ -436,7 +433,6 @@ const AppConsultResultManagerListTable = () => {
             const response = await postGetAdminOpinion(reqDTO);
             setAdminOpinion(response);
             setValue('adminId', response.adminId, {shouldValidate: true})
-            setValue('cnsutId', cnsutId, {shouldValidate: true})
             setValue('scheduleId', scheduleId, {shouldValidate: true})
             setValue('specialNotes', response.specialNotes, {shouldValidate: true})
             setValue('reference', response.reference, {shouldValidate: true})
@@ -1474,7 +1470,6 @@ const AppConsultResultManagerListTable = () => {
                                                                 text="저장"
                                                                 onClick={() => {
                                                                     setSelectedCnsutId(selectedCnsutResult?.cnsutId);
-                                                                    setValue("cnsutId", selectedCnsutResult?.cnsutId, {shouldValidate: true})
                                                                     setValue("scheduleId", selectedCnsutResult?.scheduleId, {shouldValidate: true})
                                                                     setSelectedScheduleId(selectedCnsutResult?.scheduleId);
                                                                     onSubmit()
