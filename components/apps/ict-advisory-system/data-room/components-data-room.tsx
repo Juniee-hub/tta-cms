@@ -187,8 +187,11 @@ const DataRoomListTable = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            // width: 200,
+            width: 350,
             textAlign: 'left',
+            render: (row) => {
+                return <div className="whitespace-pre-wrap break-words">{row.title}</div>;
+            },
         },
         {
             accessor: 'publishedDate',
@@ -211,7 +214,7 @@ const DataRoomListTable = () => {
         {
             accessor: 'manage',
             title: '관리',
-            width: 150,
+            width: 100,
             textAlign: 'center',
             render: (row) => {
                 return <EditButton text="수정" onClick={() => handleRowClick(row)} />;

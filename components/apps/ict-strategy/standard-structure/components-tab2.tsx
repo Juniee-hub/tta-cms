@@ -1245,7 +1245,8 @@ const ComponentsTab2 = () => {
                                         <td className="whitespace-nowrap text-center">{data.levelId6Nm}</td>
                                         <td className="whitespace-nowrap text-center">{data.subCodeNm}</td>
                                         <td className="whitespace-nowrap text-center">{data.version}</td>
-                                        <td className="whitespace-nowrap text-center">{data.targetTechStartPage ? `${data.targetTechStartPage}-${data.targetTechEndPage}` : ''}</td>
+                                        <td className="whitespace-nowrap text-center">{data.targetTechStartPage ? `${data.targetTechStartPage}-${data.targetTechEndPage}`
+                                                                                    : data.focusedStdItems && data.focusedStdItems.length > 0 ? `${Math.min(...data.focusedStdItems.map(item => item.startPage))}-${Math.max(...data.focusedStdItems.map(item => item.endPage))}` : ''}</td>
                                         <td className="whitespace-nowrap text-center">{data.targetTechName}</td>
                                         <td className="group relative text-center">
                                             <div

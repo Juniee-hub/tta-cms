@@ -858,6 +858,10 @@ export interface CreateMaintenanceRequest {
     content: string;
 }
 
+export interface GetPopularityEntryRequest {
+    entryId: number;
+}
+
 export interface GetStandardStructureDataDashboardRequest {
     upCodeId: number;
     startYear: number;

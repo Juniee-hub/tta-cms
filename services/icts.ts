@@ -44,6 +44,7 @@ import {
     PopularityEntrys,
     Codes,
     Code,
+    GetPopularityEntryResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -123,6 +124,7 @@ import {
     UpdateCodeDisplayOrderRequest,
     CreateCodeRequest,
     DeleteCodeRequest,
+    GetPopularityEntryRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -479,6 +481,10 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/models/create-maintenance', request);
     };
 
+    const getPopularityEntry = async (request: GetPopularityEntryRequest): Promise<GetPopularityEntryResponse> => {
+        return postData<GetPopularityEntryResponse>('/api/v1/strategy/cms/models/get-entry', request);
+    };
+
 
     const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
         const formData = new FormData();
@@ -684,6 +690,7 @@ export const useApiPortals = () => {
         postCreateDetailUtilizationmaps,
         postUpdateDetailUtilizationmaps,
         postCreateMaintenance,
+        getPopularityEntry,
         getStandardStructureDataDashboard,
         getStandardVariationTrend,
         getUserActivity,

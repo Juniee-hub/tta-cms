@@ -294,7 +294,7 @@ const AppConsultManagerListTable = () => {
                 </div>
             ),            
         },
-    ];
+    ] as DataTableColumn<CnsutSchedules>[];
 
     const columns = [
         {
@@ -428,6 +428,7 @@ const AppConsultManagerListTable = () => {
     useEffect(() => {
         console.log('Validation Errors:', errors);
     }, [errors]);
+
     const onSubmit = handleSubmit((data) => {
         console.log('data', data);
         // if (cnsutSchedule.launchFlag !== 'Y') {
@@ -1676,6 +1677,7 @@ const AppConsultManagerListTable = () => {
                                                             }}
                                                             required
                                                             minWidth="min-w-[7.5rem]"
+                                                            readOnly={!cnsutMngCreate}
                                                         />
 
                                                         
@@ -1694,216 +1696,21 @@ const AppConsultManagerListTable = () => {
                                                             <CreateFormButton type="submit" text={cnsutMngCreate ? "저장" : "수정"} />
                                                         </div>
 
-                                                        <DataTableWrapper
-                                                            columns={columns2}
-                                                            data={cnsutSchedules}
-                                                            totalRecords={cnsutSchedulesTotalRecords}
-                                                            pageSize={cnsutSchedulesPageSize}
-                                                            page={cnsutSchedulesPage}
-                                                            onPageChange={setCnsutSchedulesPage}
-                                                        />
-
-                                                        <div className="mt-4 flex items-center justify-end gap-2">
-                                                            <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                            <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate}/>
-                                                        </div>
-                                                        <Transition appear show={modal3} as={Fragment}>
-                                                            <Dialog as="div" open={modal3} onClose={() => handleCloseCreateSchedule()}>
-                                                                <Transition.Child
-                                                                    as={Fragment}
-                                                                    enter="ease-out duration-300"
-                                                                    enterFrom="opacity-0"
-                                                                    enterTo="opacity-100"
-                                                                    leave="ease-in duration-200"
-                                                                    leaveFrom="opacity-100"
-                                                                    leaveTo="opacity-0"
-                                                                >
-                                                                    <div className="fixed inset-0" />
-                                                                </Transition.Child>
-                                                                <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                                                    <div className="flex min-h-screen items-center justify-center px-4">
-                                                                        <Transition.Child
-                                                                            as={Fragment}
-                                                                            enter="ease-out duration-300"
-                                                                            enterFrom="opacity-0 scale-95"
-                                                                            enterTo="opacity-100 scale-100"
-                                                                            leave="ease-in duration-200"
-                                                                            leaveFrom="opacity-100 scale-100"
-                                                                            leaveTo="opacity-0 scale-95"
-                                                                        >
-                                                                            <Dialog.Panel
-                                                                                as="div"
-                                                                                className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6"
-                                                                            >
-                                                                                <ModalCloseButton handleCloseModal={handleCloseCreateSchedule} />
-                                                                                <ModalTitle title="자문주제 추가" />
-                                                                                <form className="">
-                                                                                    <>
-                                                                                        <FormField.Input
-                                                                                            label=" 자문주제"
-                                                                                            id="title"
-                                                                                            error={errors.title}
-                                                                                            value={cnsutScheduleRequest.title}
-                                                                                            maxLength={100}
-                                                                                            placeholder="주제를 입력하세요"
-                                                                                            onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value })}
-                                                                                        />
-
-                                                                                        <FormField.DatePicker
-                                                                                            label="자문일"
-                                                                                            id="date"
-                                                                                            value={selectedDate}
-                                                                                            onChange={(date) => {
-                                                                                                const dateObj = date.split('T')[0];
-                                                                                                setCnsutScheduleRequest((prev) => ({
-                                                                                                    ...prev,
-                                                                                                    stdScheduleStart: dateObj,
-                                                                                                }));
-                                                                                            }}
-                                                                                            error={errors.date}
-                                                                                        />
-
-                                                                                        <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                                                            <label className={`min-w-[6.25rem] ${FormLabel}`}>자문시간</label>
-                                                                                            <div className="flex flex-col">
-                                                                                                <div className="flex items-center space-x-2">
-                                                                                                    {/* Start Time */}
-                                                                                                    <div className="flex items-center space-x-1">
-                                                                                                        <select
-                                                                                                            className="rounded border p-2"
-                                                                                                            onChange={(e) => {
-                                                                                                                const selectedHour = e.target.value;
-                                                                                                                setCnsutScheduleRequest((prev) => ({
-                                                                                                                    ...prev,
-                                                                                                                    startTime: `${selectedHour}:${prev.startTime.split(':')[1]}`, // 시간 설정
-                                                                                                                }));
-                                                                                                            }}
-                                                                                                        >
-                                                                                                            {[...Array(24)].map((_, i) => (
-                                                                                                                <option key={i} value={i.toString().padStart(2, '0')}>
-                                                                                                                    {i.toString().padStart(2, '0')}
-                                                                                                                </option>
-                                                                                                            ))}
-                                                                                                        </select>
-                                                                                                        <span>시</span>
-                                                                                                        <select
-                                                                                                            className="rounded border p-2"
-                                                                                                            onChange={(e) => {
-                                                                                                                const selectedMinute = e.target.value;
-                                                                                                                setCnsutScheduleRequest((prev) => ({
-                                                                                                                    ...prev,
-                                                                                                                    startTime: `${prev.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
-                                                                                                                }));
-                                                                                                            }}
-                                                                                                        >
-                                                                                                            {[0, 10, 20, 30, 40, 50].map((v) => (
-                                                                                                                <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
-                                                                                                            ))}
-                                                                                                        </select>
-                                                                                                        <span>분</span>
-                                                                                                    </div>
-                                                                                                    <span>~</span>
-                                                                                                    {/* End Time */}
-                                                                                                    <div className="flex items-center space-x-1">
-                                                                                                        <select
-                                                                                                            className="rounded border p-2"
-                                                                                                            onChange={(e) => {
-                                                                                                                const selectedHour = e.target.value;
-                                                                                                                setCnsutScheduleRequest((prev) => ({
-                                                                                                                    ...prev,
-                                                                                                                    endTime: `${selectedHour}:${prev.endTime.split(':')[1]}`, // 시간 설정
-                                                                                                                }));
-                                                                                                            }}
-                                                                                                        >
-                                                                                                            {[...Array(24)].map((_, i) => (
-                                                                                                                <option key={i} value={i.toString().padStart(2, '0')}>
-                                                                                                                    {i.toString().padStart(2, '0')}
-                                                                                                                </option>
-                                                                                                            ))}
-                                                                                                        </select>
-                                                                                                        <span>시</span>
-                                                                                                        <select
-                                                                                                            className="rounded border p-2"
-                                                                                                            onChange={(e) => {
-                                                                                                                const selectedMinute = e.target.value;
-                                                                                                                setCnsutScheduleRequest((prev) => ({
-                                                                                                                    ...prev,
-                                                                                                                    endTime: `${prev.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
-                                                                                                                }));
-                                                                                                            }}
-                                                                                                        >
-                                                                                                            {[0, 10, 20, 30, 40, 50].map((v) => (
-                                                                                                                <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
-                                                                                                            ))}
-                                                                                                        </select>
-                                                                                                        <span>분</span>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                                <div className="mt-2 flex cursor-pointer items-center space-x-2">
-                                                                                                    <input
-                                                                                                        type="checkbox"
-                                                                                                        id="include-lunch"
-                                                                                                        className="cursor-pointer"
-                                                                                                        checked={cnsutScheduleRequest.launchFlag === 'Y'} // 체크박스 상태 설정
-                                                                                                        onChange={(e) =>
-                                                                                                            setCnsutScheduleRequest({
-                                                                                                                ...cnsutScheduleRequest,
-                                                                                                                launchFlag: e.target.checked ? 'Y' : 'N',
-                                                                                                            })
-                                                                                                        }
-                                                                                                    />
-                                                                                                    <div className="flex items-center text-sm text-red-500">점심시간(1시간) 포함 시 체크</div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <FormField.Input
-                                                                                            label=" 자문장소"
-                                                                                            id="place"
-                                                                                            value={cnsutScheduleRequest.place}
-                                                                                            maxLength={100}
-                                                                                            error={errors.place}
-                                                                                            placeholder="자문장소를 입력하세요"
-                                                                                            onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
-                                                                                        />
-
-                                                                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                                                            <label className="min-w-[6.75rem] shrink-0 md:pt-2">전문가</label>
-                                                                                            <div className="flex-1">
-                                                                                                <div className="flex grow gap-2">
-                                                                                                    <input
-                                                                                                        type="text"
-                                                                                                        className="form-input rounded-md rounded-r-md"
-                                                                                                        placeholder="전문가 찾기"
-                                                                                                        value={selectedExpert?.expertName || ''}
-                                                                                                        disabled={true}
-                                                                                                    />
-                                                                                                    <CreateFormButton
-                                                                                                        type="button"
-                                                                                                        text="찾아보기"
-                                                                                                        className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
-                                                                                                        onClick={() => {
-                                                                                                            handleSearchExpertsList();
-                                                                                                        }}
-                                                                                                    />
-                                                                                                </div>
-                                                                                                <ErrorMessage message={errors.expertId} />
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div className="mt-4 flex items-center justify-end gap-2">
-                                                                                            <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
-                                                                                            <CreateFormButton type="button" text="추가" onClick={() => setIsCreateScheduleModalOpen(true)} />
-                                                                                        </div>
-                                                                                    </>
-                                                                                </form>
-                                                                            </Dialog.Panel>
-                                                                        </Transition.Child>
-                                                                    </div>
-                                                                </div>
-                                                            </Dialog>
-                                                        </Transition>
                                                     </form>
+                                                    
+                                                    <DataTableWrapper
+                                                        columns={columns2}
+                                                        data={cnsutSchedules}
+                                                        totalRecords={cnsutSchedulesTotalRecords}
+                                                        pageSize={cnsutSchedulesPageSize}
+                                                        page={cnsutSchedulesPage}
+                                                        onPageChange={setCnsutSchedulesPage}
+                                                    />
+
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
+                                                        <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
+                                                        <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate}/>
+                                                    </div>
                                                 </div>
                                             </TabPanel>
                                         </TabPanels>
@@ -1914,6 +1721,204 @@ const AppConsultManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            <Transition appear show={modal3} as={Fragment}>
+                <Dialog as="div" open={modal3} onClose={() => handleCloseCreateSchedule()}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel
+                                    as="div"
+                                    className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6"
+                                >
+                                    <ModalCloseButton handleCloseModal={handleCloseCreateSchedule} />
+                                    <ModalTitle title="자문주제 추가" />
+                                    <form className="">
+                                        <>
+                                            <FormField.Input
+                                                label=" 자문주제"
+                                                id="title"
+                                                error={errors.title}
+                                                value={cnsutScheduleRequest.title}
+                                                maxLength={100}
+                                                placeholder="주제를 입력하세요"
+                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value })}
+                                            />
+
+                                            <FormField.DatePicker
+                                                label="자문일"
+                                                id="date"
+                                                value={selectedDate}
+                                                onChange={(date) => {
+                                                    const dateObj = date.split('T')[0];
+                                                    setCnsutScheduleRequest((prev) => ({
+                                                        ...prev,
+                                                        stdScheduleStart: dateObj,
+                                                    }));
+                                                }}
+                                                error={errors.date}
+                                            />
+
+                                            <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                <label className={`min-w-[6.25rem] ${FormLabel}`}>자문시간</label>
+                                                <div className="flex flex-col">
+                                                    <div className="flex items-center space-x-2">
+                                                        {/* Start Time */}
+                                                        <div className="flex items-center space-x-1">
+                                                            <select
+                                                                className="rounded border p-2"
+                                                                onChange={(e) => {
+                                                                    const selectedHour = e.target.value;
+                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                        ...prev,
+                                                                        startTime: `${selectedHour}:${prev.startTime.split(':')[1]}`, // 시간 설정
+                                                                    }));
+                                                                }}
+                                                            >
+                                                                {[...Array(24)].map((_, i) => (
+                                                                    <option key={i} value={i.toString().padStart(2, '0')}>
+                                                                        {i.toString().padStart(2, '0')}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            <span>시</span>
+                                                            <select
+                                                                className="rounded border p-2"
+                                                                onChange={(e) => {
+                                                                    const selectedMinute = e.target.value;
+                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                        ...prev,
+                                                                        startTime: `${prev.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
+                                                                    }));
+                                                                }}
+                                                            >
+                                                                {[0, 10, 20, 30, 40, 50].map((v) => (
+                                                                    <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
+                                                                ))}
+                                                            </select>
+                                                            <span>분</span>
+                                                        </div>
+                                                        <span>~</span>
+                                                        {/* End Time */}
+                                                        <div className="flex items-center space-x-1">
+                                                            <select
+                                                                className="rounded border p-2"
+                                                                onChange={(e) => {
+                                                                    const selectedHour = e.target.value;
+                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                        ...prev,
+                                                                        endTime: `${selectedHour}:${prev.endTime.split(':')[1]}`, // 시간 설정
+                                                                    }));
+                                                                }}
+                                                            >
+                                                                {[...Array(24)].map((_, i) => (
+                                                                    <option key={i} value={i.toString().padStart(2, '0')}>
+                                                                        {i.toString().padStart(2, '0')}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            <span>시</span>
+                                                            <select
+                                                                className="rounded border p-2"
+                                                                onChange={(e) => {
+                                                                    const selectedMinute = e.target.value;
+                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                        ...prev,
+                                                                        endTime: `${prev.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
+                                                                    }));
+                                                                }}
+                                                            >
+                                                                {[0, 10, 20, 30, 40, 50].map((v) => (
+                                                                    <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
+                                                                ))}
+                                                            </select>
+                                                            <span>분</span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mt-2 flex cursor-pointer items-center space-x-2">
+                                                        <input
+                                                            type="checkbox"
+                                                            id="include-lunch"
+                                                            className="cursor-pointer"
+                                                            checked={cnsutScheduleRequest.launchFlag === 'Y'} // 체크박스 상태 설정
+                                                            onChange={(e) =>
+                                                                setCnsutScheduleRequest({
+                                                                    ...cnsutScheduleRequest,
+                                                                    launchFlag: e.target.checked ? 'Y' : 'N',
+                                                                })
+                                                            }
+                                                        />
+                                                        <div className="flex items-center text-sm text-red-500">점심시간(1시간) 포함 시 체크</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <FormField.Input
+                                                label=" 자문장소"
+                                                id="place"
+                                                value={cnsutScheduleRequest.place}
+                                                maxLength={100}
+                                                error={errors.place}
+                                                placeholder="자문장소를 입력하세요"
+                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
+                                            />
+
+                                            <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                <label className="min-w-[6.75rem] shrink-0 md:pt-2">전문가</label>
+                                                <div className="flex-1">
+                                                    <div className="flex grow gap-2">
+                                                        <input
+                                                            type="text"
+                                                            className="form-input rounded-md rounded-r-md"
+                                                            placeholder="전문가 찾기"
+                                                            value={selectedExpert?.expertName || ''}
+                                                            disabled={true}
+                                                        />
+                                                        <CreateFormButton
+                                                            type="button"
+                                                            text="찾아보기"
+                                                            className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
+                                                            onClick={() => {
+                                                                handleSearchExpertsList();
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <ErrorMessage message={errors.expertId} />
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-4 flex items-center justify-end gap-2">
+                                                <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
+                                                <CreateFormButton type="button" text="추가" onClick={() => setIsCreateScheduleModalOpen(true)} />
+                                            </div>
+                                        </>
+                                    </form>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
+
             <Transition appear show={modal5} as={Fragment}>
                 <Dialog as="div" open={modal5} onClose={() => handleSelectCancelExpert()}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -2054,6 +2059,7 @@ const AppConsultManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
             <Transition appear show={modal4} as={Fragment}>
                 <Dialog as="div" open={modal4} onClose={() => handleCloseAppReject()}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
