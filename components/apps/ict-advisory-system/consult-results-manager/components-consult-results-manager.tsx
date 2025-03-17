@@ -38,9 +38,9 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
 import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
-import { useForm } from 'react-hook-form';
-import { UpdateCmsExpertCnsutStatusSchema, UpdateCmsExpertCnsutStatusType } from '@/types/apps/ict-advisory-system/consult-results-manager/schema';
+import { CreateCmsAdminOpinionReqDTOType, CreateCmsAdminOpinionReqDTO } from '@/types/apps/ict-advisory-system/consult-results-manager/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const menuTabs = [
     {
@@ -127,13 +127,13 @@ const AppConsultResultManagerListTable = () => {
     const [isExpertResultApproveModalOpen, setIsExpertResultApproveModalOpen] = useState(false);
     const [isUpdateModalOpen2, setIsUpdateModalOpen2] = useState(false);
     const [isAdminOpinionModalOpen, setIsAdminOpinionModalOpen] = useState(false);
-    
+
     const [selectedCnsutId, setSelectedCnsutId] = useState(0);
     const [selectedScheduleId, setSelectedScheduleId] = useState(0);
-    
+
     const [expertIdCnsut, setExpertIdCnsut] = useState(null);
     const [corpRsltIdCnsut, setCorpRsltIdCnsut] = useState(null);
-    
+
     const contentRef = useRef<HTMLDivElement>(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
 
@@ -214,10 +214,10 @@ const AppConsultResultManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <UnderlineButton 
-                    onClick={() => handleClickAppDetail(row)} 
-                    text={row.compName as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                <UnderlineButton
+                    onClick={() => handleClickAppDetail(row)}
+                    text={row.compName as ReactNode}
+                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -226,11 +226,7 @@ const AppConsultResultManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.title}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
         },
         {
             accessor: 'name',
@@ -316,6 +312,25 @@ const AppConsultResultManagerListTable = () => {
             textAlign: 'center',
         },
     ];
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateCmsAdminOpinionReqDTOType>({
+        resolver: zodResolver(CreateCmsAdminOpinionReqDTO),
+        defaultValues: adminOpinionRequest,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(async (data) => {
+        setSelectedCnsutId(selectedCnsutResult?.cnsutId ?? 0);
+        setSelectedScheduleId(selectedCnsutResult?.scheduleId ?? 0);
+        setIsAdminOpinionModalOpen(true);
+    });
 
     const fetchCnsutResultData = async () => {
         let reqDTO: GetCnsutResultRequestDTO = {
@@ -499,6 +514,7 @@ const AppConsultResultManagerListTable = () => {
     };
 
     const updateAdminOpinion = async () => {
+        setIsAdminOpinionModalOpen(false);
 
         let reqDTO: AdminOpinionRequestDTO = {
             adminId: adminOpinionRequest.adminId,
@@ -510,8 +526,8 @@ const AppConsultResultManagerListTable = () => {
         
         try {
             const response = await postUpdateAdminOpinion(reqDTO);
-            setIsAdminOpinionModalOpen(false);
-            setModal(false)
+            setModal(false);
+            fetchCnsutResultData();
         } catch (error) {
             console.error('Error:', error);
         }
@@ -648,6 +664,7 @@ const AppConsultResultManagerListTable = () => {
         setCnsutCompRslt(null);
         setCnsutChangeManager(null);
         handleInitAdminOpinionRequest();
+        reset({ adminId: '', specialNotes: '', reference: '' });
     };
 
     const handleUpdateCnsutExpertsRsltStatus = async () => {
@@ -665,7 +682,6 @@ const AppConsultResultManagerListTable = () => {
     };
 
     const handleUpdateCnsutCompRsltStatus = async () => {
-        
         setIsUpdateModalOpen2(false);
 
         if (!corpRsltIdCnsut) return;
@@ -768,6 +784,10 @@ const AppConsultResultManagerListTable = () => {
         fetchCnsutsAppStatistics();
     }, [cnsutResultYear]);
 
+    useEffect(() => {
+        reset(adminOpinionRequest);
+    }, [adminOpinionRequest]);
+
     return (
         <>
             <div className="panel mt-0">
@@ -775,7 +795,12 @@ const AppConsultResultManagerListTable = () => {
                     <div className="mb-6 gap-6 md:flex">
                         {/* 왼쪽 검색 필터 영역 (3) */}
                         <div className="md:w-3/4">
-                            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutResultExcel()} />}>
+                            <SearchFilter
+                                onSearch={handleSearch}
+                                onReset={resetFilters}
+                                initialFilters={defaultFilters}
+                                additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutResultExcel()} />}
+                            >
                                 <div className="flex flex-col gap-1 md:flex-row md:items-center">
                                     <label className="mb-0 w-28 text-body-sm md:text-body-md">자문연도</label>
                                     <select className="form-select flex-1" value={filters.cnsutYear} onChange={(e) => setFilters({ ...filters, cnsutYear: e.target.value })}>
@@ -818,7 +843,7 @@ const AppConsultResultManagerListTable = () => {
             </div>
 
             <RegionStatic />
-            
+
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => handleCloseAppDetail()}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -1346,7 +1371,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                 {cnsutSurvey?.surveyItems.map((surveyItem, index) => (
                                                                                     <div className="rounded-lg border p-2">
                                                                                         <div key={index}>
-                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
+                                                                                            <div className="mb-3 flex h-9 items-center bg-grey-600 px-4">
                                                                                                 {index + 1}. {surveyItem.itemQuestion}
                                                                                             </div>
                                                                                             <div className="mx-6 space-y-2">
@@ -1426,17 +1451,21 @@ const AppConsultResultManagerListTable = () => {
                                             </TabPanel>
                                             <TabPanel>
                                                 <div className="pt-4">
-                                                    <form>
+                                                    <form onSubmit={onSubmit}>
                                                         <FormField.Select
                                                             label="담당 관리자"
-                                                            name="type"
-                                                            error={errors.adminId?.message}
+                                                            name="adminId"
                                                             options={adminManagers.map((col) => ({
                                                                 label: col.name,
                                                                 value: col.memberId,
                                                             }))}
                                                             value={adminOpinionRequest.adminId}
-                                                            onChange={(e) => {setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e }), setValue("adminId", e, {shouldValidate: true})}}
+                                                            error={errors.adminId?.message}
+                                                            required
+                                                            onChange={(value) => {
+                                                                setValue('adminId', value);
+                                                                setAdminOpinionRequest({ ...adminOpinionRequest, adminId: value });
+                                                            }}
                                                             placeholder="배너그룹 선택"
                                                         />
 
@@ -1452,34 +1481,31 @@ const AppConsultResultManagerListTable = () => {
                                                         </div>
                                                         <FormField.TextArea
                                                             label="특이사항"
-                                                            id="description"
-                                                            error={errors.specialNotes?.message}
+                                                            id="specialNotes"
                                                             value={adminOpinionRequest.specialNotes}
+                                                            error={errors.specialNotes?.message}
+                                                            required
                                                             maxLength={300}
-                                                            onChange={(e) => (setAdminOpinionRequest({ ...adminOpinionRequest, specialNotes: e.target.value }), setValue("specialNotes", e.target.value, {shouldValidate: true}))}
+                                                            onChange={(e) => {
+                                                                setValue('specialNotes', e.target.value);
+                                                                setAdminOpinionRequest({ ...adminOpinionRequest, specialNotes: e.target.value });
+                                                            }}
                                                         />
                                                         <FormField.TextArea
                                                             label="참고사항"
-                                                            id="description"
-                                                            error={errors.reference?.message}
+                                                            id="reference"
                                                             value={adminOpinionRequest.reference}
+                                                            error={errors.reference?.message}
                                                             maxLength={300}
-                                                            onChange={(e) => {setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value }), setValue("reference", e.target.value, {shouldValidate: true})}}
+                                                            onChange={(e) => {
+                                                                setValue('reference', e.target.value);
+                                                                setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value });
+                                                            }}
                                                         />
 
                                                         <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                            <UpdateFormButton
-                                                                type="button"
-                                                                text="저장"
-                                                                onClick={() => {
-                                                                    setSelectedCnsutId(selectedCnsutResult?.cnsutId);
-                                                                    setValue("cnsutId", selectedCnsutResult?.cnsutId, {shouldValidate: true})
-                                                                    setValue("scheduleId", selectedCnsutResult?.scheduleId, {shouldValidate: true})
-                                                                    setSelectedScheduleId(selectedCnsutResult?.scheduleId);
-                                                                    onSubmit()
-                                                                }}
-                                                            />
+                                                            <UpdateFormButton type="submit" text="저장" />
                                                         </div>
                                                     </form>
                                                 </div>
@@ -1611,10 +1637,6 @@ const AppConsultResultManagerListTable = () => {
                 message="관리자 의견을 수정하시겠습니까?"
                 buttonText2="수정"
             />
-
-
-
-
         </>
     );
 };
