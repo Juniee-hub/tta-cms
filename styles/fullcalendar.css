@@ -188,7 +188,7 @@
     flex-direction: row-reverse;
 }
 
-@media only screen and (max-width: 768px) {
+/* @media only screen and (max-width: 768px) {
     .calendar-wrapper .fc-toolbar {
         flex-direction: column !important;
     }
@@ -200,7 +200,7 @@
     .calendar-wrapper .fc-toolbar .fc-toolbar-chunk:first-child {
         margin-top: 0px !important;
     }
-}
+} */
 
 .calendar-wrapper .fc-toolbar-title {
     font-size: 20px;
@@ -249,7 +249,7 @@
 }
 
 /*custom calendar*/
-.calendar-wrapper table > thead > tr > th {
+.calendar-wrapper table.fc-scrollgrid > thead > tr > th {
     @apply !bg-white !p-0 font-bold;
 }
 
@@ -268,6 +268,19 @@
 
 .calendar-wrapper .fc-daygrid-day-frame {
     min-height: 160px;
+}
+
+.calendar-wrapper .mantine-datatable {
+    display: none;
+}
+
+.calendar-wrapper.calendar-list .fc-view-harness {
+    height: 0;
+    visibility: hidden;
+}
+
+.calendar-wrapper.calendar-list .mantine-datatable {
+    display: block;
 }
 
 .fc .fc-scrollgrid .fc-col-header-cell-cushion {

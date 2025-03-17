@@ -664,7 +664,6 @@ const ConsultScheduleListTable = () => {
         //setCalendarKey((prevKey) => prevKey + 1);
     }, [year, month]);
 
-
     const columns1 = [
         {
             accessor: 'rowNum',
@@ -791,7 +790,7 @@ const ConsultScheduleListTable = () => {
             title: '자문 주제',
             width: 350,
             textAlign: 'center',
-            render: (row) => <div className="text-left whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words text-left">{row.applicationTitle}</div>,
         },
         {
             accessor: 'check',
@@ -809,7 +808,7 @@ const ConsultScheduleListTable = () => {
     return (
         <div>
             <div className="panel mb-5">
-                <div className="flex w-full flex-col gap-4 md:flex-row md:gap-6 mb-6">
+                <div className="mb-6 flex w-full flex-col gap-4 md:flex-row md:gap-6">
                     <div className="md:w-3/4">
                         {/* 추후 사용 예정 */}
                         {/* <div className="flex gap-2">
@@ -824,9 +823,8 @@ const ConsultScheduleListTable = () => {
                     </div>
                 </div>
 
-                
-                    <div className={!viewList ? "flex flex-row items-center justify-end -mb-12" : "flex flex-row items-center justify-between mb-6"}>
-                        {viewList && (<div className="flex items-center justify-center gap-4">
+                <div className={`flex flex-row items-center justify-end md:-mb-12`}>
+                    {/* {viewList && (<div className="flex items-center justify-center gap-4">
                             <button
                                 onClick={() => {
                                     const newDate = new Date(Number(year), Number(month) - 2, 1);
@@ -884,9 +882,9 @@ const ConsultScheduleListTable = () => {
                                     <IconArrowRight />
                                 </span>
                             </button>
-                        </div>)}
-                        
-                        <div className="flex gap-2 z-0">
+                        </div>)} */}
+
+                    <div className="z-0 flex flex-col gap-2 md:flex-row">
                         <ListFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
                         <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
                         <CreateFormButton
@@ -897,51 +895,47 @@ const ConsultScheduleListTable = () => {
                             }}
                         />
                     </div>
-                    </div>
-                
+                </div>
 
-                {viewList ? (
+                <div className={`calendar-wrapper cursor-pointer ${viewList ? 'calendar-list' : ''}`}>
+                    <FullCalendar
+                        key={calendarKey}
+                        plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+                        initialView="dayGridMonth"
+                        locale={koLocale}
+                        editable={true}
+                        dayMaxEvents={true}
+                        selectable={true}
+                        events={events}
+                        droppable={false}
+                        select={(info) => {
+                            handleSetSelectedDate(info);
+                        }}
+                        showNonCurrentDates={true}
+                        eventBackgroundColor="#808080"
+                        eventBorderColor="#e5e7eb"
+                        eventTextColor="#000000"
+                        eventColor="#ffffff"
+                        height="auto"
+                        //initialDate={`${year}-${month}-01`}
+                        datesSet={(dateInfo) => {
+                            const newDate = new Date(dateInfo.start); // 새로운 시작 날짜
+                            newDate.setDate(newDate.getDate() + 15); // 15일 더하기
+                            setYear(getYear(newDate)); // 년도 업데이트
+                            setMonth(getMonth(newDate)); // 월 업데이트
+                            fetchSchedulesData(getYear(newDate), getMonth(newDate)); // 새로운 데이터 가져오기
+                            fetchSchedulesStatisticsData(getYear(newDate), getMonth(newDate));
+                            handleDatesSet(dateInfo);
+                        }}
+                        dayCellContent={dayCellContent}
+                        headerToolbar={{
+                            start: 'prev,customTitle,next,today',
+                            center: '',
+                            end: '',
+                        }}
+                    />
                     <DataTableWrapper data={schedules} columns={columns1} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
-                ) : (
-                    <div className="calendar-wrapper cursor-pointer">
-                        <FullCalendar
-                            key={calendarKey}
-                            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-                            initialView="dayGridMonth"
-                            locale={koLocale}
-                            editable={true}
-                            dayMaxEvents={true}
-                            selectable={true}
-                            events={events}
-                            droppable={false}
-                            select={(info) => {
-                                handleSetSelectedDate(info);
-                            }}
-                            showNonCurrentDates={true}
-                            eventBackgroundColor="#808080"
-                            eventBorderColor="#e5e7eb"
-                            eventTextColor="#000000"
-                            eventColor="#ffffff"
-                            height="auto"
-                            //initialDate={`${year}-${month}-01`}
-                            datesSet={(dateInfo) => {
-                                const newDate = new Date(dateInfo.start); // 새로운 시작 날짜
-                                newDate.setDate(newDate.getDate() + 15); // 15일 더하기
-                                setYear(getYear(newDate)); // 년도 업데이트
-                                setMonth(getMonth(newDate)); // 월 업데이트
-                                fetchSchedulesData(getYear(newDate), getMonth(newDate)); // 새로운 데이터 가져오기
-                                fetchSchedulesStatisticsData(getYear(newDate), getMonth(newDate));
-                                handleDatesSet(dateInfo);
-                            }}
-                            dayCellContent={dayCellContent}
-                            headerToolbar={{
-                                start: 'prev,customTitle,next,today',
-                                center: '',
-                                end: '',
-                            }}
-                        />
-                    </div>
-                )}
+                </div>
             </div>
 
             <Transition appear show={modal2} as={Fragment}>
