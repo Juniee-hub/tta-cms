@@ -331,7 +331,7 @@ const ComponentsDataRoomList = () => {
         },
         {
             accessor: 'title',
-            title: <div className='text-center'>제목</div>,
+            title: <div className="text-center">제목</div>,
             width: 350,
             textAlign: 'left',
             render: (row) => (
@@ -463,8 +463,11 @@ const ComponentsDataRoomList = () => {
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> :
-                                             <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
+                                            {isEdit ? (
+                                                <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
+                                            ) : (
+                                                <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
+                                            )}
                                         </div>
                                     </form>
                                 </Dialog.Panel>

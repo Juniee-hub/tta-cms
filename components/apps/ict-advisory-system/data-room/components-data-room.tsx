@@ -1,26 +1,27 @@
 'use client';
 
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import IconPdf from '@/components/icon/icon-pdf';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
+import { UpdateRepositoryRequestDTO } from '@/types/advisorySystem/parameters';
+import { DataRoom, GetCodeInfosResponse, GetDataRoomDetailResponse, GetRepositoryLinkResponse } from '@/types/advisorySystem/types';
+import { CreateRepositoryRequestDTOSchema, CreateRepositoryRequestSchema, UpdateRepositoryRequestDTOSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import IconPdf from '@/components/icon/icon-pdf';
-import { DataRoom, GetRepositoryLinkResponse, GetDataRoomDetailResponse, GetCodeInfosResponse } from '@/types/advisorySystem/types';
-import { UpdateRepositoryRequestDTO } from '@/types/advisorySystem/parameters';
-import { FormField } from '@/components/common/form/FormField';
-import { CreateRepositoryRequestDTOSchema, CreateRepositoryRequestSchema, UpdateRepositoryRequestDTOSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import SearchFilter from '@/components/common/search/search-form';
-import RegisterButton from '@/components/common/datatable/register-button';
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
-import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import CheckModal from '@/components/common/modal/check-modal';
+import { useSelector } from 'react-redux';
 
 const menuTabs = [
     {
@@ -120,7 +121,7 @@ const DataRoomListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
     // const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
-    
+
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
@@ -346,6 +347,7 @@ const DataRoomListTable = () => {
     const handleCreateClick = () => {
         setIsEditing(false);
         setModal(true);
+        handleResetForm();
     };
 
     // 등록 및 수정
@@ -377,6 +379,7 @@ const DataRoomListTable = () => {
         }
         handleResetForm();
         setModal(false);
+        setIsCreateModalOpen(false);
         fetchGetDataRoom();
     };
 
@@ -410,16 +413,17 @@ const DataRoomListTable = () => {
         }
         handleResetForm();
         setModal(false);
+        setIsUpdateModalOpen(false);
         fetchGetDataRoom();
     };
 
     const handleResetForm = () => {
-        setModal(false);
+        setModal(!modal);
         setFormData({
             ...defaultFormData,
             mainCate: Number(menuTabs[activeTab].mainCate),
         });
-        reset();
+        reset(defaultFormData as any);
         setFiles([]);
         setAttachedFiles([]);
         setImageFiles([]);
@@ -761,7 +765,7 @@ const DataRoomListTable = () => {
 
                                         <FormField.Input
                                             label="제목"
-                                            name="programCode"
+                                            name="title"
                                             placeholder="제목 입력(입력폼)"
                                             value={formData.title}
                                             onChange={(e) => {
@@ -770,6 +774,7 @@ const DataRoomListTable = () => {
                                             }}
                                             error={errors.title?.message}
                                             count={false}
+                                            required={true}
                                         />
 
                                         {formData.mainCate === 366 ? (
@@ -787,17 +792,15 @@ const DataRoomListTable = () => {
                                         ) : (
                                             <FormField.WebEditor
                                                 label="내용"
-                                                site="content"
                                                 name="content"
-                                                value={formData.content}
-                                                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                                site="portal"
+                                                value={formData.content || ''}
+                                                editorConfig={{
+                                                    id: 'content',
+                                                    initData: formData.content || '',
+                                                }}
                                                 required
                                                 error={errors.content?.message}
-                                                setValue={setValue}
-                                                editorConfig={{
-                                                id: 'content',
-                                                initData: formData.content,
-                                                }}
                                             />
                                         )}
 
@@ -843,7 +846,11 @@ const DataRoomListTable = () => {
                                         <div className="mt-4 flex items-center justify-end gap-2">
                                             <ListFormButton type="button" text="취소" onClick={handleResetForm} />
 
-                                            {isEditing ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                            {isEditing ? (
+                                                <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
+                                            ) : (
+                                                <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
+                                            )}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
@@ -853,19 +860,9 @@ const DataRoomListTable = () => {
                 </Dialog>
             </Transition>
 
-            <CheckModal
-                isOpen={isCreateModalOpen}
-                onClose={() => setIsCreateModalOpen(false)}
-                onConfirm={fetchCreateRepository}
-                type="create"
-            />
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={fetchCreateRepository} type="create" />
 
-            <CheckModal
-                isOpen={isUpdateModalOpen}
-                onClose={() => setIsUpdateModalOpen(false)}
-                onConfirm={fetchUpdateRepository}
-                type="update"
-            />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={fetchUpdateRepository} type="update" />
 
             <CheckModal
                 isOpen={isApplyModalOpen}
