@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "dev": "next dev -p 47117",
+        "dev": "next dev -p 47101",
         "build": "next build",
         "start": "next start -p 47101",
         "lint": "next lint"
@@ -33,6 +33,7 @@
         "axios": "^1.7.9",
         "class-variance-authority": "^0.7.0",
         "clsx": "^2.1.1",
+        "date-fns": "^4.1.0",
         "dayjs": "^1.11.13",
         "dext5editor-react": "^1.0.11",
         "eslint": "8.32.0",

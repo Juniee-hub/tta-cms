@@ -36,12 +36,12 @@ export interface RoadmapsResponse {
 export type CodeIdResponse = {
     codeId: number;
     codeKrName: string;
-}[]
+}[];
 
 export type CodeIdFusionResponse = {
     codeId: number;
     codeNameKR: string;
-}[]
+}[];
 
 export interface Pageable {
     sort: Sort;
@@ -201,14 +201,14 @@ export interface DataModelsResponse {
 export type ModelDropDownResponse = {
     modelId: number;
     techDivName: string;
-}[]
+}[];
 
 export type LevelDropDownResponse = {
     levelId: number;
     lv: number;
     name: string;
     displayOrder: number;
-}[]
+}[];
 
 export interface ClassificationLevelsResponse {
     modelId: number;
@@ -217,7 +217,7 @@ export interface ClassificationLevelsResponse {
     lv: number;
     name: string;
     displayOrder: number;
-    isClassification: "Y" | "N";
+    isClassification: 'Y' | 'N';
 }
 
 export type LevelEntrysResponse = {
@@ -235,7 +235,7 @@ export type LevelEntrysResponse = {
     acceptedYear: string;
     fusionService: number;
     displayOrder: number;
-}[]
+}[];
 
 export interface UpdateDatasResponse {
     entryId: number;
@@ -294,7 +294,7 @@ export type GetViewModelsResponse = {
     codeId: number;
     name: string;
     flag: string;
-}[]
+}[];
 
 export interface DeleteEntryResponse {
     success: boolean;
@@ -358,9 +358,6 @@ export interface KeywordLinksResponse {
 
 */
 
-
-
-
 // export interface KeywordLinkResponse {
 //     title: string;
 //     codeName: string;
@@ -413,7 +410,7 @@ export type IctPlanDetailResponse = {
     detailId: number;
     title: string;
     subCodeNm: string;
-}[]
+}[];
 
 export interface UpdateKeywordLinkResponse {
     success: boolean;
@@ -445,7 +442,7 @@ export interface FusionServiceEntryResponse {
     fusionService: number;
     fusionServiceName: string;
 }
-    
+
 export interface DeleteKeywordLinkResponse {
     success: boolean;
     message?: string;
@@ -502,12 +499,12 @@ export interface GetSurveyResponse {
 export type SurveyCategory = {
     codeId: number;
     codeKrName: string;
-}[]
+}[];
 
 export type SurveyQuestionOptions = {
     codeId: number;
     codeKrName: string;
-}[]
+}[];
 
 export interface SurveyDetail {
     surveyId: number;
@@ -533,6 +530,28 @@ export interface OptionDetail {
     content: string;
 }
 
+interface RecordItem {
+    stdNum: string;
+    stdName: string;
+    updatedDate: string;
+    type: string;
+    validFlag: string;
+    iprFileApiPath: string;
+    stdFileApiPath: string;
+}
+
+interface TtaInfoDTO {
+    stdNum: string;
+    updatedDate: string;
+    totalPage: number;
+    stdNameKr: string;
+    stdNameEng: string;
+    stdDescKr: string;
+    stdDescEng: string;
+    ipr: string;
+    iprFile: string;
+    records: RecordItem[];
+}
 export interface GetPopularityEntryResponse {
     entryId: number;
     stdOrg: string;
@@ -542,8 +561,8 @@ export interface GetPopularityEntryResponse {
     url: string;
     acceptedYear: string;
     keywords: string[];
-    ttaInfoDTO: null;
-    studyInfoDTO: [];
+    ttaInfoDTO?: TtaInfoDTO;
+    studyInfoDTO?: any[];
 }
 
 export interface UserActivity {

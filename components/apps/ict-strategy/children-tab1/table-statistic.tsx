@@ -7,7 +7,13 @@ import { GetPopularityEntryResponse, PopularityEntrys } from '@/types/icts/types
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import Link from 'next/link';
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { FC, Fragment, useEffect, useState } from 'react';
+import { format } from 'date-fns';
+import { ResponsiveTable } from '@/components/ui/ResponsiveTable';
+
+interface ViewProps {
+    selectedEntry: GetPopularityEntryResponse;
+}
 
 const Tab1TableStatistic: React.FC = () => {
     const [today, setToday] = useState<Date>(new Date(new Date().toISOString()));
@@ -21,6 +27,8 @@ const Tab1TableStatistic: React.FC = () => {
     const [modal, setModal] = useState<boolean>(false);
 
     const [selectedEntry, setSelectedEntry] = useState<GetPopularityEntryResponse | null>(null);
+    const [selectedEntryId, setSelectedEntryId] = useState<number | null>(null);
+    const [view, setView] = useState<string>('international');
 
     const fetchPopularityEntrysData = async () => {
         const request = {
@@ -37,6 +45,7 @@ const Tab1TableStatistic: React.FC = () => {
     };
 
     const handleOpenModal = async (entryId: number) => {
+        setSelectedEntryId(entryId);
         const request = {
             entryId: entryId,
         };
@@ -54,6 +63,19 @@ const Tab1TableStatistic: React.FC = () => {
     useEffect(() => {
         fetchPopularityEntrysData();
     }, [useType]);
+
+    useEffect(() => {
+        if (selectedEntryId) {
+            getPopularityEntry({ entryId: selectedEntryId }).then((data) => {
+                if (data.ttaInfoDTO) {
+                    setView('tta');
+                } else {
+                    setView('international');
+                }
+                setSelectedEntry(data);
+            });
+        }
+    }, [selectedEntryId]);
 
     const columns = [
         {
@@ -175,123 +197,10 @@ const Tab1TableStatistic: React.FC = () => {
 
                                     <ModalTitle title="인기표준데이터 조회" />
 
-                                    {/* 표준 상세 정보 */}
-                                    <div>
-                                        <table className="notice-table table-detail modal-table">
-                                            <tbody>
-                                                <tr>
-                                                    <th>표준기구</th>
-                                                    <td className="whitespace-normal">{selectedEntry?.stdOrg}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th>표준번호</th>
-                                                    <td className="whitespace-normal">{selectedEntry?.stdNum}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th>표준명</th>
-                                                    <td className="whitespace-normal">{selectedEntry?.stdName}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th>내용요약</th>
-                                                    <td className="whitespace-normal">{selectedEntry?.stdDesc}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th>표준URL</th>
-                                                    <td className="whitespace-normal">
-                                                        <Link href={selectedEntry?.url || ''} target="_blank">
-                                                            {selectedEntry?.url || '-'}
-                                                        </Link>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th>채택연도</th>
-                                                    <td>{selectedEntry?.acceptedYear}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <div className="p-tta-krds-8 max-h-[80vh] max-w-full overflow-y-auto overflow-x-hidden">
+                                        {view === 'international' && selectedEntry && <InternationalView selectedEntry={selectedEntry} />}
+                                        {view === 'tta' && selectedEntry && <TTAView selectedEntry={selectedEntry} />}
                                     </div>
-
-                                    {/* 표준 전략 정보 */}
-                                    {/* <div className="mt-6">
-                                        <div className="mb-2 bg-[#0053a0] px-3 py-2 text-white">표준의 전략 정보</div>
-                                        <table className="w-full border-collapse">
-                                            <thead>
-                                                <tr>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">No</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">종류</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">분야</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">버전</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">표준화 대상 기술명</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">중점 표준화 항목명</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">1</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">로드맵</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">인공지능</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">Ver.2024</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">기술명 1</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">항목명</td>
-                                                </tr>
-                                                <tr>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">2</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">전략맵</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">인공지능</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">Ver.2025</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">기술명 1</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">항목명</td>
-                                                </tr>
-                                                <tr>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">3</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">전략맵</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">인공지능</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">Ver.2026</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">기술명 1</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">항목명</td>
-                                                </tr>
-                                                <tr>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">4</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">전략맵</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">인공지능</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">Ver.2027</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">기술명 1</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">항목명</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div> */}
-
-                                    {/* 표준 상황 정보 */}
-                                    {/* <div className="mt-6">
-                                        <div className="mb-2 bg-[#0053a0] px-3 py-2 text-white">표준 상황 정보</div>
-                                        <table className="w-full border-collapse">
-                                            <thead>
-                                                <tr>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">No</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">사업명</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">과제명</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">기획연도</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">상황유형</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">상황 채택연도</th>
-                                                    <th className="border border-gray-300 bg-gray-100 px-3 py-2">표준동향</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">1</td>
-                                                    <td className="whitespace-normal border border-gray-300 px-3 py-2">한국전자통신연구원구독발지원사업</td>
-                                                    <td className="whitespace-normal border border-gray-300 px-3 py-2">
-                                                        순치도학습 인지지능 환친기술 및 이에 기반한 의공학 지원용 한국어 튜터링 서비스 개발
-                                                    </td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">2019년</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">표준갭개발</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">2022년</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center">비추진</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div> */}
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -299,6 +208,172 @@ const Tab1TableStatistic: React.FC = () => {
                 </Dialog>
             </Transition>
         </>
+    );
+};
+
+const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
+    const columns = [
+        { header: 'No', key: 'index', align: 'center', type: 'index' },
+        { header: '사업명', key: 'bgprjnm', align: 'center' },
+        { header: '과제명', key: 'sbjtnm', align: 'center' },
+        { header: '기획연도', key: 'tstart', type: 'date', align: 'center' },
+        { header: '성과유형', key: 'stdgrp', align: 'center' },
+        { header: '성과채택연도', key: 'aprvldt', align: 'center' },
+        { header: '표준특허', key: 'stdopat', align: 'center' },
+    ];
+
+    return (
+        <div className="gap-tta-krds-16 flex flex-col">
+            <div className="gap-tta-krds-8 flex flex-col">
+                {/* <h3 className="subpage-sub-title">표준 상세 정보</h3> */}
+                <table className="notice-table table-detail modal-table">
+                    <tbody>
+                        <tr>
+                            <th>표준화기구</th>
+                            <td>{selectedEntry?.stdOrg}</td>
+                        </tr>
+                        <tr>
+                            <th>표준번호</th>
+                            <td>{selectedEntry?.stdNum}</td>
+                        </tr>
+                        <tr>
+                            <th>표준명</th>
+                            <td>{selectedEntry?.stdName}</td>
+                        </tr>
+                        <tr>
+                            <th>내용요약</th>
+                            <td>{selectedEntry?.stdDesc}</td>
+                        </tr>
+                        <tr>
+                            <th>표준 URL</th>
+                            <td>
+                                <Link href={selectedEntry?.url || ''} target="_blank">
+                                    {selectedEntry?.url || '-'}
+                                </Link>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>제정년도</th>
+                            <td>{selectedEntry?.acceptedYear}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
+                <div className="gap-tta-krds-8 flex flex-col">
+                    <h3 className="subpage-sub-title">표준성과정보</h3>
+                    <ResponsiveTable columns={columns} data={selectedEntry.studyInfoDTO} horizontalClassName="notice-table modal-table" verticalClassName="notice-table table-detail modal-table" />
+                </div>
+            )}
+        </div>
+    );
+};
+
+const TTAView: FC<ViewProps> = ({ selectedEntry }) => {
+    const columns = [
+        { header: 'No', key: 'index', align: 'center', type: 'index' },
+        { header: '사업명', key: 'bgprjnm', align: 'center' },
+        { header: '과제명', key: 'sbjtnm', align: 'center' },
+        { header: '기획연도', key: 'tstart', type: 'date', align: 'center' },
+        { header: '성과유형', key: 'stdgrp', align: 'center' },
+        { header: '성과채택연도', key: 'aprvldt', align: 'center' },
+        { header: '표준특허', key: 'stdopat', align: 'center' },
+    ];
+
+    const studyColumns = [
+        { header: '표준번호', key: 'stdNum', align: 'center' },
+        { header: '표준명', key: 'stdName', align: 'center ' },
+        { header: '제개정일', key: 'updatedDate', type: 'date', align: 'center' },
+        { header: '구분', key: 'type', align: 'center' },
+        { header: '유효여부', key: 'validFlag', align: 'center' },
+        {
+            header: 'IPR확약서',
+            key: 'iprFileApiPath',
+            type: 'link',
+            delimiter: '없음',
+            align: 'center',
+        },
+        {
+            header: '파일',
+            key: 'stdFileApiPath',
+            type: 'link',
+            delimiter: '없음',
+            align: 'center',
+        },
+    ];
+
+    return (
+        <div className="gap-tta-krds-16 flex flex-col">
+            <div className="gap-tta-krds-8 flex flex-col">
+                {/* <h3 className="subpage-sub-title">표준 상세 정보</h3> */}
+                <table className="notice-table table-detail modal-table">
+                    <tbody>
+                        <tr>
+                            <th>표준번호</th>
+                            <td>{selectedEntry.ttaInfoDTO?.stdNum}</td>
+                        </tr>
+                        <tr>
+                            <th>제개정일</th>
+                            <td>{selectedEntry.ttaInfoDTO?.updatedDate ? format(new Date(selectedEntry.ttaInfoDTO?.updatedDate), 'yyyy-MM-dd') : '-'}</td>
+                        </tr>
+                        <tr>
+                            <th>총페이지</th>
+                            <td>{selectedEntry.ttaInfoDTO?.totalPage}</td>
+                        </tr>
+                        <tr>
+                            <th>{'한글\n 표준명'}</th>
+                            <td>{selectedEntry.ttaInfoDTO?.stdNameKr}</td>
+                        </tr>
+                        <tr>
+                            <th>{'영문\n 표준명'}</th>
+                            <td>{selectedEntry.ttaInfoDTO?.stdNameEng}</td>
+                        </tr>
+                        <tr>
+                            <th>{'한글\n 내용요약'}</th>
+                            <td>{selectedEntry.ttaInfoDTO?.stdDescKr}</td>
+                        </tr>
+                        <tr>
+                            <th>{'영문\n 내용요약'}</th>
+                            <td>{selectedEntry.ttaInfoDTO?.stdDescEng}</td>
+                        </tr>
+                        <tr>
+                            <th>{'관련 IPR\n확약서'}</th>
+                            <td>{selectedEntry.ttaInfoDTO?.ipr}</td>
+                        </tr>
+                        <tr>
+                            <th>관련파일</th>
+                            <td>
+                                <Link href={selectedEntry.ttaInfoDTO?.iprFile || ''} target="_blank">
+                                    {selectedEntry.ttaInfoDTO?.iprFile?.split('/').pop() || '-'}
+                                </Link>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>표준 이력</th>
+                            <td className="w-full max-w-0 overflow-x-auto">
+                                {selectedEntry.ttaInfoDTO?.records && selectedEntry.ttaInfoDTO.records.length > 0 && (
+                                    <ResponsiveTable
+                                        columns={studyColumns}
+                                        data={selectedEntry.ttaInfoDTO.records}
+                                        horizontalClassName="notice-table modal-table "
+                                        verticalClassName="notice-table table-detail modal-table "
+                                        // thStyle=
+                                    />
+                                )}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
+                <div className="gap-tta-krds-8 flex flex-col">
+                    <h3 className="subpage-sub-title">표준성과정보</h3>
+                    <ResponsiveTable columns={columns} data={selectedEntry.studyInfoDTO} horizontalClassName="notice-table  modal-table" verticalClassName="notice-table table-detail modal-table" />
+                </div>
+            )}
+        </div>
     );
 };
 
