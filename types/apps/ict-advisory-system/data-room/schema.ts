@@ -26,12 +26,12 @@ export const CreateRepositoryRequestSchema = z.object({
     subCate: z.number().int().positive('서브 카테고리는 필수입니다.'),
     publishedDate: z.string().min(1, '게시 날짜는 필수입니다'),
     title: z.string().min(1, '제목은 필수입니다'),
-    // content: z
-    //     .string()
-    //     .transform((val) => cleanContent(val))
-    //     .refine((val) => val.length > 0, {
-    //         message: '내용은 필수입니다',
-    //     }),
+    content: z
+        .string()
+        .transform((val) => cleanContent(val))
+        .refine((val) => val.length > 0, {
+            message: '내용은 필수입니다',
+        }),
     downloadFlag: z.preprocess((val) => (val === 'N' ? false : true), z.boolean().optional()),
     // files: z.array(fileOrImageSchema).optional(),
 });
@@ -45,12 +45,12 @@ export const UpdateRepositoryRequestSchema = z.object({
     subCate: z.number().int().positive('서브 카테고리는 필수입니다.'),
     publishedDate: z.string().min(1, '게시 날짜는 필수입니다'),
     title: z.string().min(1, '제목은 필수입니다'),
-    // content: z
-    //     .string()
-    //     .transform((val) => cleanContent(val))
-    //     .refine((val) => val.length > 0, {
-    //         message: '내용은 필수입니다',
-    //     }),
+    content: z
+        .string()
+        .transform((val) => cleanContent(val))
+        .refine((val) => val.length > 0, {
+            message: '내용은 필수입니다',
+        }),
     downloadFlag: z.preprocess((val) => (val === 'N' ? false : true), z.boolean().optional()),
     // deleteFileIds: z.array(z.number().int().positive('삭제할 파일 ID는 양의 정수여야 합니다')).optional(),
     deleteFileIds: z.array(z.number().int().positive('삭제할 파일 ID는 필수입니다.')).optional(),
@@ -63,9 +63,11 @@ export type UpdateRepositoryRequestDTOSchema = z.infer<typeof UpdateRepositoryRe
 // 250317
 export const UpdateCmsRepositoryLinkReqDTO = z.object({
     boardId: z.number().int().positive('알림마당ID값은 필수값입니다.'),
-    url: z.string({
-        required_error: 'url은 필수 입력값입니다',
-    }).min(1, 'url은 필수 입력값입니다'),
+    url: z
+        .string({
+            required_error: 'url은 필수 입력값입니다',
+        })
+        .min(1, 'url은 필수 입력값입니다'),
 });
 
 export type UpdateCmsRepositoryLinkReqDTOType = z.infer<typeof UpdateCmsRepositoryLinkReqDTO>;
