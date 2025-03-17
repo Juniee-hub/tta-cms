@@ -274,7 +274,8 @@ export default function TreeMenu() {
 
         if (!selectedMenu) return;
 
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
+                             (window as any).DEXT5.getBodyValue('content') : '';
         createFormData.content = editorContent;
 
         try {
@@ -301,7 +302,8 @@ export default function TreeMenu() {
     const handleUpdateMenu = async () => {
         if (!selectedMenu) return;
 
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
+                             (window as any).DEXT5.getBodyValue('content') : '';
         setContent(editorContent);
         
         try {
@@ -583,10 +585,10 @@ export default function TreeMenu() {
             <>
                 <div className="flex h-[calc(100vh-160px)]">
                     <div className="min-w-[300px] w-1/5 border-r border-gray-300 py-4 max-h-full overflow-y-auto">
-                        <h2 className="mb-2 font-bold">CMS 메뉴</h2>
+                        {/* <h2 className="mb-2 font-bold">CMS 메뉴</h2> */}
                         <ul className="list-none text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul>
                         
-                        <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2>
+                        {/* <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2> */}
                         <ul className="list-none text-sm">{renderUserMenu(userMenuTreeData)}</ul>
                     </div>
 

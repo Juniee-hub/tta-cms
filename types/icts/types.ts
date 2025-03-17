@@ -533,6 +533,19 @@ export interface OptionDetail {
     content: string;
 }
 
+export interface GetPopularityEntryResponse {
+    entryId: number;
+    stdOrg: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    url: string;
+    acceptedYear: string;
+    keywords: string[];
+    ttaInfoDTO: null;
+    studyInfoDTO: [];
+}
+
 export interface UserActivity {
     label: string;
     count: string;

@@ -21,7 +21,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
-
+import { useRouter } from 'next/navigation';
 
 interface RoadmapRequestDTO {
     masterId?: number; // Optional for create, required for update
@@ -46,6 +46,7 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const RoadmapStrategyMapList = () => {
+    const router = useRouter();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const [page, setPage] = useState(1);
@@ -336,7 +337,8 @@ const RoadmapStrategyMapList = () => {
     };
 
     const handleRowClick = (row: Roadmaps) => {
-        window.location.href = `/apps/roadmap-strategymap/${row.masterId}-${row.version}`;
+        // window.location.href = `/apps/roadmap-strategymap/${row.masterId}-${row.version}`;
+        router.push(`/apps/roadmap-strategymap/${row.masterId}-${row.version}`)
     };
 
     const closeModal = () => {

@@ -4,7 +4,7 @@ import { useApiPortals } from '@/services/icts';
 import { PopularityEntrys } from '@/types/icts/types';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import DatePicker from '@/components/common/datepicker/date-picker';
-
+import { EditButton } from '@/components/common/datatable/button';
 
 const Tab1TableStatistic: React.FC = () => {
 
@@ -12,7 +12,7 @@ const Tab1TableStatistic: React.FC = () => {
     
     const [StatisticData, setStatisticData] = useState<PopularityEntrys[]>([]);
 
-    const { getPopularityEntrys } = useApiPortals();
+    const { getPopularityEntrys, getPopularityEntry } = useApiPortals();
 
     const [useType, setUseType] = useState<string>('day');
 
@@ -30,6 +30,20 @@ const Tab1TableStatistic: React.FC = () => {
             console.error('Error fetching data:', error);
         }
     };
+
+    const handleOpenUrl = async (entryId: number) => {
+        
+        const request = {
+            entryId: entryId,
+        }
+
+        try {
+            const response = await getPopularityEntry(request);
+            window.open(response.url, '_blank');
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }
 
     useEffect(() => {
         fetchPopularityEntrysData();
@@ -54,6 +68,15 @@ const Tab1TableStatistic: React.FC = () => {
             title: '조회수',
             textAlign: 'center',
             width: 100,
+        },
+        {
+            accessor: 'manage',
+            title: '바로가기',
+            textAlign: 'center',
+            width: 150,
+            render: (row) => (
+                <EditButton text="바로가기" onClick={() => handleOpenUrl(row.entryId)} />
+            ),
         },
     ] as DataTableColumn<PopularityEntrys>[]
 
