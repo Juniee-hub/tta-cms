@@ -5,10 +5,10 @@ import { GetPopularityEntryResponse, PopularityEntrys } from '@/types/icts/types
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import DatePicker from '@/components/common/datepicker/date-picker';
 import { EditButton } from '@/components/common/datatable/button';
-import { ModalCloseButton } from '@/components/common/title/modal-title';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { Transition } from '@headlessui/react';
 import { Dialog } from '@headlessui/react';
-import { ModalTitle } from '@/components/common/title/modal-title';
+import Link from 'next/link';
 
 const Tab4TableStatistic: React.FC = () => {
 
@@ -188,117 +188,36 @@ const Tab4TableStatistic: React.FC = () => {
                                         <ModalTitle title='인기표준데이터 조회'/>
                                         
                                         {/* 표준 상세 정보 */}
-                                        <div className="mt-8">
-                                            <div className="bg-gray-700 text-white py-2 px-3 mb-2">표준 상세 정보</div>
-                                            <table className="w-full border-collapse">
+                                        <div>
+                                            <table className="notice-table table-detail modal-table">
                                                 <tbody>
                                                     <tr>
-                                                        <td className="border border-gray-300 bg-gray-100 py-2 px-3 w-32">표준기구</td>
-                                                        <td className="border border-gray-300 py-2 px-3">{selectedEntry?.stdOrg}</td>
+                                                        <th>표준기구</th>
+                                                        <td className="whitespace-normal">{selectedEntry?.stdOrg}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td className="border border-gray-300 bg-gray-100 py-2 px-3">표준번호</td>
-                                                        <td className="border border-gray-300 py-2 px-3">{selectedEntry?.stdNum}</td>
+                                                        <th>표준번호</th>
+                                                        <td className="whitespace-normal">{selectedEntry?.stdNum}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td className="border border-gray-300 bg-gray-100 py-2 px-3">표준명</td>
-                                                        <td className="border border-gray-300 py-2 px-3">{selectedEntry?.stdName}</td>
+                                                        <th>표준명</th>
+                                                        <td className="whitespace-normal">{selectedEntry?.stdName}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td className="border border-gray-300 bg-gray-100 py-2 px-3">내용요약</td>
-                                                        <td className="border border-gray-300 py-2 px-3">{selectedEntry?.stdDesc}</td>
+                                                        <th>내용요약</th>
+                                                        <td className="whitespace-normal">{selectedEntry?.stdDesc}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td className="border border-gray-300 bg-gray-100 py-2 px-3">표준URL</td>
-                                                        <td className="border border-gray-300 py-2 px-3">
-                                                            <a href={selectedEntry?.url} target="_blank" rel="noopener noreferrer">
-                                                                {selectedEntry?.url}
-                                                            </a>
+                                                        <th>표준URL</th>
+                                                        <td className="whitespace-normal">
+                                                            <Link href={selectedEntry?.url || ''} target="_blank">
+                                                                {selectedEntry?.url || '-'}
+                                                            </Link>
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td className="border border-gray-300 bg-gray-100 py-2 px-3">채택연도</td>
-                                                        <td className="border border-gray-300 py-2 px-3">{selectedEntry?.acceptedYear}</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        
-                                        {/* 표준 전략 정보 */}
-                                        <div className="mt-6">
-                                            <div className="bg-gray-700 text-white py-2 px-3 mb-2">표준의 전략 정보</div>
-                                            <table className="w-full border-collapse">
-                                                <thead>
-                                                    <tr>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">No</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">종류</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">분야</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">버전</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">표준화 대상 기술명</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">중점 표준화 항목명</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">1</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">로드맵</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">인공지능</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">Ver.2024</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">기술명 1</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">항목명</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">2</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">전략맵</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">인공지능</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">Ver.2025</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">기술명 1</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">항목명</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">3</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">전략맵</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">인공지능</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">Ver.2026</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">기술명 1</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">항목명</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">4</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">전략맵</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">인공지능</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">Ver.2027</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">기술명 1</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">항목명</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        
-                                        {/* 표준 상황 정보 */}
-                                        <div className="mt-6">
-                                            <div className="bg-gray-700 text-white py-2 px-3 mb-2">표준 상황 정보</div>
-                                            <table className="w-full border-collapse">
-                                                <thead>
-                                                    <tr>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">No</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">사업명</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">과제명</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">기획연도</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">상황유형</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">상황 채택연도</th>
-                                                        <th className="border border-gray-300 bg-gray-100 py-2 px-3">표준동향</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">1</td>
-                                                        <td className="border border-gray-300 py-2 px-3">한국전자통신연구원구독발지원사업</td>
-                                                        <td className="border border-gray-300 py-2 px-3">순치도학습 인지지능 환친기술 및 이에 기반한 의공학 지원용 한국어 튜터링 서비스 개발</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">2019년</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">표준갭개발</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">2022년</td>
-                                                        <td className="border border-gray-300 py-2 px-3 text-center">비추진</td>
+                                                        <th>채택연도</th>
+                                                        <td>{selectedEntry?.acceptedYear}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>

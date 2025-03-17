@@ -20,6 +20,7 @@ import { EditButton, UnderlineButton } from '@/components/common/datatable/butto
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 const menuTabs = [
     {
@@ -119,6 +120,10 @@ const DataRoomListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
     // const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
+    
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
 
     const columns = [
         {
@@ -237,9 +242,9 @@ const DataRoomListTable = () => {
     const onSubmit = handleSubmit(
         async (data) => {
             if (isEditing) {
-                fetchUpdateRepository();
+                setIsUpdateModalOpen(true);
             } else {
-                fetchCreateRepository();
+                setIsCreateModalOpen(true);
             }
         },
         (errors) => {
@@ -618,7 +623,7 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
+                                            <CreateFormButton type="button" text="적용" onClick={() => setIsApplyModalOpen(true)} />
                                         </div>
                                     </>
                                 </form>
@@ -847,6 +852,29 @@ const DataRoomListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            <CheckModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onConfirm={fetchCreateRepository}
+                type="create"
+            />
+
+            <CheckModal
+                isOpen={isUpdateModalOpen}
+                onClose={() => setIsUpdateModalOpen(false)}
+                onConfirm={fetchUpdateRepository}
+                type="update"
+            />
+
+            <CheckModal
+                isOpen={isApplyModalOpen}
+                onClose={() => setIsApplyModalOpen(false)}
+                onConfirm={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
+                type="create"
+                title="적용"
+                message="적용을 진행하시겠습니까?"
+            />
         </>
     );
 };

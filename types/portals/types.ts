@@ -714,6 +714,10 @@ export interface GetMenuContentRequest {
     menuId: number;
 }
 
+export interface DeleteMenuAuthRequest {
+    menuId: number;
+}
+
 export interface GetVisitorStatsResponse {
     x: string[];
     y: number[];

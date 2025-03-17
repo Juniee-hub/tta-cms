@@ -25,6 +25,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
+import CheckModal from '@/components/common/modal/check-modal';
 
 const respTypeList = {
     0: { respTypeNm: '드랍다운', respType: 0 },
@@ -77,6 +78,11 @@ const ServeyManagerListTable = () => {
     let fixedFilters = {
         keyword: '',
     };
+
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isSurveryItemCreateModalOpen, setIsSurveryItemCreateModalOpen] = useState(false);
+    const [isSurveryItemUpdateModalOpen, setIsSurveryItemUpdateModalOpen] = useState(false);
 
     const {
         postGetSurveys,
@@ -459,6 +465,7 @@ const ServeyManagerListTable = () => {
     };
 
     const handleUpdateSurvey = async () => {
+        setIsUpdateModalOpen(false);
         await updateSurvey();
         await fetchSurveysData();
         handleCloseSurveyDetail();
@@ -478,6 +485,7 @@ const ServeyManagerListTable = () => {
     };
 
     const handleCreateSurvey = async () => {
+        setIsCreateModalOpen(false);
         await createSurvey();
         await fetchSurveysData();
         handleCloseSurveyDetail();
@@ -526,6 +534,7 @@ const ServeyManagerListTable = () => {
     };
 
     const handleUpdateSurveyItem = async () => {
+        setIsSurveryItemUpdateModalOpen(false);
         await updateSurveyItem();
         await fetchSurveyItems(selectedSurveys.surveyId);
         handleCloseSurveyItemDetail();
@@ -553,6 +562,7 @@ const ServeyManagerListTable = () => {
     };
 
     const handleCreateSurveyItem = async () => {
+        setIsSurveryItemCreateModalOpen(false);
         await createSurveyItem();
         await fetchSurveyItems(selectedSurveys.surveyId);
         handleCloseCreateSurveyItem();
@@ -594,8 +604,8 @@ const ServeyManagerListTable = () => {
     }, [pageItem]);
 
     return (
-        <div className="panel mt-0">
-            <>
+        <>
+            <div className="panel mt-0">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleClickCreateSurvey()} />}>
                     <TextFilter
                         label="설문제목"
@@ -1115,12 +1125,12 @@ const ServeyManagerListTable = () => {
                                             {isEdit ? (
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyItemDetail()} />
-                                                    <UpdateFormButton type="button" onClick={() => handleUpdateSurveyItem()} />
+                                                    <UpdateFormButton type="button" onClick={() => setIsSurveryItemUpdateModalOpen(true)} />
                                                 </div>
                                             ) : (
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyItemDetail()} />
-                                                    <CreateFormButton type="button" onClick={() => handleCreateSurveyItem()} />
+                                                    <CreateFormButton type="button" onClick={() => setIsSurveryItemCreateModalOpen(true)} />
                                                 </div>
                                             )}
                                         </div>
@@ -1293,12 +1303,12 @@ const ServeyManagerListTable = () => {
                                                 {isEdit ? (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyDetail()} />
-                                                        <UpdateFormButton type="button" onClick={() => handleUpdateSurvey()} />
+                                                        <UpdateFormButton type="button" onClick={() => setIsUpdateModalOpen(true)} />
                                                     </div>
                                                 ) : (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateSurvey()} />
-                                                        <CreateFormButton type="button" onClick={() => handleCreateSurvey()} />
+                                                        <CreateFormButton type="button" onClick={() => setIsCreateModalOpen(true)} />
                                                     </div>
                                                 )}
                                             </form>
@@ -1309,8 +1319,48 @@ const ServeyManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-            </>
-        </div>
+            </div>
+
+
+            <CheckModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onConfirm={handleCreateSurvey}
+                type="create"
+                title="설문 등록"
+                message="설문을 등록하시겠습니까?"
+            />
+            
+            <CheckModal
+                isOpen={isUpdateModalOpen}
+                onClose={() => setIsUpdateModalOpen(false)}
+                onConfirm={handleUpdateSurvey}
+                type="update"
+                title="설문 수정"
+                message="설문을 수정하시겠습니까?"
+            />
+
+            <CheckModal
+                isOpen={isSurveryItemCreateModalOpen}
+                onClose={() => setIsSurveryItemCreateModalOpen(false)}
+                onConfirm={handleCreateSurveyItem}
+                type="create"
+                title="설문항목 등록"
+                message="설문항목을 등록하시겠습니까?"
+            />
+
+            <CheckModal
+                isOpen={isSurveryItemUpdateModalOpen}
+                onClose={() => setIsSurveryItemUpdateModalOpen(false)}
+                onConfirm={handleUpdateSurveyItem}
+                type="update"
+                title="설문항목 수정"
+                message="설문항목을 수정하시겠습니까?"
+            />
+
+
+
+        </>
     );
 };
 

@@ -11,6 +11,7 @@ import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 const defaultFilters = {
     name: '',
@@ -30,6 +31,9 @@ const RejectionManagerListTable = () => {
     const [checkedMembers, setCheckedMembers] = useState<string[]>([]);
 
     const [filters, setFilters] = useState(defaultFilters);
+
+    const [isUnsubscribeModalOpen, setIsUnsubscribeModalOpen] = useState(false);
+    const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false);
 
     const columns = [
         {
@@ -164,12 +168,14 @@ const RejectionManagerListTable = () => {
     };
 
     const handleUpdateUnsubscribe = async () => {
+        setIsUnsubscribeModalOpen(false);
         await updateUnsubscribeMembers();
         await fetchUnsubscribeMembers();
         setCheckedMembers([]);
     };
-
+    
     const handleUpdateSubscribe = async () => {
+        setIsSubscribeModalOpen(false);
         await updateSubscribeMembers();
         await fetchUnsubscribeMembers();
         setCheckedMembers([]);
@@ -218,8 +224,8 @@ const RejectionManagerListTable = () => {
     };
 
     return (
-        <div className="panel mt-0">
-            <>
+        <>
+            <div className="panel mt-0">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
                     additionalComponent={
                         <div className="flex items-center justify-end gap-2">
@@ -232,8 +238,16 @@ const RejectionManagerListTable = () => {
                             />
                             
                             {/* <RegisterButton onClick={handleUpdateUnsubscribe} disabled={checkedMembers?.length === 0} /> */}
-                            <UpdateFormButton type="button" text="수신거부 해제" onClick={handleUpdateSubscribe} disabled={checkedMembers?.length === 0} />
-                            <UpdateFormButton type="button" text="수신거부 등록" onClick={handleUpdateUnsubscribe} disabled={checkedMembers?.length === 0} />
+                            <UpdateFormButton
+                                type="button"
+                                text="수신거부 해제"
+                                onClick={() => setIsSubscribeModalOpen(true)}
+                                disabled={checkedMembers?.length === 0} />
+                            <UpdateFormButton
+                                type="button"
+                                text="수신거부 등록"
+                                onClick={() => setIsUnsubscribeModalOpen(true)}
+                                disabled={checkedMembers?.length === 0} />
                         </div>
                     }
                 >
@@ -254,8 +268,26 @@ const RejectionManagerListTable = () => {
                 </SearchFilter>
 
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-            </>
-        </div>
+            </div>
+
+            <CheckModal
+                isOpen={isUnsubscribeModalOpen}
+                onClose={() => setIsUnsubscribeModalOpen(false)}
+                onConfirm={handleUpdateUnsubscribe}
+                type="create"
+                title='수신거부 등록'
+                message='수신거부 등록을 진행하시겠습니까?'
+                />
+
+            <CheckModal
+                isOpen={isSubscribeModalOpen}
+                onClose={() => setIsSubscribeModalOpen(false)}
+                onConfirm={handleUpdateSubscribe}
+                type="update"
+                title='수신거부 해제'
+                message='수신거부 해제를 진행하시겠습니까?'
+            />
+        </>
     );
 };
 

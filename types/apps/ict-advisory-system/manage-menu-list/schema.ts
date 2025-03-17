@@ -5,7 +5,9 @@ export const CreateMenuSchema = z.object({
         .min(1, '상위메뉴ID는 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '상위메뉴ID는 9223372036854775807보다 클 수 없습니다.'),
     
-    menuName: z.string()
+    menuName: z.string({
+        required_error: '메뉴명은 필수 입력값입니다',
+    })
         .min(1, '메뉴명은 필수 입력값입니다')
         .max(30, '메뉴명은 30자를 초과할 수 없습니다.'),
     
@@ -33,7 +35,9 @@ export const UpdateMenuSchema = z.object({
         .min(1, '상위메뉴ID는 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '상위메뉴ID는 9223372036854775807보다 클 수 없습니다.'),
     
-    menuName: z.string()
+    menuName: z.string({
+        required_error: '메뉴명은 필수 입력값입니다',
+    })
         .min(1, '메뉴명은 필수 입력값입니다')
         .max(30, '메뉴명은 30자를 초과할 수 없습니다.'),
     

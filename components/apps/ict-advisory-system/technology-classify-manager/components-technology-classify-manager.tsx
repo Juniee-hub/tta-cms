@@ -36,6 +36,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
+import CheckModal from '@/components/common/modal/check-modal';
 
 const defaultFilters = {
     keyword: '',
@@ -91,6 +92,13 @@ const TechnologyClassifyManagerListTable = () => {
 
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isRegisterLargeClassificationModalOpen, setIsRegisterLargeClassificationModalOpen] = useState(false);
+    const [isUpdateLargeClassificationModalOpen, setIsUpdateLargeClassificationModalOpen] = useState(false);
+    const [isRegisterMiddleClassificationModalOpen, setIsRegisterMiddleClassificationModalOpen] = useState(false);
+    const [isUpdateMiddleClassificationModalOpen, setIsUpdateMiddleClassificationModalOpen] = useState(false);
 
     const {
         postGetTechCates,
@@ -179,11 +187,7 @@ const TechnologyClassifyManagerListTable = () => {
             width: 250,
             textAlign: 'left',
             render: (row) => (
-                <UnderlineButton 
-                    onClick={() => handleClickDetail(row)} 
-                    text={row.codeNameKr as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
-                />
+                <div className="text-left">{row.codeNameKr}</div>
             ),
         },
         {
@@ -311,14 +315,16 @@ const TechnologyClassifyManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
-                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'up')}>
-                        {'↓' as ReactNode}
+                row && (
+                    <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'up')}>
+                            {'↓' as ReactNode}
+                        </div>
+                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'down')}>
+                            {'↑' as ReactNode}
+                        </div>
                     </div>
-                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'down')}>
-                        {'↑' as ReactNode}
-                    </div>
-                </div>
+                )
             ),
         },
     ];
@@ -368,6 +374,7 @@ const TechnologyClassifyManagerListTable = () => {
                 endDate: response.endDate.split('T')[0],
                 activeFlag: response.activeFlag,
             });
+            setModal(true);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -416,6 +423,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postGetSubCates(reqDTO, pageSubCate - 1, pageSizeSubCate);
             setSubCateList(response.content);
+            console.log(response.content);
             setTotalRecordsSubCate(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
@@ -531,7 +539,6 @@ const TechnologyClassifyManagerListTable = () => {
         setSelectedCode(rowData);
         fetchTechCateDetailData(rowData.codeId);
         setIsEdit(true);
-        setModal(true);
     };
 
     const handleCloseDetail = () => {
@@ -543,6 +550,7 @@ const TechnologyClassifyManagerListTable = () => {
     };
 
     const handleUpdateTechCate = async () => {
+        setIsUpdateModalOpen(false);
         await UpdateTechCateData();
         await fetchTechCatesData();
         handleCloseDetail();
@@ -570,6 +578,7 @@ const TechnologyClassifyManagerListTable = () => {
     };
 
     const handleCreateTechCate = async () => {
+        setIsCreateModalOpen(false);
         await CreateTechCateData();
         await fetchTechCatesData();
         handleCloseCreate();
@@ -607,6 +616,7 @@ const TechnologyClassifyManagerListTable = () => {
     };
 
     const handleUpdateMainCate = async () => {
+        setIsUpdateLargeClassificationModalOpen(false);
         await UpdateMainCateData();
         await fetchMainCateData(selectedCode?.codeId);
         handleCloseMainCateDetail();
@@ -641,6 +651,7 @@ const TechnologyClassifyManagerListTable = () => {
     };
 
     const handleCreateMainCate = async () => {
+        setIsRegisterLargeClassificationModalOpen(false);
         await CreateMainCateData();
         await fetchMainCateData(selectedCode?.codeId);
         handleCloseCreateMainCate();
@@ -667,6 +678,7 @@ const TechnologyClassifyManagerListTable = () => {
     };
 
     const handleUpdateSubCate = async () => {
+        setIsUpdateMiddleClassificationModalOpen(false);
         await UpdateSubCateData();
         await fetchSubCateData(selectedCodeMainCate?.codeId);
         handleCloseSubCateDetail();
@@ -689,6 +701,7 @@ const TechnologyClassifyManagerListTable = () => {
     };
 
     const handleCreateSubCate = async () => {
+        setIsRegisterMiddleClassificationModalOpen(false);
         await CreateSubCateData();
         await fetchSubCateData(selectedCodeMainCate?.codeId);
         handleCloseCreateSubCate();
@@ -764,8 +777,8 @@ const TechnologyClassifyManagerListTable = () => {
     }, [pageSizeSubCate]);
 
     return (
-        <div className="panel mt-0">
-            <>
+        <>
+            <div className="panel mt-0">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleClickCreate()} />}>
                     <TextFilter
                         label="기술분류명"
@@ -899,7 +912,7 @@ const TechnologyClassifyManagerListTable = () => {
 
                                                     {!isEdit && (
                                                         <div className="mb-4 gap-4 sm:flex">
-                                                            <label htmlFor="active" className="w-[6.25rem] shrink-0 break-keep">
+                                                            <label htmlFor="active" className="w-[6.25rem] shrink-0 font-medium break-keep">
                                                                 기존데이터 복사 여부
                                                             </label>
                                                             <div className="flex w-full flex-wrap gap-4">
@@ -946,9 +959,10 @@ const TechnologyClassifyManagerListTable = () => {
                                                                         className="w-full"
                                                                         columns={columns2}
                                                                         data={techCatesListCopy}
-                                                                        totalRecords={totalRecords}
-                                                                        pageSize={pageSize}
-                                                                        page={page}
+                                                                        totalRecords={totalRecordsCopy}
+                                                                        pageSize={pageSizeCopy}
+                                                                        page={pageCopy}
+                                                                        onPageChange={(newPage) => setPageCopy(newPage)}
                                                                     />
                                                                 </div>
                                                             </div>
@@ -957,12 +971,12 @@ const TechnologyClassifyManagerListTable = () => {
                                                     {isEdit ? (
                                                         <div className="mt-4 flex items-center justify-end gap-2">
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseDetail()} />
-                                                            <UpdateFormButton type="button" onClick={() => handleUpdateTechCate()} />
+                                                            <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateModalOpen(true)} />
                                                         </div>
                                                     ) : (
                                                         <div className="mt-4 flex items-center justify-end gap-2">
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseCreate()} />
-                                                            <CreateFormButton type="button" onClick={() => handleCreateTechCate()} />
+                                                            <CreateFormButton type="button" text="등록" onClick={() => setIsCreateModalOpen(true)} />
                                                         </div>
                                                     )}
                                                 </form>
@@ -1028,14 +1042,14 @@ const TechnologyClassifyManagerListTable = () => {
                                                 <DataTableWrapper
                                                     columns={columns3}
                                                     data={mainCateList}
-                                                    totalRecords={totalRecords}
-                                                    pageSize={pageSize}
-                                                    page={page}
-                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                    totalRecords={totalRecordsMainCate}
+                                                    pageSize={pageSizeMainCate}
+                                                    page={pageMainCate}
+                                                    onPageChange={(newPage) => setPageMainCate(newPage)}
                                                 />
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseCodeCateManage()} />
-                                                    <CreateFormButton type="button" onClick={() => handleClickCreateMainCate()} />
+                                                    <CreateFormButton type="button" text="대분류 등록" onClick={handleClickCreateMainCate} />
                                                 </div>
                                             </div>
                                         </>
@@ -1078,15 +1092,15 @@ const TechnologyClassifyManagerListTable = () => {
                                                 <DataTableWrapper
                                                     columns={columns4}
                                                     data={subCateList}
-                                                    totalRecords={totalRecords}
-                                                    pageSize={pageSize}
-                                                    page={page}
-                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                    totalRecords={totalRecordsSubCate}
+                                                    pageSize={pageSizeSubCate}
+                                                    page={pageSubCate}
+                                                    onPageChange={(newPage) => setPageSubCate(newPage)}
                                                 />
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton type="button" text="목록" onClick={() => handleCloseMainCateManage()} />
-                                                    <CreateFormButton type="button" onClick={() => handleClickCreateSubCate()} />
+                                                    <CreateFormButton type="button" text="중분류 등록" onClick={handleClickCreateSubCate} />
                                                 </div>
                                             </div>
                                         </>
@@ -1188,12 +1202,12 @@ const TechnologyClassifyManagerListTable = () => {
                                                 {isEdit ? (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseMainCateDetail()} />
-                                                        <UpdateFormButton type="button" onClick={() => handleUpdateMainCate()} />
+                                                        <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateLargeClassificationModalOpen(true)} />
                                                     </div>
                                                 ) : (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateMainCate()} />
-                                                        <CreateFormButton type="button" onClick={() => handleCreateMainCate()} />
+                                                        <CreateFormButton type="button" text="등록" onClick={() => setIsRegisterLargeClassificationModalOpen(true)} />
                                                     </div>
                                                 )}
                                             </div>
@@ -1284,12 +1298,12 @@ const TechnologyClassifyManagerListTable = () => {
                                                 {isEdit ? (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseSubCateDetail()} />
-                                                        <UpdateFormButton type="button" onClick={() => handleUpdateSubCate()} />
+                                                        <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateMiddleClassificationModalOpen(true)} />
                                                     </div>
                                                 ) : (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseCreateSubCate()} />
-                                                        <CreateFormButton type="button" onClick={() => handleCreateSubCate()} />
+                                                        <CreateFormButton type="button" text="등록" onClick={() => setIsRegisterMiddleClassificationModalOpen(true)} />
                                                     </div>
                                                 )}
                                             </div>
@@ -1300,8 +1314,63 @@ const TechnologyClassifyManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-            </>
-        </div>
+            </div>
+
+            <CheckModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onConfirm={handleCreateTechCate}
+                type="create"
+                title="기술분류 등록"
+                message="기술분류 등록을 하시겠습니까?"
+            />
+            
+            <CheckModal
+                isOpen={isUpdateModalOpen}
+                onClose={() => setIsUpdateModalOpen(false)}
+                onConfirm={handleUpdateTechCate}
+                type="update"
+                title="기술분류 수정"
+                message="기술분류 수정을 하시겠습니까?"
+            />
+
+            <CheckModal
+                isOpen={isRegisterLargeClassificationModalOpen}
+                onClose={() => setIsRegisterLargeClassificationModalOpen(false)}
+                onConfirm={handleCreateMainCate}
+                type="create"
+                title="대분류명 등록"
+                message="대분류명을 등록하시겠습니까?"
+            />
+
+            <CheckModal
+                isOpen={isUpdateLargeClassificationModalOpen}
+                onClose={() => setIsUpdateLargeClassificationModalOpen(false)}
+                onConfirm={handleUpdateMainCate}
+                type="update"
+                title="대분류명 수정"
+                message="대분류명을 수정하시겠습니까?"
+            />
+
+            <CheckModal
+                isOpen={isRegisterMiddleClassificationModalOpen}
+                onClose={() => setIsRegisterMiddleClassificationModalOpen(false)}
+                onConfirm={handleCreateSubCate}
+                type="create"
+                title="중분류명 등록"
+                message="중분류명을 등록하시겠습니까?"
+            />
+            
+            <CheckModal
+                isOpen={isUpdateMiddleClassificationModalOpen}
+                onClose={() => setIsUpdateMiddleClassificationModalOpen(false)}
+                onConfirm={handleUpdateSubCate}
+                type="update"
+                title="중분류명 수정"
+                message="중분류명을 수정하시겠습니까?"
+            />
+
+        </>
     );
 };
 

@@ -1393,8 +1393,8 @@ const AppConsultResultManagerListTable = () => {
                                                             label="담당 관리자"
                                                             name="type"
                                                             options={adminManagers.map((col) => ({
-                                                                label: col.memberId,
-                                                                value: col.name,
+                                                                label: col.name,
+                                                                value: col.memberId,
                                                             }))}
                                                             value={adminOpinionRequest.adminId}
                                                             onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e })}

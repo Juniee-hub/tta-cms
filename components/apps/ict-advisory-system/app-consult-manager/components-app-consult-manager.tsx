@@ -136,6 +136,7 @@ const AppConsultManagerListTable = () => {
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [selectedRowData, setSelectedRowData] = useState<any>({})
 
     const [cnsutMngCreate, setCnsutMngCreate] = useState(false);
     const [cnsutMngRequest, setCnsutMngRequest] = useState<CreateCnsutMngRequestDTO | UpdateCnsutMngRequestDTO>({
@@ -310,7 +311,10 @@ const AppConsultManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <UnderlineButton
-                    onClick={() => handleClickAppDetail(row)}
+                    onClick={() => {
+                        setSelectedRowData(row)
+                        handleClickAppDetail(row)}
+                    }
                     text={row.compName as ReactNode}
                     className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
                 />
@@ -934,19 +938,23 @@ const AppConsultManagerListTable = () => {
     const handleUpdateCnsutStatus = (status: number, rejectReason: string | null) => {
         if (status === 390) {
             setIsStopConsultModalOpen(false);
-            setModal2(false);
-            setModal(false);
+            setModal3(false);
+            // setModal(false);
+            handleClickAppDetail(selectedRowData)
         } else if (status === 389) {
             setIsRejectConsultModalOpen(false);
-            setModal3(false);
-            setModal(false);
+            setModal2(false);
+            // setModal(false);
+            handleClickAppDetail(selectedRowData)
         } else if (status === 387) {
             setIsApproveConsultModalOpen(false);
-            setModal(false);
+            // setModal(false);
+            handleClickAppDetail(selectedRowData)
         }
 
         updateCnsutStatus(cnsutAppDetail.cnsutId, status, rejectReason);
-        handleCloseAppDetail();
+        fetchCnsutAppData();
+        // handleCloseAppDetail();
         setRejectReason('');
     };
 
@@ -2160,6 +2168,7 @@ const AppConsultManagerListTable = () => {
                 message="자문 일정을 등록하시겠습니까?"
                 buttonText2="등록"
             />
+
             {/* 자문일정 결과접수로 수정 확인 */}
             <CheckModal
                 isOpen={isUpdateScheduleModalOpen}

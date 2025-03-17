@@ -8,7 +8,8 @@ interface WebEditorProps {
 }
 
 export const handleUpdateContent = ({ setValue, setFormData, formData, parameterName = 'content' }: WebEditorProps) => {
-    const editorContent = (window as any).DEXT5.getBodyValue('content');
+    const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
+                        (window as any).DEXT5.getBodyValue('content') : '';
     const validContent = editorContent
         .replace(/<[^>]*>/g, '')
         .replace(/&nbsp;/g, '')

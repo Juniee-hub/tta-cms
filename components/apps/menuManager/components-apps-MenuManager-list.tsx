@@ -62,6 +62,7 @@ export default function TreeMenu() {
         postUpdateMenuAuth,
         postUpdateMenuDisplayOrderAuth,
         postGetMenuContent,
+        postDeleteMenuAuth,
     } = useApiPortals();
     
     const [cmsMenuData, setCmsMenuData] = useState<CMS_Menu[]>([]);
@@ -337,8 +338,7 @@ export default function TreeMenu() {
                 menuId: selectedMenu.menuId,
             };
 
-            // API가 존재한다고 가정
-            // const response = await postDeleteMenuAuth(payload);
+            const response = await postDeleteMenuAuth(payload);
             console.log('Delete payload:', payload);
         } catch (error) {
             console.error('Error:', error);

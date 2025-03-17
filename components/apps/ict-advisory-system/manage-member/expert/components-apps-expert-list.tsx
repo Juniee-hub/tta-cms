@@ -1123,9 +1123,9 @@ const ExpertListTable = () => {
                     onClose={() => setIsApproveModalOpen(false)}
                     onConfirm={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}
                     type="update"
-                    buttonText2="승인"
                     title="전문가 신청 승인 확인"
                     message="전문가 신청을 승인하시겠습니까?"
+                    buttonText2="승인"
                 />
 
                 {/* 반려 확인 모달 */}
@@ -1134,9 +1134,9 @@ const ExpertListTable = () => {
                     onClose={() => setIsRejectModalOpen(false)}
                     onConfirm={handleRejectExpertStatus}
                     type="delete"
-                    buttonText2="반려"
                     title="전문가 신청 반려 확인"
                     message="전문가 신청을 반려하시겠습니까?"
+                    buttonText2="확인"
                 />
             </>
         </div>

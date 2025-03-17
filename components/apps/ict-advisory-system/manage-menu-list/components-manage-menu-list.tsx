@@ -46,7 +46,7 @@ const defaultGetFormData: Menus = {
     accessAuthedFlag: 'N',
     activeFlag: 'Y',
     outFlag: 'N',
-    menuUrl: null,
+    menuUrl: '',
     contentFlag: '',
     content: null,
     subMenus: [],
@@ -175,8 +175,8 @@ export default function TreeMenu() {
         setMainValue('accessAuthedFlag', menu.accessAuthedFlag);
         setMainValue('activeFlag', menu.activeFlag);
         setMainValue('outFlag', menu.outFlag);
-        setMainValue('menuUrl', menu.menuUrl);
-        setMainValue('content', menu.content);
+        setMainValue('menuUrl', menu.menuUrl || '');
+        setMainValue('content', menu.content || '');
 
         setRegisterValue('upMenuId', parseInt(menu.upMenuId));
         setRegisterValue('activeFlag', defaultCreateFormData.activeFlag);

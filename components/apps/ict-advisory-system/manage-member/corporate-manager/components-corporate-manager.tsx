@@ -194,11 +194,6 @@ const ComponentsCorporateManager = () => {
 
     const handleConfirmReject = () => {
         if (!selectedCompManager) return;
-        const params = {
-            memberId: selectedCompManager.memberId,
-            status: numberStatus,
-            notes: rejectReason,
-        };
 
         if (numberStatus === 297) {
             setIsRejectChangeManagerModalOpen(true);

@@ -131,6 +131,7 @@ import {
     CreateMenuAuthRequest,
     UpdateMenuDisplayOrderAuthRequest,
     GetMenuContentRequest,
+    DeleteMenuAuthRequest,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -638,6 +639,10 @@ export const useApiPortals = () => {
     const postGetMenuContent = async (params: GetMenuContentRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/get-menu-content', params);
     };
+
+    const postDeleteMenuAuth = async (params: DeleteMenuAuthRequest): Promise<any> => {
+        return postData<any>('/api/v1/cms/menus/auth/delete-menu', params);
+    };
     
     // 대시보드
     // 접속자 통계
@@ -851,6 +856,7 @@ export const useApiPortals = () => {
         postUpdateMenuAuth,
         postUpdateMenuDisplayOrderAuth,
         postGetMenuContent,
+        postDeleteMenuAuth,
         postGetManagerAuths,
         postGetManagersAuths,
         postCreateManagerAuths,

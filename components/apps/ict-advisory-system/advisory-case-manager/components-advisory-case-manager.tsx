@@ -19,6 +19,7 @@ import { Pagination } from '@mantine/core';
 import { Fragment, useEffect, useRef, useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import { addBaseUrlToSrc } from '@/components/common/htmlContent/utils';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -96,9 +97,11 @@ const AdvisoryCaseManagerListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDisplayModalOpen, setIsDisplayModalOpen] = useState(false);
+    const [displayOrderData, setDisplayOrderData] = useState<{caseId: number, displayOrder: number}>();
 
     const {
-        register,
+        // register,
         handleSubmit,
         formState: { errors },
         setValue,
@@ -203,10 +206,12 @@ const AdvisoryCaseManagerListTable = () => {
 
         // setCaseData(response);
         setFormData(response as GetCaseResponse & UpdateCaseRequestDTO);
+        reset(response);
         setFile([{
             fileName: response.fileName,
             filePath: response.filePath,
         }]);
+        setValue('file', response.fileName);
     };
 
     const createCase = async () => {
@@ -489,7 +494,10 @@ const AdvisoryCaseManagerListTable = () => {
                                     }
                                 }}
                             />
-                            <EditButton text="순서 수정" onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)} />
+                            <EditButton text="순서 수정" onClick={() => {
+                                setDisplayOrderData({caseId: caseItem.caseId, displayOrder: caseItem.displayOrder});
+                                setIsDisplayModalOpen(true);
+                                }} />
                         </div>
 
                         {/* 카드 내용 */}
@@ -513,7 +521,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             <td className="w-20 py-2 align-top font-medium">내용</td>
                                             <td>
                                                 <div className="text-gray-700">
-                                                    {caseItem.content && renderContent(caseItem.content)}
+                                                    {caseItem.content && renderContent(addBaseUrlToSrc(caseItem.content, 'cnsut'))}
                                                 </div>
                                             </td>
                                         </tr>
@@ -722,7 +730,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             label="사례연도"
                                             name="cnsutYear"
                                             options={cnsutYearOptions}
-                                            value={formData.cnsutYear.toString() ?? ''}
+                                            value={parseInt(formData.cnsutYear) ?? ''}
                                             onChange={(value) => {
                                                 if (typeof value === 'number' && value > 0) {
                                                     setFormData((prev) => ({ ...prev, cnsutYear: value }));
@@ -783,27 +791,14 @@ const AdvisoryCaseManagerListTable = () => {
                                         <FormField.FileAttachmentForm
                                             label="파일선택"
                                             files={file}
-                                            setFiles={(newFile) => {
-                                                if (newFile && newFile.length > 0) {
-                                                    setFile(newFile);
-                                                    // form validation을 위해 setValue 호출
-                                                    setValue('file', newFile[0], { 
-                                                        shouldValidate: true,
-                                                        shouldDirty: true,
-                                                        shouldTouch: true  // 필드가 터치되었음을 표시
-                                                    });
-                                                } else {
-                                                    setFile([]);
-                                                    setValue('file', undefined);
-                                                }
-                                            }}
+                                            setFiles={setFile}
                                             activeDeleteFile={activeDeleteFile}
                                             setActiveDeleteFile={setActiveDeleteFile}
                                             handleSetFileDeleteIds={handleRemoveFile}
                                             required={true}
-                                            oneFile={true}
+                                            onlyOneFile={true}
                                             setValue={setValue}
-                                            register={register('file')}  // register 함수 직접 호출
+                                            // register={register('file')}  // register 함수 직접 호출
                                             error={errors.file?.message}
                                         />
 
@@ -925,6 +920,17 @@ const AdvisoryCaseManagerListTable = () => {
 
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={deleteCase} type="delete" />
                 
+            <CheckModal
+                isOpen={isDisplayModalOpen}
+                onClose={() => setIsDisplayModalOpen(false)}
+                onConfirm={() => {
+                    displayOrderData && updateDisplayOrder(displayOrderData?.caseId, displayOrderData?.displayOrder)
+                    setIsDisplayModalOpen(false)
+                }}
+                type="update"
+                title="순서 수정"
+                message="순서를 수정하시겠습니까?"
+            />
         </div>
     );
 };

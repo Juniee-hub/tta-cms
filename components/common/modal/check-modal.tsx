@@ -62,7 +62,7 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message, typeText
                                         {type !== 'delete' ? (
                                             <CreateFormButton type="button" text={buttonText2 ? buttonText2 : '확인'} onClick={onConfirm} />
                                         ) : (
-                                            <DeleteFormButton type="button" onClick={onConfirm} />
+                                            <DeleteFormButton type="button" text={buttonText2 ? buttonText2 : '삭제'}onClick={onConfirm} />
                                         )}
                                         {/* <ListFormButton type="button" text="취소" onClick={onClose} />
                                         {type !== 'delete' ? <CreateFormButton type="button" text="확인" onClick={onConfirm} /> : <DeleteFormButton type="button" onClick={onConfirm} />} */}

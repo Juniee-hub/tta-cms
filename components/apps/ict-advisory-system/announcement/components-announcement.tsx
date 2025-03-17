@@ -20,6 +20,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import { rest } from 'lodash';
 const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'content', title: '내용' },
@@ -290,6 +291,7 @@ const AnnouncementListTable = () => {
         setModal(true);
         setIsEdit(false);
         handleResetForm();
+        reset(defaultFormData);
     };
 
     const handleResetForm = () => {
@@ -297,7 +299,7 @@ const AnnouncementListTable = () => {
         setFiles([]);
         setDeleteFileIds([]);
         setIsEdit(false);
-        reset();
+        reset(defaultFormData);
     };
 
     useEffect(() => {
@@ -333,7 +335,9 @@ const AnnouncementListTable = () => {
 
     const handleCloseModal = () => {
         setModal(false);
-        handleResetForm();
+        setTimeout(() => {
+            handleResetForm();
+        }, 200);
     };
 
     return (
