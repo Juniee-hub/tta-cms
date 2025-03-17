@@ -59,3 +59,13 @@ export const UpdateRepositoryRequestSchema = z.object({
 
 export type CreateRepositoryRequestDTOSchema = z.infer<typeof CreateRepositoryRequestSchema>;
 export type UpdateRepositoryRequestDTOSchema = z.infer<typeof UpdateRepositoryRequestSchema>;
+
+// 250317
+export const UpdateCmsRepositoryLinkReqDTO = z.object({
+    boardId: z.number().int().positive('알림마당ID값은 필수값입니다.'),
+    url: z.string({
+        required_error: 'url은 필수 입력값입니다',
+    }).min(1, 'url은 필수 입력값입니다'),
+});
+
+export type UpdateCmsRepositoryLinkReqDTOType = z.infer<typeof UpdateCmsRepositoryLinkReqDTO>;

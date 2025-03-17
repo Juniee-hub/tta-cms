@@ -194,7 +194,7 @@ export default function TreeMenu() {
                 accessAuthedFlag: createFormData.accessAuthedFlag,
                 activeFlag: createFormData.activeFlag,
                 outFlag: createFormData.outFlag,
-                menuUrl: createFormData.menuUrl,
+                menuUrl: createFormData.menuUrl || '',
                 content: createFormData.content,
             };
 
@@ -220,7 +220,7 @@ export default function TreeMenu() {
                 accessAuthedFlag: getFormData.accessAuthedFlag,
                 activeFlag: getFormData.activeFlag,
                 outFlag: getFormData.outFlag,
-                menuUrl: getFormData.menuUrl,
+                menuUrl: getFormData.menuUrl || "",
                 content: getFormData.content,
             };
 

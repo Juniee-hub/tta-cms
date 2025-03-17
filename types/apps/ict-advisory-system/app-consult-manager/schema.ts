@@ -79,3 +79,44 @@ export type CreateCmsScheduleType = z.infer<typeof CreateCmsScheduleSchema>;
 export type UpdateCmsCnsutStatusType = z.infer<typeof UpdateCmsCnsutStatusSchema>;
 export type CreateCnsutMngType = z.infer<typeof CreateCnsutMngSchema>;
 export type GetCmsCnsutScheduleUnitType = z.infer<typeof GetCmsCnsutScheduleUnitSchema>;
+
+export const CreateCmsScheduleReqDTO = z.object({
+    cnsutId: z.number().min(1, '자문ID값은 필수 입력값입니다'),
+
+    title: z.string({
+        required_error: '자문주제에 대한 값은 필수 입력값입니다',
+    })
+        .min(1, '자문주제에 대한 값은 필수 입력값입니다')
+        .max(300, '자문주제는 300자를 초과할 수 없습니다'),
+
+    stdScheduleStart: z.string({
+        required_error: '자문일정에 대한 값은 필수 입력값입니다',
+    }).min(1, '자문일정에 대한 값은 필수 입력값입니다'),
+
+    startTime: z.string({
+        required_error: '시작시간에 대한 값은 필수 입력값입니다',
+    })
+        .min(1, '시작시간에 대한 값은 필수 입력값입니다')
+        .max(6, '시작시간은 6자를 초과할 수 없습니다'),
+
+    endTime: z.string({
+        required_error: '종료시간에 대한 값은 필수 입력값입니다',
+    })
+        .min(1, '종료시간에 대한 값은 필수 입력값입니다')
+        .max(6, '종료시간은 6자를 초과할 수 없습니다'),
+
+    launchFlag: z.string()
+        .min(1, '점심시간 포함여부는 필수 입력값입니다').optional(),
+
+    place: z.string({
+        required_error: '장소는 필수 입력값입니다',
+    })
+        .min(1, '장소는 필수 입력값입니다')
+        .max(300, '장소는 300자를 초과할 수 없습니다'),
+
+    expertId: z.string()
+        .min(1, '전문가는 필수 입력값입니다')
+        .max(100, '전문가 ID값은 100자를 초과할 수 없습니다'),
+});
+
+export type CreateCmsScheduleReqDTOType = z.infer<typeof CreateCmsScheduleReqDTO>;
