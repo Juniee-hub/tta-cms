@@ -38,6 +38,9 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
 import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
+import { useForm } from 'react-hook-form';
+import { UpdateCmsExpertCnsutStatusSchema, UpdateCmsExpertCnsutStatusType } from '@/types/apps/ict-advisory-system/consult-results-manager/schema';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 const menuTabs = [
     {
@@ -71,6 +74,15 @@ const defaultCnsutsAppStatistics = {
     etc: 0,
 };
 let fixedFilters = defaultFilters;
+
+const defaultFormData = {
+    adminId: "",
+    cnsutId: 0,
+    reference: "",
+    scheduleId: 0,
+    specialNotes: ""
+  };
+  
 
 const AppConsultResultManagerListTable = () => {
     const [page, setPage] = useState(1);
@@ -169,6 +181,26 @@ const AppConsultResultManagerListTable = () => {
 
     const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse>(defaultCnsutsAppStatistics);
 
+        const {
+            handleSubmit,
+            formState: { errors },
+            setValue,
+            reset,
+            getValues,
+        } = useForm<UpdateCmsExpertCnsutStatusType>({
+            resolver: zodResolver((UpdateCmsExpertCnsutStatusSchema as any)),
+            defaultValues: defaultFormData as any,
+            mode: 'onSubmit',
+            reValidateMode: 'onSubmit',
+        });
+        // console.log(getValues());
+        // console.log("errors", errors);
+        const onSubmit = handleSubmit(async (data) => {
+            setIsAdminOpinionModalOpen(true)
+        }, (errors) => {
+            console.log(errors);
+        });
+        
     const columns = [
         {
             accessor: 'rowNum',
@@ -403,6 +435,11 @@ const AppConsultResultManagerListTable = () => {
         try {
             const response = await postGetAdminOpinion(reqDTO);
             setAdminOpinion(response);
+            setValue('adminId', response.adminId, {shouldValidate: true})
+            setValue('cnsutId', cnsutId, {shouldValidate: true})
+            setValue('scheduleId', scheduleId, {shouldValidate: true})
+            setValue('specialNotes', response.specialNotes, {shouldValidate: true})
+            setValue('reference', response.reference, {shouldValidate: true})
             setAdminOpinionRequest({ ...adminOpinionRequest, adminId: response.adminId, specialNotes: response.specialNotes, reference: response.reference });
         } catch (error) {
             console.error('Error:', error);
@@ -463,8 +500,6 @@ const AppConsultResultManagerListTable = () => {
 
     const updateAdminOpinion = async () => {
 
-        setIsAdminOpinionModalOpen(false);
-
         let reqDTO: AdminOpinionRequestDTO = {
             adminId: adminOpinionRequest.adminId,
             specialNotes: adminOpinionRequest.specialNotes,
@@ -472,9 +507,11 @@ const AppConsultResultManagerListTable = () => {
             cnsutId: selectedCnsutId,
             scheduleId: selectedScheduleId,
         };
-
+        
         try {
             const response = await postUpdateAdminOpinion(reqDTO);
+            setIsAdminOpinionModalOpen(false);
+            setModal(false)
         } catch (error) {
             console.error('Error:', error);
         }
@@ -601,6 +638,7 @@ const AppConsultResultManagerListTable = () => {
     };
 
     const handleCloseAppDetail = () => {
+        reset()
         setModal(false);
         setSelectedCnsutResult(null);
         setCnsutApplicationForm(null);
@@ -1392,12 +1430,13 @@ const AppConsultResultManagerListTable = () => {
                                                         <FormField.Select
                                                             label="담당 관리자"
                                                             name="type"
+                                                            error={errors.adminId?.message}
                                                             options={adminManagers.map((col) => ({
                                                                 label: col.memberId,
                                                                 value: col.name,
                                                             }))}
                                                             value={adminOpinionRequest.adminId}
-                                                            onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e })}
+                                                            onChange={(e) => {setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e }), setValue("adminId", e, {shouldValidate: true})}}
                                                             placeholder="배너그룹 선택"
                                                         />
 
@@ -1414,16 +1453,18 @@ const AppConsultResultManagerListTable = () => {
                                                         <FormField.TextArea
                                                             label="특이사항"
                                                             id="description"
+                                                            error={errors.specialNotes?.message}
                                                             value={adminOpinionRequest.specialNotes}
                                                             maxLength={300}
-                                                            onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, specialNotes: e.target.value })}
+                                                            onChange={(e) => (setAdminOpinionRequest({ ...adminOpinionRequest, specialNotes: e.target.value }), setValue("specialNotes", e.target.value, {shouldValidate: true}))}
                                                         />
                                                         <FormField.TextArea
                                                             label="참고사항"
                                                             id="description"
+                                                            error={errors.reference?.message}
                                                             value={adminOpinionRequest.reference}
                                                             maxLength={300}
-                                                            onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value })}
+                                                            onChange={(e) => {setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value }), setValue("reference", e.target.value, {shouldValidate: true})}}
                                                         />
 
                                                         <div className={`mt-4 flex items-center justify-end gap-2`}>
@@ -1433,8 +1474,10 @@ const AppConsultResultManagerListTable = () => {
                                                                 text="저장"
                                                                 onClick={() => {
                                                                     setSelectedCnsutId(selectedCnsutResult?.cnsutId);
+                                                                    setValue("cnsutId", selectedCnsutResult?.cnsutId, {shouldValidate: true})
+                                                                    setValue("scheduleId", selectedCnsutResult?.scheduleId, {shouldValidate: true})
                                                                     setSelectedScheduleId(selectedCnsutResult?.scheduleId);
-                                                                    setIsAdminOpinionModalOpen(true);
+                                                                    onSubmit()
                                                                 }}
                                                             />
                                                         </div>
