@@ -1708,8 +1708,8 @@ const AppConsultManagerListTable = () => {
                                                             minWidth="min-w-[7.5rem]"
                                                         />
 
-                                                        <div className="flex items-center justify-end gap-2">
-                                                            <CreateFormButton type="submit" text={cnsutMngCreate ? '저장' : '수정'} />
+                                                        <div className="-mt-6 mb-10 flex items-center justify-end gap-2">
+                                                            <CreateFormButton type="submit" text={cnsutMngCreate ? "저장" : "수정"} />
                                                         </div>
                                                     </form>
 
