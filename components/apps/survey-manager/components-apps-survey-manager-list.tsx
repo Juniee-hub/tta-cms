@@ -109,7 +109,7 @@ const SurveyManager = () => {
         setValue,
         reset,
     } = useForm<CreateCmsSurveyType | UpdateCmsSurveyType | UpdateCmsSurveyDetailType>({
-        resolver: zodResolver(viewer ? (UpdateCmsSurveyDetailSchema as any) : (isEdit ? (UpdateCmsSurveySchema as any) : (CreateCmsSurveySchema as any))),
+        resolver: zodResolver(viewer ? (UpdateCmsSurveyDetailSchema as any) : isEdit ? (UpdateCmsSurveySchema as any) : (CreateCmsSurveySchema as any)),
         defaultValues: viewer ? defaultSurveyDetail : defaultFormData,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -119,18 +119,18 @@ const SurveyManager = () => {
         if (viewer) {
             if (isEdit) {
                 setIsUpdateDetailModalOpen(true);
-                console.log("1, isUpdateDetailModalOpen");
+                console.log('1, isUpdateDetailModalOpen');
             } else {
                 setIsCreateDetailModalOpen(true);
-                console.log("2, isCreateDetailModalOpen");
+                console.log('2, isCreateDetailModalOpen');
             }
         } else {
             if (isEdit) {
                 setIsUpdateModalOpen(true);
-                console.log("3, isUpdateModalOpen");
+                console.log('3, isUpdateModalOpen');
             } else {
                 setIsCreateModalOpen(true);
-                console.log("4, isCreateModalOpen");
+                console.log('4, isCreateModalOpen');
             }
         }
     });
@@ -220,10 +220,10 @@ const SurveyManager = () => {
             surveyName: formData.surveyName || '',
             guideText: formData.guideText || '',
         };
-        
+
         try {
             const response = await postCreateSurvey(request);
-            
+
             fetchSurveyData(page);
             setFormData(defaultFormData);
             setCategory(defaultFormData.category);
@@ -377,7 +377,6 @@ const SurveyManager = () => {
     };
 
     const handleUpdateDetailSurvey = async () => {
-        
         try {
             let currentDeletedOptionIds = [...deletedOptionIdList];
 
@@ -444,7 +443,6 @@ const SurveyManager = () => {
         setSurveyDetail(defaultSurveyDetail);
         setDeletedOptionIdList([]);
         setDeletedQuestionIdList([]);
-
     };
 
     const handleAnswerChange = (questionNum: number, answerIndex: number, value: string) => {
@@ -689,15 +687,15 @@ const SurveyManager = () => {
             accessor: 'surveyName',
             title: <div style={{ textAlign: 'center' }}>설문명</div>,
             // width: 350,
-            render: (row: SurveysItem) => <UnderlineButton
-                onClick={
-                    () => {
+            render: (row: SurveysItem) => (
+                <UnderlineButton
+                    onClick={() => {
                         handleViewClick(row);
                         row.activeFlag === 'N' && setIsEdit(true);
-                    }
-                }
-                text={row.surveyName}
-            />,
+                    }}
+                    text={row.surveyName}
+                />
+            ),
             textAlign: 'left',
         },
         // {
@@ -751,7 +749,7 @@ const SurveyManager = () => {
     return (
         <>
             <div className="panel mt-0">
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openAddDialog} />}>
                     <SelectFilter
                         label="구분"
                         value={filters.category}
@@ -777,7 +775,6 @@ const SurveyManager = () => {
                     <TextFilter label="설문명" value={filters.surveyName} onChange={(value) => setFilters({ ...filters, surveyName: value })} placeholder="설문명 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
 
-                <RegisterButton onClick={openAddDialog} />
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={showDialog} as={Fragment}>
@@ -1124,7 +1121,6 @@ const SurveyManager = () => {
                                                             ))}
                                                 </div>
 
-
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton
                                                         type="button"
@@ -1148,8 +1144,8 @@ const SurveyManager = () => {
                                                             onClick={() => {
                                                                 addQuestion();
                                                             }}
-                                                        text="질문추가"
-                                                    />
+                                                            text="질문추가"
+                                                        />
                                                     )}
                                                     {/* {isEdit ? <UpdateFormButton type="submit" text="수정" /> : <CreateFormButton type="submit" text="등록" />} */}
                                                     {/* {isEdit ? <UpdateFormButton type="button" text="수정" onClick={() => {
@@ -1157,11 +1153,17 @@ const SurveyManager = () => {
                                                     }} /> : <CreateFormButton type="button" text="등록" onClick={() => {
                                                         handleUpdateDetailSurvey();
                                                     }} />} */}
-                                                    {isEdit && <UpdateFormButton type="button" text="수정" onClick={() => {
-                                                        handleUpdateDetailSurvey();
-                                                    }} />}
+                                                    {isEdit && (
+                                                        <UpdateFormButton
+                                                            type="button"
+                                                            text="수정"
+                                                            onClick={() => {
+                                                                handleUpdateDetailSurvey();
+                                                            }}
+                                                        />
+                                                    )}
                                                 </div>
-                                            {/* </form> */}
+                                                {/* </form> */}
                                             </div>
                                         </div>
                                     </Dialog.Panel>

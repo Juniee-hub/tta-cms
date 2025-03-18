@@ -115,10 +115,10 @@ const ServeyManagerListTable = () => {
             width: 350,
             textAlign: 'left',
             render: (row) => (
-                <UnderlineButton 
-                    onClick={() => handleClickSurveyDetail(row)} 
-                    text={row.title as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                <UnderlineButton
+                    onClick={() => handleClickSurveyDetail(row)}
+                    text={row.title as ReactNode}
+                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -147,9 +147,7 @@ const ServeyManagerListTable = () => {
             title: '관리',
             width: 100,
             textAlign: 'center',
-            render: (row) => (
-                <EditButton onClick={() => handleClickSurveyManage(row)} text='수정' />
-            ),
+            render: (row) => <EditButton onClick={() => handleClickSurveyManage(row)} text="수정" />,
         },
     ];
 
@@ -166,10 +164,10 @@ const ServeyManagerListTable = () => {
             textAlign: 'center',
             width: 250,
             render: (row) => (
-                <UnderlineButton 
-                    onClick={() => handleClickSurveyItemDetail(row)} 
-                    text={row.itemQuestion as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700 text-left"
+                <UnderlineButton
+                    onClick={() => handleClickSurveyItemDetail(row)}
+                    text={row.itemQuestion as ReactNode}
+                    className="cursor-pointer whitespace-pre-wrap break-words text-left text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -228,9 +226,7 @@ const ServeyManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>설문 제목</div>,
             textAlign: 'left',
             width: 350,
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">{row.title}</div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
         },
         {
             accessor: 'postingStartDate',
@@ -253,8 +249,8 @@ const ServeyManagerListTable = () => {
             textAlign: 'center',
             width: 100,
             render: (row) => (
-                <div 
-                    className="flex items-center justify-center cursor-pointer"
+                <div
+                    className="flex cursor-pointer items-center justify-center"
                     onClick={() => {
                         setCreateSurveyRequest({
                             ...createSurveyRequest,
@@ -262,12 +258,7 @@ const ServeyManagerListTable = () => {
                         });
                     }}
                 >
-                    <input
-                        type="radio"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={createSurveyRequest?.copiedSurveyId === row.surveyId}
-                        onChange={() => {}}
-                    />
+                    <input type="radio" className="h-4 w-4 cursor-pointer" checked={createSurveyRequest?.copiedSurveyId === row.surveyId} onChange={() => {}} />
                 </div>
             ),
         },
@@ -1200,16 +1191,16 @@ const ServeyManagerListTable = () => {
                                                     endDate={isEdit ? updateSurveyRequest?.postingEndDate : createSurveyRequest?.postingEndDate}
                                                     onStartDateChange={(value) => {
                                                         if (isEdit) {
-                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingStartDate: value.split("T")[0] });
+                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingStartDate: value.split('T')[0] });
                                                         } else {
-                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingStartDate: value.split("T")[0] });
+                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingStartDate: value.split('T')[0] });
                                                         }
                                                     }}
                                                     onEndDateChange={(value) => {
                                                         if (isEdit) {
-                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingEndDate: value.split("T")[0] });
+                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingEndDate: value.split('T')[0] });
                                                         } else {
-                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingEndDate: value.split("T")[0] });
+                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingEndDate: value.split('T')[0] });
                                                         }
                                                     }}
                                                     required
@@ -1321,24 +1312,9 @@ const ServeyManagerListTable = () => {
                 </Transition>
             </div>
 
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSurvey} type="create" title="설문 등록" message="설문을 등록하시겠습니까?" />
 
-            <CheckModal
-                isOpen={isCreateModalOpen}
-                onClose={() => setIsCreateModalOpen(false)}
-                onConfirm={handleCreateSurvey}
-                type="create"
-                title="설문 등록"
-                message="설문을 등록하시겠습니까?"
-            />
-            
-            <CheckModal
-                isOpen={isUpdateModalOpen}
-                onClose={() => setIsUpdateModalOpen(false)}
-                onConfirm={handleUpdateSurvey}
-                type="update"
-                title="설문 수정"
-                message="설문을 수정하시겠습니까?"
-            />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateSurvey} type="update" title="설문 수정" message="설문을 수정하시겠습니까?" />
 
             <CheckModal
                 isOpen={isSurveryItemCreateModalOpen}
@@ -1357,9 +1333,6 @@ const ServeyManagerListTable = () => {
                 title="설문항목 수정"
                 message="설문항목을 수정하시겠습니까?"
             />
-
-
-
         </>
     );
 };
