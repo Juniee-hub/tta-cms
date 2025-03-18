@@ -474,8 +474,8 @@ const ConsultScheduleListTable = () => {
         setSelectedCnsutComp(null);
         setSelectCompCnst(null);
         setSelectedExpert(null);
-        setModal(false);
         handleInitCnsutSchedule();
+        setModal(false);
         if (viewList) {
             fetchSchedulesListData();
         } else {
