@@ -356,44 +356,28 @@ const EnterpriseListTable = () => {
             title: '사업자등록번호',
             width: 200,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.compNum}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.compNum}</div>,
         },
         {
             accessor: 'cnsutCnt',
             title: '자문받은횟수',
             width: 200,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.cnsutCnt}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.cnsutCnt}</div>,
         },
         {
             accessor: 'createDate',
             title: '등록일',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.createdDate?.split('T')[0] || ''}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.createdDate?.split('T')[0] || ''}</div>,
         },
         {
             accessor: 'statusNm',
             title: '승인여부',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.statusNm}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.statusNm}</div>,
         },
         {
             accessor: 'historyManagement',
@@ -468,9 +452,12 @@ const EnterpriseListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                <SearchFilter
+                    onSearch={handleSearch}
+                    onReset={resetFilters}
+                    initialFilters={defaultFilters}
                     additionalComponent={
-                        <div className="mb-4 flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-2">
                             <ListFormButton
                                 text={notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
                                 onClick={() => {

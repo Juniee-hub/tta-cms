@@ -136,7 +136,7 @@ const AppConsultManagerListTable = () => {
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [selectedRowData, setSelectedRowData] = useState<any>({})
+    const [selectedRowData, setSelectedRowData] = useState<any>({});
 
     const [cnsutMngCreate, setCnsutMngCreate] = useState(false);
     const [cnsutMngRequest, setCnsutMngRequest] = useState<CreateCnsutMngRequestDTO | UpdateCnsutMngRequestDTO>({
@@ -288,12 +288,16 @@ const AppConsultManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
-                    <EditButton text="자문완료" onClick={() => {
-                        setSelectedSchedule(row);
-                        setIsUpdateScheduleModalOpen(true);
-                    }} disabled={row.progressStatus !== 822} />
+                    <EditButton
+                        text="자문완료"
+                        onClick={() => {
+                            setSelectedSchedule(row);
+                            setIsUpdateScheduleModalOpen(true);
+                        }}
+                        disabled={row.progressStatus !== 822}
+                    />
                 </div>
-            ),            
+            ),
         },
     ] as DataTableColumn<CnsutSchedules>[];
 
@@ -312,9 +316,9 @@ const AppConsultManagerListTable = () => {
             render: (row) => (
                 <UnderlineButton
                     onClick={() => {
-                        setSelectedRowData(row)
-                        handleClickAppDetail(row)}
-                    }
+                        setSelectedRowData(row);
+                        handleClickAppDetail(row);
+                    }}
                     text={row.compName as ReactNode}
                     className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
                 />
@@ -339,10 +343,7 @@ const AppConsultManagerListTable = () => {
             title: '자문일',
             width: 150,
             textAlign: 'center',
-            render: (row) => 
-                <div className="text-center">
-                    {row.startDate ? new Date(row.startDate).toISOString().split('T')[0] : ''}
-                </div>,
+            render: (row) => <div className="text-center">{row.startDate ? new Date(row.startDate).toISOString().split('T')[0] : ''}</div>,
         },
         {
             accessor: 'statusNm',
@@ -620,7 +621,6 @@ const AppConsultManagerListTable = () => {
                 setValue('adminId', response.adminId);
                 setValue('adminNotes', response.adminNote);
                 setValue('approvalDate', response.approvalDate);
-                
             } else {
                 handleInitCnsutMngRequest(cnsutId);
                 setCnsutMngCreate(true);
@@ -692,7 +692,7 @@ const AppConsultManagerListTable = () => {
 
     const createCnsutMng = async (file: File | null) => {
         setCnsutMngCreate(false);
-        
+
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
 
         reqDTO.approvalDate = reqDTO.approvalDate?.split('T')[0];
@@ -710,7 +710,7 @@ const AppConsultManagerListTable = () => {
 
     const updateCnsutMng = async (files) => {
         setCnsutMngCreate(false);
-        
+
         let reqDTO: UpdateCnsutMngRequestDTO = {
             managementId: cnsutMngRequest.managementId,
             cate: cnsutMngRequest.cate,
@@ -940,16 +940,16 @@ const AppConsultManagerListTable = () => {
             setIsStopConsultModalOpen(false);
             setModal3(false);
             // setModal(false);
-            handleClickAppDetail(selectedRowData)
+            handleClickAppDetail(selectedRowData);
         } else if (status === 389) {
             setIsRejectConsultModalOpen(false);
             setModal2(false);
             // setModal(false);
-            handleClickAppDetail(selectedRowData)
+            handleClickAppDetail(selectedRowData);
         } else if (status === 387) {
             setIsApproveConsultModalOpen(false);
             // setModal(false);
-            handleClickAppDetail(selectedRowData)
+            handleClickAppDetail(selectedRowData);
         }
 
         updateCnsutStatus(cnsutAppDetail.cnsutId, status, rejectReason);
@@ -1111,7 +1111,12 @@ const AppConsultManagerListTable = () => {
                     <div className="mb-6 gap-6 md:flex">
                         {/* 왼쪽 검색 필터 영역 (3) */}
                         <div className="md:w-3/4">
-                            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExcel()} />}>
+                            <SearchFilter
+                                onSearch={handleSearch}
+                                onReset={resetFilters}
+                                initialFilters={defaultFilters}
+                                additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExcel()} />}
+                            >
                                 <div className="flex flex-col gap-1 md:flex-row md:items-center">
                                     <label className="mb-0 w-28 text-body-sm md:text-body-md">자문연도</label>
                                     <select className="form-select flex-1" value={filters.cnsutDate} onChange={(e) => setFilters({ ...filters, cnsutDate: e.target.value })}>
@@ -1353,7 +1358,11 @@ const AppConsultManagerListTable = () => {
                                                                                     <div className="grid grid-cols-5">
                                                                                         <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">자문 전문가</div>
                                                                                         {/* <div className="col-span-4 p-2">{cnsutAppDetail?.expertNm || '아직 전문가가 없습니다'}</div> */}
-                                                                                        <div className="col-span-4 p-2">{cnsutAppDetail?.directInput ? `직접입력: ${cnsutAppDetail?.directInput}` : cnsutAppDetail?.expertList.map((item) => item.expertNm).join(', ') || '-'}</div>
+                                                                                        <div className="col-span-4 p-2">
+                                                                                            {cnsutAppDetail?.directInput
+                                                                                                ? `직접입력: ${cnsutAppDetail?.directInput}`
+                                                                                                : cnsutAppDetail?.expertList.map((item) => item.expertNm).join(', ') || '-'}
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
@@ -1688,7 +1697,6 @@ const AppConsultManagerListTable = () => {
                                                             readOnly={!cnsutMngCreate}
                                                         />
 
-                                                        
                                                         <FormField.FileAttachmentForm
                                                             label="첨부파일"
                                                             files={files}
@@ -1700,12 +1708,11 @@ const AppConsultManagerListTable = () => {
                                                             minWidth="min-w-[7.5rem]"
                                                         />
 
-                                                        <div className="mb-4 flex items-center justify-end gap-2">
-                                                            <CreateFormButton type="submit" text={cnsutMngCreate ? "저장" : "수정"} />
+                                                        <div className="flex items-center justify-end gap-2">
+                                                            <CreateFormButton type="submit" text={cnsutMngCreate ? '저장' : '수정'} />
                                                         </div>
-
                                                     </form>
-                                                    
+
                                                     <DataTableWrapper
                                                         columns={columns2}
                                                         data={cnsutSchedules}
@@ -1717,7 +1724,7 @@ const AppConsultManagerListTable = () => {
 
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                        <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate}/>
+                                                        <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate} />
                                                     </div>
                                                 </div>
                                             </TabPanel>
@@ -1732,15 +1739,7 @@ const AppConsultManagerListTable = () => {
 
             <Transition appear show={modal3} as={Fragment}>
                 <Dialog as="div" open={modal3} onClose={() => handleCloseCreateSchedule()}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -1754,10 +1753,7 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel
-                                    as="div"
-                                    className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6"
-                                >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleCloseCreateSchedule} />
                                     <ModalTitle title="자문주제 추가" />
                                     <form className="">
@@ -2154,8 +2150,8 @@ const AppConsultManagerListTable = () => {
                 onConfirm={cnsutMngCreate ? handleCreateCnsutMng : handleUpdateCnsutMng}
                 type="update"
                 title="자문 관리"
-                message={cnsutMngCreate ? "자문 내역을 저장하시겠습니까?" : "자문 내역을 수정하시겠습니까?"}
-                buttonText2={cnsutMngCreate ? "저장" : "수정"}
+                message={cnsutMngCreate ? '자문 내역을 저장하시겠습니까?' : '자문 내역을 수정하시겠습니까?'}
+                buttonText2={cnsutMngCreate ? '저장' : '수정'}
             />
 
             {/* 자문일정 등록 확인 */}

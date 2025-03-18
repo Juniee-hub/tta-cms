@@ -103,22 +103,14 @@ const ManagerListTable = () => {
             title: '부서명',
             width: 200,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.department}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.department}</div>,
         },
         {
             accessor: 'mobile',
             title: '연락처',
             width: 250,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
         },
         {
             accessor: 'manage',
@@ -128,14 +120,17 @@ const ManagerListTable = () => {
             render: (row) => {
                 return (
                     <div className="flex items-center justify-center">
-                        <EditButton text="수정" onClick={() => {
-                            setSelectedAdmin(row);
-                            setModal(true)
-                        }} />
+                        <EditButton
+                            text="수정"
+                            onClick={() => {
+                                setSelectedAdmin(row);
+                                setModal(true);
+                            }}
+                        />
                     </div>
                 );
             },
-        }
+        },
     ] as DataTableColumn<Admins>[];
 
     const columns2 = [
@@ -320,7 +315,6 @@ const ManagerListTable = () => {
             department: filtersTarget.department,
             phoneNumber: filtersTarget.phoneNumber,
         };
-        
 
         if (targetPage === 1) {
             fetchAdminsDataTarget();
@@ -376,13 +370,7 @@ const ManagerListTable = () => {
         <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter
-                        label="아이디"
-                        value={filters.adminId}
-                        onChange={(value) => setFilters({ ...filters, adminId: value })}
-                        placeholder="아이디 검색어 입력"
-                        onKeyPress={handleKeyPress}
-                    />
+                    <TextFilter label="아이디" value={filters.adminId} onChange={(value) => setFilters({ ...filters, adminId: value })} placeholder="아이디 검색어 입력" onKeyPress={handleKeyPress} />
 
                     <TextFilter
                         label="부서명"
@@ -401,7 +389,7 @@ const ManagerListTable = () => {
                     />
                 </SearchFilter>
 
-                {/* <div className="mb-4 flex items-center justify-end gap-2">
+                {/* <div className="flex items-center justify-end gap-2">
                     <CreateFormButton text="담당관리자 이관" onClick={() => setModal(true)} disabled={!selectedAdmin} />
                 </div> */}
 

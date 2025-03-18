@@ -300,7 +300,6 @@ const ExpertListTable = () => {
     };
 
     const updateExpertAdditionalInfo = async () => {
-
         const editorContent = (window as any).DEXT5.getBodyValue('content');
 
         let reqDTO: UpdateExpertAdditionalInfoRequestDTO = {
@@ -532,44 +531,28 @@ const ExpertListTable = () => {
             title: '아이디',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.username}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.username}</div>,
         },
         {
             accessor: 'currentWorkplace',
             title: '소속',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.currentWorkplace}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.currentWorkplace}</div>,
         },
         {
             accessor: 'position',
             title: '직위',
             width: 200,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.position}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.position}</div>,
         },
         {
             accessor: 'cateNm',
             title: '대분류',
             width: 100,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.cateNm}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.cateNm}</div>,
         },
         // {
         //     accessor: 'category',
@@ -590,22 +573,14 @@ const ExpertListTable = () => {
             title: '승인일자',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.approvalDate ? `${row.approvalDate?.split('T')[0]}` : ''}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.approvalDate ? `${row.approvalDate?.split('T')[0]}` : ''}</div>,
         },
         {
             accessor: 'publicFlag',
             title: '외부공개여부',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.publicFlag}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.publicFlag}</div>,
         },
         // {
         //     accessor: 'expertType',
@@ -618,11 +593,7 @@ const ExpertListTable = () => {
             title: '구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
-                    {row.typeNm}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.typeNm}</div>,
         },
         {
             accessor: 'historyManagement',
@@ -681,9 +652,12 @@ const ExpertListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}
+                <SearchFilter
+                    onSearch={handleSearch}
+                    onReset={resetFilters}
+                    initialFilters={defaultFilters}
                     additionalComponent={
-                        <div className="mb-4 flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-2">
                             <ListFormButton
                                 type="button"
                                 text={notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
@@ -1049,12 +1023,7 @@ const ExpertListTable = () => {
                 </Transition>
 
                 {/* 추가정보 저장 모달 */}
-                <CheckModal
-                    isOpen={isSaveModalOpen}
-                    onClose={() => setIsSaveModalOpen(false)}
-                    onConfirm={handleSave}
-                    type="save"
-                />
+                <CheckModal isOpen={isSaveModalOpen} onClose={() => setIsSaveModalOpen(false)} onConfirm={handleSave} type="save" />
 
                 <Transition appear show={isRejectModal} as={Fragment}>
                     <Dialog as="div" open={isRejectModal} onClose={handelCloseRejectModal}>

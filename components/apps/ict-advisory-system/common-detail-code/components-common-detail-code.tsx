@@ -242,7 +242,7 @@ const CommonDetailCodeListTable = () => {
                         minHeight={200}
                         withTableBorder={true}
                     />
-                    <div className="mb-4 flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-2">
                         <CreateFormButton type="button" text="등록" onClick={handleRegisterClick} />
                     </div>
                 </div>

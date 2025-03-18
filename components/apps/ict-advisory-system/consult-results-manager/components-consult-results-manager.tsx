@@ -23,7 +23,7 @@ import {
     CorpRsltIdRequestDTO,
     ExpertRsltIdRequestDTO,
     GetCnsutResultRequestDTO,
-    GetCnsutsAppStatisticsRequestDTO
+    GetCnsutsAppStatisticsRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import {
     CnsutExpertsResultResponse,
@@ -32,7 +32,7 @@ import {
     GetAdminManagersResponse,
     GetCnsutApplicationForm,
     GetCnsutChangeManagerResponse,
-    GetCnsutsAppStatisticsResponse
+    GetCnsutsAppStatisticsResponse,
 } from '@/types/advisorySystem/types';
 import { CreateCmsAdminOpinionReqDTO, CreateCmsAdminOpinionReqDTOType } from '@/types/apps/ict-advisory-system/consult-results-manager/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -177,23 +177,25 @@ const AppConsultResultManagerListTable = () => {
 
     const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse>(defaultCnsutsAppStatistics);
 
-        const {
-            handleSubmit,
-            formState: { errors },
-            setValue,
-            reset,
-            getValues,
-        } = useForm<CreateCmsAdminOpinionReqDTOType>({
-            resolver: zodResolver((CreateCmsAdminOpinionReqDTO as any)),
-            defaultValues: defaultFormData as any,
-            mode: 'onSubmit',
-            reValidateMode: 'onSubmit',
-        });
-        // console.log(getValues());
-        // console.log("errors", errors);
-        const onSubmit = handleSubmit(async (data) => {
-            setIsAdminOpinionModalOpen(true)
-        }, (errors) => {
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+        getValues,
+    } = useForm<CreateCmsAdminOpinionReqDTOType>({
+        resolver: zodResolver(CreateCmsAdminOpinionReqDTO as any),
+        defaultValues: defaultFormData as any,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+    // console.log(getValues());
+    // console.log("errors", errors);
+    const onSubmit = handleSubmit(
+        async (data) => {
+            setIsAdminOpinionModalOpen(true);
+        },
+        (errors) => {
             console.log(errors);
         }
     );
@@ -428,11 +430,11 @@ const AppConsultResultManagerListTable = () => {
         try {
             const response = await postGetAdminOpinion(reqDTO);
             setAdminOpinion(response);
-            setValue('adminId', response.adminId, {shouldValidate: true})
-            setValue('cnsutId', cnsutId, {shouldValidate: true})
-            setValue('scheduleId', scheduleId, {shouldValidate: true})
-            setValue('specialNotes', response.specialNotes, {shouldValidate: true})
-            setValue('reference', response.reference, {shouldValidate: true})
+            setValue('adminId', response.adminId, { shouldValidate: true });
+            setValue('cnsutId', cnsutId, { shouldValidate: true });
+            setValue('scheduleId', scheduleId, { shouldValidate: true });
+            setValue('specialNotes', response.specialNotes, { shouldValidate: true });
+            setValue('reference', response.reference, { shouldValidate: true });
             setAdminOpinionRequest({ ...adminOpinionRequest, adminId: response.adminId, specialNotes: response.specialNotes, reference: response.reference });
         } catch (error) {
             console.error('Error:', error);
@@ -492,6 +494,8 @@ const AppConsultResultManagerListTable = () => {
     };
 
     const updateAdminOpinion = async () => {
+        setIsAdminOpinionModalOpen(false);
+
         let reqDTO: AdminOpinionRequestDTO = {
             adminId: adminOpinionRequest.adminId,
             specialNotes: adminOpinionRequest.specialNotes,
@@ -1438,7 +1442,7 @@ const AppConsultResultManagerListTable = () => {
                                                             placeholder="배너그룹 선택"
                                                         />
 
-                                                        <div className="mb-4 flex items-center justify-end gap-2">
+                                                        <div className="flex items-center justify-end gap-2">
                                                             <CreateFormButton
                                                                 type="button"
                                                                 text="담당관리자 변경 이력"
@@ -1478,8 +1482,8 @@ const AppConsultResultManagerListTable = () => {
                                                                 text="저장"
                                                                 onClick={() => {
                                                                     setSelectedCnsutId(selectedCnsutResult?.cnsutId);
-                                                                    setValue("cnsutId", selectedCnsutResult?.cnsutId, {shouldValidate: true})
-                                                                    setValue("scheduleId", selectedCnsutResult?.scheduleId, {shouldValidate: true})
+                                                                    setValue('cnsutId', selectedCnsutResult?.cnsutId, { shouldValidate: true });
+                                                                    setValue('scheduleId', selectedCnsutResult?.scheduleId, { shouldValidate: true });
                                                                     setSelectedScheduleId(selectedCnsutResult?.scheduleId);
                                                                     onSubmit();
                                                                 }}
