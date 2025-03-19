@@ -1709,7 +1709,7 @@ const AppConsultManagerListTable = () => {
                                                         />
 
                                                         <div className="-mt-6 mb-10 flex items-center justify-end gap-2">
-                                                            <CreateFormButton type="submit" text={cnsutMngCreate ? "저장" : "수정"} />
+                                                            <CreateFormButton type="submit" text={cnsutMngCreate ? '저장' : '수정'} />
                                                         </div>
                                                     </form>
 

@@ -71,7 +71,7 @@ const Tab4TableStatistic: React.FC = () => {
             link.click();
             URL.revokeObjectURL(link.href);
         });
-    }
+    };
 
     useEffect(() => {
         fetchPopularityEntrysData();
