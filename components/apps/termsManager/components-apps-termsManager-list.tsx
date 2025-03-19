@@ -33,6 +33,8 @@ const defaultValue = {
     updatedDate: '',
     creator: '',
     updater: '',
+    creatorNm: '',
+    updaterNm: '',
 };
 
 const defaultFilters = {
@@ -389,7 +391,7 @@ const TermsManagerListTable = () => {
 
                                                 {showEditForm && (
                                                     <div className="mb-4 items-start justify-between">
-                                                        <FormField.Input label="등록자" name="creator" value={formData.creator} readOnly count={false} minWidth="min-w-[7rem]" />
+                                                        <FormField.Input label="등록자" name="creatorNm" value={formData.creatorNm} readOnly count={false} minWidth="min-w-[7rem]" />
                                                     </div>
                                                 )}
 
@@ -408,7 +410,7 @@ const TermsManagerListTable = () => {
 
                                                 {showEditForm && (
                                                     <div className="mb-4 items-start justify-between">
-                                                        <FormField.Input label="마지막 수정자" name="updater" value={formData.updater} readOnly count={false} minWidth="min-w-[7rem]" />
+                                                        <FormField.Input label="마지막 수정자" name="updaterNm" value={formData.updaterNm} readOnly count={false} minWidth="min-w-[7rem]" />
                                                     </div>
                                                 )}
 
