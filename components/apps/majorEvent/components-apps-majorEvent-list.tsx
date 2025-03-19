@@ -306,12 +306,12 @@ const MajorEventListTable = () => {
             width: 100,
             textAlign: 'center',
         },
-        {
-            accessor: 'siteNameEng',
-            title: '사이트명',
-            width: 150,
-            textAlign: 'center',
-        },
+        // {
+        //     accessor: 'siteNameEng',
+        //     title: '사이트명',
+        //     width: 150,
+        //     textAlign: 'center',
+        // },
         {
             accessor: 'title',
             title: <div className="flex justify-center">행사명</div>,
