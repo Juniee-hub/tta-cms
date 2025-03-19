@@ -145,7 +145,7 @@ const ManagerListTable = () => {
                     <label className="tta-checkbox -mt-5 ml-2">
                         <input
                             type="checkbox"
-                            className="h-4 w-4 cursor-pointer"
+                            className="h-4 w-4 cursor-pointer disabled:cursor-not-allowed"
                             checked={targetAdmin === row}
                             onChange={() => {
                                 if (targetAdmin === row) {
@@ -154,6 +154,7 @@ const ManagerListTable = () => {
                                     setTargetAdmin(row);
                                 }
                             }}
+                            disabled={selectedAdmin?.adminId === row.adminId}
                         />
                         <span className="tta-checkbox--checkmark"></span>
                     </label>
@@ -258,10 +259,12 @@ const ManagerListTable = () => {
 
     const handleCancelCreateAdminTransfer = () => {
         setModal(false);
-        setTargetSearch('');
-        setTargetPage(1);
-        setTargetAdmin(null);
-        resetFiltersTarget();
+        setTimeout(() => {
+            setTargetSearch('');
+            setTargetPage(1);
+            setTargetAdmin(null);
+            resetFiltersTarget();
+        }, 200);
     };
 
     // 메인 검색 필터
@@ -433,7 +436,6 @@ const ManagerListTable = () => {
                                         />
 
                                         <hr className="my-4 w-full border-t border-gray-300 mb-4 mt-4" />
-
 
                                         <ModalTitle title="이관할 관리자 선택" />
                                         <>
