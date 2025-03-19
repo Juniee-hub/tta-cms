@@ -1713,7 +1713,8 @@ const AppConsultManagerListTable = () => {
                                                         </div>
                                                     </form>
 
-                                                    <DataTableWrapper
+                                                    <DataTableWrapper 
+                                                        div_classname='h-[17rem]'
                                                         columns={columns2}
                                                         data={cnsutSchedules}
                                                         totalRecords={cnsutSchedulesTotalRecords}
