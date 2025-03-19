@@ -109,7 +109,7 @@ const ConsultScheduleListTable = () => {
         endTime: '00:00',
         launchFlag: 'N',
         place: '',
-        expertId: '',
+        expertId: 0,
     });
 
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -452,35 +452,25 @@ const ConsultScheduleListTable = () => {
         try {
             const response = await postCreateSchedule(cnsutSchedule);
 
-            setModal(false);
+            handleCreateCancelSchedule();
             setIsCreateModalOpen(false);
-
-            handleInitCnsutSchedule();
-            setSelectedCnsutComp(null);
-            setSelectCompCnst(null);
-            setSelectedExpert(null);
-
-            if (viewList) {
-                fetchSchedulesListData();
-            } else {
-                fetchSchedulesData();
-            }
         } catch (error) {
             console.error('Error create schedule:', error);
         }
     };
 
-    const handleCreateCancelSchedule = () => {
+    const handleCreateCancelSchedule =async  () => {
+        if (viewList) {
+            await fetchSchedulesListData();
+        } else {
+            await fetchSchedulesData();
+        }
+
         setSelectedCnsutComp(null);
         setSelectCompCnst(null);
         setSelectedExpert(null);
         handleInitCnsutSchedule();
         setModal(false);
-        if (viewList) {
-            fetchSchedulesListData();
-        } else {
-            fetchSchedulesData();
-        }
     };
 
     const handleChangeCnsutSchedule = (field, value) => {
@@ -541,7 +531,7 @@ const ConsultScheduleListTable = () => {
         setRecognizedExpertSearch('');
         setCnsutSchedule((prev: any) => ({
             ...prev,
-            expertId: String(selectedExpert?.expertId),
+            expertId: Number(expert?.expertId),
         }));
         setValue('expertId', Number(expert.expertId), { shouldValidate: true });
     };
@@ -623,13 +613,13 @@ const ConsultScheduleListTable = () => {
         } else {
             fetchSchedulesData();
         }
-    }, [year, month]);
+    }, [year, month, viewList]);
 
     useEffect(() => {
         if (viewList) {
             fetchSchedulesListData();
         }
-    }, [viewList, page]);
+    }, [page]);
 
     useEffect(() => {
         fetchCnsutCompListData();
@@ -1099,7 +1089,7 @@ const ConsultScheduleListTable = () => {
                                                 />
 
                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                    <label htmlFor="date" className="w-[6.25rem] shrink-0 pt-2">
+                                                    <label htmlFor="date" className="w-[6.25rem] shrink-0 pt-2 font-medium">
                                                         자문시간 <span className="text-red-500">*</span>
                                                     </label>
                                                     {/* Start Time */}
@@ -1165,7 +1155,7 @@ const ConsultScheduleListTable = () => {
                                                         </select>
                                                         <span>분</span>
                                                     </div>
-                                                    <label className="flex items-center gap-4">
+                                                    <label className="flex items-center gap-4 font-normal">
                                                         <span>
                                                             점심시간 포함 <span className="text-red-500">*</span>
                                                         </span>
