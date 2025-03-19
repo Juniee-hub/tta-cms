@@ -325,7 +325,7 @@ const FAQListTable = () => {
                                                     label="제목"
                                                     id="title"
                                                     value={formData.title}
-                                                    maxLength={100}
+                                                    maxLength={300}
                                                     placeholder="FAQ 질문 입력 (입력폼)"
                                                     onChange={(e) => {
                                                         setFormData({ ...formData, title: e.target.value });
