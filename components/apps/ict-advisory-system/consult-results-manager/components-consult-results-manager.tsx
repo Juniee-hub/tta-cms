@@ -932,10 +932,10 @@ const AppConsultResultManagerListTable = () => {
                                                                             <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">자문전문가</div>
                                                                             <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-1 divide-y break-keep">
-                                                                                    {[{ label: '자문전문가', value: cnsutApplicationForm?.expertNm || '' }].map(({ label, value }, index) => (
+                                                                                    {[{ label: '자문전문가', value: cnsutApplicationForm?.expertList || '' }].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
                                                                                             <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
-                                                                                            <div className="flex-1 p-2">{value}</div>
+                                                                                            <div className="flex-1 p-2">{value.length > 0 ? value.map((expert) => expert.expertNm).join(', ') : '-'}</div>
                                                                                         </div>
                                                                                     ))}
                                                                                 </div>

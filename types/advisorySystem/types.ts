@@ -580,8 +580,10 @@ export interface GetCnsutApplicationForm {
     requestDetails: string;
     targetTechStd: string;
     ongoingGovProjects: string;
-    expertId: string | null;
-    expertNm: string | null;
+    expertList: {
+        expertId: string;
+        expertNm: string;
+    }[];
     compName: string;
     estbYear: string;
     salesAmount: number;
