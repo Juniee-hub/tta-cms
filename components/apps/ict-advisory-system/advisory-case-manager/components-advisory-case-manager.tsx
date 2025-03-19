@@ -711,7 +711,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             }}
                                             error={errors.compName?.message}
                                             required
-                                            maxLength={100}
+                                            // maxLength={100}
                                         />
 
                                         <FormField.DatePicker
@@ -724,7 +724,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     setFormData((prev) => ({ ...prev, createdDate: date }));
                                                 }
                                             }}
-                                            required
+                                            // required
                                         />
 
                                         <FormField.Select

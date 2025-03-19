@@ -202,7 +202,7 @@ export const FormField = {
                     {label}
                     {required && <RequiredMark />}
                 </label>
-                <div className="flex grow flex-col">
+                <div className="flex grow flex-col mt-2">
                     <input
                         className={`form-input ${error ? 'border-red-500' : ''} ${bgColor}`}
                         type={props.type}
@@ -908,7 +908,7 @@ export const FormField = {
                 {label}
                 {required && <RequiredMark />}
             </label>
-            <div className="flex grow flex-col">
+            <div className="flex grow flex-col mt-2">
                 <div className="flex gap-4">
                     {options.map((option) => (
                         <label key={option.value} className="tta-radio">
