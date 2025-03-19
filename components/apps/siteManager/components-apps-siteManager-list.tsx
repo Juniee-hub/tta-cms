@@ -58,6 +58,7 @@ const defaultValue = {
     content: '',
     createdDate: '',
     creator: '',
+    creatorNm: '',
 };
 
 const SiteManagerListTable = () => {
@@ -259,7 +260,7 @@ const SiteManagerListTable = () => {
             textAlign: 'center',
         },
         {
-            accessor: 'creator',
+            accessor: 'creatorNm',
             title: '작성자',
             width: 150,
             textAlign: 'center',
@@ -321,7 +322,7 @@ const SiteManagerListTable = () => {
                                                     <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} />
                                                     <FormField.Input label="사이트명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
 
-                                                    <FormField.Input label="제작자" name="creator" value={formData.creator} readOnly count={false} />
+                                                    <FormField.Input label="제작자" name="creatorNm" value={formData.creatorNm} readOnly count={false} />
 
                                                     <FormField.WebEditor
                                                         label="내용"
