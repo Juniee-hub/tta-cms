@@ -10,6 +10,7 @@ import { GetUserInfoAuditLogsRequestDTO } from '@/types/advisorySystem/parameter
 import { UserInfoAuditLogs } from '@/types/advisorySystem/types';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { DataTableColumn } from 'mantine-datatable';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 
 const cols = [
     { accessor: '정보주체 이름', title: '정보주체 이름' },
@@ -164,28 +165,17 @@ const PersonalInfoAccessHistoryTable = () => {
             <div className="panel mt-0">
                 <>
                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                        <ButtonFilter
-                            label="배너그룹"
-                            value={filters.searchType}
-                            options={cols.map((col) => ({
-                                label: col.title,
-                                value: col.accessor,
-                            }))}
-                            onChange={(value) => {
-                                setFilters({ ...filters, searchType: value });
-                                fixedFilters.searchType = value;
-                            }}
-                            onChangeComplete={() => {
-                                fetchUserInfoAuditLogsData();
-                            }}
-                        />
-                        <TextFilter
+
+                        <SearchConditionFilter
                             label="검색 조건"
-                            value={filters.keyword}
-                            onChange={(value) => setFilters({ ...filters, keyword: value })}
-                            placeholder="제목 검색어 입력"
+                            searchType={filters.searchType}
+                            keyword={filters.keyword}
+                            options={cols}
+                            onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                            onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
                             onKeyPress={handleKeyPress}
                         />
+
                     </SearchFilter>
                     <DataTableWrapper columns={columns} data={userInfoAuditLogs} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>

@@ -6,8 +6,9 @@ import { GetStandardStructureDataDashboardResponse } from '@/types/icts/types';
 import { useApiPortals } from '@/services/icts';
 import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
 import { SecondaryFormButton } from '@/components/common/button/form';
+import { LineCsvDownloader } from '../common/csv-downloader';
 
-let startYear = 2018;
+let startYear = 1980;
 const YEAR_OPTIONS: { value: string; label: string }[] = [];
 const currentYear = new Date().getFullYear();
 for (let year = currentYear; year >= startYear; year--) {
@@ -15,7 +16,6 @@ for (let year = currentYear; year >= startYear; year--) {
 }
 
 interface StatisticsStat {
-    date: string;
     [key: string]: string | number; // 동적 필드를 위한 인덱스 시그니처
 }
 
@@ -111,7 +111,7 @@ const Tab4LineChart = () => {
         
         const techTypes = Object.keys(stats[0]).filter(key => key !== 'date');
         const csvRows = [
-            ['연도', ...techTypes], // 헤더
+            ['연도/분야', ...techTypes], // 헤더
             ...stats.map(stat => [
                 stat.date,
                 ...techTypes.map(tech => stat[tech])
@@ -230,7 +230,7 @@ const Tab4LineChart = () => {
                         </>
                     )}
                     <div className="mt-4 flex justify-center gap-2">
-                        <SecondaryFormButton type="button" text="CSV 다운로드" onClick={handleCSVDownload} />
+                        <LineCsvDownloader title="표준데이터 증감 추이" upCodeId={112} startYear={startYear} endYear={endYear} />
                         {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
                         <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                     </div>

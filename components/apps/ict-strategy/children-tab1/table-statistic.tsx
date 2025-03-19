@@ -11,7 +11,7 @@ import React, { FC, Fragment, useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable';
 import { SecondaryFormButton } from '@/components/common/button/form';
-
+import { TableCsvDownloader } from '../common/csv-downloader';
 interface ViewProps {
     selectedEntry: GetPopularityEntryResponse;
 }
@@ -96,12 +96,20 @@ const Tab1TableStatistic: React.FC = () => {
             title: '표준번호',
             textAlign: 'center',
             width: 100,
+            render: (row) => 
+                <div className="whitespace-pre-wrap break-words text-left">
+                    {row.stdNum}
+                </div>
         },
         {
             accessor: 'stdName',
             title: '표준명',
             textAlign: 'center',
-            width: 200,
+            width: 350,
+            render: (row) => 
+                <div className="whitespace-pre-wrap break-words text-left">
+                    {row.stdName}
+                </div>
         },
         {
             accessor: 'count',
@@ -182,7 +190,7 @@ const Tab1TableStatistic: React.FC = () => {
                     <DataTableWrapper columns={columns} data={StatisticData} paginationBool={false} />
 
                     <div className="mt-4 flex justify-center">
-                        <SecondaryFormButton text="데이터 다운로드" onClick={downloadCsv} />
+                        <TableCsvDownloader title="인기표준데이터 조회" useType={useType} today={today.toISOString().split('T')[0]} />
                     </div>
                 </div>
             </div>

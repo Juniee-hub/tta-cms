@@ -592,6 +592,37 @@ export const useApiPortals = () => {
         return getData<Blob>(url);
     };
 
+    // 표준구조모델 > 표준데이터 증감 추이 엑셀 다운
+    const getStdVariationTrendCsv = async (upCodeId: number, startYear: number, endYear: number): Promise<Blob> => {
+        const url = `/api/v1/strategy/cms/statistics/get-std-variation-trend-csv?upCodeId=${upCodeId}&startYear=${startYear}&endYear=${endYear}`;
+        return getData<Blob>(url);
+    };
+
+    // 표준구조모델 > CMS 이용자 통계 엑셀 다운
+    const getUserActivityCsv = async (type: string, date: string): Promise<Blob> => {
+        const url = `/api/v1/strategy/cms/statistics/get-user-activity-csv?type=${type}&date=${date}`;
+        return getData<Blob>(url);
+    };
+
+    // 표준구조모델 > 방문자 소속 조직 엑셀 다운
+    const getVisitorAffiliationCsv = async (type: string, date: string): Promise<Blob> => {
+        const url = `/api/v1/strategy/cms/statistics/get-visitor-Affiliation-csv?type=${type}&date=${date}`;
+        return getData<Blob>(url);
+    };
+
+    // 표준구조모델 > 인기 표준데이터 엑셀 다운
+    const getPopularityEntrysCsv = async (type: string, date: string): Promise<Blob> => {
+        const url = `/api/v1/strategy/cms/statistics/get-popularity-entrys-csv?type=${type}&date=${date}`;
+        return getData<Blob>(url);
+    };
+
+    // 표준구조모델 > 데이터 보고서 다운로드 엑셀 다운
+    const getDataReportCsv = async (type: string, date: string): Promise<Blob> => {
+        const url = `/api/v1/strategy/cms/statistics/get-data-report-csv?type=${type}&date=${date}`;
+        return getData<Blob>(url);
+    };
+
+
     // 전략 >> 코드 관리
     const postGetCodes = async (request: GetCodesRequest): Promise<Codes[]> => {
         return postData<Codes[]>('/api/v1/strategy/cms/codes/get-codes', request);
@@ -704,6 +735,11 @@ export const useApiPortals = () => {
         getPurpose,
         getPopularityEntrys,
         getPurposeCsv,
+        getStdVariationTrendCsv,
+        getUserActivityCsv,
+        getVisitorAffiliationCsv,
+        getPopularityEntrysCsv,
+        getDataReportCsv,
         postGetCodes,
         postGetCode,
         postCreateCode,

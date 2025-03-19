@@ -115,21 +115,31 @@ const TermsManagerListTable = () => {
 
     // 필터 초기화
     const resetFilters = () => {
-        setFilters(defaultFilters);
-        fixedFilters = defaultFilters;
+        // filters와 fixedFilters를 모두 명시적으로 초기화
+        setFilters({...defaultFilters});
+        fixedFilters = {...defaultFilters};
+        
+        // activeFlag 값을 직접 초기화
+        filters.activeFlag = '';
+        fixedFilters.activeFlag = '';
+        
         setPage(1);
+        // 초기화된 값으로 API 호출
+        fetchPrivacys(searchtype, '', 1);
     };
 
-    const fetchPrivacys = async (searchType = searchtype, keyword = '', currentPage = page) => {
+    const fetchPrivacys = async (searchType = searchtype, keyword = '', currentPage = page, activeFlag = fixedFilters.activeFlag) => {
         if (keyword === null) {
             setSearchType(null);
         }
+
+        console.log(activeFlag);
 
         const requestData: PrivacysRequest = {
             siteCodeId: 2,
             searchType: searchType,
             keyword: keyword,
-            activeFlag: fixedFilters.activeFlag,
+            activeFlag: activeFlag,
         };
 
         try {
@@ -336,10 +346,11 @@ const TermsManagerListTable = () => {
                         { label: '표출안함', value: 'N' },
                     ]}
                     onChange={(value) => {
-                        setFilters({ ...filters, activeFlag: value });
-                        fixedFilters.activeFlag = value;
+                        setFilters((prev) => ({ ...prev, activeFlag: value }));
+                        // fixedFilters.activeFlag = value;
+                        filters.activeFlag = value;
                     }}
-                    onChangeComplete={() => fetchPrivacys(searchtype, fixedFilters.title)}
+                    onChangeComplete={() => fetchPrivacys(searchtype, fixedFilters.title, 1, filters.activeFlag)}
                 />
             </SearchFilter>
 

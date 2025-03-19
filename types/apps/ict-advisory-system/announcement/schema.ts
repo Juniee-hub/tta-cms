@@ -1,12 +1,5 @@
 import { z } from 'zod';
 
-const cleanContent = (content: string) => {
-    return content
-        .replace(/<[^>]*>/g, '') // Loại bỏ tất cả thẻ HTML
-        .replace(/&nbsp;/g, '') // Loại bỏ ký tự không hiển thị
-        .trim(); // Xóa khoảng trắng dư thừa
-};
-
 // Define schema for uploaded files (File objects)
 const fileInstanceSchema = z.custom<File>((val) => val instanceof File, { message: '유효한 파일이 아닙니다' });
 
@@ -23,7 +16,6 @@ export const CreateNoticeRequestSchema = z.object({
     showFlag: z.string().min(1, '활성 플래그는 필수입니다'),
     content: z
         .string()
-        .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
         .refine((val) => val.length > 0, {
             message: '약관 내용은 필수 입력 항목입니다',
         }),
@@ -38,7 +30,6 @@ export const UpdateNoticeRequestSchema = z.object({
     showFlag: z.string().min(1, '활성 플래그는 필수입니다'),
     content: z
         .string()
-        .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
         .refine((val) => val.length > 0, {
             message: '약관 내용은 필수 입력 항목입니다',
         }),

@@ -5,6 +5,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
+import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -92,7 +93,6 @@ const SurveyManager = () => {
 
     const [refreshKey, setRefreshKey] = useState(0);
 
-    const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
@@ -652,16 +652,15 @@ const SurveyManager = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        setResetfilters(true);
+        fixedFilters.activeFlag = '';
+        fixedFilters.category = '';
+        setPage(1);
         fetchSurveyData(page);
     };
 
     useEffect(() => {
-        if (resetfilters) {
-            fetchSurveyData(page);
-            setResetfilters(false);
-        }
-    }, [resetfilters]);
+        fetchSurveyData(page);
+    }, [page, fixedFilters.activeFlag, fixedFilters.category]);
 
     const columns = [
         {
@@ -750,26 +749,31 @@ const SurveyManager = () => {
         <>
             <div className="panel mt-0">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openAddDialog} />}>
-                    <SelectFilter
+                    <ButtonFilter
                         label="구분"
                         value={filters.category}
-                        options={[{ codeId: '', codeKrName: '전체' }, ...surveyCategory].map((item) => ({ label: item.codeKrName, value: item.codeId }))}
+                        options={[
+                            { label: '전체', value: '' },
+                            ...surveyCategory.map((item) => ({ label: item.codeKrName, value: item.codeId })),
+                        ]}
                         onChange={(value) => {
+                            setPage(1);
                             setFilters({ ...filters, category: value });
                             fixedFilters.category = value;
                         }}
-                        onChangeComplete={() => fetchSurveyData(page)}
+                        // onChangeComplete={() => fetchSurveyData(page)}
                     />
 
-                    <SelectFilter
+                    <ButtonFilter
                         label="활성 여부"
                         value={filters.activeFlag}
-                        options={activeflags.map((item) => ({ label: item.title, value: item.accessor }))}
+                        options={[...activeflags.map((item) => ({ label: item.title, value: item.accessor }))]}
                         onChange={(value) => {
+                            setPage(1);
                             setFilters({ ...filters, activeFlag: value });
                             fixedFilters.activeFlag = value;
                         }}
-                        onChangeComplete={() => fetchSurveyData(page)}
+                        // onChangeComplete={() => fetchSurveyData(page)}
                     />
 
                     <TextFilter label="설문명" value={filters.surveyName} onChange={(value) => setFilters({ ...filters, surveyName: value })} placeholder="설문명 입력" onKeyPress={handleKeyPress} />

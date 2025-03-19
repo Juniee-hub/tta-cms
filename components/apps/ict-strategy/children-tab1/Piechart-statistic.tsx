@@ -7,6 +7,7 @@ import { DataReport, Purpose, UserActivity, VisitorAffiliation } from '@/types/i
 import { FIXED_COLORS } from '@/components/common/color/color';
 import DatePicker from '@/components/common/datepicker/date-picker';
 import { SecondaryFormButton } from '@/components/common/button/form';
+import { PieChartCsvDownloader } from '../common/csv-downloader';
 
 interface ComponentsTab1PieChartProps {
     task: string;
@@ -283,7 +284,7 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                     </div>
                 </div>
                 <div className="mt-4 flex justify-center gap-2">
-                    <SecondaryFormButton type="button" text="CSV 다운로드" onClick={handleCSVDownload} />
+                    <PieChartCsvDownloader title={title} useType={useType} today={today.toISOString().split('T')[0]} />
                     {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
                     <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                 </div>
