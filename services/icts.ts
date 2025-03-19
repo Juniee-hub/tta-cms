@@ -586,6 +586,11 @@ export const useApiPortals = () => {
         return postData<PopularityEntrys[]>('/api/v1/strategy/cms/statistics/get-popularity-entrys', request);
     };
 
+    // 표준구조모델 > 방문자 목적 엑셀 다운로드
+    const getPurposeCsv = async (type: string, date: string): Promise<Blob> => {
+        const url = `/api/v1/strategy/cms/statistics/get-purpose-csv?type=${type}&date=${date}`;
+        return getData<Blob>(url);
+    };
 
     // 전략 >> 코드 관리
     const postGetCodes = async (request: GetCodesRequest): Promise<Codes[]> => {
@@ -698,6 +703,7 @@ export const useApiPortals = () => {
         getVisitorAffiliation,
         getPurpose,
         getPopularityEntrys,
+        getPurposeCsv,
         postGetCodes,
         postGetCode,
         postCreateCode,

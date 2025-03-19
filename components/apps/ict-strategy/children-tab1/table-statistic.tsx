@@ -10,6 +10,7 @@ import Link from 'next/link';
 import React, { FC, Fragment, useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable';
+import { SecondaryFormButton } from '@/components/common/button/form';
 
 interface ViewProps {
     selectedEntry: GetPopularityEntryResponse;
@@ -20,7 +21,7 @@ const Tab1TableStatistic: React.FC = () => {
 
     const [StatisticData, setStatisticData] = useState<PopularityEntrys[]>([]);
 
-    const { getPopularityEntrys, getPopularityEntry } = useApiPortals();
+    const { getPopularityEntrys, getPopularityEntry, getPurposeCsv } = useApiPortals();
 
     const [useType, setUseType] = useState<string>('day');
 
@@ -60,9 +61,21 @@ const Tab1TableStatistic: React.FC = () => {
         }
     };
 
+    const downloadCsv = () => {
+        getPurposeCsv(useType, today.toISOString().split('T')[0]).then((res) => {
+            const fileName = useType === 'day' ? '일별 표준데이터 조회' : useType === 'month' ? '월별 표준데이터 조회' : '연별 표준데이터 조회';
+            const blob = new Blob([res], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${fileName} ${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+    }
+
     useEffect(() => {
         fetchPopularityEntrysData();
-    }, [useType]);
+    }, [useType, today]);
 
     useEffect(() => {
         if (selectedEntryId) {
@@ -168,11 +181,9 @@ const Tab1TableStatistic: React.FC = () => {
                 <div className="mt-6">
                     <DataTableWrapper columns={columns} data={StatisticData} paginationBool={false} />
 
-                    {/* <div className="mt-4 flex justify-center">
-                        <button type="button" className="tta-btn-primary tta-btn tta-btn--md">
-                            데이터 다운로드
-                        </button>
-                    </div> */}
+                    <div className="mt-4 flex justify-center">
+                        <SecondaryFormButton text="데이터 다운로드" onClick={downloadCsv} />
+                    </div>
                 </div>
             </div>
 

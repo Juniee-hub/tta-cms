@@ -268,10 +268,12 @@ export const FormField = {
                 ? {
                       HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
                       ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                      Width: '100%',
                   }
                 : {
                       HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/web-editor',
                       ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                      Width: '100%',
                   };
 
         // if you this func, "HTML" and "TEXT" not open in Editor
@@ -279,7 +281,7 @@ export const FormField = {
         //     let previousContent = '';
         //     // Function to capture value on changes
         //     const handleValueChange = () => {
-        //         const content = (window as any).DEXT5?.getBodyValue('content');
+        //         const content = (window as any).DEXT5?.getBodyValue(editorConfig.id);
         //         if (content !== previousContent && setValue) {
         //             previousContent = content;
         //             setValue(editorConfig.id, removeHtmlTags(content));
@@ -312,7 +314,7 @@ export const FormField = {
             if (!isEditorReady || !setValue) return;
 
             try {
-                const editorContent = (window as any).DEXT5.getBodyValue('content') || '';
+                const editorContent = (window as any).DEXT5.getBodyValue(editorConfig.id) || '';
                 setValue(editorConfig.id, removeHtmlTags(editorContent));
             } catch (error) {
                 console.error('DEXT5 editor error:', error);
@@ -345,14 +347,6 @@ export const FormField = {
                                 className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${readOnly ? FormColor.readOnlyColor : ''}`}
                                 style={{ minHeight: '12rem' }}
                                 dangerouslySetInnerHTML={{
-                                    // __html: editorConfig?.initData?
-                                    // .replace(
-                                    //     /src="\/api\/v1\/cnsut\/web-editor\/image/g,
-                                    //     `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
-                                    // ).replace(
-                                    //     /src="\/api\/v1\/portal\/web-editor\/image/g,
-                                    //     `src="${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/portal/web-editor/image`
-                                    // ) || '',
                                     __html: editorConfig?.initData || '',
                                 }}
                             />
