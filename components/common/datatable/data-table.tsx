@@ -27,25 +27,38 @@ const DataTableWrapper = <T extends object>({
 }: DataTableWrapperProps<T>) => {
     return (
         <div className={div_classname} style={div_style}>
-            <DataTable<T>
-                className="table-hover whitespace-nowrap"
-                withTableBorder
-                withColumnBorders
-                // striped
-                highlightOnHover
-                records={data}
-                columns={columns}
-                minHeight={250}
-                {...(paginationBool && {
-                    totalRecords: totalRecords,
-                    recordsPerPage: pageSize,
-                    page: page,
-                    onPageChange: onPageChange,
-                    noRecordsText: noRecordsText,
-                    paginationWithEdges: true,
-                    paginationActiveBackgroundColor: 'blue',
-                })}
-            />
+            {data.length > 0 ? (
+                <DataTable<T>
+                    className="table-hover whitespace-nowrap"
+                    withTableBorder
+                    withColumnBorders
+                    highlightOnHover
+                    records={data}
+                    columns={columns}
+                    minHeight={250}
+                    {...(paginationBool && {
+                        totalRecords: totalRecords,
+                        recordsPerPage: pageSize,
+                        page: page,
+                        onPageChange: onPageChange,
+                        paginationWithEdges: true,
+                        paginationActiveBackgroundColor: 'blue',
+                    })}
+                />
+            ) : (
+                <div className="overflow-hidden">
+                    <div className="bg-[#F6F8FA] p-3 font-semibold flex">
+                        {columns.map((col) => (
+                            <div key={col.accessor as string} className="flex-1 text-center">
+                                {col.title}
+                            </div>
+                        ))}
+                    </div>
+                    <div className="p-4 text-center text-gray-500">
+                        {noRecordsText}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
