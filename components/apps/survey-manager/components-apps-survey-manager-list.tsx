@@ -340,6 +340,7 @@ const SurveyManager = () => {
                         multiYn: q.multiYn || 'N',
                         satisfactionLv: q.satisfactionLv || 0,
                         etcYnId: q.options?.find((o) => o.content === '기타 답변')?.optionId || null,
+                        deletableFlag: q.deletableFlag || 'N',
                     })),
                 };
                 setSurveyDetail(formattedResponse);
@@ -956,10 +957,14 @@ const SurveyManager = () => {
                                                                                 <p className="mt-1 text-sm text-red-500">{errors[`questions[${question.questionNum - 1}].content`]}</p>
                                                                             )}
                                                                         </div>
-                                                                        {surveyDetail.updatableFlag === 'Y' && (
+                                                                        {(surveyDetail.updatableFlag === 'Y' && question.deletableFlag === 'Y') ? (
                                                                             <button type="button" className="text-red-500 hover:underline md:pt-2" onClick={() => deleteQuestion(question.questionNum)}>
                                                                                 X
                                                                             </button>
+                                                                        ) : (
+                                                                            <div className="text-red-500 hover:underline md:pt-2">
+                                                                                &nbsp;&nbsp;
+                                                                            </div>
                                                                         )}
                                                                     </div>
 
@@ -976,7 +981,7 @@ const SurveyManager = () => {
                                                                                             value={option.codeId}
                                                                                             checked={question.type === option.codeId}
                                                                                             onChange={(e) => handleQuestionChange(question.questionNum, 'type', option.codeId)}
-                                                                                            disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                            disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
                                                                                         />
                                                                                         <span className="tta-radio--checkmark"></span>
                                                                                     </label>
@@ -988,16 +993,19 @@ const SurveyManager = () => {
                                                                     {surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '만족도' && (
                                                                         <div className="mb-4 items-start gap-4 sm:flex">
                                                                             <label className="min-w-[6.25rem] shrink-0 pt-2">만족도 수준</label>
-                                                                            <div className="flex grow flex-col">
+                                                                            <div className="flex grow flex-col gap-4">
                                                                                 <select
                                                                                     className="form-select"
                                                                                     value={question.satisfactionLv ?? 5}
                                                                                     onChange={(e) => handleQuestionChange(question.questionNum, 'satisfactionLv', Number(e.target.value))}
-                                                                                    disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                    disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
                                                                                 >
                                                                                     <option value={5}>5</option>
                                                                                     <option value={10}>10</option>
                                                                                 </select>
+                                                                            </div>
+                                                                            <div className="text-red-500 hover:underline">
+                                                                                &nbsp;&nbsp;
                                                                             </div>
                                                                         </div>
                                                                     )}
@@ -1022,7 +1030,7 @@ const SurveyManager = () => {
                                                                                                         onChange={(e) => handleAnswerChange(question.questionNum, index, e.target.value)}
                                                                                                         placeholder={`선택지 ${index + 1}`}
                                                                                                     />
-                                                                                                    {surveyDetail.updatableFlag === 'Y' && (
+                                                                                                    {(surveyDetail.updatableFlag === 'Y' && question.deletableFlag === 'Y') ? (
                                                                                                         <button
                                                                                                             type="button"
                                                                                                             className="text-red-500 hover:underline"
@@ -1030,6 +1038,10 @@ const SurveyManager = () => {
                                                                                                         >
                                                                                                             X
                                                                                                         </button>
+                                                                                                    ) : (
+                                                                                                        <div className="text-red-500 hover:underline">
+                                                                                                            &nbsp;&nbsp;
+                                                                                                        </div>
                                                                                                     )}
                                                                                                 </div>
                                                                                                 {errors[`questions[${question.questionNum - 1}].options[${index}].content`] && (
@@ -1049,7 +1061,7 @@ const SurveyManager = () => {
                                                                                                 placeholder={`기타 답변`}
                                                                                                 disabled
                                                                                             />
-                                                                                            {surveyDetail.updatableFlag === 'Y' && (
+                                                                                            {(surveyDetail.updatableFlag === 'Y' && question.deletableFlag === 'Y') ? (
                                                                                                 <button
                                                                                                     type="button"
                                                                                                     className="text-red-500 hover:underline"
@@ -1057,26 +1069,34 @@ const SurveyManager = () => {
                                                                                                 >
                                                                                                     X
                                                                                                 </button>
+                                                                                            ) : (
+                                                                                                <div className="text-red-500 hover:underline">
+                                                                                                    &nbsp;&nbsp;
+                                                                                                </div>
                                                                                             )}
                                                                                         </div>
                                                                                     )}
-                                                                                    {surveyDetail.updatableFlag === 'Y' && (
-                                                                                        <SecondaryButton text="+ 답변 추가" onClick={() => addAnswer(question.questionNum)} />
+                                                                                    {!(surveyDetail.updatableFlag === 'Y' && question.deletableFlag === 'N') && (
+                                                                                        <div className="flex items-center gap-4">
+                                                                                            <SecondaryButton text="+ 답변 추가" onClick={() => addAnswer(question.questionNum)} />
+                                                                                        </div>
                                                                                     )}
                                                                                     <div className="mb-2 items-start gap-4 sm:flex">
                                                                                         <label className="">
                                                                                             <input
                                                                                                 type="checkbox"
-                                                                                                className={`form-checkbox disabled:cursor-not-allowed ${
-                                                                                                    question.etcYn === 'Y' && surveyDetail.updatableFlag === 'N'
-                                                                                                        ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                                        : ''
-                                                                                                }`}
+                                                                                                className={`form-checkbox 
+                                                                                                    disabled:cursor-not-allowed 
+                                                                                                    text-blue-500
+                                                                                                    checked:bg-blue-500 
+                                                                                                    checked:disabled:bg-gray-500 
+                                                                                                    checked:disabled:border-gray-500
+                                                                                                `}
                                                                                                 checked={question.etcYn === 'Y'}
-                                                                                                disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                                disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
                                                                                                 onChange={(e) => handleQuestionChange(question.questionNum, 'etcYn', e.target.checked ? 'Y' : 'N')}
                                                                                             />
-                                                                                            <span>기타 답변 (직접 입력) 추가</span>
+                                                                                            <span className="font-semibold">기타 답변 (직접 입력) 추가</span>
                                                                                         </label>
                                                                                     </div>
                                                                                 </div>
@@ -1092,13 +1112,15 @@ const SurveyManager = () => {
                                                                                     <label className="flex items-start">
                                                                                         <input
                                                                                             type="checkbox"
-                                                                                            className={`form-checkbox disabled:cursor-not-allowed ${
-                                                                                                question.multiYn === 'Y' && surveyDetail.updatableFlag === 'N'
-                                                                                                    ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                                    : ''
-                                                                                            }`}
+                                                                                            className={`form-checkbox 
+                                                                                                disabled:cursor-not-allowed 
+                                                                                                text-blue-500
+                                                                                                checked:bg-blue-500 
+                                                                                                checked:disabled:bg-gray-500 
+                                                                                                checked:disabled:border-gray-500
+                                                                                            `}
                                                                                             checked={question.multiYn === 'Y'}
-                                                                                            disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                            disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
                                                                                             onChange={(e) => handleQuestionChange(question.questionNum, 'multiYn', e.target.checked ? 'Y' : 'N')}
                                                                                         />
                                                                                         <span>복수 선택 허용</span>
@@ -1107,13 +1129,15 @@ const SurveyManager = () => {
                                                                                 <label className="flex items-start">
                                                                                     <input
                                                                                         type="checkbox"
-                                                                                        className={`form-checkbox disabled:cursor-not-allowed ${
-                                                                                            question.requiredYn === 'Y' && surveyDetail.updatableFlag === 'N'
-                                                                                                ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                                : ''
-                                                                                        }`}
+                                                                                        className={`form-checkbox 
+                                                                                            disabled:cursor-not-allowed 
+                                                                                            text-blue-500
+                                                                                            checked:bg-blue-500 
+                                                                                            checked:disabled:bg-gray-500 
+                                                                                            checked:disabled:border-gray-500
+                                                                                        `}
                                                                                         checked={question.requiredYn === 'Y'}
-                                                                                        disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                        disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
                                                                                         onChange={(e) => handleQuestionChange(question.questionNum, 'requiredYn', e.target.checked ? 'Y' : 'N')}
                                                                                     />
                                                                                     <span>필수 응답</span>

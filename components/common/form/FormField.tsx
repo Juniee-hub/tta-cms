@@ -202,7 +202,7 @@ export const FormField = {
                     {label}
                     {required && <RequiredMark />}
                 </label>
-                <div className="flex grow flex-col mt-2">
+                <div className="flex grow flex-col">
                     <input
                         className={`form-input ${error ? 'border-red-500' : ''} ${bgColor}`}
                         type={props.type}
@@ -325,7 +325,7 @@ export const FormField = {
             <>
                 {!readOnly ? (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
+                        <label className={`${minWidth} ${FormLabel}`} htmlFor={props.id}>
                             {label}
                             {required && <RequiredMark />}
                         </label>
@@ -338,7 +338,7 @@ export const FormField = {
                     </div>
                 ) : (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
+                        <label className={`${minWidth} ${FormLabel}`} htmlFor={props.id}>
                             {label}
                             {required && <RequiredMark />}
                         </label>

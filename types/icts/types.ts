@@ -522,6 +522,7 @@ export interface SurveyDetailOptions {
     requiredYn: string | null;
     multiYn: string | null;
     satisfactionLv: number | null;
+    deletableFlag: string;
 }
 
 export interface OptionDetail {
