@@ -1713,8 +1713,14 @@ const AppConsultManagerListTable = () => {
                                                         </div>
                                                     </form>
 
+                                                    <div className="mb-4 items-start justify-between gap-4">
+                                                        <label className="text-[17px] font-medium">
+                                                            자문일정
+                                                        </label>
+                                                    </div>
+
                                                     <DataTableWrapper 
-                                                        div_classname='h-[17rem]'
+                                                        div_classname='min-h-[1rem]'
                                                         columns={columns2}
                                                         data={cnsutSchedules}
                                                         totalRecords={cnsutSchedulesTotalRecords}

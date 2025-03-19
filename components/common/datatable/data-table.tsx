@@ -35,7 +35,7 @@ const DataTableWrapper = <T extends object>({
                     highlightOnHover
                     records={data}
                     columns={columns}
-                    minHeight={250}
+                    minHeight={170}
                     {...(paginationBool && {
                         totalRecords: totalRecords,
                         recordsPerPage: pageSize,
@@ -54,7 +54,7 @@ const DataTableWrapper = <T extends object>({
                             </div>
                         ))}
                     </div>
-                    <div className="p-4 text-center text-gray-500">
+                    <div className="p-4 text-center text-gray-500 text-lg">
                         {noRecordsText}
                     </div>
                 </div>
