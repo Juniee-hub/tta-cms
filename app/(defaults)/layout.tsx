@@ -9,11 +9,22 @@ import ScrollToTop from '@/components/layouts/scroll-to-top';
 // import Setting from '@/components/layouts/setting';
 import Sidebar from '@/components/layouts/sidebar';
 import Portals from '@/components/portals';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function DefaultLayout({ children }: { children: React.ReactNode }) {
     const [breadcrumbs, setBreadcrumbs] = useState<string[]>(['']);
-    const [activeMenuName, setActiveMenuName] = useState<string>('홈 (대시보드)');
+    const [activeMenuName, setActiveMenuName] = useState<string>(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('activeMenuName') || '홈 (대시보드)';
+        }
+        return '홈 (대시보드)';
+    });
+
+    useEffect(() => {
+        if (activeMenuName) {
+            localStorage.setItem('activeMenuName', activeMenuName);
+        }
+    }, [activeMenuName]);
 
     return (
         <>
