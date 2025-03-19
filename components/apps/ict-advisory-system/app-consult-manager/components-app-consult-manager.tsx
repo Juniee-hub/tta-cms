@@ -1258,15 +1258,15 @@ const AppConsultManagerListTable = () => {
                                                                             <div className="w-full flex-1">
                                                                                 <div className="divide-y border-b">
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">문서번호</div>
+                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">문서번호</div>
                                                                                         <div className="col-span-4 p-2">{cnsutAppDetail?.cnsutDocumentNumber || ''}</div>
                                                                                     </div>
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">신청목적</div>
+                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">신청목적</div>
                                                                                         <div className="col-span-4 p-2">{cnsutAppDetail?.applicationTitle || ''}</div>
                                                                                     </div>
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">자문내용구분</div>
+                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">자문내용구분</div>
                                                                                         <div className="col-span-4 p-2">
                                                                                             {[
                                                                                                 {
@@ -1294,7 +1294,7 @@ const AppConsultManagerListTable = () => {
                                                                                         </div>
                                                                                     </div>
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">기술구분</div>
+                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">기술구분</div>
                                                                                         <div className="col-span-4 p-2">
                                                                                             {[
                                                                                                 {
@@ -1322,7 +1322,7 @@ const AppConsultManagerListTable = () => {
                                                                                         </div>
                                                                                     </div>
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">세부기술구분</div>
+                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">세부기술구분</div>
                                                                                         <div className="col-span-4 p-2">
                                                                                             {[
                                                                                                 {
@@ -1370,7 +1370,7 @@ const AppConsultManagerListTable = () => {
 
                                                                                 <div className="divide-y">
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 flex items-center border-r bg-gray-100 p-2 font-bold">신청사항</div>
+                                                                                        <div className="col-span-1 flex items-center border-r bg-gray-100 p-2 font-medium">신청사항</div>
                                                                                         <div className="col-span-4 p-0">
                                                                                             <div className="divide-y">
                                                                                                 {[
@@ -1393,7 +1393,7 @@ const AppConsultManagerListTable = () => {
                                                                                                     { label: '관련하여 추진중인 정부사업', value: cnsutAppDetail?.ongoingGovProjects || '' },
                                                                                                 ].map(({ label, value }, index) => (
                                                                                                     <div key={index} className="grid grid-cols-4">
-                                                                                                        <div className="col-span-1 border-r bg-gray-50 p-2 font-bold">{label}</div>
+                                                                                                        <div className="col-span-1 border-r bg-gray-50 p-2 font-medium">{label}</div>
                                                                                                         <div className="col-span-3 p-2">{value}</div>
                                                                                                     </div>
                                                                                                 ))}
@@ -1404,7 +1404,7 @@ const AppConsultManagerListTable = () => {
 
                                                                                 <div className="divide-y border-t">
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-bold">자문 전문가</div>
+                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">자문 전문가</div>
                                                                                         {/* <div className="col-span-4 p-2">{cnsutAppDetail?.expertNm || '아직 전문가가 없습니다'}</div> */}
                                                                                         <div className="col-span-4 p-2">
                                                                                             {cnsutAppDetail?.directInput
@@ -1563,10 +1563,10 @@ const AppConsultManagerListTable = () => {
                                                             <div className="border" ref={contentRef}>
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     <div className="flex">
-                                                                        {/* <div className="flex w-28 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div> */}
+                                                                        {/* <div className="flex w-28 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div> */}
                                                                         <div className="w-full flex-1">
                                                                             <div className="grid grid-cols-5 divide-x">
-                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-bold">기업현황</div>
+                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">기업현황</div>
                                                                                 <div className="col-span-4 divide-y">
                                                                                     {[
                                                                                         { label: '기업명', value: cnsutCompDetail?.compName || '' },
@@ -1578,7 +1578,7 @@ const AppConsultManagerListTable = () => {
                                                                                         { label: '주소', value: cnsutCompDetail?.addr || '' },
                                                                                     ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
-                                                                                            <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                            <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                             <div className="col-span-4 p-2">{value}</div>
                                                                                         </div>
                                                                                     ))}
@@ -1586,10 +1586,10 @@ const AppConsultManagerListTable = () => {
                                                                             </div>
 
                                                                             <div className="grid grid-cols-5 divide-x border-t">
-                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-bold">대표담당자</div>
+                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">대표담당자</div>
                                                                                 <div className="col-span-4 divide-y">
                                                                                     <div className="flex">
-                                                                                        <div className="flex w-24 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-bold">
+                                                                                        <div className="flex w-24 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-medium">
                                                                                             인적사항
                                                                                         </div>
                                                                                         <div className="col-span-4 w-full flex-grow divide-y">
@@ -1612,14 +1612,14 @@ const AppConsultManagerListTable = () => {
                                                                                                 { label: 'E-mail', value: `${cnsutCompDetail?.emailHead}@${cnsutCompDetail?.emailTail}` || '' },
                                                                                             ].map(({ label, value }, index) => (
                                                                                                 <div key={index} className="flex items-center">
-                                                                                                    <div className="w-24 flex-shrink-0 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                                    <div className="w-24 flex-shrink-0 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                                     <div className="col-span-5 p-2">{value}</div>
                                                                                                 </div>
                                                                                             ))}
                                                                                         </div>
                                                                                     </div>
                                                                                     <div className="flex items-stretch">
-                                                                                        <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-bold">
+                                                                                        <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">
                                                                                             제품/서비스 설명자료
                                                                                         </div>
                                                                                         <div className="w-full p-2">
@@ -1844,7 +1844,7 @@ const AppConsultManagerListTable = () => {
                                                 required
                                             />
 
-                                            <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                            <div className="mb-4 items-start justify-start gap-4 sm:flex">
                                                 <label className={`min-w-[6.25rem] ${FormLabel}`}>
                                                     자문시간
                                                     <span className="ml-1 text-red-500">*</span>
@@ -2023,7 +2023,7 @@ const AppConsultManagerListTable = () => {
                                     <>
                                         <div className="space-y-6 pt-4">
                                             <div>
-                                                <h3 className="mb-4 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
+                                                <h3 className="mb-4 font-medium">1. 추천 전문가 목록에서 선택하기</h3>
                                                 <div className="mb-4 flex justify-end gap-2">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
@@ -2077,7 +2077,7 @@ const AppConsultManagerListTable = () => {
                                             </div>
 
                                             <div>
-                                                <h3 className="mb-4 font-bold">2. 전체 전문가 목록에서 선택하기</h3>
+                                                <h3 className="mb-4 font-medium">2. 전체 전문가 목록에서 선택하기</h3>
                                                 <div className="mb-4 flex justify-end gap-2">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"

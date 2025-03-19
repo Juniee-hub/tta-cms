@@ -350,7 +350,7 @@ const CompanyListTable = () => {
                                                 <div className="border">
                                                     <div className="grid grid-cols-1 divide-y">
                                                         <div className="flex">
-                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-bold">신청사항</div>
+                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-medium">신청사항</div>
                                                             <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     {[
@@ -368,7 +368,7 @@ const CompanyListTable = () => {
                                                                         },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
-                                                                            <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                            <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                             <div
                                                                                 className="flex-1 whitespace-pre-line break-words p-2"
                                                                                 style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
@@ -381,7 +381,7 @@ const CompanyListTable = () => {
                                                             </div>
                                                         </div>
                                                         <div className="flex">
-                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
+                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div>
                                                             <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-y break-keep">
                                                                     {[
@@ -401,7 +401,7 @@ const CompanyListTable = () => {
                                                                         { label: '관련하여 추진중인 정부사업', value: cnsutDetail?.ongoingGovProjects || '' },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
-                                                                            <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                            <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                             <div
                                                                                 className="flex-1 whitespace-pre-line break-words p-2"
                                                                                 style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
@@ -414,7 +414,7 @@ const CompanyListTable = () => {
                                                             </div>
                                                         </div>
                                                         <div className="flex">
-                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-bold">자문전문가</div>
+                                                            <div className="flex w-48 items-center border-r bg-gray-100 p-2 font-medium">자문전문가</div>
                                                             <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     {[
@@ -426,7 +426,7 @@ const CompanyListTable = () => {
                                                                         },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
-                                                                            <div className="w-72 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                            <div className="w-72 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                             <div className="flex-1 p-2">{value}</div>
                                                                         </div>
                                                                     ))}
@@ -435,7 +435,7 @@ const CompanyListTable = () => {
                                                         </div>
 
                                                         <div className="flex">
-                                                            <div className="w-48 border-r bg-gray-100 p-2 font-bold">중단사유</div>
+                                                            <div className="w-48 border-r bg-gray-100 p-2 font-medium">중단사유</div>
                                                             <div className="col-span-4 p-2">
                                                                 <p>{cnsutDetail?.interruptReason || ''}</p>
                                                             </div>

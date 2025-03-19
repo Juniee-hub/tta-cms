@@ -97,6 +97,11 @@ const ConsultScheduleListTable = () => {
     const [recognizedExpertsList, setRecognizedExpertsList] = useState<RecognizedExperts[]>([]); //추천 전문가 리스트, 수정필요.
     const [totalRecordsRecognizedExpertsList, setTotalRecordsRecognizedExpertsList] = useState(0);
 
+    const [pageSchedulesDetail, setPageSchedulesDetail] = useState(1);
+    const PAGE_SIZES_SCHEDULES_DETAIL = [10, 20, 30, 50, 100];
+    const [pageSizeSchedulesDetail, setPageSizeSchedulesDetail] = useState(PAGE_SIZES_SCHEDULES_DETAIL[0]);
+    const [totalRecordsSchedulesDetail, setTotalRecordsSchedulesDetail] = useState(0);
+
     const [selectedExpert, setSelectedExpert] = useState<TotalExperts | RecognizedExperts | null>(null);
 
     const [statistics, setStatistics] = useState<GetSchedulesStatisticsResponse | null>(null);
@@ -392,9 +397,14 @@ const ConsultScheduleListTable = () => {
         setMonth(getMonth(now));
     };
 
-    const handleSetSelectedDate = (dateInfo: DateSelectArg) => {
+    const handleSetSelectedDate = async (dateInfo: DateSelectArg) => {
+        await fetchSchedulesDetailData(dateInfo.startStr);
         setSelectedDate(dateInfo.start);
-        fetchSchedulesDetailData(dateInfo.startStr);
+        setModal2(true);
+    };
+
+    const handleSetSelectedDate2 = async (date: string) => {
+        await fetchSchedulesDetailData(date);
         setModal2(true);
     };
 
@@ -798,6 +808,45 @@ const ConsultScheduleListTable = () => {
         },
     ] as DataTableColumn<SelectCompCnsts>[];
 
+    const columns6 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'compNm',
+            title: '기업명',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'summary',
+            title: '내용 요약',
+            width: 350,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.summary}</div>,
+        },
+        {
+            accessor: 'startDate',
+            title: '자문일정',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">
+                {row.startDate.split('T')[0]}
+                <br />
+                {row.startTime} ~ {row.endTime}
+            </div>,
+        },
+        // {
+        //     accessor: 'place',
+        //     title: '자문장소',
+        //     width: 100,
+        //     textAlign: 'center',
+        // },
+    ] as DataTableColumn<SchedulesDetails>[];
+
     return (
         <div>
             <div className="panel mb-5">
@@ -904,6 +953,10 @@ const ConsultScheduleListTable = () => {
                         select={(info) => {
                             handleSetSelectedDate(info);
                         }}
+                        eventClick={(info) => {
+                            const formattedDate = info.event.start ? info.event.start.toISOString().split('T')[0] : '';
+                            handleSetSelectedDate2(formattedDate);
+                        }}
                         showNonCurrentDates={true}
                         eventBackgroundColor="#808080"
                         eventBorderColor="#e5e7eb"
@@ -961,38 +1014,42 @@ const ConsultScheduleListTable = () => {
                                             setSchedulesDetail([]);
                                         }}
                                     />
-                                    <ModalTitle title="자문일정 상세" />
-                                    <>
-                                        {/* {' '} */}
-                                        <div className="pt-4">
-                                            <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div>
-                                            {/* <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1> */}
-                                            <table className="w-full table-auto border-collapse border bg-white">
-                                                <thead>
-                                                    <tr className="bg-gray-200">
-                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">기업명</th>
-                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">내용 요약</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {schedulesDetail.length > 0 ? (
-                                                        schedulesDetail.map((schedule, index) => (
-                                                            <tr key={index}>
-                                                                <td className="border px-4 py-2 text-center">{schedule.compNm}</td>
-                                                                <td className="border px-4 py-2 text-left">{schedule.summary}</td>
-                                                            </tr>
-                                                        ))
-                                                    ) : (
-                                                        <tr>
-                                                            <td colSpan={2} className="border px-4 py-2 text-center">
-                                                                자문일정이 없습니다.
-                                                            </td>
+                                    <ModalTitle title="자문일정 정보 요약" />
+
+                                    <DataTableWrapper
+                                        data={schedulesDetail}
+                                        columns={columns6}
+                                        totalRecords={totalRecordsSchedulesDetail}
+                                        page={pageSchedulesDetail}
+                                        pageSize={pageSizeSchedulesDetail}
+                                        onPageChange={(p) => setPageSchedulesDetail(p)}
+                                    />
+                                    {/* <>
+                                        <table className="w-full table-auto border-collapse border bg-white">
+                                            <thead>
+                                                <tr className="bg-gray-200">
+                                                    <th className="border border-gray-600 bg-gray-200 px-4 py-2">기업명</th>
+                                                    <th className="border border-gray-600 bg-gray-200 px-4 py-2">내용 요약</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {schedulesDetail.length > 0 ? (
+                                                    schedulesDetail.map((schedule, index) => (
+                                                        <tr key={index}>
+                                                            <td className="border px-4 py-2 text-center">{schedule.compNm}</td>
+                                                            <td className="border px-4 py-2 text-left">{schedule.summary}</td>
                                                         </tr>
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </>
+                                                    ))
+                                                ) : (
+                                                    <tr>
+                                                        <td colSpan={2} className="border px-4 py-2 text-center">
+                                                            자문일정이 없습니다.
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </> */}
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>

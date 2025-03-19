@@ -202,7 +202,7 @@ export const FormField = {
                     {label}
                     {required && <RequiredMark />}
                 </label>
-                <div className="flex grow flex-col mt-2">
+                <div className="flex grow flex-col">
                     <input
                         className={`form-input ${error ? 'border-red-500' : ''} ${bgColor}`}
                         type={props.type}

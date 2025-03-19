@@ -428,22 +428,22 @@ const ComponentsCorporateManager = () => {
                                                 </colgroup>
                                                 <tbody>
                                                     <tr>
-                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-center">
+                                                        <th rowSpan={4} className="border-r bg-gray-100 px-4 text-center font-medium">
                                                             기업 정보
                                                         </th>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">기관명</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">기관명</th>
                                                         <td>{compManager?.compName}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">사업자등록번호</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">사업자등록번호</th>
                                                         <td>{compManager?.compNum || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">대표자</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">대표자</th>
                                                         <td>{compManager?.ceoName || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">설립연도</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">설립연도</th>
                                                         <td>{compManager?.estbYear || '-'}</td>
                                                     </tr>
 
@@ -451,24 +451,24 @@ const ComponentsCorporateManager = () => {
                                                         <th rowSpan={7} className="border-r bg-gray-100 px-4 text-center">
                                                             담당자 정보
                                                         </th>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 성명</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 성명</th>
                                                         <td>{compManager?.name || '-'}</td>
                                                     </tr>
 
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 부서</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 부서</th>
                                                         <td>{compManager?.department || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 연락처</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 연락처</th>
                                                         <td>{`${compManager?.phoneHead}-${compManager?.phoneMid}-${compManager?.phoneTail}`}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">담당자 이메일</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 이메일</th>
                                                         <td>{`${compManager?.emailHead}@${compManager?.emailTail}`}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">활동상태</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">활동상태</th>
                                                         <td>{compManager?.activeStatusNm || '-'}</td>
                                                     </tr>
                                                 </tbody>

@@ -604,80 +604,80 @@ const EnterpriseListTable = () => {
                                                 </colgroup>
                                                 <tbody>
                                                     <tr>
-                                                        <th rowSpan={10} className="border-r bg-gray-100 px-4 text-left">
+                                                        <th rowSpan={10} className="border-r bg-gray-100 px-4 text-left font-medium">
                                                             기업 정보
                                                         </th>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">기업명</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">기업명</th>
                                                         <td>{compApp?.compName || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">사업자등록번호</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">사업자등록번호</th>
                                                         <td>{compApp?.compNum || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">대표자</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">대표자</th>
                                                         <td>{compApp?.ceoName || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">설립연도</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">설립연도</th>
                                                         <td>{compApp?.estbYear || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">상시종업원수</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">상시종업원수</th>
                                                         <td>{compApp?.employeeStatusNm || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">주요제품/서비스</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">주요제품/서비스</th>
                                                         <td>{compApp?.service || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">홈페이지</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">홈페이지</th>
                                                         <td>{compApp?.url || ''}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">우편번호</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">우편번호</th>
                                                         <td>{compApp?.zipCode || ''}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">주소</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">주소</th>
                                                         <td>{compApp?.addr || ''}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">사업자등록증</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">사업자등록증</th>
                                                         <td>
                                                             {' '}
                                                             <Image src="/assets/images/image2.png" alt="사업자등록증" className="object-cover" width={129} height={195} />
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-left">
+                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-left font-medium">
                                                             담당자 정보
                                                         </th>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">ID</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">ID</th>
                                                         <td>{compApp?.memberId || ''}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">이름</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">이름</th>
                                                         <td>{compApp?.name || ''}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">부서</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">부서</th>
                                                         <td>{compApp?.department || ''}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">직위</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">직위</th>
                                                         <td>{compApp?.position || ''}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">유선전화</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">유선전화</th>
                                                         <td>{`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">휴대전화</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">휴대전화</th>
                                                         <td>{`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">이메일 주소</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">이메일 주소</th>
                                                         <td>{compApp?.email || ''}</td>
                                                     </tr>
                                                 </tbody>

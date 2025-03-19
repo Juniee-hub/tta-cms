@@ -837,7 +837,7 @@ const AppConsultResultManagerListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleCloseAppDetail} />
-                                    <ModalTitle className="mb-4 text-heading-md font-bold" title="자문결과관리" />
+                                    <ModalTitle className="mb-4 text-heading-md font-medium" title="자문결과관리" />
 
                                     <TabGroup className="">
                                         <div className="overflow-x-auto">
@@ -867,7 +867,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 <div className="border" ref={contentRef}>
                                                                     <div className="grid grid-cols-1 divide-y">
                                                                         <div className="flex">
-                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">신청사항</div>
+                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">신청사항</div>
                                                                             <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-1 divide-y">
                                                                                     {[
@@ -890,7 +890,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                         },
                                                                                     ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
-                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                             <div className="flex-1 p-2">{value}</div>
                                                                                         </div>
                                                                                     ))}
@@ -899,7 +899,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         </div>
 
                                                                         <div className="flex">
-                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
+                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div>
                                                                             <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[
@@ -921,7 +921,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                         { label: '관련하여 추진중인 정부사업', value: cnsutApplicationForm?.ongoingGovProjects || '' },
                                                                                     ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
-                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                             <div className="flex-1 p-2">{value}</div>
                                                                                         </div>
                                                                                     ))}
@@ -929,12 +929,12 @@ const AppConsultResultManagerListTable = () => {
                                                                             </div>
                                                                         </div>
                                                                         <div className="flex">
-                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">자문전문가</div>
+                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">자문전문가</div>
                                                                             <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[{ label: '자문전문가', value: cnsutApplicationForm?.expertList || '' }].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
-                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                             <div className="flex-1 p-2">{value.length > 0 ? value.map((expert) => expert.expertNm).join(', ') : '-'}</div>
                                                                                         </div>
                                                                                     ))}
@@ -942,7 +942,7 @@ const AppConsultResultManagerListTable = () => {
                                                                             </div>
                                                                         </div>
                                                                         <div className="flex">
-                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">기업정보</div>
+                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div>
                                                                             <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[
@@ -955,7 +955,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                         { label: '주소', value: `${cnsutApplicationForm?.addr || ''} ${cnsutApplicationForm?.addrDetail || ''}` },
                                                                                     ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
-                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                             <div className="flex-1 p-2">{value}</div>
                                                                                         </div>
                                                                                     ))}
@@ -963,7 +963,7 @@ const AppConsultResultManagerListTable = () => {
                                                                             </div>
                                                                         </div>
                                                                         <div className="flex">
-                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">
+                                                                            <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">
                                                                                 대표담당자 <br /> 인적사항
                                                                             </div>
                                                                             <div className="w-full flex-1">
@@ -1000,7 +1000,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                         }, // 수정필요. 다운로드가 필요할 듯함
                                                                                     ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
-                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                             <div className="flex-1 p-2">{value}</div>
                                                                                         </div>
                                                                                     ))}
@@ -1025,7 +1025,7 @@ const AppConsultResultManagerListTable = () => {
                                                             <div className="border" ref={contentRef}>
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     <div className="flex">
-                                                                        <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">전문가정보</div>
+                                                                        <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">전문가정보</div>
                                                                         <div className="w-full flex-1">
                                                                             <div className="grid grid-cols-1 divide-y">
                                                                                 {[
@@ -1049,7 +1049,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                     { label: 'E-mail', value: `${cnsutExpertsRslt?.emailHead || ''}@${cnsutExpertsRslt?.emailTail || ''}` },
                                                                                 ].map(({ label, value }, index) => (
                                                                                     <div key={index} className="flex">
-                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                         <div className="flex-1 p-2">{value}</div>
                                                                                     </div>
                                                                                 ))}
@@ -1058,7 +1058,7 @@ const AppConsultResultManagerListTable = () => {
                                                                     </div>
 
                                                                     <div className="flex">
-                                                                        <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">자문활동 개요</div>
+                                                                        <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">자문활동 개요</div>
                                                                         <div className="w-full flex-1">
                                                                             <div className="grid grid-cols-1 divide-y break-keep">
                                                                                 {[
@@ -1145,7 +1145,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                     { label: '자문성과', value: cnsutExpertsRslt?.etcRslt || '' },
                                                                                 ].map(({ label, value }, index) => (
                                                                                     <div key={index} className="flex">
-                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                         <div className="flex-1 p-2">{value}</div>
                                                                                     </div>
                                                                                 ))}
@@ -1154,7 +1154,7 @@ const AppConsultResultManagerListTable = () => {
                                                                     </div>
 
                                                                     <div className="flex">
-                                                                        <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-bold">
+                                                                        <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">
                                                                             자문료 지급 <br />
                                                                             신청서
                                                                         </div>
@@ -1176,7 +1176,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                     },
                                                                                 ].map(({ label, value }, index) => (
                                                                                     <div key={index} className="flex">
-                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                         <div className="flex-1 p-2">{value}</div>
                                                                                     </div>
                                                                                 ))}
@@ -1277,7 +1277,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
-                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-bold">{label}</div>
+                                                                            <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                             <div className="flex-1 p-2">{value}</div>
                                                                         </div>
                                                                     ))}
@@ -1340,7 +1340,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         <>
                                                                             <div className="space-y-6 px-4 pt-4">
                                                                                 <div>
-                                                                                    <h1 className="text-center text-2xl font-bold">{cnsutSurvey?.title}</h1>
+                                                                                    <h1 className="text-center text-2xl font-medium">{cnsutSurvey?.title}</h1>
                                                                                 </div>
 
                                                                                 {cnsutSurvey?.surveyItems.map((surveyItem, index) => (
@@ -1365,6 +1365,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                                                 resItem.optionResNumber === itemIndex + 1
                                                                                                                         ).length > 0
                                                                                                                     }
+                                                                                                                    readOnly={true}
                                                                                                                 />
                                                                                                                 <span>{item.content}</span>
                                                                                                                 {item.content === '기타' && (
@@ -1394,6 +1395,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                     <input
                                                                                                         type="text"
                                                                                                         className="form-input mx-2 flex-1"
+                                                                                                        readOnly={true}
                                                                                                         value={
                                                                                                             cnsutResponse?.surveyResItemList.filter(
                                                                                                                 (resItem) => resItem.surveyItemId === surveyItem.surveyItemId
@@ -1524,7 +1526,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         <ModalTitle title="담당관리자 변경 이력" />
                                                                         <>
                                                                             <div className="pt-4">
-                                                                                <h1 className="mb-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1>
+                                                                                <h1 className="mb-6 text-center text-2xl font-medium">담당관리자 변경 이력</h1>
                                                                                 <DataTableWrapper
                                                                                     columns={columns}
                                                                                     data={cnsutChangeManager}

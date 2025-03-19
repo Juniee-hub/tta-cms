@@ -795,30 +795,30 @@ const ExpertListTable = () => {
                                                             </colgroup>
                                                             <tbody>
                                                                 <tr>
-                                                                    <th rowSpan={9} className="border-r bg-gray-100 px-4 text-center">
+                                                                    <th rowSpan={9} className="border-r bg-gray-100 px-4 text-center font-medium">
                                                                         기본 정보
                                                                     </th>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">유선전화</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">유선전화</th>
                                                                     <td>{`${expertApp?.phoneHead || ''} - ${expertApp?.phoneMid || ''} - ${expertApp?.phoneTail || ''}`}</td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">휴대폰</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">휴대폰</th>
                                                                     <td>{`${expertApp?.mobileHead || ''} - ${expertApp?.mobileMid || ''} - ${expertApp?.mobileTail || ''}`}</td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">현 근무처</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">현 근무처</th>
                                                                     <td>{expertApp?.currentWorkplace || ''}</td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">직위</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">직위</th>
                                                                     <td>{expertApp?.position || ''}</td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">전공분야</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">전공분야</th>
                                                                     <td className="whitespace-normal break-words">{expertApp?.majorField || ''}</td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">학력</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">학력</th>
                                                                     <td>
                                                                         {expertApp?.expertAppEduReqDTOList?.map((degree, index) => (
                                                                             <div key={`edu-${index}`} className="flex flex-col md:flex-row md:items-center">
@@ -836,7 +836,7 @@ const ExpertListTable = () => {
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">경력</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">경력</th>
                                                                     <td>
                                                                         {expertApp?.expertAppCareerReqDTOList?.map((career, index) => (
                                                                             <div key={`career-${index}`} className="flex flex-col md:flex-row md:items-center">
@@ -849,7 +849,7 @@ const ExpertListTable = () => {
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">전문가 기술분류</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">전문가 기술분류</th>
                                                                     <td>
                                                                         <div className="flex flex-col gap-2">
                                                                             {allMainCate
@@ -885,15 +885,15 @@ const ExpertListTable = () => {
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">자문가능분야</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">자문가능분야</th>
                                                                     <td className="whitespace-normal break-words">{expertApp?.cnsutAreas || ''}</td>
                                                                 </tr>
 
                                                                 <tr>
-                                                                    <th rowSpan={3} className="border-r bg-gray-100 px-4 text-center">
+                                                                    <th rowSpan={3} className="border-r bg-gray-100 px-4 text-center font-medium">
                                                                         승인 정보
                                                                     </th>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">승인여부</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">승인여부</th>
                                                                     <td>
                                                                         {[
                                                                             {
@@ -911,11 +911,11 @@ const ExpertListTable = () => {
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">등록일</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">등록일</th>
                                                                     <td>{expertApp?.createdDate ? new Date(expertApp.createdDate).toISOString().split('T')[0].replace(/-/g, '-') : '-'}</td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <th className="border-r bg-gray-100 px-4 text-left">승인일</th>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">승인일</th>
                                                                     <td>{expertApp?.approvalDate ? new Date(expertApp.approvalDate).toISOString().split('T')[0].replace(/-/g, '-') : '-'}</td>
                                                                 </tr>
                                                             </tbody>
@@ -941,7 +941,7 @@ const ExpertListTable = () => {
                                                                 { label: '구분', options: ['산업계', '학계', '연구소'], codes: [305, 306, 307], name: 'cate' },
                                                             ].map((item, idx) => (
                                                                 <div className="mb-4 h-10 items-center gap-4 sm:flex" key={idx}>
-                                                                    <label className="shrink-0 font-bold md:w-[6.25rem]">
+                                                                    <label className="shrink-0 font-medium md:w-[6.25rem]">
                                                                         {item.label}
                                                                         {item.name !== '' && <span className="ml-2 text-red-500">*</span>}
                                                                     </label>
