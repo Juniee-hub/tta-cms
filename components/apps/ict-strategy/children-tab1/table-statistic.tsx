@@ -267,16 +267,23 @@ const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
                             <th>제정년도</th>
                             <td>{selectedEntry?.acceptedYear}</td>
                         </tr>
+                        {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
+                            <tr>
+                                <th>표준성과정보</th>
+                                <td className="w-full max-w-0 overflow-x-auto">
+                                    <ResponsiveTable
+                                        columns={columns}
+                                        data={selectedEntry.studyInfoDTO}
+                                        horizontalClassName="notice-table modal-table "
+                                        verticalClassName="notice-table table-detail modal-table "
+                                        // thStyle=
+                                    />
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>
-
-            {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
-                <div className="gap-tta-krds-8 flex flex-col">
-                    <h3 className="subpage-sub-title">표준성과정보</h3>
-                    <ResponsiveTable columns={columns} data={selectedEntry.studyInfoDTO} horizontalClassName="notice-table modal-table" verticalClassName="notice-table table-detail modal-table" />
-                </div>
-            )}
         </div>
     );
 };

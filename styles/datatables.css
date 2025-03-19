@@ -27,15 +27,15 @@ table > thead > tr > th.mantine-187dsit {
 
 /* Bỏ border-right của cột cuối cùng */
 .datatables table tbody tr td:last-child {
-    @apply !border-r-0;
+    @apply !border-r-0 ;
 }
 
 /* Đảm bảo các ô header (th) cũng bỏ viền tương tự */
 .datatables table thead tr th:first-child {
-    @apply !border-l-0;
+    @apply !border-l-0 ;
 }
 .datatables table thead tr th:last-child {
-    @apply !border-r-0;
+    @apply !border-r-0 ;
 }
 table tr .mantine-Checkbox-root {
     @apply flex;
@@ -67,10 +67,10 @@ table tr .mantine-Checkbox-root {
     direction: rtl;
 }
 .mantine-Table-root[data-hover] tbody tr:hover {
-    @apply !bg-[#e0e6ed33] dark:!bg-[#1a2941]/40;
+    @apply !bg-[#e0e6ed33] dark:!bg-[#1a2941]/40 ;
 }
 .mantine-Table-root[data-striped] tbody tr:nth-of-type(odd) {
-    @apply bg-white-light/20 dark:!bg-[#1a2941]/40;
+    @apply bg-white-light/20 dark:!bg-[#1a2941]/40 ;
 }
 .datatables table {
     @apply font-nunito !text-black dark:!text-white-dark;
