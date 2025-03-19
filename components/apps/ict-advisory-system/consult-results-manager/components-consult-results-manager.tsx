@@ -1432,8 +1432,8 @@ const AppConsultResultManagerListTable = () => {
                                                             name="type"
                                                             error={errors.adminId?.message}
                                                             options={adminManagers.map((col) => ({
-                                                                label: col.memberId,
-                                                                value: col.name,
+                                                                label: col.name,
+                                                                value: col.memberId,
                                                             }))}
                                                             value={adminOpinionRequest.adminId}
                                                             onChange={(e) => {
@@ -1450,6 +1450,7 @@ const AppConsultResultManagerListTable = () => {
                                                                     fetchCnsutChangeManager(selectedCnsutResult?.cnsutId);
                                                                     setModal2(true);
                                                                 }}
+                                                                className = 'tta-btn tta-btn--md tta-btn-primary mb-4'
                                                             />
                                                         </div>
                                                         <FormField.TextArea
