@@ -8,6 +8,7 @@ import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ButtonFilter } from '@/components/common/search/button-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { toast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
@@ -39,6 +40,7 @@ const defaultValue = {
 
 const defaultFilters = {
     title: '',
+    activeFlag: '',
 };
 
 // 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
@@ -95,6 +97,7 @@ const TermsManagerListTable = () => {
     const handleSearch = () => {
         fixedFilters = {
             title: filters.title,
+            activeFlag: filters.activeFlag,
         };
 
         if (page === 1) {
@@ -126,6 +129,7 @@ const TermsManagerListTable = () => {
             siteCodeId: 2,
             searchType: searchType,
             keyword: keyword,
+            activeFlag: fixedFilters.activeFlag,
         };
 
         try {
@@ -294,6 +298,12 @@ const TermsManagerListTable = () => {
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
         {
+            accessor: 'activeFlag',
+            title: '표출여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'edit',
             title: '관리',
             width: 150,
@@ -317,6 +327,20 @@ const TermsManagerListTable = () => {
         <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openCreateModal} />}>
                 <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                <ButtonFilter
+                    label="표출여부"
+                    value={filters.activeFlag}
+                    options={[
+                        { label: '전체', value: '' },
+                        { label: '표출함', value: 'Y' },
+                        { label: '표출안함', value: 'N' },
+                    ]}
+                    onChange={(value) => {
+                        setFilters({ ...filters, activeFlag: value });
+                        fixedFilters.activeFlag = value;
+                    }}
+                    onChangeComplete={() => fetchPrivacys(searchtype, fixedFilters.title)}
+                />
             </SearchFilter>
 
             <DataTableWrapper data={privacys} columns={columns} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />

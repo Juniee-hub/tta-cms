@@ -134,6 +134,7 @@ export interface PrivacysRequest {
     siteCodeId: number;
     searchType: string; // e.g., "title"
     keyword: string; // Search keyword
+    activeFlag: string; // Search keyword
 }
 
 export interface PrivacyRequest {
