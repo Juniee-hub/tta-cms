@@ -142,15 +142,11 @@ const AnnouncementListTable = () => {
     });
 
     const onSubmit = handleSubmit(async (data) => {
-
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {
             setIsCreateModalOpen(true);
         }
-    }, (errors) => {
-        console.log('errors', errors);
-        console.log('formData', formData);
     });
 
     const handleInputChange = (e: any) => {
