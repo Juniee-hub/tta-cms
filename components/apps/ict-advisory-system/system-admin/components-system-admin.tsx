@@ -17,6 +17,7 @@ interface Code {
     codeId: number;
     upCodeId: number | null;
     codeName: string;
+    upCodeName: string;
     displayOrder: number;
     activeFlag: string;
     codeLevel: number;
@@ -26,6 +27,7 @@ interface Code {
 const defaultCreateFormData = {
     codeName: '',
     upCodeId: 0,
+    upCodeName: '',
     activeFlag: 'Y',
 }
 
@@ -42,6 +44,7 @@ export default function TreeMenu() {
 
     // 각 필드별 상태 추가
     const [upCodeId, setUpCodeId] = useState<number>(0);
+    const [upCodeName, setUpCodeName] = useState<string>('');
     const [codeId, setCodeId] = useState<string>('');
     const [codeName, setCodeName] = useState('');
     const [displayOrder, setDisplayOrder] = useState<string>('');
@@ -185,6 +188,7 @@ export default function TreeMenu() {
 
         setSelectedMenu(code);
         setUpCodeId(code.upCodeId || 0);
+        setUpCodeName(code.upCodeName || '');
         setCodeId(code.codeId.toString());
         setCodeName(code.codeName);
         setDisplayOrder(code.displayOrder.toString());
@@ -426,7 +430,23 @@ export default function TreeMenu() {
                                             }} 
                                             count={false} 
                                             required
+                                            readOnly
                                             error={mainErrors.upCodeId?.message}
+                                        />
+                                    </div>
+
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input 
+                                            label="상위코드명"
+                                            name="upCodeName" 
+                                            value={upCodeName} 
+                                            onChange={(e) => {
+                                                setUpCodeName(e.target.value)
+                                            }} 
+                                            count={false} 
+                                            required
+                                            readOnly
+                                            // error={mainErrors.upCodeName?.message}
                                         />
                                     </div>
 

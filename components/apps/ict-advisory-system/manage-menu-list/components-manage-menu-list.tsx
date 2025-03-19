@@ -65,7 +65,6 @@ export default function TreeMenu() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
     const [getFormData, setGetFormData] = useState(defaultGetFormData);
-    const [hasContentFlag, setHasContentFlag] = useState<string>('N');
     const toggleDropdown = useCallback((section: number) => {
         setOpenSections((prev) => ({
             ...prev,
@@ -161,10 +160,8 @@ export default function TreeMenu() {
     }, []);
 
     const handleSelectMenu = (menu: Menus) => {
-        setHasContentFlag('N');
 
         setSelectedMenu(menu);
-        setHasContentFlag(menu.contentFlag);
         toggleDropdown(menu.menuId);
         setCreateFormData({ ...createFormData, upMenuId: menu.menuId.toString() });
         setGetFormData({ ...getFormData, ...menu });
@@ -186,6 +183,11 @@ export default function TreeMenu() {
 
     const handleCreateMenu = async () => {
         if (!selectedMenu) return;
+
+        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
+                            (window as any).DEXT5.getBodyValue('createContent') : '';
+        createFormData.content = editorContent;
+
         
         try {
             const payload = {
@@ -211,7 +213,11 @@ export default function TreeMenu() {
 
     const handleUpdateMenu = async () => {
         if (!selectedMenu) return;
-        
+
+        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
+                            (window as any).DEXT5.getBodyValue('updateContent') : '';
+        getFormData.content = editorContent;
+
         try {
             const payload = {
                 menuId: getFormData.menuId,
@@ -438,6 +444,7 @@ export default function TreeMenu() {
                                                 }}
                                                 count={false}
                                                 required
+                                                readOnly
                                                 error={mainErrors.upMenuId?.message}
                                             />
                                         </div>
@@ -548,19 +555,18 @@ export default function TreeMenu() {
                                             />
                                         </div>
 
-                                        {hasContentFlag === 'Y' && (
-                                            <FormField.WebEditor
-                                                label="콘텐츠"
-                                                name="content"
-                                                value={getFormData.content || ''}
-                                                site="cnsut"
-                                                editorConfig={{
-                                                    id: 'content',
-                                                    initData: getFormData.content || '',
-                                                }}
-                                                error={mainErrors.content?.message}
-                                            />
-                                        )}
+                                        <FormField.WebEditor
+                                            key={getFormData.menuId}
+                                            label="콘텐츠"
+                                            name="updateContent"
+                                            value={getFormData.content || ''}
+                                            site="cnsut"
+                                            editorConfig={{
+                                                id: 'updateContent',
+                                                initData: getFormData.content || '',
+                                            }}
+                                            error={mainErrors.content?.message}
+                                        />
 
                                         <div className="mt-4 flex justify-end gap-2">
                                             <DeleteFormButton text="삭제" onClick={() => { setIsDeleteModalOpen(true) }} />
@@ -701,11 +707,11 @@ export default function TreeMenu() {
 
                                             <FormField.WebEditor
                                                 label="콘텐츠"
-                                                name="content"
+                                                name="createContent"
                                                 value={createFormData.content || ''}
                                                 site="cnsut"
                                                 editorConfig={{
-                                                    id: 'content',
+                                                    id: 'createContent',
                                                     initData: createFormData.content || '',
                                                 }}
                                                 error={registerErrors.content?.message}
