@@ -535,6 +535,7 @@ const DataRoomListTable = () => {
     // }, [mainCateId]);
 
     useEffect(() => {
+        formData.content = '';
         if (formData.mainCate === 366) {
             fetchGetCodeInfos(368, 'sub');
         } else if (formData.mainCate === 367) {

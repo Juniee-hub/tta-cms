@@ -11,7 +11,7 @@ export const handleUpdateContent = ({ setValue, setFormData, formData, parameter
     const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
                         (window as any).DEXT5.getBodyValue('content') : '';
     const validContent = editorContent
-        .replace(/<[^>]*>/g, '')
+        .replace(/<(?!img\s*\/?>|img\s+[^>]*src=[^>]*>)[^>]*>/g, '')
         .replace(/&nbsp;/g, '')
         .trim();
 

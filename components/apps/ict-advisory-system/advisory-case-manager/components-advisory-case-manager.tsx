@@ -20,6 +20,7 @@ import { Fragment, useEffect, useRef, useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { addBaseUrlToSrc } from '@/components/common/htmlContent/utils';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -812,6 +813,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 id: 'content',
                                                 initData: formData.content,
                                             }}
+                                            error={errors.content?.message}
                                         />
 
                                         <div className="mt-4 flex items-center justify-end gap-2">
@@ -826,7 +828,9 @@ const AdvisoryCaseManagerListTable = () => {
                                                     setPreviewModal(true);
                                                 }}
                                             />
-                                            {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                            {isEdit ? 
+                                                <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> : 
+                                                <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
 
                                         </div>
                                     </form>
