@@ -676,7 +676,7 @@ const ConsultScheduleListTable = () => {
             title: <div style={{ textAlign: 'center' }}>자문명</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.title}</div>,
         },
         {
             accessor: 'status',
@@ -701,7 +701,7 @@ const ConsultScheduleListTable = () => {
             title: '전문가 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
             accessor: 'techMainCateList',
@@ -729,7 +729,7 @@ const ConsultScheduleListTable = () => {
             title: '전문가 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
             accessor: 'techMainCateList',
@@ -763,7 +763,7 @@ const ConsultScheduleListTable = () => {
             title: '기업 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.compName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.compName}</div>,
         },
         {
             accessor: 'check',
@@ -793,7 +793,7 @@ const ConsultScheduleListTable = () => {
             title: '자문 주제',
             width: 350,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-left">{row.applicationTitle}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.applicationTitle}</div>,
         },
         {
             accessor: 'check',

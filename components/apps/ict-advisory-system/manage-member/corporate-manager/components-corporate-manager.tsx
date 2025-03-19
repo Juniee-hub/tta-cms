@@ -288,7 +288,7 @@ const ComponentsCorporateManager = () => {
             width: 250,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.department}
                 </div>
             ),
@@ -316,7 +316,7 @@ const ComponentsCorporateManager = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.updatedDate.split('T')[0]}
                 </div>
             ),

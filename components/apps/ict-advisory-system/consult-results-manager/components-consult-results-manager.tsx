@@ -216,7 +216,7 @@ const AppConsultResultManagerListTable = () => {
                 <UnderlineButton
                     onClick={() => handleClickAppDetail(row)}
                     text={row.compName as ReactNode}
-                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
+                    className="cursor-pointer whitespace-pre-wrap break-keep text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -225,7 +225,7 @@ const AppConsultResultManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.title}</div>,
         },
         {
             accessor: 'name',
@@ -251,21 +251,21 @@ const AppConsultResultManagerListTable = () => {
             title: '자문구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
         {
             accessor: 'corpStatusNm',
             title: '결과작성 (기업)',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
         },
         {
             accessor: 'expertStatusNm',
             title: '결과작성 (전문가)',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
         },
         // {
         //     accessor: 'activate',

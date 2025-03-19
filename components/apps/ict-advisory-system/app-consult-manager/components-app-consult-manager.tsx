@@ -263,21 +263,21 @@ const AppConsultManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.title}</div>,
         },
         {
             accessor: 'startDate',
             title: '자문일정',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.startDate ? new Date(row.startDate).toISOString().split('T')[0] : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.startDate ? new Date(row.startDate).toISOString().split('T')[0] : ''}</div>,
         },
         {
             accessor: 'cnsutTime',
             title: '자문시간',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.cnsutTime}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.cnsutTime}</div>,
         },
         {
             accessor: 'place',
@@ -290,14 +290,14 @@ const AppConsultManagerListTable = () => {
             title: '전문가',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.expertName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.expertName}</div>,
         },
         {
             accessor: 'progressStatusName',
             title: '진행상황',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.progressStatusName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.progressStatusName}</div>,
         },
         {
             accessor: 'edit',
@@ -338,7 +338,7 @@ const AppConsultManagerListTable = () => {
                         handleClickAppDetail(row);
                     }}
                     text={row.compName as ReactNode}
-                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
+                    className="cursor-pointer whitespace-pre-wrap break-keep text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -347,7 +347,7 @@ const AppConsultManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>신청주제</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.applicationTitle}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.applicationTitle}</div>,
         },
         {
             accessor: 'createdDate',
@@ -387,7 +387,7 @@ const AppConsultManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>
+                <div className="whitespace-pre-wrap break-keep text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>
             ),
         },
         {
@@ -397,7 +397,7 @@ const AppConsultManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div
-                    className={row.status === 389 ? 'cursor-pointer whitespace-pre-wrap break-words text-blue-600 hover:text-blue-800' : ''}
+                    className={row.status === 389 ? 'cursor-pointer whitespace-pre-wrap break-keep text-blue-600 hover:text-blue-800' : ''}
                     onClick={() => {
                         handleClickAppReject(row);
                     }}
@@ -483,7 +483,7 @@ const AppConsultManagerListTable = () => {
             title: '전문가 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
             accessor: 'techMainCateList',
@@ -491,7 +491,7 @@ const AppConsultManagerListTable = () => {
             width: 300,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words text-center">
+                <div className="whitespace-pre-wrap break-keep text-center">
                     {row.techMainCateList?.map((item, index) => (
                         <span key={index}>{item.mainCateNm}</span>
                     ))}
@@ -517,7 +517,7 @@ const AppConsultManagerListTable = () => {
             title: '전문가 이름',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
             accessor: 'mainCateList',
@@ -525,7 +525,7 @@ const AppConsultManagerListTable = () => {
             width: 300,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words text-center">
+                <div className="whitespace-pre-wrap break-keep text-center">
                     {row.mainCateList?.map((item, index) => (index === row.mainCateList.length - 1 ? <span key={index}>{item.mainCateNm}</span> : <span key={index}>{item.mainCateNm}, </span>))}
                 </div>
             ),
@@ -1627,7 +1627,7 @@ const AppConsultManagerListTable = () => {
                                                                                                 cnsutCompDetail.productServiceList.map((item, index) => (
                                                                                                     <div
                                                                                                         key={index}
-                                                                                                        className="cursor-pointer whitespace-normal break-words text-blue-600 hover:text-blue-800"
+                                                                                                        className="cursor-pointer whitespace-normal break-keep text-blue-600 hover:text-blue-800"
                                                                                                         onClick={() => downloadFile(item.fileId, item.fileName)}
                                                                                                         title={item.fileName}
                                                                                                     >

@@ -222,7 +222,7 @@ const MemberManagerListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.rowNum}
                 </div>
             ),
@@ -233,7 +233,7 @@ const MemberManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.loginId}
                 </div>
             ),
@@ -244,7 +244,7 @@ const MemberManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     <UnderlineButton onClick={() => handleMaskUser(record.loginId)} text={record.name} />
                 </div>
             ),
@@ -255,7 +255,7 @@ const MemberManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.company}
                 </div>
             ),
@@ -266,7 +266,7 @@ const MemberManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.activeFlag}
                 </div>
             ),
@@ -277,7 +277,7 @@ const MemberManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.createdDate?.split('T')[0].split(' ')[0]}
                 </div>
             ),
@@ -288,7 +288,7 @@ const MemberManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.lastLoginDate?.split('T')[0].split(' ')[0]}
                 </div>
             ),

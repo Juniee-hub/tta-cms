@@ -521,7 +521,7 @@ const ExpertListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     <UnderlineButton text={row.name} onClick={() => handleRowClick(row)} />
                 </div>
             ),
@@ -531,56 +531,56 @@ const ExpertListTable = () => {
             title: '아이디',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.username}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.username}</div>,
         },
         {
             accessor: 'currentWorkplace',
             title: '소속',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.currentWorkplace}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.currentWorkplace}</div>,
         },
         {
             accessor: 'position',
             title: '직위',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.position}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.position}</div>,
         },
         {
             accessor: 'cateNm',
             title: '대분류',
             width: 100,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.cateNm}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cateNm}</div>,
         },
         // {
         //     accessor: 'category',
         //     title: '휴대폰',
         //     width: 150,
         //     textAlign: 'center',
-        //     render: (row) => <div className="break-words text-center">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
+        //     render: (row) => <div className="break-keep text-center">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
         // },
         // {
         //     accessor: 'email',
         //     title: '이메일',
         //     width: 250,
         //     textAlign: 'center',
-        //     render: (row) => <div className="break-words">{`${row.emailHead}@${row.emailTail}`}</div>,
+        //     render: (row) => <div className="break-keep">{`${row.emailHead}@${row.emailTail}`}</div>,
         // },
         {
             accessor: 'approvalDate',
             title: '승인일자',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.approvalDate ? `${row.approvalDate?.split('T')[0]}` : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.approvalDate ? `${row.approvalDate?.split('T')[0]}` : ''}</div>,
         },
         {
             accessor: 'publicFlag',
             title: '외부공개여부',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.publicFlag}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.publicFlag}</div>,
         },
         // {
         //     accessor: 'expertType',
@@ -593,7 +593,7 @@ const ExpertListTable = () => {
             title: '구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.typeNm}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.typeNm}</div>,
         },
         {
             accessor: 'historyManagement',
@@ -620,7 +620,7 @@ const ExpertListTable = () => {
             title: '자문주제',
             // width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-normal break-words">{row.cnsutTitle}</div>,
+            render: (row) => <div className="whitespace-normal break-keep">{row.cnsutTitle}</div>,
         },
         {
             accessor: 'statusNm',
@@ -815,7 +815,7 @@ const ExpertListTable = () => {
                                                                 </tr>
                                                                 <tr>
                                                                     <th className="border-r bg-gray-100 px-4 text-left font-medium">전공분야</th>
-                                                                    <td className="whitespace-normal break-words">{expertApp?.majorField || ''}</td>
+                                                                    <td className="whitespace-normal break-keep">{expertApp?.majorField || ''}</td>
                                                                 </tr>
                                                                 <tr>
                                                                     <th className="border-r bg-gray-100 px-4 text-left font-medium">학력</th>
@@ -886,7 +886,7 @@ const ExpertListTable = () => {
                                                                 </tr>
                                                                 <tr>
                                                                     <th className="border-r bg-gray-100 px-4 text-left font-medium">자문가능분야</th>
-                                                                    <td className="whitespace-normal break-words">{expertApp?.cnsutAreas || ''}</td>
+                                                                    <td className="whitespace-normal break-keep">{expertApp?.cnsutAreas || ''}</td>
                                                                 </tr>
 
                                                                 <tr>

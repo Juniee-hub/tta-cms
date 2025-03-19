@@ -97,7 +97,7 @@ const Tab1TableStatistic: React.FC = () => {
             textAlign: 'center',
             width: 100,
             render: (row) => 
-                <div className="whitespace-pre-wrap break-words text-left">
+                <div className="whitespace-pre-wrap break-keep text-left">
                     {row.stdNum}
                 </div>
         },
@@ -107,7 +107,7 @@ const Tab1TableStatistic: React.FC = () => {
             textAlign: 'center',
             width: 350,
             render: (row) => 
-                <div className="whitespace-pre-wrap break-words text-left">
+                <div className="whitespace-pre-wrap break-keep text-left">
                     {row.stdName}
                 </div>
         },

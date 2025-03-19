@@ -138,7 +138,7 @@ const SendingMailTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.email}
                 </div>
             ),

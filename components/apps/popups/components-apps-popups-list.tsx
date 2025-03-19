@@ -381,7 +381,7 @@ const PopUpsListTable = () => {
             title: '제목',
             width: 350,
             textAlign: 'center',
-            render: (record: PopupInfo) => <div className="whitespace-normal break-words text-left">{record.title}</div>,
+            render: (record: PopupInfo) => <div className="whitespace-normal break-keep text-left">{record.title}</div>,
         },
         {
             accessor: 'dueDate',
@@ -391,7 +391,7 @@ const PopUpsListTable = () => {
             render: (record: PopupInfo) => {
                 const startDate = record.startDate?.split('T')[0];
                 const endDate = record.endDate?.split('T')[0];
-                return <div className="whitespace-normal break-words text-center">{`${startDate} ~ ${endDate}`}</div>;
+                return <div className="whitespace-normal break-keep text-center">{`${startDate} ~ ${endDate}`}</div>;
             },
         },
         {

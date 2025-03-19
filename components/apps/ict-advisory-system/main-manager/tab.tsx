@@ -382,7 +382,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             width: 350,
             textAlign: 'left',
             render: (record) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.title}
                 </div>
             ),

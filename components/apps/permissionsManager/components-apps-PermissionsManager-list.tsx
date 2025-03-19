@@ -636,7 +636,7 @@ const PermissionsManagerListTable = () => {
             title: '권한명',
             width: 350,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.authName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.authName}</div>,
         },
         {
             accessor: 'createdDate',

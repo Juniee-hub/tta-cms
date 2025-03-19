@@ -35,7 +35,7 @@ const SystemErrorLogTable = () => {
 
     const TooltipContent = ({ errorDetail }: { errorDetail: string }) => (
         <div className="flex flex-col gap-1 bg-white p-2 text-sm text-black">
-            <p className="whitespace-pre-wrap break-words">{errorDetail || '상세 내용이 없습니다.'}</p>
+            <p className="whitespace-pre-wrap break-keep">{errorDetail || '상세 내용이 없습니다.'}</p>
         </div>
     );
 

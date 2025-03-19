@@ -229,7 +229,7 @@ const FAQListTable = () => {
             width: 350,
             textAlign: 'left',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.title as ReactNode}
                 </div>
                 // <UnderlineButton onClick={() => handleRowClick(row)} className="text-left" text={row.title as ReactNode} />

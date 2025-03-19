@@ -103,7 +103,7 @@ const SubbannerManagerListTable = () => {
             textAlign: 'left',
             width: 350,
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.title}
                 </div>
             ),
@@ -120,7 +120,7 @@ const SubbannerManagerListTable = () => {
             textAlign: 'center',
             width: 200,
             render: (row) => (
-                <div className="break-words text-center">
+                <div className="break-keep text-center">
                     {row.url}
                 </div>
             ),

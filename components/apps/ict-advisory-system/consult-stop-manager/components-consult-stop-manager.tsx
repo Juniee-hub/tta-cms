@@ -99,7 +99,7 @@ const CompanyListTable = () => {
                 <UnderlineButton
                     onClick={() => handleClickDetail(row)}
                     text={row.compName as ReactNode}
-                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
+                    className="cursor-pointer whitespace-pre-wrap break-keep text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -108,7 +108,7 @@ const CompanyListTable = () => {
             title: <div style={{ textAlign: 'center' }}>자문주제</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.title}</div>,
         },
         {
             accessor: 'createdDate',
@@ -134,7 +134,7 @@ const CompanyListTable = () => {
             title: '구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
         // {
         //     accessor: 'activate',
@@ -370,7 +370,7 @@ const CompanyListTable = () => {
                                                                         <div key={index} className="flex">
                                                                             <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                             <div
-                                                                                className="flex-1 whitespace-pre-line break-words p-2"
+                                                                                className="flex-1 whitespace-pre-line break-keep p-2"
                                                                                 style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
                                                                             >
                                                                                 {value}
@@ -403,7 +403,7 @@ const CompanyListTable = () => {
                                                                         <div key={index} className="flex">
                                                                             <div className="flex w-72 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                             <div
-                                                                                className="flex-1 whitespace-pre-line break-words p-2"
+                                                                                className="flex-1 whitespace-pre-line break-keep p-2"
                                                                                 style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
                                                                             >
                                                                                 {value}

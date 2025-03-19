@@ -90,7 +90,7 @@ const AnnouncementListTable = () => {
             width: 350,
             textAlign: 'left',
             render: (row) => {
-                return <div className="whitespace-pre-wrap break-words">{row.title}</div>;
+                return <div className="whitespace-pre-wrap break-keep">{row.title}</div>;
             },
         },
         {

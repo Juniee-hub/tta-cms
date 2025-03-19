@@ -227,7 +227,7 @@ const SiteManagerListTable = () => {
             width: 350,
             textAlign: 'center',
             render: (record: ContentCode) => {
-                return <div className="whitespace-pre-wrap break-words">
+                return <div className="whitespace-pre-wrap break-keep">
                     {record.contentTypeName}
                 </div>;
             },

@@ -318,7 +318,7 @@ const MajorEventListTable = () => {
             width: 300,
             textAlign: 'left',
             render: (record: StdSchedule) => 
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.title}
                 </div>
         },

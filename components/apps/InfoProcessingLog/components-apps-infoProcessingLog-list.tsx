@@ -118,7 +118,7 @@ const InfoProcessingLogListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.rowNum}
                 </div>
             ),
@@ -129,7 +129,7 @@ const InfoProcessingLogListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.targetUser}
                 </div>
             ),
@@ -140,7 +140,7 @@ const InfoProcessingLogListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.targetUserName}
                 </div>
             ),
@@ -151,7 +151,7 @@ const InfoProcessingLogListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.creator}
                 </div>
             ),
@@ -162,7 +162,7 @@ const InfoProcessingLogListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.creatorName}
                 </div>
             ),
@@ -173,7 +173,7 @@ const InfoProcessingLogListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.taskType}
                 </div>
             ),
@@ -184,7 +184,7 @@ const InfoProcessingLogListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.purpose}
                 </div>
             ),
@@ -195,7 +195,7 @@ const InfoProcessingLogListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.taskUserIp}
                 </div>
             ),
@@ -206,7 +206,7 @@ const InfoProcessingLogListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.createdDate?.split('T')[0].split(' ')[0]}
                 </div>
             ),

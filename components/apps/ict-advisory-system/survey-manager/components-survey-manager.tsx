@@ -118,7 +118,7 @@ const ServeyManagerListTable = () => {
                 <UnderlineButton
                     onClick={() => handleClickSurveyDetail(row)}
                     text={row.title as ReactNode}
-                    className="cursor-pointer whitespace-pre-wrap break-words text-blue-500 underline hover:text-blue-700"
+                    className="cursor-pointer whitespace-pre-wrap break-keep text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -167,7 +167,7 @@ const ServeyManagerListTable = () => {
                 <UnderlineButton
                     onClick={() => handleClickSurveyItemDetail(row)}
                     text={row.itemQuestion as ReactNode}
-                    className="cursor-pointer whitespace-pre-wrap break-words text-left text-blue-500 underline hover:text-blue-700"
+                    className="cursor-pointer whitespace-pre-wrap break-keep text-left text-blue-500 underline hover:text-blue-700"
                 />
             ),
         },
@@ -226,7 +226,7 @@ const ServeyManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>설문 제목</div>,
             textAlign: 'left',
             width: 350,
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.title}</div>,
         },
         {
             accessor: 'postingStartDate',

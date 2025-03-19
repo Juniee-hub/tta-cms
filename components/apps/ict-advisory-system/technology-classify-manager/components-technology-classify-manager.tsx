@@ -139,7 +139,7 @@ const TechnologyClassifyManagerListTable = () => {
                 <UnderlineButton 
                     onClick={() => handleClickDetail(row)} 
                     text={row.codeNameKr as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                    className="whitespace-pre-wrap break-keep underline cursor-pointer text-blue-500 hover:text-blue-700"
                 />
             ),
         },
@@ -246,7 +246,7 @@ const TechnologyClassifyManagerListTable = () => {
                 <UnderlineButton 
                     onClick={() => handleClickMainCateDetail(row)}
                     text={row.codeNameKr as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                    className="whitespace-pre-wrap break-keep underline cursor-pointer text-blue-500 hover:text-blue-700"
                 />
             ),
         },
@@ -299,7 +299,7 @@ const TechnologyClassifyManagerListTable = () => {
                 <UnderlineButton 
                     onClick={() => handleClickSubCateDetail(row)} 
                     text={row.codeNameKr as ReactNode} 
-                    className="whitespace-pre-wrap break-words underline cursor-pointer text-blue-500 hover:text-blue-700"
+                    className="whitespace-pre-wrap break-keep underline cursor-pointer text-blue-500 hover:text-blue-700"
                 />
             ),
         },

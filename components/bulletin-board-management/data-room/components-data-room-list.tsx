@@ -335,7 +335,7 @@ const ComponentsDataRoomList = () => {
             width: 350,
             textAlign: 'left',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words" title={row.title}>
+                <div className="whitespace-pre-wrap break-keep" title={row.title}>
                     {row.title}
                 </div>
             ),

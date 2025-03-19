@@ -282,7 +282,7 @@ const IPblockManagerListTable = () => {
             width: 350,
             textAlign: 'left',
             render: (record: GetIpsItem) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.name}
                 </div>
             ),
@@ -293,7 +293,7 @@ const IPblockManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (record: GetIpsItem) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.ipAddr}
                 </div>
             ),

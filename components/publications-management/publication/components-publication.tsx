@@ -358,7 +358,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             width: 350,
             textAlign: 'left',
             render: (record: Publication) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.title}
                 </div>
             ),

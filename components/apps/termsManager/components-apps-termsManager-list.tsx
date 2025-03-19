@@ -288,7 +288,7 @@ const TermsManagerListTable = () => {
             width: 350,
             textAlign: 'left',
             render: (record: PrivacyPolicy) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.title}
                 </div>
             ),

@@ -430,7 +430,7 @@ const MainBannerListTable = () => {
                 const notnullContents = sortedContents.filter((content) => content !== null);
 
                 return (
-                    <div className="whitespace-pre-wrap break-words">
+                    <div className="whitespace-pre-wrap break-keep">
                         {notnullContents.map((name, index) => (
                             <div key={index} className="mb-[10px] last:mb-0">
                                 <li className="list-inside list-disc ml-4 text-left">{name}</li>

@@ -343,11 +343,11 @@ const EnterpriseListTable = () => {
             textAlign: 'center',
             render: (row) =>
                 notApproveFlag === null ? (
-                    <div className="whitespace-pre-wrap break-words">
+                    <div className="whitespace-pre-wrap break-keep">
                         <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
                     </div>
                 ) : (
-                    <div className="whitespace-pre-wrap break-words">
+                    <div className="whitespace-pre-wrap break-keep">
                         <UnderlineButton onClick={() => handleRowClick(row)} text={row.compName as ReactNode} />
                     </div>
                 ),
@@ -357,28 +357,28 @@ const EnterpriseListTable = () => {
             title: '사업자등록번호',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.compNum}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.compNum}</div>,
         },
         {
             accessor: 'cnsutCnt',
             title: '자문받은횟수',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.cnsutCnt}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutCnt}</div>,
         },
         {
             accessor: 'createDate',
             title: '등록일',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.createdDate?.split('T')[0] || ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.createdDate?.split('T')[0] || ''}</div>,
         },
         {
             accessor: 'statusNm',
             title: '승인여부',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.statusNm}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.statusNm}</div>,
         },
         {
             accessor: 'historyManagement',
@@ -404,7 +404,7 @@ const EnterpriseListTable = () => {
             accessor: 'title',
             title: '자문주제',
             textAlign: 'center',
-            render: (row) => <div className="whitespace-normal break-words">{row.title as string}</div>,
+            render: (row) => <div className="whitespace-normal break-keep">{row.title as string}</div>,
         },
         {
             accessor: 'name',

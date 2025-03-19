@@ -873,14 +873,14 @@ const AdvisoryCaseManagerListTable = () => {
                                                 <tr>
                                                     <td className="w-1/5 text-center font-medium">업체명:</td>
                                                     <td>
-                                                        <div className="whitespace-pre-wrap break-words text-gray-700">{formData.compName}</div>
+                                                        <div className="whitespace-pre-wrap break-keep text-gray-700">{formData.compName}</div>
                                                     </td>
                                                 </tr>
 
                                                 <tr>
                                                     <td className="w-1/5 text-center font-medium">제목:</td>
                                                     <td>
-                                                        <div className="whitespace-pre-wrap break-words text-gray-700">{formData.title}</div>
+                                                        <div className="whitespace-pre-wrap break-keep text-gray-700">{formData.title}</div>
                                                     </td>
                                                 </tr>
 

@@ -343,7 +343,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             width: 350,
             textAlign: 'left', // 헤더는 가운데 정렬
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words" title={row.title}>
+                <div className="whitespace-pre-wrap break-keep" title={row.title}>
                     {row.title}
                 </div>
             ),

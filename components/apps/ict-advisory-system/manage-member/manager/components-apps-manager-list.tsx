@@ -104,14 +104,14 @@ const ManagerListTable = () => {
             title: '부서명',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{row.department}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.department}</div>,
         },
         {
             accessor: 'mobile',
             title: '연락처',
             width: 250,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-words">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
         },
         {
             accessor: 'manage',

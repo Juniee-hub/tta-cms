@@ -67,7 +67,7 @@ const AutoSendEmailHistoryListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.sender}
                 </div>
             )
@@ -78,7 +78,7 @@ const AutoSendEmailHistoryListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.receiver}
                 </div>
             )
@@ -89,7 +89,7 @@ const AutoSendEmailHistoryListTable = () => {
             width: 350,
             textAlign: 'left',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {row.title}
                 </div>
             ),

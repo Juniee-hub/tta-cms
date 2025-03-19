@@ -340,7 +340,7 @@ const TTAStaffManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.loginId}
                 </div>
             ),
@@ -351,7 +351,7 @@ const TTAStaffManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.name}
                 </div>
             ),
@@ -362,7 +362,7 @@ const TTAStaffManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.company}
                 </div>
             ),
@@ -373,7 +373,7 @@ const TTAStaffManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.department}
                 </div>
             ),
@@ -384,7 +384,7 @@ const TTAStaffManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.position}
                 </div>
             ),
@@ -395,7 +395,7 @@ const TTAStaffManagerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.activeFlag}
                 </div>
             ),
@@ -406,7 +406,7 @@ const TTAStaffManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="whitespace-pre-wrap break-words">
+                <div className="whitespace-pre-wrap break-keep">
                     {record.lastLoginDate?.split('T')[0].split(' ')[0]}
                 </div>
             ),
