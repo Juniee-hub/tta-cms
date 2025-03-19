@@ -927,4 +927,42 @@ export const FormField = {
             </div>
         </div>
     ),
+
+    RejectNote: ({
+        // label,
+        value,
+        onChange,
+        error,
+        className = '',
+        required,
+        minWidth = 'min-w-[6.25rem]',
+        maxLength = 100,
+        placeholder = '반려 사유를 입력하세요.',
+        ...props
+    }: {
+        // label: string;
+        value: string;
+        onChange: (value: string) => void;
+        error?: string;
+        className?: string;
+        required?: boolean;
+        minWidth?: string;
+        maxLength?: number;
+        placeholder?: string;
+        props?: any;
+    }) => (
+        <div className="flex grow flex-col">
+            <textarea
+                className="form-input flex h-32 flex-col gap-3 rounded border"
+                placeholder={placeholder}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                maxLength={maxLength}
+            />
+            <div className="mt-1 flex items-center justify-between">
+                <CharacterCount current={value.length} max={maxLength} />
+            </div>
+            <ErrorMessage message={error} />
+        </div>
+    ),
 };

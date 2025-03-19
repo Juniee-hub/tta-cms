@@ -1050,7 +1050,7 @@ const ComponentsTab2 = () => {
                         />
                     </div>
                     <br />
-                    <h1 className="text-xl font-bold text-gray-900">데이터 시각화 형태</h1>
+                    <h1 className="mb-4 text-xl font-bold text-gray-900">데이터 시각화 형태</h1>
                     <div className="w-full">
                         <div className="w-full border-collapse">
                             <div className="grid grid-cols-4 border-b">

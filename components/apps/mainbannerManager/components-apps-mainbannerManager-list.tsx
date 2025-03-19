@@ -63,7 +63,6 @@ const MainBannerListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<Banner[]>([]);
 
-    const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const { toast } = useToast();
@@ -351,16 +350,14 @@ const MainBannerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        setResetfilters(true);
+        fixedFilters.type = '';
+        setPage(1);
         fetchBanners();
     };
 
     useEffect(() => {
-        if (resetfilters) {
-            fetchBanners();
-            setResetfilters(false);
-        }
-    }, [resetfilters]);
+        fetchBanners();
+    }, [page, fixedFilters.type]);
 
     const onSubmit = handleSubmit(
         async (data) => {
@@ -497,10 +494,11 @@ const MainBannerListTable = () => {
                         { label: '배너', value: 'banner' },
                     ]}
                     onChange={(value) => {
+                        setPage(1);
                         setFilters({ ...filters, type: value });
                         fixedFilters.type = value;
                     }}
-                    onChangeComplete={fetchBanners}
+                    // onChangeComplete={fetchBanners}
                 />
 
                 <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />

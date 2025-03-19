@@ -1,12 +1,5 @@
 import { z } from 'zod';
 
-const cleanContent = (content: string) => {
-    return content
-        .replace(/<[^>]*>/g, '')
-        .replace(/&nbsp;/g, '')
-        .trim();
-};
-
 const fileInstanceSchema = z.custom<File>((val) => val instanceof File, { message: '유효한 파일이 아닙니다' });
 
 const imageApiSchema = z.object({
@@ -28,7 +21,6 @@ export const CreateRepositoryRequestSchema = z.object({
     title: z.string().min(1, '제목은 필수입니다'),
     content: z
         .string()
-        .transform((val) => cleanContent(val))
         .refine((val) => val.length > 0, {
             message: '내용은 필수입니다',
         }),
@@ -47,7 +39,6 @@ export const UpdateRepositoryRequestSchema = z.object({
     title: z.string().min(1, '제목은 필수입니다'),
     content: z
         .string()
-        .transform((val) => cleanContent(val))
         .refine((val) => val.length > 0, {
             message: '내용은 필수입니다',
         }),

@@ -16,6 +16,7 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { CompManagerMemberId, DownloadExcelCompManagerRequestDTO, GetCompManagerRequestDTO, GetCompManagersRequestDTO, UpdateCompManagerStatusRequestDTO } from '@/types/advisorySystem/parameters';
 import { CompManagers, GetChangeManagerResponse, GetCompManagerResponse } from '@/types/advisorySystem/types';
 import { DataTableColumn } from 'mantine-datatable';
+import { FormField } from '@/components/common/form/FormField';
 
 const defaultFilters = {
     name: '',
@@ -567,14 +568,14 @@ const ComponentsCorporateManager = () => {
                                         <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '반려 사유' : '활동중지 사유'} />
 
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (
-                                            <div className="">
-                                                <textarea
-                                                    className="form-input flex h-32 flex-col gap-3 rounded border"
-                                                    placeholder="반려 사유를 입력하세요."
+                                            <>
+                                                <FormField.RejectNote
                                                     value={rejectReason}
-                                                    onChange={(e) => setRejectReason(e.target.value)}
+                                                    placeholder="반려 사유를 입력하세요."
+                                                    onChange={(value) => setRejectReason(value)}
+                                                    maxLength={100}
+                                                    error={errors?.notes}
                                                 />
-                                                {errors && <ErrorMessage message={errors.notes} />}
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton type="button" text="취소" onClick={handleCloseRegisterReasonModal} />
                                                     <DeleteFormButton
@@ -586,16 +587,16 @@ const ComponentsCorporateManager = () => {
                                                         }}
                                                     />
                                                 </div>
-                                            </div>
+                                            </>
                                         ) : (
-                                            <div className="">
-                                                <textarea
-                                                    className="form-input flex h-32 flex-col gap-3 rounded border"
-                                                    placeholder="활동중지 사유를 입력하세요."
+                                            <>
+                                                <FormField.RejectNote
                                                     value={rejectReason}
-                                                    onChange={(e) => setRejectReason(e.target.value)}
+                                                    placeholder="활동중지 사유를 입력하세요."
+                                                    onChange={(value) => setRejectReason(value)}
+                                                    maxLength={100}
+                                                    error={errors?.notes}
                                                 />
-                                                {errors && <ErrorMessage message={errors.notes} />}
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton type="button" text="취소" onClick={handleCloseRegisterReasonModal} />
                                                     <DeleteFormButton
@@ -607,7 +608,7 @@ const ComponentsCorporateManager = () => {
                                                         }}
                                                     />
                                                 </div>
-                                            </div>
+                                            </>
                                         )}
                                     </Dialog.Panel>
                                 </Transition.Child>

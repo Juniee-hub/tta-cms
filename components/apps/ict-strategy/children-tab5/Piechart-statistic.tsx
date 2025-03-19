@@ -7,7 +7,7 @@ import { ApexOptions } from 'apexcharts';
 import { FIXED_COLORS } from '@/components/common/color/color';
 import DatePicker from '@/components/common/datepicker/date-picker';
 import { SecondaryFormButton } from '@/components/common/button/form';
-
+import { PieChartCsvDownloader } from '../common/csv-downloader';
 interface ComponentsTab5PieChartProps {
     task: string;
     type?: string;
@@ -21,7 +21,8 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
     
     const [isMounted, setIsMounted] = useState<boolean>(false);
     
-    const { getUserActivity, getDataReport, getVisitorAffiliation, getPurpose } = useApiPortals();
+    const { getUserActivity, getDataReport, getVisitorAffiliation, getPurpose, 
+        getPurposeCsv, getDataReportCsv, getUserActivityCsv, getVisitorAffiliationCsv } = useApiPortals();
 
     const [StatisticData, setStatisticData] = useState<DataReport[] | UserActivity[] | VisitorAffiliation[] | Purpose[]>([]);
 
@@ -148,6 +149,35 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
         }
     }
 
+    // API DOWN
+    const downloadCsv = async () => {
+        let response = new Blob();
+        let fileName = '';
+
+        if (title === '이용자 통계') {
+            response = await getUserActivityCsv(useType, today.toISOString().split('T')[0])
+            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+        } else if (title === '방문자 소속 조직') {
+            response = await getVisitorAffiliationCsv(useType, today.toISOString().split('T')[0])
+            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+        } else if (title === '데이터 보고서 다운로드 통계') {
+            response = await getDataReportCsv(useType, today.toISOString().split('T')[0])
+            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+        } else if (title === '데이터 활용 목적') {
+            response = await getPurposeCsv(useType, today.toISOString().split('T')[0])
+            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+        }
+        
+        if (fileName) {
+            const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${fileName} ${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+    };
+
     // 고유한 차트 ID 추가
     const chartId = `pieChart-${task}`;
 
@@ -270,21 +300,13 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
                                     height={300} 
                                 />
                                 <div className="mt-4 flex justify-center gap-2">
-                                    <SecondaryFormButton type="button" text="CSV 다운로드" onClick={handleCSVDownload} />
+                                    <PieChartCsvDownloader title={title} useType={useType} today={today.toISOString().split('T')[0]} />
                                     {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
                                     <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                                 </div>
                             </div>
                         )}
                     </div>
-                    {/* <div className="mt-4 flex justify-center">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary ltr:mr-2 rtl:ml-2">
-                            데이터 다운로드
-                        </button>
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
-                            그래프 다운로드
-                        </button>
-                    </div> */}
                 </div>
             </div>
         </>

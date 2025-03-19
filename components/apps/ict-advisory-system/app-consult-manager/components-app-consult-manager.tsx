@@ -1743,6 +1743,7 @@ const AppConsultManagerListTable = () => {
                                                             required
                                                             minWidth="min-w-[7.5rem]"
                                                             readOnly={!cnsutMngCreate}
+                                                            error={errors.approvalDate?.message}
                                                         />
 
                                                         <FormField.FileAttachmentForm

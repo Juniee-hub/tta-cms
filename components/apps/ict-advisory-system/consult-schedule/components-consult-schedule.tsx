@@ -762,7 +762,10 @@ const ConsultScheduleListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
-                    <EditButton text="선택" onClick={() => handleSelectCnstComp(row)} />
+                    <EditButton text="선택" onClick={() => {
+                        handleSelectCnstComp(row);
+                        setValue('compName', row.compName);
+                    }} />
                 </div>
             ),
         },
@@ -1033,10 +1036,15 @@ const ConsultScheduleListTable = () => {
                                                         label="기업명"
                                                         id="cnsutId"
                                                         value={selectedCnsutComp?.compName}
-                                                        error={selectedCnsutComp ? '' : '기업명을 필수 입력값입니다.'}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('compName', e.target.value);
+                                                        }}
+                                                        error={errors.compName?.message}
                                                         required
                                                         readOnly
                                                         // maxLength={500}
+                                                        count={false}
                                                         className="pointer-events-none w-full"
                                                     />
                                                     <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList} />

@@ -763,17 +763,22 @@ const AdvisoryCaseManagerListTable = () => {
                                                 }
                                             ]}
                                             onChange={(value, checked, options) => {
+                                                const updatedCates = checked 
+                                                    ? [...formData.cates, { 
+                                                        cate: value, 
+                                                        cateNm: options.find(opt => opt.value === value)?.label || ''
+                                                    }]
+                                                    : formData.cates.filter((cate) => cate.cate !== value);
+                                                
                                                 setFormData((prev) => ({
                                                     ...prev,
-                                                    cates: checked 
-                                                        ? [...prev.cates, { 
-                                                            cate: value, 
-                                                            cateNm: options.find(opt => opt.value === value)?.label || ''
-                                                        }]
-                                                        : prev.cates.filter((cate) => cate.cate !== value)
-                                                }))
+                                                    cates: updatedCates
+                                                }));
+                                                
+                                                setValue('caseCateReqDTOList', updatedCates.map((cate) => cate.cate));
                                             }}
                                             required
+                                            error={errors.caseCateReqDTOList?.message}
                                         />
 
                                         <FormField.Input

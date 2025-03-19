@@ -21,6 +21,8 @@ import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { rest } from 'lodash';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+
 const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'content', title: '내용' },
@@ -340,21 +342,14 @@ const AnnouncementListTable = () => {
         <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilter} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
-                    <ButtonFilter
-                        label="허용/차단"
-                        value={filters.searchType}
-                        options={[
-                            { label: '제목', value: 'title' },
-                            { label: '내용', value: 'content' },
-                        ]}
-                        onChange={(value: string) => setFilters({ ...filters, searchType: value })}
-                    />
 
-                    <TextFilter
-                        label="분류코드명"
-                        value={filters.keyword}
-                        onChange={(value) => setFilters({ ...filters, keyword: value })}
-                        placeholder="검색어 입력"
+                    <SearchConditionFilter
+                        label="검색 조건"
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
@@ -407,7 +402,7 @@ const AnnouncementListTable = () => {
                                                         setValue('title', e.target.value);
                                                     }}
                                                     required
-                                                    maxLength={100}
+                                                    maxLength={300}
                                                     error={errors.title?.message}
                                                 />
                                                 {isEdit && (

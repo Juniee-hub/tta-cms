@@ -339,7 +339,7 @@ const FAQListTable = () => {
                                                         label="작성자"
                                                         id="updater"
                                                         value={formData.updater}
-                                                        maxLength={100}
+                                                        // maxLength={100}
                                                         placeholder="관리자"
                                                         onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
                                                         readOnly={isEditMode}

@@ -316,9 +316,16 @@ const QnAManagerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
+        fixedFilters.processStatus = '';
+        fixedFilters.qnaType = '';
         setPage(1);
         fetchQnAsData();
     };
+
+    useEffect(() => {
+        fetchQnAsData();
+    }, [page, fixedFilters.processStatus, fixedFilters.qnaType]);
+
 
     const handleSearch = () => {
         fixedFilters = {
@@ -341,10 +348,6 @@ const QnAManagerListTable = () => {
         }
     };
 
-    useEffect(() => {
-        fetchQnAsData();
-    }, [page]);
-
     return (
         <div className="panel mt-0">
             <>
@@ -357,10 +360,11 @@ const QnAManagerListTable = () => {
                             value: col.value,
                         }))}
                         onChange={(value) => {
+                            setPage(1);
                             setFilters({ ...filters, processStatus: value });
                             fixedFilters.processStatus = value;
                         }}
-                        onChangeComplete={fetchQnAsData}
+                        // onChangeComplete={fetchQnAsData}
                     />
                     <ButtonFilter
                         label="분야"
@@ -370,10 +374,11 @@ const QnAManagerListTable = () => {
                             value: col.value,
                         }))}
                         onChange={(value) => {
+                            setPage(1);
                             setFilters({ ...filters, qnaType: value });
                             fixedFilters.qnaType = value;
                         }}
-                        onChangeComplete={fetchQnAsData}
+                        // onChangeComplete={fetchQnAsData}
                     />
                     <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>

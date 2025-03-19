@@ -1052,32 +1052,21 @@ const ExpertListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handelCloseRejectModal} />
                                         <ModalTitle title="반려 사유 입력" />
-                                        <div className="p-4 sm:p-6">
-                                            {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
-                                            <FormField.TextArea
-                                                label="반려사유"
-                                                value={rejectReason}
-                                                onChange={(e) => setRejectReason(e.target.value)}
-                                                placeholder="반려사유를 입력하세요."
-                                                count={false}
+                                        <FormField.RejectNote
+                                            value={rejectReason}
+                                            onChange={(value) => setRejectReason(value)}
+                                            placeholder="반려사유를 입력하세요."
+                                            maxLength={100}
+                                        />
+                                        <div className="mt-4 flex justify-center gap-2 sm:mt-6">
+                                            <ListFormButton type="button" text="취소" onClick={handelCloseRejectModal} />
+                                            <DeleteFormButton
+                                                type="button"
+                                                text="반려"
+                                                onClick={() => {
+                                                    setIsRejectModalOpen(true);
+                                                }}
                                             />
-                                            {/* <textarea
-                                                className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
-                                                placeholder="반려사유를 입력하세요."
-                                                value={rejectReason}
-                                                onChange={(e) => setRejectReason(e.target.value)}
-                                                
-                                            /> */}
-                                            <div className="mt-4 flex justify-center gap-2 sm:mt-6">
-                                                <ListFormButton type="button" text="취소" onClick={handelCloseRejectModal} />
-                                                <DeleteFormButton
-                                                    type="button"
-                                                    text="반려"
-                                                    onClick={() => {
-                                                        setIsRejectModalOpen(true);
-                                                    }}
-                                                />
-                                            </div>
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>

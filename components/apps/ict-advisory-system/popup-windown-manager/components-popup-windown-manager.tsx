@@ -85,7 +85,6 @@ const PopupWindownManagerListTable = () => {
 
     // 필터 상태 추가
     const [filters, setFilters] = useState(defaultFilters);
-    const [resetfilters, setResetfilters] = useState(false);
 
     const [files, setFiles] = useState<any[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
@@ -219,15 +218,13 @@ const PopupWindownManagerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        setResetfilters(true);
-        fetchGetPopupWindow();
+        fixedFilters.activeFlag = '';
+        setPage(1);
     };
 
-    // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
         fetchGetPopupWindow();
-        setResetfilters(false);
-    }, [page, resetfilters]);
+    }, [page, fixedFilters.activeFlag]);
 
     useEffect(() => {
         setPage(1);
@@ -432,10 +429,11 @@ const PopupWindownManagerListTable = () => {
                             { label: '미게시', value: 'N' },
                         ]}
                         onChange={(value) => {
+                            setPage(1);
                             setFilters({ ...filters, activeFlag: value });
                             fixedFilters.activeFlag = value;
                         }}
-                        onChangeComplete={fetchGetPopupWindow}
+                        // onChangeComplete={() => fetchGetPopupWindow(filters.activeFlag)}
                     />
 
                     <TextFilter label="제목" placeholder="제목 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} onKeyPress={handleKeyPress} />

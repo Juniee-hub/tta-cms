@@ -1,6 +1,14 @@
 import { z } from 'zod';
 
 export const CreateCmsScheduleSchema = z.object({
+
+    // 따로 추가한것
+    compName: z.string({
+        required_error: '기업명은 필수 입력값입니다',
+    })
+        .min(1, '기업명은 필수 입력값입니다'),
+
+    
     cnsutId: z.number()
         .min(1, '신청주제는 필수 입력값입니다.')
         .refine(val => val !== null, { message: "신청주제는 필수 입력값입니다." }),

@@ -403,13 +403,13 @@ const SubbannerManagerListTable = () => {
                                                         label="표출 순서"
                                                         id="displayOrder"
                                                         value={formData.displayOrder}
-                                                        maxLength={100}
                                                         placeholder="표출 순서를 입력하세요"
                                                         onChange={(e) => {
                                                             setFormData((prev) => ({ ...prev, displayOrder: parseInt(e.target.value) }));
                                                             setValue('displayOrder', parseInt(e.target.value));
                                                         }}
                                                         required
+                                                        count={false}
                                                         error={errors.displayOrder?.message}
                                                     />
 

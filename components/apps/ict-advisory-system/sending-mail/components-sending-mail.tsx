@@ -322,19 +322,22 @@ const SendingMailTable = () => {
     }, []);
 
     useEffect(() => {
-        fetchMembersData();
-    }, [page]);
-
-    useEffect(() => {
         setPage(1);
     }, [pageSize]);
 
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
+        fixedFilters.isCompany = '';
+        fixedFilters.sortNm = 'createdDate';
+        fixedFilters.sort = 'asc';
         setPage(1);
         fetchMembersData();
     };
+
+    useEffect(() => {
+        fetchMembersData();
+    }, [page, fixedFilters.isCompany, fixedFilters.sortNm, fixedFilters.sort]);
 
     const handleSearch = () => {
         fixedFilters = {
@@ -374,7 +377,7 @@ const SendingMailTable = () => {
                             setFilters({ ...filters, isCompany: value });
                             fixedFilters.isCompany = value;         
                         }}
-                        onChangeComplete={fetchMembersData}
+                        // onChangeComplete={fetchMembersData}
                     />
 
                     <ButtonFilter
@@ -382,11 +385,11 @@ const SendingMailTable = () => {
                         value={filters.sortNm}
                         options={sortNmType}
                         onChange={(value: string) => {
-                            // setPage(1);
+                            setPage(1);
                             setFilters({ ...filters, sortNm: value });
                             fixedFilters.sortNm = value;
                         }}
-                        onChangeComplete={fetchMembersData}
+                        // onChangeComplete={fetchMembersData}
                     />
 
                     <ButtonFilter
@@ -394,11 +397,11 @@ const SendingMailTable = () => {
                         value={filters.sort}
                         options={sortType}
                         onChange={(value: string) => {
-                            // setPage(1);
+                            setPage(1);
                             setFilters({ ...filters, sort: value });
                             fixedFilters.sort = value;
                         }}
-                        onChangeComplete={fetchMembersData}
+                        // onChangeComplete={fetchMembersData}
                     />
 
                     <TextFilter
