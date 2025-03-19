@@ -48,7 +48,7 @@ export const UpdateCmsCnsutStatusSchema = z.object({
 export const CreateCnsutMngSchema = z.object({
     cate: z.preprocess((val) => Number(val), z.number().min(1, '자문구분값은 필수 선택값입니다.').max(9223372036854775807, '자문구분값은 필수 선택값입니다.')),
 
-    adminId: z.string().min(1, '관리자ID값은 필수 입력값입니다').max(100, '관리자ID값은 100자를 초과할 수 없습니다'),
+    adminId: z.string().min(1, '관리자는 필수 항목입니다').max(100, '관리자ID값은 100자를 초과할 수 없습니다'),
 
     adminNotes: z.string().optional(),
 
@@ -58,7 +58,7 @@ export const CreateCnsutMngSchema = z.object({
         .max(9223372036854775807, '자문ID값은 9223372036854775807보다 클 수 없습니다.')
         .refine((val) => val !== null, { message: '자문ID값은 필수 입력값입니다.' }),
 
-    approvalDate: z.string().min(1, '승인일은 필수 입력값입니다'),
+    approvalDate: z.string().min(1, '승인일은 필수 항목입니다'),
 });
 
 export const GetCmsCnsutScheduleUnitSchema = z.object({
@@ -114,9 +114,7 @@ export const CreateCmsScheduleReqDTO = z.object({
         .min(1, '장소는 필수 입력값입니다')
         .max(300, '장소는 300자를 초과할 수 없습니다'),
 
-    expertId: z.string()
-        .min(1, '전문가는 필수 입력값입니다')
-        .max(100, '전문가 ID값은 100자를 초과할 수 없습니다'),
+    expertId: z.number().min(1, '전문가는 필수 입력값입니다').max(9223372036854775807, '전문가는 필수 입력값입니다'),
 });
 
 export type CreateCmsScheduleReqDTOType = z.infer<typeof CreateCmsScheduleReqDTO>;

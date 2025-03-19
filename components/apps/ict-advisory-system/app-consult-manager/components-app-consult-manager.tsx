@@ -44,7 +44,7 @@ import {
     RecognizedExperts,
     TotalExperts,
 } from '@/types/advisorySystem/types';
-import { CreateCnsutMngSchema, CreateCnsutMngType } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
+import { CreateCnsutMngSchema, CreateCnsutMngType, CreateCmsScheduleReqDTO, CreateCmsScheduleReqDTOType } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
@@ -90,6 +90,24 @@ const defaultCnsutsAppStatistics = {
     shortTerm: 0,
     etc: 0,
 };
+
+const defaultCnsutMng = {
+    cate: 0,
+    adminId: '',
+    adminNotes: '',
+    approvalDate: '',
+}
+
+const defaultScheduleReq = {
+    cnsutId: 0,
+    title: '',
+    stdScheduleStart: '',
+    startTime: '00:00',
+    endTime: '00:00',
+    launchFlag: 'N',
+    place: '',
+    expertId: 0,
+}
 
 let fixedFilters = defaultFilters;
 
@@ -157,7 +175,7 @@ const AppConsultManagerListTable = () => {
         endTime: '00:00',
         launchFlag: 'N',
         place: '',
-        expertId: '',
+        expertId: 0,
     });
 
     const [modal, setModal] = useState(false); // 신청내용
@@ -420,12 +438,20 @@ const AppConsultManagerListTable = () => {
         reset,
     } = useForm<CreateCnsutMngType>({
         resolver: zodResolver(CreateCnsutMngSchema),
-        defaultValues: {
-            cate: 0,
-            adminId: '',
-            adminNotes: '',
-            approvalDate: '',
-        },
+        defaultValues: defaultCnsutMng,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const {
+        handleSubmit: handleSubmitSchedule,
+        formState: { errors: errorsSchedule },
+        setValue: setValueSchedule,
+        register: registerSchedule,
+        reset: resetSchedule,
+    } = useForm<CreateCmsScheduleReqDTOType>({
+        resolver: zodResolver(CreateCmsScheduleReqDTO),
+        defaultValues: defaultScheduleReq,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
@@ -443,8 +469,12 @@ const AppConsultManagerListTable = () => {
         //     }));
         //     return;
         // }
+        
+        setIsApproveConsultModalOpen(true);
+    });
 
-        setIsApproveConsultManagerModalOpen(true);
+    const onSubmitSchedule = handleSubmitSchedule((data) => {
+        setIsCreateScheduleModalOpen(true);
     });
 
     const column_recognized_experts = [
@@ -957,6 +987,22 @@ const AppConsultManagerListTable = () => {
         // handleCloseAppDetail();
         setRejectReason('');
     };
+    const handleClickAddSchedule = () => {
+        setCnsutScheduleRequest({
+            cnsutId: selectedCnsutApp?.cnsutId || 0,
+            title: '',
+            stdScheduleStart: '',
+            startTime: '00:00',
+            endTime: '00:00',
+            launchFlag: 'N',
+            place: '',
+            expertId: 0,
+        });
+        setValueSchedule('cnsutId', selectedCnsutApp?.cnsutId || 0);
+        setValueSchedule('startTime', '00:00');
+        setValueSchedule('endTime', '00:00');
+        setModal3(true);
+    };
 
     const handleClickAppReject = (cnsutApp: CnsutApps) => {
         setSelectedCnsutApp(cnsutApp);
@@ -984,9 +1030,10 @@ const AppConsultManagerListTable = () => {
 
     const handleCloseCreateSchedule = () => {
         setModal3(false);
-        if (selectedCnsutApp) {
-            handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
-        }
+        setTimeout(() => {
+            // handleInitCnsutScheduleRequest(selectedCnsutApp?.cnsutId || 0);
+            resetSchedule({});
+        }, 200);
         setSelectedExpert(null);
     };
 
@@ -1004,6 +1051,7 @@ const AppConsultManagerListTable = () => {
             ...prev,
             expertId: expert.expertId,
         }));
+        setValueSchedule('expertId', expert.expertId);
         setModal5(false);
         setExpertSearch('');
         setPageExpertsList(1);
@@ -1731,7 +1779,7 @@ const AppConsultManagerListTable = () => {
 
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                        <CreateFormButton type="button" text="자문일정추가" onClick={() => setModal3(true)} disabled={cnsutMngCreate} />
+                                                        <CreateFormButton type="button" text="자문일정추가" onClick={handleClickAddSchedule} disabled={cnsutMngCreate} />
                                                     </div>
                                                 </div>
                                             </TabPanel>
@@ -1762,17 +1810,21 @@ const AppConsultManagerListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleCloseCreateSchedule} />
-                                    <ModalTitle title="자문주제 추가" />
-                                    <form className="">
+                                    <ModalTitle title="자문일정추가" />
+                                    <form onSubmit={onSubmitSchedule}>
                                         <>
                                             <FormField.Input
                                                 label=" 자문주제"
                                                 id="title"
-                                                error={errors.title}
+                                                error={errorsSchedule.title?.message}
                                                 value={cnsutScheduleRequest.title}
-                                                maxLength={100}
+                                                maxLength={300}
                                                 placeholder="주제를 입력하세요"
-                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value })}
+                                                onChange={(e) => {
+                                                    setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value });
+                                                    setValueSchedule('title', e.target.value);
+                                                }}
+                                                required
                                             />
 
                                             <FormField.DatePicker
@@ -1785,12 +1837,17 @@ const AppConsultManagerListTable = () => {
                                                         ...prev,
                                                         stdScheduleStart: dateObj,
                                                     }));
+                                                    setValueSchedule('stdScheduleStart', dateObj);
                                                 }}
-                                                error={errors.date}
+                                                error={errorsSchedule.stdScheduleStart?.message}
+                                                required
                                             />
 
                                             <div className="mb-4 items-center justify-start gap-4 sm:flex">
-                                                <label className={`min-w-[6.25rem] ${FormLabel}`}>자문시간</label>
+                                                <label className={`min-w-[6.25rem] ${FormLabel}`}>
+                                                    자문시간
+                                                    <span className="ml-1 text-red-500">*</span>
+                                                </label>
                                                 <div className="flex flex-col">
                                                     <div className="flex items-center space-x-2">
                                                         {/* Start Time */}
@@ -1803,6 +1860,7 @@ const AppConsultManagerListTable = () => {
                                                                         ...prev,
                                                                         startTime: `${selectedHour}:${prev.startTime.split(':')[1]}`, // 시간 설정
                                                                     }));
+                                                                    setValueSchedule('startTime', `${selectedHour}:${cnsutScheduleRequest.startTime.split(':')[1]}`);
                                                                 }}
                                                             >
                                                                 {[...Array(24)].map((_, i) => (
@@ -1820,6 +1878,7 @@ const AppConsultManagerListTable = () => {
                                                                         ...prev,
                                                                         startTime: `${prev.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
                                                                     }));
+                                                                    setValueSchedule('startTime', `${cnsutScheduleRequest.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`);
                                                                 }}
                                                             >
                                                                 {[0, 10, 20, 30, 40, 50].map((v) => (
@@ -1839,6 +1898,7 @@ const AppConsultManagerListTable = () => {
                                                                         ...prev,
                                                                         endTime: `${selectedHour}:${prev.endTime.split(':')[1]}`, // 시간 설정
                                                                     }));
+                                                                    setValueSchedule('endTime', `${selectedHour}:${cnsutScheduleRequest.endTime.split(':')[1]}`);
                                                                 }}
                                                             >
                                                                 {[...Array(24)].map((_, i) => (
@@ -1856,6 +1916,7 @@ const AppConsultManagerListTable = () => {
                                                                         ...prev,
                                                                         endTime: `${prev.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
                                                                     }));
+                                                                    setValueSchedule('endTime', `${cnsutScheduleRequest.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`);
                                                                 }}
                                                             >
                                                                 {[0, 10, 20, 30, 40, 50].map((v) => (
@@ -1888,13 +1949,20 @@ const AppConsultManagerListTable = () => {
                                                 id="place"
                                                 value={cnsutScheduleRequest.place}
                                                 maxLength={100}
-                                                error={errors.place}
+                                                error={errorsSchedule.place?.message}
                                                 placeholder="자문장소를 입력하세요"
-                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
+                                                onChange={(e) => {
+                                                    setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value });
+                                                    setValueSchedule('place', e.target.value);
+                                                }}
+                                                required
                                             />
 
                                             <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                <label className="min-w-[6.75rem] shrink-0 md:pt-2">전문가</label>
+                                                <label className="min-w-[6.25rem] font-medium shrink-0 md:pt-2">
+                                                    전문가
+                                                    <span className="ml-1 text-red-500">*</span>
+                                                </label>
                                                 <div className="flex-1">
                                                     <div className="flex grow gap-2">
                                                         <input
@@ -1913,13 +1981,15 @@ const AppConsultManagerListTable = () => {
                                                             }}
                                                         />
                                                     </div>
-                                                    <ErrorMessage message={errors.expertId} />
+                                                    <ErrorMessage message={errorsSchedule.expertId?.message} />
                                                 </div>
                                             </div>
 
                                             <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
-                                                <CreateFormButton type="button" text="추가" onClick={() => setIsCreateScheduleModalOpen(true)} />
+                                                <CreateFormButton type="submit" text="추가" onClick={() => console.log('errorsSchedule', errorsSchedule)} />
+                                                {/* <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
+                                                <CreateFormButton type="button" text="추가" onClick={() => setIsCreateScheduleModalOpen(true)} /> */}
                                             </div>
                                         </>
                                     </form>
