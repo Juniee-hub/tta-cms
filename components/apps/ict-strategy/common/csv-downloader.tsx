@@ -26,7 +26,7 @@ export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloa
         } else if (title === '데이터 활용 목적') {
             response = await getPurposeCsv(useType, today);
             fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
-        } else
+        }
         
         if (fileName) {
             const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
@@ -66,8 +66,6 @@ export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvPr
             fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
         } 
 
-        console.log(fileName);
-        
         if (fileName) {
             const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');

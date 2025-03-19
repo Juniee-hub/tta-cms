@@ -14,6 +14,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { ListFormButton, CreateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { EditButton } from '@/components/common/datatable/button';
+import { FormField } from '@/components/common/form/FormField';
 
 const defaultFilters = {
     adminId: '',
@@ -423,10 +424,16 @@ const ManagerListTable = () => {
                                         <ModalCloseButton handleCloseModal={handleCancelCreateAdminTransfer} />
                                         <ModalTitle title="관리자 이관" />
 
-                                        <div className={'mb-4 items-start justify-start gap-4 sm:flex'}>
-                                            <label className={`min-w-[6.25rem] shrink-0`}>현재 관리자 :</label>
-                                            <label className={`shrink-0`}>{selectedAdmin?.name}</label>
-                                        </div>
+                                        <FormField.Input
+                                            label="현재 관리자"
+                                            value={selectedAdmin?.name}
+                                            disabled
+                                            readOnly
+                                            count={false}
+                                        />
+
+                                        <hr className="my-4 w-full border-t border-gray-300 mb-4 mt-4" />
+
 
                                         <ModalTitle title="이관할 관리자 선택" />
                                         <>

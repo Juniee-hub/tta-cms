@@ -17,6 +17,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { DownloadExcelRequestDTO, GetCompIdRequestDTO, GetCompsRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 import { CompLog, Comps, GetCompAppResponse } from '@/types/advisorySystem/types';
+import { FormField } from '@/components/common/form/FormField';
 
 const defaultStats = {
     seoul: 0,
@@ -761,13 +762,13 @@ const EnterpriseListTable = () => {
 
                                         <ModalTitle title="반려사유 입력" />
 
-                                        <textarea
-                                            className="form-input flex h-32 flex-col gap-3 rounded border"
-                                            placeholder="반려사유를 입력하세요."
+                                        <FormField.RejectNote
                                             value={rejectReason || ''}
-                                            onChange={(e) => setRejectReason(e.target.value)}
+                                            placeholder="반려사유를 입력하세요."
+                                            onChange={(value) => setRejectReason(value)}
+                                            maxLength={100}
+                                            error={errors?.rejectReason}
                                         />
-                                        {errors && <ErrorMessage message={errors.rejectReason} />}
 
                                         <div className="mt-4 flex justify-end gap-2">
                                             <ListFormButton

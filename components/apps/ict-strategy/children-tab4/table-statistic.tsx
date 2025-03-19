@@ -190,7 +190,7 @@ const Tab4TableStatistic: React.FC = () => {
                     <DataTableWrapper columns={columns} data={StatisticData} paginationBool={false} />
 
                     <div className="mt-4 flex justify-center">
-                        <TableCsvDownloader title="인기표준데이터 조회" useType={useType} today={today.toISOString().split('T')[0]} />
+                        <TableCsvDownloader title="인기표준데이터 조회" useType={useType} today={today.toISOString().split('T')[0].replace(/-/g, '')} />
                     </div>
                 </div>
             </div>
