@@ -1093,7 +1093,7 @@ const SurveyManager = () => {
                                                                                                     checked:disabled:border-gray-500
                                                                                                 `}
                                                                                                 checked={question.etcYn === 'Y'}
-                                                                                                disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
+                                                                                                disabled={surveyDetail.updatableFlag === 'N'}
                                                                                                 onChange={(e) => handleQuestionChange(question.questionNum, 'etcYn', e.target.checked ? 'Y' : 'N')}
                                                                                             />
                                                                                             <span className="font-semibold">기타 답변 (직접 입력) 추가</span>
@@ -1120,7 +1120,7 @@ const SurveyManager = () => {
                                                                                                 checked:disabled:border-gray-500
                                                                                             `}
                                                                                             checked={question.multiYn === 'Y'}
-                                                                                            disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
+                                                                                            disabled={surveyDetail.updatableFlag === 'N'}
                                                                                             onChange={(e) => handleQuestionChange(question.questionNum, 'multiYn', e.target.checked ? 'Y' : 'N')}
                                                                                         />
                                                                                         <span>복수 선택 허용</span>
@@ -1137,7 +1137,7 @@ const SurveyManager = () => {
                                                                                             checked:disabled:border-gray-500
                                                                                         `}
                                                                                         checked={question.requiredYn === 'Y'}
-                                                                                        disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
+                                                                                        disabled={surveyDetail.updatableFlag === 'N'}
                                                                                         onChange={(e) => handleQuestionChange(question.questionNum, 'requiredYn', e.target.checked ? 'Y' : 'N')}
                                                                                     />
                                                                                     <span>필수 응답</span>
