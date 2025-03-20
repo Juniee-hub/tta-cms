@@ -49,6 +49,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
 import { DataTableColumn } from 'mantine-datatable';
+import { SelectFilter } from '@/components/common/search/select-filter';
 
 export interface TableRecord {
     id: number;
@@ -1127,6 +1128,8 @@ const AppConsultManagerListTable = () => {
 
     useEffect(() => {
         fetchCnsutsAppStatistics();
+        fixedFilters.cnsutDate = filters.cnsutDate;
+        fetchCnsutAppData();
     }, [filters.cnsutDate]);
 
     useEffect(() => {
@@ -1169,16 +1172,13 @@ const AppConsultManagerListTable = () => {
                                 initialFilters={defaultFilters}
                                 additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExcel()} />}
                             >
-                                <div className="flex flex-col gap-1 md:flex-row md:items-center">
-                                    <label className="mb-0 w-28 text-body-sm md:text-body-md">자문연도</label>
-                                    <select className="form-select flex-1" value={filters.cnsutDate} onChange={(e) => setFilters({ ...filters, cnsutDate: e.target.value })}>
-                                        {yearCols.map((year) => (
-                                            <option key={year.accessor} value={year.accessor}>
-                                                {year.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
+                                <SelectFilter
+                                    label="자문연도"
+                                    value={filters.cnsutDate}
+                                    onChange={(value) => setFilters({ ...filters, cnsutDate: value })}
+                                    options={yearCols.map((year) => ({ value: year.accessor, label: year.title }))}
+                                    selectMinWidth=''
+                                />
                                 <TextFilter
                                     label="기업명"
                                     value={filters.compName}

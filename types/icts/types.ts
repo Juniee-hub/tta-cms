@@ -67,6 +67,7 @@ export interface RoadmapsDetails {
     downloadCount: number;
     fileDownloadApi: string;
     fileViewerApi: string;
+    fileName: string;
 }
 
 export interface RoadmapsDetailsResponse {
@@ -155,6 +156,7 @@ export interface UtilizationmapsDetails {
     downloadCount: number;
     fileDownloadApi: string;
     fileViewerApi: string;
+    fileName: string;
 }
 
 export interface UtilizationmapDetailResponse {

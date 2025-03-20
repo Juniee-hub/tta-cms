@@ -23,8 +23,8 @@ import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'creator', title: '등록자' },
-    { accessor: 'creatorNm', title: '등록자명' },
+    { accessor: 'creator', title: '작성자' },
+    { accessor: 'creatorNm', title: '작성자명' },
     { accessor: 'content', title: '내용' },
     { accessor: 'createdDate', title: '등록일' },
 ];

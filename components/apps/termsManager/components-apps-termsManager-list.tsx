@@ -336,7 +336,6 @@ const TermsManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openCreateModal} />}>
-                <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 <ButtonFilter
                     label="표출여부"
                     value={filters.activeFlag}
@@ -352,6 +351,9 @@ const TermsManagerListTable = () => {
                     }}
                     onChangeComplete={() => fetchPrivacys(searchtype, fixedFilters.title, 1, filters.activeFlag)}
                 />
+
+                <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                
             </SearchFilter>
 
             <DataTableWrapper data={privacys} columns={columns} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />

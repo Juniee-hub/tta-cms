@@ -428,8 +428,8 @@ const SendingMailTable = () => {
                         onKeyPress={handleKeyPress}
                     />
 
-                    <div className="flex items-start gap-4">
-                        <label className="w-[6.25rem] pt-4 font-bold">활동분야</label>
+                    <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                        <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md font-medium">활동분야</label>
                         <div className="w-full flex-1">
                             <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
                                 <div className="flex flex-wrap gap-4 md:gap-6">
@@ -467,7 +467,7 @@ const SendingMailTable = () => {
                                         ?.filter((mainCate) => filters.mainCateList.some((item) => item.mainCateCd === mainCate.mainCateCd))
                                         .map((mainCate, index) => (
                                             <div key={index} className="space-y-2">
-                                                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
+                                                <h4 className="text-body-sm font-medium text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
                                                 <div className="flex flex-wrap gap-4 md:gap-6">
                                                     {mainCate.subCateList.map((subCate, subIndex) => (
                                                         <label key={subIndex} className="tta-checkbox">

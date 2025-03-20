@@ -10,7 +10,7 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
-import IconPdf from '@/components/icon/icon-pdf';
+import IconDownload from '@/components/icon/icon-download';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
@@ -33,6 +33,7 @@ import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import { PreviouslyButton } from '@/components/common/button/form';
+import { IconSelector } from '@/components/common/icon/icon-selector';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -496,8 +497,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         },
         {
             accessor: 'title',
-            title: <div style={{ textAlign: 'center' }}>제목</div>,
-            textAlign: 'left',
+            title: '제목',
+            width: 350,
+            textAlign: 'center',
+            render: ({ title }) => (
+                <div className="whitespace-pre-wrap break-keep text-left">
+                    {title}
+                </div>
+            ),
         },
         {
             accessor: 'publishedDate',
@@ -525,13 +532,11 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             title: 'PDF보기',
             width: 100,
             textAlign: 'center',
-            render: (row) => (
+            render: ({ detailId, fileName }) => (
                 <div className="flex justify-center">
-                    {row.detailId && row.fileViewerApi && (
-                        <button onClick={() => handlePDFView(row.detailId)}>
-                            <IconPdf />
-                        </button>
-                    )}
+                    <button onClick={() => handlePDFView(detailId)}>
+                        <IconSelector filename={`${fileName}.pdf`} height={25} width={25}/>
+                    </button>
                 </div>
             ),
         },
@@ -544,7 +549,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                 <div className="flex cursor-pointer justify-center">
                     {row.detailId && row.fileDownloadApi && (
                         <div onClick={() => handleDownloadClick(row.detailId)}>
-                            <IconPdf />
+                            <IconDownload />
                         </div>
                     )}
                 </div>

@@ -16,7 +16,7 @@ import { createCaseRequestDTO, createCaseRequestSchema, updateCaseRequestDTO, up
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Pagination } from '@mantine/core';
-import { Fragment, useEffect, useRef, useState, useMemo } from 'react';
+import { Fragment, useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { addBaseUrlToSrc } from '@/components/common/htmlContent/utils';
@@ -63,9 +63,7 @@ const AdvisoryCaseManagerListTable = () => {
 
     // show/hide
     const [page, setPage] = useState(1);
-    const [search, setSearch] = useState('');
     const [pageSize, setPageSize] = useState(8);
-    const [totalRecords, setTotalRecords] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
 
     const [selectedCard, setSelectedCard] = useState<number>(0);
@@ -76,7 +74,6 @@ const AdvisoryCaseManagerListTable = () => {
 
     const { postGetCaseManagement, postUpdateCaseOrder, getImage, postGetCase, postCreateCase, postUpdateCase, postDeleteCase } = useApiAdvisorySystem();
 
-    const [searchtype, setSearchType] = useState('');
     const [resetfilters, setResetfilters] = useState(false);
     const [formData, setFormData] = useState(defaultFormData);
 
@@ -84,7 +81,6 @@ const AdvisoryCaseManagerListTable = () => {
 
     const [file, setFile] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState<boolean>(false);
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     // 미리보기 상태 추가
     const [previewModal, setPreviewModal] = useState(false);
@@ -92,7 +88,6 @@ const AdvisoryCaseManagerListTable = () => {
     // 파일 미리보기를 위한 URL 상태 추가
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
     // const [errors, setErrors] = useState<Record<string, string>>({});
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -148,7 +143,6 @@ const AdvisoryCaseManagerListTable = () => {
 
         const response = await postGetCaseManagement(request, page - 1, pageSize);
         setCaseManagementData(response.content || []);
-        setTotalRecords(response.totalElements);
         setTotalPages(Math.max(1, response.totalPages));
     };
 
@@ -399,13 +393,24 @@ const AdvisoryCaseManagerListTable = () => {
         }
     };
 
-    const renderContent = useMemo(() => (content: string) => {
+    // 컨텐츠 캐시를 위한 맵 추가
+    const contentCache = useMemo(() => new Map<string, React.ReactNode>(), []);
+
+    // renderContent 함수 최적화
+    const renderContent = useCallback((content: string) => {
         if (!content) return null;
+        
+        // 캐시된 결과가 있으면 반환
+        const cacheKey = content;
+        if (contentCache.has(cacheKey)) {
+            return contentCache.get(cacheKey);
+        }
         
         const tempDiv = document.createElement('div');
         tempDiv.innerHTML = content;
         const hasImages = tempDiv.querySelector('img') !== null;
 
+        let result: React.ReactNode;
         if (hasImages) {
             const firstImg = tempDiv.querySelector('img');
             const imgSrc = firstImg
@@ -415,7 +420,7 @@ const AdvisoryCaseManagerListTable = () => {
                     `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
                 );
 
-            return (
+            result = (
                 <>
                     <div className="mb-2">
                         <img src={imgSrc} alt="IMG" className="max-h-32 object-contain" />
@@ -423,20 +428,24 @@ const AdvisoryCaseManagerListTable = () => {
                     <div className="mt-1 cursor-pointer text-sm text-blue-600">...더보기...</div>
                 </>
             );
+        } else {
+            result = (
+                <div
+                    className="line-clamp-3 max-h-24 overflow-hidden text-gray-700"
+                    style={{
+                        display: '-webkit-box',
+                        WebkitBoxOrient: 'vertical',
+                        WebkitLineClamp: 3,
+                    }}
+                >
+                    {tempDiv.textContent || ''}
+                </div>
+            );
         }
 
-        return (
-            <div
-                className="line-clamp-3 max-h-24 overflow-hidden text-gray-700"
-                style={{
-                    display: '-webkit-box',
-                    WebkitBoxOrient: 'vertical',
-                    WebkitLineClamp: 3,
-                }}
-            >
-                {tempDiv.textContent || ''}
-            </div>
-        );
+        // 결과를 캐시에 저장
+        contentCache.set(cacheKey, result);
+        return result;
     }, []);
 
     // 파일이 변경될 때 미리보기 URL 업데이트
@@ -482,7 +491,7 @@ const AdvisoryCaseManagerListTable = () => {
                     <div key={caseItem.caseId} className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
                         {/* 표출순서 */}
                         <div className="mb-4 flex items-center justify-between border-b pb-2">
-                            <span className="ml-3 text-sm font-medium text-gray-700">표출순서</span>
+                            <span className="ml-3 text-sm font-semibold text-gray-700">표출순서</span>
                             <input
                                 type="number"
                                 className="w-16 rounded-md border border-gray-300 text-center focus:ring focus:ring-blue-300"
@@ -543,7 +552,7 @@ const AdvisoryCaseManagerListTable = () => {
                 ))}
             </div>
 
-            <div className="mb-5 flex w-full flex-col items-center justify-center">
+            <div className="mt-4 mb-5 flex w-full flex-col items-center justify-center">
                 <Pagination
                     total={totalPages}
                     value={page}

@@ -6,7 +6,7 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
-import IconPdf from '@/components/icon/icon-pdf';
+import IconDownload from '@/components/icon/icon-download';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { CreateCmsRoadmapDetailSchema, CreateCmsRoadmapDetailType, UpdateCmsRoadmapDetailSchema, UpdateCmsRoadmapDetailType } from '@/types/apps/roadmap-strategymap/detail/schema';
@@ -22,6 +22,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { PreviouslyButton } from '@/components/common/button/form';
+import { IconSelector } from '@/components/common/icon/icon-selector';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -482,9 +483,14 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         },
         {
             accessor: 'title',
-            title: <div style={{ textAlign: 'center' }}>제목</div>,
-            // width: 400,
-            textAlign: 'left',
+            title: '제목',
+            width: 350,
+            textAlign: 'center',
+            render: ({ title }) => (
+                <div className="whitespace-pre-wrap break-keep text-left">
+                    {title}
+                </div>
+            ),
         },
         {
             accessor: 'publishedDate',
@@ -510,10 +516,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             accessor: 'pdfViewer',
             title: 'PDF보기',
             width: 100,
-            render: ({ detailId }) => (
+            render: ({ detailId, fileName }) => (
                 <div className="flex justify-center">
                     <button onClick={() => handlePDFView(detailId)}>
-                        <IconPdf />
+                        <IconSelector filename={`${fileName}.pdf`} height={25} width={25}/>
                     </button>
                 </div>
             ),
@@ -521,11 +527,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         },
         {
             accessor: 'pdfDownload',
-            title: '파일',
-            width: 100,
+            title: '파일 다운로드',
+            width: 150,
             render: ({ detailId }) => (
                 <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(detailId)}>
-                    <IconPdf />
+                    <IconDownload />
                 </div>
             ),
             textAlign: 'center',
@@ -661,8 +667,24 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                         
                                         <div className="">
                                             <form onSubmit={onSubmit}>
-                                                <FormField.Input label="버전" id="version" value={isEditDetail ? formDataDetails.version : new Date().getFullYear() + 1} required readOnly />
-                                                <FormField.Input label="발행일" id="publishedDate" value={new Date(formDataDetails.publishedDate).toISOString().split('T')[0]} required readOnly={true} />
+                                                
+                                                <FormField.Input
+                                                    label="버전"
+                                                    id="version"
+                                                    value={isEditDetail ? formDataDetails.version : new Date().getFullYear() + 1}
+                                                    required
+                                                    readOnly
+                                                    count={false}
+                                                />
+                                                
+                                                <FormField.Input
+                                                    label="발행일"
+                                                    id="publishedDate"
+                                                    value={new Date(formDataDetails.publishedDate).toISOString().split('T')[0]}
+                                                    required
+                                                    readOnly
+                                                    count={false}
+                                                />
 
                                                 <FormField.Input
                                                     label="제목"

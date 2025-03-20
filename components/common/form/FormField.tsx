@@ -15,6 +15,7 @@ import { UseFormSetValue } from 'react-hook-form';
 import { OptionSelectItem, selectStyles } from '@/utils/select';
 import { removeHtmlTags } from '@/lib/utils';
 import { FormColor } from '@/components/common/color/form-color';
+import { IconSelector } from '@/components/common/icon/icon-selector';
 
 export const FormLabel = 'font-medium shrink-0 md:pt-2';
 
@@ -709,32 +710,6 @@ export const FormField = {
             }
         };
 
-        const getFileIcon = (fileName: string) => {
-            const extension = fileName.split('.').pop()?.toLowerCase();
-
-            switch (extension) {
-                case 'pdf':
-                    return <IconPdf className="!h-5 !w-5" />;
-                case 'jpg':
-                case 'jpeg':
-                case 'png':
-                case 'gif':
-                case 'bmp':
-                case 'webp':
-                    return <IconPhoto className="!h-5 !w-5" />;
-                case 'xls':
-                case 'xlsx':
-                case 'csv':
-                    return <IconFileSpreadsheet className="!h-5 !w-5" />;
-                case 'doc':
-                case 'docx':
-                case 'hwp':
-                    return <IconFile className="!h-5 !w-5" />;
-                default:
-                    return <IconFile className="!h-5 !w-5" />;
-            }
-        };
-
         return (
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
@@ -767,7 +742,8 @@ export const FormField = {
                             !showFileName &&
                             files.map((file: any, index: number) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                    {getFileIcon(file.fileName || file.name || file.imageName)}
+                                    {/* {getFileIcon(file.fileName || file.name || file.imageName)} */}
+                                    <IconSelector filename={file.fileName || file.name || file.imageName} className="!mx-auto" height={16} width={16} />
                                     <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
                                         {file.fileName || file.name || file.imageName}
                                     </span>

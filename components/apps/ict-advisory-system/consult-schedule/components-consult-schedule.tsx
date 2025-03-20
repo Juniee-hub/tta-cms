@@ -29,7 +29,7 @@ import {
     GetSchedulesStatisticsRequestDTO,
     GetSelectCompCnstListRequestDTO,
 } from '@/types/advisorySystem/parameters';
-import { CnstComps, CnsutApps, GetSchedulesStatisticsResponse, RecognizedExperts, Schedules, SchedulesDetails, SelectCompCnsts, TotalExperts } from '@/types/advisorySystem/types';
+import { CnstComps, CnsutApps, GetSchedulesStatisticsResponse, RecognizedExperts, Schedules, SchedulesDetail, SelectCompCnsts, TotalExperts } from '@/types/advisorySystem/types';
 import { CreateCmsScheduleSchema, CreateCmsScheduleType } from '@/types/apps/ict-advisory-system/consult-schedule/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
@@ -64,11 +64,11 @@ const ConsultScheduleListTable = () => {
     const [schedules, setSchedules] = useState<Schedules[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
 
-    const [pageDetail, setPageDetail] = useState(1);
-    const PAGE_SIZES_DETAIL = [10, 20, 30, 50, 100];
-    const [pageSizeDetail, setPageSizeDetail] = useState(PAGE_SIZES_DETAIL[0]);
-    const [schedulesDetail, setSchedulesDetail] = useState<SchedulesDetails[]>([]);
-    const [totalRecordsDetail, setTotalRecordsDetail] = useState(0);
+    const [pageSchedulesDetail, setPageSchedulesDetail] = useState(1);
+    const PAGE_SIZES_SCHEDULES_DETAIL = [10, 20, 30, 50, 100];
+    const [pageSizeSchedulesDetail, setPageSizeSchedulesDetail] = useState(PAGE_SIZES_SCHEDULES_DETAIL[0]);
+    const [schedulesDetail, setSchedulesDetail] = useState<SchedulesDetail[]>([]);
+    const [totalRecordsSchedulesDetail, setTotalRecordsSchedulesDetail] = useState(0);
 
     const [pageCnsutCompList, setPageCnsutCompList] = useState(1);
     const PAGE_SIZES_CNSUT_COMP_LIST = [10, 20, 30, 50, 100];
@@ -96,11 +96,6 @@ const ConsultScheduleListTable = () => {
     const [pageSizeRecognizedExpertsList, setPageSizeRecognizedExpertsList] = useState(PAGE_SIZES_RECOGNIZED_EXPERTS_LIST[0]);
     const [recognizedExpertsList, setRecognizedExpertsList] = useState<RecognizedExperts[]>([]); //추천 전문가 리스트, 수정필요.
     const [totalRecordsRecognizedExpertsList, setTotalRecordsRecognizedExpertsList] = useState(0);
-
-    const [pageSchedulesDetail, setPageSchedulesDetail] = useState(1);
-    const PAGE_SIZES_SCHEDULES_DETAIL = [10, 20, 30, 50, 100];
-    const [pageSizeSchedulesDetail, setPageSizeSchedulesDetail] = useState(PAGE_SIZES_SCHEDULES_DETAIL[0]);
-    const [totalRecordsSchedulesDetail, setTotalRecordsSchedulesDetail] = useState(0);
 
     const [selectedExpert, setSelectedExpert] = useState<TotalExperts | RecognizedExperts | null>(null);
 
@@ -242,9 +237,9 @@ const ConsultScheduleListTable = () => {
         };
 
         try {
-            const response = await postGetSchedulesDetail(reqDTO);
-            setSchedulesDetail(response);
-            // setTotalRecordsDetails(response.totalElements);
+            const response = await postGetSchedulesDetail(reqDTO, pageSchedulesDetail - 1, pageSizeSchedulesDetail);
+            setSchedulesDetail(response.content);
+            setTotalRecordsSchedulesDetail(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -845,7 +840,7 @@ const ConsultScheduleListTable = () => {
         //     width: 100,
         //     textAlign: 'center',
         // },
-    ] as DataTableColumn<SchedulesDetails>[];
+    ] as DataTableColumn<SchedulesDetail>[];
 
     return (
         <div>

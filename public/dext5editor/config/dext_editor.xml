@@ -16,7 +16,7 @@
     <menu>m_file</menu>
     <menu>m_edit</menu>
     <menu>m_view</menu>
-    <menu>m_insert</menu>
+    <!-- <menu>m_insert</menu> -->
     <menu>m_form</menu>
     <menu>m_table</menu>
     <menu>m_tool</menu>
@@ -44,13 +44,13 @@
     <tool>insert_datetime</tool>
     <tool>detail_insert_datetime</tool>
     <tool>separator</tool>
-    <tool>emoticon</tool>
-    <tool>doc_bg_image</tool>
+    <!-- <tool>emoticon</tool> -->
+    <!-- <tool>doc_bg_image</tool> -->
     <tool>image_create</tool>
     <!--<tool>image_editor</tool>-->
-    <tool>insert_link_media</tool>
-    <tool>video</tool>
-    <tool>insert_file</tool>
+    <!-- <tool>insert_link_media</tool> -->
+    <!-- <tool>video</tool> -->
+    <!-- <tool>insert_file</tool> -->
     <tool>separator</tool>
     <tool>table_insert</tool>
     <tool>insert_row_down</tool>
@@ -103,7 +103,7 @@
     <status>text</status>
   </status_bar>
   <remove_item>
-    <item>insert_file</item>
+    <!-- <item>insert_file</item> -->
     <!--
 		<item>underline</item>
 		<item>flash_create</item>

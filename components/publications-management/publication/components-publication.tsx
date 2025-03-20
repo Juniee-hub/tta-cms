@@ -7,7 +7,6 @@ import { Publication, PublicationDeleteRequestDTO, PublicationRequestDTO, Public
 import { CreatePublicationSchema, CreatePublicationType, UpdatePublicationSchema, UpdatePublicationType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useEffect, useState } from 'react';
-import IconPdf from '../../icon/icon-pdf';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import CheckModal from '@/components/common/modal/check-modal';
 import { DataTableColumn } from 'mantine-datatable';
@@ -21,6 +20,7 @@ import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components
 import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { IconSelector } from '@/components/common/icon/icon-selector';
 
 interface Category {
     accessor: string;
@@ -377,11 +377,17 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             textAlign: 'center',
         },
         {
-            accessor: 'summary',
+            accessor: 'files',
             title: '첨부파일',
             width: 100,
-            render: () => <IconPdf className="!mx-auto" />,
             textAlign: 'center',
+            render: (record: Publication) => (
+                <div className="flex justify-center gap-2">
+                    {record?.files?.map((file) => (
+                        <IconSelector filename={file?.fileName} className="!mx-auto" height={25} width={25} />
+                    ))}
+                </div>
+            ),
         },
         {
             accessor: 'downloadCount',

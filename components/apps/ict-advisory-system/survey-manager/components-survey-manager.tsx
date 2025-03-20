@@ -33,6 +33,14 @@ const respTypeList = {
     806: { respTypeNm: '입력형', respType: 806 },
 };
 
+const defaultFilters = {
+    keyword: '',
+};
+
+let fixedFilters = {
+    keyword: '',
+};
+
 const ServeyManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -71,13 +79,6 @@ const ServeyManagerListTable = () => {
         keyword: '',
     });
 
-    const defaultFilters = {
-        keyword: '',
-    };
-
-    let fixedFilters = {
-        keyword: '',
-    };
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);

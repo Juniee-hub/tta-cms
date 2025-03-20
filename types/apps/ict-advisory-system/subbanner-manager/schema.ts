@@ -13,9 +13,9 @@ const fileOrImageSchema = z.union([fileInstanceSchema, imageApiSchema]);
 export const CreateSubBannerSchema = z.object({
     siteCodeId: z.number(),
 
-    title: z.string().min(1, '배너명은 필수 입력 항목입니다').max(300, '배너명은 1 ~ 300자 이하만 가능합니다'),
+    title: z.string().min(1, '배너명은 필수 입력 항목입니다').max(300, '배너명은 300자 이하만 가능합니다'),
 
-    url: z.string().url('올바른 URL 형식을 입력해주세요.').max(1000, 'URL은 1000자 이내여야 합니다.'),
+    url: z.string().url('올바른 URL 형식을 입력해주세요.').max(300, 'URL은 300자 이내여야 합니다.'),
 
     activeFlag: z
         .string()
@@ -29,9 +29,9 @@ export const CreateSubBannerSchema = z.object({
 export const UpdateSubBannerSchema = z.object({
     bannerId: z.number().min(1, '배너 ID는 1 이상이어야 합니다').max(9223372036854775806, '배너 ID는 9223372036854775806 이하만 가능합니다'),
     deleteFileIds: z.array(z.number().int().positive()).optional(),
-    title: z.string().min(1, '배너명은 필수 입력 항목입니다').max(300, '배너명은 1 ~ 300자 이하만 가능합니다'),
+    title: z.string().min(1, '배너명은 필수 입력 항목입니다').max(300, '배너명은 300자 이하만 가능합니다'),
 
-    url: z.string().url('올바른 URL 형식을 입력해주세요.').max(1000, 'URL은 1000자 이내여야 합니다.'),
+    url: z.string().url('올바른 URL 형식을 입력해주세요.').max(300, 'URL은 300자 이내여야 합니다.'),
 
     activeFlag: z
         .string()

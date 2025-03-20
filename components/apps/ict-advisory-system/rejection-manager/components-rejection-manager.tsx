@@ -9,7 +9,6 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
-import RegisterButton from '@/components/common/datatable/register-button';
 import { SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 
@@ -251,20 +250,9 @@ const RejectionManagerListTable = () => {
                         </div>
                     }
                 >
-                    <FormField.Select
-                        label="담당관리자"
-                        name="type"
-                        options={cols.map((col) => ({
-                            label: col.title,
-                            value: col.accessor,
-                        }))}
-                        value={filters.memberType}
-                        onChange={(e) => setFilters({ ...filters, memberType: e.target.value })}
-                        className="!mb-0"
-                    />
-                    <TextFilter label="아이디" value={filters.memberId} onChange={(value) => setFilters({ ...filters, memberId: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
-                    <TextFilter label="이름" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
-                    <TextFilter label="이메일" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter label="아이디" value={filters.memberId} onChange={(value) => setFilters({ ...filters, memberId: value })} placeholder="아이디 검색어 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter label="이름" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="이름 검색어 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter label="이메일" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="이메일 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
 
                 <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
