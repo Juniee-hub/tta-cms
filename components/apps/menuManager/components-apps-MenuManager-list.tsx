@@ -63,7 +63,6 @@ export default function TreeMenu() {
     const [userMenuData, setUserMenuData] = useState<User_Menu[]>([]);
     const [cmsMenuTreeData, setCmsMenuTreeData] = useState<CMS_Menu[]>([]);
     const [userMenuTreeData, setUserMenuTreeData] = useState<User_Menu[]>([]);
-    const [isOpen, setIsOpen] = useState<boolean>(false);
 
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
     const [selectedMenu, setSelectedMenu] = useState<Menu | null>(null);
@@ -399,10 +398,10 @@ export default function TreeMenu() {
             // API 호출 - 메뉴 순서 업데이트
             await postUpdateMenuDisplayOrderAuth(request);
 
-            // ✅ 데이터 새로고침
+            // 데이터 새로고침
             await fetchMenuData();
         } catch (error) {
-            console.error('❌ Error updating display order:', error);
+            console.error('Error updating display order:', error);
         }
     };
 
@@ -422,7 +421,7 @@ export default function TreeMenu() {
         child: (menu.subMenus || []).map(userMapper), // 하위 메뉴 재귀 변환
     });
 
-    // 오른쪽에 데이터 띄우는 함수
+    // 목록 클릭 시, 오른쪽에 데이터 띄우는 함수
     const handleOnclick = (_item: any) => {
         // CMS 메뉴에서 찾기
         const targetCMS = cmsMenuData.find((menu) => menu.menuId === _item.id);
@@ -436,7 +435,7 @@ export default function TreeMenu() {
         if (targetMenu) {
             handleSelectMenu(targetMenu);
         } else {
-            console.log(`⚠️ 메뉴를 찾을 수 없음 (ID: ${_item.id})`);
+            console.log(`메뉴를 찾을 수 없음 (ID: ${_item.id})`);
         }
     };
 

@@ -75,7 +75,7 @@ const MenuList: React.FC<MenuListProps> = ({ item, menuData, isLineTitle, isMain
                     <div className={`top-0 h-full -translate-y-1/2 border-l border-dotted border-gray-300  ${index !== 0 ? 'ml-[32px]' : ''}`} key={`${item.id}_${depth}_${index}_left`} />
                 ))}
 
-                <div className="ml-[1px] flex w-full cursor-pointer flex-row items-center gap-2 hover:bg-gray-200">
+                <div className="ml-[1px] flex w-full cursor-pointer flex-row items-center gap-2 hover:bg-gray-200" onClick={() => handleOnclick(item)}>
                     {/* 뎁스가 0 이상이면 라인 추가 */}
                     {isLineTitle && depth > 0 && <hr className="flex w-[16px] border-dotted" />}
 
@@ -91,7 +91,7 @@ const MenuList: React.FC<MenuListProps> = ({ item, menuData, isLineTitle, isMain
                         <div className="flex flex-row gap-[2px]">
                             <button
                                 onClick={(e) => {
-                                    e.stopPropagation();
+                                    // e.stopPropagation();
                                     handleUpdateDisplayOrder(item, 'up');
                                 }}
                             >
@@ -99,7 +99,7 @@ const MenuList: React.FC<MenuListProps> = ({ item, menuData, isLineTitle, isMain
                             </button>
                             <button
                                 onClick={(e) => {
-                                    e.stopPropagation();
+                                    // e.stopPropagation();
                                     handleUpdateDisplayOrder(item, 'down');
                                 }}
                             >
@@ -109,7 +109,7 @@ const MenuList: React.FC<MenuListProps> = ({ item, menuData, isLineTitle, isMain
                     )}
 
                     {/* 메뉴 이름 */}
-                    <div onClick={() => handleOnclick(item)}>{item.name}</div>
+                    <div>{item.name}</div>
                 </div>
             </div>
 
