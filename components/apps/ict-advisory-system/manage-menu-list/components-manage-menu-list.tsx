@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CreateMenuSchema, UpdateMenuSchema, CreateMenuType, UpdateMenuType } from '@/types/apps/ict-advisory-system/manage-menu-list/schema';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import MenuList from '../../menuManager/menuList';
 
 interface Menus {
     menuId: number;
@@ -21,7 +22,7 @@ interface Menus {
     accessAuthedFlag: string;
     displayOrder: number;
     activeFlag: string;
-    outFlag: string;
+    outFlag?: string;
     menuUrl: string | null;
     contentFlag: string;
     content: string | null;
@@ -36,7 +37,7 @@ const defaultCreateFormData = {
     outFlag: 'N',
     menuUrl: '',
     content: '',
-}
+};
 
 const defaultGetFormData: Menus = {
     menuId: 0,
@@ -50,13 +51,16 @@ const defaultGetFormData: Menus = {
     contentFlag: '',
     content: null,
     subMenus: [],
-}
+};
 
 type ActiveFlagType = 'Y' | 'N';
 
 export default function TreeMenu() {
     const { getMenus, createMenu, updateMenu, deleteMenu, updateMenuDisplayOrder } = useApiAdvisorySystem();
+
     const [menuData, setMenuData] = useState<Menus[]>([]);
+    const [menuTreeData, setMenuTreeData] = useState<Menus[]>([]);
+
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
     const [selectedMenu, setSelectedMenu] = useState<Menus | null>(null);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -116,25 +120,28 @@ export default function TreeMenu() {
         }
     );
 
-    const buildTreeStructure = (codes: GetMenusResponse): Menus[] => {
+    const buildTreeStructure = (menus: Menus[]): Menus[] => {
         const menuMap: Record<number, Menus> = {};
         const rootMenus: Menus[] = [];
 
-        [...codes.cmsMenuList, ...codes.userMenuList].forEach(menu => {
+        // 모든 메뉴를 `menuMap`에 저장하면서 `subMenus` 초기화
+        menus.forEach((menu) => {
             menuMap[menu.menuId] = { ...menu, subMenus: [] };
         });
 
-        Object.values(menuMap).forEach(menu => {
+        // 각 메뉴를 부모 메뉴에 `subMenus`로 추가
+        menus.forEach((menu) => {
             if (menu.upMenuId !== null && menuMap[menu.upMenuId]) {
-                menuMap[menu.upMenuId].subMenus.push(menu);
+                menuMap[menu.upMenuId].subMenus.push(menuMap[menu.menuId]);
             } else {
-                rootMenus.push(menu);
+                rootMenus.push(menuMap[menu.menuId]);
             }
         });
 
+        // displayOrder로 정렬 (재귀적으로)
         const sortByDisplayOrder = (menus: Menus[]) => {
             menus.sort((a, b) => a.displayOrder - b.displayOrder);
-            menus.forEach(menu => {
+            menus.forEach((menu) => {
                 if (menu.subMenus.length > 0) {
                     sortByDisplayOrder(menu.subMenus);
                 }
@@ -147,9 +154,18 @@ export default function TreeMenu() {
 
     const fetchMenuData = async () => {
         try {
-            const response = await getMenus();
-            const treeStructure = buildTreeStructure(response);
-            setMenuData(treeStructure);
+            // 메뉴 데이터 가져오기
+            const menuResponse: GetMenusResponse = await getMenus();
+
+            // `cmsMenuList`와 `userMenuList`를 하나의 배열로 합침
+            const allMenus: Menus[] = [...menuResponse.cmsMenuList, ...menuResponse.userMenuList];
+
+            // 트리 구조로 변환
+            const menuTreeStructure = buildTreeStructure(allMenus);
+
+            // 상태 업데이트
+            setMenuData(allMenus); // 원본 데이터 저장
+            setMenuTreeData(menuTreeStructure); // 트리 구조 데이터 저장
         } catch (error) {
             console.error('Error fetching menu data:', error);
         }
@@ -160,7 +176,6 @@ export default function TreeMenu() {
     }, []);
 
     const handleSelectMenu = (menu: Menus) => {
-
         setSelectedMenu(menu);
         toggleDropdown(menu.menuId);
         setCreateFormData({ ...createFormData, upMenuId: menu.menuId.toString() });
@@ -184,11 +199,9 @@ export default function TreeMenu() {
     const handleCreateMenu = async () => {
         if (!selectedMenu) return;
 
-        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
-                            (window as any).DEXT5.getBodyValue('createContent') : '';
+        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? (window as any).DEXT5.getBodyValue('createContent') : '';
         createFormData.content = editorContent;
 
-        
         try {
             const payload = {
                 upMenuId: parseInt(createFormData.upMenuId),
@@ -209,13 +222,11 @@ export default function TreeMenu() {
             resetData();
         }
     };
-    
 
     const handleUpdateMenu = async () => {
         if (!selectedMenu) return;
 
-        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? 
-                            (window as any).DEXT5.getBodyValue('updateContent') : '';
+        const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? (window as any).DEXT5.getBodyValue('updateContent') : '';
         getFormData.content = editorContent;
 
         try {
@@ -226,7 +237,7 @@ export default function TreeMenu() {
                 accessAuthedFlag: getFormData.accessAuthedFlag,
                 activeFlag: getFormData.activeFlag,
                 outFlag: getFormData.outFlag,
-                menuUrl: getFormData.menuUrl || "",
+                menuUrl: getFormData.menuUrl || '',
                 content: getFormData.content,
             };
 
@@ -272,9 +283,7 @@ export default function TreeMenu() {
         if (code.upMenuId < 3) return false;
 
         // 같은 상위 코드를 가진 항목들 찾기
-        const siblings = codes.filter(c => 
-            c.upMenuId === code.upMenuId
-        );
+        const siblings = codes.filter((c) => c.upMenuId === code.upMenuId);
 
         // 2개 이상의 형제 항목이 있는지 확인
         return siblings.length >= 2;
@@ -283,59 +292,104 @@ export default function TreeMenu() {
     // 같은 레벨의 이전/다음 항목 찾기
     const findSiblings = (code: Menus, codes: Menus[]): { prev: Menus | null; next: Menus | null } => {
         // 같은 상위 코드와 레벨을 가진 항목들 찾기
-        const siblings = codes.filter(c => 
-            c.upMenuId === code.upMenuId
-        );
-        
+        const siblings = codes.filter((c) => c.upMenuId === code.upMenuId);
+
         // displayOrder로 정렬
         siblings.sort((a, b) => a.displayOrder - b.displayOrder);
-        
-        const currentIndex = siblings.findIndex(c => c.menuId === code.menuId);
-        
+
+        const currentIndex = siblings.findIndex((c) => c.menuId === code.menuId);
+
         return {
             prev: currentIndex > 0 ? siblings[currentIndex - 1] : null,
-            next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null
+            next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null,
         };
     };
 
     // displayOrder 변경 처리
-    const handleUpdateDisplayOrder = async (menu: Menus, direction: 'up' | 'down', siblings: Menus[]) => {
-        // 이미 정렬된 형제들을 받아서 사용
-        siblings.sort((a, b) => a.displayOrder - b.displayOrder);
-        
-        // 현재 메뉴의 인덱스 찾기
-        const currentIndex = siblings.findIndex(m => m.menuId === menu.menuId);
-        
-        if (currentIndex === -1) {
-            console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
+    // const handleUpdateDisplayOrder = async (menu: Menus, direction: 'up' | 'down', siblings: Menus[]) => {
+    //     // 이미 정렬된 형제들을 받아서 사용
+    //     siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+
+    //     // 현재 메뉴의 인덱스 찾기
+    //     const currentIndex = siblings.findIndex((m) => m.menuId === menu.menuId);
+
+    //     if (currentIndex === -1) {
+    //         console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
+    //         return;
+    //     }
+
+    //     // 이동할 방향에 따라 대상 메뉴 선택
+    //     const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+
+    //     // 범위 체크
+    //     if (targetIndex < 0 || targetIndex >= siblings.length) {
+    //         return;
+    //     }
+
+    //     const targetMenu = siblings[targetIndex];
+
+    //     // 요청 데이터 생성
+    //     const request = [
+    //         {
+    //             menuId: menu.menuId,
+    //             displayOrder: targetMenu.displayOrder,
+    //         },
+    //         {
+    //             menuId: targetMenu.menuId,
+    //             displayOrder: menu.displayOrder,
+    //         },
+    //     ];
+
+    //     try {
+    //         await updateMenuDisplayOrder(request);
+    //         fetchMenuData();
+    //     } catch (error) {
+    //         console.error('Error updating display order:', error);
+    //     }
+    // };
+
+    const handleUpdateDisplayOrder = async (menuItem: Menus, direction: 'up' | 'down') => {
+        if (!menuItem || !menuItem.id) {
             return;
         }
-        
-        // 이동할 방향에 따라 대상 메뉴 선택
-        const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-        
-        // 범위 체크
-        if (targetIndex < 0 || targetIndex >= siblings.length) {
+
+        // 메뉴 찾기 (menuItem.id 사용)
+        const targetMenu = menuData.find((m) => m.menuId === menuItem.id);
+
+        // targetMenu가 없으면 실행 중단
+        if (!targetMenu) {
             return;
         }
-        
-        const targetMenu = siblings[targetIndex];
-        
-        // 요청 데이터 생성
-        const request = [
-            {
-                menuId: menu.menuId,
-                displayOrder: targetMenu.displayOrder,
-            },
-            {
-                menuId: targetMenu.menuId,
-                displayOrder: menu.displayOrder,
-            }
-        ];
-        
+
         try {
+            // targetMenu가 존재하는 경우만 실행
+            let siblings = menuData.filter((m) => m.upMenuId === targetMenu.upMenuId);
+
+            if (siblings.length <= 1) {
+                return;
+            }
+
+            siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+
+            const currentIndex = siblings.findIndex((m) => m.menuId === targetMenu.menuId);
+            if (currentIndex === -1) {
+                return;
+            }
+
+            const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+            if (targetIndex < 0 || targetIndex >= siblings.length) {
+                return;
+            }
+
+            const swapMenu = siblings[targetIndex];
+
+            const request = [
+                { menuId: swapMenu.menuId, displayOrder: targetMenu.displayOrder }, // 기존 menuItem의 순서로 이동
+                { menuId: targetMenu.menuId, displayOrder: swapMenu.displayOrder }, // 기존 targetMenu의 순서로 이동
+            ];
+
             await updateMenuDisplayOrder(request);
-            fetchMenuData();
+            await fetchMenuData();
         } catch (error) {
             console.error('Error updating display order:', error);
         }
@@ -346,88 +400,123 @@ export default function TreeMenu() {
         resetRegisterForm();
     };
 
-    const renderMenu = (menus: Menus[]) =>
-        menus.map((menu) => {
-            // 현재 렌더링 중인 메뉴들(같은 레벨의 형제들) 중에서 같은 부모를 가진 항목들 찾기
-            const siblings = menus.filter(m => m.upMenuId === menu.upMenuId);
-            // 형제가 2개 이상인 경우에만 순서 변경 버튼 표시
-            const showOrderButtons = siblings.length > 1;
-            
-            // 현재 메뉴의 형제 중 첫 번째인지, 마지막인지 확인
-            siblings.sort((a, b) => a.displayOrder - b.displayOrder);
-            const isFirst = siblings[0].menuId === menu.menuId;
-            const isLast = siblings[siblings.length - 1].menuId === menu.menuId;
-            
-            return (
-                <li key={menu.menuId} className="">
-                    <div
-                        className="flex cursor-pointer items-center rounded p-1 hover:bg-gray-200"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleSelectMenu(menu);
-                        }}
-                    >
-                        {/* 순서 변경 버튼은 형제가 2개 이상인 경우에만 표시 */}
-                        {showOrderButtons && (
-                            <div className="flex mr-1">
-                                <button
-                                    className={`text-gray-500 ${!isFirst ? 'hover:text-gray-700' : 'opacity-50 cursor-not-allowed'}`}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (!isFirst) {
-                                            handleUpdateDisplayOrder(menu, 'up', siblings);
-                                        }
-                                    }}
-                                    disabled={isFirst}
-                                >
-                                    ↑
-                                </button>
-                                <button
-                                    className={`px-1 text-gray-500 ${!isLast ? 'hover:text-gray-700' : 'opacity-50 cursor-not-allowed'}`}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (!isLast) {
-                                            handleUpdateDisplayOrder(menu, 'down', siblings);
-                                        }
-                                    }}
-                                    disabled={isLast}
-                                >
-                                    ↓
-                                </button>
-                            </div>
-                        )}
-                        {menu.subMenus.length > 0 && (
-                            <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                {openSections[menu.menuId] ? '-' : '+'}
-                            </span>
-                        )}
-                        <span className={menu.activeFlag === 'N' ? 'text-gray-400' : ''}>
-                            {menu.menuName}
-                        </span>
+    const menuItemMapper = (_item: Menus): MenuItem => ({
+        id: _item.menuId,
+        upMenuId: _item.upMenuId,
+        name: _item.menuName,
+        child: _item.subMenus?.map(menuItemMapper) || [],
+    });
+
+    // 목록 클릭 시, 오른쪽에 데이터 띄우는 함수
+    const handleOnclick = (_item: any) => {
+        // CMS 메뉴에서 찾기
+        const targetMenu = menuData.find((menu) => menu.menuId === _item.id);
+
+        if (targetMenu) {
+            handleSelectMenu(targetMenu);
+        } else {
+            console.log(`메뉴를 찾을 수 없음 (ID: ${_item.id})`);
+        }
+    };
+
+    const renderMenu = () => {
+        const mappedMenuData = menuTreeData.map(menuItemMapper);
+
+        return (
+            <div className="mb-2">
+                {mappedMenuData.map((item, index) => (
+                    <div key={item.id} className={index !== 0 ? 'mt-2' : ''}>
+                        <MenuList
+                            item={item}
+                            menuData={mappedMenuData}
+                            isLineTitle={false}
+                            isMainListBackground={true}
+                            isUpDownButton={true}
+                            handleOnclick={handleOnclick}
+                            handleUpdateDisplayOrder={handleUpdateDisplayOrder}
+                        />
                     </div>
-                    {openSections[menu.menuId] && menu.subMenus.length > 0 && (
-                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                            {renderMenu(menu.subMenus)}
-                        </ul>
-                    )}
-                </li>
-            )
-        });
+                ))}
+            </div>
+        );
+    };
+
+    // const renderMenu = (menus: Menus[]) =>
+    //     menus.map((menu) => {
+    //         // 현재 렌더링 중인 메뉴들(같은 레벨의 형제들) 중에서 같은 부모를 가진 항목들 찾기
+    //         const siblings = menus.filter((m) => m.upMenuId === menu.upMenuId);
+    //         // 형제가 2개 이상인 경우에만 순서 변경 버튼 표시
+    //         const showOrderButtons = siblings.length > 1;
+
+    //         // 현재 메뉴의 형제 중 첫 번째인지, 마지막인지 확인
+    //         siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+    //         const isFirst = siblings[0].menuId === menu.menuId;
+    //         const isLast = siblings[siblings.length - 1].menuId === menu.menuId;
+
+    //         return (
+    //             <li key={menu.menuId} className="">
+    //                 <div
+    //                     className="flex cursor-pointer items-center rounded p-1 hover:bg-gray-200"
+    //                     onClick={(e) => {
+    //                         e.stopPropagation();
+    //                         handleSelectMenu(menu);
+    //                     }}
+    //                 >
+    //                     {/* 순서 변경 버튼은 형제가 2개 이상인 경우에만 표시 */}
+    //                     {showOrderButtons && (
+    //                         <div className="mr-1 flex">
+    //                             <button
+    //                                 className={`text-gray-500 ${!isFirst ? 'hover:text-gray-700' : 'cursor-not-allowed opacity-50'}`}
+    //                                 onClick={(e) => {
+    //                                     e.stopPropagation();
+    //                                     if (!isFirst) {
+    //                                         handleUpdateDisplayOrder(menu, 'up', siblings);
+    //                                     }
+    //                                 }}
+    //                                 disabled={isFirst}
+    //                             >
+    //                                 ↑
+    //                             </button>
+    //                             <button
+    //                                 className={`px-1 text-gray-500 ${!isLast ? 'hover:text-gray-700' : 'cursor-not-allowed opacity-50'}`}
+    //                                 onClick={(e) => {
+    //                                     e.stopPropagation();
+    //                                     if (!isLast) {
+    //                                         handleUpdateDisplayOrder(menu, 'down', siblings);
+    //                                     }
+    //                                 }}
+    //                                 disabled={isLast}
+    //                             >
+    //                                 ↓
+    //                             </button>
+    //                         </div>
+    //                     )}
+    //                     {menu.subMenus.length > 0 && (
+    //                         <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">{openSections[menu.menuId] ? '-' : '+'}</span>
+    //                     )}
+    //                     <span className={menu.activeFlag === 'N' ? 'text-gray-400' : ''}>{menu.menuName}</span>
+    //                 </div>
+    //                 {openSections[menu.menuId] && menu.subMenus.length > 0 && <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">{renderMenu(menu.subMenus)}</ul>}
+    //             </li>
+    //         );
+    //     });
 
     return (
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="min-w-[300px] w-1/5 border-r border-gray-300 bg-gray-50 py-4 max-h-full overflow-y-auto">
-                        <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
+                    <div className="max-h-full w-[430px] min-w-[300px] overflow-y-auto border-r border-gray-300 py-6 pl-1 pr-6">
+                        <ul className="max-h-full list-none overflow-hidden text-sm">{renderMenu(menuTreeData)}</ul>
                     </div>
 
-                    <div className="flex-1 max-h-full overflow-y-auto">
+                    <div className="max-h-full flex-1 overflow-y-auto">
                         {selectedMenu ? (
                             <div className="flex-1 px-6">
                                 <RegisterButton
                                     text="하위 코드 등록"
-                                    onClick={() => { setIsRegisterModalOpen(true) }}
+                                    onClick={() => {
+                                        setIsRegisterModalOpen(true);
+                                    }}
                                     className="mb-4 flex items-center justify-end"
                                 />
 
@@ -450,15 +539,7 @@ export default function TreeMenu() {
                                         </div>
 
                                         <div className="mb-4 flex items-center">
-                                            <FormField.Input
-                                                label="메뉴ID"
-                                                name="menuId"
-                                                value={getFormData.menuId.toString()}
-                                                readOnly
-                                                count={false}
-                                                required
-                                                error={mainErrors.menuId?.message}
-                                            />
+                                            <FormField.Input label="메뉴ID" name="menuId" value={getFormData.menuId.toString()} readOnly count={false} required error={mainErrors.menuId?.message} />
                                         </div>
 
                                         <div className="mb-4 flex items-center">
@@ -477,13 +558,7 @@ export default function TreeMenu() {
                                         </div>
 
                                         <div className="mb-4 flex items-center">
-                                            <FormField.Input
-                                                label="표시 순서"
-                                                name="displayOrder"
-                                                value={getFormData.displayOrder.toString()}
-                                                count={false}
-                                                readOnly
-                                            />
+                                            <FormField.Input label="표시 순서" name="displayOrder" value={getFormData.displayOrder.toString()} count={false} readOnly />
                                         </div>
 
                                         <div className="mb-4 flex items-center">
@@ -569,15 +644,24 @@ export default function TreeMenu() {
                                         />
 
                                         <div className="mt-4 flex justify-end gap-2">
-                                            <DeleteFormButton text="삭제" onClick={() => { setIsDeleteModalOpen(true) }} />
-                                            <UpdateFormButton text="저장" type="submit" onClick={() => {
-                                                handleUpdateContent({
-                                                    setValue: setMainValue,
-                                                    setFormData: setGetFormData,
-                                                    formData: getFormData,
-                                                    parameterName: 'content',
-                                                });
-                                            }}/>
+                                            <DeleteFormButton
+                                                text="삭제"
+                                                onClick={() => {
+                                                    setIsDeleteModalOpen(true);
+                                                }}
+                                            />
+                                            <UpdateFormButton
+                                                text="저장"
+                                                type="submit"
+                                                onClick={() => {
+                                                    handleUpdateContent({
+                                                        setValue: setMainValue,
+                                                        setFormData: setGetFormData,
+                                                        formData: getFormData,
+                                                        parameterName: 'content',
+                                                    });
+                                                }}
+                                            />
                                         </div>
                                     </form>
                                 </div>
@@ -718,11 +802,7 @@ export default function TreeMenu() {
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="목록"
-                                                    onClick={() => { }}
-                                                />
+                                                <ListFormButton type="button" text="목록" onClick={() => {}} />
                                                 <CreateFormButton
                                                     type="submit"
                                                     text="등록"

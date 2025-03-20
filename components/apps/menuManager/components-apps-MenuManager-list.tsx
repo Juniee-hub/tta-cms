@@ -861,10 +861,6 @@ export default function TreeMenu() {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
             </>
-
-            {/* {cmsMenuTreeData.map((item) => (
-                <MenuList item={menuItemMapper(item)} isLineTitle={false} isMainListBackground={true} isUpDownButton={true} />
-            ))} */}
         </div>
     );
 }

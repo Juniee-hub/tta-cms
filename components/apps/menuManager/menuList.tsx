@@ -48,7 +48,7 @@ interface MenuListProps {
     isMainListBackground?: boolean;
     isUpDownButton: boolean;
     depth?: number;
-    handleOnclick: (_item: Menu) => void;
+    handleOnclick: (_item: MenuItem) => void;
     handleUpdateDisplayOrder: (menu: MenuItem, direction: 'up' | 'down') => void;
 }
 
@@ -70,7 +70,7 @@ const MenuList: React.FC<MenuListProps> = ({ item, menuData, isLineTitle, isMain
     return (
         <>
             {/* 메뉴 리스트 아이템 */}
-            <div className={`relative flex h-[37px] w-full flex-row text-[#171A1C] ${isMainListBackground ? 'z-50 bg-[#EEF2F7]' : ' bg-white'}`} style={{ marginLeft: depth === 0 ? '0px' : `16px` }}>
+            <div className={`relative flex h-[37px] w-full flex-row text-[#171A1C] ${isMainListBackground ? 'z-10 bg-[#EEF2F7]' : ' bg-white'}`} style={{ marginLeft: depth === 0 ? '0px' : `16px` }}>
                 {Array.from({ length: depth }, (_, i) => i).map((value, index) => (
                     <div className={`top-0 h-full -translate-y-1/2 border-l border-dotted border-gray-300  ${index !== 0 ? 'ml-[32px]' : ''}`} key={`${item.id}_${depth}_${index}_left`} />
                 ))}
