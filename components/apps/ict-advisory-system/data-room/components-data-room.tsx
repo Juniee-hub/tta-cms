@@ -649,7 +649,8 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
+                                            <CreateFormButton type="button" text="적용" onClick={() => setIsApplyModalOpen(true)} />
+                                            {/* <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} /> */}
                                         </div>
                                     </>
                                 </form>
@@ -670,7 +671,8 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
+                                            <CreateFormButton type="button" text="적용" onClick={() => setIsApplyModalOpen(true)} />
+                                            {/* <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} /> */}
                                         </div>
                                     </>
                                 </form>
@@ -691,7 +693,8 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} />
+                                            <CreateFormButton type="button" text="적용" onClick={() => setIsApplyModalOpen(true)} />
+                                            {/* <CreateFormButton type="button" text="적용" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)} /> */}
                                         </div>
                                     </>
                                 </form>
@@ -868,7 +871,10 @@ const DataRoomListTable = () => {
             <CheckModal
                 isOpen={isApplyModalOpen}
                 onClose={() => setIsApplyModalOpen(false)}
-                onConfirm={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
+                onConfirm={() => {
+                    fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url);
+                    setIsApplyModalOpen(false);
+                }}
                 type="create"
                 title="적용"
                 message="적용을 진행하시겠습니까?"
