@@ -470,7 +470,8 @@ const AppConsultManagerListTable = () => {
         //     return;
         // }
         
-        setIsApproveConsultModalOpen(true);
+        // setIsApproveConsultModalOpen(true);
+        setIsApproveConsultManagerModalOpen(true);
     });
 
     const onSubmitSchedule = handleSubmitSchedule((data) => {
@@ -947,11 +948,14 @@ const AppConsultManagerListTable = () => {
         } else {
             await createCnsutMng(null);
         }
+        setCnsutMngCreate(false);
         // if (selectedCnsutApp) {
         //     await fetchCnsutMng(selectedCnsutApp.cnsutId);
         //     handleInitCnsutMngRequest(selectedCnsutApp.cnsutId);
         // }
         // setFiles([]);
+
+        
     };
 
     const handleUpdateCnsutMng = async () => {
