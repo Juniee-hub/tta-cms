@@ -25,7 +25,7 @@ import { useForm } from 'react-hook-form';
 
 const cols = [
     { accessor: 'name', title: '관리용 이름' },
-    { accessor: 'ipAddr', title: 'IP주소' },
+    { accessor: 'ipAddr', title: 'IP 주소' },
 ];
 
 const defaultFilters = {

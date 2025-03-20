@@ -12,8 +12,6 @@ import { CreateCmsUtilizationmapSchema, CreateCmsUtilizationmapType, UpdateCmsUt
 import { CodeIdResponse, UtilizationmapResponse, Utilizationmaps } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useState } from 'react';
@@ -470,79 +468,84 @@ const UtilizationMap = () => {
 
                                         <ModalTitle title={isEdit ? '활용맵 상위 수정' : '활용맵 상위 등록'} />
 
-                                        <div className="">
-                                            <form onSubmit={onSubmit}>
-                                                <FormField.Input label="버전" id="version" value={formData.version} required readOnly />
+                                        <form onSubmit={onSubmit}>
 
-                                                
-                                                <FormField.DatePicker
-                                                    label="발행일"
-                                                    value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''} 
-                                                    required 
-                                                    readOnly={isEdit}
-                                                    onChange={(value) => {
-                                                        setFormData((prev) => ({
-                                                            ...prev,
-                                                            publishedDate: value,
-                                                        }));
-                                                        setValue('publishedDate', value);
-                                                }} />
-                                                
-                                                <FormField.Input
-                                                    label="제목"
-                                                    id="title"
-                                                    value={formData.title}
-                                                    onChange={(e) => {
-                                                        handleInputChange(e);
-                                                        setValue('title', e.target.value);
-                                                    }}
-                                                    error={errors.title?.message}
-                                                    required
-                                                    maxLength={500}
-                                                    placeholder="제목을 입력하세요"
-                                                />
-                                                <FormField.Select
-                                                    label="정책"
-                                                    name="mainCodeId"
-                                                    options={mainCodeList.map((code) => ({
-                                                        label: code.codeKrName,
-                                                        value: code.codeId,
-                                                    }))}
-                                                    value={formData.mainCodeId}
-                                                    onChange={(value) => {
-                                                        setFormData((prev) => ({
-                                                            ...prev,
-                                                            mainCodeId: Number(value),
-                                                        }));
-                                                        setValue('mainCodeId', Number(value));
-                                                    }}
-                                                    error={errors.mainCodeId?.message}
-                                                    placeholder="배너그룹 선택"
-                                                    required
-                                                />
+                                            <FormField.Input
+                                                label="버전"
+                                                id="version"
+                                                value={formData.version}
+                                                required
+                                                readOnly
+                                                count={false}
+                                            />
+                                            
+                                            <FormField.DatePicker
+                                                label="발행일"
+                                                value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''} 
+                                                required 
+                                                readOnly={isEdit}
+                                                onChange={(value) => {
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        publishedDate: value,
+                                                    }));
+                                                    setValue('publishedDate', value);
+                                            }} />
+                                            
+                                            <FormField.Input
+                                                label="제목"
+                                                id="title"
+                                                value={formData.title}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('title', e.target.value);
+                                                }}
+                                                error={errors.title?.message}
+                                                required
+                                                maxLength={500}
+                                                placeholder="제목을 입력하세요"
+                                            />
+                                            <FormField.Select
+                                                label="정책"
+                                                name="mainCodeId"
+                                                options={mainCodeList.map((code) => ({
+                                                    label: code.codeKrName,
+                                                    value: code.codeId,
+                                                }))}
+                                                value={formData.mainCodeId}
+                                                onChange={(value) => {
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        mainCodeId: Number(value),
+                                                    }));
+                                                    setValue('mainCodeId', Number(value));
+                                                }}
+                                                error={errors.mainCodeId?.message}
+                                                placeholder="배너그룹 선택"
+                                                required
+                                            />
 
-                                                <FormField.Radio
-                                                    label="발행여부"
-                                                    name="activeFlag"
-                                                    options={[
-                                                        { label: '발행', value: 'Y' },
-                                                        { label: '미발행', value: 'N' },
-                                                    ]}
-                                                    value={formData.activeFlag as 'Y' | 'N'}
-                                                    onChange={(value) => {
-                                                        handleRadioChange(value);
-                                                        setValue('activeFlag', value);
-                                                    }}
-                                                    error={errors.activeFlag?.message}
-                                                    required
-                                                />
+                                            <FormField.Radio
+                                                label="발행여부"
+                                                name="activeFlag"
+                                                options={[
+                                                    { label: '발행', value: 'Y' },
+                                                    { label: '미발행', value: 'N' },
+                                                ]}
+                                                value={formData.activeFlag as 'Y' | 'N'}
+                                                onChange={(value) => {
+                                                    handleRadioChange(value);
+                                                    setValue('activeFlag', value);
+                                                }}
+                                                error={errors.activeFlag?.message}
+                                                required
+                                            />
 
-                                                <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />                                                    
-                                                    {isEdit ? <UpdateFormButton type="submit"/> : <CreateFormButton type="submit"/>}
-                                                </div>
-                                            </form>
-                                        </div>
+                                            <div className="mt-4 flex justify-end gap-2">
+                                                <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />                                                    
+                                                {isEdit ? <UpdateFormButton type="submit"/> : <CreateFormButton type="submit"/>}
+                                            </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

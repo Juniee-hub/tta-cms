@@ -15,9 +15,11 @@ import { SearchConditionFilter } from '@/components/common/search/searchtype-fil
 const cols = [
     { accessor: '정보주체 이름', title: '정보주체 이름' },
     { accessor: '정보주체 ID', title: '정보주체 ID' },
-    { accessor: '취급자정보 이름', title: '취급자정보 이름' },
-    { accessor: '취급자정보 ID', title: '취급자정보 ID' },
-    { accessor: '열람목적', title: '열람목적' },
+    // { accessor: '취급자정보 이름', title: '취급자정보 이름' },
+    // { accessor: '취급자정보 ID', title: '취급자정보 ID' },
+    { accessor: '취급자정보 이름', title: '취급자 이름' },
+    { accessor: '취급자정보 ID', title: '취급자 ID' },
+    { accessor: '열람목적', title: '열람 목적' },
 ];
 
 const defaultFilters = {

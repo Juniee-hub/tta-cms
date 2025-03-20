@@ -546,6 +546,7 @@ const SurveyManager = () => {
                         multiYn: 'N',
                         satisfactionLv: 0,
                         etcYnId: null,
+                        deletableFlag: 'Y',
                     } as SurveyDetailOptions,
                 ],
             };
@@ -677,26 +678,27 @@ const SurveyManager = () => {
             textAlign: 'center',
         },
         {
+            accessor: 'surveyName',
+            title: '설문명',
+            width: 350,
+            textAlign: 'center',
+            render: (row: SurveysItem) => (
+                <UnderlineButton 
+                className="text-left"
+                onClick={() => {
+                    handleViewClick(row);
+                    row.activeFlag === 'N' && setIsEdit(true);
+                }}
+                text={row.surveyName}
+                />
+            ),
+        },
+        {
             accessor: 'activeFlag',
             title: '활성화 여부',
             width: 125,
             textAlign: 'center',
             render: (row: SurveysItem) => <div>{row.activeFlag === 'Y' ? '활성' : '비활성'}</div>,
-        },
-        {
-            accessor: 'surveyName',
-            title: <div style={{ textAlign: 'center' }}>설문명</div>,
-            // width: 350,
-            render: (row: SurveysItem) => (
-                <UnderlineButton
-                    onClick={() => {
-                        handleViewClick(row);
-                        row.activeFlag === 'N' && setIsEdit(true);
-                    }}
-                    text={row.surveyName}
-                />
-            ),
-            textAlign: 'left',
         },
         // {
         //     accessor: 'view',
@@ -998,7 +1000,7 @@ const SurveyManager = () => {
                                                                                     className="form-select"
                                                                                     value={question.satisfactionLv ?? 5}
                                                                                     onChange={(e) => handleQuestionChange(question.questionNum, 'satisfactionLv', Number(e.target.value))}
-                                                                                    disabled={surveyDetail.updatableFlag === 'N' || question.deletableFlag === 'N'}
+                                                                                    disabled={surveyDetail.updatableFlag === 'N'}
                                                                                 >
                                                                                     <option value={5}>5</option>
                                                                                     <option value={10}>10</option>
@@ -1030,7 +1032,7 @@ const SurveyManager = () => {
                                                                                                         onChange={(e) => handleAnswerChange(question.questionNum, index, e.target.value)}
                                                                                                         placeholder={`선택지 ${index + 1}`}
                                                                                                     />
-                                                                                                    {(surveyDetail.updatableFlag === 'Y' && question.deletableFlag === 'Y') ? (
+                                                                                                    {(surveyDetail.updatableFlag === 'Y') ? (
                                                                                                         <button
                                                                                                             type="button"
                                                                                                             className="text-red-500 hover:underline"
@@ -1061,7 +1063,7 @@ const SurveyManager = () => {
                                                                                                 placeholder={`기타 답변`}
                                                                                                 disabled
                                                                                             />
-                                                                                            {(surveyDetail.updatableFlag === 'Y' && question.deletableFlag === 'Y') ? (
+                                                                                            {(surveyDetail.updatableFlag === 'Y') ? (
                                                                                                 <button
                                                                                                     type="button"
                                                                                                     className="text-red-500 hover:underline"
@@ -1076,7 +1078,7 @@ const SurveyManager = () => {
                                                                                             )}
                                                                                         </div>
                                                                                     )}
-                                                                                    {!(surveyDetail.updatableFlag === 'Y' && question.deletableFlag === 'N') && (
+                                                                                    {surveyDetail.updatableFlag === 'Y' && (
                                                                                         <div className="flex items-center gap-4">
                                                                                             <SecondaryButton text="+ 답변 추가" onClick={() => addAnswer(question.questionNum)} />
                                                                                         </div>

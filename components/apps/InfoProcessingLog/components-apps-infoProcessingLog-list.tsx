@@ -158,7 +158,7 @@ const InfoProcessingLogListTable = () => {
         },
         {
             accessor: 'creatorName',
-            title: '취급자정보 이름',
+            title: '취급자 이름',
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (

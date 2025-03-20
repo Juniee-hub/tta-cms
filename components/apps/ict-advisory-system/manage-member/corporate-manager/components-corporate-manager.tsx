@@ -368,7 +368,7 @@ const ComponentsCorporateManager = () => {
         <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={handleDownload} />} >
-                    <TextFilter label="담당자명" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter label="담당자 성명" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                     <TextFilter
                         label="소속부서"
                         value={filters.department}

@@ -336,9 +336,9 @@ export const useApiAdvisorySystem = () => {
         return postData<GetSchedulesResponse>(url, request);
     };
 
-    const postGetSchedulesDetail = async (request: GetSchedulesDetailRequestDTO): Promise<Array<SchedulesDetails>> => {
-        const url = `/api/v1/cnsut/cms/schedules/get-schedules-detail`;
-        return postData<Array<SchedulesDetails>>(url, request);
+    const postGetSchedulesDetail = async (request: GetSchedulesDetailRequestDTO, page = 0, size = 10): Promise<SchedulesDetails> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-schedules-detail?page=${page}&size=${size}`;
+        return postData<SchedulesDetails>(url, request);
     };
 
     const postGetCnsutCompList = async (request: GetCnsutCompListRequestDTO, page = 0, size = 20): Promise<GetCnsutCompListResponse> => {

@@ -5,7 +5,6 @@ import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/d
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
-import IconFilter from '@/components/common/icon/icon-filter';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
@@ -21,8 +20,6 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-
-
 
 const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     bannerId: 0,
@@ -321,7 +318,7 @@ const SubbannerManagerListTable = () => {
         <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleCreate} />}>
-                    <TextFilter label="제목" placeholder="제목 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} onKeyPress={handleKeyPress} />
+                    <TextFilter label="배너명" placeholder="배너명 검색어 입력" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} onKeyPress={handleKeyPress} />
 
                     <TextFilter label="URL" placeholder="URL 검색어 입력" value={filters.url} onChange={(value) => setFilters({ ...filters, url: value })} onKeyPress={handleKeyPress} />
                 </SearchFilter>
@@ -375,7 +372,7 @@ const SubbannerManagerListTable = () => {
                                                         label="배너명"
                                                         id="title"
                                                         value={formData.title}
-                                                        maxLength={100}
+                                                        maxLength={300}
                                                         placeholder="배너명을 입력하세요"
                                                         onChange={(e) => {
                                                             setFormData((prev) => ({ ...prev, title: e.target.value }));
@@ -389,7 +386,7 @@ const SubbannerManagerListTable = () => {
                                                         label="링크 URL"
                                                         id="url"
                                                         value={formData.url}
-                                                        maxLength={100}
+                                                        maxLength={300}
                                                         placeholder="링크 URL을 입력하세요"
                                                         onChange={(e) => {
                                                             setFormData((prev) => ({ ...prev, url: e.target.value }));
@@ -441,60 +438,6 @@ const SubbannerManagerListTable = () => {
                                                         onlyOneFile={true}
                                                         setValue={setValue}
                                                     />
-{/* 
-                                                    <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                                                        <label className="min-w-[6.25rem]">이미지 첨부</label>
-                                                        <div className="flex-1">
-                                                            <div className="flex gap-2">
-                                                                {formData.imageInfoList?.[0] ? (
-                                                                    <div className="flex flex-1 items-center gap-2">
-                                                                        <button
-                                                                            type="button"
-                                                                            className="btn btn-primary"
-                                                                            onClick={() => (document.querySelector('input[type="file"]') as HTMLInputElement)?.click()}
-                                                                        >
-                                                                            파일 변경
-                                                                        </button>
-                                                                        <input
-                                                                            type="text"
-                                                                            className="form-input flex-1"
-                                                                            value={formData.imageInfoList[0].imageName}
-                                                                            readOnly
-                                                                            placeholder="이미지 배너 파일 업로드 및 선택"
-                                                                        />
-                                                                        <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
-                                                                        <button type="button" className="btn btn-danger" onClick={handleDeleteImage}>
-                                                                            삭제
-                                                                        </button>
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="flex flex-1 items-center gap-2">
-                                                                        <button
-                                                                            type="button"
-                                                                            className="btn btn-primary"
-                                                                            onClick={() => (document.querySelector('input[type="file"]') as HTMLInputElement)?.click()}
-                                                                        >
-                                                                            파일 선택
-                                                                        </button>
-                                                                        <input
-                                                                            type="text"
-                                                                            className="form-input flex-1"
-                                                                            value={selectedFile?.name || ''}
-                                                                            readOnly
-                                                                            placeholder="이미지 배너 파일 업로드 및 선택"
-                                                                        />
-                                                                        <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
-                                                                        {selectedFile && (
-                                                                            <button type="button" className="btn btn-danger" onClick={handleDeleteImage}>
-                                                                                삭제
-                                                                            </button>
-                                                                        )}
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                            <ErrorMessage message={errors.files?.message} />
-                                                        </div>
-                                                    </div> */}
                                                 </div>
                                             </div>
 
@@ -506,7 +449,6 @@ const SubbannerManagerListTable = () => {
                                                         handleResetData();
                                                     }}
                                                 />
-                                                {/* {isEditMode && <DeleteFormButton type="button" onClick={handleDeleteBanner} />} */}
                                                 {isEditMode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>

@@ -232,9 +232,9 @@ const AutoSendEmailHistoryListTable = () => {
         <div className="panel mt-0">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
 
-                    <TextFilter label="이메일 주소" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="이메일 주소 입력" onKeyPress={handleKeyPress} />
+                    <TextFilter label="이메일 주소" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="이메일 주소 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
 
                 <DataTableWrapper columns={columns} data={mailsList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />

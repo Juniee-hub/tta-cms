@@ -12,11 +12,15 @@ export type UpdateCmsExpertCnsutStatusType = z.infer<typeof UpdateCmsExpertCnsut
 
 // 250317
 export const CreateCmsAdminOpinionReqDTO = z.object({
-    adminId: z.string().min(1, '관리자ID값은 필수 입력값입니다').max(100, '관리자ID값은 100자를 초과할 수 없습니다.'),
+    adminId: z.string({
+        required_error: '관리자ID값은 필수 입력값입니다',
+        invalid_type_error: '관리자ID값은 필수 입력값입니다',
+    }).min(1, '관리자ID값은 필수 입력값입니다').max(100, '관리자ID값은 100자를 초과할 수 없습니다.'),
 
     specialNotes: z
         .string({
             required_error: '특이사항은 필수 입력값입니다',
+            invalid_type_error: '특이사항은 필수 입력값입니다',
         })
         .min(1, '특이사항은 필수 입력값입니다')
         .max(1300, '특이사항은 1300자를 초과할 수 없습니다.'),
@@ -24,6 +28,7 @@ export const CreateCmsAdminOpinionReqDTO = z.object({
     reference: z
         .string({
             required_error: '참고사항은 필수 입력값입니다',
+            invalid_type_error: '참고사항은 필수 입력값입니다',
         })
         .min(1, '참고사항은 필수 입력값입니다')
         .max(1300, '참고사항은 1300자를 초과할 수 없습니다.'),

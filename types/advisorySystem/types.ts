@@ -306,7 +306,11 @@ export interface GetSchedulesResponse extends PageableResponse {
     content: Schedules[];
 }
 
-export interface SchedulesDetails {
+export interface SchedulesDetails extends PageableResponse {
+    content: SchedulesDetail[];
+}
+
+export interface SchedulesDetail {
     compNm: string;
     scheduleId: number;
     title: string;

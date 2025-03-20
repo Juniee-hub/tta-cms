@@ -38,6 +38,7 @@ import { CreateCmsAdminOpinionReqDTO, CreateCmsAdminOpinionReqDTOType } from '@/
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
+import { SelectFilter } from '@/components/common/search/select-filter';
 
 const menuTabs = [
     {
@@ -173,7 +174,6 @@ const AppConsultResultManagerListTable = () => {
 
     const [cnsutResultSearch, setCnsutResultSearch] = useState<string>('');
     const [cnsutResultSearchType, setCnsutResultSearchType] = useState<string | null>(cols[0].accessor);
-    const [cnsutResultYear, setCnsutResultYear] = useState<string>('');
 
     const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse>(defaultCnsutsAppStatistics);
 
@@ -189,8 +189,7 @@ const AppConsultResultManagerListTable = () => {
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
-    // console.log(getValues());
-    // console.log("errors", errors);
+
     const onSubmit = handleSubmit(
         async (data) => {
             setIsAdminOpinionModalOpen(true);
@@ -230,8 +229,9 @@ const AppConsultResultManagerListTable = () => {
         {
             accessor: 'name',
             title: '전문가',
-            width: 100,
+            width: 150,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words text-center">{row.name}</div>,
         },
         {
             accessor: 'progressStatusNm',
@@ -430,11 +430,11 @@ const AppConsultResultManagerListTable = () => {
         try {
             const response = await postGetAdminOpinion(reqDTO);
             setAdminOpinion(response);
-            setValue('adminId', response.adminId, { shouldValidate: true });
-            setValue('cnsutId', cnsutId, { shouldValidate: true });
-            setValue('scheduleId', scheduleId, { shouldValidate: true });
-            setValue('specialNotes', response.specialNotes, { shouldValidate: true });
-            setValue('reference', response.reference, { shouldValidate: true });
+            setValue('adminId', response.adminId);
+            setValue('cnsutId', cnsutId);
+            setValue('scheduleId', scheduleId);
+            setValue('specialNotes', response.specialNotes);
+            setValue('reference', response.reference);
             setAdminOpinionRequest({ ...adminOpinionRequest, adminId: response.adminId, specialNotes: response.specialNotes, reference: response.reference });
         } catch (error) {
             console.error('Error:', error);
@@ -615,13 +615,6 @@ const AppConsultResultManagerListTable = () => {
         }
     };
 
-    const handleCnsutResultSearch = () => {
-        setPage(1);
-        setCnsutResultSearch(cnsutResultSearch);
-        fetchCnsutResultData();
-        setCheckedCnsutResult([]);
-    };
-
     const handleClickAppDetail = (cnsutResult: CnsutResult) => {
         setSelectedCnsutResult(cnsutResult);
         fetchCnsutApplicationForm(cnsutResult.cnsutId);
@@ -739,6 +732,8 @@ const AppConsultResultManagerListTable = () => {
 
     useEffect(() => {
         fetchCnsutsAppStatistics();
+        fixedFilters.cnsutYear = filters.cnsutYear;
+        fetchCnsutResultData();
     }, [filters.cnsutYear]);
 
     useEffect(() => {
@@ -759,10 +754,6 @@ const AppConsultResultManagerListTable = () => {
         setCnsutSchedulesPage(1);
     }, [cnsutSchedulesPageSize]);
 
-    useEffect(() => {
-        fetchCnsutsAppStatistics();
-    }, [cnsutResultYear]);
-
     return (
         <>
             <div className="panel mt-0">
@@ -776,16 +767,14 @@ const AppConsultResultManagerListTable = () => {
                                 initialFilters={defaultFilters}
                                 additionalComponent={<SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutResultExcel()} />}
                             >
-                                <div className="flex flex-col gap-1 md:flex-row md:items-center">
-                                    <label className="mb-0 w-28 text-body-sm md:text-body-md">자문연도</label>
-                                    <select className="form-select flex-1" value={filters.cnsutYear} onChange={(e) => setFilters({ ...filters, cnsutYear: e.target.value })}>
-                                        {yearCols.map((year) => (
-                                            <option key={year.accessor} value={year.accessor}>
-                                                {year.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
+                                <SelectFilter
+                                    label="자문연도"
+                                    value={filters.cnsutYear}
+                                    onChange={(value) => setFilters({ ...filters, cnsutYear: value })}
+                                    options={yearCols.map((year) => ({ value: year.accessor, label: year.title }))}
+                                    selectMinWidth=''
+                                />
+
                                 <TextFilter
                                     label="업체명"
                                     value={filters.compName}
@@ -1428,10 +1417,10 @@ const AppConsultResultManagerListTable = () => {
                                             </TabPanel>
                                             <TabPanel>
                                                 <div className="pt-4">
-                                                    <form>
+                                                    <form onSubmit={onSubmit}>
                                                         <FormField.Select
                                                             label="담당 관리자"
-                                                            name="type"
+                                                            name="adminId"
                                                             error={errors.adminId?.message}
                                                             options={adminManagers.map((col) => ({
                                                                 label: col.name,
@@ -1439,7 +1428,7 @@ const AppConsultResultManagerListTable = () => {
                                                             }))}
                                                             value={adminOpinionRequest.adminId}
                                                             onChange={(e) => {
-                                                                setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e }), setValue('adminId', e, { shouldValidate: true });
+                                                                setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e }), setValue('adminId', e);
                                                             }}
                                                             placeholder="배너그룹 선택"
                                                         />
@@ -1457,38 +1446,35 @@ const AppConsultResultManagerListTable = () => {
                                                         </div>
                                                         <FormField.TextArea
                                                             label="특이사항"
-                                                            id="description"
+                                                            id="specialNotes"
                                                             error={errors.specialNotes?.message}
                                                             value={adminOpinionRequest.specialNotes}
                                                             maxLength={300}
                                                             onChange={(e) => (
                                                                 setAdminOpinionRequest({ ...adminOpinionRequest, specialNotes: e.target.value }),
-                                                                setValue('specialNotes', e.target.value, { shouldValidate: true })
+                                                                setValue('specialNotes', e.target.value)
                                                             )}
                                                         />
                                                         <FormField.TextArea
                                                             label="참고사항"
-                                                            id="description"
+                                                            id="reference"
                                                             error={errors.reference?.message}
                                                             value={adminOpinionRequest.reference}
                                                             maxLength={300}
                                                             onChange={(e) => {
                                                                 setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value }),
-                                                                    setValue('reference', e.target.value, { shouldValidate: true });
+                                                                    setValue('reference', e.target.value);
                                                             }}
                                                         />
 
                                                         <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
                                                             <UpdateFormButton
-                                                                type="button"
+                                                                type="submit"
                                                                 text="저장"
                                                                 onClick={() => {
                                                                     setSelectedCnsutId(selectedCnsutResult?.cnsutId);
-                                                                    setValue('cnsutId', selectedCnsutResult?.cnsutId, { shouldValidate: true });
-                                                                    setValue('scheduleId', selectedCnsutResult?.scheduleId, { shouldValidate: true });
                                                                     setSelectedScheduleId(selectedCnsutResult?.scheduleId);
-                                                                    onSubmit();
                                                                 }}
                                                             />
                                                         </div>

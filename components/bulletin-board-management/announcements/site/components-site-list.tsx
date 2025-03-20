@@ -23,6 +23,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnnouncementFormSchema, AnnouncementFormType, AnnouncementUpdateFormSchema, AnnouncementUpdateFormType } from '@/types/bulletin-board/schema';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import { IconSelector } from '@/components/common/icon/icon-selector';
+
 type SiteProp = {
     siteCodeId: number;
     title: string;
@@ -30,8 +32,8 @@ type SiteProp = {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'creator', title: '등록자' },
-    { accessor: 'creatorNm', title: '등록자명' },
+    { accessor: 'creator', title: '작성자' },
+    { accessor: 'creatorNm', title: '작성자명' },
     { accessor: 'content', title: '내용' },
     { accessor: 'createdDate', title: '등록일' },
 ];
@@ -373,7 +375,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             width: 100,
             textAlign: 'center',
             render: (row) => {
-                return row.fileId ? <IconPdf className="!mx-auto" /> : null;
+                return row.fileId ? 
+                    <IconSelector filename={"default.default"} className="!mx-auto" height={25} width={25} /> : null;
             },
         },
         {

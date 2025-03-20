@@ -273,15 +273,12 @@ const CompanyListTable = () => {
     // }, []);
 
     useEffect(() => {
+        fixedFilters.year = filters.year;
         fetchInterruptionCnsutData();
         if (resetfilters) {
             setResetfilters(false);
         }
-    }, [page, resetfilters]);
-
-    useEffect(() => {
-        fetchInterruptionCnsutData();
-    }, [page]);
+    }, [page, resetfilters, filters.year]);
 
     useEffect(() => {
         setPage(1);
@@ -296,6 +293,7 @@ const CompanyListTable = () => {
                         value={filters.year}
                         onChange={(value) => setFilters({ ...filters, year: value })}
                         options={yearCols.map((year) => ({ value: year.accessor, label: year.title }))}
+                        selectMinWidth=''
                     />
                     <TextFilter
                         label="기업명"
