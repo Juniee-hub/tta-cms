@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, Fragment } from 'react';
 import { FormField } from '@/components/common/form/FormField';
-import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton } from '@/components/common/button/form';
+import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton, StatisticsTableButton } from '@/components/common/button/form';
 import { useApiPortals } from '@/services/portals';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { Dialog, Transition } from '@headlessui/react';
@@ -40,6 +40,10 @@ export default function CodeManagerListTable() {
     const [selectedMenu, setSelectedMenu] = useState<Code | null>(null);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
+    const [selectedMenuId, setSelectedMenuId] = useState<number | null>(null);
+
+    // 모든 메뉴 여닫기 상태
+    const [isAllOpen, setIsAllOpen] = useState(false);
 
     // 각 필드별 상태 추가
     const [upCodeId, setUpCodeId] = useState<string>('');
@@ -53,6 +57,10 @@ export default function CodeManagerListTable() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const toggleAll = () => {
+        setIsAllOpen((prev) => !prev);
+    };
 
     const toggleDropdown = useCallback((section: number) => {
         setOpenSections((prev) => ({
@@ -315,6 +323,7 @@ export default function CodeManagerListTable() {
 
         if (targetCode) {
             handleSelectMenu(targetCode);
+            setSelectedMenuId(_item.id);
         } else {
             console.log(`메뉴를 찾을 수 없음 (ID: ${_item.id})`);
         }
@@ -335,6 +344,8 @@ export default function CodeManagerListTable() {
                         isUpDownButton={true}
                         handleOnclick={handleOnclick}
                         handleUpdateDisplayOrder={handleUpdateDisplayOrder}
+                        isAllOpen={isAllOpen}
+                        selectedMenuId={selectedMenuId}
                     />
                 ))}
             </div>
@@ -385,8 +396,13 @@ export default function CodeManagerListTable() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="max-h-full w-[430px] min-w-[300px] overflow-y-auto border-r border-gray-300 py-6 pl-1 pr-6">
-                        <ul className="max-h-full list-none overflow-hidden text-sm">{renderMenu(menuData)}</ul>
+                    <div className="w-[440px] border-r border-gray-300 py-6 pl-1 pr-6">
+                        <div className="flex items-center justify-end py-2">
+                            <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
+                        </div>
+                        <div className="h-full overflow-hidden overflow-y-auto">
+                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderMenu(menuData)}</ul>
+                        </div>
                     </div>
 
                     <div className="max-h-full flex-1 overflow-y-auto">

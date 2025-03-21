@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, Fragment } from 'react';
 import { FormField } from '@/components/common/form/FormField';
-import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton } from '@/components/common/button/form';
+import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton, StatisticsTableButton } from '@/components/common/button/form';
 import { useApiPortals } from '@/services/portals';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { Dialog, Transition } from '@headlessui/react';
@@ -637,10 +637,9 @@ export default function TreeMenu() {
                 <div className="flex h-[calc(100vh-160px)]">
                     <div className="w-[440px] border-r border-gray-300 py-6 pl-1 pr-6">
                         <div className="flex items-center justify-end py-2">
-                            <button onClick={toggleAll} className="rounded bg-gray-200 px-3 py-1 text-sm hover:bg-gray-300">
-                                {isAllOpen ? '전체 접기' : '전체 펼치기'}
-                            </button>
+                            <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
+
                         <div className="h-full overflow-hidden overflow-y-auto">
                             {/* CMS 메뉴 */}
                             <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul>
