@@ -27,6 +27,14 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
         }
     }
 
+    const getYaxisMax = () => {
+        const data = seriesData();
+        if (!data || data.length === 0) return undefined;
+        
+        const maxVal = Math.max(...data.filter(val => val !== null));
+        return Math.ceil(maxVal * (1.1))
+    };
+
     return {
         series: series.length > 0 ? series : 
         [
@@ -87,6 +95,7 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
                 }
             },
             yaxis: {
+                max: getYaxisMax(),
                 labels: {
                     padding: 20,
                     align: 'left'
