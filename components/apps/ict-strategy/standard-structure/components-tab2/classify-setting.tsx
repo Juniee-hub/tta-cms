@@ -19,6 +19,9 @@ import CheckModal from '@/components/common/modal/check-modal';
 import { ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { FormField } from '@/components/common/form/FormField';
+
 
 type HierarchyLevelsProps = {
     setOpenCalssify: (value: boolean) => void;
@@ -643,8 +646,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                             <div className="fixed inset-0 bg-black bg-opacity-25" />
                         </Transition.Child>
 
-                        <div className="fixed inset-0 overflow-y-auto">
-                            <div className="flex min-h-full items-center justify-center p-4 text-center">
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center md:px-4">
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
@@ -654,22 +657,29 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsModalOpen(false), reset();
-                                                }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-6 text-heading-md font-bold">항목 수정 : {selectedCell.name}</div>
-                                        <div className="p-5 sm:p-8">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={() => {
+                                                setIsModalOpen(false), reset();
+                                            }}
+                                        />
+                                        <ModalTitle title={`항목 수정 : ${selectedCell.name}`} />
+                                        
+                                        <div className="">
                                             <form>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+
+                                                <FormField.Input
+                                                    label="항목 이름"
+                                                    id="name"
+                                                    value={selectedCell.name}
+                                                    placeholder="항목 이름 입력"
+                                                    onChange={(e) => {
+                                                        setSelectedCell({ ...selectedCell, name: e.target.value }), setValue('name', e.target.value, { shouldValidate: true });
+                                                    }}
+                                                    error={errors.name?.message}
+                                                    required
+                                                />
+                                                
+                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                     <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
                                                     <div className="flex flex-col items-start">
                                                         <input
@@ -682,8 +692,22 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                         />
                                                         {errors.name?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.name.message}</span>}
                                                     </div>
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                </div> */}
+
+                                                <FormField.Radio
+                                                    label="분류 항목 여부"
+                                                    name="isClassification"
+                                                    options={[
+                                                        { label: '예', value: 'Y' },
+                                                        { label: '아니오', value: 'N' },
+                                                    ]}  
+                                                    value={selectedCell.isClassification}
+                                                    onChange={(value) => setSelectedCell({ ...selectedCell, isClassification: value as 'Y' | 'N' })}
+                                                    readOnly={selectedCell.haveChildren}
+                                                />
+
+
+                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                     <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
                                                     <div>
                                                         <div className="flex gap-5">
@@ -719,9 +743,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                             </label>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                {selectedCell.haveChildren ? <div className="text-center text-sm text-red-500">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div> : null}
-                                                <div className="mt-8 flex justify-end gap-2">
+                                                </div> */}
+                                                {selectedCell.haveChildren ? <div className="-mt-4 text-center text-sm text-red-500">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div> : null}
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton
                                                         text="취소"
                                                         type="button"
@@ -754,8 +778,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                             <div className="fixed inset-0 bg-black bg-opacity-25" />
                         </Transition.Child>
 
-                        <div className="fixed inset-0 overflow-y-auto">
-                            <div className="flex min-h-full items-center justify-center p-4 text-center">
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center md:px-4">
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
@@ -765,22 +789,29 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsAddItemModal(false), reset();
-                                                }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-6 text-heading-md font-bold">Level {selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가</div>
-                                        <div className="p-5 sm:p-8">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={() => {
+                                                setIsAddItemModal(false), reset();
+                                            }}
+                                        />
+                                        <ModalTitle title={`Level ${selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가`} />
+                                        
+                                        <div className="">
                                             <form>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <FormField.Select
+                                                    label="상위 레벨"
+                                                    name="upLevelId"
+                                                    value={selectedParentId ?? ''}
+                                                    onChange={(value) => {
+                                                        setSelectedParentId(Number(value));
+                                                        setValue('upLevelId', Number(value), { shouldValidate: true });
+                                                    }}
+                                                    options={getPreviousLevelItems().map((item) => ({
+                                                        label: item.title,
+                                                        value: item.id,
+                                                    }))}
+                                                />
+                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                     <label htmlFor="parentLevel" className="w-24 shrink-0 sm:w-32">
                                                         상위 레벨
                                                     </label>
@@ -804,9 +835,22 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                         </select>
                                                         {errors.upLevelId?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.upLevelId.message}</span>}
                                                     </div>
-                                                </div>
+                                                </div> */}
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <FormField.Input
+                                                    label="항목 이름"
+                                                    id="name"
+                                                    value={newItemName}
+                                                    placeholder="새 항목 이름 입력"
+                                                    onChange={(e) => {
+                                                        setNewItemName(e.target.value);
+                                                        setValue('name', e.target.value, { shouldValidate: true });
+                                                    }}
+                                                    error={errors.name?.message}
+                                                    required
+                                                />
+
+                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                     <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
                                                     <div className="flex w-full flex-col items-start">
                                                         <input
@@ -820,9 +864,20 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                         />
                                                         {errors.name?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.name.message}</span>}
                                                     </div>
-                                                </div>
+                                                </div> */}
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <FormField.Radio
+                                                    label="분류 항목 여부"
+                                                    name="isClassification"
+                                                    options={[
+                                                        { label: '예', value: 'Y' },
+                                                        { label: '아니오', value: 'N' },
+                                                    ]}
+                                                    value={newItemIsClassification}
+                                                    onChange={(value) => setNewItemIsClassification(value as 'Y' | 'N')}
+                                                />
+
+                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                     <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
                                                     <div>
                                                         <div className="flex gap-5">
@@ -850,9 +905,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                             </label>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </div> */}
 
-                                                <div className="mt-8 flex justify-end gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton
                                                         text="취소"
                                                         type="button"
