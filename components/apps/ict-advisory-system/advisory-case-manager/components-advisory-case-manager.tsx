@@ -201,12 +201,14 @@ const AdvisoryCaseManagerListTable = () => {
 
         // setCaseData(response);
         setFormData(response as GetCaseResponse & UpdateCaseRequestDTO);
+
         reset(response);
         setFile([{
             fileName: response.fileName,
             filePath: response.filePath,
         }]);
         setValue('file', response.fileName);
+        setValue('caseCateReqDTOList', response.cates.map((cate) => cate.cate));
     };
 
     const createCase = async () => {
@@ -629,7 +631,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         id="compName"
                                         value={formData?.compName}
                                         disabled={true}
-                                        count={false}
+                                        maxLength={100}
                                     />
 
                                     <FormField.Input
@@ -637,7 +639,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         id="title"
                                         value={formData?.title?.replace(/<[^>]*>?/g, ' ') ?? ''}
                                         disabled={true}
-                                        count={false}
+                                        maxLength={300}
                                     />
 
                                     <FormField.Input
@@ -720,7 +722,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             }}
                                             error={errors.compName?.message}
                                             required
-                                            // maxLength={100}
+                                            maxLength={100}
                                         />
 
                                         <FormField.DatePicker
@@ -801,6 +803,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             }}
                                             error={errors.title?.message}
                                             required
+                                            maxLength={300}
                                         />
 
                                         <FormField.FileAttachmentForm

@@ -223,7 +223,7 @@ const SiteManagerListTable = () => {
         // },
         {
             accessor: 'contentTypeName',
-            title: '사이트명',
+            title: '컨텐츠명',
             width: 350,
             textAlign: 'center',
             render: (record: ContentCode) => {

@@ -482,7 +482,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 }}
                                                 error={errors.title?.message}
                                                 required
-                                                maxLength={200}
+                                                maxLength={300}
                                             />
 
                                             <FormField.Radio

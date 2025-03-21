@@ -22,10 +22,19 @@ import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import { DataTableColumn } from 'mantine-datatable';
 import RegisterButton from '@/components/common/datatable/register-button';
 import CheckModal from '@/components/common/modal/check-modal';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CreateMailTemplateRequestSchema, UpdateMailTemplateRequestSchema, CreateMailTemplateReqDTO, UpdateMailTemplateReqDTO } from '@/types/apps/ict-advisory-system/sending-mail/schema';
 
 interface MailTemplateFormProps {
     templateModal: boolean;
     setTemplateModal: (modal: boolean) => void;
+}
+
+const defaultFormData: CreateMailTemplateReqDTO & UpdateMailTemplateReqDTO = {
+    // mailTemplateId: 0,
+    title: '',
+    content: '',
 }
 
 const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormProps) => {
@@ -51,11 +60,40 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
 
 
 
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateMailTemplateReqDTO | UpdateMailTemplateReqDTO>({
+        resolver: zodResolver(isEdit ? (UpdateMailTemplateRequestSchema as any) : (CreateMailTemplateRequestSchema as any)),
+        defaultValues: defaultFormData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(
+        async (data) => {
+            if (isEdit) {
+                setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
+            }
+        },
+        (errors) => {
+            console.log('errors', errors);
+        }
+    );
+
 
     const fetchMailTemplates = async () => {
-        const response = await postGetMailTemplates(page - 1, pageSize);
-        setMailTemplates(response.content);
-        setTotalRecords(response.totalElements);
+        try {
+            const response = await postGetMailTemplates(page - 1, pageSize);
+            setMailTemplates(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
     };
    
     const handleGetMailTemplate = async (mailTemplateId: number) => {
@@ -67,6 +105,8 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
         try {
             const response = await postGetMailTemplate(request);
             setMailTemplate(response);
+            setValue('title', response.title);
+            setValue('content', response.content);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -144,6 +184,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
 
     const handleCloseManageModal = () => {
         resetData();
+        reset(defaultFormData);
     }
 
     const resetData = () => {
@@ -255,31 +296,39 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
                                         
                                         <ModalTitle title="메일 템플릿 관리" />
 
-                                        <FormField.Input
-                                            label="제목"
-                                            value={mailTemplate?.title}
-                                            onChange={(e) => {
-                                                setMailTemplate({...mailTemplate, title: e.target.value });
-                                            }}
-                                        />
-                                        
-                                        <FormField.TextArea
-                                            label="내용"
-                                            value={mailTemplate?.content}
-                                            onChange={(e) => {
-                                                setMailTemplate({...mailTemplate, content: e.target.value });
-                                            }}
-                                            rows={10}
-                                        />
+                                        <form onSubmit={onSubmit}>
+                                            <FormField.Input
+                                                label="제목"
+                                                value={mailTemplate?.title}
+                                                onChange={(e) => {
+                                                    setMailTemplate({...mailTemplate, title: e.target.value });
+                                                    setValue('title', e.target.value);
+                                                }}
+                                                maxLength={300}
+                                                error={errors.title?.message}
+                                            />
+                                            
+                                            <FormField.TextArea
+                                                label="내용"
+                                                value={mailTemplate?.content}
+                                                onChange={(e) => {
+                                                    setMailTemplate({...mailTemplate, content: e.target.value });
+                                                    setValue('content', e.target.value);
+                                                }}
+                                                rows={10}
+                                                maxLength={1300}
+                                                error={errors.content?.message}
+                                            />
 
-                                        <div className="flex justify-end gap-2">
-                                            <ListFormButton text="목록" type="button" onClick={handleCloseManageModal} />
-                                            {isEdit ? (
-                                                <UpdateFormButton text="수정" type="button" onClick={() => setIsUpdateModalOpen(true)} />
-                                            ) : (
-                                                <CreateFormButton text="등록" type="button" onClick={() => setIsCreateModalOpen(true)} />
-                                            )}
-                                        </div>
+                                            <div className="flex justify-end gap-2">
+                                                <ListFormButton text="목록" type="button" onClick={handleCloseManageModal} />
+                                                {isEdit ? (
+                                                    <UpdateFormButton text="수정" type="submit" />
+                                                ) : (
+                                                    <CreateFormButton text="등록" type="submit" />
+                                                )}
+                                            </div>
+                                        </form>
 
                                     </Dialog.Panel>
                                 </Transition.Child>

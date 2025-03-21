@@ -534,12 +534,12 @@ export interface UpdateSurveyRequestDTO {
     activeFlag: string;
 }
 
-export interface CreateSurveyRequestDTO {
-    title: string;
-    postingStartDate: string;
-    postingEndDate: string;
-    activeFlag: string;
-}
+// export interface CreateSurveyRequestDTO {
+//     title: string;
+//     postingStartDate: string;
+//     postingEndDate: string;
+//     activeFlag: string;
+// }
 
 export interface CreateSurveyRequestDTO {
     title: string;
@@ -583,8 +583,8 @@ export interface CreateSurveyItemRequestDTO {
     itemQuestion: string;
     surveyId: number;
     surveyItemOptionList: {
-        optionId: number;
-        surveyItemId: number;
+        // optionId: number;
+        // surveyItemId: number;
         num: number;
         content: string;
         activeFlag: string;

@@ -691,7 +691,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     id="title"
                                                     type="text"
                                                     placeholder="제목"
-                                                    maxLength={300}
+                                                    maxLength={200}
                                                     value={formDataDetails.title}
                                                     onChange={(e) => {
                                                         handleInputChange(e);
@@ -725,8 +725,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     label="저자"
                                                     id="writer"
                                                     type="text"
-                                                    placeholder="TTA"
-                                                    maxLength={100}
+                                                    maxLength={200}
                                                     value={formDataDetails.writer}
                                                     onChange={(e) => {
                                                         handleInputChange(e);
@@ -735,12 +734,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     error={errors.writer?.message}
                                                     required
                                                 />
+                                                
                                                 <FormField.Input
                                                     label="소속"
                                                     id="department"
                                                     type="text"
-                                                    placeholder="표준기획단"
-                                                    maxLength={100}
+                                                    maxLength={200}
                                                     value={formDataDetails.department}
                                                     onChange={(e) => {
                                                         handleInputChange(e);

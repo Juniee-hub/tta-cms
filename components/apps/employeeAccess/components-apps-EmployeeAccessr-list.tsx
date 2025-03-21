@@ -486,7 +486,8 @@ const EmployeeAccessListTable = () => {
                                                     value={formData.loginId}
                                                     className="pointer-events-none"
                                                     required
-                                                    maxLength={100}
+                                                    readOnly
+                                                    count={false}
                                                 />
                                                 <FormField.Input
                                                     label="성명"
@@ -494,7 +495,8 @@ const EmployeeAccessListTable = () => {
                                                     value={formData.username}
                                                     className="pointer-events-none"
                                                     required
-                                                    maxLength={100}
+                                                    readOnly
+                                                    count={false}
                                                 />
                                                 <FormField.Input
                                                     label="부서"
@@ -502,7 +504,8 @@ const EmployeeAccessListTable = () => {
                                                     value={formData.department}
                                                     className="pointer-events-none"
                                                     required
-                                                    maxLength={100}
+                                                    readOnly
+                                                    count={false}
                                                 />
 
                                                 <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">

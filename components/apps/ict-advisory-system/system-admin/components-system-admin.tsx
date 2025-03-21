@@ -669,7 +669,7 @@ export default function TreeMenu() {
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" text="목록" onClick={() => {}} />
+                                                <ListFormButton type="button" text="목록" onClick={handleCloseRegisterModal} />
                                                 <CreateFormButton type="submit" text="등록" />
                                             </div>
                                         </form>

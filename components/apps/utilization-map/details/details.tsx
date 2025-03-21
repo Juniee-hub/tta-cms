@@ -689,133 +689,144 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
                                         <ModalTitle title={isEditDetail ? '활용맵 하위 컨텐츠 수정' : '활용맵 하위 컨텐츠 등록'} />
 
-                                        <div className="">
-                                            <form onSubmit={onSubmit}>
-                                                <FormField.Input label="Ver." id="version" value={detailFormData.version} required readOnly />
-                                                <FormField.Input
-                                                    label="발행일"
-                                                    id="publishedDate"
-                                                    value={utilizationmapsData.publishedDate ? detailFormData.publishedDate.split('T')[0] : ''}
-                                                    required
-                                                    readOnly={true}
-                                                />
+                                        <form onSubmit={onSubmit}>
+                                            <FormField.Input
+                                                label="버전"
+                                                id="version"
+                                                value={detailFormData.version}
+                                                required
+                                                readOnly
+                                                count={false}
+                                            />
 
-                                                <FormField.Select
-                                                    label="카테고리"
-                                                    name="subCodeId"
-                                                    options={subCodeList.map((code) => ({
-                                                        label: code.codeKrName,
-                                                        value: code.codeId,
-                                                    }))}
-                                                    value={detailFormData.subCodeId}
-                                                    onChange={(value) => {
-                                                        setDetailFormData((prev) => ({
-                                                            ...prev,
-                                                            subCodeId: Number(value),
-                                                            subCodeNameKr: subCodeList.find((code) => code.codeId === Number(value))?.codeKrName || '',
-                                                        }));
-                                                        setValue('subCodeId', Number(value));
-                                                    }}
-                                                    error={errors.subCodeId?.message}
-                                                    placeholder="카테고리 선택"
-                                                    required
-                                                />
-                                                <FormField.Input
-                                                    label="제목"
-                                                    id="title"
-                                                    type="text"
-                                                    placeholder="제목"
-                                                    maxLength={300}
-                                                    value={detailFormData.title}
-                                                    onChange={(e) => {
-                                                        handleInputChange(e);
-                                                        setValue('title', e.target.value);
-                                                    }}
-                                                    error={errors.title?.message}
-                                                    required
-                                                />
-                                                <FormField.Input
-                                                    label="저자"
-                                                    id="writer"
-                                                    type="text"
-                                                    placeholder="저자"
-                                                    maxLength={200}
-                                                    value={detailFormData.writer}
-                                                    onChange={(e) => {
-                                                        handleInputChange(e);
-                                                        setValue('writer', e.target.value);
-                                                    }}
-                                                    error={errors.writer?.message}
-                                                    required
-                                                />
-                                                <FormField.Input
-                                                    label="소속"
-                                                    id="department"
-                                                    type="text"
-                                                    placeholder="소속"
-                                                    maxLength={200}
-                                                    value={detailFormData.department}
-                                                    onChange={(e) => {
-                                                        handleInputChange(e);
-                                                        setValue('department', e.target.value);
-                                                    }}
-                                                    error={errors.department?.message}
-                                                    required
-                                                />
-                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
-                                                        PDF파일
-                                                        <span className="ml-1 text-red-500">*</span>
-                                                    </label>
-                                                    <div className="flex grow flex-col gap-2">
-                                                        {/* 파일 선택 영역 */}
-                                                        <div className='flex-col grow'>
-                                                            <div className="flex grow gap-2">
-                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                                <input
-                                                                    {...register('file')}
-                                                                    ref={(e) => {
-                                                                        register('file').ref(e);
-                                                                        fileInputRef.current = e;
-                                                                    }}
-                                                                    type="file"
-                                                                    className="hidden"
-                                                                    onChange={handleFileChange}
-                                                                    accept=".pdf, .docx"
-                                                                />
-                                                                <input
-                                                                    type="text"
-                                                                    placeholder="현재 등록된 파일이 없습니다."
-                                                                    value={file ? file.name : detailFormData?.fileName || '선택된 파일이 없습니다.'}
-                                                                    readOnly
-                                                                    className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
-                                                                />
-                                                            {file && (
-                                                                <FileDeleteButton
-                                                                text="삭제"
-                                                                onClick={() => {
-                                                                    handleRemoveFile();
+                                            <FormField.Input
+                                                label="발행일"
+                                                id="publishedDate"
+                                                value={utilizationmapsData.publishedDate ? detailFormData.publishedDate.split('T')[0] : ''}
+                                                required
+                                                readOnly={true}
+                                                count={false}
+                                            />
+
+                                            <FormField.Select
+                                                label="카테고리"
+                                                name="subCodeId"
+                                                options={subCodeList.map((code) => ({
+                                                    label: code.codeKrName,
+                                                    value: code.codeId,
+                                                }))}
+                                                value={detailFormData.subCodeId}
+                                                onChange={(value) => {
+                                                    setDetailFormData((prev) => ({
+                                                        ...prev,
+                                                        subCodeId: Number(value),
+                                                        subCodeNameKr: subCodeList.find((code) => code.codeId === Number(value))?.codeKrName || '',
+                                                    }));
+                                                    setValue('subCodeId', Number(value));
+                                                }}
+                                                error={errors.subCodeId?.message}
+                                                placeholder="카테고리 선택"
+                                                required
+                                            />
+
+                                            <FormField.Input
+                                                label="제목"
+                                                id="title"
+                                                type="text"
+                                                placeholder="제목"
+                                                maxLength={200}
+                                                value={detailFormData.title}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('title', e.target.value);
+                                                }}
+                                                error={errors.title?.message}
+                                                required
+                                            />
+
+                                            <FormField.Input
+                                                label="저자"
+                                                id="writer"
+                                                type="text"
+                                                placeholder="저자"
+                                                maxLength={200}
+                                                value={detailFormData.writer}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('writer', e.target.value);
+                                                }}
+                                                error={errors.writer?.message}
+                                                required
+                                            />
+                                            
+                                            <FormField.Input
+                                                label="소속"
+                                                id="department"
+                                                type="text"
+                                                placeholder="소속"
+                                                maxLength={200}
+                                                value={detailFormData.department}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('department', e.target.value);
+                                                }}
+                                                error={errors.department?.message}
+                                                required
+                                            />
+
+                                            <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
+                                                    PDF파일
+                                                    <span className="ml-1 text-red-500">*</span>
+                                                </label>
+                                                <div className="flex grow flex-col gap-2">
+                                                    {/* 파일 선택 영역 */}
+                                                    <div className='flex-col grow'>
+                                                        <div className="flex grow gap-2">
+                                                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
+                                                            <input
+                                                                {...register('file')}
+                                                                ref={(e) => {
+                                                                    register('file').ref(e);
+                                                                    fileInputRef.current = e;
                                                                 }}
-                                                                />
-                                                            )}
-                                                            </div>
+                                                                type="file"
+                                                                className="hidden"
+                                                                onChange={handleFileChange}
+                                                                accept=".pdf, .docx"
+                                                            />
+                                                            <input
+                                                                type="text"
+                                                                placeholder="현재 등록된 파일이 없습니다."
+                                                                value={file ? file.name : detailFormData?.fileName || '선택된 파일이 없습니다.'}
+                                                                readOnly
+                                                                className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
+                                                            />
+                                                        {file && (
+                                                            <FileDeleteButton
+                                                            text="삭제"
+                                                            onClick={() => {
+                                                                handleRemoveFile();
+                                                            }}
+                                                            />
+                                                        )}
                                                         </div>
-                                                        <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
-                                                            * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
-                                                        </div>
-                                                        {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                     </div>
+                                                    <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
+                                                        * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
+                                                    </div>
+                                                    {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                 </div>
+                                            </div>
 
-                                                <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton type="button" 
-                                                        onClick={handleCloseModal}
-                                                        text={isEditDetail ? '목록' : '취소'}
-                                                    />
-                                                    {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
-                                                </div>
-                                            </form>
-                                        </div>
+                                            <div className="mt-4 flex justify-end gap-2">
+                                                <ListFormButton type="button" 
+                                                    onClick={handleCloseModal}
+                                                    text={isEditDetail ? '목록' : '취소'}
+                                                />
+                                                {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                            </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

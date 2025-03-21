@@ -51,8 +51,8 @@ const defaultFormData: GetPopupWindowDetailResponse & UpdatePopupWindowRequestDT
     url: '',
     positionX: 0,
     positionY: 0,
-    sizeWidth: 0,
-    sizeHeight: 0,
+    sizeWidth: 1,
+    sizeHeight: 1,
     startDate: new Date().toISOString(),
     endDate: new Date().toISOString(),
     notAgainFlag: 'N',
@@ -209,9 +209,13 @@ const PopupWindownManagerListTable = () => {
             url: fixedFilters.url,
         };
 
-        const response = await postGetPopupWindow(request);
-        setRecordsData(response.content);
-        setTotalRecords(response.totalElements);
+        try {
+            const response = await postGetPopupWindow(request);
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     // 필터 초기화
@@ -235,11 +239,19 @@ const PopupWindownManagerListTable = () => {
             popupId: popupId,
         };
 
-        const response = await postGetPopupWindowDetail(request);
-        setFormData({ ...response, deleteFileIds: [] });
-        reset({ ...response, files: response.imageInfoList || [] });
-        // setFiles(response?.imageInfoList);
-        setModal2(true);
+        try {
+            const response = await postGetPopupWindowDetail(request);
+            setFormData({ ...response, deleteFileIds: [] });
+            reset({ ...response, files: response.imageInfoList || [] });
+            setFiles(response?.imageInfoList);
+            setModal2(true);
+            setValue('positionX', response.positionX);
+            setValue('positionY', response.positionY);
+            setValue('sizeWidth', response.sizeWidth);
+            setValue('sizeHeight', response.sizeHeight);
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     const createPopupWindow = async () => {
@@ -273,6 +285,17 @@ const PopupWindownManagerListTable = () => {
     };
 
     const updatePopupWindow = async () => {
+        
+        let deleteFileIds_refine = deleteFileIds;
+
+        if (files.length > 0) {
+            formData.imageInfoList.forEach((file) => {
+                if (file.imageApi) {
+                    deleteFileIds_refine.push(parseInt(file.imageApi.split('/').pop() || '0'));
+                }
+            });
+        }
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -289,7 +312,7 @@ const PopupWindownManagerListTable = () => {
             notAgainFlag: formData.notAgainFlag,
             activeFlag: formData.activeFlag,
             content: formData.content,
-            deleteFileIds: formData.deleteFileIds,
+            deleteFileIds: deleteFileIds_refine,
         };
 
         try {
@@ -318,6 +341,10 @@ const PopupWindownManagerListTable = () => {
 
     const handleCreateClick = () => {
         setFormData(defaultFormData);
+        setValue('positionX', defaultFormData.positionX);
+        setValue('positionY', defaultFormData.positionY);
+        setValue('sizeWidth', defaultFormData.sizeWidth);
+        setValue('sizeHeight', defaultFormData.sizeHeight);
         setIsEditMode(false);
         setModal2(true);
         setFiles([]);
@@ -353,14 +380,14 @@ const PopupWindownManagerListTable = () => {
 
     const handleSetFileDeleteIds = (fileId: number) => {
         setDeleteFileIds([...deleteFileIds, fileId]);
-        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.imageApi.split('/').pop() !== fileId));
     };
 
     const handleCloseModal = () => {
         setPreviewModal(false);
         setModal2(false);
         handleResetData();
-        reset();
+        reset(defaultFormData);
         setFiles([]);
         setDeleteFileIds([]);
     };
@@ -373,7 +400,7 @@ const PopupWindownManagerListTable = () => {
         setPreviewImage(null);
         // setErrors({});
         setDeleteRow(null);
-        reset();
+        reset(defaultFormData);
     };
 
     // 검색 핸들러 함수 추가
@@ -491,6 +518,7 @@ const PopupWindownManagerListTable = () => {
                                                     setValue('title', e.target.value);
                                                 }}
                                                 required
+                                                maxLength={300}
                                                 error={errors.title?.message}
                                             />
                                             <FormField.Input
@@ -503,6 +531,7 @@ const PopupWindownManagerListTable = () => {
                                                     setValue('url', e.target.value);
                                                 }}
                                                 required
+                                                maxLength={1300}
                                                 error={errors.url?.message}
                                             />
 
@@ -512,25 +541,51 @@ const PopupWindownManagerListTable = () => {
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="grid flex-1 grid-cols-4 gap-4">
-                                                    <div className="col-span-2 flex gap-2">
-                                                        <div className="flex w-8 items-center justify-center rounded border bg-gray-100">X</div>
-                                                        <input
-                                                            type="number"
-                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                            placeholder="X px좌표 입력"
-                                                            value={formData.positionX}
-                                                            onChange={(e) => setFormData({ ...formData, positionX: Number(e.target.value) })}
-                                                        />
+                                                    <div className="col-span-2 flex flex-col gap-2">
+                                                        <div className="flex gap-2">
+                                                            <div className="flex w-8 items-center justify-center rounded border bg-gray-100">X</div>
+                                                            <input
+                                                                type="number"
+                                                                className={`bg-white-100 border-white-300 form-input w-full rounded md:flex-1 ${
+                                                                    errors.positionX ? 'border-red-500' : ''
+                                                                }`}
+                                                                placeholder="X px좌표 입력"
+                                                                value={formData.positionX}
+                                                                onChange={(e) => {
+                                                                    setFormData({ ...formData, positionX: Number(e.target.value) });
+                                                                    setValue('positionX', Number(e.target.value));
+                                                                }}
+                                                                min={0}
+                                                            />
+                                                        </div>
+                                                        {errors.positionX && (
+                                                            <div className="ml-10">
+                                                                <ErrorMessage message={errors.positionX?.message} />
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                    <div className="col-span-2 flex gap-2">
-                                                        <div className="flex w-8 items-center justify-center rounded border bg-gray-100 ">Y</div>
-                                                        <input
-                                                            type="number"
-                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                            placeholder="Y px좌표 입력"
-                                                            value={formData.positionY}
-                                                            onChange={(e) => setFormData({ ...formData, positionY: Number(e.target.value) })}
-                                                        />
+                                                    <div className="col-span-2 flex flex-col gap-2">
+                                                        <div className="flex gap-2">
+                                                            <div className="flex w-8 items-center justify-center rounded border bg-gray-100 ">Y</div>
+                                                            <input
+                                                                type="number"
+                                                                className={`bg-white-100 border-white-300 form-input w-full rounded md:flex-1 ${
+                                                                    errors.positionY ? 'border-red-500' : ''
+                                                                }`}
+                                                                placeholder="Y px좌표 입력"
+                                                                value={formData.positionY}
+                                                                onChange={(e) => {
+                                                                    setFormData({ ...formData, positionY: Number(e.target.value) });
+                                                                    setValue('positionY', Number(e.target.value));
+                                                                }}
+                                                                min={0}
+                                                            />
+                                                        </div>
+                                                        {errors.positionY && (
+                                                            <div className="ml-10">
+                                                                <ErrorMessage message={errors.positionY?.message} />
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
@@ -541,35 +596,52 @@ const PopupWindownManagerListTable = () => {
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="grid flex-1 grid-cols-4 gap-4">
-                                                    <div className="col-span-2 flex gap-2">
+                                                    <div className="col-span-2 flex flex-col gap-2">
+                                                        <div className="flex gap-2">
                                                         <div className="flex w-8 items-center justify-center rounded border bg-gray-100">W</div>
                                                         <input
                                                             type="number"
-                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
+                                                                className={`bg-white-100 border-white-300 form-input w-full rounded md:flex-1 ${
+                                                                    errors.sizeWidth ? 'border-red-500' : ''
+                                                                }`}
                                                             placeholder="너비 입력"
                                                             value={formData.sizeWidth}
                                                             onChange={(e) => {
                                                                 setFormData({ ...formData, sizeWidth: Number(e.target.value) });
                                                                 setValue('sizeWidth', Number(e.target.value));
                                                             }}
+                                                            min={1}
                                                         />
+                                                        </div>
+                                                        {errors.sizeWidth && (
+                                                            <div className="ml-10">
+                                                                <ErrorMessage message={errors.sizeWidth?.message} />
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                    <div className="col-span-2 flex gap-2">
+                                                    
+                                                    <div className="col-span-2 flex flex-col gap-2">
+                                                        <div className="flex gap-2">
                                                         <div className="flex w-8 items-center justify-center rounded border bg-gray-100">H</div>
                                                         <input
                                                             type="number"
-                                                            className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                            placeholder="높이 입력"
-                                                            value={formData.sizeHeight}
-                                                            onChange={(e) => {
-                                                                setFormData({ ...formData, sizeHeight: Number(e.target.value) });
-                                                                setValue('sizeHeight', Number(e.target.value));
-                                                            }}
-                                                        />
-                                                    </div>
-                                                    <div className="col-span-4 mt-[-0.75rem]">
-                                                        {(errors.sizeWidth && <ErrorMessage message={errors.sizeWidth?.message} />) ||
-                                                            (errors.sizeHeight && <ErrorMessage message={errors.sizeHeight?.message} />)}
+                                                                className={`bg-white-100 border-white-300 form-input w-full rounded md:flex-1 ${
+                                                                    errors.sizeHeight ? 'border-red-500' : ''
+                                                                }`}
+                                                                placeholder="높이 입력"
+                                                                value={formData.sizeHeight}
+                                                                onChange={(e) => {
+                                                                    setFormData({ ...formData, sizeHeight: Number(e.target.value) });
+                                                                    setValue('sizeHeight', Number(e.target.value));
+                                                                }}
+                                                                min={1}
+                                                            />
+                                                        </div>
+                                                        {errors.sizeHeight && (
+                                                            <div className="ml-10">
+                                                                <ErrorMessage message={errors.sizeHeight?.message} />
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>

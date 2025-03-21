@@ -17,6 +17,7 @@ import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import { CreateFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import CheckModal from '@/components/common/modal/check-modal';
 
 type LevelEntry = {
     entryId: number;
@@ -79,6 +80,9 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const [formData, setFormData] = useState<any>(defaultFormData);
     const [modal, setModal] = useState<boolean>(false);
 
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+
     const [modelvalueForRegister, setModelvalueForRegister] = useState<number>(0);
     const [level1DropDown, setLevel1DropDown] = useState<LevelDropDownResponse>([]);
     const [level2DropDown, setLevel2DropDown] = useState<LevelDropDownResponse>([]);
@@ -111,13 +115,15 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
-    console.log(errors);
-    console.log(getValues());
+
     const onSubmit = handleSubmit(async (data) => {
-        handleUpdateEntry(rowData);
+        setIsUpdateModalOpen(true)
     });
 
     const handleDeleteRow = async (row: LevelEntry) => {
+        
+        setIsDeleteModalOpen(false);
+
         const response = await deleteEntry({
             entryId: row.entryId,
         });
@@ -126,6 +132,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     };
 
     const handleUpdateEntry = async (row: LevelEntry) => {
+        setIsUpdateModalOpen(false);
+
         const currentRecord = recordsData.find((record) => record.entryId === row.entryId);
 
         if (!currentRecord) return;
@@ -361,9 +369,10 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             title: '표준분류',
             textAlign: 'center',
             cellsClassName: 'bg-gray-100',
+            width: 200,
             cell: ({ row }: { row: LevelEntry }) => {
                 return (
-                    <div className="bg-gray-100" style={{ lineHeight: '1.5', minWidth: '150px' }}>
+                    <div className="whitespace-normal break-keep">
                         {row.categoryName || '-'}
                     </div>
                 );
@@ -374,18 +383,23 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             title: '표준화기구',
             textAlign: 'center',
             cellsClassName: 'bg-gray-100',
-            render: (row: LevelEntry) => <div className="w-full overflow-auto bg-gray-100">{row.stdOrg || ''}</div>,
+            width: 200,
+            render: (row: LevelEntry) => 
+                <div className="whitespace-normal break-keep">
+                    {row.stdOrg || ''}
+                </div>,
         },
         {
             accessor: 'stdOrg1',
             title: '표준화기구 구분1',
             textAlign: 'center',
+            width: 200,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`stdOrg1`, row.stdOrg1 || '', { shouldValidate: true });
+                    setValue(`stdOrg1`, row.stdOrg1 || '');
                 }, [row.stdOrg1]);
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.stdOrg1?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
@@ -395,7 +409,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`stdOrg1`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`stdOrg1`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -404,7 +418,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.stdOrg1?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg1?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -412,12 +426,13 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'stdOrg2',
             title: '표준화기구 구분2',
             textAlign: 'center',
+            width: 200,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`stdOrg2`, row.stdOrg2 || '', { shouldValidate: true });
+                    setValue(`stdOrg2`, row.stdOrg2 || '');
                 }, [row.stdOrg2]);
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.stdOrg2?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
@@ -427,7 +442,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`stdOrg2`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`stdOrg2`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -436,7 +451,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.stdOrg2?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg2?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -444,12 +459,13 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'stdOrg3',
             title: '표준화기구 구분3',
             textAlign: 'center',
+            width: 200,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`stdOrg3`, row.stdOrg3 || '', { shouldValidate: true });
+                    setValue(`stdOrg3`, row.stdOrg3 || '');
                 }, [row.stdOrg3]);
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.stdOrg3?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
@@ -459,7 +475,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`stdOrg3`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`stdOrg3`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -468,7 +484,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.stdOrg3?.message && <span className="mt-1 text-sm text-red-500">{errors.stdOrg3?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -476,12 +492,13 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'stdNum',
             title: '표준번호',
             textAlign: 'center',
+            width: 200,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`stdNum`, row.stdNum || '', { shouldValidate: true });
+                    setValue(`stdNum`, row.stdNum || '');
                 }, [row.stdNum]);
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.stdNum?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             contentEditable
@@ -491,7 +508,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`stdNum`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`stdNum`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -500,7 +517,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.stdNum?.message && <span className="mt-1 text-sm text-red-500">{errors.stdNum?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -508,12 +525,13 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'stdName',
             title: '표준명',
             textAlign: 'center',
+            width: 250,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`stdName`, row.stdName || '', { shouldValidate: true });
+                    setValue(`stdName`, row.stdName || '');
                 }, [row.stdName]);
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.stdName?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '150px' }}
@@ -524,7 +542,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`stdName`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`stdName`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -533,7 +551,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.stdName?.message && <span className="mt-1 text-sm text-red-500">{errors.stdName?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -541,12 +559,13 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'stdDesc',
             title: '주요내용',
             textAlign: 'center',
+            width: 450,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`stdDesc`, row.stdDesc || '', { shouldValidate: true });
+                    setValue(`stdDesc`, row.stdDesc || '');
                 }, [row.stdDesc]);
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.stdDesc?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '200px' }}
@@ -557,7 +576,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`stdDesc`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`stdDesc`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -566,7 +585,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.stdDesc?.message && <span className="mt-1 text-sm text-red-500">{errors.stdDesc?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -574,13 +593,14 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'url',
             title: '표준URL',
             textAlign: 'center',
+            width: 250,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`url`, row.url || '', { shouldValidate: true });
+                    setValue(`url`, row.url || '');
                 }, [row.url]);
 
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.url?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '200px' }}
@@ -591,7 +611,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`url`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`url`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -600,7 +620,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.url?.message && <span className="mt-1 text-sm text-red-500">{errors.url?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -608,13 +628,14 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'acceptedYear',
             title: '채택연도',
             textAlign: 'center',
+            width: 150,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`acceptedYear`, row.acceptedYear || '', { shouldValidate: true });
+                    setValue(`acceptedYear`, row.acceptedYear || '');
                 }, [row.acceptedYear]);
 
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.acceptedYear?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
                             style={{ lineHeight: '1.5', minWidth: '200px' }}
@@ -625,7 +646,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                                 reset();
                                 setRecordsData(updatedRecords);
-                                setValue(`acceptedYear`, e.target.innerText.trim(), { shouldValidate: true });
+                                setValue(`acceptedYear`, e.target.innerText.trim());
                                 reset(row);
                                 setRowData(row);
                             }}
@@ -634,7 +655,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
 
                         {rowData?.entryId === row.entryId && errors.acceptedYear?.message && <span className="mt-1 text-sm text-red-500">{errors.acceptedYear?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -642,13 +663,14 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'fusionService',
             title: '융합서비스',
             textAlign: 'center',
+            width: 250,
             render: (row: LevelEntry) => {
                 useEffect(() => {
-                    setValue(`fusionService`, row.fusionService || '', { shouldValidate: true });
+                    setValue(`fusionService`, row.fusionService || '');
                 }, [row.fusionService]);
 
                 return (
-                    <>
+                    <div className="whitespace-normal break-keep">
                         <div className="flex items-center justify-center border">
                             <select
                                 className={`form-select min-w-[200px] ${errors.fusionService?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
@@ -658,7 +680,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                     const updatedRecords = recordsData.map((record) => (record.entryId === row.entryId ? { ...record, fusionService: selectedCode?.codeId || null } : record));
                                     reset();
                                     setRecordsData(updatedRecords);
-                                    setValue(`fusionService`, selectedCode?.codeId, { shouldValidate: true });
+                                    setValue(`fusionService`, selectedCode?.codeId);
                                     reset(row);
                                     setRowData(row);
                                 }}
@@ -680,7 +702,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             </select>
                         </div>
                         {rowData?.entryId === row.entryId && errors.fusionService?.message && <span className="mt-1 text-sm text-red-500">{errors.fusionService?.message}</span>}
-                    </>
+                    </div>
                 );
             },
         },
@@ -688,6 +710,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             accessor: 'order',
             title: '순서',
             textAlign: 'center',
+            width: 150,
             render: (record, index) => (
                 <div className="flex items-center justify-center gap-2">
                     <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => swapRows(index, index - 1)} disabled={index === 0}>
@@ -702,19 +725,26 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
         {
             accessor: 'actions',
             title: '관리',
+            width: 150,
             render: (row, index) => (
-                <div className="flex gap-1">
+                <div className="flex gap-2">
+                    <DeleteButton 
+                        className="tta-btn tta-btn--sm tta-btn-delete mx-auto text-nowrap"
+                        onClick={() => {
+                            setRowData(row);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
                     <EditButton
                         className="tta-btn tta-btn--sm tta-btn-primary text-nowrap"
                         onClick={() => {
                             reset();
-                            setValue('entryId', row.entryId, { shouldValidate: true });
+                            setValue('entryId', row.entryId);
                             setRowData(row);
                             reset(row);
                             onSubmit();
                         }}
                     />
-                    <DeleteButton className="tta-btn tta-btn--sm tta-btn-delete mx-auto text-nowrap" onClick={() => handleDeleteRow(row)} />
                 </div>
             ),
             textAlign: 'center',
@@ -1013,7 +1043,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     </div>
                 </div>
 
-                <div>
+                <div className="mb-4">
                     <RegisterButton
                         onClick={() => {
                             setModal(true);
@@ -1029,6 +1059,10 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                 <ModifierData_Register fetchData={() => GetLevelEntrys(levelvalue)} setModal={setModal} modal={modal} />
             </div>
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleUpdateEntry(rowData)} type="update" />
+
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={() => handleDeleteRow(rowData)} type="delete" />
         </>
     );
 };

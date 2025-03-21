@@ -427,11 +427,15 @@ const RoadmapStrategyMapList = () => {
         },
         {
             accessor: 'title',
-            title: <div style={{ textAlign: 'center' }}>제목</div>,
-            // width: 400,
-            textAlign: 'left',
+            title: '제목',
+            width: 350,
+            textAlign: 'center',
             render: (row) => (
-                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title} />
+                <UnderlineButton
+                    className="whitespace-normal break-keep text-left"
+                    onClick={() => handleRowClick(row)}
+                    text={row.title}
+                />
             ),
         },
         {

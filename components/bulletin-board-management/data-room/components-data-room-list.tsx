@@ -435,7 +435,7 @@ const ComponentsDataRoomList = () => {
                                             }}
                                             error={errors.title?.message}
                                             required
-                                            maxLength={200}
+                                            maxLength={300}
                                         />
 
                                         <FormField.WebEditor

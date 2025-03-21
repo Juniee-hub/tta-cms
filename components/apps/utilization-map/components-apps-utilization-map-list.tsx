@@ -375,9 +375,13 @@ const UtilizationMap = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            // width: 400,
+            width: 350,
             render: (row) => (
-                <UnderlineButton onClick={() => handleTitleClick(row)} text={row.title} />
+                <UnderlineButton 
+                    className="whitespace-normal break-keep text-left"
+                    onClick={() => handleTitleClick(row)}
+                    text={row.title}
+                />
             ),
             textAlign: 'left',
         },
@@ -502,7 +506,7 @@ const UtilizationMap = () => {
                                                 }}
                                                 error={errors.title?.message}
                                                 required
-                                                maxLength={500}
+                                                maxLength={200}
                                                 placeholder="제목을 입력하세요"
                                             />
                                             <FormField.Select

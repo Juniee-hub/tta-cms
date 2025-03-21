@@ -448,7 +448,7 @@ const ComponentsFaqList = () => {
                                             }}
                                             required
                                             error={errors.title?.message}
-                                            maxLength={200}
+                                            maxLength={300}
                                         />
 
                                         <FormField.TextArea
