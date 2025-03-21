@@ -139,11 +139,15 @@ const RejectionManagerListTable = () => {
 
         try {
             const response = await postDownloadUnsubscribeMembersExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '수신거부 목록.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '수신거부 목록.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);

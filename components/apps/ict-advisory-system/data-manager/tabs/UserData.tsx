@@ -15,11 +15,15 @@ const UserDataTab = () => {
     const handleDownloadComps = async () => {
         try {
             const response = await postDownloadComps();
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '기업정보.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', '기업정보.xlsx');
+            link.setAttribute('download', fileName);
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -31,11 +35,15 @@ const UserDataTab = () => {
     const handleDownloadExperts = async () => {
         try {
             const response = await postDownloadExperts();
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '전문가정보.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', '전문가정보.xlsx');
+            link.setAttribute('download', fileName);
             document.body.appendChild(link);
             link.click();
             link.remove();

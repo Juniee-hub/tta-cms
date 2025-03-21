@@ -135,13 +135,13 @@ import {
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
-interface CsvResponse {
+interface CSVResponse {
     blob: Blob;
     fileName: string;
 }
 
 export const useApiPortals = () => {
-    const { postData, getImageFile, getData, postCSVData } = useApi();
+    const { postData, getImageFile, postCSVData, getCSVData } = useApi();
 
     //get-banners
     const postBanners = async (request: BannerRequest): Promise<BannerResponse> => {
@@ -668,19 +668,19 @@ export const useApiPortals = () => {
 
 
     // 접속자 통계 csv 다운로드
-    const postGetVisitorStatsDailyCsv = async (params: {}): Promise<any> => {
+    const postGetVisitorStatsDailyCsv = async (): Promise<CSVResponse> => {
         const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily/csv`
-        return getData<any>(url, params);
+        return getCSVData<CSVResponse>(url);
     };
 
-    const postGetVisitorStatsWeeklyCsv = async (params: {}): Promise<any> => {
+    const postGetVisitorStatsWeeklyCsv = async (): Promise<CSVResponse> => {
         const url = `api/v1/portal/cms/dashboards/get-visitor-stats/weekly/csv`
-        return getData<any>(url, params);
+        return getCSVData<CSVResponse>(url);
     };
 
-    const postGetVisitorStatsMonthlyCsv = async (params: {}): Promise<any> => {
+    const postGetVisitorStatsMonthlyCsv = async (): Promise<CSVResponse> => {
         const url = `api/v1/portal/cms/dashboards/get-visitor-stats/monthly/csv`
-        return getData<any>(url, params);
+        return getCSVData<CSVResponse>(url);
     };
 
     // 정보성 데이터 카드 뷰
@@ -733,19 +733,19 @@ export const useApiPortals = () => {
         return postData<GetPublicationStatsResponse>(url, data);
     };
 
-    const postGetPublicationStatsDailyCsv = async (data: GetPublicationStatsRequest): Promise<CsvResponse> => {
+    const postGetPublicationStatsDailyCsv = async (data: GetPublicationStatsRequest): Promise<CSVResponse> => {
         const url = `/api/v1/portal/cms/publications/statistic/daily/csv`
-        return postCSVData<CsvResponse>(url, data);
+        return postCSVData<CSVResponse>(url, data);
     };
 
-    const postGetPublicationStatsWeeklyCsv = async (data: GetPublicationStatsRequest): Promise<CsvResponse> => {
+    const postGetPublicationStatsWeeklyCsv = async (data: GetPublicationStatsRequest): Promise<CSVResponse> => {
         const url = `/api/v1/portal/cms/publications/statistic/weekly/csv`
-        return postCSVData<CsvResponse>(url, data);
+        return postCSVData<CSVResponse>(url, data);
     };
 
-    const postGetPublicationStatsMonthlyCsv = async (data: GetPublicationStatsRequest): Promise<CsvResponse> => {
+    const postGetPublicationStatsMonthlyCsv = async (data: GetPublicationStatsRequest): Promise<CSVResponse> => {
         const url = `/api/v1/portal/cms/publications/statistic/monthly/csv`
-        return postCSVData<CsvResponse>(url, data);
+        return postCSVData<CSVResponse>(url, data);
     };
 
 

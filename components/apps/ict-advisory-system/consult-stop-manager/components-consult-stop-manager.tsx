@@ -202,11 +202,15 @@ const CompanyListTable = () => {
 
         try {
             const response = await postDownloadInterruptionCnsutExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '자문중단관리.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '자문중단관리.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);

@@ -126,10 +126,16 @@ import {
     DeleteCodeRequest,
     GetPopularityEntryRequest,
 } from '@/types/parameters';
+
 import { useApi } from './apiService';
 
+interface CsvResponse {
+    blob: Blob;
+    fileName: string;
+}
+
 export const useApiPortals = () => {
-    const { postData, getData, getImageFile, getPdfFile } = useApi();
+    const { postData, getData, getCSVData, getImageFile, getPdfFile } = useApi();
 
     //get-roadmaps
     const postRoadmaps = async (request: RoadmapsRequest, page = 0, size = 20): Promise<RoadmapsResponse> => {
@@ -326,7 +332,7 @@ export const useApiPortals = () => {
 
     const DownloadCSVFile = async (modelId: number): Promise<any> => {
         const url = `/api/v1/strategy/cms/models/file/download/${modelId}`;
-        return getData<any>(url);
+        return getCSVData<any>(url);
     };
 
     const getAiNavigator = async (request: GetAiNavigatorRequest): Promise<GetAiNavigatorResponse> => {
@@ -412,9 +418,9 @@ export const useApiPortals = () => {
         return postData<CodeIdFusionResponse>('/api/v1/strategy/cms/fusions/get-fusion-service-drop-down', request);
     };
 
-    const getFusionEntrysCsv = async (fusionService: number, searchType: string, keyword: string): Promise<Blob> => {
+    const getFusionEntrysCsv = async (fusionService: number, searchType: string, keyword: string): Promise<CsvResponse> => {
         const url = `/api/v1/strategy/cms/fusions/get-fusion-entrys-csv?fusionService=${fusionService}&searchType=${searchType}&keyword=${keyword}`;
-        return getData<Blob>(url);
+        return getCSVData<CsvResponse>(url);
     };
 
     const getUpdateDataLevels = async (request: UpdateDataLevelsRequest): Promise<UpdateDataLevelsResponse> => {
@@ -587,39 +593,39 @@ export const useApiPortals = () => {
     };
 
     // 표준구조모델 > 방문자 목적 엑셀 다운로드
-    const getPurposeCsv = async (type: string, date: string): Promise<Blob> => {
+    const getPurposeCsv = async (type: string, date: string): Promise<CsvResponse> => {
         const url = `/api/v1/strategy/cms/statistics/get-purpose-csv?type=${type}&date=${date}`;
-        return getData<Blob>(url);
+        return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > 표준데이터 증감 추이 엑셀 다운
-    const getStdVariationTrendCsv = async (upCodeId: number, startYear: number, endYear: number): Promise<Blob> => {
+    const getStdVariationTrendCsv = async (upCodeId: number, startYear: number, endYear: number): Promise<CsvResponse> => {
         const url = `/api/v1/strategy/cms/statistics/get-std-variation-trend-csv?upCodeId=${upCodeId}&startYear=${startYear}&endYear=${endYear}`;
-        return getData<Blob>(url);
+        return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > CMS 이용자 통계 엑셀 다운
-    const getUserActivityCsv = async (type: string, date: string): Promise<Blob> => {
+    const getUserActivityCsv = async (type: string, date: string): Promise<CsvResponse> => {
         const url = `/api/v1/strategy/cms/statistics/get-user-activity-csv?type=${type}&date=${date}`;
-        return getData<Blob>(url);
+        return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > 방문자 소속 조직 엑셀 다운
-    const getVisitorAffiliationCsv = async (type: string, date: string): Promise<Blob> => {
+    const getVisitorAffiliationCsv = async (type: string, date: string): Promise<CsvResponse> => {
         const url = `/api/v1/strategy/cms/statistics/get-visitor-Affiliation-csv?type=${type}&date=${date}`;
-        return getData<Blob>(url);
+        return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > 인기 표준데이터 엑셀 다운
-    const getPopularityEntrysCsv = async (type: string, date: string): Promise<Blob> => {
+    const getPopularityEntrysCsv = async (type: string, date: string): Promise<CsvResponse> => {
         const url = `/api/v1/strategy/cms/statistics/get-popularity-entrys-csv?type=${type}&date=${date}`;
-        return getData<Blob>(url);
+        return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > 데이터 보고서 다운로드 엑셀 다운
-    const getDataReportCsv = async (type: string, date: string): Promise<Blob> => {
+    const getDataReportCsv = async (type: string, date: string): Promise<CsvResponse> => {
         const url = `/api/v1/strategy/cms/statistics/get-data-report-csv?type=${type}&date=${date}`;
-        return getData<Blob>(url);
+        return getCSVData<CsvResponse>(url);
     };
 
 

@@ -524,11 +524,15 @@ const AppConsultResultManagerListTable = () => {
 
         try {
             const response = await postDownloadCnsutResultExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '자문결과내용.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '자문결과내용.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -540,11 +544,15 @@ const AppConsultResultManagerListTable = () => {
     const downloadCnsutExpertsRsltFile = async (fileId: number) => {
         try {
             const response = await getDownloadCnsutExpertsRsltFile(fileId);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '전문가 자문결과내용.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '전문가 자문결과내용.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -561,11 +569,15 @@ const AppConsultResultManagerListTable = () => {
 
         try {
             const response = await postDownloadExpertsResultExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '전문가 자문결과내용.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '전문가 자문결과내용.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -582,11 +594,15 @@ const AppConsultResultManagerListTable = () => {
 
         try {
             const response = await postDownloadCompRsltExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '기업 자문결과.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '기업 자문결과.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -602,11 +618,15 @@ const AppConsultResultManagerListTable = () => {
 
         try {
             const response = await postDownloadCnsutExpertsCertification(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '사업자등록증.pdf';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '사업자등록증.pdf';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);

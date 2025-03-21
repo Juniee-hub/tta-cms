@@ -260,25 +260,25 @@ const ComponentsDashboardSales = () => {
 
     const handleDownload = (type: string) => {
         if (type === 'daily') {
-            postGetVisitorStatsDailyCsv({}).then((res) => {
+            postGetVisitorStatsDailyCsv().then((res) => {
                 downloadCsv(res, '일별 접속자');
             });
         } else if (type === 'weekly') {
-            postGetVisitorStatsWeeklyCsv({}).then((res) => {
+            postGetVisitorStatsWeeklyCsv().then((res) => {
                 downloadCsv(res, '주간 접속자');
             });
         } else if (type === 'monthly') {
-            postGetVisitorStatsMonthlyCsv({}).then((res) => {
+            postGetVisitorStatsMonthlyCsv().then((res) => {
                 downloadCsv(res, '월간 접속자');
             });
         }
     };
 
-    const downloadCsv = (res: any, fileName: string) => {
-        const blob = new Blob([res], { type: 'text/csv;charset=utf-8;' });
+    const downloadCsv = (res: {blob: Blob, fileName: string}, fileName: string) => {
+        const blob = new Blob([res.blob], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `${fileName} ${new Date().toISOString().split('T')[0]}.csv`;
+        link.download = res.fileName || `${fileName} 현황 (${new Date().toISOString().split('T')[0].replaceAll("-", "")}).csv`;
         link.click();
         URL.revokeObjectURL(link.href);
     }
@@ -374,8 +374,8 @@ const ComponentsDashboardSales = () => {
                                 <div className="flex justify-between">
                                     <h5 className="text-lg font-semibold dark:text-white-light">일별 접속자 (단위: 기준 7일)</h5>
                                     <div className="flex justify-center gap-2">
-                                        <EditButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handleCSV()} text="CSV 다운로드" />
                                         {/* <EditButton onClick={() => handleLineChartDownload('dailyChart', dailyStats, '일별_접속자').handlePNG()} text="이미지 다운로드" /> */}
+                                        <SecondaryFormButton onClick={() => handleDownload('daily')} text = 'CSV 다운로드' />
                                     </div>
                                 </div>
                                 <div className="relative">
@@ -388,8 +388,8 @@ const ComponentsDashboardSales = () => {
                                 <div className="flex justify-between">
                                     <h5 className="text-lg font-semibold dark:text-white-light">주간 접속자 (지난 8주)</h5>
                                     <div className="flex justify-center gap-2">
-                                        <EditButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handleCSV()} text="CSV 다운로드" />
                                         {/* <EditButton onClick={() => handleLineChartDownload('weeklyChart', weeklyStats, '주간_접속자').handlePNG()} text="이미지 다운로드" /> */}
+                                        <SecondaryFormButton onClick={() => handleDownload('weekly')} text = 'CSV 다운로드' />
                                     </div>
                                 </div>
                                 {/* <div className="flex justify-between">
@@ -405,8 +405,8 @@ const ComponentsDashboardSales = () => {
                                 <div className="flex justify-between">
                                     <h5 className="text-lg font-semibold dark:text-white-light">월간 접속자 (지난 6개월)</h5>
                                     <div className="flex justify-center gap-2">
-                                        <EditButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handleCSV()} text="CSV 다운로드" />
                                         {/* <EditButton onClick={() => handleLineChartDownload('monthlyChart', monthlyStats, '월간_접속자').handlePNG()} text="이미지 다운로드" /> */}
+                                        <SecondaryFormButton onClick={() => handleDownload('monthly')} text = 'CSV 다운로드' />
                                     </div>
                                 </div>
                                 {/* <div className="flex justify-between">
@@ -432,8 +432,8 @@ const ComponentsDashboardSales = () => {
                                             )}
                                         </div>
                                         <div className="mt-4 flex justify-center gap-2 hidden">
-                                            <EditButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleCSV()} text="CSV 다운로드" />
-                                            <EditButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handlePNG()} text="이미지 다운로드" />
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleCSV()} text="CSV 다운로드" />
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handlePNG()} text="이미지 다운로드" />
                                         </div>
                                     </div>
                                     <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
@@ -444,8 +444,8 @@ const ComponentsDashboardSales = () => {
                                             )}
                                         </div>
                                         <div className="mt-4 flex justify-center gap-2 hidden">
-                                            <EditButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleCSV()} text="CSV 다운로드" />
-                                            <EditButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handlePNG()} text="이미지 다운로드" />
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleCSV()} text="CSV 다운로드" />
+                                            <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handlePNG()} text="이미지 다운로드" />
                                         </div>
                                     </div>
                                 </div>

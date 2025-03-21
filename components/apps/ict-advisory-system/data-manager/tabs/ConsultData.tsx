@@ -33,11 +33,15 @@ const ConsultDataTab = () => {
 
         try {
             const response = await postDownloadCnsuts(params);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '자문신청.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', '자문신청.xlsx');
+            link.setAttribute('download', fileName);
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -54,11 +58,15 @@ const ConsultDataTab = () => {
 
         try {
             const response = await postDownloadCompRslts(params);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '기업결과.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', '기업결과.xlsx');
+            link.setAttribute('download', fileName);
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -75,11 +83,15 @@ const ConsultDataTab = () => {
 
         try {
             const response = await postDownloadExpertRslts(params);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '전문가결과.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', '전문가결과.xlsx');
+            link.setAttribute('download', fileName);
             document.body.appendChild(link);
             link.click();
             link.remove();

@@ -102,11 +102,15 @@ const ComponentsCorporateManager = () => {
 
         try {
             const response = await postCompManagerDownloadExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const blob = new Blob([response.blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '기업담당자.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '기업담당자.xlsx'; // 다운로드할 파일 이름
+            a.download = fileName; // 다운로드할 파일 이름
             document.body.appendChild(a);
             a.click();
             a.remove();

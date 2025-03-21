@@ -175,6 +175,71 @@ export const useApi = () => {
     }
   };
 
+  const getBlobData = async <T>(
+    url: string,
+  ): Promise<{ blob: Blob; fileName: string }> => {
+    try {
+        const response = await axiosInstance.get(url);
+
+        const contentDisposition = response.headers['content-disposition'];
+        let fileName = '';
+        
+        if (contentDisposition) {
+            // filename*=UTF-8'' 형식 처리
+            if (contentDisposition.includes("filename*=UTF-8''")) {
+                fileName = contentDisposition
+                    .split("filename*=UTF-8''")[1]
+                    .replace(/"/g, '');
+            } 
+            // filename= 형식 처리
+            else {
+                const matches = /filename=([^;]+)/.exec(contentDisposition);
+                if (matches?.[1]) {
+                    fileName = matches[1].replace(/"/g, '');
+                }
+            }
+            // URL 디코딩
+            fileName = decodeURIComponent(fileName);
+        }
+
+        const blob = new Blob([response.data], { 
+            type: 'text/csv;charset=utf-8'
+        });
+
+        return { blob, fileName };
+    } catch (error) {
+        handleApiError(error);
+        throw error;
+    }
+  };
+
+  const postBlobData = async <T>(
+    url: string,
+    data: Record<string, any> | FormData,
+  ): Promise<{ blob: Blob; fileName: string }> => {
+    try {
+        const response = await axiosInstance.post(url, data);
+
+        const contentDisposition = response.headers['content-disposition'];
+        let fileName = '';
+        
+        if (contentDisposition) {
+            const matches = /filename=([^;]+)/.exec(contentDisposition);
+            if (matches?.[1]) {
+                fileName = decodeURIComponent(matches[1].replace(/"/g, ''));
+            }
+        }
+
+        const blob = new Blob([response.data], { 
+            type: 'text/csv;charset=utf-8'
+        });
+
+        return { blob, fileName };
+    } catch (error) {
+        handleApiError(error);
+        throw error;
+    }
+  };
   return {
     getImageFile,
     getData,
@@ -182,6 +247,8 @@ export const useApi = () => {
     putData,
     deleteData,
     postDataBlob,
-    getBlobFile
+    getBlobFile,
+    postBlobData,
+    getBlobData
   };
 };

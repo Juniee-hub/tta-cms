@@ -21,8 +21,7 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
     
     const [isMounted, setIsMounted] = useState<boolean>(false);
     
-    const { getUserActivity, getDataReport, getVisitorAffiliation, getPurpose, 
-        getPurposeCsv, getDataReportCsv, getUserActivityCsv, getVisitorAffiliationCsv } = useApiPortals();
+    const { getUserActivity, getDataReport, getVisitorAffiliation, getPurpose } = useApiPortals();
 
     const [StatisticData, setStatisticData] = useState<DataReport[] | UserActivity[] | VisitorAffiliation[] | Purpose[]>([]);
 
@@ -148,35 +147,6 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
             };
         }
     }
-
-    // API DOWN
-    const downloadCsv = async () => {
-        let response = new Blob();
-        let fileName = '';
-
-        if (title === '이용자 통계') {
-            response = await getUserActivityCsv(useType, today.toISOString().split('T')[0])
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
-        } else if (title === '방문자 소속 조직') {
-            response = await getVisitorAffiliationCsv(useType, today.toISOString().split('T')[0])
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
-        } else if (title === '데이터 보고서 다운로드 통계') {
-            response = await getDataReportCsv(useType, today.toISOString().split('T')[0])
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
-        } else if (title === '데이터 활용 목적') {
-            response = await getPurposeCsv(useType, today.toISOString().split('T')[0])
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
-        }
-        
-        if (fileName) {
-            const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `${fileName} ${new Date().toISOString().split('T')[0]}.csv`;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        }
-    };
 
     // 고유한 차트 ID 추가
     const chartId = `pieChart-${task}`;

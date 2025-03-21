@@ -551,7 +551,12 @@ const ComponentsTab2 = () => {
     const handleDownloadClick = async (row) => {
         try {
             // API 호출
-            const csvData = await DownloadCSVFile(row.original.modelId);
+            const csvResponse = await DownloadCSVFile(row.original.modelId);
+            const csvData = csvResponse.blob;
+            let fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = `${row.original.fileName}`;
+            }
 
             // Blob 생성
             const blob = new Blob([csvData], { type: 'text/csv' });
@@ -559,7 +564,7 @@ const ComponentsTab2 = () => {
             // 다운로드 링크 생성
             const link = document.createElement('a');
             link.href = window.URL.createObjectURL(blob);
-            link.download = `${row.original.fileName}`;
+            link.download = fileName;
 
             // 링크 클릭
             document.body.appendChild(link);

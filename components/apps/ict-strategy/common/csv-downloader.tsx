@@ -15,24 +15,40 @@ export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloa
         let fileName = '';
 
         if (title === '이용자 통계') {
-            response = await getUserActivityCsv(useType, today);
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            const csvResponse = await getUserActivityCsv(useType, today);
+            response = csvResponse.blob;
+            fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            }
         } else if (title === '방문자 소속 조직') {
-            response = await getVisitorAffiliationCsv(useType, today);
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            const csvResponse = await getVisitorAffiliationCsv(useType, today);
+            response = csvResponse.blob;
+            fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            }
         } else if (title === '데이터 보고서 다운로드 통계') {
-            response = await getDataReportCsv(useType, today);
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            const csvResponse = await getDataReportCsv(useType, today);
+            response = csvResponse.blob;
+            fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            }
         } else if (title === '데이터 활용 목적') {
-            response = await getPurposeCsv(useType, today);
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            const csvResponse = await getPurposeCsv(useType, today);
+            response = csvResponse.blob;
+            fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            }
         }
         
         if (fileName) {
             const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `${fileName} ${today}.csv`;
+            link.download = fileName;
             link.click();
             URL.revokeObjectURL(link.href);
         }
@@ -62,15 +78,19 @@ export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvPr
         let fileName = '';
 
         if (title === '인기표준데이터 조회') {
-            response = await getPopularityEntrysCsv(useType, today);
-            fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            const csvResponse = await getPopularityEntrysCsv(useType, today);
+            response = csvResponse.blob;
+            fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
+            }
         } 
 
         if (fileName) {
             const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `${fileName} ${today}.csv`;
+            link.download = fileName;
             link.click();
             URL.revokeObjectURL(link.href);
         }
@@ -102,15 +122,19 @@ export const LineCsvDownloader = ({ title, upCodeId, startYear, endYear }: LineD
         let fileName = '';
 
         if (title === '표준데이터 증감 추이') {
-            response = await getStdVariationTrendCsv(upCodeId, startYear, endYear);
-            fileName = `${title}_${startYear}-${endYear}.csv`;
+            const csvResponse = await getStdVariationTrendCsv(upCodeId, startYear, endYear);
+            response = csvResponse.blob;
+            fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = `${title}_${startYear}-${endYear}.csv`;
+            }
         }
 
         if (fileName) {
             const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `${fileName}`;
+            link.download = fileName;
             link.click();
             URL.revokeObjectURL(link.href);
         }

@@ -21,7 +21,7 @@ const Tab4TableStatistic: React.FC = () => {
 
     const [StatisticData, setStatisticData] = useState<PopularityEntrys[]>([]);
 
-    const { getPopularityEntrys, getPopularityEntry, getPurposeCsv } = useApiPortals();
+    const { getPopularityEntrys, getPopularityEntry } = useApiPortals();
 
     const [useType, setUseType] = useState<string>('day');
 
@@ -59,18 +59,6 @@ const Tab4TableStatistic: React.FC = () => {
         } catch (error) {
             console.error('Error fetching data:', error);
         }
-    };
-
-    const downloadCsv = () => {
-        getPurposeCsv(useType, today.toISOString().split('T')[0]).then((res) => {
-            const fileName = useType === 'day' ? '일별 표준데이터 조회' : useType === 'month' ? '월별 표준데이터 조회' : '연별 표준데이터 조회';
-            const blob = new Blob([res], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `${fileName} ${new Date().toISOString().split('T')[0]}.csv`;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        });
     };
 
     useEffect(() => {

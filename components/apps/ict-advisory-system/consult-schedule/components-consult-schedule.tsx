@@ -560,11 +560,15 @@ const ConsultScheduleListTable = () => {
 
         try {
             const response = await postSchedulesDownloadPDF(reqDTO);
-            const blob = new Blob([response], { type: 'application/pdf' });
+            const blob = new Blob([response.blob], { type: 'application/pdf' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = `${year}-${month} 자문일정.pdf`;
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${year}-${month} 자문일정.pdf`;
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -581,11 +585,15 @@ const ConsultScheduleListTable = () => {
 
         try {
             const response = await postSchedulesDownloadExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = `${year}-${month} 자문일정.xlsx`;
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${year}-${month} 자문일정.xlsx`;
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);

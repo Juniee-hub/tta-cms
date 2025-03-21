@@ -227,11 +227,15 @@ const QnAManagerListTable = () => {
 
         try {
             const response = await postDownloadQnAs(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = 'QnA 리스트.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'QnA 리스트.xlsx';
+            a.download = fileName;
             document.body.appendChild(a);
             a.click();
             a.remove();

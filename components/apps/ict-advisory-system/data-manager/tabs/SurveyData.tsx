@@ -114,11 +114,15 @@ const SurveyDataTab = () => {
 
         try {
             const response = await postDownloadSurveyResponse(params);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = `설문결과_${selectedSurveyTitle}.xlsx`;
+            }
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `설문결과_${selectedSurveyTitle}.xlsx`);
+            link.setAttribute('download', fileName);
             document.body.appendChild(link);
             link.click();
             link.remove();

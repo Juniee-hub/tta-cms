@@ -812,11 +812,15 @@ const AppConsultManagerListTable = () => {
 
         try {
             const response = await postDownloadCnsutUnitExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '자문신청내용.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '자문신청내용.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -832,11 +836,15 @@ const AppConsultManagerListTable = () => {
 
         try {
             const response = await postDownloadCnsutCompExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '기업정보.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '기업정보.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -855,11 +863,15 @@ const AppConsultManagerListTable = () => {
 
         try {
             const response = await postDownloadCnsutExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '자문신청관리.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '자문신청관리.xlsx';
+            a.download = fileName;
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
@@ -871,10 +883,10 @@ const AppConsultManagerListTable = () => {
     const downloadFile = async (fileId: number, fileName: string) => {
         try {
             const response = await getDownloadCnsutExpertsRsltFile(fileId);
-            const url = window.URL.createObjectURL(new Blob([response])); // Blob 객체로 변환
+            const url = window.URL.createObjectURL(new Blob([response.blob])); // Blob 객체로 변환
             const a = document.createElement('a'); // 링크 요소 생성
             a.href = url;
-            a.download = fileName; // 파일 이름 설정
+            a.download = fileName || response.fileName; // 파일 이름 설정
             document.body.appendChild(a);
             a.click(); // 클릭하여 다운로드 시작
             document.body.removeChild(a); // 링크 요소 제거
