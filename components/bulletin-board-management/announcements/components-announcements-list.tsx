@@ -152,6 +152,7 @@ const ComponentsAnnouncementsList = () => {
                                                             value={noticeSiteDetail.siteNameEng}
                                                             required
                                                             readOnly={true}
+                                                            count={false}
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-start justify-between">

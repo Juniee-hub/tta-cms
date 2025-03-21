@@ -426,7 +426,7 @@ export default function TreeMenu() {
                         {selectedMenu ? (
                             <div className="flex-1 px-6">
                                 <RegisterButton
-                                    text="하위 코드 등록"
+                                    text="하위 메뉴 등록"
                                     onClick={() => { setIsRegisterModalOpen(true) }}
                                     className="mb-4 flex items-center justify-end"
                                 />
@@ -619,7 +619,7 @@ export default function TreeMenu() {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseRegisterModal} />
 
-                                        <ModalTitle title="하위 코드 등록" />
+                                        <ModalTitle title="하위 메뉴 등록" />
 
                                         <form onSubmit={onRegisterSubmit}>
                                             <FormField.Input
@@ -721,7 +721,7 @@ export default function TreeMenu() {
                                                 <ListFormButton
                                                     type="button"
                                                     text="목록"
-                                                    onClick={() => { }}
+                                                    onClick={handleCloseRegisterModal}
                                                 />
                                                 <CreateFormButton
                                                     type="submit"

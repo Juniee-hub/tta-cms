@@ -373,9 +373,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
 
                         {/* {datePickerType('download', PDFdownloadStartDate, setPDFdownloadStartDate, PDFdownloadEndDate, setPDFdownloadEndDate)} */}
                         {datePickerType(type)}
-                        {/* <div className="flex flex-col gap-3 sm:flex-row">
-                            <DownloadFormButton text="CSV 다운로드" onClick={() => handleDownload(type)} />
-                        </div> */}
+
                     </div>
                     <div className="mb-6 grid gap-y-6 sm:gap-x-6 sm:gap-y-0">
                         <div className="h-full rounded border border-gray-300 p-0">
@@ -396,14 +394,21 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
                                             height={270} 
                                         />
                                         <div className="mt-4 flex justify-center gap-2">
-                                            <SecondaryFormButton 
+                                            {/* <SecondaryFormButton 
                                                 onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handleCSV()} 
                                                 text="CSV 다운로드" 
-                                            />
+                                            /> */}
+
                                             {/* <SecondaryFormButton 
                                                 onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handleSVG()} 
                                                 text="SVG 다운로드" 
                                             /> */}
+
+                                            <SecondaryFormButton 
+                                                onClick={() => handleDownload(type)}
+                                                text="CSV 다운로드"
+                                            />
+
                                             <SecondaryFormButton 
                                                 onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handlePNG()} 
                                                 text="이미지 다운로드" 

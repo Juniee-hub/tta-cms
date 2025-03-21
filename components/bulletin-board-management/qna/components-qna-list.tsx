@@ -485,6 +485,7 @@ const ComponentsQAndAList = () => {
                                                 setValue('answer', e.target.value);
                                             }}
                                             required
+                                            maxLength={1300}
                                             error={errors.answer?.message}
                                             // disabled={isExistAnswer}
                                         />

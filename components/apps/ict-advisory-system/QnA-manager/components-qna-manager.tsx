@@ -18,10 +18,15 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import { CreateCmsQnaAnswerRequestDTO, UpdateCmsQnaAnswerRequestDTO, CreateCmsQnaAnswerRequestSchema, UpdateCmsQnaAnswerRequestSchema } from '@/types/apps/ict-advisory-system/QnA-manager/schema';
 
 interface RegisterFormData {
     boardId: number;
     answer: string;
+    deleteFileIds: number[];
 }
 
 const processStatusList = [
@@ -39,6 +44,24 @@ const qnaTypeList = [
     { value: '355', label: '자문 서비스 이용' },
     { value: '356', label: '기타' },
 ];
+
+const defaultAnswerData: RegisterFormData = {
+    boardId: 0,
+    answer: '',
+    deleteFileIds: [],
+}
+
+const defaultFormData: GetQnAResponse = {
+    boardId: 0,
+    typeCd: 0,
+    typeNm: '',
+    title: '',
+    content: '',
+    creator: '',
+    createdDate: '',
+    answerList: [],
+    files: [],
+}
 
 const defaultFilters = {
     processStatus: '',
@@ -71,8 +94,9 @@ const QnAManagerListTable = () => {
     const [modal, setModal] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
 
-    const [registerFormData, setRegisterFormData] = useState<RegisterFormData>({} as RegisterFormData);
-    const [formData, setFormData] = useState<GetQnAResponse>({} as GetQnAResponse);
+    const [registerFormData, setRegisterFormData] = useState<RegisterFormData>(defaultAnswerData);
+    const [formData, setFormData] = useState<GetQnAResponse>(defaultFormData);
+
     const [answerData, setAnswerData] = useState<any>({answer: '', answerId: 0, content: ''})
 
     const [isCreateCheckModal, setIsCreateCheckModal] = useState(false);
@@ -145,6 +169,36 @@ const QnAManagerListTable = () => {
             ),
         },
     ] as DataTableColumn<QnAs>[];
+
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateCmsQnaAnswerRequestDTO | UpdateCmsQnaAnswerRequestDTO>({
+        resolver: zodResolver(isEdit ? (UpdateCmsQnaAnswerRequestSchema as any) : (CreateCmsQnaAnswerRequestSchema as any)),
+        defaultValues: {
+            ...defaultFormData,
+            ...defaultAnswerData,
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(
+        async (data) => {
+            if (isEdit) {
+                setIsUpdateCheckModal(true);
+            } else {
+                setIsCreateCheckModal(true);
+            }
+        },
+        (errors) => {
+            console.log('errors', errors);
+            console.log('formData', formData);
+        }
+    );
 
     const fetchQnAsData = async () => {
         let reqDTO: GetQnAsRequest = {
@@ -309,6 +363,7 @@ const QnAManagerListTable = () => {
             setDeleteFileIds([]);
             setRegisterFormData({} as RegisterFormData);
             setAnswerData({answer: '', answerId: 0, content: ''})
+            reset(defaultAnswerData);
         }, 200);
     };
 
@@ -425,79 +480,83 @@ const QnAManagerListTable = () => {
                                         />
                                         <ModalTitle title="Q&A 관리 상세" />
 
+                                        <form onSubmit={onSubmit}>
 
-                                        <FormField.Input
-                                            label="등록일"
-                                            id="createdDate"
-                                            type="text"
-                                            value={formData.createdDate?.split('T')[0]}
-                                            readOnly
-                                            count={false}
-                                        />
-                                        <FormField.Input
-                                            label="제목"
-                                            id="title"
-                                            type="text"
-                                            value={formData.title}
-                                            readOnly
-                                            count={false}
-                                        />
-                                        <FormField.Input
-                                            label="작성자"
-                                            id="creator"
-                                            type="text"
-                                            value={formData.creator}
-                                            readOnly
-                                            count={false}
-                                        />
+                                            <FormField.Input
+                                                label="등록일"
+                                                id="createdDate"
+                                                type="text"
+                                                value={formData.createdDate?.split('T')[0]}
+                                                readOnly
+                                                count={false}
+                                            />
 
-                                        <FormField.TextArea
-                                            label="Q 질문"
-                                            id="content_refine"
-                                            value={formData.content}
-                                            readOnly
-                                            count={false}
-                                        />
+                                            <FormField.Input
+                                                label="제목"
+                                                id="title"
+                                                type="text"
+                                                value={formData.title}
+                                                readOnly
+                                                count={false}
+                                            />
 
-                                        {/* 답변 입력 영역 - 웹에디터 id가 content여야 함 */}
-                                        <FormField.WebEditor
-                                            label="A 답변"
-                                            site="cnsut"
-                                            name='content'
-                                            value={answerData?.content || ''}
-                                            editorConfig={{
-                                                id: 'content',
-                                                initData: answerData?.content || '',
-                                            }}
-                                            required
-                                        />
+                                            <FormField.Input
+                                                label="작성자"
+                                                id="creator"
+                                                type="text"
+                                                value={formData.creator}
+                                                readOnly
+                                                count={false}
+                                            />
 
-                                        <FormField.FileAttachmentForm
-                                            files={files}
-                                            setFiles={setFiles}
-                                            activeDeleteFile={activeDeleteFile}
-                                            setActiveDeleteFile={setActiveDeleteFile}
-                                            handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                            accept='*.*'
-                                        />
+                                            <FormField.TextArea
+                                                label="Q 질문"
+                                                id="content_refine"
+                                                value={formData.content}
+                                                readOnly
+                                                count={false}
+                                            />
 
-                                        <div className="mt-8 flex w-full flex-col items-center justify-end gap-4 sm:flex-row">
-                                            {/* <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"> */}
-                                                {/* <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} /> */}
-                                                {/* <SecondaryFormButton type="button" text="답글 이메일 발송" /> */}
-                                            {/* </div> */}
+                                            <FormField.WebEditor
+                                                label="A 답변"
+                                                site="cnsut"
+                                                name='content'
+                                                value={answerData?.content || ''}
+                                                editorConfig={{
+                                                    id: 'content',
+                                                    initData: answerData?.content || '',
+                                                }}
+                                                required
+                                                error={errors.answer?.message}
+                                            />
 
-                                            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
-                                                <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
-                                                <DeleteFormButton type="button" text="답변삭제" onClick={() => setIsDeleteCheckModal(true)} />
-                                                {formData?.answerList?.length > 0 ? (
-                                                    <UpdateFormButton type="button" text="답변수정" onClick={() => setIsUpdateCheckModal(true)} />
-                                                ) : (
-                                                    <CreateFormButton type="button" text="답변등록" onClick={() => setIsCreateCheckModal(true)} />
-                                                )}
+                                            <FormField.FileAttachmentForm
+                                                files={files}
+                                                setFiles={setFiles}
+                                                activeDeleteFile={activeDeleteFile}
+                                                setActiveDeleteFile={setActiveDeleteFile}
+                                                handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                accept='*.*'
+                                            />
+
+                                            <div className="mt-8 flex w-full flex-col items-center justify-end gap-4 sm:flex-row">
+                                                {/* <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"> */}
+                                                    {/* <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} /> */}
+                                                    {/* <SecondaryFormButton type="button" text="답글 이메일 발송" /> */}
+                                                {/* </div> */}
+
+                                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                    <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
+                                                    <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
+                                                    <DeleteFormButton type="button" text="답변삭제" onClick={() => setIsDeleteCheckModal(true)} />
+                                                    {formData?.answerList?.length > 0 ? (
+                                                        <UpdateFormButton type="submit" text="답변수정" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })} />
+                                                    ) : (
+                                                        <CreateFormButton type="submit" text="답변등록" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })} />
+                                                    )}
+                                                </div>
                                             </div>
-                                        </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

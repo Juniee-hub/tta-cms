@@ -777,8 +777,8 @@ const DataRoomListTable = () => {
                                                 setValue('title', e.target.value);
                                             }}
                                             error={errors.title?.message}
-                                            count={false}
                                             required={true}
+                                            maxLength={300}
                                         />
 
                                         {formData.mainCate === 366 ? (

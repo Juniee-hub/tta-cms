@@ -828,7 +828,7 @@ const SurveyManager = () => {
                                                         label="구분"
                                                         name="category"
                                                         placeholder="구분 선택"
-                                                        options={[{ codeId: 0, codeKrName: '구분 선택' }, ...surveyCategory].map((code) => ({
+                                                        options={surveyCategory.map((code) => ({
                                                             label: code.codeKrName,
                                                             value: code.codeId,
                                                         }))}
@@ -857,9 +857,11 @@ const SurveyManager = () => {
                                                             setValue('surveyName', e.target.value);
                                                         }}
                                                         required
+                                                        maxLength={200}
                                                         error={errors.surveyName?.message}
                                                     />
-                                                    <FormField.Input
+                                                    
+                                                    <FormField.TextArea
                                                         label="안내문구"
                                                         id="guideText"
                                                         value={formData.guideText}
@@ -868,8 +870,10 @@ const SurveyManager = () => {
                                                             setValue('guideText', e.target.value);
                                                         }}
                                                         required
+                                                        maxLength={1000}
                                                         error={errors.guideText?.message}
                                                     />
+
                                                     <FormField.Radio
                                                         label="활성화 여부"
                                                         name="activeFlag"

@@ -550,7 +550,14 @@ const MajorEventListTable = () => {
                                             readOnly={true}
                                         />
 
-                                        <FormField.TextArea label="행사내용" id="title" value={formDataSchedule.summary} readOnly maxLength={100} />
+                                        <FormField.TextArea
+                                            label="행사내용"
+                                            id="title"
+                                            value={formDataSchedule.summary}
+                                            readOnly
+                                            maxLength={100}
+                                            count={false}
+                                        />
                                         
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>

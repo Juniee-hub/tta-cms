@@ -31,8 +31,8 @@ export const AnnouncementFormSchema = z.object({
             required_error: '제목을 입력해주세요',
         })
         .min(1, { message: '제목을 입력해주세요' })
-        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
-        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .max(300, { message: '제목은 최대 300자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(300), { message: '제목은 최대 300자까지 입력 가능합니다' })
         .describe('제목'),
 
     potShowFlag: z
@@ -61,8 +61,8 @@ export const AnnouncementUpdateFormSchema = z.object({
             required_error: '제목을 입력해주세요',
         })
         .min(1, { message: '제목을 입력해주세요' })
-        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
-        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .max(300, { message: '제목은 최대 300자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(300), { message: '제목은 최대 300자까지 입력 가능합니다' })
         .describe('제목'),
     // createdDate: z.string().describe('등록일'),
     // updatedDate: z.string().describe('수정일'),
@@ -99,8 +99,8 @@ export const FaqFormSchema = z.object({
             required_error: 'FAQ 제목은 필수 입력 항목입니다',
         })
         .min(1, { message: 'FAQ 제목은 필수 입력 항목입니다' })
-        .max(200, { message: 'FAQ 제목은 200자 이하만 가능합니다' })
-        .refine(oracleMaxLength(200), { message: 'FAQ 제목은 200자 이하만 가능합니다' })
+        .max(300, { message: 'FAQ 제목은 300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(300), { message: 'FAQ 제목은 300자 이하만 가능합니다' })
         .describe('제목'),
 
     question: z
@@ -130,8 +130,8 @@ export const FaqUpdateFormSchema = z.object({
             required_error: '제목을 입력해주세요',
         })
         .min(1, { message: 'FAQ 제목은 필수 입력 항목입니다' })
-        .max(200, { message: 'FAQ 제목은 200자 이하만 가능합니다' })
-        .refine(oracleMaxLength(200), { message: 'FAQ 제목은 200자 이하만 가능합니다' })
+        .max(300, { message: 'FAQ 제목은 300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(300), { message: 'FAQ 제목은 300자 이하만 가능합니다' })
         .describe('제목'),
     createdDate: z.string().describe('등록일').optional(),
     updatedDate: z.string().describe('수정일').optional(),
@@ -190,8 +190,8 @@ export const DataRoomFormSchema = z.object({
             required_error: '제목을 입력해주세요',
         })
         .min(1, { message: '제목을 입력해주세요' })
-        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
-        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .max(300, { message: '제목은 최대 300자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(300), { message: '제목은 최대 300자까지 입력 가능합니다' })
         .describe('제목'),
 
     content: z
@@ -213,8 +213,8 @@ export const DataRoomUpdateFormSchema = z.object({
             required_error: '제목을 입력해주세요',
         })
         .min(1, { message: '제목을 입력해주세요' })
-        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
-        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .max(300, { message: '제목은 최대 300자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(300), { message: '제목은 최대 300자까지 입력 가능합니다' })
         .describe('제목'),
 
     content: z
