@@ -485,6 +485,7 @@ const AdvisoryCaseManagerListTable = () => {
                     onChange={(value) => setFilters({ ...filters, cnsutYear: value })}
                     placeholder="연도 입력 (예: 2024)"
                     onKeyPress={handleKeyPress}
+                    type="number"
                 />
             </SearchFilter>
 

@@ -7,6 +7,8 @@ import { GetPublicationStatsResponse } from '@/types/portals/types';
 import { ApexOptions } from 'apexcharts';
 import { DownloadFormButton, SearchFormButton, StatisticsChartButton, SecondaryFormButton } from '@/components/common/button/form';
 import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
+import { useSelector } from 'react-redux';
+import { IRootState } from '@/store';
 
 interface ChartProps {
     mainSectionId?: number;
@@ -53,6 +55,25 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
     const [Stats, setStats] = useState<StatisticsStat[]>([]);
 
     const typeTitle = type === 'download' ? 'PDF 다운로드' : type === 'pdf-viewer' ? 'PDF 웹뷰어' : 'HTML 웹뷰어';
+
+    // sidebar 상태 감지
+    const sidebar = useSelector((state: IRootState) => state.themeConfig.sidebar);
+
+    // 차트 리렌더링을 위한 상태 추가
+    const [chartKey, setChartKey] = useState(0);
+
+    // sidebar 상태 변경 감지
+    useEffect(() => {
+        // 차트 리렌더링을 위한 key 변경
+        setChartKey(prev => prev + 1);
+        
+        // 차트가 완전히 리렌더링될 때까지 약간의 지연 추가
+        const timer = setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [sidebar]);
 
     const fetchPDFViewerStats = async () => {
         const request = {
@@ -394,16 +415,6 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                                             height={270} 
                                         />
                                         <div className="mt-4 flex justify-center gap-2">
-                                            {/* <SecondaryFormButton 
-                                                onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handleCSV()} 
-                                                text="CSV 다운로드" 
-                                            /> */}
-
-                                            {/* <SecondaryFormButton 
-                                                onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handleSVG()} 
-                                                text="SVG 다운로드" 
-                                            /> */}
-
                                             <SecondaryFormButton 
                                                 onClick={() => handleDownload(type)}
                                                 text="CSV 다운로드"

@@ -35,6 +35,26 @@ const ComponentsDashboardSales = () => {
     const [browserStats, setBrowserStats] = useState<GetBrowserStatsResponse[]>([]);
     const [systemStatus, setSystemStatus] = useState<GetSystemStatusResponse>({} as GetSystemStatusResponse);
 
+    // sidebar 상태 감지
+    const sidebar = useSelector((state: IRootState) => state.themeConfig.sidebar);
+
+    // 차트 리렌더링을 위한 상태 추가
+    const [chartKey, setChartKey] = useState(0);
+
+    // sidebar 상태 변경 감지
+    useEffect(() => {
+        // 차트 리렌더링을 위한 key 변경
+        setChartKey(prev => prev + 1);
+        
+        // 차트가 완전히 리렌더링될 때까지 약간의 지연 추가
+        const timer = setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [sidebar]);
+
+
     useEffect(() => {
         setIsMounted(true);
         fetchStats();

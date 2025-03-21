@@ -517,6 +517,7 @@ const PopUpsListTable = () => {
                                                 onStartDateChange={(date) => handleDateChange(date, 'startDate')}
                                                 onEndDateChange={(date) => handleDateChange(date, 'endDate')}
                                                 error={errors.startDate?.message}
+                                                readOnly={true}
                                                 minWidth="min-w-[7.00rem]"
                                             />
 

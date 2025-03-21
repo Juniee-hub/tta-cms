@@ -520,7 +520,7 @@ const MemberManagerListTable = () => {
                                             <ModalTitle title="개인정보 열람 사유 입력" />
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Select
-                                                    label="작업유형"
+                                                    label="열람목적"
                                                     name="type"
                                                     options={[{ label: '조회', value: '조회' }]}
                                                     value={formData.taskType}
@@ -534,7 +534,7 @@ const MemberManagerListTable = () => {
                                                     required
                                                     // placeholder=""
                                                 />
-                                                <FormField.Input
+                                                <FormField.TextArea
                                                     label="열람사유"
                                                     id="purpose"
                                                     value={formData.purpose}
@@ -544,7 +544,7 @@ const MemberManagerListTable = () => {
                                                     }}
                                                     error={errors.purpose?.message}
                                                     required
-                                                    // maxLength={100}
+                                                    maxLength={1300}
                                                 />
                                             </form>
                                         </div>

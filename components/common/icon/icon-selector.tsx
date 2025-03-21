@@ -27,6 +27,10 @@ export const IconSelector = ({ filename, className = '!mx-auto', height = 25, wi
             return iconMap('/assets/icon/XML.svg', 'xml', className, height, width);
         case 'java':
             return iconMap('/assets/icon/JAVA.svg', 'java', className, height, width);
+        case 'hwp':
+            return iconMap('/assets/icon/HWP.svg', 'hwp', className, height, width);
+        case 'hwpx':
+            return iconMap('/assets/icon/HWPX.svg', 'hwpx', className, height, width);
 
         // 스프레드시트
         case 'xls':

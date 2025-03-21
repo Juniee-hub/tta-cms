@@ -406,9 +406,9 @@ const TermsManagerListTable = () => {
                                                             handleInputChange(e);
                                                             setValue('title', e.target.value);
                                                         }}
-                                                        count={false}
                                                         required
                                                         error={errors.title?.message}
+                                                        maxLength={300}
                                                         minWidth="min-w-[7rem]"
                                                     />
                                                 </div>

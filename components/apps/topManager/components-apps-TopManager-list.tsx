@@ -42,7 +42,7 @@ const TopManagerListTable = () => {
     const [modal3, setModal3] = useState(false);
     const [errorModal, setErrorModal] = useState(false);
     const [totalUserRecords, setTotalUserRecords] = useState(0);
-    const pageSizeUser = 20; // Number of rows per page
+    const pageSizeUser = 10;
     const [loginId, setLoginId] = useState('');
 
     const [filters, setFilters] = useState(defaultFilters);

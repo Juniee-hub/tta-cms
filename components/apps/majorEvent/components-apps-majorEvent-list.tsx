@@ -511,7 +511,6 @@ const MajorEventListTable = () => {
                                             label="행사명"
                                             id="title"
                                             value={formDataSchedule.title}
-                                            maxLength={100}
                                             readOnly
                                             count={false}
                                         />
@@ -521,7 +520,6 @@ const MajorEventListTable = () => {
                                             id="relatedOrg"
                                             value={formDataSchedule.siteNameEng}
                                             readOnly
-                                            maxLength={100}
                                             count={false}
                                         />
 

@@ -406,10 +406,10 @@ const AnnouncementListTable = () => {
                                                     error={errors.title?.message}
                                                 />
                                                 {isEdit && (
-                                                    <div className="mb-4 items-center gap-4 sm:flex ">
-                                                        <FormField.Input label="등록일" id="createdDate" value={formData.createdDate ? formData.createdDate.split('T')[0] : ''} readOnly />
-                                                        <FormField.Input label="등록일" id="creator" value={formData.creator} readOnly />
-                                                    </div>
+                                                    <>
+                                                        <FormField.Input label="등록일" id="createdDate" value={formData.createdDate ? formData.createdDate.split('T')[0] : ''} readOnly count={false} />
+                                                        <FormField.Input label="작성자" id="creator" value={formData.creator} readOnly count={false} />
+                                                    </>
                                                 )}
 
                                                 <FormField.Radio
@@ -422,6 +422,7 @@ const AnnouncementListTable = () => {
                                                     value={formData.showFlag as 'Y' | 'N'}
                                                     onChange={(value) => setFormData((prev) => ({ ...prev, showFlag: value }))}
                                                     error={errors.showFlag?.message}
+                                                    required
                                                 />
 
                                                 <FormField.WebEditor
