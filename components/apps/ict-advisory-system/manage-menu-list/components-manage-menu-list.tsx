@@ -63,12 +63,22 @@ export default function TreeMenu() {
 
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
     const [selectedMenu, setSelectedMenu] = useState<Menus | null>(null);
+    const [selectedMenuId, setSelectedMenuId] = useState<number | null>(null);
+
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
     const [getFormData, setGetFormData] = useState(defaultGetFormData);
+
+    // 모든 메뉴 여닫기 상태
+    const [isAllOpen, setIsAllOpen] = useState(false);
+
+    const toggleAll = () => {
+        setIsAllOpen((prev) => !prev);
+    };
+
     const toggleDropdown = useCallback((section: number) => {
         setOpenSections((prev) => ({
             ...prev,
@@ -278,32 +288,32 @@ export default function TreeMenu() {
     };
 
     // 순서 변경 가능한 항목인지 확인
-    const isOrderChangeable = (code: Menus, codes: Menus[]) => {
-        // codeLevel이 3 이상인지 확인
-        if (code.upMenuId < 3) return false;
+    // const isOrderChangeable = (code: Menus, codes: Menus[]) => {
+    //     // codeLevel이 3 이상인지 확인
+    //     if (code.upMenuId < 3) return false;
 
-        // 같은 상위 코드를 가진 항목들 찾기
-        const siblings = codes.filter((c) => c.upMenuId === code.upMenuId);
+    //     // 같은 상위 코드를 가진 항목들 찾기
+    //     const siblings = codes.filter((c) => c.upMenuId === code.upMenuId);
 
-        // 2개 이상의 형제 항목이 있는지 확인
-        return siblings.length >= 2;
-    };
+    //     // 2개 이상의 형제 항목이 있는지 확인
+    //     return siblings.length >= 2;
+    // };
 
     // 같은 레벨의 이전/다음 항목 찾기
-    const findSiblings = (code: Menus, codes: Menus[]): { prev: Menus | null; next: Menus | null } => {
-        // 같은 상위 코드와 레벨을 가진 항목들 찾기
-        const siblings = codes.filter((c) => c.upMenuId === code.upMenuId);
+    // const findSiblings = (code: Menus, codes: Menus[]): { prev: Menus | null; next: Menus | null } => {
+    //     // 같은 상위 코드와 레벨을 가진 항목들 찾기
+    //     const siblings = codes.filter((c) => c.upMenuId === code.upMenuId);
 
-        // displayOrder로 정렬
-        siblings.sort((a, b) => a.displayOrder - b.displayOrder);
+    //     // displayOrder로 정렬
+    //     siblings.sort((a, b) => a.displayOrder - b.displayOrder);
 
-        const currentIndex = siblings.findIndex((c) => c.menuId === code.menuId);
+    //     const currentIndex = siblings.findIndex((c) => c.menuId === code.menuId);
 
-        return {
-            prev: currentIndex > 0 ? siblings[currentIndex - 1] : null,
-            next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null,
-        };
-    };
+    //     return {
+    //         prev: currentIndex > 0 ? siblings[currentIndex - 1] : null,
+    //         next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null,
+    //     };
+    // };
 
     // displayOrder 변경 처리
     // const handleUpdateDisplayOrder = async (menu: Menus, direction: 'up' | 'down', siblings: Menus[]) => {
@@ -414,6 +424,7 @@ export default function TreeMenu() {
 
         if (targetMenu) {
             handleSelectMenu(targetMenu);
+            setSelectedMenuId(_item.id);
         } else {
             console.log(`메뉴를 찾을 수 없음 (ID: ${_item.id})`);
         }
@@ -434,6 +445,8 @@ export default function TreeMenu() {
                             isUpDownButton={true}
                             handleOnclick={handleOnclick}
                             handleUpdateDisplayOrder={handleUpdateDisplayOrder}
+                            isAllOpen={isAllOpen}
+                            selectedMenuId={selectedMenuId}
                         />
                     </div>
                 ))}
@@ -505,8 +518,15 @@ export default function TreeMenu() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="max-h-full w-[430px] min-w-[300px] overflow-y-auto border-r border-gray-300 py-6 pl-1 pr-6">
-                        <ul className="max-h-full list-none overflow-hidden text-sm">{renderMenu(menuTreeData)}</ul>
+                    <div className="w-[440px] border-r border-gray-300 py-6 pl-1 pr-6">
+                        <div className="flex items-center justify-end py-2">
+                            <button onClick={toggleAll} className="rounded bg-gray-200 px-3 py-1 text-sm hover:bg-gray-300">
+                                {isAllOpen ? '전체 접기' : '전체 펼치기'}
+                            </button>
+                        </div>
+                        <div className="h-full overflow-hidden overflow-y-auto">
+                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderMenu(menuTreeData)}</ul>
+                        </div>
                     </div>
 
                     <div className="max-h-full flex-1 overflow-y-auto">

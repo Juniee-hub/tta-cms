@@ -66,6 +66,8 @@ export default function TreeMenu() {
 
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
     const [selectedMenu, setSelectedMenu] = useState<Menu | null>(null);
+    const [selectedMenuId, setSelectedMenuId] = useState<number | null>(null);
+
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
 
@@ -85,6 +87,9 @@ export default function TreeMenu() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    // 모든 메뉴 여닫기 상태
+    const [isAllOpen, setIsAllOpen] = useState(false);
 
     // const toggleDropdown = useCallback(
     //     (section: number, targetState?: boolean) => {
@@ -119,6 +124,10 @@ export default function TreeMenu() {
     //     },
     //     [cmsMenuData, userMenuData]
     // );
+
+    const toggleAll = () => {
+        setIsAllOpen((prev) => !prev);
+    };
 
     // CMS 메뉴 계층 구조 생성 함수
     const buildCmsMenuTreeStructure = (menus: CMS_Menu[]): CMS_Menu[] => {
@@ -434,6 +443,7 @@ export default function TreeMenu() {
 
         if (targetMenu) {
             handleSelectMenu(targetMenu);
+            setSelectedMenuId(_item.id);
         } else {
             console.log(`메뉴를 찾을 수 없음 (ID: ${_item.id})`);
         }
@@ -454,6 +464,8 @@ export default function TreeMenu() {
                         isUpDownButton={true}
                         handleOnclick={handleOnclick}
                         handleUpdateDisplayOrder={handleUpdateDisplayOrder}
+                        isAllOpen={isAllOpen}
+                        selectedMenuId={selectedMenuId}
                     />
                 ))}
             </div>
@@ -553,6 +565,8 @@ export default function TreeMenu() {
                         isUpDownButton={true}
                         handleOnclick={handleOnclick}
                         handleUpdateDisplayOrder={handleUpdateDisplayOrder}
+                        isAllOpen={isAllOpen}
+                        selectedMenuId={selectedMenuId}
                     />
                 ))}
             </>
@@ -621,12 +635,19 @@ export default function TreeMenu() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="max-h-full w-[430px] min-w-[300px] overflow-y-auto border-r border-gray-300 py-6 pl-1 pr-6">
-                        {/* CMS 메뉴 */}
-                        <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul>
+                    <div className="w-[440px] border-r border-gray-300 py-6 pl-1 pr-6">
+                        <div className="flex items-center justify-end py-2">
+                            <button onClick={toggleAll} className="rounded bg-gray-200 px-3 py-1 text-sm hover:bg-gray-300">
+                                {isAllOpen ? '전체 접기' : '전체 펼치기'}
+                            </button>
+                        </div>
+                        <div className="h-full overflow-hidden overflow-y-auto">
+                            {/* CMS 메뉴 */}
+                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul>
 
-                        {/* <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2> */}
-                        <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu(userMenuTreeData)}</ul>
+                            {/* <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2> */}
+                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu(userMenuTreeData)}</ul>
+                        </div>
                     </div>
 
                     <div className="max-h-full flex-1 overflow-y-auto">
