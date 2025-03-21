@@ -27,7 +27,7 @@ const DataTableWrapper = <T extends object>({
 }: DataTableWrapperProps<T>) => {
     return (
         <div className={div_classname} style={div_style}>
-            {data.length > 0 ? (
+            {data?.length > 0 ? (
                 <DataTable<T>
                     className="table-hover whitespace-nowrap"
                     withTableBorder
