@@ -339,6 +339,8 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
                 img.onload = () => {
                     canvas.width = img.width;
                     canvas.height = img.height;
+                    ctx!.fillStyle = "white";
+                    ctx!.fillRect(0, 0, canvas.width, canvas.height);
                     ctx?.drawImage(img, 0, 0);
                     const link = document.createElement('a');
                     link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.png`;
