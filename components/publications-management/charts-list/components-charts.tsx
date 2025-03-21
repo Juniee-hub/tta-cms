@@ -12,6 +12,7 @@ interface ChartProps {
     mainSectionId?: number;
     subSectionId?: number;
     type: string;
+    siteName?: string;
 }
 
 let today = new Date();
@@ -34,7 +35,11 @@ interface StatisticsStat {
     count: number;
 }
 
-const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' }: ChartProps) => {
+let SearchStartDate = SearchStartDateDaily
+let SearchEndDate = today;
+
+
+const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily', siteName = '' }: ChartProps) => {
     
     const [isMounted, setIsMounted] = useState(false);
 
@@ -48,9 +53,6 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
     const [Stats, setStats] = useState<StatisticsStat[]>([]);
 
     const typeTitle = type === 'download' ? 'PDF 다운로드' : type === 'pdf-viewer' ? 'PDF 웹뷰어' : 'HTML 웹뷰어';
-
-    let SearchStartDate = Tab === 'daily' ? SearchStartDateDaily : Tab === 'weekly' ? SearchStartDateWeekly : SearchStartDateMonthly;
-    let SearchEndDate = today;
 
     const fetchPDFViewerStats = async () => {
         const request = {
@@ -140,6 +142,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
     }, []);
     
     useEffect(() => {
+        SearchStartDate = Tab === 'daily' ? SearchStartDateDaily : Tab === 'weekly' ? SearchStartDateWeekly : SearchStartDateMonthly;
         DateChecker(Tab);
         fetchStats(type);
     }, [Tab]);
@@ -177,15 +180,6 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
     }
 
     const handleDownload = async (type: string) => {
-        let fileName = ''
-
-        if (type === 'download') {
-            fileName = 'PDF 다운로드'
-        } else if (type === 'pdf-viewer') {
-            fileName = 'PDF 웹뷰어'
-        } else if (type === 'html-viewer') {
-            fileName = 'HTML 웹뷰어'
-        }
 
         const request = {
             mainSectionId: mainSectionId,
@@ -197,25 +191,31 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
 
         if (Tab === 'daily') {
             const response = await postGetPublicationStatsDailyCsv(request);
-            console.log('response', response)
-            downloadCsv(response, fileName);
+            downloadCsv(response, type);
         } else if (Tab === 'weekly') {
             const response = await postGetPublicationStatsWeeklyCsv(request);
-            console.log('response', response)
-            downloadCsv(response, fileName);
+            downloadCsv(response, type);
         } else if (Tab === 'monthly') {
             const response = await postGetPublicationStatsMonthlyCsv(request);
-            console.log('response', response)
-            downloadCsv(response, fileName);
+            downloadCsv(response, type);
         }
     }
 
-    const downloadCsv = (res: Blob, fileName: string) => {
-        const TabType = Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별';
-        const blob = new Blob([res], { type: 'text/csv;charset=utf-8;' });
+    const downloadCsv = (res: { blob: Blob; fileName: string }, type: string) => {
+        let fileName = res.fileName;
+        if (!fileName) {
+            if (type === 'download') {
+                fileName = `${siteName} PDF 다운로드 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
+            } else if (type === 'pdf-viewer') {
+                fileName = `${siteName} PDF 웹뷰어 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
+            } else if (type === 'html-viewer') {
+                fileName = `${siteName} HTML 웹뷰어 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
+            }
+        }
+
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `${fileName} ${TabType} ${SearchStartDate.toISOString().split('T')[0]} ~ ${SearchEndDate.toISOString().split('T')[0]}.csv`;
+        link.href = URL.createObjectURL(res.blob);
+        link.download = fileName;
         link.click();
         URL.revokeObjectURL(link.href);
     }

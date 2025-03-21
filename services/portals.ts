@@ -135,6 +135,11 @@ import {
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
+interface CsvResponse {
+    blob: Blob;
+    fileName: string;
+}
+
 export const useApiPortals = () => {
     const { postData, getImageFile, getData, postCSVData } = useApi();
 
@@ -728,19 +733,19 @@ export const useApiPortals = () => {
         return postData<GetPublicationStatsResponse>(url, data);
     };
 
-    const postGetPublicationStatsDailyCsv = async (data: GetPublicationStatsRequest): Promise<Blob> => {
+    const postGetPublicationStatsDailyCsv = async (data: GetPublicationStatsRequest): Promise<CsvResponse> => {
         const url = `/api/v1/portal/cms/publications/statistic/daily/csv`
-        return postCSVData<Blob>(url, data);
+        return postCSVData<CsvResponse>(url, data);
     };
 
-    const postGetPublicationStatsWeeklyCsv = async (data: GetPublicationStatsRequest): Promise<Blob> => {
+    const postGetPublicationStatsWeeklyCsv = async (data: GetPublicationStatsRequest): Promise<CsvResponse> => {
         const url = `/api/v1/portal/cms/publications/statistic/weekly/csv`
-        return postCSVData<Blob>(url, data);
+        return postCSVData<CsvResponse>(url, data);
     };
 
-    const postGetPublicationStatsMonthlyCsv = async (data: GetPublicationStatsRequest): Promise<Blob> => {
+    const postGetPublicationStatsMonthlyCsv = async (data: GetPublicationStatsRequest): Promise<CsvResponse> => {
         const url = `/api/v1/portal/cms/publications/statistic/monthly/csv`
-        return postCSVData<Blob>(url, data);
+        return postCSVData<CsvResponse>(url, data);
     };
 
 

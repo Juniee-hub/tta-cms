@@ -5,10 +5,11 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
 
     const x_label = () => {
         if (xlabel.length > 0) {
-            console.log(11111111, xlabel);
             return xlabel;
-        } else if (type === 'dashboard_daily' || type === 'publication_daily') {
+        } else if (type === 'dashboard_daily') {
             return stats.map((stat: any) => getKoreanDayOfWeek(stat.date)) || [];
+        } else if (type === 'publication_daily') {
+            return stats.map((stat: any) => stat.date) || [];
         } else if (type === 'dashboard_weekly' || type === 'publication_weekly') {
             return stats.map((stat: any) => stat.date.split('~')[0]) || [];
         } else {

@@ -109,15 +109,25 @@ export const useApi = () => {
   const postCSVData = async <T>(
     url: string,
     data: Record<string, any> | FormData,
-  ): Promise<Blob> => {
+  ): Promise<{ blob: Blob; fileName: string }> => {
     try {
         const response = await axiosInstance.post(url, data);
 
+        const contentDisposition = response.headers['Content-Disposition'];
+        let fileName = '';
+        
+        if (contentDisposition) {
+            const matches = /filename=([^;]+)/.exec(contentDisposition);
+            if (matches?.[1]) {
+                fileName = decodeURIComponent(matches[1].replace(/"/g, ''));
+            }
+        }
+
         const blob = new Blob([response.data], { 
-            type: 'text/csv'
+            type: 'text/csv;charset=utf-8'
         });
 
-        return blob;
+        return { blob, fileName };
     } catch (error) {
         handleApiError(error);
         throw error;

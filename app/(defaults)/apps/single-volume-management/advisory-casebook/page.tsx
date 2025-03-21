@@ -10,7 +10,7 @@ const AdvisoryCasebookPage = async () => {
     return (
         <div>
             <div className="panel pt-6">
-                <ComponentsChartsList mainSectionId={35} subSectionId={41} />
+                <ComponentsChartsList mainSectionId={35} subSectionId={41} siteName={metadata.title?.toString().split(" - ")[1]} />
                 <ComponentsConsultingCasesList />
             </div>
         </div>
