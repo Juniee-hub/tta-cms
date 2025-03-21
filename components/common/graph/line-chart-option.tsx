@@ -32,7 +32,17 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
         if (!data || data.length === 0) return undefined;
         
         const maxVal = Math.max(...data.filter(val => val !== null));
-        return Math.ceil(maxVal * (1.1))
+        const ceilMaxVal = Math.ceil(maxVal);
+        
+        // 최대값에 따른 눈금 단위 설정 (정수 단위로 계산)
+        if (maxVal <= 30) {
+            // 올림된 최대값이 홀수면 +1, 짝수면 +2
+            const addValue = ceilMaxVal % 2 === 0 ? 2 : 1;
+            return ceilMaxVal + addValue;
+        } else {
+            // 30 초과인 경우 10단위로 올림
+            return Math.ceil(maxVal / 10) * 10;
+        }
     };
 
     return {
@@ -95,6 +105,7 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
                 }
             },
             yaxis: {
+                min: 0,
                 max: getYaxisMax(),
                 labels: {
                     padding: 20,
