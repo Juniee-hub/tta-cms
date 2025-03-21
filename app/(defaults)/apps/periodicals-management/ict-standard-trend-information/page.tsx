@@ -10,7 +10,7 @@ const ICTStandardTrendInformationPage = async () => {
     return (
         <div>
             <div className="panel pt-6">
-                <ComponentsChartsList mainSectionId={34} subSectionId={39} />
+                <ComponentsChartsList mainSectionId={34} subSectionId={39} siteName={metadata.title?.toString().split(" - ")[1]} />
                 <ComponentsPublicationList />
             </div>
         </div>

@@ -10,7 +10,7 @@ const PromotionSystemAnalysisReportPage = async () => {
     return (
         <div>
             <div className="panel pt-6">
-                <ComponentsChartsList mainSectionId={35} subSectionId={45} />
+                <ComponentsChartsList mainSectionId={35} subSectionId={45} siteName={metadata.title?.toString().split(" - ")[1]} />
                 <ComponentsHotIssuesList />
             </div>
         </div>
