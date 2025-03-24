@@ -317,7 +317,7 @@ export default function CodeManagerListTable() {
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
                         <div className="h-full overflow-hidden overflow-y-auto">
-                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderMenu(menuData)}</ul>
+                            <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
                         </div>
                     </div>
 
