@@ -523,7 +523,7 @@ export default function TreeMenu() {
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
                         <div className="h-full overflow-hidden overflow-y-auto">
-                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderMenu(menuTreeData)}</ul>
+                            <ul className="list-none overflow-hidden text-sm">{renderMenu(menuTreeData)}</ul>
                         </div>
                     </div>
 
