@@ -19,6 +19,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Form, useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const menuTabs = [
     {
@@ -71,10 +72,10 @@ const SiteManagerListTable = () => {
     const [contentDetail, setContentDetail] = useState<ContentDetail | null>(null);
     const [formData, setFormData] = useState(defaultValue);
     const [modalKey, setModalKey] = useState(0);
+
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isLoadModalOpen, setIsLoadModalOpen] = useState(false);
-    const [error, setError] = useState(false);
-    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail } = useApiPortals();
 
@@ -131,8 +132,8 @@ const SiteManagerListTable = () => {
 
     const onUpdateDetailContentVersion = async (contentId: number) => {
         setIsLoadModalOpen(false);
-        handleClosePastVersionLoadModal();
-
+        setIsLoading(true);
+        
         try {
             const response = await postContentDetail({ contentId });
             setContentDetail(response);
@@ -141,6 +142,9 @@ const SiteManagerListTable = () => {
         } catch (error) {
             console.error('Error GetContentDetail:', error);
         }
+        
+        handleClosePastVersionLoadModal();
+        setIsLoading(false);
     };
 
     const onOpenPreviewContentVersion = async () => {
@@ -159,14 +163,15 @@ const SiteManagerListTable = () => {
         if (previewModal) {
 
         } else if (validContent) {
-            setError(false);
             setIsUpdateModalOpen(true);
         } else {
-            setError(true);
         }
     });
 
     const handleUpdate = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -175,16 +180,15 @@ const SiteManagerListTable = () => {
                 contentType: formData.contentType,
                 content: formData.content,
             });
-            setSiteManageModal(false);
-            setFormData(defaultValue);
-            fetchContentCodes();
             toast({
                 title: 'Update content Success',
             });
         } catch (error) {
             console.error('Error UpdateContent:', error);
         }
-        setIsUpdateModalOpen(false);
+        handleCloseSiteManageModal();
+        fetchContentCodes();
+        setIsLoading(false);
     };
 
     const handleCloseSiteManageModal = () => {
@@ -345,7 +349,6 @@ const SiteManagerListTable = () => {
                                                         type="button"
                                                         onClick={() => {
                                                             setSiteManageModal(false);
-                                                            setError(false);
                                                             setFormData(defaultValue);
                                                         }}
                                                         />
@@ -521,6 +524,8 @@ const SiteManagerListTable = () => {
                 <CheckModal isOpen={isLoadModalOpen} onClose={() => setIsLoadModalOpen(false)} onConfirm={() => onUpdateDetailContentVersion(contentDetail?.contentId || 0)} type="etc" title="불러오기 요청 확인" typeText="불러오기 요청 확인"/>
                 
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+                
+                <LoadingDialog isLoading={isLoading} />
             </div>
         </>
     );

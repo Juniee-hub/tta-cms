@@ -18,6 +18,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFormData: PopupGetInfo = {
     popupId: 0,
@@ -76,6 +77,7 @@ const PopUpsListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedPopupId, setSelectedPopupId] = useState<number | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         register,
@@ -129,17 +131,12 @@ const PopUpsListTable = () => {
         }
     };
 
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
-    };
-
     const handleRemoveFile = () => {
         // imageUrl에서 fileId 추출
         const parts = formData.imageUrl.split('/');
         const lastPart = parts[parts.length - 1];
         const match = lastPart ? lastPart.match(/\d+/) : null;
         const extractedNumber = match ? parseInt(match[0], 10) : 1;
-        console.log(extractedNumber);
 
         setDeleteFileIds([...deleteFileIds, extractedNumber]);
         if (imagePreview) {
@@ -149,15 +146,6 @@ const PopUpsListTable = () => {
 
         setFile(null);
         setValue('file', null as unknown as File | string); // form validation을 위해 file 값도 null로 설정
-    };
-
-    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files.length > 0) {
-            const uploadedFile = e.target.files[0];
-            setFile(uploadedFile);
-            setImagePreview(URL.createObjectURL(uploadedFile));
-            setValue('file', uploadedFile);
-        }
     };
 
     const handleDateChange = (value: Date | string |null, field: string) => {
@@ -216,27 +204,32 @@ const PopUpsListTable = () => {
     };
 
     const handleCreate = async (page: number) => {
+        
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const reqDTO: PopupRequestDTO = formData;
 
         try {
             const response = await postCreatePopup(file, reqDTO);
             console.log('Popup created without user details:', response);
-            setModal(false);
-            setEditmode(false);
-            // setModalCheck(false);
             fetchPopupInfos(page);
             toast({
                 title: 'Create Success',
             });
         } catch (error) {
             console.error('Error creating Popup:', error);
-            setModal(false);
-            setEditmode(false);
         }
-        setIsCreateModalOpen(false);
+
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleEdit = async (page: number) => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const reqDTO: PopupRequestEditDTO = {
             ...formData,
             popupId: formData.popupId,
@@ -247,24 +240,22 @@ const PopUpsListTable = () => {
         try {
             const response = await postUpdatePopup(file, reqDTO);
             console.log('Popup created without user details:', response);
-            setModal(false);
-            setEditmode(false);
-            // setModalCheck(false);
             fetchPopupInfos(page);
-            setFile([]);
-            setDeleteFileIds([]);
             toast({
                 title: 'Update Success',
             });
         } catch (error) {
             console.error('Error creating Popup:', error);
-            setModal(false);
-            setEditmode(false);
         }
-        setIsUpdateModalOpen(false);
+
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleDelete = async (popupId: number) => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         const requestData: DeletePopupRequest = {
             popupId: popupId,
         };
@@ -283,6 +274,7 @@ const PopUpsListTable = () => {
         }
 
         fetchPopupInfos(page);
+        setIsLoading(false);
     };
 
     const onSubmit = handleSubmit(async (data) => {
@@ -341,7 +333,9 @@ const PopUpsListTable = () => {
         setModal(false);
 
         setTimeout(() => {
+            setEditmode(false);
             resetData();
+            setIsLoading(false)
         }, 200);
     };
 
@@ -463,104 +457,102 @@ const PopUpsListTable = () => {
                                     
                                     <ModalTitle title={editmode ? `팝업 수정` : `팝업 등록`}/>
                                     
-                                    <div className="">
-                                        <form onSubmit={onSubmit}>
-                                            <FormField.Input
-                                                label="표출 우선순위"
-                                                id="displayOrder"
-                                                type="number"
-                                                placeholder="01"
-                                                value={formData.displayOrder}
-                                                onChange={(e) => {
-                                                    handleInputChange(e);
-                                                    setValue('displayOrder', parseInt(e.target.value));
-                                                }}
-                                                error={errors.displayOrder?.message}
-                                                required
-                                                minWidth="min-w-[7.00rem]"
+                                    <form onSubmit={onSubmit}>
+                                        <FormField.Input
+                                            label="표출 우선순위"
+                                            id="displayOrder"
+                                            type="number"
+                                            placeholder="01"
+                                            value={formData.displayOrder}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('displayOrder', parseInt(e.target.value));
+                                            }}
+                                            error={errors.displayOrder?.message}
+                                            required
+                                            minWidth="min-w-[7.00rem]"
+                                        />
+
+                                        <FormField.Input
+                                            label="배너명"
+                                            id="title"
+                                            value={formData.title}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('title', e.target.value);
+                                            }}
+                                            error={errors.title?.message}
+                                            required
+                                            maxLength={100}
+                                            minWidth="min-w-[7.00rem]"
                                             />
 
-                                            <FormField.Input
-                                                label="배너명"
-                                                id="title"
-                                                value={formData.title}
-                                                onChange={(e) => {
-                                                    handleInputChange(e);
-                                                    setValue('title', e.target.value);
-                                                }}
-                                                error={errors.title?.message}
-                                                required
-                                                maxLength={100}
-                                                minWidth="min-w-[7.00rem]"
-                                                />
 
+                                        <FormField.FileAttachmentFormWithPreview
+                                            label="이미지"
+                                            files={file}
+                                            setFiles={setFile}
+                                            error={errors.file?.message}
+                                            isActiveDeleteFile={true}
+                                            handleSetFileDeleteIds={handleRemoveFile}
+                                            required={true}
+                                            setValue={setValue}
+                                            register={register}
+                                            imagePreview={imagePreview}
+                                            setImagePreview={setImagePreview}
+                                            minWidth="min-w-[7.00rem]"
+                                        />
 
-                                            <FormField.FileAttachmentFormWithPreview
-                                                label="이미지"
-                                                files={file}
-                                                setFiles={setFile}
-                                                error={errors.file?.message}
-                                                isActiveDeleteFile={true}
-                                                handleSetFileDeleteIds={handleRemoveFile}
-                                                required={true}
-                                                setValue={setValue}
-                                                register={register}
-                                                imagePreview={imagePreview}
-                                                setImagePreview={setImagePreview}
-                                                minWidth="min-w-[7.00rem]"
-                                            />
+                                        <FormField.DatePickerPeriod
+                                            label="표출기간"
+                                            startDate={formData.startDate}
+                                            endDate={formData.endDate}
+                                            onStartDateChange={(date) => handleDateChange(date, 'startDate')}
+                                            onEndDateChange={(date) => handleDateChange(date, 'endDate')}
+                                            error={errors.startDate?.message}
+                                            readOnly={true}
+                                            minWidth="min-w-[7.00rem]"
+                                        />
 
-                                            <FormField.DatePickerPeriod
-                                                label="표출기간"
-                                                startDate={formData.startDate}
-                                                endDate={formData.endDate}
-                                                onStartDateChange={(date) => handleDateChange(date, 'startDate')}
-                                                onEndDateChange={(date) => handleDateChange(date, 'endDate')}
-                                                error={errors.startDate?.message}
-                                                readOnly={true}
-                                                minWidth="min-w-[7.00rem]"
-                                            />
+                                        <FormField.Radio
+                                            label="표출 여부"
+                                            name="activeFlag"
+                                            options={[
+                                                { label: '표출', value: 'Y' },
+                                                { label: '미표출', value: 'N' },
+                                            ]}
+                                            value={formData.activeFlag as 'Y' | 'N'}
+                                            onChange={(value) => {
+                                                handleRadioChange(value, 'activeFlag');
+                                                setValue('activeFlag', value);
+                                            }}
+                                            error={errors.activeFlag?.message}
+                                            required
+                                            minWidth="min-w-[7.00rem]"
+                                        />
 
-                                            <FormField.Radio
-                                                label="표출 여부"
-                                                name="activeFlag"
-                                                options={[
-                                                    { label: '표출', value: 'Y' },
-                                                    { label: '미표출', value: 'N' },
-                                                ]}
-                                                value={formData.activeFlag as 'Y' | 'N'}
-                                                onChange={(value) => {
-                                                    handleRadioChange(value, 'activeFlag');
-                                                    setValue('activeFlag', value);
-                                                }}
-                                                error={errors.activeFlag?.message}
-                                                required
-                                                minWidth="min-w-[7.00rem]"
-                                            />
+                                        <FormField.Radio
+                                            label="다시보지 않기"
+                                            name="notAgainFlag"
+                                            options={[
+                                                { label: '사용', value: 'Y' },
+                                                { label: '미사용', value: 'N' },
+                                            ]}
+                                            value={formData.notAgainFlag as 'Y' | 'N'}
+                                            onChange={(value) => {
+                                                handleRadioChange(value, 'notAgainFlag');
+                                                setValue('notAgainFlag', value);
+                                            }}
+                                            error={errors.notAgainFlag?.message}
+                                            required
+                                            minWidth="min-w-[7.00rem]"
+                                        />
 
-                                            <FormField.Radio
-                                                label="다시보지 않기"
-                                                name="notAgainFlag"
-                                                options={[
-                                                    { label: '사용', value: 'Y' },
-                                                    { label: '미사용', value: 'N' },
-                                                ]}
-                                                value={formData.notAgainFlag as 'Y' | 'N'}
-                                                onChange={(value) => {
-                                                    handleRadioChange(value, 'notAgainFlag');
-                                                    setValue('notAgainFlag', value);
-                                                }}
-                                                error={errors.notAgainFlag?.message}
-                                                required
-                                                minWidth="min-w-[7.00rem]"
-                                            />
-
-                                            <div className="mt-8 flex flex-row items-center justify-end gap-2">
-                                                <ListFormButton type="button" onClick={handleCloseModal} />
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
-                                            </div>
-                                        </form>
-                                    </div>
+                                        <div className="mt-8 flex flex-row items-center justify-end gap-2">
+                                            <ListFormButton type="button" onClick={handleCloseModal} />
+                                            {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                        </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -587,6 +579,9 @@ const PopUpsListTable = () => {
                 }}
                 type="delete"
             />
+
+            <LoadingDialog isLoading={isLoading} />
+
         </div>
     );
 };

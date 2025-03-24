@@ -21,6 +21,7 @@ import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Category {
     accessor: string;
@@ -90,6 +91,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deletecPubId, setDeletecPubId] = useState<number | null>(null);
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const {
         handleSubmit,
         formState: { errors },
@@ -156,6 +159,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
     const handleCreatePublication = async () => {
         setEditmode(false);
+        setIsLoading(true);
+        setIsCreateModalOpen(false);
 
         const requestData: PublicationRequestDTO = {
             mainSection: defaultParams.mainSection,
@@ -178,13 +183,15 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         } catch (error) {
             console.error('Error creating banner:', error);
         }
+        
         handleCloseModal();
-        setIsCreateModalOpen(false);
     };
 
     const handleUpdatePublication = async () => {
+        setIsLoading(true);
         setEditmode(false);
-
+        setIsUpdateModalOpen(false);
+        
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
             category: params.category ? params.category : null,
@@ -196,7 +203,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             summary: params.summary || '',
             deleteFileIds: deleteFileIds,
         };
-
+        
         try {
             await postUpdatePublication(files, requestData);
             fetchPublications(page);
@@ -206,8 +213,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         } catch (error) {
             console.error('Error updating publication:', error);
         }
+        
         handleCloseModal();
-        setIsUpdateModalOpen(false);
     };
 
     const handleDeletePublication = async () => {
@@ -313,6 +320,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
     const handleCloseModal = () => {
         setModal(false);
+        setIsLoading(false);
 
         setTimeout(() => {
             resetData();
@@ -382,10 +390,10 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             width: 100,
             textAlign: 'center',
             render: (record: Publication) => (
-                <div className="flex justify-center gap-2">
-                    {record?.files?.map((file) => (
-                        <IconSelector filename={file?.fileName} className="!mx-auto" height={25} width={25} />
-                    ))}
+                <div className="flex justify-center gap-1">
+                    {record?.files.length > 0 && (
+                        <IconSelector className="!mx-auto" height={25} width={25} />
+                    )}
                 </div>
             ),
         },
@@ -482,7 +490,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                     }}
                                                     error={errors.category?.message}
                                                     required={category_list.length > 0}
-                                                    options={category_list.map((col) => ({ value: col.title, label: col.title }))}
+                                                    options={category_list.map((col) => ({ value: col.title, label: col.title, hidden: col.hidden }))}
                                                 />
                                             )}
 
@@ -595,6 +603,9 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
             {/* 삭제 확인 모달 */}
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeletePublication} type="delete" />
+
+            <LoadingDialog isLoading={isLoading} />
+
         </div>
     );
 };

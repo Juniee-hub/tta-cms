@@ -14,10 +14,10 @@ import { UserInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import { z } from 'zod';
 import { FormField } from '@/components/common/form/FormField';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultValue = {
     targetLoginId: '',
@@ -54,12 +54,10 @@ const defaultFilters2 = {
 // 고정 필터 추가
 let fixedFilters = defaultFilters;
 let fixedFilters2 = defaultFilters2;
-const TTAStaffManagerListTable = () => {
-    // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
+const TTAStaffManagerListTable = () => {
     const [RegisterModal, setRegisterModal] = useState(false);
     const [UserDetailModal, setUserDetailModal] = useState(false);
-    const [search] = useState('');
 
     const { toast } = useToast();
     const { postUserInfos, postUserInfosAll, postUserInfoDetail, postUserDelete, postUpdateUserInfo } = useApiPortals();
@@ -67,6 +65,7 @@ const TTAStaffManagerListTable = () => {
     const [usersFlagN, setUsersFlagN] = useState<UserInfo[]>([]);
 
     const [loginId, setLoginId] = useState('');
+    const [loginName, setLoginName] = useState('');
 
     const [totalRecords, setTotalRecords] = useState(0);
     const [page, setPage] = useState(1);
@@ -74,7 +73,7 @@ const TTAStaffManagerListTable = () => {
     const [totalRecordsFlagN, setTotalRecordsFlagN] = useState(0);
     const [currentPageFlagN, setCurrentPageFlagN] = useState(1);
 
-    const pageSize = 10; // Number of rows per page
+    const pageSize = 10;
 
     const [formData, setFormData] = useState<any>(defaultValue);
 
@@ -84,6 +83,7 @@ const TTAStaffManagerListTable = () => {
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -121,19 +121,23 @@ const TTAStaffManagerListTable = () => {
     };
 
     const handleDeleteUser = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         const requestData = {
             targetLoginId: loginId,
         };
         try {
             await postUserDelete(requestData);
+            fetchUserData(page);
             toast({
                 title: 'User deleted successfully',
             });
         } catch (error) {
             console.error('Error deleting user:', error);
         }
-        setIsDeleteModalOpen(false);
-        fetchUserData(page);
+        
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -167,6 +171,10 @@ const TTAStaffManagerListTable = () => {
     };
 
     const handleUpdateUser = async () => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+        
         const requestData = {
             targetLoginId: formData.targetLoginId,
             ttaStaffFlag: formData.ttaStaffFlag,
@@ -174,20 +182,26 @@ const TTAStaffManagerListTable = () => {
             position: formData.position,
         };
 
-        await postUpdateUserInfo(requestData);
-        toast({
-            title: 'User updated successfully',
-        });
-        setUserDetailModal(false);
-        fetchUserData(page);
-        setFormData(defaultValue);
-        setIsUpdateModalOpen(false);
+        try {
+            await postUpdateUserInfo(requestData);
+            fetchUserData(page);
+            toast({
+                title: 'User updated successfully',
+            });
+        } catch (error) {
+            console.error('Error updating user:', error);
+        }
+
+        handleCloseUserDetailModal();
+        setIsLoading(false);
     };
 
     const handleUpdateUser_To_ttaStaffFlag_Y = async () => {
         setIsRegisterModalOpen(false);
 
         if (!selectedUsers || selectedUsers.length === 0) return handleBackToList();
+        
+        setIsLoading(true);
 
         try {
             for (let user of selectedUsers) {
@@ -199,21 +213,20 @@ const TTAStaffManagerListTable = () => {
                 };
 
                 await postUpdateUserInfo(requestData);
+                fetchUserData(page);
             }
 
             toast({
                 title: 'Users updated successfully',
             });
-            setRegisterModal(false);
-            setPage(1);
-            setSelectedUsers([]); // 초기화
-            setFormData(defaultValue);
         } catch (error) {
             console.error('Error updating users:', error);
-            handleBackToList();
         }
 
-        fetchUserData(page);
+        setPage(1);
+        setIsLoading(false);
+        handleCloseRegisterModal();
+        setFormData(defaultValue);
     };
 
     const handleCloseRegisterModal = () => {
@@ -422,6 +435,7 @@ const TTAStaffManagerListTable = () => {
                         onClick={() => {
                             setIsDeleteModalOpen(true);
                             setLoginId(record.loginId);
+                            setLoginName(record.name);
                         }}
                     />
                     <EditButton text="수정" onClick={() => openUserDetail(record.loginId)} />
@@ -449,35 +463,30 @@ const TTAStaffManagerListTable = () => {
             accessor: 'rowNum',
             title: '번호',
             width: 100,
-            // hidden: hideCols.includes('turn'),
             textAlign: 'center',
         },
         {
             accessor: 'loginId',
             title: 'ID',
-            // width: 150,
-            // hidden: hideCols.includes('id'),
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
-            // width: 150,
-            // hidden: hideCols.includes('name'),
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서',
-            // width: 150,
-            // hidden: hideCols.includes('department'),
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '직위',
-            // width: 150,
-            // hidden: hideCols.includes('point'),
+            width: 150,
             textAlign: 'center',
         },
     ] as DataTableColumn<UserInfo>[];
@@ -505,71 +514,69 @@ const TTAStaffManagerListTable = () => {
 
                 <DataTableWrapper data={users} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <Transition appear show={RegisterModal} as={Fragment}>
-                        <Dialog as="div" open={RegisterModal} onClose={handleCloseRegisterModal}>
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                            <ModalCloseButton handleCloseModal={handleCloseRegisterModal} />
-                                            <ModalTitle title="TTA 직원 검색 모달 (통합홈페이지 계정 검색)" />
-                                            <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
-                                                <SearchConditionFilter
-                                                    searchType={filters2.searchType}
-                                                    keyword={filters2.keyword}
-                                                    options={cols2}
-                                                    onSearchTypeChange={(value) => setFilters2({ ...filters2, searchType: value })}
-                                                    onKeywordChange={(value) => setFilters2({ ...filters2, keyword: value })}
-                                                    onKeyPress={handleKeyPress2}
-                                                />
-                                            </SearchFilter>
-
-                                            <DataTableWrapper
-                                                data={usersFlagN}
-                                                columns={sub_columns}
-                                                totalRecords={totalRecordsFlagN}
-                                                page={currentPageFlagN}
-                                                pageSize={pageSize}
-                                                onPageChange={setCurrentPageFlagN}
+                <Transition appear show={RegisterModal} as={Fragment}>
+                    <Dialog as="div" open={RegisterModal} onClose={handleCloseRegisterModal}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={handleCloseRegisterModal} />
+                                        <ModalTitle title="TTA 직원 검색 모달 (통합홈페이지 계정 검색)" />
+                                        <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
+                                            <SearchConditionFilter
+                                                searchType={filters2.searchType}
+                                                keyword={filters2.keyword}
+                                                options={cols2}
+                                                onSearchTypeChange={(value) => setFilters2({ ...filters2, searchType: value })}
+                                                onKeywordChange={(value) => setFilters2({ ...filters2, keyword: value })}
+                                                onKeyPress={handleKeyPress2}
                                             />
+                                        </SearchFilter>
 
-                                            <div className="my-4 flex items-center justify-end gap-2">
-                                                <ListFormButton
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setRegisterModal(false);
-                                                        handleBackToList();
-                                                    }}
-                                                />
-                                                <CreateFormButton type="button" onClick={() => setIsRegisterModalOpen(true)} disabled={selectedUsers.length === 0} />
-                                            </div>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
+                                        <DataTableWrapper
+                                            data={usersFlagN}
+                                            columns={sub_columns}
+                                            totalRecords={totalRecordsFlagN}
+                                            page={currentPageFlagN}
+                                            pageSize={pageSize}
+                                            onPageChange={setCurrentPageFlagN}
+                                        />
+
+                                        <div className="my-4 flex items-center justify-end gap-2">
+                                            <ListFormButton
+                                                type="button"
+                                                onClick={() => {
+                                                    setRegisterModal(false);
+                                                    handleBackToList();
+                                                }}
+                                            />
+                                            <CreateFormButton type="button" onClick={() => setIsRegisterModalOpen(true)} disabled={selectedUsers.length === 0} />
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
                             </div>
-                        </Dialog>
-                    </Transition>
-                </div>
+                        </div>
+                    </Dialog>
+                </Transition>
 
                 <Transition appear show={UserDetailModal} as={Fragment}>
                     <Dialog as="div" open={UserDetailModal} onClose={handleCloseUserDetailModal}>
@@ -599,7 +606,7 @@ const TTAStaffManagerListTable = () => {
                                         <div>
                                             <ModalCloseButton handleCloseModal={handleCloseUserDetailModal} />
                                             <ModalTitle title="TTA 직원 상세 정보" />
-                                            {/* <div className="grid grid-cols-5 gap-px bg-gray-200"> */}
+
                                             <form onSubmit={onSubmit}>
                                                 <div>
                                                     <FormField.Input 
@@ -689,10 +696,13 @@ const TTAStaffManagerListTable = () => {
                 type="delete"
                 message={
                     <>
-                        해당 <strong>{loginId}</strong>의 아이디를 직원에서 삭제하시겠습니까?
+                        <strong>{loginName}</strong>님의 아이디(<strong>{loginId}</strong>)를 직원에서 삭제하시겠습니까?
                     </>
                 }
             />
+
+            <LoadingDialog isLoading={isLoading} />
+
         </div>
     );
 };

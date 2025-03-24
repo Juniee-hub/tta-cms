@@ -24,6 +24,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AnnouncementFormSchema, AnnouncementFormType, AnnouncementUpdateFormSchema, AnnouncementUpdateFormType } from '@/types/bulletin-board/schema';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { IconSelector } from '@/components/common/icon/icon-selector';
+import LoadingDialog from '@/components/common/form/Loading';
 
 type SiteProp = {
     siteCodeId: number;
@@ -83,12 +84,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [formData, setFormData] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
 
     const [files, setFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
 
     const {
         handleSubmit,
@@ -160,7 +163,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
     const handleCreate = async () => {
         setIsCreateModalOpen(false);
-        setOpenModal(false);
+        setIsLoading(true);
 
         const request: CreateBoardRequest = {
             siteCodeId: siteCodeId,
@@ -175,17 +178,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
         try {
             await postCreateBoard(files, request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error creating board:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const handleUpdate = async () => {
         setIsUpdateModalOpen(false);
-        setOpenModal(false);
+        setIsLoading(true);
 
         const request: UpdateBoardRequest = {
             boardId: selectedBoardId,
@@ -202,17 +206,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
         try {
             await postUpdateBoard(files, request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error updating board:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const handleDelete = async () => {
         setIsDeleteModalOpen(false);
-        setOpenModal(false);
+        setIsLoading(true);
 
         const request: DeleteBoardRequest = {
             boardId: selectedBoardId,
@@ -220,12 +225,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
         try {
             await postDeleteBoard(request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error deleting board:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const openRegisterForm = () => {
@@ -352,13 +358,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         },
         {
             accessor: 'creator',
-            title: '등록자',
+            title: '작성자',
             width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'creatorNm',
-            title: '등록자명',
+            title: '작성자명',
             width: 150,
             textAlign: 'center',
         },
@@ -376,7 +382,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             textAlign: 'center',
             render: (row) => {
                 return row.fileId ? 
-                    <IconSelector filename={"default.default"} className="!mx-auto" height={25} width={25} /> : null;
+                    <IconSelector className="!mx-auto" height={25} width={25} /> : null;
             },
         },
         {
@@ -552,6 +558,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                     }}
                     type="delete"
                 />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

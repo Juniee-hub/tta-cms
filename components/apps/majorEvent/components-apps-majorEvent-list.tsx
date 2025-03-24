@@ -17,6 +17,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultValue = {
     showFlagId: 1,
@@ -65,8 +66,10 @@ const MajorEventListTable = () => {
     const [formDataSchedule, setFormDataSchedule] = useState<StdScheduleResponse>(defaultValueSchedule);
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
     const [isUpdateSiteModalOpen, setIsUpdateSiteModalOpen] = useState(false);
     const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -126,6 +129,9 @@ const MajorEventListTable = () => {
     };
 
     const handleUpdateFlag = async () => {
+        setIsUpdateSiteModalOpen(false);
+        setIsLoading(true);
+
         try {
             const requestData: UpdateStdScheduleSiteRequest = {
                 showFlagId: formData.showFlagId,
@@ -137,11 +143,12 @@ const MajorEventListTable = () => {
 
             fetchStdScheduleSites();
 
-            setSiteDisplayFlagModal(false);
         } catch (error) {
             console.error('Error updating schedule site:', error);
         }
-        setIsUpdateSiteModalOpen(false);
+        
+        setSiteDisplayFlagModal(false);
+        setIsLoading(false);
     };
 
     const handleSearch = () => {
@@ -236,24 +243,26 @@ const MajorEventListTable = () => {
     };
 
     const updateStdSchedule = async () => {
-        setScheduleListModal(true);
-        setSiteListModal(false);
+        setIsUpdateScheduleModalOpen(false);
+        setIsLoading(true);
+        
         const requestData: UpdateStdScheduleRequest = {
             stdScheduleId: stdScheduleIdItem,
             potShowFlag: formDataSchedule.potShowFlag,
         };
-
+        
         try {
             const response = await postUpdateStdSchedule(requestData);
             console.log('Standard Schedule updated successfully:', response);
-
+            
             handleOpenSiteCode(siteCodeIdItem);
-
-            setScheduleListModal(false);
+            
         } catch (error) {
             console.error('Error updating standard schedule:', error);
         }
-        setIsUpdateScheduleModalOpen(false);
+        
+        setScheduleListModal(false);
+        setIsLoading(false);
     };
 
     const site_columns = [
@@ -353,8 +362,11 @@ const MajorEventListTable = () => {
     ] as DataTableColumn<StdSchedule>[];
 
     return (
-        <div className="panel mt-0">
-            <DataTableWrapper data={stdScheduleSites} columns={site_columns} paginationBool={false} />
+        <>
+            <div className="panel mt-0">
+                <DataTableWrapper data={stdScheduleSites} columns={site_columns} paginationBool={false} />
+            </div>
+
             <Transition appear show={siteDisplayFlagModal} as={Fragment}>
                 <Dialog
                     as="div"
@@ -580,7 +592,9 @@ const MajorEventListTable = () => {
 
             {/* 수정 확인 모달 (사이트 내 행사 출력 여부) */}
             <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" />
-        </div>
+
+            <LoadingDialog isLoading={isLoading} />
+        </>
     );
 };
 

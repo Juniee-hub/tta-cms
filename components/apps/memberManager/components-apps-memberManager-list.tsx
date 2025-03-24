@@ -16,6 +16,7 @@ import { useForm } from 'react-hook-form';
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -58,6 +59,7 @@ const MemberManagerListTable = () => {
 
     const [formData, setFormData] = useState(defaultValue);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         register,
@@ -134,6 +136,9 @@ const MemberManagerListTable = () => {
     };
 
     const handleRegisterAuditLog = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const requestData = {
             purpose: formData.purpose,
             taskUserIp: window.location.hostname,
@@ -148,13 +153,12 @@ const MemberManagerListTable = () => {
             toast({
                 title: 'Audit log registered',
             });
-            setModal2(false);
-            setFormData(defaultValue);
-            reset(defaultValue);
         } catch (error) {
             console.error('Error registering audit log:', error);
         }
-        setIsCreateModalOpen(false);
+
+        handleCloseModal2();
+        setIsLoading(false);
     };
 
     const handleClose = () => {
@@ -563,6 +567,8 @@ const MemberManagerListTable = () => {
 
             {/* 저장 확인 모달 */}
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleRegisterAuditLog} type="save" />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

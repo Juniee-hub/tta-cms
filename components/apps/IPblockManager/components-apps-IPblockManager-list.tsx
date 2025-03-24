@@ -22,6 +22,7 @@ import { toast } from '@/hooks/use-toast';
 import CheckModal from '@/components/common/modal/check-modal';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'name', title: '관리용 이름' },
@@ -70,6 +71,7 @@ const IPblockManagerListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -142,6 +144,8 @@ const IPblockManagerListTable = () => {
     const handleUpdateClick = async () => {
 
         setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         try {
             const response = await postUpdateIpInfo({
                 ipId: idIPs,
@@ -157,8 +161,8 @@ const IPblockManagerListTable = () => {
             console.error('Error:', error);
         }
         
-        setIPmanagerModal(false);
-        reset(defaultParams);
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleOpen = () => {
@@ -174,6 +178,7 @@ const IPblockManagerListTable = () => {
     const handleCreateClick = async () => {
 
         setIsCreateModalOpen(false);
+        setIsLoading(true);
 
         try {
             const response = await postCreateIpInfo({
@@ -189,14 +194,14 @@ const IPblockManagerListTable = () => {
             console.error('Error:', error);
         }
 
-        setIPmanagerModal(false);
-        reset(defaultParams);
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleDelete = async () => {
 
         setIsDeleteModalOpen(false);
-
+        setIsLoading(true);
         const requestData: DeleteIpInfoRequest = {
             ipId: deleteIpId,
         };
@@ -213,6 +218,8 @@ const IPblockManagerListTable = () => {
                 title: 'Delete Failed',
             });
         }
+
+        setIsLoading(false);
     };
 
     const handleCloseModal = () => {
@@ -446,6 +453,9 @@ const IPblockManagerListTable = () => {
 
             {/* 삭제 확인 모달 */}
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
+        
+            <LoadingDialog isLoading={isLoading} />
+
         </div>
     );
 };

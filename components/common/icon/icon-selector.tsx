@@ -1,5 +1,5 @@
 interface IconSelectorProps {
-    filename: string;
+    filename?: string | null;
     className?: string;
     height?: string | number;
     width?: string | number;
@@ -10,7 +10,12 @@ const iconMap = (src: string, alt: string, className: string, height: string | n
 }
 
 export const IconSelector = ({ filename, className = '!mx-auto', height = 25, width = 25 }: IconSelectorProps) => {
-    const extension = filename.split('.').pop()?.toLowerCase();
+    let extension = '';
+    if (filename) {
+        extension = filename.split('.').pop()?.toLowerCase() || 'default';
+    } else {
+        extension = 'default';
+    }
     
     switch (extension) {
         // 문서 파일
@@ -123,6 +128,6 @@ export const IconSelector = ({ filename, className = '!mx-auto', height = 25, wi
 
         // 기본 아이콘
         default:
-            return iconMap('/assets/icon/file-default.svg', 'file', className, 16, 16);
+            return iconMap('/assets/icon/DEFAULT.svg', 'file', className, height, width);
     }
 };

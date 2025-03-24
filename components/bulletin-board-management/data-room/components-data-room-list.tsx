@@ -20,6 +20,7 @@ import { CreateFormButton, UpdateFormButton, ListFormButton } from '@/components
 import { FormField } from '@/components/common/form/FormField';
 import { CreateBoardRequest, DeleteBoardRequest, UpdateBoardRequest } from '@/types/parameters';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -92,6 +93,7 @@ const ComponentsDataRoomList = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -163,6 +165,7 @@ const ComponentsDataRoomList = () => {
 
     const handleCreate = async () => {
         setIsCreateModalOpen(false);
+        setIsLoading(true);
 
         const request: CreateBoardRequest = {
             siteCodeId: 2,
@@ -177,16 +180,18 @@ const ComponentsDataRoomList = () => {
 
         try {
             await postCreateBoard(files, request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error creating board:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const handleUpdate = async () => {
         setIsUpdateModalOpen(false);
+        setIsLoading(true);
 
         const request: UpdateBoardRequest = {
             boardId: formData.boardId,
@@ -203,16 +208,18 @@ const ComponentsDataRoomList = () => {
 
         try {
             await postUpdateBoard(files, request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error updating board:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const handleDelete = async () => {
         setIsDeleteModalOpen(false);
+        setIsLoading(true);
 
         const request = {
             boardId: selectedBoardId,
@@ -220,12 +227,13 @@ const ComponentsDataRoomList = () => {
 
         try {
             await postDeleteBoard(request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error deleting data:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const openRegisterForm = () => {
@@ -348,7 +356,7 @@ const ComponentsDataRoomList = () => {
         },
         {
             accessor: 'creatorNm',
-            title: '등록자명',
+            title: '작성자명',
             width: 150,
             textAlign: 'center',
         },
@@ -490,6 +498,8 @@ const ComponentsDataRoomList = () => {
                 }}
                 type="delete"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

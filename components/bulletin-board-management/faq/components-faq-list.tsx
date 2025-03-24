@@ -16,10 +16,10 @@ import { CreateFaqRequest, DeleteBoardRequest, UpdateFaqRequest } from '@/types/
 import { GetBoardsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -53,6 +53,7 @@ const ComponentsFaqList = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
+    const [isLoading, setIsLoading] = useState(false);
 
     // show/hide
     const [page, setPage] = useState(1);
@@ -188,6 +189,7 @@ const ComponentsFaqList = () => {
 
     const handleCreate = async () => {
         setIsCreateModalOpen(false);
+        setIsLoading(true);
 
         const request: CreateFaqRequest = {
             title: formData.title,
@@ -198,15 +200,19 @@ const ComponentsFaqList = () => {
 
         try {
             await postCreateFaq(request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error creating faq:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const handleUpdate = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const request: UpdateFaqRequest = {
             boardId: formData.boardId,
             title: formData.title,
@@ -218,17 +224,18 @@ const ComponentsFaqList = () => {
 
         try {
             await postUpdateFaq(request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error updating faq:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
-        setIsUpdateModalOpen(false);
+        setIsLoading(false);
     };
 
     const handleDelete = async () => {
         setIsDeleteModalOpen(false);
+        setIsLoading(true);
 
         const request: DeleteBoardRequest = {
             boardId: selectedBoardId,
@@ -236,12 +243,13 @@ const ComponentsFaqList = () => {
 
         try {
             await postDeleteBoard(request);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error deleting faq:', error);
         }
 
-        fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const onSubmit = handleSubmit(async (data) => {
@@ -503,6 +511,8 @@ const ComponentsFaqList = () => {
                 }}
                 type="delete"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

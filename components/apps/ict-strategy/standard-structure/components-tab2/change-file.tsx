@@ -3,7 +3,7 @@ import { useApiPortals } from '@/services/icts';
 import { DataModelsResponse } from '@/types/icts/types';
 import { ManageData } from '../makeDataTab2';
 import { generateUUID } from '../components-tab2';
-import LoadingDialog from '../../loadding';
+import LoadingDialog from '@/components/common/form/Loading';
 import { FormField } from '@/components/common/form/FormField';
 import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -124,7 +124,7 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
                 <ListFormButton text="목록" onClick={onBack} />
                 <UpdateFormButton text="변경" onClick={CheckValidataion} />
             </div>
-            <LoadingDialog isOpen={isLoading} />
+            <LoadingDialog isLoading={isLoading} />
 
             <CheckModal isOpen={isChangeFileModalOpen} onClose={() => setIsChangeFileModalOpen(false)} title="파일 변경" message="파일을 변경하시겠습니까?" onConfirm={handleBackCurrent} type="etc" />
         </div>

@@ -560,7 +560,7 @@ export interface SurveyItemRequestDTO {
 export interface UpdateSurveyItemRequestDTO {
     surveyItemId: number;
     respType: number;
-    respTypeNm: string;
+    // respTypeNm: string;
     activeFlag: string;
     duplicateRespFlag: string;
     itemQuestion: string;
@@ -577,7 +577,7 @@ export interface UpdateSurveyItemRequestDTO {
 
 export interface CreateSurveyItemRequestDTO {
     respType: number;
-    respTypeNm: string;
+    // respTypeNm: string;
     activeFlag: string;
     duplicateRespFlag: string;
     itemQuestion: string;

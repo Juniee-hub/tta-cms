@@ -14,7 +14,7 @@ import { z } from 'zod';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
 import TableAIUpdate from '../children-tab2/table-AI-update';
-import LoadingDialog from '../loadding';
+import LoadingDialog from '@/components/common/form/Loading';
 import ChangeFile from './components-tab2/change-file';
 import HierarchyLevels from './components-tab2/classify-setting';
 import ModifierData from './components-tab2/modifier-data';
@@ -1333,7 +1333,7 @@ const ComponentsTab2 = () => {
                 labelStyle={labelStyle}
             />
             <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId} />
-            <LoadingDialog isOpen={isLoading} />
+            <LoadingDialog isLoading={isLoading} />
 
             {/* 데이터 시각화 형태 적용 확인 */}
             <CheckModal

@@ -9,6 +9,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { ModalTitle } from '@/components/common/title/modal-title';
 import { ModalCloseButton } from '@/components/common/title/modal-title';
 import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
 
 import MenuList from './menuList';
 
@@ -87,6 +88,7 @@ export default function TreeMenu() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     // 모든 메뉴 여닫기 상태
     const [isAllOpen, setIsAllOpen] = useState(false);
@@ -280,6 +282,9 @@ export default function TreeMenu() {
 
         if (!selectedMenu) return;
 
+        setIsLoading(true);
+
+
         const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? (window as any).DEXT5.getBodyValue('content') : '';
         createFormData.content = editorContent;
 
@@ -300,12 +305,17 @@ export default function TreeMenu() {
         } catch (error) {
             console.error('Error:', error);
         } finally {
+            setIsLoading(false);
             resetData();
         }
     };
 
     const handleUpdateMenu = async () => {
+        setIsUpdateModalOpen(false);
+
         if (!selectedMenu) return;
+
+        setIsLoading(true);
 
         const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? (window as any).DEXT5.getBodyValue('content') : '';
         setContent(editorContent);
@@ -325,16 +335,21 @@ export default function TreeMenu() {
 
             const response = await postUpdateMenuAuth(payload);
             console.log('Update response:', response);
+            fetchMenuData();
         } catch (error) {
             console.error('Error:', error);
         } finally {
+            setIsLoading(false);
             resetData();
         }
-        fetchMenuData();
     };
 
     const handleDeleteMenu = async () => {
+        setIsDeleteModalOpen(false);
+        
         if (!selectedMenu) return;
+
+        setIsLoading(true);
 
         try {
             const payload = {
@@ -344,12 +359,13 @@ export default function TreeMenu() {
             // API가 존재한다고 가정
             // const response = await postDeleteMenuAuth(payload);
             console.log('Delete payload:', payload);
+            fetchMenuData();
         } catch (error) {
             console.error('Error:', error);
         } finally {
+            setIsLoading(false);
             resetData();
         }
-        fetchMenuData();
         setSelectedMenu(null);
     };
 
@@ -362,7 +378,7 @@ export default function TreeMenu() {
     };
 
     // displayOrder 변경 처리
-    const handleUpdateDisplayOrder = async (menuItem: MenuItem, direction: 'up' | 'down') => {
+    const handleUpdateDisplayOrder = async (menuItem: any, direction: 'up' | 'down') => {
         // CMS 메뉴에서 찾기
         const targetCMS = cmsMenuData.find((m) => m.menuId === menuItem.id);
 
@@ -423,7 +439,7 @@ export default function TreeMenu() {
         };
     };
 
-    const userMapper = (menu: User_Menu): MenuItem => ({
+    const userMapper = (menu: User_Menu): any => ({
         id: menu.menuId,
         upMenuId: menu.upMenuId,
         name: menu.menuName,
@@ -642,10 +658,12 @@ export default function TreeMenu() {
 
                         <div className="h-full overflow-hidden overflow-y-auto">
                             {/* CMS 메뉴 */}
-                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul>
+                            {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul> */}
+                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu()}</ul>
 
                             {/* <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2> */}
-                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu(userMenuTreeData)}</ul>
+                            {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu(userMenuTreeData)}</ul> */}
+                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu()}</ul>
                         </div>
                     </div>
 
@@ -880,6 +898,8 @@ export default function TreeMenu() {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

@@ -21,6 +21,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultValue = {
     privacyPolicyId: 0,
@@ -68,6 +69,7 @@ const TermsManagerListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [delPrivacyId, setDelPrivacyId] = useState<number | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -194,6 +196,9 @@ const TermsManagerListTable = () => {
     };
 
     const handleCreatePrivacy = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -208,17 +213,20 @@ const TermsManagerListTable = () => {
         try {
             const response = await postCreatePrivacy(requestData);
             console.log('Created Privacy Policy:', response);
-            setModal(false);
-            setFormData(defaultValue);
             fetchPrivacys();
         } catch (error) {
             console.error('Error creating privacy policy:', error);
         }
 
-        setIsCreateModalOpen(false);
+        handleCloseModal();
+        setIsLoading(false);
+
     };
 
     const handleUpdatePrivacy = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -233,17 +241,20 @@ const TermsManagerListTable = () => {
         try {
             const response = await postUpdatePrivacy(requestData);
             console.log('Updated Privacy Policy:', response);
-            setModal(false);
-            setFormData(defaultValue);
             fetchPrivacys();
         } catch (error) {
             console.error('Error updating privacy policy:', error);
         }
 
-        setIsUpdateModalOpen(false);
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleDeletePrivacy = async () => {
+        
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         const requestData: DeletePrivacyRequest = {
             privacyPolicyId: delPrivacyId as number,
         };
@@ -251,7 +262,6 @@ const TermsManagerListTable = () => {
         try {
             await postDeletePrivacy(requestData);
 
-            setDelPrivacyId(null);
             fetchPrivacys();
             toast({
                 title: 'Delete Success',
@@ -263,7 +273,8 @@ const TermsManagerListTable = () => {
             });
         }
 
-        setIsDeleteModalOpen(false);
+        setDelPrivacyId(null);
+        setIsLoading(false);
     };
 
     const handleCloseModal = () => {
@@ -512,6 +523,8 @@ const TermsManagerListTable = () => {
 
             {/* 삭제 확인 모달 */}
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeletePrivacy} type="delete" />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

@@ -22,6 +22,8 @@ import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import { CreateFormButton, UpdateFormButton, ListFormButton, DeleteFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import LoadingDialog from '@/components/common/form/Loading';
+import { BeatLoader } from 'react-spinners';
 
 const cols = [{ accessor: 'title', title: '배너명' }];
 
@@ -73,6 +75,7 @@ const MainBannerListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedBannerId, setSelectedBannerId] = useState<number | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         register,
@@ -156,8 +159,9 @@ const MainBannerListTable = () => {
     };
 
     const handleCreate = async () => {
-        setImagePreview(null);
-        setFile(null);
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const reqDTO: BannerRequestDTO = {
             siteCodeId: 2,
             type: formData.type,
@@ -170,20 +174,16 @@ const MainBannerListTable = () => {
 
         try {
             await postCreateBanner(file, reqDTO);
-            setModal(false);
-            setFormData(defaultData);
-            setFile(null);
-            setImagePreview(null);
             fetchBanners();
             toast({
                 title: 'Create Success',
             });
-
-            setIsCreateModalOpen(false);
-            handleCloseModal();
         } catch (error) {
             console.error('Error creating banner:', error);
         }
+
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const processContents = () => {
@@ -209,6 +209,10 @@ const MainBannerListTable = () => {
     };
 
     const handleEditBanner = async () => {
+        
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const updatedContents = processContents();
 
         setFormData((prev) => ({
@@ -225,19 +229,16 @@ const MainBannerListTable = () => {
 
         try {
             await postUpdateBanner(file, reqDTO);
-            setModal(false);
-            setFormData(defaultData);
-            setFile(null);
             fetchBanners();
             toast({
                 title: 'Update Success',
             });
         } catch (error) {
             console.error('Error updating banner:', error);
-            setModal(false);
         }
-        setIsUpdateModalOpen(false);
+
         handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleEditClick = async (record: Banner) => {
@@ -383,7 +384,7 @@ const MainBannerListTable = () => {
     const resetData = () => {
         setFormData(defaultData);
         setFile(null);
-        setImagePreview('');
+        setImagePreview(null);
         setDeleteIds([]);
         setValue('file', ''); // 파일 필드 초기화
         setEditmode(false);
@@ -456,8 +457,23 @@ const MainBannerListTable = () => {
                 const base64Image = useBase64Image(imageUrl);
 
                 return (
-                    <div className="relative mx-auto flex h-32 w-52 items-center justify-center">
-                        {base64Image ? <Image src={base64Image} alt={title} fill className="object-scale-down" sizes="(max-width: 180px)" /> : <p>Loading...</p>}
+                    <div className="relative mx-auto flex h-32 w-full max-w-[13rem] overflow-hidden items-center justify-center">
+                        {base64Image ? (
+                            <div className="w-full h-full relative">
+                                <Image 
+                                    src={base64Image} 
+                                    alt={title || '배너 이미지'} 
+                                    fill 
+                                    className="object-contain" 
+                                    sizes="(max-width: 200px) 100vw, 200px"
+                                    priority
+                                />
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-center h-full w-full">
+                                <BeatLoader color='#6edeac' size={8} />
+                            </div>
+                        )}
                     </div>
                 );
             },
@@ -527,128 +543,120 @@ const MainBannerListTable = () => {
 
                                     <ModalTitle title={editmode ? `메인배너 수정` : `메인배너 등록`} />
 
-                                    <div className="">
-                                        <form onSubmit={onSubmit}>
-                                            <FormField.Select
-                                                label="배너그룹"
-                                                name="type"
-                                                options={[
-                                                    { label: '캐러셀', value: 'carousel' },
-                                                    { label: '배너', value: 'banner' },
-                                                ]}
-                                                value={formData.type}
-                                                onChange={(value) => {
-                                                    setFormData((prev) => ({ ...prev, type: value }));
-                                                    setValue('type', value);
-                                                }}
-                                                error={errors.type?.message}
-                                                required
-                                                placeholder="배너그룹 선택"
-                                            />
+                                    <form onSubmit={onSubmit}>
+                                        <FormField.Select
+                                            label="배너그룹"
+                                            name="type"
+                                            options={[
+                                                { label: '캐러셀', value: 'carousel' },
+                                                { label: '배너', value: 'banner' },
+                                            ]}
+                                            value={formData.type}
+                                            onChange={(value) => {
+                                                setFormData((prev) => ({ ...prev, type: value }));
+                                                setValue('type', value);
+                                            }}
+                                            error={errors.type?.message}
+                                            required
+                                            placeholder="배너그룹 선택"
+                                        />
 
-                                            <FormField.Input
-                                                label="배너명"
-                                                id="title"
-                                                value={formData.title}
-                                                onChange={(e) => {
-                                                    handleInputChange(e);
-                                                    setValue('title', e.target.value);
-                                                }}
-                                                error={errors.title?.message}
-                                                required
-                                                maxLength={100}
-                                            />
+                                        <FormField.Input
+                                            label="배너명"
+                                            id="title"
+                                            value={formData.title}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('title', e.target.value);
+                                            }}
+                                            error={errors.title?.message}
+                                            required
+                                            maxLength={100}
+                                        />
 
-                                            <FormField.Input
-                                                label="링크"
-                                                id="url"
-                                                value={formData.url}
-                                                onChange={(e) => {
-                                                    handleInputChange(e);
-                                                    setValue('url', e.target.value);
-                                                }}
-                                                error={errors.url?.message}
-                                                required
-                                                maxLength={500}
-                                            />
+                                        <FormField.Input
+                                            label="링크"
+                                            id="url"
+                                            value={formData.url}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('url', e.target.value);
+                                            }}
+                                            error={errors.url?.message}
+                                            required
+                                            maxLength={500}
+                                        />
 
-                                            <FormField.Input
-                                                label="순서"
-                                                id="displayOrder"
-                                                type="number"
-                                                value={formData.displayOrder}
-                                                onChange={(e) => {
-                                                    handleInputChange(e);
-                                                    setValue('displayOrder', parseInt(e.target.value));
-                                                }}
-                                                error={errors.displayOrder?.message}
-                                                required
-                                            />
+                                        <FormField.Input
+                                            label="순서"
+                                            id="displayOrder"
+                                            type="number"
+                                            value={formData.displayOrder}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('displayOrder', parseInt(e.target.value));
+                                            }}
+                                            error={errors.displayOrder?.message}
+                                            required
+                                        />
 
-                                            <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                <label htmlFor="additionalText" className="min-w-[6.25rem] shrink-0 pt-2 font-medium">
-                                                    텍스트
-                                                </label>
-                                                <div className="flex-1 space-y-2">
-                                                    {formData.contents.map((value, index) => (
-                                                        <div className="flex gap-2" key={`form-content-${index}`}>
-                                                            <input
-                                                                type="text"
-                                                                placeholder="텍스트 입력"
-                                                                className="form-input w-full pr-10"
-                                                                value={typeof value === 'string' ? value : value.contentName || ''}
-                                                                onChange={(e) => handleChange(e, index)}
-                                                            />
-                                                            {index >= 3 ? (
-                                                                // <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => removeTextField(index)}>
-                                                                //     삭제
-                                                                // </button>
-                                                                <DeleteFormButton type="button" onClick={() => removeTextField(index)} />
-                                                            ) : null}
-                                                        </div>
-                                                    ))}
-                                                    {/* <div className="flex justify-end">
-                                                        <SecondaryFormButton type="button" text="텍스트 추가 +" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField} />
-                                                    </div> */}
-                                                </div>
+                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                            <label htmlFor="additionalText" className="min-w-[6.25rem] shrink-0 pt-2 font-medium">
+                                                텍스트
+                                            </label>
+                                            <div className="flex-1 space-y-2">
+                                                {formData.contents.map((value, index) => (
+                                                    <div className="flex gap-2" key={`form-content-${index}`}>
+                                                        <input
+                                                            type="text"
+                                                            placeholder="텍스트 입력"
+                                                            className="form-input w-full pr-10"
+                                                            value={typeof value === 'string' ? value : value.contentName || ''}
+                                                            onChange={(e) => handleChange(e, index)}
+                                                        />
+                                                        {index >= 3 ? (
+                                                            <DeleteFormButton type="button" onClick={() => removeTextField(index)} />
+                                                        ) : null}
+                                                    </div>
+                                                ))}
                                             </div>
+                                        </div>
 
-                                            <FormField.FileAttachmentFormWithPreview
-                                                label="이미지"
-                                                files={file}
-                                                setFiles={setFile}
-                                                error={errors.file?.message}
-                                                isActiveDeleteFile={false}
-                                                handleSetFileDeleteIds={handleRemoveFile}
-                                                required={true}
-                                                setValue={setValue}
-                                                register={register}
-                                                imagePreview={imagePreview}
-                                                setImagePreview={setImagePreview}
-                                            />
+                                        <FormField.FileAttachmentFormWithPreview
+                                            label="이미지"
+                                            files={file}
+                                            setFiles={setFile}
+                                            error={errors.file?.message}
+                                            isActiveDeleteFile={false}
+                                            handleSetFileDeleteIds={handleRemoveFile}
+                                            required={true}
+                                            setValue={setValue}
+                                            register={register}
+                                            imagePreview={imagePreview}
+                                            setImagePreview={setImagePreview}
+                                        />
 
-                                            <FormField.Radio
-                                                label="표출여부"
-                                                name="activeFlag"
-                                                options={[
-                                                    { label: '노출', value: 'Y' },
-                                                    { label: '일시정지', value: 'N' },
-                                                ]}
-                                                value={formData.activeFlag as 'Y' | 'N'}
-                                                onChange={(value) => {
-                                                    handleRadioChange(value);
-                                                    setValue('activeFlag', value);
-                                                }}
-                                                error={errors.activeFlag?.message}
-                                                required
-                                            />
+                                        <FormField.Radio
+                                            label="표출여부"
+                                            name="activeFlag"
+                                            options={[
+                                                { label: '노출', value: 'Y' },
+                                                { label: '일시정지', value: 'N' },
+                                            ]}
+                                            value={formData.activeFlag as 'Y' | 'N'}
+                                            onChange={(value) => {
+                                                handleRadioChange(value);
+                                                setValue('activeFlag', value);
+                                            }}
+                                            error={errors.activeFlag?.message}
+                                            required
+                                        />
 
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" onClick={handleCloseModal} />
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
-                                            </div>
-                                        </form>
-                                    </div>
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <ListFormButton type="button" onClick={handleCloseModal} />
+                                            {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                        </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -675,6 +683,9 @@ const MainBannerListTable = () => {
                 }}
                 type="delete"
             />
+
+            <LoadingDialog isLoading={isLoading} />
+            
         </div>
     );
 };

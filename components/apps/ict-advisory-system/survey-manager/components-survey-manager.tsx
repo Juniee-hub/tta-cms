@@ -478,7 +478,7 @@ const ServeyManagerListTable = () => {
         let reqDTO: UpdateSurveyItemRequestDTO = {
             surveyItemId: formDataItem.surveyItemId,
             respType: formDataItem.respType,
-            respTypeNm: formDataItem.respTypeNm,
+            // respTypeNm: formDataItem.respTypeNm,
             activeFlag: formDataItem.activeFlag,
             duplicateRespFlag: formDataItem.duplicateRespFlag,
             itemQuestion: formDataItem.itemQuestion,
@@ -512,7 +512,7 @@ const ServeyManagerListTable = () => {
     const createSurveyItem = async () => {
         let reqDTO: CreateSurveyItemRequestDTO = {
             respType: formDataItem.respType,
-            respTypeNm: formDataItem.respTypeNm,
+            // respTypeNm: formDataItem.respTypeNm,
             activeFlag: formDataItem.activeFlag,
             duplicateRespFlag: formDataItem.duplicateRespFlag,
             itemQuestion: formDataItem.itemQuestion,
@@ -852,7 +852,7 @@ const ServeyManagerListTable = () => {
                                                     // setUpdateSurveyItemRequest((prev) => ({ ...prev, respType: parseInt(value) }));
                                                     setFormDataItem((prev) => ({ ...prev, respType: parseInt(value) }));
                                                     setValueItem('respType', parseInt(value));
-                                                    if (parseInt(value) === 805 && formDataItem?.surveyItemOptionList?.length === 0) {
+                                                    if (parseInt(value) === 805 && (formDataItem?.surveyItemOptionList === null || formDataItem?.surveyItemOptionList?.length === 0)) {
                                                         setFormDataItem((prev) => ({ ...prev, surveyItemOptionList: [
                                                             {
                                                                 num: 1,

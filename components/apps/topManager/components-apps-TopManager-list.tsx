@@ -14,6 +14,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -44,8 +45,11 @@ const TopManagerListTable = () => {
     const [totalUserRecords, setTotalUserRecords] = useState(0);
     const pageSizeUser = 10;
     const [loginId, setLoginId] = useState('');
+    const [ChangeId, setChangeId] = useState('');
 
     const [filters, setFilters] = useState(defaultFilters);
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const { postMasterInfos, postUserInfos, postChangeMaster } = useApiPortals();
 
@@ -73,17 +77,25 @@ const TopManagerListTable = () => {
     };
 
     const handleUpdateMaster = async () => {
+        setModal3(false);
+
         if (!AfterMaster) return;
+
+        setIsLoading(true);
+
         try {
             const requestData = {
-                newMasterLoginId: loginId,
+                newMasterLoginId: ChangeId,
             };
             await postChangeMaster(requestData);
-            setModal3(false);
             toast({ title: '최고관리자 변경이 완료되었습니다.' });
         } catch (error) {
             console.error(error);
         }
+
+        setModal2(false);
+        setIsLoading(false);
+        
     };
 
     const handleCloseModal2 = () => {
@@ -99,6 +111,7 @@ const TopManagerListTable = () => {
     const [BeforeMaster, BeforeMasterName] = useState<string>('');
     const [AfterMaster, AfterMasterName] = useState<string>('');
     const handleCheckboxChange = (user: UserInfo) => {
+        setChangeId(user.loginId);
         setSelectedUsers((prevSelectedUsers) => {
             const isAlreadySelected = prevSelectedUsers.some((item) => item.loginId === user.loginId);
 
@@ -223,26 +236,62 @@ const TopManagerListTable = () => {
         {
             accessor: 'name',
             title: '이름',
-            width: 200,
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => {
+                return (
+                    <div className="whitespace-nowrap break-keep">
+                        <span>{record.name}</span>
+                    </div>
+                );
+            },
+        },
+        {
+            accessor: 'loginId',
+            title: 'ID',
+            width: 150,
+            textAlign: 'center',
+            render: (record: UserInfo) => {
+                return (
+                    <div className="whitespace-nowrap break-keep">
+                        <span>{record.loginId}</span>
+                    </div>
+                );
+            },
         },
         {
             accessor: 'department',
             title: '부서',
-            width: 200,
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => {
+                return (
+                    <div className="whitespace-nowrap break-keep">
+                        <span>{record.department}</span>
+                    </div>
+                );
+            },
         },
         {
             accessor: 'position',
             title: '직위',
-            // width: 200,
+            width: 150,
             textAlign: 'center',
+            render: (record: UserInfo) => {
+                return (
+                    <div className="whitespace-nowrap break-keep">
+                        <span>{record.position}</span>
+                    </div>
+                );
+            },
         },
     ] as DataTableColumn<UserInfo>[];
 
     return (
-        <div className="panel mt-0">
-            <DataTableWrapper data={recordsData} columns={Master_columns} paginationBool={false} />
+        <>
+            <div className="panel mt-0">
+                <DataTableWrapper data={recordsData} columns={Master_columns} paginationBool={false} />
+            </div>
 
             <Transition appear show={modal2} as={Fragment}>
                 <Dialog as="div" open={modal2} onClose={handleCloseModal2}>
@@ -286,16 +335,16 @@ const TopManagerListTable = () => {
                                     />
                                     <div className="mt-4 flex items-center justify-end gap-2">
                                         <ListFormButton type="button" onClick={handleCloseModal2} text="목록" />
-                                        <CreateFormButton
+                                        <UpdateFormButton
                                             type="button"
-                                            text="저장"
+                                            text="변경"
                                             onClick={() => {
                                                 if (!AfterMaster) {
                                                     setErrorModal(true);
                                                     return;
                                                 }
                                                 setModal3(true);
-                                                setModal2(false);
+                                                // setModal2(false);
                                             }}
                                         />
                                     </div>
@@ -305,6 +354,7 @@ const TopManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
             <Transition appear show={modal3} as={Fragment}>
                 <Dialog
                     as="div"
@@ -344,8 +394,8 @@ const TopManagerListTable = () => {
                                         </div>
                                     </>
                                     <div className="my-8 flex items-center justify-center gap-2">
-                                        <CreateFormButton type="button" text="예" onClick={handleUpdateMaster} disabled={!AfterMaster} />
                                         <ListFormButton type="button" text="아니오" onClick={() => setModal3(false)} />
+                                        <UpdateFormButton type="button" text="예" onClick={handleUpdateMaster} disabled={!AfterMaster} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -353,6 +403,7 @@ const TopManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
             <Transition appear show={errorModal} as={Fragment}>
                 <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -384,7 +435,9 @@ const TopManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
-        </div>
+
+            <LoadingDialog isLoading={isLoading} />
+        </>
     );
 };
 

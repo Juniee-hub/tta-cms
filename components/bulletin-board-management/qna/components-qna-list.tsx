@@ -15,6 +15,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -65,7 +66,7 @@ const ComponentsQAndAList = () => {
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [openModal, setOpenModal] = useState<any>(false);
 
-    const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postCreateAnswers, postUpdateAnswer, postCreateQnaAnswers } = useApiPortals();
+    const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postUpdateAnswer, postCreateQnaAnswers } = useApiPortals();
 
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
@@ -73,8 +74,9 @@ const ComponentsQAndAList = () => {
     const [isEdit, setIsEdit] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    // const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
@@ -85,8 +87,6 @@ const ComponentsQAndAList = () => {
     const [files, setFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-
-    const [isExistAnswer, setIsExistAnswer] = useState(false);
 
     const {
         handleSubmit,
@@ -151,7 +151,6 @@ const ComponentsQAndAList = () => {
     };
 
     const handleClickEditButton = async (boardId: number) => {
-        setIsExistAnswer(false);
         try {
             const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
             const answer = answersResponse.find((answer) => answer.answerId === Math.max(...answersResponse.map((a) => a.answerId)));
@@ -160,7 +159,6 @@ const ComponentsQAndAList = () => {
             // console.log(answersResponse);
 
             if (boardDetails && answersResponse.length > 0) {
-                setIsExistAnswer(true);
                 setFormData({
                     ...defaultParams,
                     ...boardDetails,
@@ -170,7 +168,6 @@ const ComponentsQAndAList = () => {
                 setIsEdit(true);
             } else {
                 // 답변이 없는 경우
-                setIsExistAnswer(false);
                 setFormData({
                     ...defaultParams,
                     ...boardDetails,
@@ -186,6 +183,7 @@ const ComponentsQAndAList = () => {
 
     const handleCreate = async () => {
         setIsCreateModalOpen(false);
+        setIsLoading(true);
 
         const request = {
             boardId: formData.boardId,
@@ -200,28 +198,32 @@ const ComponentsQAndAList = () => {
 
         fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
-    const handleUpdate = async () => {
-        setIsUpdateModalOpen(false);
+    // const handleUpdate = async () => {
+    //     setIsUpdateModalOpen(false);
+    //     setIsLoading(true);
 
-        const request = {
-            answerId: formData.answerId,
-            answer: formData.answer,
-        };
+    //     const request = {
+    //         answerId: formData.answerId,
+    //         answer: formData.answer,
+    //     };
 
-        try {
-            await postUpdateAnswer(request);
-        } catch (error) {
-            console.error('Error:', error);
-        }
+    //     try {
+    //         await postUpdateAnswer(request);
+    //     } catch (error) {
+    //         console.error('Error:', error);
+    //     }
 
-        fetchBoardData(page);
-        handleReset();
-    };
+    //     fetchBoardData(page);
+    //     handleReset();
+    //     setIsLoading(false);
+    // };
 
     const handleDelete = async () => {
         setIsDeleteModalOpen(false);
+        setIsLoading(true);
 
         const request = {
             boardId: selectedBoardId,
@@ -235,12 +237,13 @@ const ComponentsQAndAList = () => {
 
         fetchBoardData(page);
         handleReset();
+        setIsLoading(false);
     };
 
     const onSubmit = handleSubmit(async (data) => {
         console.log(data);
         if (isEdit) {
-            setIsUpdateModalOpen(true);
+            // setIsUpdateModalOpen(true);
         } else {
             setIsCreateModalOpen(true);
         }
@@ -335,9 +338,9 @@ const ComponentsQAndAList = () => {
             accessor: 'title',
             title: '제목',
             width: 350,
-            textAlign: 'left',
+            textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-keep" title={row.title}>
+                <div className="whitespace-pre-wrap break-keep text-left" title={row.title}>
                     {row.title}
                 </div>
             ),
@@ -376,7 +379,7 @@ const ComponentsQAndAList = () => {
                         }}
                     />
                     {row.processStatus === '답변완료' ? 
-                        <EditButton text="답변수정" onClick={() => handleClickEditButton(row.boardId)} /> : 
+                        <EditButton text="답변확인" onClick={() => handleClickEditButton(row.boardId)} /> : 
                         <EditButton text="답변등록" onClick={() => handleClickEditButton(row.boardId)} />}
                 </div>
             ),
@@ -487,7 +490,8 @@ const ComponentsQAndAList = () => {
                                             required
                                             maxLength={1300}
                                             error={errors.answer?.message}
-                                            // disabled={isExistAnswer}
+                                            disabled={isEdit}
+                                            readOnly={isEdit}
                                         />
 
                                         <FormField.FileAttachmentForm
@@ -496,12 +500,12 @@ const ComponentsQAndAList = () => {
                                             activeDeleteFile={activeDeleteFile}
                                             setActiveDeleteFile={setActiveDeleteFile}
                                             handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                            readOnly={isExistAnswer}
+                                            readOnly={isEdit}
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit && <UpdateFormButton text="답변수정" type="submit" />}
+                                            {/* {isEdit && <UpdateFormButton text="답변수정" type="submit" />} */}
                                             {!isEdit && <CreateFormButton text="답변등록" type="submit" />}
                                         </div>
                                     </form>
@@ -514,7 +518,7 @@ const ComponentsQAndAList = () => {
 
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" /> */}
             <CheckModal
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
@@ -526,6 +530,8 @@ const ComponentsQAndAList = () => {
                 }}
                 type="delete"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

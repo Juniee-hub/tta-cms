@@ -161,11 +161,11 @@ export const FaqUpdateFormSchema = z.object({
 export const QnaCreateFormSchema = z.object({
     answer: z
         .string({
-            required_error: 'Qna 답변 내용을 입력해주세요.',
+            required_error: 'Q&A 답변 내용을 입력해주세요.',
         })
-        .min(1, { message: 'Qna 답변 내용을 입력해주세요.' })
-        .max(1300, { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
-        .refine(oracleMaxLength(1300), { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
+        .min(1, { message: 'Q&A 답변 내용을 입력해주세요.' })
+        .max(1300, { message: 'Q&A 답변 내용은 1300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(1300), { message: 'Q&A 답변 내용은 1300자 이하만 가능합니다' })
         .describe('A 내용'),
 });
 //#endregion
@@ -174,11 +174,11 @@ export const QnaCreateFormSchema = z.object({
 export const QnaUpdateFormSchema = z.object({
     answer: z
         .string({
-            required_error: 'Qna 답변 내용을 입력해주세요.',
+            required_error: 'Q&A 답변 내용을 입력해주세요.',
         })
-        .min(1, { message: 'Qna 답변 내용을 입력해주세요.' })
-        .max(1300, { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
-        .refine(oracleMaxLength(1300), { message: 'Qna 답변 내용은 1300자 이하만 가능합니다' })
+        .min(1, { message: 'Q&A 답변 내용을 입력해주세요.' })
+        .max(1300, { message: 'Q&A 답변 내용은 1300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(1300), { message: 'Q&A 답변 내용은 1300자 이하만 가능합니다' })
         .describe('A 내용'),
 });
 //#endregion

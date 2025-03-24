@@ -13,6 +13,8 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
 import { announcementsSiteData } from './siteData';
+import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const ComponentsAnnouncementsList = () => {
 
@@ -21,6 +23,10 @@ const ComponentsAnnouncementsList = () => {
     const { postGetNoticeSiteShows, postGetNoticeSiteShow, postUpdateNoticeSiteShow, postGetBoards } = useApiPortals();
     const [noticeSiteShows, setNoticeSiteShows] = useState<NoticeSiteShow[]>([]);
     const [noticeSiteDetail, setNoticeSiteDetail] = useState<NoticeSiteShowResponse>();
+    
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
 
     const handleTitleClick = async (showFlagId: number) => {
         setAddContactModal(true);
@@ -41,6 +47,9 @@ const ComponentsAnnouncementsList = () => {
     };
 
     const onUpdateNoticeSite = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         if (noticeSiteDetail) {
             const requestData: NoticeSiteShowUpdateRequest = {
                 showFlagId: noticeSiteDetail.showFlagId,
@@ -48,13 +57,14 @@ const ComponentsAnnouncementsList = () => {
             };
             try {
                 const response = await postUpdateNoticeSiteShow(requestData);
+                fetchNoticeSiteShows();
                 console.log('Fetched Notice Site Shows:', response);
             } catch (error) {
                 console.error('Error fetching notice site shows:', error);
             }
         }
         setAddContactModal(false);
-        fetchNoticeSiteShows();
+        setIsLoading(false);
     };
 
     const fetchNoticeSiteShows = async () => {
@@ -176,7 +186,7 @@ const ComponentsAnnouncementsList = () => {
 
                                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                         <ListFormButton text="목록" onClick={openAddPublication} />
-                                                        <UpdateFormButton text="수정" onClick={onUpdateNoticeSite} />
+                                                        <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
                                                     </div>
                                                 </div>
                                             </div>
@@ -188,6 +198,10 @@ const ComponentsAnnouncementsList = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={onUpdateNoticeSite} type="update" />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };
