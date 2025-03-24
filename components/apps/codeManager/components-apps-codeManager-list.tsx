@@ -323,7 +323,7 @@ export default function CodeManagerListTable() {
 
                     <div className="max-h-full flex-1 overflow-y-auto">
                         {selectedMenu ? (
-                            <div className="flex-1">
+                            <div className="flex-1 pl-6">
                                 <RegisterButton
                                     text="하위 코드 등록"
                                     onClick={() => {
