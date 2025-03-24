@@ -50,6 +50,7 @@ import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
 import { DataTableColumn } from 'mantine-datatable';
 import { SelectFilter } from '@/components/common/search/select-filter';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface TableRecord {
     id: number;
@@ -191,6 +192,8 @@ const AppConsultManagerListTable = () => {
     const [isApproveConsultManagerModalOpen, setIsApproveConsultManagerModalOpen] = useState(false);
     const [isCreateScheduleModalOpen, setIsCreateScheduleModalOpen] = useState(false);
     const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const [selectedSchedule, setSelectedSchedule] = useState<CnsutSchedules | null>(null);
 
     const [radioValue, setRadioValue] = useState('접수대기');
@@ -771,19 +774,22 @@ const AppConsultManagerListTable = () => {
     };
 
     const UpdateSchedule = async (row: CnsutSchedules | null, status: number) => {
+        setIsUpdateScheduleModalOpen(false);
         if (!row) return;
+        setIsLoading(true);
+
         let reqDTO: UpdateScheduleRequestDTO = {
             scheduleId: row.scheduleId,
             progressStatus: status,
         };
         try {
             const response = await postUpdateSchedule(reqDTO);
+            fetchCnsutSchedules(selectedCnsutApp.cnsutId);
         } catch (error) {
             console.error('Error:', error);
         }
-        fetchCnsutSchedules(selectedCnsutApp.cnsutId);
         setSelectedSchedule(null);
-        setIsUpdateScheduleModalOpen(false);
+        setIsLoading(false);
     };
 
     const updateCnsutStatus = async (cnsutId: number, status: number, rejectReason: string | null) => {
@@ -955,45 +961,51 @@ const AppConsultManagerListTable = () => {
 
     const handleCreateCnsutMng = async () => {
         setIsApproveConsultManagerModalOpen(false);
-        // setModal(false);
+        setIsLoading(true);
+
         if (files.length > 0) {
             await createCnsutMng(files[0]);
         } else {
             await createCnsutMng(null);
         }
         setCnsutMngCreate(false);
+        setIsLoading(false);
         // if (selectedCnsutApp) {
         //     await fetchCnsutMng(selectedCnsutApp.cnsutId);
         //     handleInitCnsutMngRequest(selectedCnsutApp.cnsutId);
         // }
         // setFiles([]);
-
-        
     };
 
     const handleUpdateCnsutMng = async () => {
         setIsApproveConsultManagerModalOpen(false);
+        setIsLoading(true);
+
         await updateCnsutMng(files);
         if (selectedCnsutApp) {
             await fetchCnsutMng(selectedCnsutApp.cnsutId);
             // handleInitCnsutMngRequest(selectedCnsutApp.cnsutId);
         }
         // setFiles([]);
+
         setDeleteFileIds([]);
+        setIsLoading(false);
     };
 
     const handleUpdateCnsutStatus = (status: number, rejectReason: string | null) => {
         if (status === 390) {
             setIsStopConsultModalOpen(false);
+            setIsLoading(true);
             setModal3(false);
-            // setModal(false);
             handleClickAppDetail(selectedRowData);
         } else if (status === 389) {
+            setIsLoading(true);
             setIsRejectConsultModalOpen(false);
             setModal2(false);
             // setModal(false);
             handleClickAppDetail(selectedRowData);
         } else if (status === 387) {
+            setIsLoading(true);
             setIsApproveConsultModalOpen(false);
             // setModal(false);
             handleClickAppDetail(selectedRowData);
@@ -1003,6 +1015,7 @@ const AppConsultManagerListTable = () => {
         fetchCnsutAppData();
         // handleCloseAppDetail();
         setRejectReason('');
+        setIsLoading(false);
     };
     const handleClickAddSchedule = () => {
         setCnsutScheduleRequest({
@@ -1035,6 +1048,8 @@ const AppConsultManagerListTable = () => {
 
     const handleCreateSchedule = async () => {
         setIsCreateScheduleModalOpen(false);
+        setIsLoading(true);
+
         setModal3(false);
 
         await CreateSchedule();
@@ -1043,6 +1058,7 @@ const AppConsultManagerListTable = () => {
             await fetchCnsutSchedules(selectedCnsutApp.cnsutId);
             handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
         }
+        setIsLoading(false);
     };
 
     const handleCloseCreateSchedule = () => {
@@ -2269,6 +2285,8 @@ const AppConsultManagerListTable = () => {
                 message="자문 일정을 결과접수로 수정하시겠습니까?"
                 buttonText2="수정"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

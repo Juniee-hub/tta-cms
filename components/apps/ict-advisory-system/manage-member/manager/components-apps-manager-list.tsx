@@ -15,6 +15,7 @@ import { ListFormButton, CreateFormButton } from '@/components/common/button/for
 import CheckModal from '@/components/common/modal/check-modal';
 import { EditButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFilters = {
     adminId: '',
@@ -43,8 +44,10 @@ const ManagerListTable = () => {
     const [modal, setModal] = useState(false);
 
     const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const { postGetAdmins, postCreateAdminTransfer } = useApiAdvisorySystem();
+
 
     const cols = [
         { accessor: 'adminId', title: '아이디' },
@@ -250,11 +253,15 @@ const ManagerListTable = () => {
 
     const handleCreateAdminTransfer = async () => {
         setIsApproveModalOpen(false);
+        setIsLoading(true);
+
         await updateCreateAdminTransfer();
         setModal(false);
         setSelectedAdmin(null);
         setTargetAdmin(null);
         // fetchAdminsData();
+
+        setIsLoading(false);
     };
 
     const handleCancelCreateAdminTransfer = () => {
@@ -507,6 +514,8 @@ const ManagerListTable = () => {
                     message="관리자 이관 작업을 진행하시겠습니까?"
                     buttonText2="확인"
                 />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

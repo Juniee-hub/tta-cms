@@ -17,6 +17,7 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } 
 import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import { DataTableColumn } from 'mantine-datatable';
 import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -51,6 +52,7 @@ const FAQListTable = () => {
     const [isCreateCheckModal, setIsCreateCheckModal] = useState(false);
     const [isUpdateCheckModal, setIsUpdateCheckModal] = useState(false);
     const [isDeleteCheckModal, setIsDeleteCheckModal] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     
     const [isBoardId, setIsBoardId] = useState(0);
     
@@ -109,8 +111,8 @@ const FAQListTable = () => {
     };
 
     const handleCreateFAQs = async () => {
-
         setIsCreateCheckModal(false);
+        setIsLoading(true);
 
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
@@ -123,7 +125,6 @@ const FAQListTable = () => {
         try {
             await postCreateFAQs(request);
             fetchFAQsdata();
-            setModal(false);
             toast({
                 title: 'FAQs 등록이 완료되었습니다.',
             });
@@ -133,11 +134,14 @@ const FAQListTable = () => {
             });
             console.error(error);
         }
+
+        setModal(false);
+        setIsLoading(false);
     };
 
     const handleUpdateFAQs = async () => {
-
         setIsUpdateCheckModal(false);
+        setIsLoading(true);
 
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
@@ -151,7 +155,6 @@ const FAQListTable = () => {
         try {
             await postUpdateFAQs(request);
             fetchFAQsdata();
-            setModal(false);
             toast({
                 title: 'FAQs 수정이 완료되었습니다.',
             });
@@ -161,18 +164,21 @@ const FAQListTable = () => {
             });
             console.error(error);
         }
+        setModal(false);
+        setIsLoading(false);
     };
 
     const handleDeleteFAQs = async () => {
-
         setIsDeleteCheckModal(false);
-        
+        setIsLoading(true);
+
         const request = {
             boardId: isBoardId,
         };
         
         try {
             await postDeleteFAQs(request);
+            fetchFAQsdata();
             toast({
                 title: 'FAQs 삭제가 완료되었습니다.',
             });
@@ -182,8 +188,8 @@ const FAQListTable = () => {
             });
             console.error(error);
         }
-        fetchFAQsdata();
         setModal(false);
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -416,6 +422,7 @@ const FAQListTable = () => {
                     type="delete"
                 />
 
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

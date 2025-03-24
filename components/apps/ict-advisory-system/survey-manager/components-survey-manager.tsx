@@ -33,6 +33,7 @@ import { CreateCmsSurveyRequestSchema, UpdateCmsSurveyRequestSchema, CreateCmsSu
     CreateCmsSurveyRequestDTO, UpdateCmsSurveyRequestDTO, CreateCmsSurveyItemRequestDTO, UpdateCmsSurveyItemRequestDTO
  } from '@/types/apps/ict-advisory-system/survey-manager/schema';
 import { DataTableColumn } from 'mantine-datatable';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const respTypeList = {
     // 0: { respTypeNm: '드랍다운', respType: 0 },
@@ -119,6 +120,8 @@ const ServeyManagerListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isSurveryItemCreateModalOpen, setIsSurveryItemCreateModalOpen] = useState(false);
     const [isSurveryItemUpdateModalOpen, setIsSurveryItemUpdateModalOpen] = useState(false);
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         postGetSurveys,
@@ -588,9 +591,13 @@ const ServeyManagerListTable = () => {
 
     const handleUpdateSurvey = async () => {
         setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         await updateSurvey();
         await fetchSurveysData();
+
         handleCloseSurveyDetail();
+        setIsLoading(false);
     };
 
     const handleClickCreateSurvey = async () => {
@@ -605,9 +612,13 @@ const ServeyManagerListTable = () => {
 
     const handleCreateSurvey = async () => {
         setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         await createSurvey();
         await fetchSurveysData();
+
         handleCloseSurveyDetail();
+        setIsLoading(false);
     };
 
     const handleCloseCreateSurvey = () => {
@@ -654,9 +665,13 @@ const ServeyManagerListTable = () => {
 
     const handleUpdateSurveyItem = async () => {
         setIsSurveryItemUpdateModalOpen(false);
+        setIsLoading(true);
+
         await updateSurveyItem();
         await fetchSurveyItems(selectedSurveys?.surveyId || 0);
+
         handleCloseSurveyItemDetail();
+        setIsLoading(false);
     };
 
     const handleClickCreateSurveyItem = async () => {
@@ -691,9 +706,13 @@ const ServeyManagerListTable = () => {
 
     const handleCreateSurveyItem = async () => {
         setIsSurveryItemCreateModalOpen(false);
+        setIsLoading(true);
+
         await createSurveyItem();
         await fetchSurveyItems(selectedSurveys?.surveyId || 0);
+
         handleCloseCreateSurveyItem();
+        setIsLoading(false);
     };
 
     const handleCloseSurveyDetailItems = () => {
@@ -1282,6 +1301,8 @@ const ServeyManagerListTable = () => {
                 title="설문항목 수정"
                 message="설문항목을 수정하시겠습니까?"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

@@ -25,6 +25,7 @@ import CheckModal from '@/components/common/modal/check-modal';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CreateMailTemplateRequestSchema, UpdateMailTemplateRequestSchema, CreateMailTemplateReqDTO, UpdateMailTemplateReqDTO } from '@/types/apps/ict-advisory-system/sending-mail/schema';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface MailTemplateFormProps {
     templateModal: boolean;
@@ -58,7 +59,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
 
-
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const {
         handleSubmit,
@@ -116,6 +117,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
 
     const handleCreateTemplate = async () => {
         setIsCreateModalOpen(false);
+        setIsLoading(true);
         
         const request: CreateMailTemplateRequest = {
             title: mailTemplate.title,
@@ -124,17 +126,19 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
 
         try {
             await postCreateMailTemplate(request);
+            fetchMailTemplates();
         } catch (error) {
             console.error('Error:', error);
         }
 
-        fetchMailTemplates();
         handleCloseManageModal();
+        setIsLoading(false);
     }
 
     const handleUpdateTemplate = async () => {
         setIsUpdateModalOpen(false);
-        
+        setIsLoading(true);
+
         const request: UpdateMailTemplateRequest = {
             mailTemplateId: mailTemplate.mailTemplateId,
             title: mailTemplate.title,
@@ -143,28 +147,31 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
 
         try {
             await postUpdateMailTemplate(request);
+            fetchMailTemplates();
         } catch (error) {
             console.error('Error:', error);
         }
 
-        fetchMailTemplates();
         handleCloseManageModal();
+        setIsLoading(false);
     }
 
     const handleDeleteTemplate = async () => {
         setIsDeleteModalOpen(false);
-        
+        setIsLoading(true);
+
         const request: DeleteMailTemplateRequest = {
             mailTemplateId: mailTemplateId
         }
 
         try {
             await postDeleteMailTemplate(request);
+            fetchMailTemplates();
         } catch (error) {
             console.error('Error:', error);
         }
 
-        fetchMailTemplates();
+        setIsLoading(false);
     }
 
     const handleCreateModal = () => {
@@ -342,7 +349,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateTemplate} type="update" />
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteModal} type="delete" />
 
-
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

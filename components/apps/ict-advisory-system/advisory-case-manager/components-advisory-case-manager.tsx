@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { addBaseUrlToSrc } from '@/components/common/htmlContent/utils';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -94,6 +95,8 @@ const AdvisoryCaseManagerListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isDisplayModalOpen, setIsDisplayModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const [displayOrderData, setDisplayOrderData] = useState<{caseId: number, displayOrder: number}>();
 
     const {
@@ -212,8 +215,12 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const createCase = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
+
         const request = {
             compName: formData.compName,
             createdDate: formData.createdDate,
@@ -222,20 +229,22 @@ const AdvisoryCaseManagerListTable = () => {
             content: formData.content,
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        setIsCreateModalOpen(false);
 
         try {
-            const response = await postCreateCase(file, request);
+            await postCreateCase(file, request);
             fetchCaseManagement(page);
         } catch (error) {
             console.error('케이스 등록 실패:', error);
         }
 
         resetData();
-        fetchCaseManagement(page);
+        setIsLoading(false);
     };
 
     const updateCase = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -248,35 +257,37 @@ const AdvisoryCaseManagerListTable = () => {
             createdDate: formData.updatedDate ? new Date(formData.updatedDate).toISOString() : '',
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        setIsUpdateModalOpen(false);
 
         try {
-            const response = await postUpdateCase(file, request);
+            await postUpdateCase(file, request);
             fetchCaseManagement(page);
         } catch (error) {
             console.error('케이스 수정 실패:', error);
         }
 
         resetData();
-        fetchCaseManagement(page);
+        setIsLoading(false);
     };
 
     const deleteCase = async () => {
 
         setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         setIsDialogOpen(false);
 
         try {
             const request = {
                 caseId: selectedCard,
             };
-            const response = await postDeleteCase(request);
+            await postDeleteCase(request);
+            fetchCaseManagement(page);
         } catch (error) {
             console.error('케이스 삭제 실패:', error);
         }
 
         resetData();
-        fetchCaseManagement(page);
+        setIsLoading(false);
     };
 
     const handleCardClick = (cardNum: number) => {
@@ -946,13 +957,17 @@ const AdvisoryCaseManagerListTable = () => {
                 isOpen={isDisplayModalOpen}
                 onClose={() => setIsDisplayModalOpen(false)}
                 onConfirm={() => {
+                    setIsLoading(true);
                     displayOrderData && updateDisplayOrder(displayOrderData?.caseId, displayOrderData?.displayOrder)
                     setIsDisplayModalOpen(false)
+                    setIsLoading(false);
                 }}
                 type="update"
                 title="순서 수정"
                 message="순서를 수정하시겠습니까?"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

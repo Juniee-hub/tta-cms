@@ -14,6 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { CreateMenuSchema, UpdateMenuSchema, CreateMenuType, UpdateMenuType } from '@/types/apps/ict-advisory-system/manage-menu-list/schema';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import MenuList from '../../menuManager/menuList';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Menus {
     menuId: number;
@@ -69,6 +70,8 @@ export default function TreeMenu() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const [createFormData, setCreateFormData] = useState(defaultCreateFormData);
     const [getFormData, setGetFormData] = useState(defaultGetFormData);
 
@@ -207,7 +210,9 @@ export default function TreeMenu() {
     };
 
     const handleCreateMenu = async () => {
+        setIsCreateModalOpen(false);
         if (!selectedMenu) return;
+        setIsLoading(true);
 
         const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? (window as any).DEXT5.getBodyValue('createContent') : '';
         createFormData.content = editorContent;
@@ -230,11 +235,15 @@ export default function TreeMenu() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
     };
 
     const handleUpdateMenu = async () => {
+        setIsUpdateModalOpen(false);
         if (!selectedMenu) return;
+        setIsLoading(true);
+
 
         const editorContent = (window as any).DEXT5 && (window as any).DEXT5.getBodyValue ? (window as any).DEXT5.getBodyValue('updateContent') : '';
         getFormData.content = editorContent;
@@ -242,7 +251,7 @@ export default function TreeMenu() {
         try {
             const payload = {
                 menuId: getFormData.menuId,
-                upMenuId: getFormData.upMenuId,
+                upMenuId: getFormData.upMenuId || 0,
                 menuName: getFormData.menuName,
                 accessAuthedFlag: getFormData.accessAuthedFlag,
                 activeFlag: getFormData.activeFlag,
@@ -258,10 +267,14 @@ export default function TreeMenu() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
     };
 
     const handleDeleteMenu = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         try {
             const payload = {
                 menuId: getFormData.menuId,
@@ -274,8 +287,9 @@ export default function TreeMenu() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setSelectedMenu(null);
+            setIsLoading(false);
         }
-        setSelectedMenu(null);
     };
 
     const resetData = () => {
@@ -845,6 +859,8 @@ export default function TreeMenu() {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

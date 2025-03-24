@@ -20,8 +20,8 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
-import { rest } from 'lodash';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -64,7 +64,7 @@ const AnnouncementListTable = () => {
     const [modal, setModal] = useState(false);
     const [isAnswerEditing, setIsAnswerEditing] = useState(false);
     
-    const [formData, setFormData] = useState<GetNoticeResponse & UpdateNoticeRequestDTO>(defaultFormData);
+    const [formData, setFormData] = useState<GetNoticeResponse & CreateNoticeRequestDTO & UpdateNoticeRequestDTO>(defaultFormData);
     const [isEdit, setIsEdit] = useState(false);
 
     const [files, setFiles] = useState<File[]>([]);
@@ -74,6 +74,7 @@ const AnnouncementListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [selectedNotice, setSelectedNotice] = useState<number|null>(null);
 
@@ -210,10 +211,11 @@ const AnnouncementListTable = () => {
     };
 
     const fetchCreateNotice = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-
-        setIsCreateModalOpen(false);
 
         const request = {
             title: formData.title,
@@ -222,22 +224,23 @@ const AnnouncementListTable = () => {
         };
 
         try {
-            const response = await postCreateNotice(files, request);
-            setIsCreateModalOpen(false);
+            await postCreateNotice(files, request);
             fetchGetNotices();
         } catch (error) {
             console.error('Error updating notice:', error);
         }
-        setModal(false);
+
+        handleCloseModal();
         setIsAnswerEditing(false);
-        handleResetForm();
+        setIsLoading(false);
     };
 
     const fetchUpdateNotice = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-
-        setIsUpdateModalOpen(false);
 
         const request = {
             boardId: formData.boardId,
@@ -248,35 +251,33 @@ const AnnouncementListTable = () => {
         };
 
         try {
-            const response = await postUpdateNotice(files, request);
-            setIsUpdateModalOpen(false);
+            await postUpdateNotice(files, request);
             fetchGetNotices();
         } catch (error) {
             console.error('Error updating notice:', error);
         }
-        setModal(false);
-        handleResetForm();
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const fetchDeleteNotice = async () => {
-        if (!selectedNotice) return;
-
         setIsDeleteModalOpen(false);
+        if (!selectedNotice) return;
+        setIsLoading(true);
 
         const request = {
             boardId: selectedNotice,
         };
 
         try {
-            const response = await postDeleteNotice(request);
-            setIsDeleteModalOpen(false);
-            // fetchDeleteNotice();
+            await postDeleteNotice(request);
             fetchGetNotices();
         } catch (error) {
             console.error('Error deleting notice:', error);
         }
-        setModal(false);
-        handleResetForm();
+
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleRowClick = (rowData) => {
@@ -289,14 +290,6 @@ const AnnouncementListTable = () => {
         setModal(true);
         setIsEdit(false);
         handleResetForm();
-        reset(defaultFormData);
-    };
-
-    const handleResetForm = () => {
-        setFormData(defaultFormData);
-        setFiles([]);
-        setDeleteFileIds([]);
-        setIsEdit(false);
         reset(defaultFormData);
     };
 
@@ -338,6 +331,13 @@ const AnnouncementListTable = () => {
         }, 200);
     };
 
+    const handleResetForm = () => {
+        setFormData(defaultFormData);
+        setFiles([]);
+        setDeleteFileIds([]);
+        setIsEdit(false);
+        reset(defaultFormData);
+    };
     return (
         <div className="panel mt-0">
             <>
@@ -478,6 +478,8 @@ const AnnouncementListTable = () => {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={fetchUpdateNotice} type="update" />
 
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={fetchDeleteNotice} type="delete" />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

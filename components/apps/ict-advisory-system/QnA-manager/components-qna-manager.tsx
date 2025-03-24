@@ -22,6 +22,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { CreateCmsQnaAnswerRequestDTO, UpdateCmsQnaAnswerRequestDTO, CreateCmsQnaAnswerRequestSchema, UpdateCmsQnaAnswerRequestSchema } from '@/types/apps/ict-advisory-system/QnA-manager/schema';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface RegisterFormData {
     boardId: number;
@@ -102,6 +103,7 @@ const QnAManagerListTable = () => {
     const [isCreateCheckModal, setIsCreateCheckModal] = useState(false);
     const [isUpdateCheckModal, setIsUpdateCheckModal] = useState(false);
     const [isDeleteCheckModal, setIsDeleteCheckModal] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const contentRef = useRef<HTMLDivElement>(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
@@ -328,6 +330,8 @@ const QnAManagerListTable = () => {
 
     const handleCreateQnA = () => {
         setIsCreateCheckModal(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         registerFormData.answer = editorContent;
 
@@ -336,23 +340,29 @@ const QnAManagerListTable = () => {
         setRegisterFormData({} as RegisterFormData);
         
         resetDataformat();
+        setIsLoading(false);
     };
 
     const handleAnswerEdit = () => {
         setIsUpdateCheckModal(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         answerData.answer = editorContent;
 
         postUpdateQnAanswer();
-        
         resetDataformat();
+        setIsLoading(false);
     };
 
     const handleAnswerDelete = () => {
         setIsDeleteCheckModal(false);
+        setIsLoading(true);
+
         postDeleteQnAanswer();
         
         resetDataformat();
+        setIsLoading(false);
     };
 
     const handleSetFileDeleteIds = (fileId: number) => {
@@ -594,6 +604,8 @@ const QnAManagerListTable = () => {
                     title="Q&A 답변 삭제 확인"
                     message="Q&A 답변을 삭제하시겠습니까?"
                 />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

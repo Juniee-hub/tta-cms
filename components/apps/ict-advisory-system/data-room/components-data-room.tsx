@@ -22,6 +22,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const menuTabs = [
     {
@@ -125,6 +126,8 @@ const DataRoomListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const columns = [
         {
@@ -352,6 +355,9 @@ const DataRoomListTable = () => {
 
     // 등록 및 수정
     const fetchCreateRepository = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -366,24 +372,21 @@ const DataRoomListTable = () => {
             downloadFlag: formData.downloadFlag,
         };
 
-        // const isValid = validateForm(CreateRepositoryRequestSchema, {
-        //     ...request,
-        //     files: files,
-        // });
-        // if (!isValid) return;
         try {
-            const response = await postCreateRepository(files, request);
-            console.log(response, 'response');
+            await postCreateRepository(files, request);
+            fetchGetDataRoom();
         } catch (error) {
             console.log(error, 'error');
         }
+
         handleResetForm();
-        setModal(false);
-        setIsCreateModalOpen(false);
-        fetchGetDataRoom();
+        setIsLoading(false);
     };
 
     const fetchUpdateRepository = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -398,27 +401,18 @@ const DataRoomListTable = () => {
             deleteFileIds: deleteFileIds,
         };
 
-        // const isValid = validateForm(UpdateRepositoryRequestSchema, {
-        //     ...request,
-        //     files: files,
-        // });
-
-        // if (!isValid) return;
-
         try {
-            const response = await postUpdateRepository(files, request);
-            console.log(response, 'response');
+            await postUpdateRepository(files, request);
+            fetchGetDataRoom();
         } catch (error) {
             console.log(error, 'error');
         }
         handleResetForm();
-        setModal(false);
-        setIsUpdateModalOpen(false);
-        fetchGetDataRoom();
+        setIsLoading(false);
     };
 
     const handleResetForm = () => {
-        setModal(!modal);
+        setModal(false);
         setFormData({
             ...defaultFormData,
             mainCate: Number(menuTabs[activeTab].mainCate),
@@ -872,13 +866,17 @@ const DataRoomListTable = () => {
                 isOpen={isApplyModalOpen}
                 onClose={() => setIsApplyModalOpen(false)}
                 onConfirm={() => {
+                    setIsLoading(true);
                     fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url);
                     setIsApplyModalOpen(false);
+                    setIsLoading(false);
                 }}
                 type="create"
                 title="적용"
                 message="적용을 진행하시겠습니까?"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

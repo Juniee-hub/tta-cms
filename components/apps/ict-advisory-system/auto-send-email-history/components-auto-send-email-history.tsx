@@ -16,6 +16,7 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetAutoSendingMailRequestDTO, GetAutoSendingMailsRequestDTO } from '@/types/advisorySystem/parameters';
 import { AutoSendingMails, GetAutoSendingMailResponse } from '@/types/advisorySystem/types';
 import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFilters = {
     title: '',
@@ -47,6 +48,7 @@ const AutoSendEmailHistoryListTable = () => {
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleteMail, setDeleteMail] = useState<AutoSendingMails | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     const columns = [
         {
@@ -180,12 +182,16 @@ const AutoSendEmailHistoryListTable = () => {
     };
 
     const handleDeleteMail = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         if (deleteMail) {
             await deleteAutoSendingMail(deleteMail.receiverId);
             await fetchAutoSendingMails();
-            setDeleteMail(null);
-            setIsDeleteModalOpen(false);
         }
+        
+        setDeleteMail(null);
+        setIsLoading(false);
     };
 
     const handleMailsSearch = () => {
@@ -311,6 +317,7 @@ const AutoSendEmailHistoryListTable = () => {
                 </Transition>
 
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMail} type="delete" />
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

@@ -20,6 +20,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     bannerId: 0,
@@ -56,8 +57,9 @@ const SubbannerManagerListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [deleteBannerId, setDeleteBannerId] = useState<number>(0);
+    const [isLoading, setIsLoading] = useState(false);
 
+    const [deleteBannerId, setDeleteBannerId] = useState<number>(0);
     const [files, setFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState<boolean>(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
@@ -212,6 +214,7 @@ const SubbannerManagerListTable = () => {
 
     const handleCreateBanner = async () => {
         setIsCreateModalOpen(false);
+        setIsLoading(true);
 
         const request = {
             siteCodeId: formData.siteCodeId,
@@ -223,15 +226,18 @@ const SubbannerManagerListTable = () => {
 
         try {
             await postCreateBanner(files, request);
-            setModal(false);
             fetchGetBanners();
-            handleResetData();
         } catch (error) {
             console.error(error);
         }
+
+        handleResetData();
+        setIsLoading(false);
     };
 
     const handleUpdateBanner = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
 
         let deleteFileIds_refine = deleteFileIds;
 
@@ -242,8 +248,6 @@ const SubbannerManagerListTable = () => {
                 }
             });
         }
-
-        setIsUpdateModalOpen(false);
 
         const request = {
             bannerId: formData.bannerId,
@@ -256,16 +260,18 @@ const SubbannerManagerListTable = () => {
 
         try {
             await postUpdateBanner(files, request);
-            setModal(false);
             fetchGetBanners();
-            handleResetData();
         } catch (error) {
             console.error(error);
         }
+
+        handleResetData();
+        setIsLoading(false);
     };
 
     const handleDeleteBanner = async () => {
         setIsDeleteModalOpen(false);
+        setIsLoading(true);
 
         const request = {
             bannerId: deleteBannerId,
@@ -274,13 +280,16 @@ const SubbannerManagerListTable = () => {
         try {
             await postDeleteBanner(request);
             fetchGetBanners();
-            handleResetData();
         } catch (error) {
             console.error(error);
         }
+
+        handleResetData();
+        setIsLoading(false);
     };
 
     const handleResetData = () => {
+        setModal(false);
         setTimeout(() => {
             setFormData(defaultFormData);
             reset();
@@ -480,6 +489,7 @@ const SubbannerManagerListTable = () => {
                     type="delete"
                 />
 
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

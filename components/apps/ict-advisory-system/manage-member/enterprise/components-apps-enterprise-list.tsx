@@ -18,6 +18,7 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { DownloadExcelRequestDTO, GetCompIdRequestDTO, GetCompsRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 import { CompLog, Comps, GetCompAppResponse } from '@/types/advisorySystem/types';
 import { FormField } from '@/components/common/form/FormField';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultStats = {
     seoul: 0,
@@ -105,6 +106,7 @@ const EnterpriseListTable = () => {
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const fetchCompsData = async () => {
         let reqDTO: GetCompsRequestDTO = {
@@ -231,16 +233,20 @@ const EnterpriseListTable = () => {
     };
 
     const handleUpdateCompAppStatus = async (status: 295 | 296 | 297, message: string) => {
-        if (selectedCompany) {
-            await updateCompAppStatus(selectedCompany.compId, status, message);
-        }
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
         setIsRejectModal(false);
+        setIsLoading(true);
+
+        if (selectedCompany) {
+            await updateCompAppStatus(selectedCompany.compId, status, message);
+        }
+
         setRejectReason('');
         fetchCompsData();
         setShowDetails(false);
         setSelectedCompany(null);
+        setIsLoading(false);
     };
 
     const handleDownload = async () => {
@@ -820,6 +826,8 @@ const EnterpriseListTable = () => {
                     message="신청 내역을 반려하시겠습니까?"
                     type="delete"
                 />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

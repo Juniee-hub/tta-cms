@@ -37,6 +37,7 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
 import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFilters = {
     keyword: '',
@@ -99,6 +100,8 @@ const TechnologyClassifyManagerListTable = () => {
     const [isUpdateLargeClassificationModalOpen, setIsUpdateLargeClassificationModalOpen] = useState(false);
     const [isRegisterMiddleClassificationModalOpen, setIsRegisterMiddleClassificationModalOpen] = useState(false);
     const [isUpdateMiddleClassificationModalOpen, setIsUpdateMiddleClassificationModalOpen] = useState(false);
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         postGetTechCates,
@@ -551,9 +554,13 @@ const TechnologyClassifyManagerListTable = () => {
 
     const handleUpdateTechCate = async () => {
         setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         await UpdateTechCateData();
         await fetchTechCatesData();
+
         handleCloseDetail();
+        setIsLoading(false);
     };
 
     const handleClickCreate = () => {
@@ -579,9 +586,13 @@ const TechnologyClassifyManagerListTable = () => {
 
     const handleCreateTechCate = async () => {
         setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         await CreateTechCateData();
         await fetchTechCatesData();
+
         handleCloseCreate();
+        setIsLoading(false);
     };
 
     const handleClickCodeCateManage = (rowData: TechCates) => {
@@ -617,9 +628,13 @@ const TechnologyClassifyManagerListTable = () => {
 
     const handleUpdateMainCate = async () => {
         setIsUpdateLargeClassificationModalOpen(false);
+        setIsLoading(true);
+
         await UpdateMainCateData();
         await fetchMainCateData(selectedCode?.codeId);
+
         handleCloseMainCateDetail();
+        setIsLoading(false);
     };
 
     const handleClickCreateMainCate = () => {
@@ -652,9 +667,13 @@ const TechnologyClassifyManagerListTable = () => {
 
     const handleCreateMainCate = async () => {
         setIsRegisterLargeClassificationModalOpen(false);
+        setIsLoading(true);
+
         await CreateMainCateData();
         await fetchMainCateData(selectedCode?.codeId);
+
         handleCloseCreateMainCate();
+        setIsLoading(false);
     };
 
     const handleChangeOrderSubCate = async (rowData: SubCates, direction: string, type: string="sub") => {
@@ -679,9 +698,13 @@ const TechnologyClassifyManagerListTable = () => {
 
     const handleUpdateSubCate = async () => {
         setIsUpdateMiddleClassificationModalOpen(false);
+        setIsLoading(true);
+
         await UpdateSubCateData();
         await fetchSubCateData(selectedCodeMainCate?.codeId);
+
         handleCloseSubCateDetail();
+        setIsLoading(false);
     };
 
     const handleClickCreateSubCate = () => {
@@ -702,9 +725,13 @@ const TechnologyClassifyManagerListTable = () => {
 
     const handleCreateSubCate = async () => {
         setIsRegisterMiddleClassificationModalOpen(false);
+        setIsLoading(true);
+
         await CreateSubCateData();
         await fetchSubCateData(selectedCodeMainCate?.codeId);
+
         handleCloseCreateSubCate();
+        setIsLoading(false);
     };
 
     const handleSearch = () => {
@@ -1370,6 +1397,7 @@ const TechnologyClassifyManagerListTable = () => {
                 message="중분류명을 수정하시겠습니까?"
             />
 
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

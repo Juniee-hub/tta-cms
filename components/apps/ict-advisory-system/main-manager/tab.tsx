@@ -22,6 +22,7 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CreateCmsMainSchema, UpdateCmsMainSchema, CreateCmsMainType, UpdateCmsMainType } from '@/types/apps/ict-advisory-system/main-manager/schema';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface MainManagerTabProps {
     type: number | null;
@@ -102,6 +103,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const [selectedBannerId, setSelectedBannerId] = useState<number>(0);
 
     const {
@@ -292,24 +295,36 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     };
 
     const handleCreate = () => {
-        handleCreateMainManager();
-        handleCloseModal();
         setIsCreateModalOpen(false);
+        setIsLoading(true);
+
+        handleCreateMainManager();
+
+        handleCloseModal();
         reset();
+        setIsLoading(false);
     };
 
     const handleEditBanner = () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         handleUpdateMainManager();
+
         handleCloseModal();
-            setIsUpdateModalOpen(false);
         reset();
         setSelectedBannerId(0); // closeModal에 넣으면 안됨
+        setIsLoading(false);
     };
 
     const handleDeleteBanner = () => {
-        handleDeleteMainManager(selectedBannerId);
         setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
+        handleDeleteMainManager(selectedBannerId);
         setSelectedBannerId(0);
+
+        setIsLoading(false);
     };
 
     const handleInputChange = (e: any) => {
@@ -576,17 +591,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
 
-                                                {/* {isEdit && (
-                                                    <DeleteFormButton
-                                                        type="button"
-                                                        text="삭제"
-                                                        onClick={() => {
-                                                            setSelectedBannerId(formData.bannerId);
-                                                            setIsDeleteModalOpen(true);
-                                                        }}
-                                                    />
-                                                )} */}
-
                                                 {!isEdit && (
                                                     <CreateFormButton
                                                         type="submit"
@@ -627,6 +631,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                     }}
                     type="delete"
                 />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

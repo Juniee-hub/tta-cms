@@ -21,6 +21,7 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import MailTemplateForm from '@/components/apps/ict-advisory-system/sending-mail/template-form';
 import { DataTableColumn } from 'mantine-datatable';
 import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const isCompanyType = [
     { label: '전체', value: '' },
@@ -89,6 +90,7 @@ const SendingMailTable = () => {
 
     const [templateModal, setTemplateModal] = useState<boolean>(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [files, setFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
@@ -232,6 +234,7 @@ const SendingMailTable = () => {
     const handleCreate = async () => {
 
         setIsCreateModalOpen(false);
+        setIsLoading(true);
 
         const request: SendMailsRequest = {
             title: selectedTemplate.title,
@@ -252,6 +255,7 @@ const SendingMailTable = () => {
         }
         
         setModal(false);
+        setIsLoading(false);
     };
 
     const handleClickSendMail = async () => {
@@ -632,6 +636,7 @@ const SendingMailTable = () => {
                 message="예약 발송 하시겠습니까?"
             />
 
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

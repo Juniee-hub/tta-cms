@@ -32,10 +32,10 @@ import {
 import { CnstComps, CnsutApps, GetSchedulesStatisticsResponse, RecognizedExperts, Schedules, SchedulesDetail, SelectCompCnsts, TotalExperts } from '@/types/advisorySystem/types';
 import { CreateCmsScheduleSchema, CreateCmsScheduleType } from '@/types/apps/ict-advisory-system/consult-schedule/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AdvisoryCount } from '../static-common/advisory-count/advisory-count';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const currentYear = new Date().getFullYear();
 
@@ -170,6 +170,8 @@ const ConsultScheduleListTable = () => {
     const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
     const [calendarKey, setCalendarKey] = useState(0);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const [isSubmitted, setIsSubmitted] = useState(false);
     const {
         handleSubmit,
@@ -454,14 +456,16 @@ const ConsultScheduleListTable = () => {
     };
 
     const handleCreateSchedule = async () => {
-        try {
-            const response = await postCreateSchedule(cnsutSchedule);
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
 
+        try {
+            await postCreateSchedule(cnsutSchedule);
             handleCreateCancelSchedule();
-            setIsCreateModalOpen(false);
         } catch (error) {
             console.error('Error create schedule:', error);
         }
+        setIsLoading(false);
     };
 
     const handleCreateCancelSchedule =async  () => {
@@ -1559,6 +1563,8 @@ const ConsultScheduleListTable = () => {
             </Transition>
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSchedule} type="create" />
+
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

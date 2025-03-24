@@ -28,6 +28,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CreateCmsPolicySchema, UpdateCmsPolicySchema, CreateCmsPolicyType, UpdateCmsPolicyType } from '@/types/apps/ict-advisory-system/terms-conditions-manager/schema';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFormData: GetPolicyResponse = {
     policyId: 0,
@@ -86,6 +87,8 @@ const TermsConditionsManagerTab = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const [isDeleteRow, setIsDeleteRow] = useState<number>(0);
 
     const [selectedPolicyId, setSelectedPolicyId] = useState<number>(0);
@@ -214,28 +217,40 @@ const TermsConditionsManagerTab = () => {
     };
 
     const handleCreate = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         await handleEditorChange();
         await handleCreatePolicy();
         await handleGetPolicies();
-        setIsCreateModalOpen(false);
+
         handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleUpdate = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         await handleEditorChange();
         await handleUpdatePolicy();
         await handleGetPolicies();
-        setIsUpdateModalOpen(false);
+
         handleCloseModal();
         setSelectedPolicyId(0);
+        setIsLoading(false);
     };
 
     const handleDeleteBanner = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         await handleDeletePolicy();
         await handleGetPolicies();
-        setIsDeleteModalOpen(false);
+
         handleCloseModal();
         setSelectedPolicyId(0);
+        setIsLoading(false);
     };
 
     const handleInputChange = (e: any) => {
@@ -766,13 +781,17 @@ const TermsConditionsManagerTab = () => {
                     isOpen={isDeleteModalOpen}
                     onClose={() => setIsDeleteModalOpen(false)}
                     onConfirm={() => {
+                        setIsLoading(true);
                         if (isDeleteRow) {
                             handleDeletePolicy();
                             setIsDeleteModalOpen(false);
                         }
+                        setIsLoading(false);
                     }}
                     type="delete"
                 />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

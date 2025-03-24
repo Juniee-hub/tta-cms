@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CreateCmsCodeSchema, UpdateCmsCodeSchema, CreateCmsCodeType, UpdateCmsCodeType } from '@/types/apps/ict-advisory-system/system-admin/schema';
 import MenuList from '../../menuManager/menuList';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Code {
     codeId: number;
@@ -60,6 +61,7 @@ export default function TreeMenu() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit: handleMainSubmit,
@@ -218,7 +220,9 @@ export default function TreeMenu() {
     };
 
     const handleCreateMenu = async () => {
+        setIsCreateModalOpen(false);
         if (!selectedMenu) return;
+        setIsLoading(true);
 
         try {
             const payload = {
@@ -234,11 +238,14 @@ export default function TreeMenu() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
     };
 
     const handleUpdateMenu = async () => {
+        setIsUpdateModalOpen(false);
         if (!selectedMenu) return;
+        setIsLoading(true);
 
         try {
             const payload = {
@@ -256,10 +263,14 @@ export default function TreeMenu() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
     };
 
     const handleDeleteMenu = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         try {
             const payload = {
                 codeId: selectedMenu?.codeId || 0,
@@ -272,6 +283,7 @@ export default function TreeMenu() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
         setSelectedMenu(null);
     };
@@ -294,69 +306,9 @@ export default function TreeMenu() {
             activeFlag: 'Y',
         });
     };
-    1;
-
-    // 최하위 항목인지 확인
-    // const isLeafNode = (code: Code) => {
-    //     return !code.subCodes || code.subCodes.length === 0;
-    // };
-
-    // 순서 변경 가능한 항목인지 확인
-    // const isOrderChangeable = (code: Code, codes: Code[]) => {
-    //     // codeLevel이 3 이상인지 확인
-    //     if (code.codeLevel < 3) return false;
-
-    //     // 같은 상위 코드를 가진 항목들 찾기
-    //     const siblings = codes.filter((c) => c.upCodeId === code.upCodeId && c.codeLevel === code.codeLevel);
-
-    //     // 2개 이상의 형제 항목이 있는지 확인
-    //     return siblings.length >= 2;
-    // };
-
-    // 같은 레벨의 이전/다음 항목 찾기
-    // const findSiblings = (code: Code, codes: Code[]): { prev: Code | null; next: Code | null } => {
-    //     // 같은 상위 코드와 레벨을 가진 항목들 찾기
-    //     const siblings = codes.filter((c) => c.upCodeId === code.upCodeId && c.codeLevel === code.codeLevel);
-
-    //     // displayOrder로 정렬
-    //     siblings.sort((a, b) => a.displayOrder - b.displayOrder);
-
-    //     const currentIndex = siblings.findIndex((c) => c.codeId === code.codeId);
-
-    //     return {
-    //         prev: currentIndex > 0 ? siblings[currentIndex - 1] : null,
-    //         next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null,
-    //     };
-    // };
 
     // displayOrder 변경 처리
-    // const handleUpdateDisplayOrder = async (code: Code, direction: 'up' | 'down') => {
-    //     const { prev, next } = findSiblings(code, menuDataOriginal);
-    //     const targetCode = direction === 'up' ? prev : next;
-
-    //     if (!targetCode) return;
-
-    //     const request = [
-    //         {
-    //             codeId: code.codeId,
-    //             displayOrder: targetCode.displayOrder,
-    //         },
-    //         {
-    //             codeId: targetCode.codeId,
-    //             displayOrder: code.displayOrder,
-    //         },
-    //     ];
-
-    //     try {
-    //         await updateCodeDisplayOrder(request);
-    //         fetchMenuData();
-    //     } catch (error) {
-    //         console.error('Error updating display order:', error);
-    //     }
-    // };
-
-    // displayOrder 변경 처리
-    const handleUpdateDisplayOrder = async (menuItem: MenuItem, direction: 'up' | 'down') => {
+    const handleUpdateDisplayOrder = async (menuItem: any, direction: 'up' | 'down') => {
         // codeData 메뉴에서 찾기
         const targetCode = menuDataOriginal.find((m) => m.codeId === menuItem.id);
 
@@ -701,6 +653,8 @@ export default function TreeMenu() {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

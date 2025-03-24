@@ -39,6 +39,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
 import { SelectFilter } from '@/components/common/search/select-filter';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const menuTabs = [
     {
@@ -124,6 +125,7 @@ const AppConsultResultManagerListTable = () => {
     const [isExpertResultApproveModalOpen, setIsExpertResultApproveModalOpen] = useState(false);
     const [isUpdateModalOpen2, setIsUpdateModalOpen2] = useState(false);
     const [isAdminOpinionModalOpen, setIsAdminOpinionModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [selectedCnsutId, setSelectedCnsutId] = useState(0);
     const [selectedScheduleId, setSelectedScheduleId] = useState(0);
@@ -495,6 +497,7 @@ const AppConsultResultManagerListTable = () => {
 
     const updateAdminOpinion = async () => {
         setIsAdminOpinionModalOpen(false);
+        setIsLoading(true);
 
         let reqDTO: AdminOpinionRequestDTO = {
             adminId: adminOpinionRequest.adminId,
@@ -506,11 +509,11 @@ const AppConsultResultManagerListTable = () => {
 
         try {
             const response = await postUpdateAdminOpinion(reqDTO);
-            setIsAdminOpinionModalOpen(false);
             setModal(false);
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadCnsutResultExcel = async () => {
@@ -660,7 +663,10 @@ const AppConsultResultManagerListTable = () => {
     };
 
     const handleUpdateCnsutExpertsRsltStatus = async () => {
+        setIsExpertResultApproveModalOpen(false);
         if (!expertIdCnsut) return;
+        setIsLoading(true);
+
         try {
             await updateCnsutExpertsRsltStatus(expertIdCnsut);
             handleCloseAppDetail();
@@ -670,18 +676,24 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-        setIsExpertResultApproveModalOpen(false);
+        setIsLoading(false);
     };
 
     const handleUpdateCnsutCompRsltStatus = async () => {
         setIsUpdateModalOpen2(false);
-
         if (!corpRsltIdCnsut) return;
-        await updateCnsutCompRsltStatus(corpRsltIdCnsut);
-        handleCloseAppDetail();
-        toast({
-            title: 'Update Success',
-        });
+        setIsLoading(true);
+
+        try {
+            await updateCnsutCompRsltStatus(corpRsltIdCnsut);
+            handleCloseAppDetail();
+            toast({
+                title: 'Update Success',
+            });
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        setIsLoading(false);
     };
 
     const handleClickSurvey = async (scheduleId: number) => {
@@ -1628,6 +1640,8 @@ const AppConsultResultManagerListTable = () => {
                 message="관리자 의견을 수정하시겠습니까?"
                 buttonText2="수정"
             />
+
+            <LoadingDialog isLoading={isLoading} /> 
         </>
     );
 };

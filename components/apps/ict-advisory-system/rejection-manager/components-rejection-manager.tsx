@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetUnsubscribeMembersResponse } from '@/types/advisorySystem/types';
+import { GetUnsubscribeMembersResponse, UnsubscribeMembers } from '@/types/advisorySystem/types';
 import { GetUnsubscribeMembersRequestDTO, UpdateUnsubscribeRequestDTO } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -11,6 +11,8 @@ import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
+import { DataTableColumn } from 'mantine-datatable';
 
 const defaultFilters = {
     name: '',
@@ -26,13 +28,14 @@ const RejectionManagerListTable = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [membersList, setMembersList] = useState<GetUnsubscribeMembersResponse>([]);
+    const [membersList, setMembersList] = useState<UnsubscribeMembers[]>([]);
     const [checkedMembers, setCheckedMembers] = useState<string[]>([]);
 
     const [filters, setFilters] = useState(defaultFilters);
 
     const [isUnsubscribeModalOpen, setIsUnsubscribeModalOpen] = useState(false);
     const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const columns = [
         {
@@ -96,7 +99,7 @@ const RejectionManagerListTable = () => {
             width: 150,
             textAlign: 'center',
         },
-    ] as const;
+    ] as DataTableColumn<UnsubscribeMembers>[];
 
     const { postGetUnsubscribeMembers, postDownloadUnsubscribeMembersExcel, postUpdateUnsubscribe, postUpdateSubscribe } = useApiAdvisorySystem();
 
@@ -172,16 +175,24 @@ const RejectionManagerListTable = () => {
 
     const handleUpdateUnsubscribe = async () => {
         setIsUnsubscribeModalOpen(false);
+        setIsLoading(true);
+
         await updateUnsubscribeMembers();
         await fetchUnsubscribeMembers();
+
         setCheckedMembers([]);
+        setIsLoading(false);
     };
     
     const handleUpdateSubscribe = async () => {
         setIsSubscribeModalOpen(false);
+        setIsLoading(true);
+
         await updateSubscribeMembers();
         await fetchUnsubscribeMembers();
+
         setCheckedMembers([]);
+        setIsLoading(false);
     };
 
     const handleMembersSearch = () => {
@@ -279,6 +290,8 @@ const RejectionManagerListTable = () => {
                 title='수신거부 해제'
                 message='수신거부 해제를 진행하시겠습니까?'
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

@@ -9,6 +9,7 @@ import { GetMainManagerContent } from '@/types/advisorySystem/types';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { DataTableColumn } from 'mantine-datatable';
 import MainManagerTab from './tab';
+
 const menuTabs = [
     {
         label: '전체', accessor: '',

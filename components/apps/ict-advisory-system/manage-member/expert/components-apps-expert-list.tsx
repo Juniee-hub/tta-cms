@@ -28,6 +28,7 @@ import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFilters = {
     name: '',
@@ -146,6 +147,7 @@ const ExpertListTable = () => {
     const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -171,10 +173,14 @@ const ExpertListTable = () => {
 
     const handleSave = () => {
         setIsSaveModalOpen(false);
+        setIsLoading(true);
+        
         updateExpertAdditionalInfo();
         fetchExpertsData();
         fetchExpertAppData(selectedExpert.username);
         setShowDetails(false);
+
+        setIsLoading(false);
     };
 
     const fetchExpertsData = async () => {
@@ -357,22 +363,29 @@ const ExpertListTable = () => {
     };
 
     const handleUpdateExpertStatus = async (expertId: string, status: number, rejectReason: string = '') => {
+        setIsApproveModalOpen(false);
+        setIsLoading(true);
+
         await updateExpertStatus(expertId, status, rejectReason);
         await fetchExpertsData();
 
-        setIsApproveModalOpen(false);
+        setIsLoading(false);
+
         // setRejectReason('');
         // setSelectedExpert(null);
         // setShowDetails(false);
     };
 
     const handleRejectExpertStatus = async () => {
-        handelCloseRejectModal();
         setIsRejectModalOpen(false);
+        setIsLoading(true);
+        
         await updateExpertStatus(expertApp.expertId, 297, rejectReason);
         await fetchExpertsData();
-
+        
+        handelCloseRejectModal();
         setRejectReason('');
+        setIsLoading(false);
     };
 
     const handleDownload = async () => {
@@ -1096,6 +1109,8 @@ const ExpertListTable = () => {
                     message="전문가 신청을 반려하시겠습니까?"
                     buttonText2="확인"
                 />
+                
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

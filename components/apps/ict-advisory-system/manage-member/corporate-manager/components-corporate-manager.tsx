@@ -17,6 +17,7 @@ import { CompManagerMemberId, DownloadExcelCompManagerRequestDTO, GetCompManager
 import { CompManagers, GetChangeManagerResponse, GetCompManagerResponse } from '@/types/advisorySystem/types';
 import { DataTableColumn } from 'mantine-datatable';
 import { FormField } from '@/components/common/form/FormField';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFilters = {
     name: '',
@@ -51,6 +52,8 @@ const ComponentsCorporateManager = () => {
     const [isResumeManagerModalOpen, setIsResumeManagerModalOpen] = useState(false);
     const [isRejectChangeManagerModalOpen, setIsRejectChangeManagerModalOpen] = useState(false);
     const [isSuspendedManagerModalOpen, setIsSuspendedManagerModalOpen] = useState(false);
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const fetchCompManagersData = async () => {
         let reqDTO: GetCompManagersRequestDTO = {
@@ -216,6 +219,7 @@ const ComponentsCorporateManager = () => {
         setIsChangeManagerModalOpen(false);
         setIsResumeManagerModalOpen(false);
         setIsSuspendedManagerModalOpen(false);
+        setIsLoading(true);
 
         handleConfirmAction(status, message);
 
@@ -225,11 +229,13 @@ const ComponentsCorporateManager = () => {
 
         // setSelectedCompManager(null);
         setRegisterReasonModal(false);
+        setIsLoading(false);
     };
 
     const handleUpdateChangeManagerStatus = async (status: 296 | 297 | 358 | 359, message: string) => {
         setIsChangeManagerModalOpen(false);
         setIsResumeManagerModalOpen(false);
+        setIsLoading(true);
 
         handleConfirmAction(status, message);
         await updateChangeManagerStatus(selectedCompManager?.memberId, status, message);
@@ -238,6 +244,7 @@ const ComponentsCorporateManager = () => {
 
         // setSelectedCompManager(null);
         setRegisterReasonModal(false);
+        setIsLoading(false);
     };
 
     const handleDownload = async () => {
@@ -662,6 +669,8 @@ const ComponentsCorporateManager = () => {
                     message="활동 중지 작업을 진행하시겠습니까?"
                     buttonText2="확인"
                 />
+
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

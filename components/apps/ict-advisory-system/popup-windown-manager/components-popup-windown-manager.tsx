@@ -32,7 +32,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
-
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFilters = {
     title: '',
@@ -94,8 +94,10 @@ const PopupWindownManagerListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    
     const [deleteRow, setDeleteRow] = useState<PopupWindow | null>(null);
-
+    
     const {
         register,
         handleSubmit,
@@ -255,6 +257,9 @@ const PopupWindownManagerListTable = () => {
     };
 
     const createPopupWindow = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
 
@@ -275,17 +280,19 @@ const PopupWindownManagerListTable = () => {
 
         try {
             await postCreatePopupWindow(files, request);
-            setIsCreateModalOpen(false);
-            setModal2(false);
-            handleResetData();
             fetchGetPopupWindow();
         } catch (error) {
             console.error(error);
         }
+
+        handleResetData();
+        setIsLoading(false);
     };
 
     const updatePopupWindow = async () => {
-        
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         let deleteFileIds_refine = deleteFileIds;
 
         if (files.length > 0) {
@@ -317,16 +324,19 @@ const PopupWindownManagerListTable = () => {
 
         try {
             await postUpdatePopupWindow(files, request);
-            setIsUpdateModalOpen(false);
-            setModal2(false);
-            handleResetData();
             fetchGetPopupWindow();
         } catch (error) {
             console.error(error);
         }
+        
+        handleResetData();
+        setIsLoading(false);
     };
 
     const deletePopupWindow = async (row) => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         const request: DeletePopupWindowRequestDTO = {
             popupId: row.popupId,
         };
@@ -337,6 +347,9 @@ const PopupWindownManagerListTable = () => {
         } catch (error) {
             console.error(error);
         }
+
+        handleResetData();
+        setIsLoading(false);
     };
 
     const handleCreateClick = () => {
@@ -360,7 +373,6 @@ const PopupWindownManagerListTable = () => {
     const handleDelete = () => {
         deletePopupWindow(deleteRow);
         fetchGetPopupWindow();
-        setIsDeleteModalOpen(false);
         handleResetData();
     };
 
@@ -794,6 +806,7 @@ const PopupWindownManagerListTable = () => {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={createPopupWindow} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={updatePopupWindow} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );
