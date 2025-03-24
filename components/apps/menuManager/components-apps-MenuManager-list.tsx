@@ -658,11 +658,11 @@ export default function TreeMenu() {
                         <div className="h-full overflow-hidden overflow-y-auto">
                             {/* CMS 메뉴 */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul> */}
-                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu()}</ul>
+                            <ul className="list-none overflow-hidden text-sm">{renderCmsMenu()}</ul>
 
                             {/* <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2> */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu(userMenuTreeData)}</ul> */}
-                            <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu()}</ul>
+                            <ul className="list-none overflow-hidden text-sm">{renderUserMenu()}</ul>
                         </div>
                     </div>
 

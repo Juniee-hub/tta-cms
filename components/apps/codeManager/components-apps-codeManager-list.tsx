@@ -60,6 +60,9 @@ export default function CodeManagerListTable() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
+    console.log('menuDataOriginal =>', menuDataOriginal);
+    console.log('menuData =>', menuData);
+
     const toggleAll = () => {
         setIsAllOpen((prev) => !prev);
     };
@@ -287,6 +290,7 @@ export default function CodeManagerListTable() {
 
     const renderMenu = () => {
         const mappedMenuData = menuData.map(codeMapper);
+        console.log('mappedMenuData  =>', mappedMenuData);
 
         return (
             <div className="mb-2">
