@@ -11,6 +11,7 @@ import { CreateFormButton, ListFormButton } from '@/components/common/button/for
 import { CreateEntrySchema, CreateEntryType } from '@/types/apps/ict-strategy/standard-structure/components-tab2/data-modifier-register/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFormData = {
     levelId: 0,
@@ -50,7 +51,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     const [modelvalueForRegister, setModelvalueForRegister] = useState<number>(0);
 
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
-
+    const [isLoading, setIsLoading] = useState(false);
+    
     // LevelDropDownResponse
     const [level1DropDown, setLevel1DropDown] = useState<any[]>([]);
     const [level2DropDown, setLevel2DropDown] = useState<any[]>([]);
@@ -67,25 +69,26 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     const [level5Value, setLevel5Value] = useState<number | null>(null);
     const [level6Value, setLevel6Value] = useState<number | null>(null);
     const [level7Value, setLevel7Value] = useState<number | null>(null);
-        const {
-            handleSubmit,
-            formState: { errors },
-            setValue,
-            getValues,
-            reset,
-        } = useForm<CreateEntryType>({
-            resolver: zodResolver((CreateEntrySchema as any)),
-            defaultValues: {
-                ...defaultFormData,
-            },
-            mode: 'onSubmit',
-            reValidateMode: 'onSubmit',
-        });
-        console.log(errors)
-        console.log(getValues())
-        const onSubmit = handleSubmit(async (data) => {
-            setIsRegisterModalOpen(true)
-        });
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        getValues,
+        reset,
+    } = useForm<CreateEntryType>({
+        resolver: zodResolver((CreateEntrySchema as any)),
+        defaultValues: {
+            ...defaultFormData,
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+    
+    const onSubmit = handleSubmit(async (data) => {
+        setIsRegisterModalOpen(true)
+    });
+
     const CreateEntry = async () => {
         const request = {
             ...formData,
@@ -107,15 +110,18 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     };
 
     const handleCreateEntry = () => {
+        setIsRegisterModalOpen(false)
+        setIsLoading(true);
+
         try {
             CreateEntry();
+            fetchData();
         } catch (error) {
             console.error('Error creating entry:', error);
         }
-
+        
         setModal(false);
-        setIsRegisterModalOpen(false)
-        fetchData();
+        setIsLoading(false);
     };
 
     const GetModelDropDown = async () => {
@@ -679,6 +685,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                 title="엔트리 등록"
                 message="엔트리 등록을 진행하시겠습니까?"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

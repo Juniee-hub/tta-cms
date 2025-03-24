@@ -10,7 +10,6 @@ import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
 import Papa from 'papaparse';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { z } from 'zod';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
 import TableAIUpdate from '../children-tab2/table-AI-update';
@@ -24,7 +23,6 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } 
 import CheckModal from '@/components/common/modal/check-modal';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { set } from 'lodash';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -168,14 +166,14 @@ const ComponentsTab2 = () => {
     const [techDivName, setTechDivName] = useState<string>('');
     //const [errors, setErrors] = useState<Record<string, string>>({});
     const [errorColor, setErrorColor] = useState<Record<string, string>>({});
-    const [isLoading, setIsLoading] = useState(false);
     // rowNum을 추적하기 위한 state 추가
     const [lastRowNum, setLastRowNum] = useState(0);
     const [rowData, setRowData] = useState<any>();
+
     const [isKeywordLinkDeleteModalOpen, setIsKeywordLinkDeleteModalOpen] = useState(false);
     const [isDataVisualizationModalOpen, setIsDataVisualizationModalOpen] = useState(false);
-
     const [isRowDeleteModalOpen, setIsRowDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [isRow, setIsRow] = useState('');
 
@@ -294,23 +292,29 @@ const ComponentsTab2 = () => {
 
     const handleUpdateViewModel = async () => {
         setIsDataVisualizationModalOpen(false);
+        setIsLoading(true);
+
+        const request = viewModels.map((model) => ({
+            codeId: model.codeId,
+            flag: model.flag,
+        }));
+
         try {
-            const request = viewModels.map((model) => ({
-                codeId: model.codeId,
-                flag: model.flag,
-            }));
             const response = await updateViewModel(request);
             console.log('response api update view model', response);
             fetchViewModels();
         } catch (error) {
             console.error('Failed to update view model:', error);
         }
+
+        setIsLoading(false);
+
     };
 
     const handleDelete = async () => {
         setIsKeywordLinkDeleteModalOpen(false);
-
         if (selectedRows.size === 0) return;
+        setIsLoading(true);
 
         const deleteRequest: DeleteKeywordLinkRequest = {
             keywordLinkIds: Array.from(selectedRows).map((id) => Number(id)), // Convert to number
@@ -319,11 +323,13 @@ const ComponentsTab2 = () => {
         try {
             await deleteKeywordLink(deleteRequest);
             await loadKeywordLinks(); // Reload data
-            setSelectedRows(new Set());
-            setSelectAll(false);
         } catch (error) {
             console.error('Failed to delete:', error);
         }
+
+        setSelectedRows(new Set());
+        setSelectAll(false);
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -485,15 +491,23 @@ const ComponentsTab2 = () => {
 
     const handleDeleteRow = async (rowId: string) => {
         setIsRowDeleteModalOpen(false);
+        setIsLoading(true);
+
         const request: DeleteModelRequest = {
             modelId: Number(rowId),
         };
-        await DeleteModels(request);
-        setData((prevData) => prevData.filter((row) => row.id !== rowId));
-        setNewRowIds((prev) => prev.filter((id) => id !== rowId));
-        fetchGetModels();
+
+        try {
+            await DeleteModels(request);
+            setData((prevData) => prevData.filter((row) => row.id !== rowId));
+            setNewRowIds((prev) => prev.filter((id) => id !== rowId));
+            fetchGetModels();
+        } catch (error) {
+            console.error('Failed to delete model:', error);
+        }
 
         setIsRow('');
+        setIsLoading(false);
     };
 
     const handleCellChange = async (rowIndex: number, columnId: keyof ManageData, value: string) => {

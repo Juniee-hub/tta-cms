@@ -775,7 +775,7 @@ export const useApiPortals = () => {
         return postData<any>(url, data);
     };
     
-    const postUpdateCodeDisplayOrder = async (data: UpdateCodeDisplayOrderRequest): Promise<any> => {
+    const postUpdateCodeDisplayOrder = async (data: UpdateCodeDisplayOrderRequest[]): Promise<any> => {
         const url = `/api/v1/portal/cms/codes/update-code-display-order`
         return postData<any>(url, data);
     };

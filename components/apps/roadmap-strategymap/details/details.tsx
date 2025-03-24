@@ -1,5 +1,4 @@
 'use client';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import RegisterButton from '@/components/common/datatable/register-button';
@@ -23,6 +22,7 @@ import { SearchConditionFilter } from '@/components/common/search/searchtype-fil
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { PreviouslyButton } from '@/components/common/button/form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
+import LoadingDialog from '@/components/common/form/Loading';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -76,9 +76,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [showDialogDetail, setShowDialogDetail] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const [file, setFile] = useState<any>(null);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const [selectedPdfUrl, setSelectedPdfUrl] = useState('');
+    const [file, setFile] = useState<File[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
 
     // Refs
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -108,7 +109,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
+    const [isLoading, setIsLoading] = useState(false);
+    
     // API Hooks
     const { getDetailsRoadmaps, getDetailRoadmap, getRoadmapCodedId, postCreateRoadmapsDetails, postUpdateRoadmapsDetails, postDeleteRoadmapsDetails, RoadmpaPDFViewer, RoadmpaPDFDownload } =
         useApiPortals();
@@ -134,6 +136,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         } else {
             setIsCreateModalOpen(true);
         }
+    }, (error) => {
+        console.log(error);
     });
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -147,9 +151,16 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const handleSetCloseModal = () => {
         setShowDialogDetail(false);
         setTimeout(() => {
-            setFormDataDetails(defaultFormDataDetails);
-            setFile(null);
+            resetFormData();
         }, 200);
+    };
+
+    const resetFormData = () => {
+        setFile([]);
+        setIsEditDetail(false);
+        setFormDataDetails(defaultFormDataDetails);
+        reset(defaultFormDataDetails);
+        setValue('file', []);
     };
 
     // Functions
@@ -248,18 +259,18 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 ...filteredResponse,
             }));
 
+            if (response.fileName) {
+                setFile([{ name: response.fileName, fileId: 1}] as any[]); // default fileId: formdata만들때 처리용
+            }
+            
             reset({
                 masterId: masterId,
                 title: response.title ?? '',
                 subCodeId: response.subCodeId,
                 writer: response.writer ?? '',
                 department: response.department ?? '',
-                file: undefined,
+                file: [],
             });
-
-            if (response.fileName) {
-                setFile({ name: response.fileName } as File);
-            }
 
             setSelectedDate(new Date(response.publishedDate || new Date()));
             setValue('subCodeId', response.subCodeId);
@@ -270,17 +281,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         }
     };
 
-    const resetFormData = () => {
-        setFile(null);
-        setIsEditDetail(false);
-        setFormDataDetails(defaultFormDataDetails);
-        setShowDialogDetail(false);
-    };
-
     const handleRegisterClickDetail = () => {
         setIsEditDetail(false);
-        setFile(null);
-        setValue('file', null as unknown as File | string);
+        setFile([]);
+        setValue('file', []);
         reset(defaultFormDataDetails);
         setFormDataDetails({
             ...defaultFormDataDetails,
@@ -344,39 +348,46 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleDeleteRoadmapsDetail = async () => {
+        setIsDeleteModalOpen(false);
         if (!detailIdDel) return;
+        setIsLoading(true);
+
         try {
             await postDeleteRoadmapsDetails({ detailId: detailIdDel });
-            setIsDeleteModalOpen(false);
-            setShowDialogDetail(false);
-            fetchDetailRoadmaps(pageDetail);
+            await fetchDetailRoadmaps(pageDetail);
         } catch (error) {
             console.error('Error deleting detail:', error);
-            // setShowDialogDetail(false);
         }
+
+        handleSetCloseModal();
+        setIsLoading(false);
     };
 
     const handleCreateDetail = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const reqDTO: RoadmapDetailsCreateDTORequest = formDataDetails;
         try {
             if (file) {
                 console.log('reqDTO', reqDTO);
-                const response = await postCreateRoadmapsDetails(file, reqDTO);
-
+                await postCreateRoadmapsDetails(file, reqDTO);
                 await fetchDetailRoadmaps(pageDetail);
-                setShowDialogDetail(false);
-                setIsCreateModalOpen(false);
             } else {
                 console.error('File is not defined');
             }
-            
         } catch (error) {
             console.error('Error creating detail:', error);
-            // setShowDialogDetail(false);
         }
+
+        handleSetCloseModal();
+        setIsLoading(false);
     };
 
     const handleEditRoadmapsDetail = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const reqDTO = {
             detailId: formDataDetails.detailId,
             title: formDataDetails.title,
@@ -387,47 +398,27 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
         try {
             if (file) {
-                const response = await postUpdateRoadmapsDetails(file, reqDTO);
-
-                setShowDialogDetail(false);
-                fetchDetailRoadmaps(pageDetail);
-                setIsUpdateModalOpen(false);
+                await postUpdateRoadmapsDetails(file, reqDTO);
+                await fetchDetailRoadmaps(pageDetail);
             } else {
                 console.error('File is not defined');
             }
         } catch (error) {
             console.error('Error updating detail:', error);
-            // setShowDialogDetail(false);
         }
+
+        handleSetCloseModal();
+        setIsLoading(false);
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = e.target.files?.[0];
-        if (selectedFile) {
-            const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-
-            if (!allowedTypes.includes(selectedFile.type)) {
-                alert('PDF 또는 DOCX 파일만 업로드 가능합니다.');
-                e.target.value = ''; // Reset file input
-                return;
-            }
-
-            setFile(selectedFile);
-            setValue('file', selectedFile, { shouldValidate: true });
-        }
-    };
-
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
-    };
 
     const handleRemoveFile = () => {
-        setFile(null);
+        setFile([]);
         setFormDataDetails((prev) => ({
             ...prev,
             fileName: null,
         }));
-        setValue('file', null as unknown as File | string);
+        setValue('file', []);
     };
 
     useEffect(() => {
@@ -748,51 +739,22 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     error={errors.department?.message}
                                                     required
                                                 />
-
-                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
-                                                        PDF파일
-                                                        <span className="ml-1 text-red-500">*</span>
-                                                    </label>
-                                                    <div className="flex grow flex-col gap-2">
-                                                        {/* 파일 선택 영역 */}
-                                                        <div className='flex-col grow'>
-                                                            <div className="flex grow gap-2">
-                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                                <input
-                                                                    {...register('file')}
-                                                                    ref={(e) => {
-                                                                        register('file').ref(e);
-                                                                        fileInputRef.current = e;
-                                                                    }}
-                                                                    type="file"
-                                                                    className="hidden"
-                                                                    onChange={handleFileChange}
-                                                                    accept=".pdf, .docx"
-                                                                />
-                                                                <input
-                                                                    type="text"
-                                                                    placeholder="현재 등록된 파일이 없습니다."
-                                                                    value={file ? file.name : formDataDetails?.fileName || '선택된 파일이 없습니다.'}
-                                                                    readOnly
-                                                                    className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
-                                                                />
-                                                                {file && (
-                                                                    <FileDeleteButton
-                                                                    text="삭제"
-                                                                    onClick={() => {
-                                                                        handleRemoveFile();
-                                                                    }}
-                                                                    />
-                                                                )}
-                                                            </div>
-                                                            <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
-                                                                * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
-                                                            </div>
-                                                            {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                    
+                                                <FormField.FileAttachmentForm
+                                                    label="PDF파일"
+                                                    files={file}
+                                                    setFiles={setFile}
+                                                    activeDeleteFile={activeDeleteFile}
+                                                    setActiveDeleteFile={setActiveDeleteFile}
+                                                    handleSetFileDeleteIds={handleRemoveFile}
+                                                    required={true}
+                                                    onlyOneFile={true}
+                                                    accept=".pdf"
+                                                    setValue={setValue}
+                                                    setValueParameterName="file"
+                                                    register={register}
+                                                    error={errors.file?.message}
+                                                />
 
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton type="button" onClick={handleSetCloseModal} text={isEditDetail ? '목록' : '취소'} />
@@ -811,6 +773,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmapsDetail} type="delete" />
+
+                <LoadingDialog isLoading={isLoading} />
             </div>
         </>
     );

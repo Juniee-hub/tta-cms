@@ -32,6 +32,7 @@ import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { CreateCmsSurveyRequestSchema, UpdateCmsSurveyRequestSchema, CreateCmsSurveyItemRequestSchema, UpdateCmsSurveyItemRequestSchema,
     CreateCmsSurveyRequestDTO, UpdateCmsSurveyRequestDTO, CreateCmsSurveyItemRequestDTO, UpdateCmsSurveyItemRequestDTO
  } from '@/types/apps/ict-advisory-system/survey-manager/schema';
+import { DataTableColumn } from 'mantine-datatable';
 
 const respTypeList = {
     // 0: { respTypeNm: '드랍다운', respType: 0 },
@@ -61,7 +62,7 @@ const defaultFormDataForValidation = {
 const defaultFormDataItem: CreateSurveyItemRequestDTO & UpdateSurveyItemRequestDTO = {
     surveyItemId: 0,
     respType: 0,
-    respTypeNm: '',
+    // respTypeNm: '',
     activeFlag: 'Y',
     duplicateRespFlag: 'N',
     itemQuestion: '',
@@ -83,19 +84,19 @@ const ServeyManagerListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [surveysList, setSurveysList] = useState<GetSurveysResponse>([]);
+    const [surveysList, setSurveysList] = useState<Surveys[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [selectedSurveys, setSelectedSurveys] = useState<Surveys | null>(null);
+    const [selectedSurveys, setSelectedSurveys] = useState<GetSurveyResponse | null>(null);
     const [updateSurveyRequest, setUpdateSurveyRequest] = useState<UpdateSurveyRequestDTO>(defaultFormData);
     const [createSurveyRequest, setCreateSurveyRequest] = useState<CreateSurveyRequestDTO>(defaultFormData);
 
     const [pageCopy, setPageCopy] = useState(1);
     const PAGE_SIZES_COPY = [10, 20, 30, 50, 100];
     const [pageSizeCopy, setPageSizeCopy] = useState(PAGE_SIZES_COPY[0]);
-    const [surveysListCopy, setSurveysListCopy] = useState<GetSurveysResponse>([]);
+    const [surveysListCopy, setSurveysListCopy] = useState<Surveys[]>([]);
     const [totalRecordsCopy, setTotalRecordsCopy] = useState(0);
 
-    const [surveyItemsList, setSurveyItemsList] = useState<GetSurveyItemsResponse>([]);
+    const [surveyItemsList, setSurveyItemsList] = useState<SurveyItems[]>([]);
     const [totalRecordsItem, setTotalRecordsItem] = useState(0);
     const PAGE_SIZES_ITEM = [10, 20, 30, 50, 100];
     const [pageSizeItem, setPageSizeItem] = useState(PAGE_SIZES_ITEM[0]);
@@ -146,14 +147,15 @@ const ServeyManagerListTable = () => {
         },
         {
             accessor: 'title',
-            title: <div style={{ textAlign: 'center' }}>설문 제목</div>,
+            title: '설문 제목',
             width: 350,
-            textAlign: 'left',
+            textAlign: 'center',
             render: (row) => (
                 <UnderlineButton
-                    onClick={() => handleClickSurveyDetail(row)}
+                    // onClick={() => handleClickSurveyDetail(row)}
+                    onClick={() => handleClickSurveyManage(row)}
                     text={row.title as ReactNode}
-                    className="cursor-pointer whitespace-pre-wrap break-keep text-blue-500 underline hover:text-blue-700"
+                    className="cursor-pointer whitespace-pre-wrap break-keep text-blue-500 underline hover:text-blue-700 text-left"
                 />
             ),
         },
@@ -182,9 +184,9 @@ const ServeyManagerListTable = () => {
             title: '관리',
             width: 100,
             textAlign: 'center',
-            render: (row) => <EditButton onClick={() => handleClickSurveyManage(row)} text="수정" />,
+            render: (row) => <EditButton onClick={() => handleClickSurveyDetail(row)} text="수정" />,
         },
-    ];
+    ] as DataTableColumn<Surveys>[];
 
     const columns2 = [
         {
@@ -247,7 +249,7 @@ const ServeyManagerListTable = () => {
                 </div>
             ),
         },
-    ];
+    ] as DataTableColumn<SurveyItems>[];
 
     const columns3 = [
         {
@@ -297,7 +299,7 @@ const ServeyManagerListTable = () => {
                 </div>
             ),
         },
-    ];
+    ] as DataTableColumn<Surveys>[];
 
     const {
         handleSubmit: handleSubmitMain,
@@ -377,7 +379,7 @@ const ServeyManagerListTable = () => {
         if (keyword === null) {
             setSurveySearchTypeCopy(null);
         } else {
-            reqDTO[searchType] = keyword;
+            reqDTO[searchType as keyof GetSurveysRequestDTO] = keyword;
         }
 
         try {
@@ -626,12 +628,12 @@ const ServeyManagerListTable = () => {
 
     const handleSurveyItemOrderUp = async (row: SurveyItems) => {
         await updateSurveyItemOrderUp(row.surveyItemId);
-        await fetchSurveyItems(selectedSurveys.surveyId);
+        await fetchSurveyItems(selectedSurveys?.surveyId || 0);
     };
 
     const handleSurveyItemOrderDown = async (row: SurveyItems) => {
         await updateSurveyItemOrderDown(row.surveyItemId);
-        await fetchSurveyItems(selectedSurveys.surveyId);
+        await fetchSurveyItems(selectedSurveys?.surveyId || 0);
     };
 
     const handleClickSurveyItemDetail = async (row: SurveyItems) => {
@@ -653,7 +655,7 @@ const ServeyManagerListTable = () => {
     const handleUpdateSurveyItem = async () => {
         setIsSurveryItemUpdateModalOpen(false);
         await updateSurveyItem();
-        await fetchSurveyItems(selectedSurveys.surveyId);
+        await fetchSurveyItems(selectedSurveys?.surveyId || 0);
         handleCloseSurveyItemDetail();
     };
 
@@ -690,7 +692,7 @@ const ServeyManagerListTable = () => {
     const handleCreateSurveyItem = async () => {
         setIsSurveryItemCreateModalOpen(false);
         await createSurveyItem();
-        await fetchSurveyItems(selectedSurveys.surveyId);
+        await fetchSurveyItems(selectedSurveys?.surveyId || 0);
         handleCloseCreateSurveyItem();
     };
 
@@ -726,7 +728,7 @@ const ServeyManagerListTable = () => {
     }, [pageSizeCopy]);
 
     useEffect(() => {
-        fetchSurveyItems(selectedSurveys?.surveyId);
+        fetchSurveyItems(selectedSurveys?.surveyId || 0);
     }, [pageItem]);
 
     return (
@@ -1190,7 +1192,7 @@ const ServeyManagerListTable = () => {
                                                             <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                                 <select
                                                                     className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                                    value={surveySearchTypeCopy}
+                                                                    value={surveySearchTypeCopy || ''}
                                                                     onChange={(e) => setSurveySearchTypeCopy(e.target.value)}
                                                                 >
                                                                     {cols.map((col, i) => (
@@ -1227,7 +1229,6 @@ const ServeyManagerListTable = () => {
                                                             </div>
                                                             <div className="w-full">
                                                                 <DataTableWrapper
-                                                                    className="w-full"
                                                                     columns={columns3}
                                                                     data={surveysListCopy}
                                                                     totalRecords={totalRecordsCopy}

@@ -8,7 +8,6 @@ import { useApiPortals } from '@/services/icts';
 import { ClassificationLevelsResponse } from '@/types/icts/types';
 import { getClassificationLevelsRequest, updateClassificationRequest } from '@/types/parameters';
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
-import { z } from 'zod';
 import {
     ClassificationLevelsResponseSchema,
     ClassificationLevelsResponseType,
@@ -21,7 +20,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
-
+import LoadingDialog from '@/components/common/form/Loading';
 
 type HierarchyLevelsProps = {
     setOpenCalssify: (value: boolean) => void;
@@ -77,8 +76,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     const [isAddItemModalOpen, setIsAddItemModalOpen] = useState(false);
     const [isUpdateClassificationModalOpen, setIsUpdateClassificationModalOpen] = useState(false);
     const [isDeleteItemModalOpen, setIsDeleteItemModalOpen] = useState(false);
-    let deleteItem = {} as ClassificationLevelsResponseWithChildren;
+    const [isLoading, setIsLoading] = useState(false);
 
+    let deleteItem = {} as ClassificationLevelsResponseWithChildren;
     const {
         handleSubmit,
         formState: { errors },
@@ -131,6 +131,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
     const handleUpdateClassification = async () => {
         setIsUpdateClassificationModalOpen(false);
+        setIsLoading(true);
 
         // 하위 항목이 있는 경우 isClassification을 'N'으로 설정하고
         // 임시 ID를 null로 변경하는 함수
@@ -177,6 +178,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         setClassificationLevelsWithChildren([]);
         setClassificationLevels([]);
         setSelectedCell(DefaultCell);
+
+        setIsLoading(false);
     };
 
     const handleDeleteClassification = (item: ClassificationLevelsResponseWithChildren) => {
@@ -371,6 +374,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
     const addNewItem = async () => {
         setIsAddItemModalOpen(false);
+        setIsLoading(true);
 
         const newItem: ClassificationLevelsResponseWithChildren = {
             modelId: modelId,
@@ -427,9 +431,13 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         setNewItemIsClassification('N');
         setIsAddItemModal(false);
         setSelectedParentId(null);
+        setIsLoading(false);
     };
 
     const handleUpdateCell = () => {
+        setIsUpdateItemModalOpen(false);
+        setIsLoading(true);
+
         setClassificationLevelsWithChildren((prev) => {
             const updateInChildren = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
                 return items.map((item) => {
@@ -456,8 +464,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             prev.map((item) => (item.levelId === selectedCell.levelId ? { ...item, name: selectedCell.name, isClassification: selectedCell.isClassification as 'Y' | 'N' } : item))
         );
         reset();
-        setIsUpdateItemModalOpen(false);
         setIsModalOpen(false);
+        setIsLoading(false);
     };
 
     const [movedItemId, setMovedItemId] = useState<string | null>(null);
@@ -678,21 +686,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                     error={errors.name?.message}
                                                     required
                                                 />
-                                                
-                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                    <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
-                                                    <div className="flex flex-col items-start">
-                                                        <input
-                                                            type="text"
-                                                            className={`form-input  ${errors.name?.message ? '!border-red-500' : ''}`}
-                                                            value={selectedCell.name}
-                                                            onChange={(e) => {
-                                                                setSelectedCell({ ...selectedCell, name: e.target.value }), setValue('name', e.target.value, { shouldValidate: true });
-                                                            }}
-                                                        />
-                                                        {errors.name?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.name.message}</span>}
-                                                    </div>
-                                                </div> */}
 
                                                 <FormField.Radio
                                                     label="분류 항목 여부"
@@ -701,49 +694,11 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                         { label: '예', value: 'Y' },
                                                         { label: '아니오', value: 'N' },
                                                     ]}  
-                                                    value={selectedCell.isClassification}
+                                                    value={selectedCell.isClassification as 'Y' | 'N'}
                                                     onChange={(value) => setSelectedCell({ ...selectedCell, isClassification: value as 'Y' | 'N' })}
                                                     readOnly={selectedCell.haveChildren}
                                                 />
 
-
-                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                    <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
-                                                    <div>
-                                                        <div className="flex gap-5">
-                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                                <input
-                                                                    type="radio"
-                                                                    name="classification"
-                                                                    value="Y"
-                                                                    checked={selectedCell.isClassification === 'Y'}
-                                                                    onChange={(e) => {
-                                                                        setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' }),
-                                                                            setValue('isClassification', e.target.value as 'Y' | 'N', { shouldValidate: true });
-                                                                    }}
-                                                                    className="mr-2"
-                                                                    disabled={selectedCell.haveChildren}
-                                                                />
-                                                                예
-                                                            </label>
-                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                                <input
-                                                                    type="radio"
-                                                                    name="classification"
-                                                                    value="N"
-                                                                    checked={selectedCell.isClassification === 'N' || selectedCell.haveChildren}
-                                                                    onChange={(e) => {
-                                                                        setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' }),
-                                                                            setValue('isClassification', e.target.value as 'Y' | 'N', { shouldValidate: true });
-                                                                    }}
-                                                                    className="mr-2"
-                                                                    disabled={selectedCell.haveChildren}
-                                                                />
-                                                                아니오
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div> */}
                                                 {selectedCell.haveChildren ? <div className="-mt-4 text-center text-sm text-red-500">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div> : null}
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton
@@ -811,31 +766,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                         value: item.id,
                                                     }))}
                                                 />
-                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                    <label htmlFor="parentLevel" className="w-24 shrink-0 sm:w-32">
-                                                        상위 레벨
-                                                    </label>
-                                                    <div className="flex w-full flex-col items-start">
-                                                        <select
-                                                            id="parentLevel"
-                                                            className={`form-select ${errors.upLevelId?.message ? 'border !border-red-500' : ''}`}
-                                                            value={selectedParentId ?? ''}
-                                                            onChange={(e) => {
-                                                                setSelectedParentId(Number(e.target.value)), setValue('upLevelId', Number(e.target.value), { shouldValidate: true });
-                                                            }}
-                                                        >
-                                                            <option value="" hidden={true}>
-                                                                상위 레벨을 선택하세요
-                                                            </option>
-                                                            {getPreviousLevelItems().map((item) => (
-                                                                <option key={item.id} value={item.id}>
-                                                                    {item.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        {errors.upLevelId?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.upLevelId.message}</span>}
-                                                    </div>
-                                                </div> */}
 
                                                 <FormField.Input
                                                     label="항목 이름"
@@ -850,22 +780,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                     required
                                                 />
 
-                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                    <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
-                                                    <div className="flex w-full flex-col items-start">
-                                                        <input
-                                                            type="text"
-                                                            className={`form-input ${errors.name?.message ? 'border !border-red-500' : ''}`}
-                                                            placeholder="새 항목 이름 입력"
-                                                            value={newItemName}
-                                                            onChange={(e) => {
-                                                                setNewItemName(e.target.value), setValue('name', e.target.value, { shouldValidate: true });
-                                                            }}
-                                                        />
-                                                        {errors.name?.message && <span className="mt-1 justify-start text-sm text-red-500">{errors.name.message}</span>}
-                                                    </div>
-                                                </div> */}
-
                                                 <FormField.Radio
                                                     label="분류 항목 여부"
                                                     name="isClassification"
@@ -876,36 +790,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                     value={newItemIsClassification}
                                                     onChange={(value) => setNewItemIsClassification(value as 'Y' | 'N')}
                                                 />
-
-                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                    <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
-                                                    <div>
-                                                        <div className="flex gap-5">
-                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                                <input
-                                                                    type="radio"
-                                                                    name="classification"
-                                                                    value="Y"
-                                                                    checked={newItemIsClassification === 'Y'}
-                                                                    onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
-                                                                    className="tta-radio mr-2"
-                                                                />
-                                                                예
-                                                            </label>
-                                                            <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
-                                                                <input
-                                                                    type="radio"
-                                                                    name="classification"
-                                                                    value="N"
-                                                                    checked={newItemIsClassification === 'N'}
-                                                                    onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
-                                                                    className="tta-radio mr-2"
-                                                                />
-                                                                아니오
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div> */}
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton
@@ -943,6 +827,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             <CheckModal isOpen={isUpdateClassificationModalOpen} onClose={() => setIsUpdateClassificationModalOpen(false)} onConfirm={handleUpdateClassification} type="update" />
 
             <CheckModal isOpen={isDeleteItemModalOpen} onClose={() => setIsDeleteItemModalOpen(false)} onConfirm={handleDeleteItem} type="delete" />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

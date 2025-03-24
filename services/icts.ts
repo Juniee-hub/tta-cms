@@ -232,12 +232,12 @@ export const useApiPortals = () => {
         return postData<DeleteResponse>('/api/v1/strategy/cms/utilizationmaps/delete-utilizationmap', data);
     };
 
-    const postCreateRoadmapsDetails = async (file: File, reqDTO: RoadmapDetailsCreateDTORequest): Promise<any> => {
+    const postCreateRoadmapsDetails = async (file: File | File[], reqDTO: RoadmapDetailsCreateDTORequest): Promise<any> => {
         const formData = createFormData(file, reqDTO, "file");
         return postData<any>('/api/v1/strategy/cms/roadmaps/details/create-detail', formData, 'multipart/form-data');
     };
 
-    const postUpdateRoadmapsDetails = async (file: File, reqDTO: RoadmapDetailsUpdateDTORequest): Promise<any> => {
+    const postUpdateRoadmapsDetails = async (file: File | File[], reqDTO: RoadmapDetailsUpdateDTORequest): Promise<any> => {
         const formData = createFormData(file, reqDTO, "file");
         return postData<any>('/api/v1/strategy/cms/roadmaps/details/update-detail', formData, 'multipart/form-data');
     };
@@ -473,12 +473,12 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/surveys/create-survey-detail', request);
     };
 
-    const postCreateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailCreateDTORequest): Promise<any> => {
+    const postCreateDetailUtilizationmaps = async (file: File | File[], reqDTO: UtilizationmapsDetailCreateDTORequest): Promise<any> => {
         const formData = createFormData(file, reqDTO, "file");
         return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/create-detail', formData, 'multipart/form-data');
     };
 
-    const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
+    const postUpdateDetailUtilizationmaps = async (file: File | File[], reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
         const formData = createFormData(file, reqDTO, "file");
         return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
     };

@@ -1,5 +1,5 @@
 'use client';
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -12,7 +12,7 @@ import { CreateCmsUtilizationmapSchema, CreateCmsUtilizationmapType, UpdateCmsUt
 import { CodeIdResponse, UtilizationmapResponse, Utilizationmaps } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -20,7 +20,7 @@ import { useSelector } from 'react-redux';
 
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
-
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface UtilizationmapsRequestDTO {
     title: string;
@@ -98,6 +98,7 @@ const UtilizationMap = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -206,56 +207,72 @@ const UtilizationMap = () => {
     };
 
     const handleEditUtilizationmaps = async () => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
+        const request = {
+            masterId: formData.masterId,
+            mainCodeId: formData.mainCodeId,
+            title: formData.title,
+            publishedDate: formData.publishedDate,
+            activeFlag: formData.activeFlag,
+        };
+
         try {
-            const response = await postUpdateUtilizationmaps({
-                masterId: formData.masterId,
-                mainCodeId: formData.mainCodeId,
-                title: formData.title,
-                publishedDate: formData.publishedDate,
-                activeFlag: formData.activeFlag,
-            });
-            setIsEdit(false);
-            handleResetForm();
-            setShowDialog(false);
-            setIsUpdateModalOpen(false);
-            fetchUtilizationmaps(page);
+            await postUpdateUtilizationmaps(request);
+            await fetchUtilizationmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
         }
+        
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleCreate = async () => {
+
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
+        const request = {
+            masterCategory: 24,
+            mainCodeId: formData.mainCodeId,
+            title: formData.title,
+            publishedDate: formData.publishedDate,
+            activeFlag: formData.activeFlag,
+        };
+
         try {
-            const response = await postCreateUtilizationmaps({
-                masterCategory: 24,
-                mainCodeId: formData.mainCodeId,
-                title: formData.title,
-                publishedDate: formData.publishedDate,
-                activeFlag: formData.activeFlag,
-            });
-            console.log('Banner created without user details:', response);
-            setShowDialog(false);
-            handleResetForm();
-            fetchUtilizationmaps(page);
-            setIsCreateModalOpen(false);
+            await postCreateUtilizationmaps(request);
+            await fetchUtilizationmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
-            setShowDialog(false);
         }
+
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleDeleteUtilizationmaps = async () => {
+        
+        setIsDeleteModalOpen(false);
         if (!masterIdDel) return;
+        setIsLoading(true);
+
+        const request = {
+            masterId: masterIdDel,
+        };
+
         try {
-            const response = await postDeleteUtilizationmaps({ masterId: masterIdDel });
+            await postDeleteUtilizationmaps(request);
             await fetchUtilizationmaps(page);
-            setIsDeleteModalOpen(false);
-            setShowDialog(false);
-            handleResetForm();
-            return response;
         } catch (error) {
             console.error('Error deleting roadmap:', error);
         }
+
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     useEffect(() => {
@@ -560,6 +577,8 @@ const UtilizationMap = () => {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditUtilizationmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteUtilizationmaps} type="delete" />
+
+                <LoadingDialog isLoading={isLoading} />
             </div>
         </>
     );

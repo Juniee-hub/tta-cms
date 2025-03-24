@@ -105,6 +105,7 @@ interface FileAttachmentFormProps {
     setFiles: (files: any[]) => void;
     register?: any;
     setValue?: UseFormSetValue<any>;
+    setValueParameterName?: string;
     setActiveDeleteFile?: (active: boolean) => void;
     activeDeleteFile?: boolean;
     handleSetFileDeleteIds?: (fileId: number) => void;
@@ -636,6 +637,7 @@ export const FormField = {
         files,
         setFiles,
         setValue,
+        setValueParameterName = 'files',
         register,
         setActiveDeleteFile,
         handleSetFileDeleteIds,
@@ -669,10 +671,10 @@ export const FormField = {
                     setFiles([selectedFiles[0]]);
                     if (register || setValue) {
                         if (register) {
-                            register('files').onChange(e);
+                            register(setValueParameterName).onChange(e);
                         }
                         if (setValue) {
-                            setValue('files', [selectedFiles[0]]);
+                            setValue(setValueParameterName, [selectedFiles[0]]);
                         }
                     }
                 } else {
@@ -681,10 +683,10 @@ export const FormField = {
                     setFiles([...files, ...newFiles]);
                     if (register || setValue) {
                         if (register) {
-                            register('files').onChange(e);
+                            register(setValueParameterName).onChange(e);
                         }
                         if (setValue) {
-                            setValue('files', [...files, ...newFiles]);
+                            setValue(setValueParameterName, [...files, ...newFiles]);
                         }
                     }
                 }
@@ -701,7 +703,7 @@ export const FormField = {
         const handleRemoveFile = (indexToRemove: number) => {
             setFiles([...files.filter((_, index) => index !== indexToRemove)]);
             if (setValue) {
-                setValue('files', [...files.filter((_, index) => index !== indexToRemove)]);
+                setValue(setValueParameterName, [...files.filter((_, index) => index !== indexToRemove)]);
             }
             if (files.length - 1 === 0) {
                 if (setActiveDeleteFile) {

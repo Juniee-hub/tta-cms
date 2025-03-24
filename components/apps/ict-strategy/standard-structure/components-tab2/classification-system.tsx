@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Select from 'react-select';
 import { useApiPortals } from '@/services/icts';
 import { ModelDropDownResponse, LevelDropDownResponse, LevelEntrysResponse, CodeIdFusionResponse } from '@/types/icts/types';
-import { UpdateEntryRequest, UpdateLevelEntrysDisplayOrderRequest } from '@/types/parameters';
+import { DeleteEntryRequest, UpdateEntryRequest, UpdateLevelEntrysDisplayOrderRequest } from '@/types/parameters';
 import { z } from 'zod';
 import { UpdateEntrySchema, UpdateEntryType } from '@/types/apps/ict-strategy/standard-structure/components-tab2/classification-system/schema';
 import DataTableWrapper from '@/components/common/datatable/data-table';
@@ -18,6 +18,7 @@ import { CreateFormButton, SecondaryFormButton } from '@/components/common/butto
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import CheckModal from '@/components/common/modal/check-modal';
+import LoadingDialog from '@/components/common/form/Loading';
 
 type LevelEntry = {
     entryId: number;
@@ -82,6 +83,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [modelvalueForRegister, setModelvalueForRegister] = useState<number>(0);
     const [level1DropDown, setLevel1DropDown] = useState<LevelDropDownResponse>([]);
@@ -123,20 +125,29 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const handleDeleteRow = async (row: LevelEntry) => {
         
         setIsDeleteModalOpen(false);
+        setIsLoading(true);
 
-        const response = await deleteEntry({
+        const request: DeleteEntryRequest = {
             entryId: row.entryId,
-        });
+        };
 
-        GetLevelEntrys(levelvalue);
+        try {
+            await deleteEntry(request);
+            GetLevelEntrys(levelvalue);
+        } catch (error) {
+            console.error('Failed to delete entry:', error);
+        }
+
+        setIsLoading(false);
     };
 
     const handleUpdateEntry = async (row: LevelEntry) => {
         setIsUpdateModalOpen(false);
 
         const currentRecord = recordsData.find((record) => record.entryId === row.entryId);
-
         if (!currentRecord) return;
+
+        setIsLoading(true);
 
         let fusionServiceValue = currentRecord.fusionService;
         if (mainCodeList && mainCodeList.length > 0 && typeof currentRecord.fusionService === 'string' && isNaN(Number(currentRecord.fusionService))) {
@@ -162,12 +173,16 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             fusionService: fusionServiceValue,
         };
 
-        const response = await updateEntry(request);
-        console.log('response api update entry', response);
-        if (response) {
-            reset();
+        try {
+            const response = await updateEntry(request);
+            console.log('response api update entry', response);
             GetLevelEntrys(levelvalue);
+        } catch (error) {
+            console.error('Failed to update entry:', error);
         }
+
+        reset();
+        setIsLoading(false);
     };
 
     const swapRows = async (index1: number, index2: number) => {
@@ -1063,6 +1078,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleUpdateEntry(rowData)} type="update" />
 
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={() => handleDeleteRow(rowData)} type="delete" />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

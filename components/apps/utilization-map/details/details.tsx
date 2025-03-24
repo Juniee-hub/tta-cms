@@ -1,15 +1,12 @@
 'use client';
 
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
-import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import { TextFilter } from '@/components/common/search/text-filter';
 import IconDownload from '@/components/icon/icon-download';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
@@ -24,8 +21,7 @@ import { CodeIdResponse, UtilizationmapDetailResponse, UtilizationmapsDetails } 
 import { RoadmapsDetailsRequest, UtilizationmapRequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -34,6 +30,7 @@ import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-ti
 import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import { PreviouslyButton } from '@/components/common/button/form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -77,8 +74,9 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [selectedPdfUrl, setSelectedPdfUrl] = useState<string | null>(null);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
-    const [file, setFile] = useState<any>(null);
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [file, setFile] = useState<File[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+
     const masterId = parseInt(params.id.split('-')[0]);
 
     const [utilizationmapsData, setUtilizationmapsData] = useState({
@@ -119,6 +117,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -141,6 +140,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         } else {
             setIsCreateModalOpen(true);
         }
+    }, (error) => {
+        console.log(error);
     });
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -241,33 +242,13 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         router.back();
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = e.target.files?.[0];
-        if (selectedFile) {
-            const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-
-            if (!allowedTypes.includes(selectedFile.type)) {
-                alert('PDF 또는 DOCX 파일만 업로드 가능합니다.');
-                e.target.value = ''; // Reset file input
-                return;
-            }
-
-            setFile(selectedFile);
-            setValue('file', selectedFile, { shouldValidate: true });
-        }
-    };
-
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
-    };
-
     const handleRemoveFile = () => {
-        setFile(null);
+        setFile([]);
         setDetailFormData((prev) => ({
             ...prev,
             fileName: null,
         }));
-        setValue('file', null as unknown as File | string);
+        setValue('file', []);
     };
 
     const openEditDialogDetail = async (row: any) => {
@@ -281,7 +262,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             }));
 
             if (data.fileName) {
-                setFile({ name: data.fileName } as File);
+                setFile([{ name: data.fileName, fileId: 1}] as any[]); // default fileId: formdata만들때 처리용
             }
 
             reset({
@@ -291,7 +272,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                 subCodeId: data.subCodeId,
                 writer: data.writer ?? '',
                 department: data.department ?? '',
-                file: undefined,
+                file: [],
             });
 
             setIsEditDetail(true);
@@ -303,8 +284,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleRegisterClickDetail = () => {
-        setFile(null);
-        setValue('file', null as unknown as File | string);
+        setFile([]);
+        setValue('file', []);
         reset(defaultDetailFormData);
         setDetailFormData({
             ...defaultDetailFormData,
@@ -316,6 +297,10 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleCreateDetailsUtilizationmaps = async () => {
+        
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const reqDTO = {
             masterId: masterId,
             title: detailFormData.title,
@@ -326,18 +311,20 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
         try {
             await postCreateDetailUtilizationmaps(file, reqDTO);
-
             await fetchDetails(page);
-            setIsCreateModalOpen(false);
-            setShowDialogDetail(false);
-            setFile(null);
         } catch (error) {
             console.error('Error creating details:', error);
         }
 
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleUpdateDetailsUtilizationmaps = async () => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const reqDTO = {
             detailId: detailFormData.detailId,
             title: detailFormData.title,
@@ -348,30 +335,29 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
         try {
             await postUpdateDetailUtilizationmaps(file, reqDTO);
-            
             await fetchDetails(page);
-            setIsUpdateModalOpen(false);
-            setShowDialogDetail(false);
-            setFile(null);
         } catch (error) {
             console.error('Error updating details:', error);
         }
 
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleDeleteDetailsUtilizationmaps = async () => {
+        setIsDeleteModalOpen(false);
         if (!detailIdDel) return;
-        setFile(null);
+        setIsLoading(true);
 
         try {
             await deleteDetailsUtilizationmaps({ detailId: detailIdDel });
             await fetchDetails(page);
-            setShowDialogDetail(false);
-            setIsDeleteModalOpen(false);
-            fetchDetails(page);
         } catch (error) {
             console.error('Error deleting details:', error);
         }
+
+        handleCloseModal();
+        setIsLoading(false);
     };
 
     const handleDownloadClick = async (detailId: number) => {
@@ -425,14 +411,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         setShowDialogDetail(false);
         setTimeout(() => {
             handleResetForm();
-            setFile(null);
+            setFile([]);
         }, 200);
     };
 
     const handleResetForm = () => {
         setDetailFormData(defaultDetailFormData);
-        setFile(null);
-        setValue('file', null as unknown as File | string);
+        setFile([]);
+        setValue('file', []);
         reset(defaultDetailFormData);
         setIsEditDetail(false);
     };
@@ -774,50 +760,21 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                 required
                                             />
 
-                                            <div className="mb-4 items-start justify-between gap-4 sm:flex">
-                                                <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
-                                                    PDF파일
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="flex grow flex-col gap-2">
-                                                    {/* 파일 선택 영역 */}
-                                                    <div className='flex-col grow'>
-                                                        <div className="flex grow gap-2">
-                                                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                            <input
-                                                                {...register('file')}
-                                                                ref={(e) => {
-                                                                    register('file').ref(e);
-                                                                    fileInputRef.current = e;
-                                                                }}
-                                                                type="file"
-                                                                className="hidden"
-                                                                onChange={handleFileChange}
-                                                                accept=".pdf, .docx"
-                                                            />
-                                                            <input
-                                                                type="text"
-                                                                placeholder="현재 등록된 파일이 없습니다."
-                                                                value={file ? file.name : detailFormData?.fileName || '선택된 파일이 없습니다.'}
-                                                                readOnly
-                                                                className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
-                                                            />
-                                                        {file && (
-                                                            <FileDeleteButton
-                                                            text="삭제"
-                                                            onClick={() => {
-                                                                handleRemoveFile();
-                                                            }}
-                                                            />
-                                                        )}
-                                                        </div>
-                                                    </div>
-                                                    <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
-                                                        * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
-                                                    </div>
-                                                    {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
-                                                </div>
-                                            </div>
+                                            <FormField.FileAttachmentForm
+                                                label="PDF파일"
+                                                files={file}
+                                                setFiles={setFile}
+                                                activeDeleteFile={activeDeleteFile}
+                                                setActiveDeleteFile={setActiveDeleteFile}
+                                                handleSetFileDeleteIds={handleRemoveFile}
+                                                required={true}
+                                                onlyOneFile={true}
+                                                accept=".pdf"
+                                                setValue={setValue}
+                                                setValueParameterName="file"
+                                                register={register}
+                                                error={errors.file?.message}
+                                            />
 
                                             <div className="mt-4 flex justify-end gap-2">
                                                 <ListFormButton type="button" 
@@ -837,6 +794,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetailsUtilizationmaps} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateDetailsUtilizationmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteDetailsUtilizationmaps} type="delete" />
+
+                <LoadingDialog isLoading={isLoading} />
             </div>
         </>
     );

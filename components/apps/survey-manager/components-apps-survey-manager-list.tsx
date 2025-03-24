@@ -20,6 +20,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFormData = {
     surveyId: 0,
@@ -102,6 +103,7 @@ const SurveyManager = () => {
 
     const [isCreateDetailModalOpen, setIsCreateDetailModalOpen] = useState<boolean>(false);
     const [isUpdateDetailModalOpen, setIsUpdateDetailModalOpen] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -119,18 +121,14 @@ const SurveyManager = () => {
         if (viewer) {
             if (isEdit) {
                 setIsUpdateDetailModalOpen(true);
-                console.log('1, isUpdateDetailModalOpen');
             } else {
                 setIsCreateDetailModalOpen(true);
-                console.log('2, isCreateDetailModalOpen');
             }
         } else {
             if (isEdit) {
                 setIsUpdateModalOpen(true);
-                console.log('3, isUpdateModalOpen');
             } else {
                 setIsCreateModalOpen(true);
-                console.log('4, isCreateModalOpen');
             }
         }
     });
@@ -214,6 +212,9 @@ const SurveyManager = () => {
     };
 
     const handleCreateSurvey = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const request = {
             category: category,
             activeFlag: formData.activeFlag,
@@ -222,20 +223,20 @@ const SurveyManager = () => {
         };
 
         try {
-            const response = await postCreateSurvey(request);
-
+            await postCreateSurvey(request);
             fetchSurveyData(page);
-            setFormData(defaultFormData);
-            setCategory(defaultFormData.category);
-            setShowDialog(false);
-            setIsCreateModalOpen(false);
         } catch (error) {
             console.error('Error creating survey:', error);
         }
+
+        handleCancelSurvey();
+        setIsLoading(false);
     };
 
     const handleUpdateSurvey = async () => {
         setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const request = {
             surveyId: surveyId,
             category: category ? category : formData.category,
@@ -245,29 +246,34 @@ const SurveyManager = () => {
         };
 
         try {
-            const response = await postUpdateSurvey(request);
+            await postUpdateSurvey(request);
 
             fetchSurveyData(page);
-            setShowDialog(false);
-            setFormData(defaultFormData);
         } catch (error) {
             console.error('Error update survey details:', error);
         }
+
+        handleCancelSurvey();
+        setIsLoading(false);
     };
 
     const handleDeleteSurvey = async () => {
         setIsDeleteModalOpen(false);
         if (!surveyIdDel) return;
-        try {
-            const response = await postDeleteSurvey({
-                surveyId: surveyIdDel,
-            });
+        setIsLoading(true);
 
-            setIsDeleteModalOpen(false);
+        const request = {
+            surveyId: surveyIdDel,
+        };
+
+        try {
+            await postDeleteSurvey(request);
             fetchSurveyData(page);
-            setFormData(defaultFormData);
         } catch (error) {
             console.error('Error delete survey details:', error);
+        } finally {
+            setFormData(defaultFormData);
+            setIsLoading(false);
         }
     };
 
@@ -277,7 +283,6 @@ const SurveyManager = () => {
             setFormData(defaultFormData);
             setCategory(defaultFormData.category);
             setIsEdit(false);
-            fetchSurveyData(page);
             reset(defaultFormData);
         }, 200);
     };
@@ -300,13 +305,6 @@ const SurveyManager = () => {
     const openAddDialog = () => {
         setIsEdit(false);
         setShowDialog(true);
-    };
-    const handleChangeActiveFlag = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            activeFlag: value === '사용' ? 'Y' : 'N',
-        }));
     };
 
     useEffect(() => {
@@ -378,6 +376,13 @@ const SurveyManager = () => {
     };
 
     const handleUpdateDetailSurvey = async () => {
+        if (isCreateDetailModalOpen) {
+            setIsCreateDetailModalOpen(false);
+        } else {
+            setIsUpdateDetailModalOpen(false);
+        }
+        setIsLoading(true);
+
         try {
             let currentDeletedOptionIds = [...deletedOptionIdList];
 
@@ -425,7 +430,7 @@ const SurveyManager = () => {
                 questions: surveyUpdateDetails,
             };
 
-            const response = await postUpdateSurveyDetail({
+            await postUpdateSurveyDetail({
                 updateList: updateList,
                 deletedOptionIdList: currentDeletedOptionIds,
                 deletedQuestionIdList: deletedQuestionIdList,
@@ -433,17 +438,9 @@ const SurveyManager = () => {
         } catch (error) {
             console.error('Error update survey details:', error);
         }
-
-        if (isCreateDetailModalOpen) {
-            setIsCreateDetailModalOpen(false);
-        } else {
-            setIsUpdateDetailModalOpen(false);
-        }
-        setViewer(false);
-        setIsEdit(false);
-        setSurveyDetail(defaultSurveyDetail);
-        setDeletedOptionIdList([]);
-        setDeletedQuestionIdList([]);
+        
+        handleCloseView();
+        setIsLoading(false);
     };
 
     const handleAnswerChange = (questionNum: number, answerIndex: number, value: string) => {
@@ -684,12 +681,12 @@ const SurveyManager = () => {
             textAlign: 'center',
             render: (row: SurveysItem) => (
                 <UnderlineButton 
-                className="text-left"
-                onClick={() => {
-                    handleViewClick(row);
-                    row.activeFlag === 'N' && setIsEdit(true);
-                }}
-                text={row.surveyName}
+                    className="whitespace-nowrap break-keep text-left"
+                    onClick={() => {
+                        handleViewClick(row);
+                        row.activeFlag === 'N' && setIsEdit(true);
+                    }}
+                    text={row.surveyName}
                 />
             ),
         },
@@ -1384,6 +1381,8 @@ const SurveyManager = () => {
 
                 <CheckModal isOpen={isCreateDetailModalOpen} onClose={() => setIsCreateDetailModalOpen(false)} onConfirm={handleUpdateDetailSurvey} type="create" />
                 <CheckModal isOpen={isUpdateDetailModalOpen} onClose={() => setIsUpdateDetailModalOpen(false)} onConfirm={handleUpdateDetailSurvey} type="update" />
+
+                <LoadingDialog isLoading={isLoading} />
             </div>
         </>
     );

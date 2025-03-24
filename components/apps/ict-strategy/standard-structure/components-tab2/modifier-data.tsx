@@ -3,7 +3,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import React, { useEffect, useState } from 'react';
 import ClassificationSystem from './classification-system';
 import { useApiPortals } from '@/services/icts';
-import { UpdateEntryRequest } from '@/types/parameters';
+import { DeleteEntryRequest, UpdateEntryRequest } from '@/types/parameters';
 import { CodeIdFusionResponse, LevelDropDownResponse, ModelDropDownResponse } from '@/types/icts/types';
 import { UpdateEntrySchema, UpdateEntryType } from '@/types/apps/ict-strategy/standard-structure/components-tab2/modifier-data/schema';
 import DataTableWrapper from '@/components/common/datatable/data-table';
@@ -14,7 +14,7 @@ import CheckModal from '@/components/common/modal/check-modal';
 import { SearchFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CLIENT_RENEG_WINDOW } from 'tls';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFormData = {
     levelId: 0,
@@ -80,6 +80,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [rowData, setRowData] = useState<EntryData>();
 
@@ -97,8 +98,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
-    console.log(errors);
-    console.log(getValues());
+    
     const onSubmit = handleSubmit(async (data) => {
         setIsUpdateModalOpen(true);
     });
@@ -119,18 +119,20 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         setSearch(key); // Update the search state
     };
 
-    const handleUpdateModalOpen = (row: EntryData) => {
-        setRowData(row);
-        setIsUpdateModalOpen(true);
-    };
+    // const handleUpdateModalOpen = (row: EntryData) => {
+    //     setRowData(row);
+    //     setIsUpdateModalOpen(true);
+    // };
 
-    const handleDeleteModalOpen = (row: EntryData) => {
-        setRowData(row);
-        setIsDeleteModalOpen(true);
-    };
+    // const handleDeleteModalOpen = (row: EntryData) => {
+    //     setRowData(row);
+    //     setIsDeleteModalOpen(true);
+    // };
 
     const handleUpdateEntry = async (row: EntryData) => {
         setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const currentRecord = recordsData.find((record: EntryData) => record.entryId === row.entryId);
 
         if (!currentRecord) return;
@@ -158,10 +160,16 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             acceptedYear: cleanValue(currentRecord.acceptedYear),
             fusionService: fusionServiceValue,
         };
+        
+        try {
+            await updateEntry(request);
+            handleSearch(search);
+        } catch (error) {
+            console.error('Failed to update entry:', error);
+        }
 
-        const response = await updateEntry(request);
-        handleSearch(search);
         setRowData(undefined);
+        setIsLoading(false);
     };
 
     const handleBackCurrent = () => {
@@ -170,12 +178,21 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
 
     const handleDeleteEntry = async (row: EntryData) => {
         setIsDeleteModalOpen(false);
-        const response = await deleteEntry({
+        setIsLoading(true);
+
+        const request: DeleteEntryRequest = {
             entryId: row.entryId,
-        });
-        console.log('response api delete entry', response);
-        handleSearch(search);
+        };
+
+        try {
+            await deleteEntry(request);
+            handleSearch(search);
+        } catch (error) {
+            console.error('Failed to delete entry:', error);
+        }
+
         setRowData(undefined);
+        setIsLoading(false);
     };
 
     const fetchFusionCodeList = async () => {
@@ -662,6 +679,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleUpdateEntry(rowData)} type="update" />
 
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={() => handleDeleteEntry(rowData)} type="delete" />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

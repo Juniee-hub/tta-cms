@@ -28,20 +28,67 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
     }
 
     const getYaxisMax = () => {
-        const data = seriesData();
-        if (!data || data.length === 0) return undefined;
+        let maxVal = 0;
         
-        const maxVal = Math.max(...data.filter(val => val !== null));
+        // 객체 형태 데이터인 경우
+        const firstItem = stats[0];
+        if (firstItem && typeof firstItem === 'object' && Object.keys(firstItem).length > 2) {
+            // 모든 카테고리(시리즈)에서 최대값 찾기
+            const allValues = stats.flatMap((stat: any) => 
+                Object.entries(stat)
+                    .filter(([key]) => key !== 'date')
+                    .map(([_, value]) => typeof value === 'number' ? value : 0)
+            );
+            
+            maxVal = Math.max(...allValues.filter(val => val !== null && !isNaN(val) && val !== undefined));
+        } else if (series.length > 0) {
+            // 여러 시리즈가 있는 경우
+            if (Array.isArray(series[0])) {
+                // 1차원 배열 시리즈
+                const maxValues = series.map(seriesData => 
+                    Math.max(...seriesData.filter((val: any) => val !== null && !isNaN(val) && val !== undefined))
+                );
+                maxVal = Math.max(...maxValues);
+            } else if (Array.isArray(series) && series.some(s => s.data)) {
+                // 객체 형태 시리즈 (ApexCharts 형식)
+                const maxValues = series.map(s => 
+                    Array.isArray(s.data) 
+                        ? Math.max(...s.data.filter((val: any) => val !== null && !isNaN(val) && val !== undefined))
+                        : 0
+                );
+                maxVal = Math.max(...maxValues);
+            } else {
+                // 단일 시리즈
+                maxVal = Math.max(...series.filter(val => val !== null && !isNaN(val) && val !== undefined));
+            }
+        } else {
+            // 기본 데이터 형식
+            const data = seriesData();
+            if (!data || data.length === 0) return undefined;
+            
+            if (Array.isArray(data)) {
+                maxVal = Math.max(...data.filter(val => val !== null && !isNaN(val) && val !== undefined));
+            }
+        }
+        
+        if (maxVal === 0) return 10; // 모든 값이 0인 경우 기본값 10 설정
+        
         const ceilMaxVal = Math.ceil(maxVal);
         
-        // 최대값에 따른 눈금 단위 설정 (정수 단위로 계산)
+        // 최대값에 따른 눈금 단위 설정
         if (maxVal <= 30) {
             // 올림된 최대값이 홀수면 +1, 짝수면 +2
             const addValue = ceilMaxVal % 2 === 0 ? 2 : 1;
             return ceilMaxVal + addValue;
-        } else {
-            // 30 초과인 경우 10단위로 올림
+        } else if (maxVal <= 100) {
+            // 30~100 범위는 10단위로 올림
             return Math.ceil(maxVal / 10) * 10;
+        } else if (maxVal <= 1000) {
+            // 100~1000 범위는 50단위로 올림
+            return Math.ceil(maxVal / 50) * 50;
+        } else {
+            // 1000 초과는 100단위로 올림
+            return Math.ceil(maxVal / 100) * 100;
         }
     };
 

@@ -78,13 +78,12 @@ const TopManagerListTable = () => {
 
     const handleUpdateMaster = async () => {
         setModal3(false);
-
         if (!AfterMaster) return;
-
         setIsLoading(true);
 
         try {
             const requestData = {
+                oldMasterLoginId: loginId,
                 newMasterLoginId: ChangeId,
             };
             await postChangeMaster(requestData);

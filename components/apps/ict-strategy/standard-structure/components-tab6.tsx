@@ -10,6 +10,8 @@ import { CreateMaintenanceRequest } from '@/types/parameters';
 import { CreateFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { convertKoreanDateToISO } from '@/components/common/datepicker/UTC-to-KTC';
+import LoadingDialog from '@/components/common/form/Loading';
+
 const minuteOptions = Array.from({ length: 60 }, (_, i) => ({
     value: i.toString().padStart(2, '0'),
     label: i.toString().padStart(2, '0'),
@@ -30,6 +32,7 @@ const ComponentsTab6 = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [formData, setFormData] = useState<CreateMaintenanceRequest>(defaultFormData);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const { postCreateMaintenance } = useApiPortals();
 
@@ -59,9 +62,10 @@ const ComponentsTab6 = () => {
         }));
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
 
         setIsRegisterModalOpen(false);
+        setIsLoading(true);
 
         let startDateString = convertKoreanDateToISO(formData.startDate);
 
@@ -74,12 +78,13 @@ const ComponentsTab6 = () => {
         };
 
         try {
-            postCreateMaintenance(request);
+            await postCreateMaintenance(request);
         } catch (error) {
             console.error(error);
         }
 
         setFormData(defaultFormData);
+        setIsLoading(false);
     };
 
     return (
@@ -241,6 +246,8 @@ const ComponentsTab6 = () => {
                 title="점검 등록"
                 message="점검 등록을 진행하시겠습니까?"
             />
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

@@ -170,10 +170,10 @@ export default function CodeManagerListTable() {
         try {
             const payload = {
                 codeId: parseInt(codeId),
-                upCodeId: upCodeId ? parseInt(upCodeId) : 0,
-                codeName: codeName,
+                // upCodeId: upCodeId ? parseInt(upCodeId) : 0,
+                codeNameKr: codeName,
                 activeFlag: activeFlag,
-                displayOrder: parseInt(displayOrder),
+                // displayOrder: parseInt(displayOrder),
             };
 
             const response = await postUpdateCode(payload);

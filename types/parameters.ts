@@ -769,6 +769,7 @@ interface OptionDetail {
 }
 
 export interface ChangeMasterRequest {
+    oldMasterLoginId: string;
     newMasterLoginId: string;
 }
 
@@ -934,10 +935,10 @@ export interface CreateCodeRequest {
 }
 
 export interface UpdateCodeRequest {
-    upCodeId: number;
+    // upCodeId: number;
+    codeId: number;
     codeNameKr: string;
     activeFlag: string;
-    codeId: number;
 }
 
 export interface UpdateCodeDisplayOrderRequest {

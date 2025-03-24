@@ -11,6 +11,7 @@ import { ModalCloseButton } from '@/components/common/title/modal-title';
 import CheckModal from '@/components/common/modal/check-modal';
 import { GetCodesRequest } from '@/types/parameters';
 import MenuList from '../menuManager/menuList';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Code {
     codeId: number;
@@ -56,6 +57,7 @@ export default function CodeManagerICT() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const toggleAll = () => {
         setIsAllOpen((prev) => !prev);
@@ -132,7 +134,9 @@ export default function CodeManagerICT() {
     };
 
     const handleCreateMenu = async () => {
+        setIsCreateModalOpen(false);
         if (!selectedMenu) return;
+        setIsLoading(true);
 
         try {
             const payload = {
@@ -148,19 +152,22 @@ export default function CodeManagerICT() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
     };
 
     const handleUpdateMenu = async () => {
+        setIsUpdateModalOpen(false);
         if (!selectedMenu) return;
+        setIsLoading(true);
 
         try {
             const payload = {
                 codeId: parseInt(codeId),
-                upCodeId: upCodeId ? parseInt(upCodeId) : 0,
-                codeName: codeName,
+                // upCodeId: upCodeId ? parseInt(upCodeId) : 0,
+                codeNameKr: codeName,
                 activeFlag: activeFlag,
-                displayOrder: parseInt(displayOrder),
+                // displayOrder: parseInt(displayOrder),
             };
 
             const response = await postUpdateCode(payload);
@@ -170,10 +177,14 @@ export default function CodeManagerICT() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
     };
 
     const handleDeleteMenu = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
         try {
             const payload = {
                 codeId: selectedMenu?.codeId || 0,
@@ -186,6 +197,7 @@ export default function CodeManagerICT() {
             console.error('Error:', error);
         } finally {
             resetData();
+            setIsLoading(false);
         }
         setSelectedMenu(null);
     };
@@ -198,73 +210,8 @@ export default function CodeManagerICT() {
         setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId });
     };
 
-    // 최하위 항목인지 확인
-    // const isLeafNode = (code: Code) => {
-    //     return !code.subCodes || code.subCodes.length === 0;
-    // };
-
-    // 순서 변경 가능한 항목인지 확인
-    // const isOrderChangeable = (code: Code, codes: Code[]) => {
-    //     // 같은 상위 코드를 가진 항목들 찾기
-    //     const siblings = codes.filter(c =>
-    //         c.upCodeId === code.upCodeId &&
-    //         c.codeLevel === code.codeLevel
-    //     );
-
-    //     // 2개 이상의 형제 항목이 있는지 확인
-    //     if (siblings.length < 2) return false;
-
-    //     // 모든 형제 항목의 displayOrder가 같은지 확인
-    //     const allSameDisplayOrder = siblings.every(sibling => sibling.displayOrder === siblings[0].displayOrder);
-
-    //     // displayOrder가 모두 같으면 순서 변경 불가
-    //     return !allSameDisplayOrder;
-    // };
-
-    // 같은 레벨의 이전/다음 항목 찾기
-    // const findSiblings = (code: Code, codes: Code[]): { prev: Code | null; next: Code | null } => {
-    //     const siblings = codes.filter(c =>
-    //         c.upCodeId === code.upCodeId
-    //     );
-
-    //     siblings.sort((a, b) => a.displayOrder - b.displayOrder);
-
-    //     const currentIndex = siblings.findIndex(c => c.codeId === code.codeId);
-
-    //     return {
-    //         prev: currentIndex > 0 ? siblings[currentIndex - 1] : null,
-    //         next: currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null
-    //     };
-    // };
-
     // displayOrder 변경 처리
-    // const handleUpdateDisplayOrder = async (code: Code, direction: 'up' | 'down') => {
-    //     const { prev, next } = findSiblings(code, menuDataOriginal);
-    //     const targetCode = direction === 'up' ? prev : next;
-
-    //     if (!targetCode) return;
-
-    //     const request = [
-    //         {
-    //             codeId: code.codeId,
-    //             displayOrder: targetCode.displayOrder,
-    //         },
-    //         {
-    //             codeId: targetCode.codeId,
-    //             displayOrder: code.displayOrder,
-    //         }
-    //     ];
-
-    //     try {
-    //         await postUpdateCodeDisplayOrder(request);
-    //         fetchMenuData();
-    //     } catch (error) {
-    //         console.error('Error updating display order:', error);
-    //     }
-    // };
-
-    // displayOrder 변경 처리
-    const handleUpdateDisplayOrder = async (menuItem: MenuItem, direction: 'up' | 'down') => {
+    const handleUpdateDisplayOrder = async (menuItem: any, direction: 'up' | 'down') => {
         // codeData 메뉴에서 찾기
         const targetCode = menuDataOriginal.find((m) => m.codeId === menuItem.id);
 
@@ -354,55 +301,6 @@ export default function CodeManagerICT() {
             </div>
         );
     };
-
-    // const renderMenu = (codes: Code[]) =>
-    //     codes.map((code) => (
-    //         <li key={code.codeId} className="">
-    //             <div
-    //                 className="flex cursor-pointer items-center rounded p-1 hover:bg-gray-200"
-    //                 onClick={(e) => {
-    //                     e.stopPropagation();
-    //                     handleSelectMenu(code);
-    //                 }}
-    //             >
-    //                 {isOrderChangeable(code, menuDataOriginal) && (
-    //                     <div className="flex mr-2">
-    //                         <button
-    //                             className="text-gray-500 hover:text-gray-700"
-    //                             onClick={(e) => {
-    //                                 e.stopPropagation();
-    //                                 handleUpdateDisplayOrder(code, 'up');
-    //                             }}
-    //                         >
-    //                             ↑
-    //                         </button>
-    //                         <button
-    //                             className="px-1 text-gray-500 hover:text-gray-700"
-    //                             onClick={(e) => {
-    //                                 e.stopPropagation();
-    //                                 handleUpdateDisplayOrder(code, 'down');
-    //                             }}
-    //                         >
-    //                             ↓
-    //                         </button>
-    //                     </div>
-    //                 )}
-    //                 {code.subCodes && code.subCodes.length > 0 && (
-    //                     <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-    //                         {openSections[code.codeId] ? '-' : '+'}
-    //                     </span>
-    //                 )}
-    //                 <span className={code.activeFlag === 'N' ? 'text-gray-400' : ''}>
-    //                     {code.codeName}
-    //                 </span>
-    //             </div>
-    //             {openSections[code.codeId] && code.subCodes && code.subCodes.length > 0 && (
-    //                 <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-    //                     {renderMenu(code.subCodes)}
-    //                 </ul>
-    //             )}
-    //         </li>
-    //     ));
 
     return (
         <div className="panel mt-0">
@@ -562,6 +460,8 @@ export default function CodeManagerICT() {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
+                    
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

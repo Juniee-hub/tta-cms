@@ -22,6 +22,7 @@ import { useSelector } from 'react-redux';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { useRouter } from 'next/navigation';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface RoadmapRequestDTO {
     masterId?: number; // Optional for create, required for update
@@ -85,6 +86,7 @@ const RoadmapStrategyMapList = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         handleSubmit,
@@ -229,7 +231,6 @@ const RoadmapStrategyMapList = () => {
         fetchMainCodeList();
     }, [page, pageSize]);
 
-    // const handleEditClick = async (masterId: number, roadmapData?: Roadmap) => {
     const handleEditClick = async (masterId: number) => {
         const roadmapData = await HandleRoadmap(masterId);
         setIsEdit(true);
@@ -247,7 +248,7 @@ const RoadmapStrategyMapList = () => {
         });
 
         if (data.imageName) {
-            setFile({ name: data.imageName } as File); // Fake File object để hiển thị
+            setFile({ name: data.imageName } as File);
         }
 
         reset({
@@ -263,6 +264,9 @@ const RoadmapStrategyMapList = () => {
     };
 
     const handleEditRoadmaps = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
         const updateDTO = {
             ...formData,
             masterId: formData.masterId || 0,
@@ -270,19 +274,19 @@ const RoadmapStrategyMapList = () => {
         };
         try {
             if (file) {
-                const response = await postUpdateRoadmaps(file, updateDTO);
-                setIsEdit(false);
-                fetchRoadmaps(page);
-                setShowDialog(false);
-                setIsUpdateModalOpen(false);
+                await postUpdateRoadmaps(file, updateDTO);
+                await fetchRoadmaps(page);
             } else {
                 console.error('File is not defined');
             }
         } catch (error) {
             console.error('Error updating banner:', error);
-            // setShowDialog(false);
         }
+
+        closeModal();
+        setIsLoading(false);
     };
+    
     const handleRegisterClick = () => {
         setFile(null);
         const defaultPublishedDate = new Date().toISOString();
@@ -305,35 +309,41 @@ const RoadmapStrategyMapList = () => {
     };
 
     const handleCreate = async () => {
+
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
         const { masterId, fileDeleteFlag, ...createDTO } = formData; // Omit update-specific fields
 
         try {
             if (file) {
-                const response = await postCreateRoadmaps(file, createDTO);
-
-                setShowDialog(false);
-                setIsCreateModalOpen(false);
+                await postCreateRoadmaps(file, createDTO);
                 await fetchRoadmaps(page);
             } else {
                 console.error('File is not defined');
             }
         } catch (error) {
             console.error('Error creating banner:', error);
-            // setShowDialog(false);
         }
+
+        closeModal();
+        setIsLoading(false);
     };
 
     const handleDeleteRoadmaps = async () => {
+        setIsDeleteModalOpen(false);
         if (!masterIdDel) return;
+        setIsLoading(true);
+
         try {
-            const response = await postDeleteRoadmaps({ masterId: masterIdDel });
-            setShowDialog(false);
-            setIsDeleteModalOpen(false);
+            await postDeleteRoadmaps({ masterId: masterIdDel });
             await fetchRoadmaps(page);
-            return response;
         } catch (error) {
             console.error('Error deleting roadmap:', error);
         }
+
+        closeModal();
+        setIsLoading(false);
     };
 
     const handleRowClick = (row: Roadmaps) => {
@@ -633,7 +643,7 @@ const RoadmapStrategyMapList = () => {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmaps} type="delete" />
 
-                
+                <LoadingDialog isLoading={isLoading} /> 
             </div>
         </>
     );
