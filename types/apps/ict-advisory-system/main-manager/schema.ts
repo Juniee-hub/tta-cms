@@ -13,7 +13,7 @@ export const CreateCmsMainSchema = z.object({
         .min(1, '구분은 필수 입력값입니다')
         .refine((val) => val !== null, { message: '구분은 필수 입력값입니다.' }),
     
-    subType: z.string().optional(),
+    // subType: z.string().optional(),
     
     displayOrder: z.number()
         .min(1, '표출 순서는 1보다 작을 수 없습니다.')
@@ -59,7 +59,7 @@ export const UpdateCmsMainSchema = z.object({
         .min(1, '구분은 필수 입력값입니다.')
         .refine((val) => val !== null, { message: '구분은 필수 입력값입니다.' }),
     
-    subType: z.string().optional(),
+    // subType: z.string().optional(),
     
     displayOrder: z.number()
         .min(1, '표출 순서는 1보다 작을 수 없습니다.')
