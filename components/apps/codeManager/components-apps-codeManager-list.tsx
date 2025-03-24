@@ -162,7 +162,7 @@ export default function CodeManagerListTable() {
 
     const handleUpdateMenu = async () => {
         setIsUpdateModalOpen(false);
-        
+
         if (!selectedMenu) return;
 
         setIsLoading(true);
@@ -312,8 +312,8 @@ export default function CodeManagerListTable() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="w-[440px] border-r border-gray-300 py-6 pl-1 pr-6">
-                        <div className="flex items-center justify-end py-2">
+                    <div className="w-[440px] border-r border-gray-300 pb-6 pr-6">
+                        <div className="flex items-center justify-end pb-2">
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
                         <div className="h-full overflow-hidden overflow-y-auto">
@@ -323,7 +323,7 @@ export default function CodeManagerListTable() {
 
                     <div className="max-h-full flex-1 overflow-y-auto">
                         {selectedMenu ? (
-                            <div className="flex-1 px-6">
+                            <div className="flex-1">
                                 <RegisterButton
                                     text="하위 코드 등록"
                                     onClick={() => {
@@ -384,7 +384,7 @@ export default function CodeManagerListTable() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex-1 px-6">
+                            <div className="flex-1 pl-6">
                                 <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
                                     <p className="text-lg font-medium">업데이트할 코드를 선택해주세요.</p>
                                 </div>
