@@ -449,6 +449,11 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postDeleteCnsutScedules = async (request: CnsutRsltRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/schedules/delete-schedule`;
+        return postData<any>(url, request);
+    };
+
     const postCreateCnsutMng = async (reqDTO: CreateCnsutMngRequestDTO, file?: File): Promise<any> => {
         // Create FormData
         const formData = new FormData();
@@ -1344,6 +1349,7 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutMng,
         postGetCnsutScedules,
         postUpdateCnsutScedules,
+        postDeleteCnsutScedules,
         postCreateCnsutMng,
         postUpdateCnsutMng,
         postGetCnsutResult,

@@ -30,6 +30,11 @@ export const CreateCmsScheduleSchema = z.object({
     place: z.string().min(1, '장소는 필수 입력값입니다').max(300, '장소는 300자를 초과할 수 없습니다'),
 
     expertId: z.preprocess((val) => (typeof val === 'string' ? Number(val) : val), z.number().min(1, '전문가 ID는 필수 입력값입니다')),
+    
+    potShowFlag: z
+        .string()
+        .min(1, '표출여부는 필수 입력값입니다')
+        .refine((val) => val === 'Y' || val === 'N', {message: '표출여부는 Y 또는 N 값만 허용합니다'}),
 });
 
 export type CreateCmsScheduleType = z.infer<typeof CreateCmsScheduleSchema>;

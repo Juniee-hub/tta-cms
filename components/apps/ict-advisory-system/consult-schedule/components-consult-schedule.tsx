@@ -13,7 +13,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
-import { EditButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -28,6 +28,7 @@ import {
     GetSchedulesRequestDTO,
     GetSchedulesStatisticsRequestDTO,
     GetSelectCompCnstListRequestDTO,
+    UpdateCnsutSchedulesRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { CnstComps, CnsutApps, GetSchedulesStatisticsResponse, RecognizedExperts, Schedules, SchedulesDetail, SelectCompCnsts, TotalExperts } from '@/types/advisorySystem/types';
 import { CreateCmsScheduleSchema, CreateCmsScheduleType } from '@/types/apps/ict-advisory-system/consult-schedule/schema';
@@ -56,6 +57,7 @@ const ConsultScheduleListTable = () => {
     const [modal4, setModal4] = useState(false); // 기업 선택, 수정필요
     const [modal5, setModal5] = useState(false); // 기업 자문 신청 주제 선택
     const [viewList, setViewList] = useState(false);
+    const [isEdit, setIsEdit] = useState(false);
 
     const [events, setEvents] = useState<any>([]);
     const [page, setPage] = useState(1);
@@ -110,6 +112,7 @@ const ConsultScheduleListTable = () => {
         launchFlag: 'N',
         place: '',
         expertId: 0,
+        potShowFlag: 'N',
     });
 
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -150,6 +153,8 @@ const ConsultScheduleListTable = () => {
         postGetSchedulesStatistics,
         postSchedulesDownloadPDF,
         postSchedulesDownloadExcel,
+        postUpdateCnsutSchedules,
+        postDeleteCnsutSchedules,
     } = useApiAdvisorySystem();
 
     const CompCols = [{ accessor: 'compName', title: '기업이름' }];
@@ -170,6 +175,11 @@ const ConsultScheduleListTable = () => {
     const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
     const [calendarKey, setCalendarKey] = useState(0);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deleteSchedule, setDeleteSchedule] = useState<number>(0);
+    const [deleteCnsut, setDeleteCnsut] = useState<number>(0);
+
     const [isLoading, setIsLoading] = useState(false);
 
     const [isSubmitted, setIsSubmitted] = useState(false);
@@ -482,6 +492,24 @@ const ConsultScheduleListTable = () => {
         setModal(false);
     };
 
+    const handleDeleteSchedule = async () => {
+        // await postDeleteCnsutSchedules(
+        //     {
+        //         cnsutId: deleteCnsut,
+        //         scheduleId: deleteSchedule,
+        //     }
+        // );
+        if (viewList) {
+            await fetchSchedulesListData();
+        } else {
+            await fetchSchedulesData();
+            await fetchSchedulesDetailData(selectedDate?.toISOString().split('T')[0] || '');
+        }
+        setIsDeleteModalOpen(false);
+        setDeleteCnsut(0);
+        setDeleteSchedule(0);
+    };
+
     const handleChangeCnsutSchedule = (field, value) => {
         setCnsutSchedule((prev) => ({
             ...prev,
@@ -516,6 +544,7 @@ const ConsultScheduleListTable = () => {
             launchFlag: 'N',
             place: '',
             expertId: 0,
+            potShowFlag: 'N',
         });
         reset();
         setModal(true);
@@ -700,6 +729,28 @@ const ConsultScheduleListTable = () => {
             width: 150,
             textAlign: 'center',
         },
+        {
+            accessor: 'potShowFlag',
+            title: '표출여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setDeleteCnsut(row.scheduleId);
+                        setDeleteSchedule(row.scheduleId);
+                        setIsDeleteModalOpen(true);
+                    }} />
+                    <EditButton text="수정" onClick={() => {}} />
+                </div>
+            ),
+        },
     ] as DataTableColumn<Schedules>[];
 
     const columns2 = [
@@ -852,6 +903,22 @@ const ConsultScheduleListTable = () => {
         //     width: 100,
         //     textAlign: 'center',
         // },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setDeleteCnsut(row.scheduleId);
+                        setDeleteSchedule(row.scheduleId);
+                        setIsDeleteModalOpen(true);
+                    }} />
+                    <EditButton text="수정" onClick={() => {}} />
+                </div>
+            ),
+        },
     ] as DataTableColumn<SchedulesDetail>[];
 
     return (
@@ -938,7 +1005,7 @@ const ConsultScheduleListTable = () => {
                         <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
                         <CreateFormButton
                             type="button"
-                            text="자문 일정 추가"
+                            text="자문일정 추가"
                             onClick={() => {
                                 handleInitCnsutSchedule();
                             }}
@@ -1014,7 +1081,7 @@ const ConsultScheduleListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[80rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton
                                         handleCloseModal={() => {
                                             setModal2(false);
@@ -1090,10 +1157,9 @@ const ConsultScheduleListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleCreateCancelSchedule} />
-                                    <ModalTitle title="자문 일정 추가" />
+                                    <ModalTitle title={isEdit ? '자문일정 수정' : '자문일정 추가'} />
                                     <>
                                         <div className="pt-4">
-                                            {/* <h1 className="mb-6 text-center text-2xl font-bold">자문 일정 추가</h1> */}
                                             <form onSubmit={onSubmit}>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input
@@ -1260,7 +1326,7 @@ const ConsultScheduleListTable = () => {
                                                     maxLength={100}
                                                 />
 
-                                                <div className="mb-8 items-start justify-between gap-5 sm:flex md:gap-4">
+                                                <div className="mb-0 items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input
                                                         label="전문가"
                                                         id="expertName"
@@ -1280,6 +1346,23 @@ const ConsultScheduleListTable = () => {
                                                         // disabled={!selectCompCnst}
                                                     />
                                                 </div>
+
+                                                <FormField.Radio
+                                                    label="표출여부"
+                                                    name="potShowFlag"
+                                                    options={[
+                                                        { label: '표출', value: 'Y' },
+                                                        { label: '미표출', value: 'N' },
+                                                    ]}
+                                                    value={cnsutSchedule.potShowFlag as 'Y' | 'N'}
+                                                    onChange={(value) => {
+                                                        setCnsutSchedule((prev) => ({ ...prev, potShowFlag: value }));
+                                                        setValue('potShowFlag', value);
+                                                    }}
+                                                    required
+                                                    error={errors.potShowFlag?.message}
+                                                />
+
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton type="button" onClick={handleCreateCancelSchedule} />
                                                     <CreateFormButton type="submit" onClick={() => setIsSubmitted(true)} />
@@ -1563,7 +1646,8 @@ const ConsultScheduleListTable = () => {
             </Transition>
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSchedule} type="create" />
-
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => {}} type="update" />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteSchedule} type="delete" />
             <LoadingDialog isLoading={isLoading} />
         </div>
     );

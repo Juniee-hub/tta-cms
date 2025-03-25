@@ -126,6 +126,7 @@ export interface CreateScheduleRequestDTO {
     launchFlag: string;
     place: string;
     expertId: number;
+    potShowFlag: string;
 }
 
 export interface UpdateScheduleRequestDTO {
@@ -177,9 +178,9 @@ export interface UpdateCnsutStatusRequestDTO {
     status: number;
     rejectReason: string | null;
 }
-export interface UpdateCnsutSchedulesRequestDTO {
+export interface UpdateCnsutSchedulesRequestDTO extends CreateScheduleRequestDTO {
     scheduleId: number;
-    progressStatus: number;
+    // progressStatus: number;
 }
 
 export interface CreateCnsutMngRequestDTO {
