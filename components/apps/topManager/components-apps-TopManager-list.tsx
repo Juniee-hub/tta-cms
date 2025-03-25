@@ -8,13 +8,14 @@ import { SearchConditionFilter } from '@/components/common/search/searchtype-fil
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
-import { MasterInfo, UserInfo } from '@/types/portals/types';
+import { MasterInfo, StaffInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import LoadingDialog from '@/components/common/form/Loading';
+import { ButtonFilter } from '@/components/common/search/button-filter';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -22,9 +23,15 @@ const cols = [
     { accessor: 'position', title: '직위' },
 ];
 
+const buttonOptions = [
+    { accessor: 'Y', title: '최고관리자 제외' },
+    { accessor: 'N', title: '최고관리자 포함' },
+];
+
 const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
+    excludeMaster: 'Y',
 };
 
 let fixedFilters = defaultFilters;
@@ -36,28 +43,26 @@ const TopManagerListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<MasterInfo[]>([]);
-    const [users, setUsers] = useState<UserInfo[]>([]);
+    const [users, setUsers] = useState<StaffInfo[]>([]);
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
     const [errorModal, setErrorModal] = useState(false);
     const [totalUserRecords, setTotalUserRecords] = useState(0);
     const pageSizeUser = 10;
-    const [loginId, setLoginId] = useState('');
-    const [ChangeId, setChangeId] = useState('');
+    const [previousAdminId, setPreviousAdminId] = useState('');
+    const [newAdminId, setNewAdminId] = useState('');
 
     const [filters, setFilters] = useState(defaultFilters);
 
     const [isLoading, setIsLoading] = useState(false);
 
-    const { postMasterInfos, postUserInfos, postChangeMaster } = useApiPortals();
+    const { postMasterInfos, postChangeMaster, postGetStaffInfos } = useApiPortals();
 
     const fetchMasterInfos = async () => {
         try {
             const res = await postMasterInfos();
             setRecordsData(res);
-            setTotalRecords(res.length);
         } catch (error) {
             console.error(error);
         }
@@ -67,10 +72,10 @@ const TopManagerListTable = () => {
         const requestData = {
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
-            ttaStaffFlag: 'Y',
+            excludeMaster: fixedFilters.excludeMaster,
         };
 
-        const response = await postUserInfos(requestData, page - 1, pageSizeUser);
+        const response = await postGetStaffInfos(requestData, page - 1, pageSizeUser);
 
         setUsers(response.content);
         setTotalUserRecords(response.totalElements);
@@ -83,8 +88,8 @@ const TopManagerListTable = () => {
 
         try {
             const requestData = {
-                oldMasterLoginId: loginId,
-                newMasterLoginId: ChangeId,
+                oldMasterLoginId: previousAdminId,
+                newMasterLoginId: newAdminId,
             };
             await postChangeMaster(requestData);
             toast({ title: '최고관리자 변경이 완료되었습니다.' });
@@ -94,7 +99,8 @@ const TopManagerListTable = () => {
 
         setModal2(false);
         setIsLoading(false);
-        
+        setPreviousAdminId('');
+        setNewAdminId('');
     };
 
     const handleCloseModal2 = () => {
@@ -102,6 +108,8 @@ const TopManagerListTable = () => {
 
         setTimeout(() => {
             setSelectedUsers([]);
+            setPreviousAdminId('');
+            setNewAdminId('');
         }, 200);
     };
 
@@ -109,8 +117,9 @@ const TopManagerListTable = () => {
     const [selectedUsers, setSelectedUsers] = useState<{ loginId: string; department: string; position: string }[]>([]);
     const [BeforeMaster, BeforeMasterName] = useState<string>('');
     const [AfterMaster, AfterMasterName] = useState<string>('');
-    const handleCheckboxChange = (user: UserInfo) => {
-        setChangeId(user.loginId);
+
+    const handleCheckboxChange = (user: StaffInfo) => {
+        setNewAdminId(user.loginId);
         setSelectedUsers((prevSelectedUsers) => {
             const isAlreadySelected = prevSelectedUsers.some((item) => item.loginId === user.loginId);
 
@@ -138,7 +147,7 @@ const TopManagerListTable = () => {
 
     useEffect(() => {
         fetchUserData(page);
-    }, [page]);
+    }, [page, fixedFilters.excludeMaster]);
 
     useEffect(() => {
         setPage(1);
@@ -156,6 +165,7 @@ const TopManagerListTable = () => {
         fixedFilters = {
             keyword: filters.keyword,
             searchType: filters.searchType,
+            excludeMaster: filters.excludeMaster,
         };
 
         if (page === 1) {
@@ -174,6 +184,7 @@ const TopManagerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
+        fixedFilters.excludeMaster = 'Y';
         setPage(1);
         fetchUserData(1);
     };
@@ -201,9 +212,11 @@ const TopManagerListTable = () => {
                     <EditButton
                         text="변경"
                         onClick={() => {
-                            setModal2(true);
-                            setLoginId(record.loginId);
+                            setPreviousAdminId(record.loginId);
                             BeforeMasterName(record.name);
+                            filters.excludeMaster = 'Y';
+                            fixedFilters.excludeMaster = 'Y';
+                            setModal2(true);
                         }}
                     />
                 </div>
@@ -217,10 +230,16 @@ const TopManagerListTable = () => {
             title: '선택',
             width: 75,
             textAlign: 'center',
-            render: (record: UserInfo) => (
+            render: (record: StaffInfo) => (
                 <div className="flex items-center justify-center">
                     <label className="tta-checkbox -mt-5 ml-2">
-                        <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
+                        <input
+                            type="checkbox"
+                            checked={selectedUsers.some((item) => item.loginId === record.loginId)}
+                            onChange={() => handleCheckboxChange(record)}
+                            disabled={previousAdminId === record.loginId}
+                            className="form-checkbox"
+                        />
                         <span className="tta-checkbox--checkmark"></span>
                     </label>
                 </div>
@@ -237,7 +256,7 @@ const TopManagerListTable = () => {
             title: '이름',
             width: 150,
             textAlign: 'center',
-            render: (record: UserInfo) => {
+            render: (record: StaffInfo) => {
                 return (
                     <div className="whitespace-nowrap break-keep">
                         <span>{record.name}</span>
@@ -250,7 +269,7 @@ const TopManagerListTable = () => {
             title: 'ID',
             width: 150,
             textAlign: 'center',
-            render: (record: UserInfo) => {
+            render: (record: StaffInfo) => {
                 return (
                     <div className="whitespace-nowrap break-keep">
                         <span>{record.loginId}</span>
@@ -263,7 +282,7 @@ const TopManagerListTable = () => {
             title: '부서',
             width: 150,
             textAlign: 'center',
-            render: (record: UserInfo) => {
+            render: (record: StaffInfo) => {
                 return (
                     <div className="whitespace-nowrap break-keep">
                         <span>{record.department}</span>
@@ -276,7 +295,7 @@ const TopManagerListTable = () => {
             title: '직위',
             width: 150,
             textAlign: 'center',
-            render: (record: UserInfo) => {
+            render: (record: StaffInfo) => {
                 return (
                     <div className="whitespace-nowrap break-keep">
                         <span>{record.position}</span>
@@ -284,7 +303,7 @@ const TopManagerListTable = () => {
                 );
             },
         },
-    ] as DataTableColumn<UserInfo>[];
+    ] as DataTableColumn<StaffInfo>[];
 
     return (
         <>
@@ -314,6 +333,19 @@ const TopManagerListTable = () => {
                                     <ModalTitle title="TTA 직원 검색" />
 
                                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+
+                                        <ButtonFilter
+                                            label="명단 포함 여부"
+                                            value={filters.excludeMaster}
+                                            options={buttonOptions.map((option) => ({ label: option.title, value: option.accessor }))}
+                                            onChange={(value) => {
+                                                setPage(1);
+                                                setFilters({ ...filters, excludeMaster: value });
+                                                fixedFilters.excludeMaster = value;
+                                            }}
+                                            // onChangeComplete={handleSearch}
+                                        />
+
                                         <SearchConditionFilter
                                             searchType={filters.searchType}
                                             keyword={filters.keyword}
@@ -337,6 +369,7 @@ const TopManagerListTable = () => {
                                         <UpdateFormButton
                                             type="button"
                                             text="변경"
+                                            disabled={!AfterMaster}
                                             onClick={() => {
                                                 if (!AfterMaster) {
                                                     setErrorModal(true);

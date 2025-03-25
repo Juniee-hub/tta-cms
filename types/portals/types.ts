@@ -445,6 +445,27 @@ export interface MaskedUserInfo {
     company: string;
 }
 
+export interface GetStaffInfosResponse {
+    content: StaffInfo[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface StaffInfo {
+    rowNum: number;
+    loginId: string;
+    name: string;
+    department: string;
+    position: string;
+}
+
 export interface GetBoardResponse {
     boardId: number;
     siteNameEng: string;

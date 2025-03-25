@@ -294,16 +294,40 @@ export interface GetUserInfoAuditLogsResponse extends PageableResponse {
 /// 자문관리-자문일정
 export interface Schedules {
     rowNum: number;
+    cnsutId: number;
     scheduleId: number;
     adminId: string;
     title: string;
     startDate: string;
     endDate: string;
     place: string;
+    expertId: string;
+    expertName: string;
+    progressStatus: number;
+    progressStatusNm: string;
 }
 
 export interface GetSchedulesResponse extends PageableResponse {
     content: Schedules[];
+}
+
+export interface GetScheduleResponse {
+    cnsutId: number;
+    scheduleId: number;
+    compId: number;
+    compNm: string;
+    applicationTitle: string;
+    title: string;
+    stdScheduleStart: string;
+    startTime: string;
+    endTime: string;
+    lunchFlag: string;
+    place: string;
+    expertId: number;
+    expertName: string;
+    potShowFlag: string;
+    progressStatus: number;
+    progressStatusName: string;
 }
 
 export interface SchedulesDetails extends PageableResponse {
@@ -312,6 +336,7 @@ export interface SchedulesDetails extends PageableResponse {
 
 export interface SchedulesDetail {
     compNm: string;
+    cnsutId: number;
     scheduleId: number;
     title: string;
     summary: string;
@@ -509,6 +534,7 @@ export interface GetCnsutMngResponse {
 
 export interface CnsutSchedules {
     rowNum: number;
+    cnsutId: number;
     scheduleId: number;
     title: string;
     startDate: string;

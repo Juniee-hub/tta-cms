@@ -6,9 +6,10 @@ interface TextFilterProps {
     onKeyPress?: (e: React.KeyboardEvent) => void;
     minWidth?: string;
     type?: 'text' | 'number';
+    maxLength?: number;
 }
 
-export const TextFilter = ({ label, value, onChange, placeholder, onKeyPress, minWidth='min-w-[6.25rem]', type='text' }: TextFilterProps) => (
+export const TextFilter = ({ label, value, onChange, placeholder, onKeyPress, minWidth='min-w-[6.25rem]', type='text', maxLength = 300 }: TextFilterProps) => (
     <div className="flex flex-col gap-4 md:flex-row md:items-center">
         <label className={`mb-0 ${minWidth} text-body-sm md:text-body-md font-medium`}>{label}</label>
         <input
@@ -19,6 +20,7 @@ export const TextFilter = ({ label, value, onChange, placeholder, onKeyPress, mi
             onKeyPress={onKeyPress}
             placeholder={placeholder}
             min={type === 'number' ? 1 : undefined}
+            maxLength={maxLength}
         />
     </div>
 );

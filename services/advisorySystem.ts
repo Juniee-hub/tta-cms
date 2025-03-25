@@ -12,6 +12,7 @@ import {
     GetAdminsResponse,
     GetUserInfoAuditLogsResponse,
     GetSchedulesResponse,
+    GetScheduleResponse,
     SchedulesDetails,
     GetSelectCompCnstListResponse,
     GetCnsutCompListResponse,
@@ -216,6 +217,8 @@ import {
     UpdateCnsutMngRequestDTO,
     DeleteSurveyRequestDTO,
     DeleteSurveyItemRequestDTO,
+    GetScheduleRequestDTO,
+    DeleteCnsutSchedulesRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -326,6 +329,11 @@ export const useApiAdvisorySystem = () => {
         return postData<GetAdminsResponse>(url, request);
     };
 
+    const postGetAdminsAll = async (request: GetAdminsRequestDTO): Promise<GetAdminsResponse> => {
+        const url = `/api/v1/cnsut/cms/admins/get-admins`;
+        return postData<GetAdminsResponse>(url, request);
+    };
+
     const postCreateAdminTransfer = async (request: CreateAdminTransferRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/admins/create-admin-transfer`;
         return postData<any>(url, request);
@@ -341,6 +349,11 @@ export const useApiAdvisorySystem = () => {
     const postGetSchedules = async (request: GetSchedulesRequestDTO, page = 0, size = 20): Promise<GetSchedulesResponse> => {
         const url = `/api/v1/cnsut/cms/schedules/get-schedules?page=${page}&size=${size}`;
         return postData<GetSchedulesResponse>(url, request);
+    };
+
+    const postGetSchedule = async (request: GetScheduleRequestDTO): Promise<GetScheduleResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-schedule`;
+        return postData<GetScheduleResponse>(url, request);
     };
 
     const postGetSchedulesDetail = async (request: GetSchedulesDetailRequestDTO, page = 0, size = 10): Promise<SchedulesDetails> => {
@@ -439,17 +452,17 @@ export const useApiAdvisorySystem = () => {
         return postData<GetCnsutMngResponse>(url, request);
     };
 
-    const postGetCnsutScedules = async (request: CnsutIdRequestDTO, page = 0, size = 20): Promise<GetCnsutSchedulesResponse> => {
+    const postGetCnsutSchedules = async (request: CnsutIdRequestDTO, page = 0, size = 20): Promise<GetCnsutSchedulesResponse> => {
         const url = `/api/v1/cnsut/cms/schedules/get-cnsut-schedules?page=${page}&size=${size}`;
         return postData<GetCnsutSchedulesResponse>(url, request);
     };
 
-    const postUpdateCnsutScedules = async (request: UpdateCnsutSchedulesRequestDTO): Promise<any> => {
+    const postUpdateCnsutSchedules = async (request: UpdateCnsutSchedulesRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/schedules/update-schedule`;
         return postData<any>(url, request);
     };
 
-    const postDeleteCnsutScedules = async (request: CnsutRsltRequestDTO): Promise<any> => {
+    const postDeleteCnsutSchedules = async (request: DeleteCnsutSchedulesRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/schedules/delete-schedule`;
         return postData<any>(url, request);
     };
@@ -1329,9 +1342,11 @@ export const useApiAdvisorySystem = () => {
         postUpdateExpertAdditionalInfo,
         postExpertDownloadExcel,
         postGetAdmins,
+        postGetAdminsAll,
         postCreateAdminTransfer,
         postGetUserInfoAuditLogs,
         postGetSchedules,
+        postGetSchedule,
         postGetSchedulesDetail,
         postGetCnsutCompList,
         postGetSelectCompCnstList,
@@ -1347,9 +1362,9 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutCompDetail,
         postGetAdminManagers,
         postGetCnsutMng,
-        postGetCnsutScedules,
-        postUpdateCnsutScedules,
-        postDeleteCnsutScedules,
+        postGetCnsutSchedules,
+        postUpdateCnsutSchedules,
+        postDeleteCnsutSchedules,
         postCreateCnsutMng,
         postUpdateCnsutMng,
         postGetCnsutResult,

@@ -69,6 +69,7 @@ import {
     UpdateCodeRequest,
     DeleteCodeRequest,
     UpdateCodeDisplayOrderRequest,
+    GetStaffInfosRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -132,6 +133,7 @@ import {
     UpdateMenuDisplayOrderAuthRequest,
     GetMenuContentRequest,
     DeleteMenuAuthRequest,
+    GetStaffInfosResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -522,6 +524,11 @@ export const useApiPortals = () => {
         return postData<void>('/api/v1/portal/cms/users/update-user-info', data);
     };
 
+    const postGetStaffInfos = async (data: GetStaffInfosRequest, page = 0, size = 20): Promise<GetStaffInfosResponse> => {
+        const url = `/api/v1/portal/cms/users/get-staff-infos?page=${page}&size=${size}`;
+        return postData<GetStaffInfosResponse>(url, data);
+    };
+
     //postUserInfoAuditLog
     const postUserInfoAuditLog = async (data: AuditLogRequest): Promise<void> => {
         return postData<void>('/api/v1/portal/cms/logs/create-user-info-audit-log', data);
@@ -819,6 +826,7 @@ export const useApiPortals = () => {
         postUserInfoAuditLog,
         postUserDelete,
         postUpdateUserInfo,
+        postGetStaffInfos,
         postGetPublications,
         postGetVideos,
         postGetVideo,

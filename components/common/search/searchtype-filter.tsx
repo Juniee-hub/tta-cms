@@ -24,6 +24,7 @@ interface SearchConditionFilterProps {
     onStartDateChange?: (value: string) => void;
     onEndDateChange?: (value: string) => void;
     minWidth?: string;
+    maxLength?: number;
 }
 
 export const SearchConditionFilter = ({
@@ -42,6 +43,7 @@ export const SearchConditionFilter = ({
     onStartDateChange,
     onEndDateChange,
     minWidth='min-w-[6.25rem]',
+    maxLength = 300,
 }: SearchConditionFilterProps) => {
     const handleSelectChange = (selectedOption: OptionSelectItem | null) => {
         if (selectedOption) {
@@ -64,7 +66,7 @@ export const SearchConditionFilter = ({
                         value: searchType || options[0].accessor }}
             />
             {!DateParams?.includes(searchType) && (
-                <input type="text" className="tta-input tta-input--md md:flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
+                <input type="text" className="tta-input tta-input--md md:flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} maxLength={maxLength} />
             )}
             {DateParams?.includes(searchType) && 
                 <DatePickerPeriodFilter 

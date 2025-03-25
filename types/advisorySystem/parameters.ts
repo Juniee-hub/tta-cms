@@ -105,6 +105,11 @@ export interface GetSchedulesRequestDTO {
     month: number;
 }
 
+export interface GetScheduleRequestDTO {
+    scheduleId: number;
+    cnsutId: number;
+}
+
 export interface GetSchedulesDetailRequestDTO {
     date: string;
 }
@@ -178,9 +183,17 @@ export interface UpdateCnsutStatusRequestDTO {
     status: number;
     rejectReason: string | null;
 }
-export interface UpdateCnsutSchedulesRequestDTO extends CreateScheduleRequestDTO {
+export interface UpdateCnsutSchedulesRequestDTO {
     scheduleId: number;
-    // progressStatus: number;
+    cnsutId: number;
+    title: string;
+    stdScheduleStart: string;
+    startTime: string;
+    endTime: string;
+    lunchFlag: string;
+    place: string;
+    expertId: number;
+    potShowFlag: string;
 }
 
 export interface CreateCnsutMngRequestDTO {
@@ -211,6 +224,11 @@ export interface GetCnsutResultRequestDTO {
 
 export interface CnsutRsltRequestDTO extends CnsutIdRequestDTO {
     scheduleId: number;
+}
+
+export interface DeleteCnsutSchedulesRequestDTO {
+    scheduleId: number;
+    cnsutId: number;
 }
 
 export interface ExpertRsltIdRequestDTO {

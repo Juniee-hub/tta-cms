@@ -12,7 +12,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
@@ -21,34 +21,67 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import {
     CreateScheduleRequestDTO,
+    DeleteCnsutSchedulesRequestDTO,
+    GetAdminsRequestDTO,
     GetCnsutAppRequestDTO,
     GetCnsutCompListRequestDTO,
     GetCnsutExpertsRequestDTO,
+    GetScheduleRequestDTO,
     GetSchedulesDetailRequestDTO,
     GetSchedulesRequestDTO,
     GetSchedulesStatisticsRequestDTO,
     GetSelectCompCnstListRequestDTO,
     UpdateCnsutSchedulesRequestDTO,
 } from '@/types/advisorySystem/parameters';
-import { CnstComps, CnsutApps, GetSchedulesStatisticsResponse, RecognizedExperts, Schedules, SchedulesDetail, SelectCompCnsts, TotalExperts } from '@/types/advisorySystem/types';
-import { CreateCmsScheduleSchema, CreateCmsScheduleType } from '@/types/apps/ict-advisory-system/consult-schedule/schema';
+import { Admins, CnstComps, CnsutApps, GetScheduleResponse, GetSchedulesStatisticsResponse, RecognizedExperts, Schedules, SchedulesDetail, SelectCompCnsts, TotalExperts } from '@/types/advisorySystem/types';
+import { CreateCmsScheduleSchema, CreateCmsScheduleType, UpdateCmsScheduleSchema, UpdateCmsScheduleType } from '@/types/apps/ict-advisory-system/consult-schedule/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AdvisoryCount } from '../static-common/advisory-count/advisory-count';
 import LoadingDialog from '@/components/common/form/Loading';
+import SearchFilter from '@/components/common/search/search-form';
+import { SelectFilter } from '@/components/common/search/select-filter';
 
 const currentYear = new Date().getFullYear();
 
-const yearOptions = [...Array(currentYear - 2010 + 1)].map((_, i) => {
+const yearOptions = [...Array(currentYear - 1980 + 1)].map((_, i) => {
     const year = currentYear - i;
-    return { label: `${year}년`, value: year };
+    return { title: `${year}년`, accessor: year.toString() };
 });
 
 const monthOptions = [...Array(12)].map((_, i) => {
     const month = i + 1;
-    return { label: `${month}월`, value: month };
+    return { title: `${month}월`, accessor: month.toString() };
 });
+
+const defaultCnsutSchedule: CreateScheduleRequestDTO & GetScheduleResponse = {
+    cnsutId: 0,
+    scheduleId: 0,
+    compId: 0,
+    compNm: '',
+    applicationTitle: '',
+    title: '',
+    stdScheduleStart: '',
+    startTime: '00:00',
+    endTime: '00:00',
+    launchFlag: 'N',
+    lunchFlag: 'N',
+    place: '',
+    expertId: 0,
+    expertName: '',
+    potShowFlag: 'N',
+    progressStatus: 0,
+    progressStatusName: '',
+}
+
+const defaultFilters = {
+    adminId: '',
+    year: new Date().getFullYear().toString(),
+    month: (new Date().getMonth() + 1).toString(),
+};
+
+let fixedFilters = defaultFilters;
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -92,6 +125,7 @@ const ConsultScheduleListTable = () => {
     const [pageSizeExpertsList, setPageSizeExpertsList] = useState(PAGE_SIZES_EXPERTS_LIST[0]);
     const [expertsList, setExpertsList] = useState<TotalExperts[]>([]);
     const [totalRecordsExpertsList, setTotalRecordsExpertsList] = useState(0);
+    const [defaultAdminsList, setDefaultAdminsList] = useState<Admins[]>([]);
 
     const [pageRecognizedExpertsList, setPageRecognizedExpertsList] = useState(1);
     const PAGE_SIZES_RECOGNIZED_EXPERTS_LIST = [10, 20, 30, 50, 100];
@@ -103,17 +137,7 @@ const ConsultScheduleListTable = () => {
 
     const [statistics, setStatistics] = useState<GetSchedulesStatisticsResponse | null>(null);
 
-    const [cnsutSchedule, setCnsutSchedule] = useState<CreateScheduleRequestDTO>({
-        cnsutId: 0,
-        title: '',
-        stdScheduleStart: '',
-        startTime: '00:00',
-        endTime: '00:00',
-        launchFlag: 'N',
-        place: '',
-        expertId: 0,
-        potShowFlag: 'N',
-    });
+    const [cnsutSchedule, setCnsutSchedule] = useState<CreateScheduleRequestDTO & GetScheduleResponse>(defaultCnsutSchedule);
 
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -149,12 +173,14 @@ const ConsultScheduleListTable = () => {
         postCreateSchedule,
         postGetCnsutApp,
         postGetCnsutExperts,
+        postGetAdminsAll,
         postGetRecognizedExperts,
         postGetSchedulesStatistics,
         postSchedulesDownloadPDF,
         postSchedulesDownloadExcel,
         postUpdateCnsutSchedules,
         postDeleteCnsutSchedules,
+        postGetSchedule,
     } = useApiAdvisorySystem();
 
     const CompCols = [{ accessor: 'compName', title: '기업이름' }];
@@ -169,9 +195,9 @@ const ConsultScheduleListTable = () => {
     const [recognizedExpertSearch, setRecognizedExpertSearch] = useState('');
 
     const [adminId, setAdminId] = useState<string>('');
-    const [year, setYear] = useState<string | number>(getYear(now));
-    const [month, setMonth] = useState<string | number>(getMonth(now));
-    const [date, setDate] = useState<string>(getDate(now));
+    // const [year, setYear] = useState<string | number>(getYear(now));
+    // const [month, setMonth] = useState<string | number>(getMonth(now));
+    // const [date, setDate] = useState<string>(getDate(now));
     const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
     const [calendarKey, setCalendarKey] = useState(0);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -182,24 +208,26 @@ const ConsultScheduleListTable = () => {
 
     const [isLoading, setIsLoading] = useState(false);
 
+    const [filters, setFilters] = useState(defaultFilters);
+
     const [isSubmitted, setIsSubmitted] = useState(false);
     const {
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-    } = useForm<CreateCmsScheduleType>({
-        resolver: zodResolver(CreateCmsScheduleSchema),
-        defaultValues: cnsutSchedule,
+    } = useForm<CreateScheduleRequestDTO & GetScheduleResponse>({
+        resolver: zodResolver(isEdit ? UpdateCmsScheduleSchema : CreateCmsScheduleSchema),
+        defaultValues: defaultCnsutSchedule,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
 
-    const fetchSchedulesData = async (strYear = year, strMonth = month) => {
+    const fetchSchedulesData = async () => {
         let reqDTO: GetSchedulesRequestDTO = {
-            adminId: adminId,
-            year: Number(strYear),
-            month: Number(strMonth),
+            adminId: fixedFilters.adminId,
+            year: Number(fixedFilters.year),
+            month: Number(fixedFilters.month),
         };
 
         try {
@@ -229,9 +257,9 @@ const ConsultScheduleListTable = () => {
 
     const fetchSchedulesListData = async () => {
         let reqDTO: GetSchedulesRequestDTO = {
-            adminId: adminId,
-            year: Number(year),
-            month: Number(month),
+            adminId: fixedFilters.adminId,
+            year: Number(fixedFilters.year),
+            month: Number(fixedFilters.month),
         };
 
         try {
@@ -327,6 +355,25 @@ const ConsultScheduleListTable = () => {
         }
     };
 
+    const fetchCnsutAdminDefaultData = async () => {
+        let reqDTO: GetAdminsRequestDTO = {
+            adminId: '',
+            department: '',
+            phoneNumber: '',
+        };
+
+        try {
+            const response = await postGetAdminsAll(reqDTO);
+            setDefaultAdminsList(response.content);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchCnsutAdminDefaultData();
+    }, []);
+
     const fetchCnsutRecognizedExpertsData = async () => {
         let reqDTO: GetCnsutExpertsRequestDTO = {
             cateList: [],
@@ -349,10 +396,10 @@ const ConsultScheduleListTable = () => {
         }
     };
 
-    const fetchSchedulesStatisticsData = async (strYear = year, strMonth = month) => {
+    const fetchSchedulesStatisticsData = async (strYear = fixedFilters.year, strMonth = fixedFilters.month) => {
         let reqDTO: GetSchedulesStatisticsRequestDTO = {
-            year: Number(strYear),
-            month: Number(strMonth),
+            year: typeof strYear === 'number' ? strYear : Number(strYear),
+            month: typeof strMonth === 'number' ? strMonth : Number(strMonth),
         };
 
         try {
@@ -378,7 +425,11 @@ const ConsultScheduleListTable = () => {
             //     return;
             // }
 
-            setIsCreateModalOpen(true);
+            if (isEdit) {
+                setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
+            }
         },
         (errors) => {
             console.log('errors', errors);
@@ -398,11 +449,11 @@ const ConsultScheduleListTable = () => {
         });
     };
 
-    const handleSetToday = () => {
-        setDate(getDate(now));
-        setYear(getYear(now));
-        setMonth(getMonth(now));
-    };
+    // const handleSetToday = () => {
+    //     setDate(getDate(now));
+    //     setYear(getYear(now));
+    //     setMonth(getMonth(now));
+    // };
 
     const handleSetSelectedDate = async (dateInfo: DateSelectArg) => {
         await fetchSchedulesDetailData(dateInfo.startStr);
@@ -470,44 +521,82 @@ const ConsultScheduleListTable = () => {
         setIsLoading(true);
 
         try {
-            await postCreateSchedule(cnsutSchedule);
-            handleCreateCancelSchedule();
+            await postCreateSchedule(cnsutSchedule as CreateScheduleRequestDTO);
+            handleCloseScheduleModal();
         } catch (error) {
             console.error('Error create schedule:', error);
         }
         setIsLoading(false);
     };
 
-    const handleCreateCancelSchedule =async  () => {
-        if (viewList) {
-            await fetchSchedulesListData();
-        } else {
-            await fetchSchedulesData();
-        }
-
-        setSelectedCnsutComp(null);
-        setSelectCompCnst(null);
-        setSelectedExpert(null);
-        handleInitCnsutSchedule();
+    const handleCloseScheduleModal =async  () => {
         setModal(false);
+
+        setTimeout(async () => {
+            if (viewList) {
+                await fetchSchedulesListData();
+            } else {
+                await fetchSchedulesData();
+            }
+
+            setSelectedCnsutComp(null);
+            setSelectCompCnst(null);
+            setSelectedExpert(null);
+            // handleInitCnsutSchedule();
+            setCnsutSchedule(defaultCnsutSchedule);
+            setIsEdit(false);
+            reset();
+        }, 100);
+    };
+
+    const handleUpdateSchedule = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
+        const reqDTO: UpdateCnsutSchedulesRequestDTO = {
+            scheduleId: cnsutSchedule.scheduleId,
+            cnsutId: cnsutSchedule.cnsutId,
+            title: cnsutSchedule.title,
+            stdScheduleStart: cnsutSchedule.stdScheduleStart,
+            startTime: cnsutSchedule.startTime,
+            endTime: cnsutSchedule.endTime,
+            place: cnsutSchedule.place,
+            expertId: cnsutSchedule.expertId,
+            potShowFlag: cnsutSchedule.potShowFlag,
+            lunchFlag: cnsutSchedule.lunchFlag,
+        };
+
+        try {
+            await postUpdateCnsutSchedules(reqDTO);
+        } catch (error) {
+            console.error('Error update schedule:', error);
+        }
+        setIsLoading(false);
+        handleCloseScheduleModal();
     };
 
     const handleDeleteSchedule = async () => {
-        // await postDeleteCnsutSchedules(
-        //     {
-        //         cnsutId: deleteCnsut,
-        //         scheduleId: deleteSchedule,
-        //     }
-        // );
+
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
+        const reqDTO: DeleteCnsutSchedulesRequestDTO = {
+            cnsutId: deleteCnsut,
+            scheduleId: deleteSchedule,
+        };
+
         if (viewList) {
+            await postDeleteCnsutSchedules(reqDTO);
             await fetchSchedulesListData();
         } else {
+            await postDeleteCnsutSchedules(reqDTO);
             await fetchSchedulesData();
             await fetchSchedulesDetailData(selectedDate?.toISOString().split('T')[0] || '');
         }
-        setIsDeleteModalOpen(false);
+        
         setDeleteCnsut(0);
         setDeleteSchedule(0);
+        setIsLoading(false);
     };
 
     const handleChangeCnsutSchedule = (field, value) => {
@@ -535,18 +624,27 @@ const ConsultScheduleListTable = () => {
     };
 
     const handleInitCnsutSchedule = () => {
-        setCnsutSchedule({
-            cnsutId: 0,
-            title: '',
-            stdScheduleStart: '',
-            startTime: '00:00',
-            endTime: '00:00',
-            launchFlag: 'N',
-            place: '',
-            expertId: 0,
-            potShowFlag: 'N',
-        });
+        setCnsutSchedule(defaultCnsutSchedule);
         reset();
+        setModal(true);
+    };
+
+    const handleClickEditSchedule = async (row: Schedules | SchedulesDetail) => {
+        setIsEdit(true);
+
+        const request: GetScheduleRequestDTO = {
+            scheduleId: row.scheduleId,
+            cnsutId: row.cnsutId,
+        };
+
+        try {
+            const response = await postGetSchedule(request);
+            setCnsutSchedule({...response, launchFlag: response.lunchFlag === 'Y' ? 'Y' : 'N'});
+            reset(response)
+        } catch (error) {
+            console.error('Error get schedule:', error);
+        }
+        
         setModal(true);
     };
 
@@ -587,8 +685,8 @@ const ConsultScheduleListTable = () => {
 
     const handleDownloadPDF = async () => {
         let reqDTO: GetSchedulesStatisticsRequestDTO = {
-            year: Number(year),
-            month: Number(month),
+            year: Number(fixedFilters.year),
+            month: Number(fixedFilters.month),
         };
 
         try {
@@ -596,7 +694,7 @@ const ConsultScheduleListTable = () => {
             const blob = new Blob([response.blob], { type: 'application/pdf' });
             let fileName = response.fileName;
             if (!fileName) {
-                fileName = `${year}-${month} 자문일정.pdf`;
+                fileName = `${fixedFilters.year}-${fixedFilters.month} 자문일정.pdf`;
             }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -612,8 +710,8 @@ const ConsultScheduleListTable = () => {
 
     const handleDownloadExcel = async () => {
         let reqDTO: GetSchedulesStatisticsRequestDTO = {
-            year: Number(year),
-            month: Number(month),
+            year: Number(fixedFilters.year),
+            month: Number(fixedFilters.month),
         };
 
         try {
@@ -621,7 +719,7 @@ const ConsultScheduleListTable = () => {
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
             let fileName = response.fileName;
             if (!fileName) {
-                fileName = `${year}-${month} 자문일정.xlsx`;
+                fileName = `${fixedFilters.year}-${fixedFilters.month} 자문일정.xlsx`;
             }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -659,7 +757,7 @@ const ConsultScheduleListTable = () => {
         } else {
             fetchSchedulesData();
         }
-    }, [year, month, viewList]);
+    }, [fixedFilters.year, fixedFilters.month, fixedFilters.adminId, viewList]);
 
     useEffect(() => {
         if (viewList) {
@@ -698,7 +796,7 @@ const ConsultScheduleListTable = () => {
 
     useEffect(() => {
         //setCalendarKey((prevKey) => prevKey + 1);
-    }, [year, month]);
+    }, [fixedFilters.year, fixedFilters.month]);
 
     const columns1 = [
         {
@@ -743,11 +841,11 @@ const ConsultScheduleListTable = () => {
             render: (row) => (
                 <div className="flex justify-center gap-2">
                     <DeleteButton text="삭제" onClick={() => {
-                        setDeleteCnsut(row.scheduleId);
+                        setDeleteCnsut(row.cnsutId);
                         setDeleteSchedule(row.scheduleId);
                         setIsDeleteModalOpen(true);
                     }} />
-                    <EditButton text="수정" onClick={() => {}} />
+                    <EditButton text={row.progressStatusNm === "자문진행중" ? "수정" : "상세보기"} onClick={() => handleClickEditSchedule(row)} />
                 </div>
             ),
         },
@@ -832,7 +930,7 @@ const ConsultScheduleListTable = () => {
                 <div className="flex justify-center">
                     <EditButton text="선택" onClick={() => {
                         handleSelectCnstComp(row);
-                        setValue('compName', row.compName);
+                        setValue('compNm', row.compName);
                     }} />
                 </div>
             ),
@@ -911,95 +1009,86 @@ const ConsultScheduleListTable = () => {
             render: (row) => (
                 <div className="flex justify-center gap-2">
                     <DeleteButton text="삭제" onClick={() => {
-                        setDeleteCnsut(row.scheduleId);
+                        setDeleteCnsut(row.cnsutId);
                         setDeleteSchedule(row.scheduleId);
                         setIsDeleteModalOpen(true);
                     }} />
-                    <EditButton text="수정" onClick={() => {}} />
+                    <EditButton text={row.progressStatusNm === "자문진행중" ? "수정" : "상세보기"} onClick={() => handleClickEditSchedule(row)} />
                 </div>
             ),
         },
     ] as DataTableColumn<SchedulesDetail>[];
+
+    const handleSearch = () => {
+        fixedFilters = {
+            adminId: filters.adminId,
+            year: filters.year,
+            month: filters.month
+        };
+
+        if (page === 1) {
+            fetchSchedulesData();
+        } else {
+            setPage(1);
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        fixedFilters.adminId = '';
+        fetchSchedulesData();
+    };
 
     return (
         <div>
             <div className="panel mb-5">
                 <div className="mb-6 flex w-full flex-col gap-4 md:flex-row md:gap-6">
                     <div className="md:w-3/4">
-                        {/* 추후 사용 예정 */}
-                        {/* <div className="flex gap-2">
-                            <CreateFormButton type="button" text="담당관리자" />
-                            <ListFormButton type="button" text="연도별" />
-                            <ListFormButton type="button" text="월별" />
-                        </div> */}
+                        <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                            <SelectFilter
+                                label="관리자"
+                                options={[{ label: '전체', value: '' }, ...defaultAdminsList.map((admin) => ({ label: admin.name, value: admin.adminId }))]}
+                                value={fixedFilters.adminId}
+                                onChange={(value) => {
+                                    setFilters({ ...filters, adminId: value });
+                                    fixedFilters.adminId = value;
+                                }}
+                                selectMinWidth="md:w-1/3"
+                            />
+                            
+                            <SelectFilter
+                                label="연도"
+                                options={yearOptions.map((option) => ({ label: option.title, value: option.accessor }))}
+                                value={fixedFilters.year}
+                                onChange={(value) => {
+                                    setFilters({ ...filters, year: value });
+                                    fixedFilters.year = value;
+                                }}
+                                selectMinWidth="md:w-1/3"
+                            />
+                            
+                            <SelectFilter
+                                label="월"
+                                options={monthOptions.map((option) => ({ label: option.title, value: option.accessor }))}
+                                value={fixedFilters.month}
+                                onChange={(value) => {
+                                    setFilters({ ...filters, month: value });
+                                    fixedFilters.month = value;
+                                }}
+                                selectMinWidth="md:w-1/3"
+                            />
+                            
+                        </SearchFilter>
+
                     </div>
 
                     <div className="mb-5 w-full md:w-1/4">
-                        <AdvisoryCount selectedDate={selectedDate} year={year} month={month} statistics={statistics} />
+                        <AdvisoryCount selectedDate={selectedDate} year={fixedFilters.year} month={fixedFilters.month} statistics={statistics} />
                     </div>
                 </div>
 
                 <div className={`flex flex-row items-center justify-end md:-mb-12`}>
-                    {/* {viewList && (<div className="flex items-center justify-center gap-4">
-                            <button
-                                onClick={() => {
-                                    const newDate = new Date(Number(year), Number(month) - 2, 1);
-                                    const newYear = newDate.getFullYear();
-                                    const newMonth = newDate.getMonth() + 1;
-
-                                    // 년도 범위 체크 (2010년 ~ 현재년도)
-                                    if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
-                                        setYear(newYear);
-                                        setMonth(newMonth);
-                                    }
-                                }}
-                                className="rounded p-2 hover:bg-gray-100"
-                            >
-                                <span>
-                                    <IconArrowLeft />
-                                </span>
-                            </button>
-
-                            <div className="flex items-center gap-2">
-                                <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded border p-2 text-lg">
-                                    <option value={year}>{parseInt(year, 10)}년</option>
-                                    {yearOptions.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-
-                                <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded border p-2 text-lg">
-                                    <option value={month}>{parseInt(month, 10)}월</option>
-                                    {monthOptions.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <button
-                                onClick={() => {
-                                    const newDate = new Date(Number(year), Number(month), 1);
-                                    const newYear = newDate.getFullYear();
-                                    const newMonth = newDate.getMonth() + 1;
-
-                                    // 년도 범위 체크 (2010년 ~ 현재년도)
-                                    if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
-                                        setYear(newYear);
-                                        setMonth(newMonth);
-                                    }
-                                }}
-                                className="rounded p-2 hover:bg-gray-100"
-                            >
-                                <span>
-                                    <IconArrowRight />
-                                </span>
-                            </button>
-                        </div>)} */}
-
                     <div className="z-0 flex flex-col gap-2 md:flex-row">
                         <ListFormButton type="button" text={viewList ? '캘린더로 보기' : '리스트로 보기'} onClick={() => setViewList(!viewList)} />
                         <SecondaryFormButton type="button" text="다운로드" onClick={viewList ? handleDownloadExcel : handleDownloadPDF} />
@@ -1025,10 +1114,13 @@ const ConsultScheduleListTable = () => {
                         events={events}
                         droppable={false}
                         select={(info) => {
-                            handleSetSelectedDate(info);
+                            const formattedDate = info.startStr ? info.startStr : '';
+                            setSelectedDate(new Date(formattedDate));
+                            handleSetSelectedDate2(formattedDate);
                         }}
                         eventClick={(info) => {
-                            const formattedDate = info.event.start ? info.event.start.toISOString().split('T')[0] : '';
+                            const formattedDate = info.event.startStr ? info.event.startStr.split('T')[0] : '';
+                            setSelectedDate(new Date(formattedDate));
                             handleSetSelectedDate2(formattedDate);
                         }}
                         showNonCurrentDates={true}
@@ -1037,14 +1129,26 @@ const ConsultScheduleListTable = () => {
                         eventTextColor="#000000"
                         eventColor="#ffffff"
                         height="auto"
-                        //initialDate={`${year}-${month}-01`}
+                        // initialDate={`${fixedFilters.year}-${fixedFilters.month.padStart(2, '0')}-01`}
                         datesSet={(dateInfo) => {
-                            const newDate = new Date(dateInfo.start); // 새로운 시작 날짜
-                            newDate.setDate(newDate.getDate() + 15); // 15일 더하기
-                            setYear(getYear(newDate)); // 년도 업데이트
-                            setMonth(getMonth(newDate)); // 월 업데이트
-                            fetchSchedulesData(getYear(newDate), getMonth(newDate)); // 새로운 데이터 가져오기
-                            fetchSchedulesStatisticsData(getYear(newDate), getMonth(newDate));
+                            const newDate = new Date(dateInfo.start);
+                            newDate.setDate(newDate.getDate() + 15);
+                            const newYear = newDate.getFullYear();
+                            const newMonth = newDate.getMonth() + 1;
+                            
+                            // 검색 필터의 값을 먼저 업데이트
+                            setFilters(prev => ({
+                                ...prev,
+                                year: newYear.toString(),
+                                month: newMonth.toString()
+                            }));
+
+                            // 그 다음 fixedFilters 업데이트
+                            fixedFilters.year = newYear.toString();
+                            fixedFilters.month = newMonth.toString();
+                            
+                            fetchSchedulesData();
+                            fetchSchedulesStatisticsData();
                             handleDatesSet(dateInfo);
                         }}
                         dayCellContent={dayCellContent}
@@ -1156,7 +1260,7 @@ const ConsultScheduleListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton handleCloseModal={handleCreateCancelSchedule} />
+                                    <ModalCloseButton handleCloseModal={handleCloseScheduleModal} />
                                     <ModalTitle title={isEdit ? '자문일정 수정' : '자문일정 추가'} />
                                     <>
                                         <div className="pt-4">
@@ -1165,39 +1269,41 @@ const ConsultScheduleListTable = () => {
                                                     <FormField.Input
                                                         label="기업명"
                                                         id="cnsutId"
-                                                        value={selectedCnsutComp?.compName}
+                                                        value={isEdit ? cnsutSchedule.compNm : selectedCnsutComp?.compName}
                                                         onChange={(e) => {
                                                             handleInputChange(e);
-                                                            setValue('compName', e.target.value);
+                                                            setValue('compNm', e.target.value);
                                                         }}
-                                                        error={errors.compName?.message}
+                                                        error={errors.compNm?.message}
                                                         required
                                                         readOnly
-                                                        // maxLength={500}
                                                         count={false}
                                                         className="pointer-events-none w-full"
+                                                        disabled={isEdit}
                                                     />
-                                                    <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList} />
+                                                    <CreateFormButton type="button" text="찾아보기" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={handleSearchCnstCompList} disabled={isEdit} />
                                                 </div>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input
                                                         label="신청주제"
                                                         id="policyName"
-                                                        value={selectCompCnst?.applicationTitle}
+                                                        value={isEdit ? cnsutSchedule.title : selectCompCnst?.applicationTitle}
                                                         error={errors.cnsutId?.message}
                                                         required
                                                         readOnly
-                                                        // maxLength={500}
+                                                        count={false}
                                                         className="pointer-events-none w-full"
+                                                        disabled={isEdit}
                                                     />
                                                     <CreateFormButton
                                                         type="button"
                                                         text="찾아보기"
                                                         className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
                                                         onClick={handleSearchCompCnstList}
-                                                        disabled={!selectedCnsutComp}
+                                                        disabled={!selectedCnsutComp || isEdit}
                                                     />
                                                 </div>
+
                                                 <FormField.Input
                                                     label="자문주제"
                                                     id="title"
@@ -1208,7 +1314,8 @@ const ConsultScheduleListTable = () => {
                                                     }}
                                                     error={errors.title?.message}
                                                     required
-                                                    // maxLength={300}
+                                                    maxLength={300}
+                                                    disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                 />
 
                                                 <FormField.DatePicker
@@ -1224,6 +1331,7 @@ const ConsultScheduleListTable = () => {
                                                     }}
                                                     error={errors.stdScheduleStart?.message}
                                                     required
+                                                    disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                 />
 
                                                 <div className="mb-4 items-center justify-start gap-4 sm:flex">
@@ -1234,26 +1342,31 @@ const ConsultScheduleListTable = () => {
                                                     <div className="flex items-center space-x-1">
                                                         <select
                                                             className={`rounded border p-2 ${errorsCustom.startTime ? 'border-red-500' : ''}`}
+                                                            value={cnsutSchedule.startTime.split(':')[0]}
                                                             onChange={(e) => {
                                                                 const selectedHour = e.target.value;
                                                                 const newStartTime = `${selectedHour}:${cnsutSchedule.startTime.split(':')[1]}`;
                                                                 handleChangeCnsutSchedule('startTime', newStartTime);
                                                             }}
+                                                            disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
                                                             {[...Array(24)].map((_, i) => (
                                                                 <option key={i} value={i.toString().padStart(2, '0')}>
                                                                     {i.toString().padStart(2, '0')}
                                                                 </option>
                                                             ))}
+
                                                         </select>
                                                         <span>시</span>
                                                         <select
                                                             className={`rounded border p-2 ${errorsCustom.startTime ? 'border-red-500' : ''}`}
+                                                            value={cnsutSchedule.startTime.split(':')[1]}
                                                             onChange={(e) => {
                                                                 const selectedMinute = e.target.value;
                                                                 const newStartTime = `${cnsutSchedule.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`;
                                                                 handleChangeCnsutSchedule('startTime', newStartTime);
                                                             }}
+                                                            disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
                                                             {[0, 10, 20, 30, 40, 50].map((v) => (
                                                                 <option key={v}>{v.toString().padStart(2, '0')}</option>
@@ -1266,11 +1379,13 @@ const ConsultScheduleListTable = () => {
                                                     <div className="flex items-center space-x-1">
                                                         <select
                                                             className={`rounded border p-2 ${errorsCustom.endTime ? 'border-red-500' : ''}`}
+                                                            value={cnsutSchedule.endTime.split(':')[0]}
                                                             onChange={(e) => {
                                                                 const selectedHour = e.target.value;
                                                                 const newEndTime = `${selectedHour}:${cnsutSchedule.endTime.split(':')[1]}`;
                                                                 handleChangeCnsutSchedule('endTime', newEndTime);
                                                             }}
+                                                            disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
                                                             {[...Array(24)].map((_, i) => (
                                                                 <option key={i} value={i.toString().padStart(2, '0')}>
@@ -1281,11 +1396,13 @@ const ConsultScheduleListTable = () => {
                                                         <span>시</span>
                                                         <select
                                                             className={`rounded border p-2 ${errorsCustom.endTime ? 'border-red-500' : ''}`}
+                                                            value={cnsutSchedule.endTime.split(':')[1]}
                                                             onChange={(e) => {
                                                                 const selectedMinute = e.target.value;
                                                                 const newEndTime = `${cnsutSchedule.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`;
                                                                 handleChangeCnsutSchedule('endTime', newEndTime);
                                                             }}
+                                                            disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
                                                             {[0, 10, 20, 30, 40, 50].map((v) => (
                                                                 <option key={v}>{v.toString().padStart(2, '0')}</option>
@@ -1301,14 +1418,16 @@ const ConsultScheduleListTable = () => {
                                                             type="checkbox"
                                                             name="group3"
                                                             className={`mr-2 h-4 w-4`}
-                                                            checked={cnsutSchedule.launchFlag === 'Y'}
+                                                            checked={isEdit ? cnsutSchedule.lunchFlag === 'Y' : cnsutSchedule.launchFlag === 'Y'}
                                                             onChange={(e) => {
                                                                 const isChecked = e.target.checked ? 'Y' : 'N';
                                                                 setCnsutSchedule((prev) => ({
                                                                     ...prev,
                                                                     launchFlag: isChecked,
+                                                                    lunchFlag: isChecked,
                                                                 }));
                                                             }}
+                                                            disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         />
                                                     </label>
                                                 </div>
@@ -1324,18 +1443,20 @@ const ConsultScheduleListTable = () => {
                                                     error={errors.place?.message}
                                                     required
                                                     maxLength={100}
+                                                    disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                 />
 
                                                 <div className="mb-0 items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input
                                                         label="전문가"
                                                         id="expertName"
-                                                        value={selectedExpert?.expertName}
+                                                        value={isEdit ? cnsutSchedule.expertName : selectedExpert?.expertName}
                                                         error={errors.expertId?.message}
                                                         required
                                                         maxLength={100}
                                                         className="pointer-events-none w-full"
                                                         count={false}
+                                                        disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                     />
 
                                                     <CreateFormButton
@@ -1343,7 +1464,7 @@ const ConsultScheduleListTable = () => {
                                                         text="찾아보기"
                                                         className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
                                                         onClick={handleSearchExpertsList}
-                                                        // disabled={!selectCompCnst}
+                                                        disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                     />
                                                 </div>
 
@@ -1361,11 +1482,16 @@ const ConsultScheduleListTable = () => {
                                                     }}
                                                     required
                                                     error={errors.potShowFlag?.message}
+                                                    readOnly={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                 />
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <ListFormButton type="button" onClick={handleCreateCancelSchedule} />
-                                                    <CreateFormButton type="submit" onClick={() => setIsSubmitted(true)} />
+                                                    <ListFormButton type="button" onClick={handleCloseScheduleModal} />
+                                                    {isEdit ? (
+                                                        <UpdateFormButton type="submit" onClick={() => setIsSubmitted(true)} disabled={cnsutSchedule.progressStatusName !== '자문진행중'} />
+                                                    ) : (
+                                                        <CreateFormButton type="submit" onClick={() => setIsSubmitted(true)} />
+                                                    )}
                                                 </div>
                                             </form>
                                         </div>
@@ -1646,7 +1772,7 @@ const ConsultScheduleListTable = () => {
             </Transition>
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSchedule} type="create" />
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => {}} type="update" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateSchedule} type="update" />
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteSchedule} type="delete" />
             <LoadingDialog isLoading={isLoading} />
         </div>

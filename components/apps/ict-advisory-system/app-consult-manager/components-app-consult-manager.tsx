@@ -2,17 +2,13 @@
 
 import { IRootState } from '@/store';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
 import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
 import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField, FormLabel } from '@/components/common/form/FormField';
@@ -26,10 +22,13 @@ import {
     CnsutsExcelRequestDTO,
     CreateCnsutMngRequestDTO,
     CreateScheduleRequestDTO,
+    DeleteCnsutSchedulesRequestDTO,
     GetAllMainCateRequestDTO,
     GetCnsutAppRequestDTO,
     GetCnsutExpertsRequestDTO,
+    GetScheduleRequestDTO,
     UpdateCnsutMngRequestDTO,
+    UpdateCnsutSchedulesRequestDTO,
     UpdateCnsutStatusRequestDTO,
     UpdateScheduleRequestDTO,
 } from '@/types/advisorySystem/parameters';
@@ -41,10 +40,11 @@ import {
     GetCnsutAppDetailResponse,
     GetCnsutCompDetailResponse,
     GetCnsutsAppStatisticsResponse,
+    GetScheduleResponse,
     RecognizedExperts,
     TotalExperts,
 } from '@/types/advisorySystem/types';
-import { CreateCnsutMngSchema, CreateCnsutMngType, CreateCmsScheduleReqDTO, CreateCmsScheduleReqDTOType } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
+import { CreateCnsutMngSchema, CreateCnsutMngType, CreateCmsScheduleReqDTO, CreateCmsScheduleReqDTOType, UpdateCmsScheduleType, CreateCmsScheduleSchema, UpdateCmsScheduleSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
@@ -100,15 +100,24 @@ const defaultCnsutMng = {
     approvalDate: '',
 }
 
-const defaultScheduleReq = {
+const defaultScheduleReq: CreateScheduleRequestDTO & UpdateCnsutSchedulesRequestDTO & GetScheduleResponse = {
     cnsutId: 0,
+    scheduleId: 0,
     title: '',
     stdScheduleStart: '',
     startTime: '00:00',
     endTime: '00:00',
     launchFlag: 'N',
+    potShowFlag: 'N',
     place: '',
     expertId: 0,
+    lunchFlag: 'N',
+    compId: 0,
+    compNm: '',
+    applicationTitle: '',
+    expertName: '',
+    progressStatus: 0,
+    progressStatusName: '',
 }
 
 let fixedFilters = defaultFilters;
@@ -169,16 +178,7 @@ const AppConsultManagerListTable = () => {
         deleteFiles: [],
     });
 
-    const [cnsutScheduleRequest, setCnsutScheduleRequest] = useState<CreateScheduleRequestDTO>({
-        cnsutId: 0,
-        title: '',
-        stdScheduleStart: '',
-        startTime: '00:00',
-        endTime: '00:00',
-        launchFlag: 'N',
-        place: '',
-        expertId: 0,
-    });
+    const [cnsutScheduleRequest, setCnsutScheduleRequest] = useState<CreateScheduleRequestDTO & UpdateScheduleRequestDTO & GetScheduleResponse>(defaultScheduleReq);
 
     const [modal, setModal] = useState(false); // 신청내용
     const [modal2, setModal2] = useState(false); // 반려사유 입력
@@ -192,6 +192,8 @@ const AppConsultManagerListTable = () => {
     const [isApproveConsultManagerModalOpen, setIsApproveConsultManagerModalOpen] = useState(false);
     const [isCreateScheduleModalOpen, setIsCreateScheduleModalOpen] = useState(false);
     const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
+    const [isUpdateFinishScheduleModalOpen, setIsUpdateFinishScheduleModalOpen] = useState(false);
+    const [isDeleteScheduleModalOpen, setIsDeleteScheduleModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const [selectedSchedule, setSelectedSchedule] = useState<CnsutSchedules | null>(null);
@@ -211,8 +213,10 @@ const AppConsultManagerListTable = () => {
         postGetCnsutCompDetail,
         postGetAdminManagers,
         postGetCnsutMng,
-        postGetCnsutScedules,
-        postUpdateCnsutScedules,
+        postGetCnsutSchedules,
+        postUpdateCnsutSchedules,
+        postDeleteCnsutSchedules,
+        postGetSchedule,
         postCreateCnsutMng,
         postUpdateCnsutMng,
         postCreateSchedule,
@@ -254,6 +258,9 @@ const AppConsultManagerListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [selectedCnsutProcessStatus, setSelectedCnsutProcessStatus] = useState<number>(0);
+    
+    const [isEditSchedule, setIsEditSchedule] = useState(false);
+
     const columns2 = [
         {
             accessor: 'rowNum',
@@ -310,13 +317,30 @@ const AppConsultManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedSchedule(row);
+                            setIsDeleteScheduleModalOpen(true);
+                        }}
+                        disabled={row.progressStatusName !== '자문진행중'}
+                    />
+                    
+                    <EditButton
+                        text={row.progressStatusName === "자문진행중" ? "수정" : "상세보기"}
+                        onClick={() => {
+                            setSelectedSchedule(row);
+                            handleClickEditSchedule(row);
+                        }}
+                    />
+
                     <EditButton
                         text="자문완료"
                         onClick={() => {
                             setSelectedSchedule(row);
-                            setIsUpdateScheduleModalOpen(true);
+                            setIsUpdateFinishScheduleModalOpen(true);
                         }}
-                        disabled={row.progressStatus !== 822}
+                        disabled={row.progressStatusName !== '자문진행중'}
                     />
                 </div>
             ),
@@ -453,8 +477,8 @@ const AppConsultManagerListTable = () => {
         setValue: setValueSchedule,
         register: registerSchedule,
         reset: resetSchedule,
-    } = useForm<CreateCmsScheduleReqDTOType>({
-        resolver: zodResolver(CreateCmsScheduleReqDTO),
+    } = useForm<CreateCmsScheduleReqDTOType & UpdateCmsScheduleType>({
+        resolver: zodResolver(isEditSchedule ? UpdateCmsScheduleSchema : CreateCmsScheduleSchema),
         defaultValues: defaultScheduleReq,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -479,7 +503,11 @@ const AppConsultManagerListTable = () => {
     });
 
     const onSubmitSchedule = handleSubmitSchedule((data) => {
-        setIsCreateScheduleModalOpen(true);
+        if (isEditSchedule) {
+            setIsUpdateScheduleModalOpen(true);
+        } else {
+            setIsCreateScheduleModalOpen(true);
+        }
     });
 
     const column_recognized_experts = [
@@ -610,13 +638,81 @@ const AppConsultManagerListTable = () => {
         };
 
         try {
-            const response = await postGetCnsutScedules(reqDTO, cnsutSchedulesPage - 1, pageSize);
+            const response = await postGetCnsutSchedules(reqDTO, cnsutSchedulesPage - 1, pageSize);
             setCnsutSchedules(response.content);
             setCnsutSchedulesTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
     };
+
+
+    const handleClickEditSchedule = async (row: CnsutSchedules) => {
+        setIsEditSchedule(true);
+        await handleGetCnsutSchedules(row);
+    }
+
+    const handleGetCnsutSchedules = async (row: CnsutSchedules) => {
+        let reqDTO: GetScheduleRequestDTO = {
+            cnsutId: row.cnsutId,
+            scheduleId: row.scheduleId,
+        };
+        
+        try {
+            const response = await postGetSchedule(reqDTO);
+            setCnsutScheduleRequest(response);
+            resetSchedule(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        setModal3(true);
+    }
+
+    const handleUpdateCnsutSchedules = async (cnsutId: number) => {
+        setIsUpdateScheduleModalOpen(false);
+        setIsLoading(true);
+
+        let reqDTO: UpdateCnsutSchedulesRequestDTO = {
+            cnsutId: cnsutId,
+            scheduleId: cnsutScheduleRequest.scheduleId,
+            title: cnsutScheduleRequest.title,
+            stdScheduleStart: cnsutScheduleRequest.stdScheduleStart,
+            startTime: cnsutScheduleRequest.startTime,
+            endTime: cnsutScheduleRequest.endTime,
+            lunchFlag: cnsutScheduleRequest.lunchFlag,
+            potShowFlag: cnsutScheduleRequest.potShowFlag,
+            place: cnsutScheduleRequest.place,
+            expertId: cnsutScheduleRequest.expertId,
+        };
+
+        try {
+            await postUpdateCnsutSchedules(reqDTO);
+            await fetchCnsutSchedules(cnsutId);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        handleCloseCreateSchedule();
+        setIsLoading(false);
+    }
+
+    const handleDeleteSchedule = async (cnsutId: number) => {
+        setIsDeleteScheduleModalOpen(false);
+        setIsLoading(true);
+
+        let reqDTO: DeleteCnsutSchedulesRequestDTO = {
+            cnsutId: cnsutId,
+            scheduleId: selectedSchedule?.scheduleId || 0,
+        };
+
+        try {
+            await postDeleteCnsutSchedules(reqDTO);
+            await fetchCnsutSchedules(cnsutId);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        setIsLoading(false);
+    }
+    
 
     const fetchAdminManagers = async () => {
         try {
@@ -774,7 +870,7 @@ const AppConsultManagerListTable = () => {
     };
 
     const UpdateSchedule = async (row: CnsutSchedules | null, status: number) => {
-        setIsUpdateScheduleModalOpen(false);
+        setIsUpdateFinishScheduleModalOpen(false);
         if (!row) return;
         setIsLoading(true);
 
@@ -947,16 +1043,7 @@ const AppConsultManagerListTable = () => {
     };
 
     const handleInitCnsutScheduleRequest = (cnsutId: number = 0) => {
-        setCnsutScheduleRequest({
-            cnsutId: cnsutId,
-            title: '',
-            stdScheduleStart: '',
-            startTime: '00:00',
-            endTime: '00:00',
-            launchFlag: 'N',
-            place: '',
-            expertId: '',
-        });
+        setCnsutScheduleRequest(defaultScheduleReq);
     };
 
     const handleCreateCnsutMng = async () => {
@@ -1843,7 +1930,7 @@ const AppConsultManagerListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleCloseCreateSchedule} />
-                                    <ModalTitle title="자문일정추가" />
+                                    <ModalTitle title={isEditSchedule ? '자문일정수정' : '자문일정추가'} />
                                     <form onSubmit={onSubmitSchedule}>
                                         <>
                                             <FormField.Input
@@ -1858,12 +1945,14 @@ const AppConsultManagerListTable = () => {
                                                     setValueSchedule('title', e.target.value);
                                                 }}
                                                 required
+                                                readOnly={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
+                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                             />
 
                                             <FormField.DatePicker
                                                 label="자문일"
                                                 id="date"
-                                                value={selectedDate}
+                                                value={isEditSchedule ? cnsutScheduleRequest.stdScheduleStart ? cnsutScheduleRequest.stdScheduleStart : '' : selectedDate}
                                                 onChange={(date) => {
                                                     const dateObj = date.split('T')[0];
                                                     setCnsutScheduleRequest((prev) => ({
@@ -1874,6 +1963,8 @@ const AppConsultManagerListTable = () => {
                                                 }}
                                                 error={errorsSchedule.stdScheduleStart?.message}
                                                 required
+                                                readOnly={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
+                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                             />
 
                                             <div className="mb-4 items-start justify-start gap-4 sm:flex">
@@ -1887,6 +1978,7 @@ const AppConsultManagerListTable = () => {
                                                         <div className="flex items-center space-x-1">
                                                             <select
                                                                 className="rounded border p-2"
+                                                                value={cnsutScheduleRequest.startTime.split(':')[0]}
                                                                 onChange={(e) => {
                                                                     const selectedHour = e.target.value;
                                                                     setCnsutScheduleRequest((prev) => ({
@@ -1895,6 +1987,7 @@ const AppConsultManagerListTable = () => {
                                                                     }));
                                                                     setValueSchedule('startTime', `${selectedHour}:${cnsutScheduleRequest.startTime.split(':')[1]}`);
                                                                 }}
+                                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                                             >
                                                                 {[...Array(24)].map((_, i) => (
                                                                     <option key={i} value={i.toString().padStart(2, '0')}>
@@ -1905,6 +1998,7 @@ const AppConsultManagerListTable = () => {
                                                             <span>시</span>
                                                             <select
                                                                 className="rounded border p-2"
+                                                                value={cnsutScheduleRequest.startTime.split(':')[1]}
                                                                 onChange={(e) => {
                                                                     const selectedMinute = e.target.value;
                                                                     setCnsutScheduleRequest((prev) => ({
@@ -1913,6 +2007,7 @@ const AppConsultManagerListTable = () => {
                                                                     }));
                                                                     setValueSchedule('startTime', `${cnsutScheduleRequest.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`);
                                                                 }}
+                                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                                             >
                                                                 {[0, 10, 20, 30, 40, 50].map((v) => (
                                                                     <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
@@ -1925,6 +2020,7 @@ const AppConsultManagerListTable = () => {
                                                         <div className="flex items-center space-x-1">
                                                             <select
                                                                 className="rounded border p-2"
+                                                                value={cnsutScheduleRequest.endTime.split(':')[0]}
                                                                 onChange={(e) => {
                                                                     const selectedHour = e.target.value;
                                                                     setCnsutScheduleRequest((prev) => ({
@@ -1933,6 +2029,7 @@ const AppConsultManagerListTable = () => {
                                                                     }));
                                                                     setValueSchedule('endTime', `${selectedHour}:${cnsutScheduleRequest.endTime.split(':')[1]}`);
                                                                 }}
+                                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                                             >
                                                                 {[...Array(24)].map((_, i) => (
                                                                     <option key={i} value={i.toString().padStart(2, '0')}>
@@ -1943,6 +2040,7 @@ const AppConsultManagerListTable = () => {
                                                             <span>시</span>
                                                             <select
                                                                 className="rounded border p-2"
+                                                                value={cnsutScheduleRequest.endTime.split(':')[1]}
                                                                 onChange={(e) => {
                                                                     const selectedMinute = e.target.value;
                                                                     setCnsutScheduleRequest((prev) => ({
@@ -1951,6 +2049,7 @@ const AppConsultManagerListTable = () => {
                                                                     }));
                                                                     setValueSchedule('endTime', `${cnsutScheduleRequest.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`);
                                                                 }}
+                                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                                             >
                                                                 {[0, 10, 20, 30, 40, 50].map((v) => (
                                                                     <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
@@ -1964,13 +2063,15 @@ const AppConsultManagerListTable = () => {
                                                             type="checkbox"
                                                             id="include-lunch"
                                                             className="cursor-pointer"
-                                                            checked={cnsutScheduleRequest.launchFlag === 'Y'} // 체크박스 상태 설정
+                                                            checked={isEditSchedule ? cnsutScheduleRequest.lunchFlag === 'Y' : cnsutScheduleRequest.launchFlag === 'Y'} // 체크박스 상태 설정
                                                             onChange={(e) =>
                                                                 setCnsutScheduleRequest({
                                                                     ...cnsutScheduleRequest,
+                                                                    lunchFlag: e.target.checked ? 'Y' : 'N',
                                                                     launchFlag: e.target.checked ? 'Y' : 'N',
                                                                 })
                                                             }
+                                                            disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                                         />
                                                         <div className="flex items-center text-sm text-red-500">점심시간(1시간) 포함 시 체크</div>
                                                     </div>
@@ -1989,6 +2090,8 @@ const AppConsultManagerListTable = () => {
                                                     setValueSchedule('place', e.target.value);
                                                 }}
                                                 required
+                                                readOnly={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
+                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                             />
 
                                             <div className="mb-4 items-start justify-between gap-4 sm:flex">
@@ -2002,7 +2105,7 @@ const AppConsultManagerListTable = () => {
                                                             type="text"
                                                             className="form-input rounded-md rounded-r-md"
                                                             placeholder="전문가 찾기"
-                                                            value={selectedExpert?.expertName || ''}
+                                                            value={isEditSchedule ? cnsutScheduleRequest.expertName || '' : selectedExpert?.expertName || ''}
                                                             disabled={true}
                                                         />
                                                         <CreateFormButton
@@ -2012,6 +2115,7 @@ const AppConsultManagerListTable = () => {
                                                             onClick={() => {
                                                                 handleSearchExpertsList();
                                                             }}
+                                                            disabled={isEditSchedule}
                                                         />
                                                     </div>
                                                     <ErrorMessage message={errorsSchedule.expertId?.message} />
@@ -2020,7 +2124,7 @@ const AppConsultManagerListTable = () => {
 
                                             <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
-                                                <CreateFormButton type="submit" text="추가" onClick={() => console.log('errorsSchedule', errorsSchedule)} />
+                                                <CreateFormButton type="submit" text={isEditSchedule ? '수정' : '추가'} onClick={() => console.log('errorsSchedule', errorsSchedule)} disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"} />
                                                 {/* <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
                                                 <CreateFormButton type="button" text="추가" onClick={() => setIsCreateScheduleModalOpen(true)} /> */}
                                             </div>
@@ -2277,13 +2381,35 @@ const AppConsultManagerListTable = () => {
 
             {/* 자문일정 결과접수로 수정 확인 */}
             <CheckModal
-                isOpen={isUpdateScheduleModalOpen}
-                onClose={() => setIsUpdateScheduleModalOpen(false)}
+                isOpen={isUpdateFinishScheduleModalOpen}
+                onClose={() => setIsUpdateFinishScheduleModalOpen(false)}
                 onConfirm={() => UpdateSchedule(selectedSchedule, 334)}
                 type="update"
                 title="자문 일정 결과접수로 수정"
                 message="자문 일정을 결과접수로 수정하시겠습니까?"
                 buttonText2="수정"
+            />
+
+            {/* 자문일정 수정 확인 */}
+            <CheckModal
+                isOpen={isUpdateScheduleModalOpen}
+                onClose={() => setIsUpdateScheduleModalOpen(false)}
+                onConfirm={() => handleUpdateCnsutSchedules(selectedSchedule?.cnsutId || 0)}
+                type="update"
+                title="자문 일정 수정"
+                message="자문 일정을 수정하시겠습니까?"
+                buttonText2="수정"
+            />
+
+            {/* 자문일정 삭제 확인 */}
+            <CheckModal
+                isOpen={isDeleteScheduleModalOpen}
+                onClose={() => setIsDeleteScheduleModalOpen(false)}
+                onConfirm={() => handleDeleteSchedule(selectedSchedule?.cnsutId || 0)}
+                type="delete"
+                title="자문 일정 삭제"
+                message="자문 일정을 삭제하시겠습니까?"
+                buttonText2="삭제"
             />
 
             <LoadingDialog isLoading={isLoading} />

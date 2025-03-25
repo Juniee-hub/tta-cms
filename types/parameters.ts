@@ -268,6 +268,12 @@ export interface UpdateUserInfoRequest {
     position: string;
 }
 
+export interface GetStaffInfosRequest {
+    searchType: string;
+    keyword: string;
+    excludeMaster: string;
+}
+
 /////////////////////////////////////////////////////
 export interface RoadmapsRequest {
     masterCategory: number;

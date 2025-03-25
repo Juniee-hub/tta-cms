@@ -50,6 +50,13 @@ axiosInstance.interceptors.response.use(
         }
 
         if (response.status === 201) {
+            fetch(process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/cms/users/refresh-token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
             const bearer_token = response.headers['authorization']?.split('Bearer ')[1];
             if (bearer_token) {
                 setCookie(null, 'token', bearer_token, {
