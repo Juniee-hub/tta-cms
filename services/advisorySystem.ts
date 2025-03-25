@@ -759,6 +759,11 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, formData, 'multipart/form-data');
     };
 
+    const postDeleteRepository = async (request: GetDataRoomDetailRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/boards/delete-repository`;
+        return postData<any>(url, request);
+    };
+
     const postUpdateRepository = async (files: File[], request: UpdateRepositoryRequestDTO): Promise<any> => {
         const formData = createFormData(files, request, 'files');
         const url = `/api/v1/cnsut/cms/boards/update-repository`;
@@ -1393,6 +1398,7 @@ export const useApiAdvisorySystem = () => {
         postUpdateRepositoryLink,
         postGetCodeInfos,
         postCreateRepository,
+        postDeleteRepository,
         postUpdateRepository,
         postGetPopupWindow,
         postGetPopupWindowDetail,

@@ -1,7 +1,7 @@
 'use client';
 
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { EditButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -117,7 +117,7 @@ const DataRoomListTable = () => {
     const [imageFiles, setImageFiles] = useState<File[]>([]);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
-    const { postGetDataRoom, postGetRepositoryLink, postUpdateRepositoryLink, postGetDataRoomDetail, postGetCodeInfos, postCreateRepository, postUpdateRepository } = useApiAdvisorySystem();
+    const { postGetDataRoom, postGetRepositoryLink, postUpdateRepositoryLink, postGetDataRoomDetail, postGetCodeInfos, postCreateRepository, postUpdateRepository, postDeleteRepository } = useApiAdvisorySystem();
 
     const [filters, setFilters] = useState(defaultFilters);
     // const [errors, setErrors] = useState<Record<string, string>>({});
@@ -126,6 +126,9 @@ const DataRoomListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deleteBoardId, setDeleteBoardId] = useState(0);
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -172,10 +175,18 @@ const DataRoomListTable = () => {
         {
             accessor: 'manage',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => {
-                return <EditButton text="수정" onClick={() => handleRowClick(row)} />;
+                return (
+                    <div className="flex justify-center gap-2">
+                        <DeleteButton text="삭제" onClick={() => {
+                            setDeleteBoardId(row.boardId);
+                            setIsDeleteModalOpen(true);
+                        }} />
+                        <EditButton text="수정" onClick={() => handleRowClick(row)} />
+                    </div>
+                );
             },
         },
     ] as DataTableColumn<DataRoom>[];
@@ -223,10 +234,18 @@ const DataRoomListTable = () => {
         {
             accessor: 'manage',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => {
-                return <EditButton text="수정" onClick={() => handleRowClick(row)} />;
+                return (
+                    <div className="flex justify-center gap-2">
+                        <DeleteButton text="삭제" onClick={() => {
+                            setDeleteBoardId(row.boardId);
+                            setIsDeleteModalOpen(true);
+                        }} />
+                        <EditButton text="수정" onClick={() => handleRowClick(row)} />
+                    </div>
+                );
             },
         },
     ] as DataTableColumn<DataRoom>[];
@@ -409,6 +428,15 @@ const DataRoomListTable = () => {
         }
         handleResetForm();
         setIsLoading(false);
+    };
+
+    const handleDeleteRepository = async () => {
+        if (deleteBoardId) {
+            await postDeleteRepository({ boardId: deleteBoardId });
+            await fetchGetDataRoom();
+            setIsDeleteModalOpen(false);
+            setDeleteBoardId(0);
+        }
     };
 
     const handleResetForm = () => {
@@ -875,6 +903,8 @@ const DataRoomListTable = () => {
                 title="적용"
                 message="적용을 진행하시겠습니까?"
             />
+
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRepository} type="delete" />
 
             <LoadingDialog isLoading={isLoading} />
         </>
