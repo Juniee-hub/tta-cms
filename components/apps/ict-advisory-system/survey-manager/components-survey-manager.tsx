@@ -200,6 +200,7 @@ const ServeyManagerListTable = () => {
                     setIsDeleteModalOpen(true);
                 }}
                 text="삭제"
+                disabled={row.activeFlag === 'Y'}
                 />
                 <EditButton onClick={() => handleClickSurveyDetail(row)} text="수정" />
             </div>,
