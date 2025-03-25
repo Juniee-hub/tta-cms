@@ -1179,7 +1179,7 @@ const ConsultScheduleListTable = () => {
                             end: '',
                         }}
                     />
-                    <DataTableWrapper data={schedules} columns={columns1} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
+                    <DataTableWrapper div_classname="calendar-datatable" data={schedules} columns={columns1} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
                 </div>
             </div>
 

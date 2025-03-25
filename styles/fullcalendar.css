@@ -270,7 +270,7 @@
     min-height: 160px;
 }
 
-.calendar-wrapper .mantine-datatable {
+.calendar-wrapper .calendar-datatable {
     display: none;
 }
 
@@ -279,7 +279,7 @@
     visibility: hidden;
 }
 
-.calendar-wrapper.calendar-list .mantine-datatable {
+.calendar-wrapper.calendar-list .calendar-datatable {
     display: block;
 }
 
