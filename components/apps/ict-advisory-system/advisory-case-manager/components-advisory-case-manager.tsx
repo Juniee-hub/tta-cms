@@ -69,7 +69,6 @@ const AdvisoryCaseManagerListTable = () => {
 
     const [selectedCard, setSelectedCard] = useState<number>(0);
     const [modal, setModal] = useState(false);
-    const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
     const [caseManagementData, setCaseManagementData] = useState<CaseManagement[]>([]);
     const [imageUrls, setImageUrls] = useState<{ [key: string]: string }>({});
 
@@ -199,10 +198,8 @@ const AdvisoryCaseManagerListTable = () => {
         };
         const response = await postGetCase(request);
 
-        // setIsDialogOpen(true);
         setModal(true);
 
-        // setCaseData(response);
         setFormData(response as GetCaseResponse & UpdateCaseRequestDTO);
 
         reset(response);
@@ -274,7 +271,7 @@ const AdvisoryCaseManagerListTable = () => {
         setIsDeleteModalOpen(false);
         setIsLoading(true);
 
-        setIsDialogOpen(false);
+        setModal(false);
 
         try {
             const request = {
@@ -296,43 +293,10 @@ const AdvisoryCaseManagerListTable = () => {
         getCase(cardNum);
     };
 
-    const handleEditClick = () => {
-        setIsDialogOpen(false);
-        setIsEdit(true);
-        setModal(true);
-    };
-
-    const closeDialog = () => {
-        setIsDialogOpen(false);
-        handleResetData();
-    };
-
-    const handleCloseModal = () => {
-        setModal(false);
-        setTimeout(() => {
-            handleResetData();
-            resetData();
-        }, 100);
-    };
-
     const handleRegisterClick = () => {
         setFormData(defaultFormData);
         setIsEdit(false);
         setModal(true);
-        setSelectedCard(0);
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = e.target.files?.[0];
-        if (selectedFile) {
-            setFile([...file, selectedFile]);
-            setValue('file', selectedFile, { shouldValidate: true });
-        }
-    };
-
-    const handleResetData = () => {
-        setFormData(defaultFormData);
-        setFile([]);
         setSelectedCard(0);
     };
 
@@ -372,7 +336,6 @@ const AdvisoryCaseManagerListTable = () => {
 
     const resetData = () => {
         setSelectedCard(0);
-        setIsDialogOpen(false);
         setIsCreateModalOpen(false);
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
@@ -617,79 +580,6 @@ const AdvisoryCaseManagerListTable = () => {
                 />
             </div>
 
-            <Transition appear show={isDialogOpen} as={Fragment}>
-                <Dialog as="div" className="relative z-50" onClose={closeDialog}>
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-black/30" />
-                    </Transition.Child>
-
-                    <div className="fixed inset-0 overflow-y-auto">
-                        <div className="flex min-h-full items-center justify-center p-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton handleCloseModal={closeDialog} />
-                                    <ModalTitle title="자문사례관리" />
-
-                                    <FormField.Input
-                                        label="기업명"
-                                        id="compName"
-                                        value={formData?.compName}
-                                        disabled={true}
-                                        maxLength={100}
-                                    />
-
-                                    <FormField.Input
-                                        label="제목"
-                                        id="title"
-                                        value={formData?.title?.replace(/<[^>]*>?/g, ' ') ?? ''}
-                                        disabled={true}
-                                        maxLength={300}
-                                    />
-
-                                    <FormField.Input
-                                        label="자문 연도"
-                                        id="cnsutYear"
-                                        value={formData?.cnsutYear ?? ''}
-                                        disabled={true}
-                                        count={false}
-                                    />
-
-                                    <FormField.WebEditor
-                                        label="내용"
-                                        id="content"
-                                        value={formData?.content}
-                                        disabled={true}
-                                        readOnly
-                                        site="cnsut"
-                                        editorConfig={{
-                                            id: 'content',
-                                            initData: formData?.content.replace(
-                                                /src="\/api\/v1\/cnsut\/web-editor\/image/g,
-                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
-                                            ),
-                                        }}
-                                    />
-
-                                    <div className="mt-4 flex flex-col items-center justify-end gap-2 sm:flex-row">
-                                        <ListFormButton type="button" text="목록" onClick={closeDialog} />
-                                        <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
-                                        <UpdateFormButton type="button" onClick={handleEditClick} />
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
-
             <Transition appear show={modal} as={Fragment}>
                 <Dialog
                     as="div"
@@ -857,6 +747,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     setPreviewModal(true);
                                                 }}
                                             />
+                                            {isEdit && <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />}
                                             {isEdit ? 
                                                 <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> : 
                                                 <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
