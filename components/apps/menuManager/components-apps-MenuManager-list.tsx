@@ -481,6 +481,8 @@ export default function TreeMenu() {
                         handleUpdateDisplayOrder={handleUpdateDisplayOrder}
                         isAllOpen={isAllOpen}
                         selectedMenuId={selectedMenuId}
+                        verticalViews={[]}
+                        isLastChild={false}
                     />
                 ))}
             </div>
@@ -582,6 +584,8 @@ export default function TreeMenu() {
                         handleUpdateDisplayOrder={handleUpdateDisplayOrder}
                         isAllOpen={isAllOpen}
                         selectedMenuId={selectedMenuId}
+                        verticalViews={[]}
+                        isLastChild={false}
                     />
                 ))}
             </>
@@ -650,12 +654,12 @@ export default function TreeMenu() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="w-[440px] border-r border-gray-300 pb-6 pr-6">
-                        <div className="flex items-center justify-end pb-2">
+                    <div className="flex w-[440px] flex-col border-r border-gray-300 pr-6">
+                        <div className="flex items-center justify-end pb-4 ">
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
 
-                        <div className="h-full overflow-hidden overflow-y-auto">
+                        <div className="h-full overflow-y-auto">
                             {/* CMS 메뉴 */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul> */}
                             <ul className="list-none overflow-hidden text-sm">{renderCmsMenu()}</ul>
@@ -666,7 +670,7 @@ export default function TreeMenu() {
                         </div>
                     </div>
 
-                    <div className="max-h-full flex-1 overflow-y-auto">
+                    <div className="max-h-full flex-1 overflow-y-auto pl-6">
                         {selectedMenu ? (
                             <div className="flex-1">
                                 <RegisterButton
@@ -772,7 +776,7 @@ export default function TreeMenu() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex-1 pl-6">
+                            <div className="flex-1">
                                 <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
                                     <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
                                 </div>

@@ -296,6 +296,8 @@ export default function CodeManagerICT() {
                         handleUpdateDisplayOrder={handleUpdateDisplayOrder}
                         isAllOpen={isAllOpen}
                         selectedMenuId={selectedMenuId}
+                        verticalViews={[]}
+                        isLastChild={false}
                     />
                 ))}
             </div>
@@ -306,8 +308,8 @@ export default function CodeManagerICT() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="w-[440px] border-r border-gray-300 pb-6 pr-6">
-                        <div className="flex items-center justify-end pb-2">
+                    <div className="flex w-[440px] flex-col border-r border-gray-300 pr-6">
+                        <div className="flex items-center justify-end pb-4">
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
                         <div className="h-full overflow-hidden overflow-y-auto">
@@ -460,7 +462,7 @@ export default function CodeManagerICT() {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateMenu} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateMenu} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteMenu} type="delete" />
-                    
+
                 <LoadingDialog isLoading={isLoading} />
             </>
         </div>

@@ -22,9 +22,23 @@ interface MenuListProps {
     handleUpdateDisplayOrder: (menu: MenuItem, direction: 'up' | 'down') => void;
     isAllOpen: boolean;
     selectedMenuId: number | null;
+    verticalViews: boolean[];
+    isLastChild: boolean;
 }
 
-const MenuList: React.FC<MenuListProps> = ({ item, selectedMenuId, menuData, isLineTitle, isMainListBackground = true, depth = 0, handleOnclick, handleUpdateDisplayOrder, isAllOpen }) => {
+const MenuList: React.FC<MenuListProps> = ({
+    item,
+    selectedMenuId,
+    menuData,
+    isLineTitle,
+    isMainListBackground = true,
+    depth = 0,
+    handleOnclick,
+    handleUpdateDisplayOrder,
+    isAllOpen,
+    verticalViews = [],
+    isLastChild,
+}) => {
     // 하위 메뉴가 있는지 확인
     const hasChildren = item.child.length > 0;
     const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -39,51 +53,66 @@ const MenuList: React.FC<MenuListProps> = ({ item, selectedMenuId, menuData, isL
         }
     }, [hasChildren]);
 
-    // 현재 메뉴와 같은 부모를 가진 형제 메뉴 찾기
+    // 현재 메뉴와 같은 부모를 가진 형제 메뉴 찾기 => 마지막
     const siblings = menuData?.filter((m) => m.upMenuId === item.upMenuId);
     siblings?.sort((a, b) => a.id - b.id);
 
     const isSelected = selectedMenuId === item.id;
 
+    function validateVertical() {
+        if (isLastChild) {
+            return [...verticalViews.slice(0, depth - 1), false, true];
+        }
+        return [...verticalViews, true];
+    }
+
     return (
         <>
             {/* 메뉴 리스트 아이템 */}
-            <div className={`relative flex h-[37px] w-full flex-row text-[#171A1C] ${isMainListBackground ? 'z-10 bg-[#EEF2F7]' : ' bg-white'}`} style={{ marginLeft: depth === 0 ? '0px' : `16px` }}>
-                {Array.from({ length: depth }, (_, i) => i).map((value, index) => (
-                    <div className={`top-0 h-full -translate-y-1/2 border-l border-dotted border-gray-300  ${index !== 0 ? 'ml-[32px]' : ''}`} key={`${item.id}_${depth}_${index}_left`} />
+            <div className={`relative flex h-[40px] w-full flex-row text-[#171A1C] ${isMainListBackground ? 'z-10 bg-[#EEF2F7]' : ' bg-white'}`} style={{ marginLeft: depth === 0 ? '0px' : `16px` }}>
+                {/* 세로줄 */}
+                {verticalViews.map((value, index) => (
+                    <div
+                        className={`top-0 h-full -translate-y-1/2 border-l border-dotted border-gray-300 ${index !== 0 ? 'ml-[32px]' : ''} 
+                        ${value ? '' : 'opacity-0'}
+                        `}
+                        key={`${item.id}_${depth}_${index}_left`}
+                    />
                 ))}
-                <div className={`ml-[1px] flex w-full cursor-pointer flex-row items-center gap-2 hover:bg-gray-200 ${isSelected ? 'bg-[#EEF2F7] ' : ''}`} onClick={() => handleOnclick(item)}>
+                <div className={`flex w-full cursor-pointer flex-row items-center`} onClick={() => handleOnclick(item)}>
                     {/* 뎁스가 0 이상이면 라인 추가 */}
-                    {isLineTitle && depth > 0 && <hr className="flex w-[16px] border-dotted" />}
+                    {isLineTitle && depth > 0 && <hr className={`flex w-[16px] border-dotted  ${isSelected ? ' ' : ''}`} />}
                     {/* + / - 아이콘 */}
-                    {hasChildren && (
-                        <div className={`z-10 flex flex-row items-center justify-center`} style={{ paddingLeft: depth === 0 ? '8px' : '0px' }}>
-                            <div onClick={toggleDropdown}>{isOpen ? <IconMinusMenu /> : <IconPlusMenu />}</div>
-                        </div>
-                    )}
-                    {/* 업/다운 버튼 (뎁스 1부터 제공) */}
-                    {depth > 0 && (
-                        <div className="flex flex-row gap-[2px]">
-                            <button
-                                onClick={(e) => {
-                                    // e.stopPropagation();
-                                    handleUpdateDisplayOrder(item, 'up');
-                                }}
-                            >
-                                <IconUpMenu />
-                            </button>
-                            <button
-                                onClick={(e) => {
-                                    // e.stopPropagation();
-                                    handleUpdateDisplayOrder(item, 'down');
-                                }}
-                            >
-                                <IconDownMenu />
-                            </button>
-                        </div>
-                    )}
-                    {/* 메뉴 이름 */}
-                    <div>{item.name}</div>
+                    <div className={`z-10 flex h-full w-full flex-row items-center pl-2 ${isSelected ? 'right-4 bg-[#EEF2F7]' : ''} hover:bg-gray-200 `}>
+                        {hasChildren && (
+                            <div className={`flex flex-row items-center justify-center`} style={{ marginRight: depth === 0 ? '0px' : '8px' }}>
+                                <div onClick={toggleDropdown}>{isOpen ? <IconMinusMenu /> : <IconPlusMenu />}</div>
+                            </div>
+                        )}
+                        {/* 업/다운 버튼 (뎁스 1부터 제공) */}
+                        {depth > 0 && (
+                            <div className="flex flex-row gap-[2px]">
+                                <button
+                                    onClick={(e) => {
+                                        // e.stopPropagation();
+                                        handleUpdateDisplayOrder(item, 'up');
+                                    }}
+                                >
+                                    <IconUpMenu />
+                                </button>
+                                <button
+                                    onClick={(e) => {
+                                        // e.stopPropagation();
+                                        handleUpdateDisplayOrder(item, 'down');
+                                    }}
+                                >
+                                    <IconDownMenu />
+                                </button>
+                            </div>
+                        )}
+                        {/* 메뉴 이름 */}
+                        <div className="ml-2 mr-7 break-keep">{item.name}</div>
+                    </div>
                 </div>
             </div>
 
@@ -103,6 +132,8 @@ const MenuList: React.FC<MenuListProps> = ({ item, selectedMenuId, menuData, isL
                         menuData={menuData}
                         isAllOpen={isAllOpen}
                         selectedMenuId={selectedMenuId}
+                        verticalViews={validateVertical()}
+                        isLastChild={item.child.length - 1 === index}
                     />
                 ))}
         </>
