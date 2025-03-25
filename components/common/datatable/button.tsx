@@ -20,11 +20,12 @@ interface SecondaryButtonProps {
     onClick: () => void;
     className?: string;
     text?: string;
+    disabled?: boolean;
 }
 
-const SecondaryButton = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-secondary' }: SecondaryButtonProps) => {
+const SecondaryButton = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-secondary', disabled = false }: SecondaryButtonProps) => {
     return (
-        <button onClick={onClick} className={className}>
+        <button onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>
         </button>
     );
@@ -51,11 +52,12 @@ interface DeleteButtonProps {
     onClick: () => void;
     className?: string;
     text?: string;
+    disabled?: boolean;
 }
 
-const DeleteButton = ({ onClick, text = '삭제', className = 'tta-btn tta-btn--sm tta-btn-delete' }: DeleteButtonProps) => {
+const DeleteButton = ({ onClick, text = '삭제', className = 'tta-btn tta-btn--sm tta-btn-delete', disabled = false }: DeleteButtonProps) => {
     return (
-        <button onClick={onClick} className={className}>
+        <button onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>
         </button>
     );

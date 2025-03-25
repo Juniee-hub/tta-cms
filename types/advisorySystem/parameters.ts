@@ -557,6 +557,14 @@ export interface SurveyItemRequestDTO {
     surveyItemId: number;
 }
 
+export interface DeleteSurveyRequestDTO {
+    surveyId: number;
+}
+
+export interface DeleteSurveyItemRequestDTO extends DeleteSurveyRequestDTO {
+    surveyItemId: number;
+}
+
 export interface UpdateSurveyItemRequestDTO {
     surveyItemId: number;
     respType: number;

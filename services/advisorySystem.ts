@@ -214,6 +214,8 @@ import {
     CreateMailTemplateRequest,
     SendMailsRequest,
     UpdateCnsutMngRequestDTO,
+    DeleteSurveyRequestDTO,
+    DeleteSurveyItemRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -929,6 +931,11 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/surveys/create-survey`;
         return postData<any>(url, request);
     };
+    
+    const postDeleteSurvey = async (request: DeleteSurveyRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/delete-survey`;
+        return postData<any>(url, request);
+    };
 
     const postGetSurveyItems = async (request: GetSurveyItemsRequestDTO, page = 0, size = 20): Promise<GetSurveyItemsResponse> => {
         const url = `/api/v1/cnsut/cms/surveys/get-survey-items?page=${page}&size=${size}`;
@@ -957,6 +964,11 @@ export const useApiAdvisorySystem = () => {
 
     const postCreateSurveyItem = async (request: CreateSurveyItemRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/surveys/create-survey-item`;
+        return postData<any>(url, request);
+    };
+
+    const postDeleteSurveyItem = async (request: DeleteSurveyItemRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/delete-survey-detail`;
         return postData<any>(url, request);
     };
 
@@ -1385,12 +1397,14 @@ export const useApiAdvisorySystem = () => {
         postGetSurveys,
         postGetSurvey,
         postUpdateSurvey,
+        postDeleteSurvey,
         postCreateSurvey,
         postGetSurveyItems,
         postUpdateSurveyItemOrderUp,
         postUpdateSurveyItemOrderDown,
         postGetSurveyItem,
         postUpdateSurveyItem,
+        postDeleteSurveyItem,
         postCreateSurveyItem,
         postGetMembers,
         postGetUnsubscribeMembers,

@@ -24,13 +24,14 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
+import { UnderlineButton, EditButton, DeleteButton } from '@/components/common/datatable/button';
 import CheckModal from '@/components/common/modal/check-modal';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { CreateCmsSurveyRequestSchema, UpdateCmsSurveyRequestSchema, CreateCmsSurveyItemRequestSchema, UpdateCmsSurveyItemRequestSchema,
-    CreateCmsSurveyRequestDTO, UpdateCmsSurveyRequestDTO, CreateCmsSurveyItemRequestDTO, UpdateCmsSurveyItemRequestDTO
+    CreateCmsSurveyRequestDTO, UpdateCmsSurveyRequestDTO, CreateCmsSurveyItemRequestDTO, UpdateCmsSurveyItemRequestDTO, 
+    DeleteSurveyRequestDTO, DeleteSurveyItemRequestDTO
  } from '@/types/apps/ict-advisory-system/survey-manager/schema';
 import { DataTableColumn } from 'mantine-datatable';
 import LoadingDialog from '@/components/common/form/Loading';
@@ -120,6 +121,10 @@ const ServeyManagerListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isSurveryItemCreateModalOpen, setIsSurveryItemCreateModalOpen] = useState(false);
     const [isSurveryItemUpdateModalOpen, setIsSurveryItemUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeleteItemModalOpen, setIsDeleteItemModalOpen] = useState(false);
+    const [deleteSurveyId, setDeleteSurveyId] = useState(0);
+    const [deleteSurveyItemId, setDeleteSurveyItemId] = useState(0);
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -128,12 +133,14 @@ const ServeyManagerListTable = () => {
         postGetSurvey,
         postUpdateSurvey,
         postCreateSurvey,
+        postDeleteSurvey,
         postGetSurveyItems,
         postUpdateSurveyItemOrderUp,
         postUpdateSurveyItemOrderDown,
         postGetSurveyItem,
         postUpdateSurveyItem,
         postCreateSurveyItem,
+        postDeleteSurveyItem,
     } = useApiAdvisorySystem();
 
     const cols = [{ accessor: 'title', title: '설문제목' }];
@@ -185,9 +192,17 @@ const ServeyManagerListTable = () => {
         {
             accessor: 'manage',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
-            render: (row) => <EditButton onClick={() => handleClickSurveyDetail(row)} text="수정" />,
+            render: (row) => <div className="flex justify-center gap-2">
+                <DeleteButton onClick={() => {
+                    setDeleteSurveyId(row.surveyId);
+                    setIsDeleteModalOpen(true);
+                }}
+                text="삭제"
+                />
+                <EditButton onClick={() => handleClickSurveyDetail(row)} text="수정" />
+            </div>,
         },
     ] as DataTableColumn<Surveys>[];
 
@@ -243,14 +258,29 @@ const ServeyManagerListTable = () => {
             width: 100,
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
-                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderDown(row)}>
+                    <div className={`${row.activeFlag === 'Y' ? 'cursor-not-allowed' : 'cursor-pointer text-blue-600 hover:text-blue-800 '}`} onClick={() => handleSurveyItemOrderDown(row)}>
                         {'↓' as ReactNode}
                     </div>
-                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderUp(row)}>
+                    <div className={`${row.activeFlag === 'Y' ? 'cursor-not-allowed' : 'cursor-pointer text-blue-600 hover:text-blue-800 '}`} onClick={() => handleSurveyItemOrderUp(row)}>
                         {'↑' as ReactNode}
                     </div>
                 </div>
             ),
+        },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="flex justify-center gap-2">
+                <DeleteButton onClick={() => {
+                    setDeleteSurveyItemId(row.surveyItemId);
+                    setIsDeleteItemModalOpen(true);
+                }}
+                text="삭제"
+                disabled={selectedSurveys?.activeFlag === 'Y'}
+                />
+            </div>,
         },
     ] as DataTableColumn<SurveyItems>[];
 
@@ -450,6 +480,38 @@ const ServeyManagerListTable = () => {
 
         try {
             const response = await postUpdateSurvey(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const deleteSurvey = async () => {
+        let reqDTO: DeleteSurveyRequestDTO = {
+            surveyId: deleteSurveyId,
+        };
+
+        try {
+            const response = await postDeleteSurvey(reqDTO);
+            await fetchSurveysData();
+            setIsDeleteModalOpen(false);
+            setDeleteSurveyId(0);
+                
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const deleteSurveyItem = async () => {
+        let reqDTO: DeleteSurveyItemRequestDTO = {
+            surveyId: selectedSurveys?.surveyId || 0,
+            surveyItemId: deleteSurveyItemId,
+        };
+
+        try {
+            const response = await postDeleteSurveyItem(reqDTO);
+            await fetchSurveyItems(selectedSurveys?.surveyId || 0);
+            setIsDeleteItemModalOpen(false);
+            setDeleteSurveyItemId(0);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -789,7 +851,7 @@ const ServeyManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[80rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseSurveyDetailItems} />
                                         <ModalTitle title="설문관리 상세" />
                                         <>
@@ -823,7 +885,9 @@ const ServeyManagerListTable = () => {
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <ListFormButton type="button" text="목록" onClick={handleCloseSurveyDetailItems} />
-                                                    <UpdateFormButton type="button" text="설문추가" onClick={() => handleClickCreateSurveyItem()} />
+                                                    {selectedSurveys?.activeFlag !== 'Y' && (
+                                                        <UpdateFormButton type="button" text="설문추가" onClick={() => handleClickCreateSurveyItem()} disabled={false} />
+                                                    )}
                                                 </div>
                                             </div>
                                         </>
@@ -886,6 +950,7 @@ const ServeyManagerListTable = () => {
                                                 }}
                                                 required
                                                 error={errorsItem?.respType?.message}
+                                                readOnly={selectedSurveys?.activeFlag === 'Y'}
                                             />
 
                                             {formDataItem?.respType === 805 && (
@@ -929,6 +994,7 @@ const ServeyManagerListTable = () => {
                                                             }));
                                                         }
                                                     }}
+                                                    readOnly={selectedSurveys?.activeFlag === 'Y'}
                                                 />
                                             )}
 
@@ -952,6 +1018,7 @@ const ServeyManagerListTable = () => {
                                                 }}
                                                 required
                                                 className="text-nowrap"
+                                                readOnly={selectedSurveys?.activeFlag === 'Y'}
                                             />
 
                                             <FormField.Radio
@@ -973,6 +1040,7 @@ const ServeyManagerListTable = () => {
                                                 }}
                                                 required
                                                 className="text-nowrap"
+                                                readOnly={selectedSurveys?.activeFlag === 'Y'}
                                             />
 
                                             <FormField.TextArea
@@ -992,6 +1060,7 @@ const ServeyManagerListTable = () => {
                                                 }}
                                                 required
                                                 error={errorsItem?.itemQuestion?.message}
+                                                readOnly={selectedSurveys?.activeFlag === 'Y'}
                                             />
 
                                             {formDataItem?.respType === 805 && (
@@ -1026,6 +1095,7 @@ const ServeyManagerListTable = () => {
                                                                                 required
                                                                                 maxLength={100}
                                                                                 placeholder="설문항목 입력"
+                                                                                readOnly={selectedSurveys?.activeFlag === 'Y'}
                                                                             />
 
                                                                             <FormField.Radio
@@ -1050,6 +1120,7 @@ const ServeyManagerListTable = () => {
                                                                                     setValueItem(`surveyItemOptionList.${index}.activeFlag`, value);
                                                                                 }}
                                                                                 required
+                                                                                readOnly={selectedSurveys?.activeFlag === 'Y'}
                                                                             />
 
                                                                             <FormField.Radio
@@ -1074,6 +1145,7 @@ const ServeyManagerListTable = () => {
                                                                                     setValueItem(`surveyItemOptionList.${index}.inputFlag`, value);
                                                                                 }}
                                                                                 required
+                                                                                readOnly={selectedSurveys?.activeFlag === 'Y'}
                                                                             />
                                                                         </div>
                                                                     ))}
@@ -1084,7 +1156,12 @@ const ServeyManagerListTable = () => {
                                             )}
                                             <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton type="button" text="목록" onClick={() => handleCloseSurveyItemDetail()} />
-                                                {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                {isEdit && selectedSurveys?.activeFlag !== 'Y' && (
+                                                    <UpdateFormButton type="submit" />
+                                                )}
+                                                {!isEdit && (
+                                                    <CreateFormButton type="submit" />
+                                                )}
                                             </div>
                                         </form>
                                     </Dialog.Panel>
@@ -1283,6 +1360,7 @@ const ServeyManagerListTable = () => {
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateSurvey} type="create" title="설문 등록" message="설문을 등록하시겠습니까?" />
 
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateSurvey} type="update" title="설문 수정" message="설문을 수정하시겠습니까?" />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={deleteSurvey} type="delete" title="설문 삭제" message="설문을 삭제하시겠습니까?" />
 
             <CheckModal
                 isOpen={isSurveryItemCreateModalOpen}
@@ -1301,6 +1379,7 @@ const ServeyManagerListTable = () => {
                 title="설문항목 수정"
                 message="설문항목을 수정하시겠습니까?"
             />
+            <CheckModal isOpen={isDeleteItemModalOpen} onClose={() => setIsDeleteItemModalOpen(false)} onConfirm={deleteSurveyItem} type="delete" title="설문항목 삭제" message="설문항목을 삭제하시겠습니까?" />
 
             <LoadingDialog isLoading={isLoading} />
         </>
