@@ -35,7 +35,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
+import { UnderlineButton, EditButton, DeleteButton } from '@/components/common/datatable/button';
 import CheckModal from '@/components/common/modal/check-modal';
 import LoadingDialog from '@/components/common/form/Loading';
 
@@ -108,15 +108,18 @@ const TechnologyClassifyManagerListTable = () => {
         postGetTechCateDetail,
         postUpdateTechCate,
         postCreateTechCate,
+        postDeleteTechCate,
         postGetMainCates,
         postUpdateMainCateDisplayOrder,
         postGetMainCate,
         postUpdateMainCate,
         postCreateMainCate,
+        postDeleteMainCate,
         postGetSubCates,
         postGetSubCate,
         postUpdateSubCate,
         postCreateSubCate,
+        postDeleteSubCate,
     } = useApiAdvisorySystem();
 
     const cols = [{ accessor: 'CODE_NAME_KR', title: '기술분류명' }];
@@ -125,6 +128,11 @@ const TechnologyClassifyManagerListTable = () => {
     const [techCatesSearchType, setTechCatesSearchType] = useState<string | null>(cols[0].accessor);
     const [techCatesSearchCopy, setTechCatesSearchCopy] = useState<string>('');
     const [techCatesSearchTypeCopy, setTechCatesSearchTypeCopy] = useState<string | null>(cols[0].accessor);
+
+    const [isTechCateDeleteModalOpen, setIsTechCateDeleteModalOpen] = useState(false);
+    const [isMainCateDeleteModalOpen, setIsMainCateDeleteModalOpen] = useState(false);
+    const [isSubCateDeleteModalOpen, setIsSubCateDeleteModalOpen] = useState(false);
+    const [deleteCodeId, setDeleteCodeId] = useState<number>(0);
 
     const columns = [
         {
@@ -140,7 +148,7 @@ const TechnologyClassifyManagerListTable = () => {
             textAlign: 'left',
             render: (row) => (
                 <UnderlineButton 
-                    onClick={() => handleClickDetail(row)} 
+                    onClick={() => handleClickCodeCateManage(row)} 
                     text={row.codeNameKr as ReactNode} 
                     className="whitespace-pre-wrap break-keep underline cursor-pointer text-blue-500 hover:text-blue-700"
                 />
@@ -169,10 +177,16 @@ const TechnologyClassifyManagerListTable = () => {
         {
             accessor: 'manager',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
-                <EditButton onClick={() => handleClickCodeCateManage(row)} text='수정' />
+                <div className="flex justify-center gap-2">
+                    <DeleteButton onClick={() => {
+                        setDeleteCodeId(row.codeId);
+                        setIsTechCateDeleteModalOpen(true);
+                    }} text='삭제' />
+                    <EditButton onClick={() => handleClickDetail(row)} text='수정' />
+                </div>
             ),
         },
     ];
@@ -247,7 +261,7 @@ const TechnologyClassifyManagerListTable = () => {
             textAlign: 'left',
             render: (row) => (
                 <UnderlineButton 
-                    onClick={() => handleClickMainCateDetail(row)}
+                    onClick={() => handleClickMainCateManage(row)}
                     text={row.codeNameKr as ReactNode} 
                     className="whitespace-pre-wrap break-keep underline cursor-pointer text-blue-500 hover:text-blue-700"
                 />
@@ -258,15 +272,6 @@ const TechnologyClassifyManagerListTable = () => {
             title: '표출여부',
             width: 100,
             textAlign: 'center',
-        },
-        {
-            accessor: 'management',
-            title: '관리',
-            width: 100,
-            textAlign: 'center',
-            render: (row) => (
-                <EditButton onClick={() => handleClickMainCateManage(row)} text='수정' />
-            ),
         },
         {
             accessor: 'changeOrder',
@@ -284,6 +289,21 @@ const TechnologyClassifyManagerListTable = () => {
                 </div>
             ),
         },
+        {
+            accessor: 'management',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton onClick={() => {
+                        setDeleteCodeId(row.codeId);
+                        setIsMainCateDeleteModalOpen(true);
+                    }} text='삭제' />
+                    <EditButton onClick={() => handleClickMainCateDetail(row)} text='수정' />
+                </div>
+            ),
+        },
     ];
 
     const columns4 = [
@@ -298,13 +318,6 @@ const TechnologyClassifyManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>중분류명</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => (
-                <UnderlineButton 
-                    onClick={() => handleClickSubCateDetail(row)} 
-                    text={row.codeNameKr as ReactNode} 
-                    className="whitespace-pre-wrap break-keep underline cursor-pointer text-blue-500 hover:text-blue-700"
-                />
-            ),
         },
         {
             accessor: 'activeFlag',
@@ -328,6 +341,21 @@ const TechnologyClassifyManagerListTable = () => {
                         </div>
                     </div>
                 )
+            ),
+        },
+        {
+            accessor: 'management',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton onClick={() => {
+                        setDeleteCodeId(row.codeId);
+                        setIsSubCateDeleteModalOpen(true);
+                    }} text='삭제' />
+                    <EditButton onClick={() => handleClickSubCateDetail(row)} text='수정' />
+                </div>
             ),
         },
     ];
@@ -508,6 +536,16 @@ const TechnologyClassifyManagerListTable = () => {
         }
     };
 
+    const handleDeleteTechCate = async () => {
+        if (deleteCodeId) {
+            await postDeleteTechCate({ codeId: deleteCodeId });
+            await fetchTechCatesData();
+            setIsTechCateDeleteModalOpen(false);
+            setDeleteCodeId(0);
+        }
+    };
+
+
     const CreateMainCateData = async () => {
         let reqDTO: CreateMainCateRequestDTO = createCodeRequestMainCate;
 
@@ -518,6 +556,15 @@ const TechnologyClassifyManagerListTable = () => {
         }
     };
 
+    const handleDeleteMainCate = async () => {
+        if (deleteCodeId) {
+            await postDeleteMainCate({ codeId: deleteCodeId });
+            await fetchMainCateData(selectedCode?.codeId);
+            setIsMainCateDeleteModalOpen(false);
+            setDeleteCodeId(0);
+        }
+    };
+
     const CreateSubCateData = async () => {
         let reqDTO: CreateSubCateRequestDTO = createCodeRequestSubCate;
 
@@ -525,6 +572,16 @@ const TechnologyClassifyManagerListTable = () => {
             const response = await postCreateSubCate(reqDTO);
         } catch (error) {
             console.error('Error:', error);
+        }
+    };
+
+    
+    const handleDeleteSubCate = async () => {
+        if (deleteCodeId) {
+            await postDeleteSubCate({ codeId: deleteCodeId });
+            await fetchSubCateData(selectedCodeMainCate?.codeId);
+            setIsSubCateDeleteModalOpen(false);
+            setDeleteCodeId(0);
         }
     };
 
@@ -1362,6 +1419,15 @@ const TechnologyClassifyManagerListTable = () => {
             />
 
             <CheckModal
+                isOpen={isTechCateDeleteModalOpen}
+                onClose={() => setIsTechCateDeleteModalOpen(false)}
+                onConfirm={handleDeleteTechCate}
+                type="delete"
+                title="기술분류 삭제"
+                message="기술분류를 삭제하시겠습니까?"
+            />
+
+            <CheckModal
                 isOpen={isRegisterLargeClassificationModalOpen}
                 onClose={() => setIsRegisterLargeClassificationModalOpen(false)}
                 onConfirm={handleCreateMainCate}
@@ -1380,6 +1446,15 @@ const TechnologyClassifyManagerListTable = () => {
             />
 
             <CheckModal
+                isOpen={isMainCateDeleteModalOpen}
+                onClose={() => setIsMainCateDeleteModalOpen(false)}
+                onConfirm={handleDeleteMainCate}
+                type="delete"
+                title="대분류명 삭제"
+                message="대분류명을 삭제하시겠습니까?"
+            />
+
+            <CheckModal
                 isOpen={isRegisterMiddleClassificationModalOpen}
                 onClose={() => setIsRegisterMiddleClassificationModalOpen(false)}
                 onConfirm={handleCreateSubCate}
@@ -1395,6 +1470,15 @@ const TechnologyClassifyManagerListTable = () => {
                 type="update"
                 title="중분류명 수정"
                 message="중분류명을 수정하시겠습니까?"
+            />
+
+            <CheckModal
+                isOpen={isSubCateDeleteModalOpen}
+                onClose={() => setIsSubCateDeleteModalOpen(false)}
+                onConfirm={handleDeleteSubCate}
+                type="delete"
+                title="중분류명 삭제"
+                message="대분류명을 삭제하시겠습니까?"
             />
 
             <LoadingDialog isLoading={isLoading} />

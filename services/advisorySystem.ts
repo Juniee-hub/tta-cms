@@ -601,6 +601,11 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postDeleteTechCate = async (request: GetTechCateDetailRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/delete-tech-cate`;
+        return postData<any>(url, request);
+    };
+
     const postGetMainCates = async (request: GetMainCatesRequestDTO, page = 0, size = 20): Promise<GetMainCatesResponse> => {
         const url = `/api/v1/cnsut/cms/codes/get-main-cates?page=${page}&size=${size}`;
         return postData<GetMainCatesResponse>(url, request);
@@ -626,6 +631,11 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postDeleteMainCate = async (request: GetTechCateDetailRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/delete-main-cate`;
+        return postData<any>(url, request);
+    };
+
     const postGetSubCates = async (request: GetSubCatesRequestDTO, page = 0, size = 20): Promise<GetsubCatesResponse> => {
         const url = `/api/v1/cnsut/cms/codes/get-sub-cates?page=${page}&size=${size}`;
         return postData<GetsubCatesResponse>(url, request);
@@ -643,6 +653,11 @@ export const useApiAdvisorySystem = () => {
 
     const postCreateSubCate = async (request: CreateSubCateRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/codes/create-sub-cate`;
+        return postData<any>(url, request);
+    };
+
+    const postDeleteSubCate = async (request: GetTechCateDetailRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/delete-sub-cate`;
         return postData<any>(url, request);
     };
 
@@ -1348,15 +1363,18 @@ export const useApiAdvisorySystem = () => {
         postGetTechCateDetail,
         postUpdateTechCate,
         postCreateTechCate,
+        postDeleteTechCate,
         postGetMainCates,
         postUpdateMainCateDisplayOrder,
         postGetMainCate,
         postUpdateMainCate,
         postCreateMainCate,
+        postDeleteMainCate,
         postGetSubCates,
         postGetSubCate,
         postUpdateSubCate,
         postCreateSubCate,
+        postDeleteSubCate,
         getImage,
         postGetCaseManagement,
         postUpdateCaseOrder,
