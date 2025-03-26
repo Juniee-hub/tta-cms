@@ -36,7 +36,7 @@ export const useApi = () => {
     }
   };
 
-  const getPdfFile = async <T>(url: string, params?: Record<string, any>, onProgress?: (progress: number) => void): Promise<{ data: Blob; headers: any; filename: string }> => {
+  const getPdfFile = async <T>(url: string, params?: Record<string, any>, onProgress?: (progress: number) => void, signal?: AbortSignal): Promise<{ data: Blob; headers: any; filename: string }> => {
     if (!url) {
         throw new Error('URL is required');
     }
@@ -56,6 +56,7 @@ export const useApi = () => {
                 onProgress(percentCompleted);
               }
             },
+            signal: signal,
         });
 
         const contentDisposition = response.headers['content-disposition'];

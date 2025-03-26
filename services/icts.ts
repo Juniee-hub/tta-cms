@@ -184,24 +184,24 @@ export const useApiPortals = () => {
         return postData<RoadmapsDetailResponse>('/api/v1/strategy/cms/roadmaps/details/get-detail', request);
     };
 
-    const RoadmpaPDFViewer = async (detailId: number, onProgress: (progress: number) => void): Promise<{ data: Blob; headers: Headers, filename: string }> => {
+    const RoadmpaPDFViewer = async (detailId: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<{ data: Blob; headers: Headers, filename: string }> => {
         const url = `/api/v1/strategy/cms/roadmaps/file/viewer/${detailId}`;
-        return getPdfFile<Blob>(url, undefined, onProgress);
+        return getPdfFile<Blob>(url, undefined, onProgress, signal);
     };
 
-    const RoadmpaPDFDownload = async (detailId: number, onProgress: (progress: number) => void): Promise< { data: Blob; headers: Headers, filename: string } > => {
+    const RoadmpaPDFDownload = async (detailId: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise< { data: Blob; headers: Headers, filename: string } > => {
         const url = `/api/v1/strategy/cms/roadmaps/file/download/${detailId}`;
-        return getPdfFile<Blob>(url, undefined, onProgress);
+        return getPdfFile<Blob>(url, undefined, onProgress, signal);
     };
 
-    const UtilizationPDFViewer = async (detailId: number, onProgress: (progress: number) => void): Promise< { data: Blob; headers: Headers, filename: string } > => {
+    const UtilizationPDFViewer = async (detailId: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise< { data: Blob; headers: Headers, filename: string } > => {
         const url = `/api/v1/strategy/cms/utilizationmaps/file/viewer/${detailId}`;
-        return getPdfFile<Blob>(url, undefined, onProgress);
+        return getPdfFile<Blob>(url, undefined, onProgress, signal);
     };
 
-    const UtilizationPDFDownload = async (detailId: number, onProgress: (progress: number) => void): Promise< { data: Blob; headers: Headers, filename: string } > => {
+    const UtilizationPDFDownload = async (detailId: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise< { data: Blob; headers: Headers, filename: string } > => {
         const url = `/api/v1/strategy/cms/utilizationmaps/file/download/${detailId}`;
-        return getPdfFile<Blob>(url, undefined, onProgress);
+        return getPdfFile<Blob>(url, undefined, onProgress, signal);
     };
 
     //get-utilizationmaps

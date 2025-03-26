@@ -12,7 +12,11 @@ interface PdfViewerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   fileId?: number;
-  API_Function?: (fileId: number, progress: (progress: number) => void) => Promise<{ data: Blob, headers: Headers, filename: string }>;
+  API_Function?: (
+    fileId: number, 
+    progress: (progress: number) => void,
+    signal?: AbortSignal
+  ) => Promise<{ data: Blob, headers: Headers, filename: string }>;
 }
 
 export function PdfViewer({
@@ -26,6 +30,7 @@ export function PdfViewer({
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const webViewerRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const handlePdfLoad = async () => {
     if (!fileId || !API_Function) return;
@@ -35,9 +40,16 @@ export function PdfViewer({
       setDownloadProgress(0);
       setError(null);
 
+      abortControllerRef.current = new AbortController();
+
       const response = await API_Function(fileId, (progress) => {
         setDownloadProgress(progress);
-      });
+      }, abortControllerRef.current.signal);
+
+      if (abortControllerRef.current.signal.aborted) {
+        return;
+      }
+
       const blob = response.data;
 
       if (!blob) {
@@ -50,6 +62,9 @@ export function PdfViewer({
      
 
     } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        return;
+      }
       console.error("Error fetching PDF:", error);
       setError(
         error instanceof Error
@@ -103,11 +118,17 @@ export function PdfViewer({
       open={open}
       onOpenChange={(open) => {
         if (!open) {
+          if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+            abortControllerRef.current = null;
+          }
           if (pdfBlobUrl) {
             URL.revokeObjectURL(pdfBlobUrl);
             setPdfBlobUrl("");
           }
           setError(null);
+          setIsLoading(false);
+          setDownloadProgress(0);
         }
         onOpenChange(open);
       }}
@@ -120,7 +141,13 @@ export function PdfViewer({
       >
         <ResizableDraggableDialogTitle className="flex items-center text-blue-400 text-xl font-semibold p-padding/6 h-[50px] ">
           <button
-            onClick={() => onOpenChange(false)}
+            onClick={() => {
+              onOpenChange(false);
+              if (abortControllerRef.current) {
+                abortControllerRef.current.abort();
+                abortControllerRef.current = null;
+              }
+            }}
             className="text-black hover:text-gray-300 ml-auto"
             aria-label="Close"
           >

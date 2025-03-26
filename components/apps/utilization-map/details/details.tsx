@@ -32,6 +32,7 @@ import { PreviouslyButton } from '@/components/common/button/form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
 import { PdfViewer } from '@/components/common/PDFViewer/PdfViewer';
+import { useDownloadController, DownloadManager } from '@/components/common/download/download-controller';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -133,6 +134,19 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
+
+    const {
+        downloads,
+        isDownloadManagerOpen,
+        setIsDownloadManagerOpen,
+        addDownload,
+        updateDownloadProgress,
+        completeDownload,
+        cancelDownload,
+        setDownloadError,
+        removeDownload,
+        clearCompletedDownloads,
+    } = useDownloadController();
 
     const onSubmit = handleSubmit((data) => {
         if (isDeleteModalOpen) {
@@ -363,27 +377,21 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleDownloadClick = async (detailId: number) => {
-        setIsLoading(true);
-        
+        let downloadId: number = 0;
         try {
-            const response = await UtilizationPDFDownload(detailId, (progress) => {
-                setDownloadProgress(progress);
-            });
-            let filename = 'download.pdf';
-
-            try {
-                const detailInfo = await getDetailUtilizationmaps({ detailId: detailId });
-                if (detailInfo.fileName) {
-                    filename = detailInfo.fileName;
-                }
-            } catch (error) {
-                console.error('파일명 가져오기 오류:', error);
-            }
-
-            const blob = new Blob([response.data], {
-                type: 'application/pdf',
-            });
+            const detailInfo = await getDetailUtilizationmaps({ detailId: detailId });
+            const filename = detailInfo.fileName || 'download.pdf';
             
+            const { downloadId: id, controller } = addDownload(detailId, filename);
+            downloadId = id;
+
+            const response = await UtilizationPDFDownload(
+                detailId, 
+                (progress) => updateDownloadProgress(downloadId, progress),
+                controller.signal
+            );
+
+            const blob = new Blob([response.data], { type: 'application/pdf' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -392,16 +400,22 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             document.body.appendChild(link);
             link.click();
             
+            completeDownload(downloadId);
+
             setTimeout(() => {
                 document.body.removeChild(link);
                 URL.revokeObjectURL(url);
             }, 100);
         } catch (error) {
-            console.error('PDF 다운로드 오류:', error);
+            if (error instanceof Error && error.name === 'AbortError') {
+                console.log('Download cancelled');
+            } else {
+                console.error('PDF 다운로드 오류:', error);
+                if (downloadId) {
+                    setDownloadError(downloadId);
+                }
+            }
         }
-
-        setIsLoading(false);
-        setDownloadProgress(0);
     };
 
     const handlePDFView = async (detailId: number) => {
@@ -760,6 +774,15 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteDetailsUtilizationmaps} type="delete" />
 
                 <LoadingDialog isLoading={isLoading} downloadProgress={downloadProgress} />
+
+                <DownloadManager
+                    downloads={downloads}
+                    isOpen={isDownloadManagerOpen}
+                    onToggle={() => setIsDownloadManagerOpen(!isDownloadManagerOpen)}
+                    onCancel={cancelDownload}
+                    onRemove={removeDownload}
+                    onClearCompleted={clearCompletedDownloads}
+                />
             </div>
         </>
     );
