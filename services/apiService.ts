@@ -36,7 +36,7 @@ export const useApi = () => {
     }
   };
 
-  const getPdfFile = async <T>(url: string, params?: Record<string, any>): Promise<{ data: Blob; headers: any; filename: string }> => {
+  const getPdfFile = async <T>(url: string, params?: Record<string, any>, onProgress?: (progress: number) => void): Promise<{ data: Blob; headers: any; filename: string }> => {
     if (!url) {
         throw new Error('URL is required');
     }
@@ -47,9 +47,37 @@ export const useApi = () => {
             responseType: 'arraybuffer',
             headers: {
                 'Accept': 'application/octet-stream'
-            }
+            },
+            onDownloadProgress: (progressEvent) => {
+              if (onProgress && progressEvent.total) {
+                const percentCompleted = Math.round(
+                  (progressEvent.loaded * 100) / progressEvent.total
+                );
+                onProgress(percentCompleted);
+              }
+            },
         });
 
+        const contentDisposition = response.headers['content-disposition'];
+        let fileName = '';
+        
+        if (contentDisposition) {
+            // filename*=UTF-8'' 형식 처리
+            if (contentDisposition.includes("filename*=UTF-8''")) {
+                fileName = contentDisposition
+                    .split("filename*=UTF-8''")[1]
+                    .replace(/"/g, '');
+            } 
+            // filename= 형식 처리
+            else {
+                const matches = /filename=([^;]+)/.exec(contentDisposition);
+                if (matches?.[1]) {
+                    fileName = matches[1].replace(/"/g, '');
+                }
+            }
+            // URL 디코딩
+            fileName = decodeURIComponent(fileName);
+        }
 
         const blob = new Blob([response.data], { 
             type: 'application/pdf'
@@ -58,7 +86,7 @@ export const useApi = () => {
         return {
             data: blob,
             headers: response.headers,
-            filename: ''
+            filename: fileName
         };
     } catch (error) {
         handleApiError(error);
@@ -112,9 +140,6 @@ export const useApi = () => {
     try {
         const response = await axiosInstance.get(url);
 
-        console.log(response);
-        console.log(response.headers);
-
         const contentDisposition = response.headers['content-disposition'];
         let fileName = '';
         
@@ -134,7 +159,6 @@ export const useApi = () => {
             }
             // URL 디코딩
             fileName = decodeURIComponent(fileName);
-            console.log(fileName);
         }
         const blob = new Blob([response.data], { 
             type: 'text/csv;charset=utf-8'

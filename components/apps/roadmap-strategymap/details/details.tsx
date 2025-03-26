@@ -6,14 +6,12 @@ import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import IconDownload from '@/components/icon/icon-download';
-import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { CreateCmsRoadmapDetailSchema, CreateCmsRoadmapDetailType, UpdateCmsRoadmapDetailSchema, UpdateCmsRoadmapDetailType } from '@/types/apps/roadmap-strategymap/detail/schema';
 import { CodeIdResponse, RoadmapsDetails } from '@/types/icts/types';
 import { RoadmapDetailsCreateDTORequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,6 +21,7 @@ import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-ti
 import { PreviouslyButton } from '@/components/common/button/form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
+import { PdfViewer } from '@/components/ui/PdfViewer';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -77,7 +76,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
-    const [selectedPdfUrl, setSelectedPdfUrl] = useState('');
+    const [selectedPdfId, setSelectedPdfId] = useState<number>(0);
     const [file, setFile] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
 
@@ -110,10 +109,19 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    
+    const [downloadProgress, setDownloadProgress] = useState(0);
+
     // API Hooks
-    const { getDetailsRoadmaps, getDetailRoadmap, getRoadmapCodedId, postCreateRoadmapsDetails, postUpdateRoadmapsDetails, postDeleteRoadmapsDetails, RoadmpaPDFViewer, RoadmpaPDFDownload } =
-        useApiPortals();
+    const { 
+        getDetailsRoadmaps, 
+        getDetailRoadmap, 
+        getRoadmapCodedId, 
+        postCreateRoadmapsDetails, 
+        postUpdateRoadmapsDetails, 
+        postDeleteRoadmapsDetails, 
+        RoadmpaPDFViewer, 
+        RoadmpaPDFDownload 
+    } = useApiPortals();
 
     const {
         handleSubmit,
@@ -300,10 +308,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleDownloadClick = async (detailId: number) => {
-
+        
+        setIsLoading(true);
         try {
-            setIsLoading(true);
-            const response = await RoadmpaPDFDownload(detailId);
+            const response = await RoadmpaPDFDownload(detailId, (progress) => {
+                setDownloadProgress(progress);
+            });
 
             let filename = 'download.pdf';
             try {
@@ -329,22 +339,20 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             link.click();
             
             setTimeout(() => {
-                setIsLoading(false);
                 document.body.removeChild(link);
                 URL.revokeObjectURL(url);
             }, 100);
         } catch (error) {
             console.error('PDF 다운로드 오류:', error);
         }
+        setIsLoading(false);
+        setDownloadProgress(0);
     };
 
     const handlePDFView = async (detailId: number) => {
         try {
             setIsOpenPDF(true);
-            const response = await RoadmpaPDFViewer(detailId);
-            const blob = new Blob([response.data], { type: 'application/pdf' });
-            const url = URL.createObjectURL(blob);
-            setSelectedPdfUrl(url);
+            setSelectedPdfId(detailId);
         } catch (error) {
             console.error('PDF 보기 오류:', error);
         }
@@ -579,50 +587,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
                 <DataTableWrapper data={detailRecords} columns={columns} totalRecords={totalRecords} page={pageDetail} pageSize={pageSizeDetail} onPageChange={setPageDetail} />
 
-                <Transition appear show={isOpenPDF} as={Fragment}>
-                    <Dialog as="div" className="relative z-50" onClose={() => setIsOpenPDF(false)}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0 bg-black/60" />
-                        </Transition.Child>
-
-                        <div className="fixed inset-0 overflow-y-auto">
-                            <div className="flex min-h-full items-center justify-center p-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel className="panel w-full max-w-5xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <div className="flex items-center justify-between bg-[#fbfbfb] px-5 py-3 dark:bg-[#121c2c]">
-                                            <div className="text-lg font-bold">PDF Viewer</div>
-                                            <button onClick={() => setIsOpenPDF(false)} className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-600">
-                                                <IconX className="h-5 w-5" />
-                                            </button>
-                                        </div>
-
-                                        <div className="">
-                                            <div className="h-[80vh] w-full">
-                                                <iframe src={selectedPdfUrl} width="100% " height="100%" style={{ border: 'none' }} title="PDF Viewer" />
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
+                <PdfViewer
+                    open={isOpenPDF}
+                    onOpenChange={setIsOpenPDF}
+                    fileId={selectedPdfId}
+                    API_Function={RoadmpaPDFViewer}
+                />
 
                 <Transition appear show={showDialogDetail} as={Fragment}>
                     <Dialog
@@ -777,7 +747,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmapsDetail} type="delete" />
 
-                <LoadingDialog isLoading={isLoading} />
+                <LoadingDialog isLoading={isLoading} downloadProgress={downloadProgress} />
             </div>
         </>
     );

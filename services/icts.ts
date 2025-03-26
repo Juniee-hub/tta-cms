@@ -184,24 +184,24 @@ export const useApiPortals = () => {
         return postData<RoadmapsDetailResponse>('/api/v1/strategy/cms/roadmaps/details/get-detail', request);
     };
 
-    const RoadmpaPDFViewer = async (detailId: number): Promise<{ data: Blob; headers: Headers }> => {
+    const RoadmpaPDFViewer = async (detailId: number, onProgress: (progress: number) => void): Promise<{ data: Blob; headers: Headers, filename: string }> => {
         const url = `/api/v1/strategy/cms/roadmaps/file/viewer/${detailId}`;
-        return getPdfFile<Blob>(url);
+        return getPdfFile<Blob>(url, undefined, onProgress);
     };
 
-    const RoadmpaPDFDownload = async (detailId: number): Promise< { data: Blob; headers: Headers } > => {
+    const RoadmpaPDFDownload = async (detailId: number, onProgress: (progress: number) => void): Promise< { data: Blob; headers: Headers, filename: string } > => {
         const url = `/api/v1/strategy/cms/roadmaps/file/download/${detailId}`;
-        return getPdfFile<Blob>(url);
+        return getPdfFile<Blob>(url, undefined, onProgress);
     };
 
-    const UtilizationPDFViewer = async (detailId: number): Promise< { data: Blob; headers: Headers } > => {
+    const UtilizationPDFViewer = async (detailId: number, onProgress: (progress: number) => void): Promise< { data: Blob; headers: Headers, filename: string } > => {
         const url = `/api/v1/strategy/cms/utilizationmaps/file/viewer/${detailId}`;
-        return getPdfFile<Blob>(url);
+        return getPdfFile<Blob>(url, undefined, onProgress);
     };
 
-    const UtilizationPDFDownload = async (detailId: number): Promise< { data: Blob; headers: Headers } > => {
+    const UtilizationPDFDownload = async (detailId: number, onProgress: (progress: number) => void): Promise< { data: Blob; headers: Headers, filename: string } > => {
         const url = `/api/v1/strategy/cms/utilizationmaps/file/download/${detailId}`;
-        return getPdfFile<Blob>(url);
+        return getPdfFile<Blob>(url, undefined, onProgress);
     };
 
     //get-utilizationmaps

@@ -31,6 +31,7 @@ import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/d
 import { PreviouslyButton } from '@/components/common/button/form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
+import { PdfViewer } from '@/components/ui/PdfViewer';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -71,7 +72,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [search, setSearch] = useState('');
     const [totalRecords, setTotalRecords] = useState(0);
     const [showDialogDetail, setShowDialogDetail] = useState(false);
-    const [selectedPdfUrl, setSelectedPdfUrl] = useState<string | null>(null);
+    const [selectedPdfId, setSelectedPdfId] = useState<number>(0);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [file, setFile] = useState<File[]>([]);
@@ -118,6 +119,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [downloadProgress, setDownloadProgress] = useState(0);
 
     const {
         handleSubmit,
@@ -361,9 +363,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleDownloadClick = async (detailId: number) => {
+        setIsLoading(true);
+        
         try {
-            setIsLoading(true);
-            const response = await UtilizationPDFDownload(detailId);
+            const response = await UtilizationPDFDownload(detailId, (progress) => {
+                setDownloadProgress(progress);
+            });
             let filename = 'download.pdf';
 
             try {
@@ -388,24 +393,21 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             link.click();
             
             setTimeout(() => {
-                setIsLoading(false);
                 document.body.removeChild(link);
                 URL.revokeObjectURL(url);
             }, 100);
         } catch (error) {
             console.error('PDF 다운로드 오류:', error);
         }
+
+        setIsLoading(false);
+        setDownloadProgress(0);
     };
 
     const handlePDFView = async (detailId: number) => {
         try {
-            setIsLoading(true);
-            const response = await UtilizationPDFViewer(detailId);
-            const blob = new Blob([response.data], { type: 'application/pdf' });
-            const url = URL.createObjectURL(blob);
-            setSelectedPdfUrl(url);
+            setSelectedPdfId(detailId);
             setIsOpenPDF(true);
-            setIsLoading(false);
         } catch (error) {
             console.error('PDF 보기 오류:', error);
         }
@@ -594,54 +596,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
                 <DataTableWrapper data={utilizationmapsDetails} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-                <Transition appear show={isOpenPDF} as={Fragment}>
-                    <Dialog as="div" className="relative z-50" onClose={() => setIsOpenPDF(false)}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0 bg-black/60" />
-                        </Transition.Child>
-
-                        <div className="fixed inset-0 overflow-y-auto">
-                            <div className="flex min-h-full items-center justify-center p-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel className="panel w-full max-w-5xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <div className="flex items-center justify-between bg-[#fbfbfb] px-5 py-3 dark:bg-[#121c2c]">
-                                            <div className="text-lg font-bold">PDF Viewer</div>
-                                            <button onClick={() => setIsOpenPDF(false)} className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-600">
-                                                <IconX className="h-5 w-5" />
-                                            </button>
-                                        </div>
-
-                                        <div className="">
-                                            <div className="h-[80vh] w-full">
-                                                {selectedPdfUrl ? (
-                                                    <iframe src={selectedPdfUrl} width="100% " height="100%" style={{ border: 'none' }} title="PDF Viewer" />
-                                                ) : (
-                                                    <div className="text-center">No PDF Available</div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
+                <PdfViewer
+                    open={isOpenPDF}
+                    onOpenChange={setIsOpenPDF}
+                    fileId={selectedPdfId}
+                    API_Function={UtilizationPDFViewer}
+                />
 
                 <Transition appear show={showDialogDetail} as={Fragment}>
                     <Dialog
@@ -799,7 +759,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateDetailsUtilizationmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteDetailsUtilizationmaps} type="delete" />
 
-                <LoadingDialog isLoading={isLoading} />
+                <LoadingDialog isLoading={isLoading} downloadProgress={downloadProgress} />
             </div>
         </>
     );

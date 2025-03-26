@@ -6,6 +6,7 @@ import '../styles/tailwind.css';
 import { Metadata } from 'next';
 // import { Nunito } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
     title: {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <html lang="en">
             <head>
                 <link rel="stylesheet" as="style" crossOrigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css" />
+                <Script src="/lib/webviewer.min.js" />
             </head>
             <body>
                 <ProviderComponent>{children}</ProviderComponent>
