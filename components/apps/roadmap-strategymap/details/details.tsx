@@ -322,22 +322,23 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         window.location.href = '/apps/roadmap-strategymap';
     };
 
-    const handleDownloadClick = async (detailId: number) => {
+    const handleDownloadClick = async (row: RoadmapsDetails) => {
         let downloadId: number = 0;
+        let filename: string = row.fileName || '';
         try {
-            const detailInfo = await getDetailRoadmap({ detailId: detailId });
-            const filename = detailInfo.fileName || 'download.pdf';
-            
-            const { downloadId: id, controller } = addDownload(detailId, filename);
+            const { downloadId: id, controller } = addDownload(row.detailId, filename);
             downloadId = id;
 
             const response = await RoadmpaPDFDownload(
-                detailId, 
+                row.detailId, 
                 (progress) => updateDownloadProgress(downloadId, progress),
                 controller.signal
             );
 
             const blob = new Blob([response.data], { type: 'application/pdf' });
+            if (!filename) {
+                filename = response.filename || 'download.pdf';
+            }
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -546,9 +547,13 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             accessor: 'pdfDownload',
             title: '파일 다운로드',
             width: 150,
-            render: ({ detailId }) => (
-                <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(detailId)}>
-                    <IconDownload />
+            render: (row) => (
+                <div className="flex cursor-pointer justify-center">
+                    {row.detailId && row.fileDownloadApi && (
+                        <div onClick={() => handleDownloadClick(row)}>
+                            <IconDownload />
+                        </div>
+                    )}
                 </div>
             ),
             textAlign: 'center',
