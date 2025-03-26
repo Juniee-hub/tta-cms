@@ -75,8 +75,7 @@ export function PdfViewer({
     if(webViewerRef.current){
       WebViewer({
         path: '/lib', // path to the PDF.js Express'lib' folder on your server
-        // licenseKey: 'DgwZr9ZFIbZYD2EnvV6e',
-        licenseKey: process.env.PDF_EXPRESS_VIEWER_KEYS,
+        licenseKey: `${process.env.NEXT_PUBLIC_PDF_EXPRESS_VIEWER_KEYS}`,
         initialDoc: pdfBlobUrl,
         // initialDoc: '/path/to/my/file.pdf',  // You can also use documents on your server
       }, webViewerRef.current).then((instance: any) => {
