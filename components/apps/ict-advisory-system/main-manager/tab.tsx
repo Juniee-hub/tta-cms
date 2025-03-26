@@ -265,6 +265,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     };
 
     const handleFileDownload = async (file: any) => {
+        setIsLoading(true);
         if (file.fileId) {
             const response = await getDownloadMainFile(file.fileId);
             const blob = new Blob([response], { type: 'application/octet-stream' });
@@ -276,6 +277,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             a.remove();
             window.URL.revokeObjectURL(url);
         }
+        setIsLoading(false);
     };
 
     // file
@@ -433,8 +435,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     ] as DataTableColumn<GetMainManagerContent>[];
 
     return (
-        <div className="panel mt-0">
-            <>
+        <>
+            <div className="panel mt-0">
                 {/* <SearchFilter
                     onSearch={handleSearch}
                     onReset={resetFilters}
@@ -633,8 +635,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                 />
 
                 <LoadingDialog isLoading={isLoading} />
-            </>
-        </div>
+            </div>
+        </>
     );
 };
 

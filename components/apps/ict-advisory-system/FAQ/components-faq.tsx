@@ -332,7 +332,7 @@ const FAQListTable = () => {
                                                     id="title"
                                                     value={formData.title}
                                                     maxLength={300}
-                                                    placeholder="FAQ 질문 입력 (입력폼)"
+                                                    // placeholder="FAQ 질문 입력 (입력폼)"
                                                     onChange={(e) => {
                                                         setFormData({ ...formData, title: e.target.value });
                                                     }}
@@ -346,7 +346,7 @@ const FAQListTable = () => {
                                                         id="updater"
                                                         value={formData.updater}
                                                         // maxLength={100}
-                                                        placeholder="관리자"
+                                                        // placeholder="관리자"
                                                         onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
                                                         readOnly={isEditMode}
                                                         count={!isEditMode}

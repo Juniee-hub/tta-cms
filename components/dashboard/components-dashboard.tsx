@@ -5,14 +5,13 @@ import { useEffect, useState, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { useSelector } from 'react-redux';
 import { useApiPortals } from '@/services/portals';
-import { GetVisitorStatsResponse, GetOsStatsResponse, GetBrowserStatsResponse, GetSystemStatusResponse } from '@/types/portals/types';
+import { GetOsStatsResponse, GetBrowserStatsResponse, GetSystemStatusResponse } from '@/types/portals/types';
 import LoginHistoryTable from './login-log';
 import SystemErrorLogTable from './system-error-log';
 import { FIXED_COLORS } from '@/components/common/color/color';
 import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
 import { SecondaryFormButton } from '@/components/common/button/form';
-import { SecondaryButton, EditButton } from '@/components/common/datatable/button';
-
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface VisitorStat {
     date: string;
@@ -27,6 +26,8 @@ const ComponentsDashboardSales = () => {
     } = useApiPortals();
 
     const [isMounted, setIsMounted] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const [dailyStats, setDailyStats] = useState<VisitorStat[]>([]);
     const [weeklyStats, setWeeklyStats] = useState<VisitorStat[]>([]);
     const [monthlyStats, setMonthlyStats] = useState<VisitorStat[]>([]);
@@ -278,29 +279,32 @@ const ComponentsDashboardSales = () => {
         }
     };
 
-    const handleDownload = (type: string) => {
+    const handleDownload = async (type: string) => {
+        setIsLoading(true);
         if (type === 'daily') {
-            postGetVisitorStatsDailyCsv().then((res) => {
-                downloadCsv(res, '일별 접속자');
-            });
+            const response = await postGetVisitorStatsDailyCsv()
+            downloadCsv(response, '일별 접속자');
         } else if (type === 'weekly') {
-            postGetVisitorStatsWeeklyCsv().then((res) => {
-                downloadCsv(res, '주간 접속자');
-            });
+            const response = await postGetVisitorStatsWeeklyCsv()
+            downloadCsv(response, '주간 접속자');
         } else if (type === 'monthly') {
-            postGetVisitorStatsMonthlyCsv().then((res) => {
-                downloadCsv(res, '월간 접속자');
-            });
+            const response = await postGetVisitorStatsMonthlyCsv()
+            downloadCsv(response, '월간 접속자');
         }
+        setIsLoading(false);
     };
 
     const downloadCsv = (res: {blob: Blob, fileName: string}, fileName: string) => {
-        const blob = new Blob([res.blob], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = res.fileName || `${fileName} 현황 (${new Date().toISOString().split('T')[0].replaceAll("-", "")}).csv`;
-        link.click();
-        URL.revokeObjectURL(link.href);
+        try {
+            const blob = new Blob([res.blob], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = res.fileName || `${fileName} 현황 (${new Date().toISOString().split('T')[0].replaceAll("-", "")}).csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        } catch (error) {
+            console.error('Error:', error);
+        }
     }
 
     // 라인 차트 다운로드 핸들러 수정
@@ -451,10 +455,10 @@ const ComponentsDashboardSales = () => {
                                                 <ReactApexChart id="osChart" series={osChartConfig.series} options={osChartConfig.options} type="pie" height={300} />
                                             )}
                                         </div>
-                                        <div className="mt-4 flex justify-center gap-2 hidden">
+                                        {/* <div className="mt-4 flex justify-center gap-2">
                                             <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handleCSV()} text="CSV 다운로드" />
                                             <SecondaryFormButton onClick={() => handlePieChartDownload('osChart', osStats, 'os', 'totalCount', '운영체제_통계').handlePNG()} text="이미지 다운로드" />
-                                        </div>
+                                        </div> */}
                                     </div>
                                     <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
                                         <h5 className="mb-4 text-lg font-semibold dark:text-white-light">브라우저별 접속 추이</h5>
@@ -463,10 +467,10 @@ const ComponentsDashboardSales = () => {
                                                 <ReactApexChart id="browserChart" series={browserChartConfig.series} options={browserChartConfig.options} type="pie" height={300} />
                                             )}
                                         </div>
-                                        <div className="mt-4 flex justify-center gap-2 hidden">
+                                        {/* <div className="mt-4 flex justify-center gap-2">
                                             <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handleCSV()} text="CSV 다운로드" />
                                             <SecondaryFormButton onClick={() => handlePieChartDownload('browserChart', browserStats, 'browser', 'totalCount', '브라우저_통계').handlePNG()} text="이미지 다운로드" />
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
                             </div>
@@ -524,6 +528,8 @@ const ComponentsDashboardSales = () => {
                     
                 </div>
             </div>
+
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

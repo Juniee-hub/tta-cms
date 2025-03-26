@@ -2,6 +2,7 @@ import React, { useState, Fragment } from 'react';
 import IconX from '@/components/icon/icon-x';
 import { Dialog, Transition } from '@headlessui/react';
 import { ReactSortable } from 'react-sortablejs';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface ClassifyDialogProps {
     openCalssify: boolean;
@@ -23,6 +24,7 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
     const [selectedLevel, setSelectedLevel] = useState('');
     const [newBoxTitle, setNewBoxTitle] = useState('');
     const [dragItem, setDragItem] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [levels, setLevels] = useState<LevelBoxes>({
         분류: [{ id: '1', title: '전공자능' }],
@@ -87,12 +89,19 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
     };
 
     const handleDownloadClick = () => {
-        const link = document.createElement('a');
-        link.href = 'industry.csv';
-        link.download = `example.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        setIsLoading(true);
+        try {
+            const link = document.createElement('a');
+            link.href = 'industry.csv';
+            link.download = `example.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+
+        setIsLoading(false);
     };
 
     return (
@@ -306,6 +315,7 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
                     </div>
                 </Dialog>
             </Transition>
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

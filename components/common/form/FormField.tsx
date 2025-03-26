@@ -214,6 +214,7 @@ export const FormField = {
                         onChange={handleChange}
                         onKeyPress={handleKeyPress}
                         min={props.type === 'number' ? 1 : undefined}
+                        placeholder={props.placeholder}
                     />
 
                     <div className="mt-1 flex items-center justify-between">

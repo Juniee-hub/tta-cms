@@ -167,6 +167,8 @@ const EnterpriseListTable = () => {
             compList: checkedComps,
         };
 
+        setIsLoading(true);
+
         try {
             const response = await postCompDownloadExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -186,6 +188,7 @@ const EnterpriseListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const updateCompAppStatus = async (compId: number, status: number, rejectReason?: string | null) => {

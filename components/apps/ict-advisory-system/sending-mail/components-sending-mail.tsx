@@ -575,7 +575,7 @@ const SendingMailTable = () => {
                                         label="폼 제목"
                                         id="content"
                                         value={selectedTemplate ? selectedTemplate.content : ''}
-                                        placeholder="공지 직접입력 시 사용, 웹 에디터"
+                                        // placeholder="공지 직접입력 시 사용, 웹 에디터"
                                         count={false}
                                         readOnly
                                     />

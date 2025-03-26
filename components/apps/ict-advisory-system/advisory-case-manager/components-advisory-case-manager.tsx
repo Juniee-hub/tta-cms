@@ -653,7 +653,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             }}
                                             error={errors.cnsutYear?.message}
                                             required
-                                            placeholder="연도 선택"
+                                            // placeholder="연도 선택"
                                         />
 
                                         <FormField.Checkbox

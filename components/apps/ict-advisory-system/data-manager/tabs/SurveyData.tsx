@@ -16,6 +16,7 @@ import IconX from '@/components/icon/icon-x';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { CreateFormButton, DownloadFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const defaultFilters = {
     title: '',
@@ -55,6 +56,8 @@ const SurveyDataTab = () => {
     const [selectedPeriod, setSelectedPeriod] = useState<number | null>(null);
 
     const { postGetSurveys, postDownloadSurveyResponse, getSurveysStatistics } = useApiAdvisorySystem();
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleGetSurveyStatistics = async () => {
         const request = {
@@ -112,6 +115,7 @@ const SurveyDataTab = () => {
             endDate: endDateData.toISOString(),
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadSurveyResponse(params);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -129,6 +133,7 @@ const SurveyDataTab = () => {
         } catch (error) {
             console.error('설문결과 다운로드 실패:', error);
         }
+        setIsLoading(false);
     };
 
     const handlePeriodClick = (days: number) => {
@@ -420,6 +425,7 @@ const SurveyDataTab = () => {
                     </div>
                 </Dialog>
             </Transition>
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

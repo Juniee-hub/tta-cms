@@ -8,6 +8,7 @@ import { FIXED_COLORS } from '@/components/common/color/color';
 import DatePicker from '@/components/common/datepicker/date-picker';
 import { SecondaryFormButton } from '@/components/common/button/form';
 import { PieChartCsvDownloader } from '../common/csv-downloader';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface ComponentsTab1PieChartProps {
     task: string;
@@ -21,7 +22,8 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
     const [today, setToday] = useState<Date>(new Date(new Date().toISOString()))
     
     const [isMounted, setIsMounted] = useState<boolean>(false);
-    
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+
     const { getUserActivity, getDataReport, getVisitorAffiliation, getPurpose } = useApiPortals();
 
     const [StatisticData, setStatisticData] = useState<DataReport[] | UserActivity[] | VisitorAffiliation[] | Purpose[]>([]);
@@ -191,25 +193,33 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
     };
 
     const handlePNGDownload = () => {
-        const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
-        if (chartElement) {
-            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            const img = new Image();
-            
-            img.onload = () => {
-                canvas.width = img.width;
-                canvas.height = img.height;
-                ctx?.drawImage(img, 0, 0);
-                const link = document.createElement('a');
-                link.download = `${title}_${useType}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            };
-            
-            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
-        }
+        setIsLoading(true);
+
+        try {
+            const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+            if (chartElement) {
+                const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx?.drawImage(img, 0, 0);
+                    const link = document.createElement('a');
+                    link.download = `${title}_${useType}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                };
+                
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        };
+
+        setIsLoading(false);
     };
     
     return (
@@ -289,6 +299,7 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                     <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                 </div>
             </div>
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

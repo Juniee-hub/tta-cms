@@ -524,7 +524,7 @@ const UtilizationMap = () => {
                                                 error={errors.title?.message}
                                                 required
                                                 maxLength={200}
-                                                placeholder="제목을 입력하세요"
+                                                // placeholder="제목을 입력하세요"
                                             />
                                             <FormField.Select
                                                 label="정책"
@@ -542,7 +542,7 @@ const UtilizationMap = () => {
                                                     setValue('mainCodeId', Number(value));
                                                 }}
                                                 error={errors.mainCodeId?.message}
-                                                placeholder="배너그룹 선택"
+                                                // placeholder="배너그룹 선택"
                                                 required
                                             />
 

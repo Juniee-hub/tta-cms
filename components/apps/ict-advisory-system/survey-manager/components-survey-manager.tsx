@@ -861,7 +861,7 @@ const ServeyManagerListTable = () => {
                                                     label="설문제목"
                                                     id="programCode"
                                                     value={`${selectedSurveys?.title}`}
-                                                    placeholder="설문제목"
+                                                    // placeholder="설문제목"
                                                     readOnly
                                                     count={false}
                                                 />
@@ -870,7 +870,7 @@ const ServeyManagerListTable = () => {
                                                     label="게시기간"
                                                     id="programCode"
                                                     value={`${selectedSurveys?.postingStartDate.split('T')[0]} ~ ${selectedSurveys?.postingEndDate.split('T')[0]}`}
-                                                    placeholder="게시기간 표출"
+                                                    // placeholder="게시기간 표출"
                                                     readOnly
                                                     count={false}
                                                 />

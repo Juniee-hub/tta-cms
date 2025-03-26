@@ -9,6 +9,7 @@ import { DownloadFormButton, SearchFormButton, StatisticsChartButton, SecondaryF
 import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface ChartProps {
     mainSectionId?: number;
@@ -49,6 +50,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
         postGetPublicationStatsDailyCsv, postGetPublicationStatsWeeklyCsv, postGetPublicationStatsMonthlyCsv } = useApiPortals();
 
     const [showDownloads, setShowDownloads] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [Tab, setTab] = useState('daily');
 
@@ -210,6 +212,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
             usage: type
         }
 
+        setIsLoading(true);
         if (Tab === 'daily') {
             const response = await postGetPublicationStatsDailyCsv(request);
             downloadCsv(response, type);
@@ -220,25 +223,30 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
             const response = await postGetPublicationStatsMonthlyCsv(request);
             downloadCsv(response, type);
         }
+        setIsLoading(false);
     }
 
     const downloadCsv = (res: { blob: Blob; fileName: string }, type: string) => {
-        let fileName = res.fileName;
-        if (!fileName) {
-            if (type === 'download') {
-                fileName = `${siteName} PDF 다운로드 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
-            } else if (type === 'pdf-viewer') {
-                fileName = `${siteName} PDF 웹뷰어 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
-            } else if (type === 'html-viewer') {
-                fileName = `${siteName} HTML 웹뷰어 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
+        try {
+            let fileName = res.fileName;
+            if (!fileName) {
+                if (type === 'download') {
+                    fileName = `${siteName} PDF 다운로드 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
+                } else if (type === 'pdf-viewer') {
+                    fileName = `${siteName} PDF 웹뷰어 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
+                } else if (type === 'html-viewer') {
+                    fileName = `${siteName} HTML 웹뷰어 ${Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별'}통계 (${SearchStartDate.toISOString().split('T')[0]}-${SearchEndDate.toISOString().split('T')[0]}) ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll(" ", "")}.csv`
+                }
             }
-        }
 
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(res.blob);
-        link.download = fileName;
-        link.click();
-        URL.revokeObjectURL(link.href);
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(res.blob);
+            link.download = fileName;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        } catch (error) {
+            console.error('Error:', error);
+        }
     }
         
     const LineChart = (type: string) => {
@@ -350,27 +358,33 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
 
         // PNG 다운로드
         const handlePNG = () => {
-            const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
-            if (chartElement) {
-                const svgData = new XMLSerializer().serializeToString(chartElement);
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                const img = new Image();
-                
-                img.onload = () => {
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    ctx!.fillStyle = "white";
-                    ctx!.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx?.drawImage(img, 0, 0);
-                    const link = document.createElement('a');
-                    link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.png`;
-                    link.href = canvas.toDataURL('image/png');
-                    link.click();
-                };
-                
-                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            setIsLoading(true);
+            try {
+                const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
+                if (chartElement) {
+                    const svgData = new XMLSerializer().serializeToString(chartElement);
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const img = new Image();
+                    
+                    img.onload = () => {
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx!.fillStyle = "white";
+                        ctx!.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx?.drawImage(img, 0, 0);
+                        const link = document.createElement('a');
+                        link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.png`;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                    };
+                    
+                    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+                }
+            } catch (error) {
+                console.error('Error:', error);
             }
+            setIsLoading(false);
         };
 
         return { handleCSV, handleSVG, handlePNG };
@@ -383,7 +397,6 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                     text={typeTitle}
                     onClick={() => setShowDownloads(!showDownloads)}
                     className="tta-btn tta-btn--md tta-btn-tertiary mb-2"
-                    // className="btn btn-outline-info mt-4 mb-4"
                     show={showDownloads}
                 />
             </>
@@ -434,6 +447,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                     </div>
                 </>
             )}
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

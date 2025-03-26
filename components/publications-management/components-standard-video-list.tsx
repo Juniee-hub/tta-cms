@@ -495,6 +495,7 @@ const ComponentsStandardVideoList = () => {
                                                 error={errors.url?.message}
                                                 required
                                                 maxLength={300}
+                                                placeholder="https://youtu.be/..."
                                             />
 
                                             <div className="mt-4 flex justify-end gap-2">

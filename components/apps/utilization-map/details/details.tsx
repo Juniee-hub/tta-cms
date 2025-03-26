@@ -362,6 +362,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     const handleDownloadClick = async (detailId: number) => {
         try {
+            setIsLoading(true);
             const response = await UtilizationPDFDownload(detailId);
             let filename = 'download.pdf';
 
@@ -377,16 +378,17 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             const blob = new Blob([response.data], {
                 type: 'application/pdf',
             });
-
+            
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
             link.download = filename;
-
+            
             document.body.appendChild(link);
             link.click();
-
+            
             setTimeout(() => {
+                setIsLoading(false);
                 document.body.removeChild(link);
                 URL.revokeObjectURL(url);
             }, 100);
@@ -397,11 +399,13 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     const handlePDFView = async (detailId: number) => {
         try {
+            setIsLoading(true);
             const response = await UtilizationPDFViewer(detailId);
             const blob = new Blob([response.data], { type: 'application/pdf' });
             const url = URL.createObjectURL(blob);
             setSelectedPdfUrl(url);
             setIsOpenPDF(true);
+            setIsLoading(false);
         } catch (error) {
             console.error('PDF 보기 오류:', error);
         }

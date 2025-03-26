@@ -7,6 +7,7 @@ import { DownloadCnsutsRequest, DownloadCompRsltsRequest, DownloadExpertRsltsReq
 import { GetCnsutsStatisticsResponse } from '@/types/advisorySystem/types';
 import ConsultChart from '../graph/chart';
 import { DownloadFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const ConsultDataTab = () => {
     const [startDateData, setStartDateData] = useState<Date>(() => {
@@ -25,12 +26,15 @@ const ConsultDataTab = () => {
 
     const { postDownloadCompRslts, postDownloadExpertRslts, postDownloadCnsuts, getCnsutsStatistics } = useApiAdvisorySystem();
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const handleDownloadCnsuts = async () => {
         const params: DownloadCnsutsRequest = {
             startDate: startDateData.toISOString(),
             endDate: endDateData.toISOString(),
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadCnsuts(params);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -48,6 +52,7 @@ const ConsultDataTab = () => {
         } catch (error) {
             console.error('자문신청 다운로드 실패:', error);
         }
+        setIsLoading(false);
     };
 
     const handleDownloadCompRslts = async () => {
@@ -193,8 +198,8 @@ const ConsultDataTab = () => {
                         </div>
                     </div>
                 </div>
-
             </form>
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

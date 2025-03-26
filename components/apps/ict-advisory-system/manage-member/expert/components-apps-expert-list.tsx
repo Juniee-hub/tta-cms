@@ -271,13 +271,18 @@ const ExpertListTable = () => {
             expertList: checkedExperts,
         };
 
+        setIsLoading(true);
         try {
             const response = await postExpertDownloadExcel(reqDTO);
-            const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const blob = new Blob([response.blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '전문가.xlsx';
+            }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '전문가.xlsx'; // 다운로드할 파일 이름
+            a.download = fileName; // 다운로드할 파일 이름
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -285,6 +290,7 @@ const ExpertListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const updateExpertStatus = async (expertId: string, status: number, rejectReason: string = '') => {
@@ -1003,7 +1009,7 @@ const ExpertListTable = () => {
                                                                     setValue('recognizedExpert', e.target.value);
                                                                 }}
                                                                 maxLength={300}
-                                                                placeholder="우수전문가 입력"
+                                                                // placeholder="우수전문가 입력"
                                                                 error={errors.recognizedExpert?.message}
                                                             />
 
@@ -1015,7 +1021,7 @@ const ExpertListTable = () => {
                                                                     setValue('others', e.target.value);
                                                                 }}
                                                                 maxLength={300}
-                                                                placeholder="기타 입력"
+                                                                // placeholder="기타 입력"
                                                                 error={errors.others?.message}
                                                             />
                                                         </div>

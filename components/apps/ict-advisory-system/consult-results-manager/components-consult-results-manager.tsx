@@ -525,6 +525,7 @@ const AppConsultResultManagerListTable = () => {
             cnsutYear: fixedFilters.cnsutYear,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadCnsutResultExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -542,9 +543,11 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadCnsutExpertsRsltFile = async (fileId: number) => {
+        setIsLoading(true);
         try {
             const response = await getDownloadCnsutExpertsRsltFile(fileId);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -562,6 +565,7 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadCnsutExpertsRsltExcel = async (scheduleId: number) => {
@@ -570,6 +574,7 @@ const AppConsultResultManagerListTable = () => {
             scheduleId: scheduleId,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadExpertsResultExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -587,6 +592,7 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadCnsutCompRsltExcel = async (scheduleId: number) => {
@@ -595,6 +601,7 @@ const AppConsultResultManagerListTable = () => {
             scheduleId: scheduleId,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadCompRsltExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -612,6 +619,7 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadCnsutExpertsCertification = async (cnsutId: number) => {
@@ -619,6 +627,7 @@ const AppConsultResultManagerListTable = () => {
             cnsutId: cnsutId,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadCnsutExpertsCertification(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -636,6 +645,7 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const handleClickAppDetail = (cnsutResult: CnsutResult) => {

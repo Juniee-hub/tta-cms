@@ -785,7 +785,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                           }
                                         : { value: '', label: '분야값 선택' }
                                 }
-                                placeholder="분야값 선택"
+                                // placeholder="분야값 선택"
                                 options={dropdown_model}
                                 isSearchable={false}
                                 onChange={(e) => {
@@ -818,7 +818,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                               }
                                             : { value: '', label: '1차 분류값 선택' }
                                     }
-                                    placeholder="1차 분류값 선택"
+                                    // placeholder="1차 분류값 선택"
                                     options={level1DropDown.map((item) => ({
                                         value: String(item.levelId),
                                         label: item.name,
@@ -855,7 +855,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                               }
                                             : { value: '', label: '2차 분류값 선택' }
                                     }
-                                    placeholder="2차 분류값 선택"
+                                    // placeholder="2차 분류값 선택"
                                     options={level2DropDown.map((item) => ({
                                         value: String(item.levelId),
                                         label: item.name,
@@ -891,7 +891,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                               }
                                             : { value: '', label: '3차 분류값 선택' }
                                     }
-                                    placeholder="3차 분류값 선택"
+                                    // placeholder="3차 분류값 선택"
                                     options={level3DropDown.map((item) => ({
                                         value: String(item.levelId),
                                         label: item.name,
@@ -926,7 +926,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                               }
                                             : { value: '', label: '4차 분류값 선택' }
                                     }
-                                    placeholder="4차 분류값 선택"
+                                    // placeholder="4차 분류값 선택"
                                     options={level4DropDown.map((item) => ({
                                         value: String(item.levelId),
                                         label: item.name,
@@ -960,7 +960,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                               }
                                             : { value: '', label: '5차 분류값 선택' }
                                     }
-                                    placeholder="5차 분류값 선택"
+                                    // placeholder="5차 분류값 선택"
                                     options={level5DropDown.map((item) => ({
                                         value: String(item.levelId),
                                         label: item.name,
@@ -993,7 +993,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                               }
                                             : { value: '', label: '6차 분류값 선택' }
                                     }
-                                    placeholder="6차 분류값 선택"
+                                    // placeholder="6차 분류값 선택"
                                     options={level6DropDown.map((item) => ({
                                         value: String(item.levelId),
                                         label: item.name,
@@ -1026,7 +1026,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                               }
                                             : { value: '', label: '7차 분류값 선택' }
                                     }
-                                    placeholder="7차 분류값 선택"
+                                    // placeholder="7차 분류값 선택"
                                     options={level7DropDown.map((item) => ({
                                         value: String(item.levelId),
                                         label: item.name,

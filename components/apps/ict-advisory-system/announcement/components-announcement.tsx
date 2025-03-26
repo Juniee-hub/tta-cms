@@ -396,7 +396,7 @@ const AnnouncementListTable = () => {
                                                     label="제목"
                                                     id="title"
                                                     value={formData.title}
-                                                    placeholder="공지사항 제목"
+                                                    // placeholder="공지사항 제목"
                                                     onChange={(e) => {
                                                         handleInputChange(e);
                                                         setValue('title', e.target.value);

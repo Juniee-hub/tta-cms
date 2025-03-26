@@ -563,6 +563,8 @@ const ComponentsTab2 = () => {
     };
 
     const handleDownloadClick = async (row) => {
+        setIsLoading(true);
+
         try {
             // API 호출
             const csvResponse = await DownloadCSVFile(row.original.modelId);
@@ -587,6 +589,8 @@ const ComponentsTab2 = () => {
         } catch (error) {
             console.error('다운로드 실패:', error);
         }
+
+        setIsLoading(false);
     };
 
     const handlegetKeywordLink = async (keywordLinkId: number) => {
@@ -1347,7 +1351,6 @@ const ComponentsTab2 = () => {
                 labelStyle={labelStyle}
             />
             <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId} />
-            <LoadingDialog isLoading={isLoading} />
 
             {/* 데이터 시각화 형태 적용 확인 */}
             <CheckModal
@@ -1362,6 +1365,8 @@ const ComponentsTab2 = () => {
             <CheckModal isOpen={isKeywordLinkDeleteModalOpen} onClose={() => setIsKeywordLinkDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
 
             <CheckModal isOpen={isRowDeleteModalOpen} onClose={() => setIsRowDeleteModalOpen(false)} onConfirm={() => handleDeleteRow(isRow)} type="delete" />
+            
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

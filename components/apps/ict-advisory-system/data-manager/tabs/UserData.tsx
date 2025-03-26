@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { DownloadFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const UserDataTab = () => {
     const [downloadOptions, setDownloadOptions] = useState({
@@ -12,7 +13,10 @@ const UserDataTab = () => {
 
     const { postDownloadComps, postDownloadExperts } = useApiAdvisorySystem();
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const handleDownloadComps = async () => {
+        setIsLoading(true);
         try {
             const response = await postDownloadComps();
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -30,9 +34,11 @@ const UserDataTab = () => {
         } catch (error) {
             console.error('기업정보 다운로드 실패:', error);
         }
+        setIsLoading(false);
     };
 
     const handleDownloadExperts = async () => {
+        setIsLoading(true);
         try {
             const response = await postDownloadExperts();
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -50,6 +56,7 @@ const UserDataTab = () => {
         } catch (error) {
             console.error('전문가정보 다운로드 실패:', error);
         }
+        setIsLoading(false);
     };
 
     const handleUserDataDownload = async (e: React.FormEvent) => {
@@ -84,6 +91,7 @@ const UserDataTab = () => {
                     </div>
                 </div>
             </form>
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

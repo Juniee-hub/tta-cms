@@ -227,6 +227,8 @@ const QnAManagerListTable = () => {
             creator: fixedFilters.creator || '',
         };
 
+        setIsLoading(true);
+
         try {
             const response = await postDownloadQnAs(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -245,6 +247,7 @@ const QnAManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const fetchQnAData = async (boardId: number) => {

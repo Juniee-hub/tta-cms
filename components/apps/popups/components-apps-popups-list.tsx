@@ -462,7 +462,7 @@ const PopUpsListTable = () => {
                                             label="표출 우선순위"
                                             id="displayOrder"
                                             type="number"
-                                            placeholder="01"
+                                            // placeholder="1"
                                             value={formData.displayOrder}
                                             onChange={(e) => {
                                                 handleInputChange(e);

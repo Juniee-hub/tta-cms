@@ -2,7 +2,7 @@
 
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -16,6 +16,7 @@ import { GetInterruptionCnsutDetailResponse, InterruptionCnsuts } from '@/types/
 import { ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { SelectFilter } from '@/components/common/search/select-filter';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface TableRecord {
     no: number;
@@ -58,6 +59,7 @@ const CompanyListTable = () => {
     const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
     const [selectedDate, setSelectedDate] = useState('');
     const [radioValue, setRadioValue] = useState('접수대기');
+    const [isLoading, setIsLoading] = useState(false);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -158,7 +160,7 @@ const CompanyListTable = () => {
         //         </div>
         //     ),
         // },
-    ];
+    ] as DataTableColumn<InterruptionCnsuts>[];
 
     const fetchInterruptionCnsutData = async () => {
         let reqDTO: GetInterruptionCnsutRequestDTO = {
@@ -200,6 +202,7 @@ const CompanyListTable = () => {
             year: fixedFilters.year,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadInterruptionCnsutExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -217,6 +220,7 @@ const CompanyListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const handleCnsutSearch = () => {
@@ -455,6 +459,7 @@ const CompanyListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+                <LoadingDialog isLoading={isLoading} />
             </>
         </div>
     );

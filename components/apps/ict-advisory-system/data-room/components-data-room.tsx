@@ -792,7 +792,7 @@ const DataRoomListTable = () => {
                                         <FormField.Input
                                             label="제목"
                                             name="title"
-                                            placeholder="제목 입력(입력폼)"
+                                            // placeholder="제목 입력(입력폼)"
                                             value={formData.title}
                                             onChange={(e) => {
                                                 setFormData((prev) => ({ ...prev, title: e.target.value }));

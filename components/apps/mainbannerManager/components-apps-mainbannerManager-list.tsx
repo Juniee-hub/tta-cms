@@ -558,7 +558,7 @@ const MainBannerListTable = () => {
                                             }}
                                             error={errors.type?.message}
                                             required
-                                            placeholder="배너그룹 선택"
+                                            // placeholder="배너그룹 선택"
                                         />
 
                                         <FormField.Input

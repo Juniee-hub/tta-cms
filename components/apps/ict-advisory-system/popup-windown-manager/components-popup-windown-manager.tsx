@@ -524,7 +524,7 @@ const PopupWindownManagerListTable = () => {
                                                 label="제목"
                                                 id="title"
                                                 value={formData.title}
-                                                placeholder="팝업창 이름 입력"
+                                                // placeholder="팝업창 이름 입력"
                                                 onChange={(e) => {
                                                     setFormData({ ...formData, title: e.target.value });
                                                     setValue('title', e.target.value);
@@ -537,7 +537,7 @@ const PopupWindownManagerListTable = () => {
                                                 label="링크 URL"
                                                 id="url"
                                                 value={formData.url}
-                                                placeholder="팝업창 클릭시 이동할 URL 입력"
+                                                // placeholder="팝업창 클릭시 이동할 URL 입력"
                                                 onChange={(e) => {
                                                     setFormData({ ...formData, url: e.target.value });
                                                     setValue('url', e.target.value);

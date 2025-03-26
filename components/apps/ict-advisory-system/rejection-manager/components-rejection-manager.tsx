@@ -140,6 +140,7 @@ const RejectionManagerListTable = () => {
             // // memberType: fixedFilters.memberType,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadUnsubscribeMembersExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -157,6 +158,7 @@ const RejectionManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const updateUnsubscribeMembers = async () => {

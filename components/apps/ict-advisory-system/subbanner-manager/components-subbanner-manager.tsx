@@ -382,7 +382,7 @@ const SubbannerManagerListTable = () => {
                                                         id="title"
                                                         value={formData.title}
                                                         maxLength={300}
-                                                        placeholder="배너명을 입력하세요"
+                                                        // placeholder="배너명을 입력하세요"
                                                         onChange={(e) => {
                                                             setFormData((prev) => ({ ...prev, title: e.target.value }));
                                                             setValue('title', e.target.value);
@@ -396,7 +396,7 @@ const SubbannerManagerListTable = () => {
                                                         id="url"
                                                         value={formData.url}
                                                         maxLength={300}
-                                                        placeholder="링크 URL을 입력하세요"
+                                                        // placeholder="링크 URL을 입력하세요"
                                                         onChange={(e) => {
                                                             setFormData((prev) => ({ ...prev, url: e.target.value }));
                                                             setValue('url', e.target.value);
@@ -409,7 +409,7 @@ const SubbannerManagerListTable = () => {
                                                         label="표출 순서"
                                                         id="displayOrder"
                                                         value={formData.displayOrder}
-                                                        placeholder="표출 순서를 입력하세요"
+                                                        // placeholder="표출 순서를 입력하세요"
                                                         onChange={(e) => {
                                                             setFormData((prev) => ({ ...prev, displayOrder: parseInt(e.target.value) }));
                                                             setValue('displayOrder', parseInt(e.target.value));

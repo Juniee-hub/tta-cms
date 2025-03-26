@@ -353,7 +353,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         setValue("levelId", Number(value), { shouldValidate: true })
                                                         setModelvalueForRegister(Number(value));
                                                     }}
-                                                    placeholder="모델 선택"
+                                                    // placeholder="모델 선택"
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-200"
                                                 />

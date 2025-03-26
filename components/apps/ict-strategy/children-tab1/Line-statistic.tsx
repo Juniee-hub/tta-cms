@@ -7,6 +7,8 @@ import { useApiPortals } from '@/services/icts';
 import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
 import { SecondaryFormButton } from '@/components/common/button/form';
 import { LineCsvDownloader } from '../common/csv-downloader';
+import LoadingDialog from '@/components/common/form/Loading';
+
 let startYear = 1980;
 const YEAR_OPTIONS: { value: string; label: string }[] = [];
 const currentYear = new Date().getFullYear();
@@ -23,7 +25,7 @@ const Tab1LineChart = () => {
     const isDark = useSelector((state: IRootState) => state.themeConfig.theme === 'dark' || state.themeConfig.isDarkMode);
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [isMounted, setIsMounted] = useState(false);
-    
+    const [isLoading, setIsLoading] = useState(false);
     const [stats, setStats] = useState<StatisticsStat[]>([]);
     const [startYear, setStartYear] = useState<number>(new Date().getFullYear());
     const [endYear, setEndYear] = useState<number>(new Date().getFullYear());
@@ -141,25 +143,32 @@ const Tab1LineChart = () => {
 
     // PNG 다운로드 핸들러
     const handlePNGDownload = () => {
-        const chartElement = document.querySelector('#lineChart .apexcharts-svg');
-        if (chartElement) {
-            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            const img = new Image();
-            
-            img.onload = () => {
-                canvas.width = img.width;
-                canvas.height = img.height;
-                ctx?.drawImage(img, 0, 0);
-                const link = document.createElement('a');
-                link.download = `ICT_표준데이터_증감추이_${startYear}-${endYear}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            };
-            
-            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
-        }
+        setIsLoading(true);
+        try {
+            const chartElement = document.querySelector('#lineChart .apexcharts-svg');
+            if (chartElement) {
+                const svgData = new XMLSerializer().serializeToString(chartElement as Node);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx?.drawImage(img, 0, 0);
+                    const link = document.createElement('a');
+                    link.download = `ICT_표준데이터_증감추이_${startYear}-${endYear}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                };
+                
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        };
+
+        setIsLoading(false);
     };
 
     return (
@@ -236,6 +245,7 @@ const Tab1LineChart = () => {
                     </div>
                 </div>
             </div>
+            <LoadingDialog isLoading={isLoading} />
         </div>
     );
 };

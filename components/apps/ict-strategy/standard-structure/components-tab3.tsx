@@ -1,23 +1,19 @@
 'use client';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
-import RegisterButton from '@/components/common/datatable/register-button';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
 import { FusionServiceEntryResponse, FusionServiceResponse, ModelDropDownResponse } from '@/types/icts/types';
 import { FusionServiceEntryRequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { sortBy } from 'lodash';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { EditButton } from '@/components/common/datatable/button';
 import { ListFormButton, SearchFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const cols = [
     { accessor: 'std_num', title: '표준번호' },
@@ -43,8 +39,7 @@ const ComponentsTab3 = () => {
     const [modelDropDownData, setModelDropDownData] = useState<ModelDropDownResponse>([]);
 
     const [showDialog, setShowDialog] = useState(false);
-
-    const [loading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const { getFusionService, getFusionServiceEntry, getModelDropDown, getFusionEntrysCsv } = useApiPortals();
 
     const [filters, setFilters] = useState(defaultFilters);
@@ -56,14 +51,14 @@ const ComponentsTab3 = () => {
 
     const fetchData = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
             const response = (await getFusionService()) as unknown as FusionServiceResponse[];
             console.log('API Response:', response); // Debug log
             setRecordsData(response);
         } catch (error) {
             console.error('Failed to fetch fusion service data:', error);
         } finally {
-            setLoading(false);
+            setIsLoading(false);
         }
     };
 
@@ -151,14 +146,21 @@ const ComponentsTab3 = () => {
     };
 
     const handleDownloadCsv = async () => {
+        setIsLoading(true);
         try {
-            const csvData = await getFusionEntrysCsv(fusionService, fixedFilters.searchType, fixedFilters.keyword);
+            const csvResponse = await getFusionEntrysCsv(fusionService, fixedFilters.searchType, fixedFilters.keyword);
+            const csvData = csvResponse.blob;
+            let fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = `${fusionServiceName} 융합서비스 키워드 목록.csv`;
+            }
+
             // Blob 생성
             const blob = new Blob([csvData], { type: 'text/csv' });
 
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `${fusionServiceName} 융합서비스 키워드 목록.csv`;
+            link.download = fileName;
 
             document.body.appendChild(link);
             link.click();
@@ -166,6 +168,7 @@ const ComponentsTab3 = () => {
         } catch (error) {
             console.error('Failed to download CSV:', error);
         }
+        setIsLoading(false);
     };
 
     const main_columns = [
@@ -234,13 +237,9 @@ const ComponentsTab3 = () => {
         <>
             <div className="pt-5">
                 <h1 className="text-xl font-bold text-gray-900 mb-4 pt-1">융합서비스 키워드 관리</h1>
-                {loading ? (
-                    <div className="flex min-h-[200px] items-center justify-center">
-                        <span className="text-primary">Loading...</span>
-                    </div>
-                ) : (
-                    <DataTableWrapper data={recordsData} columns={main_columns} paginationBool={true} />
-                )}
+
+                <DataTableWrapper data={recordsData} columns={main_columns} paginationBool={true} />
+
                 <Transition appear show={showDialog} as={Fragment}>
                     <Dialog as="div" open={showDialog} onClose={closeModal} className="relative z-50">
                         <Transition.Child
@@ -306,6 +305,7 @@ const ComponentsTab3 = () => {
                     </Dialog>
                 </Transition>
             </div>
+            <LoadingDialog isLoading={isLoading} />
         </>
     );
 };

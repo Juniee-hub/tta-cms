@@ -103,6 +103,7 @@ const ComponentsCorporateManager = () => {
             memberIds: checkedManagers,
         };
 
+        setIsLoading(true);
         try {
             const response = await postCompManagerDownloadExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -121,6 +122,7 @@ const ComponentsCorporateManager = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const updateCompManagerStatus = async (memberId: string, status: number, notes?: string) => {

@@ -824,7 +824,7 @@ const SurveyManager = () => {
                                                     <FormField.Select
                                                         label="구분"
                                                         name="category"
-                                                        placeholder="구분 선택"
+                                                        // placeholder="구분 선택"
                                                         options={surveyCategory.map((code) => ({
                                                             label: code.codeKrName,
                                                             value: code.codeId,

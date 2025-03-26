@@ -300,11 +300,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleDownloadClick = async (detailId: number) => {
+
         try {
+            setIsLoading(true);
             const response = await RoadmpaPDFDownload(detailId);
 
             let filename = 'download.pdf';
-
             try {
                 const detailInfo = await getDetailRoadmap({ detailId: detailId });
                 if (detailInfo.fileName) {
@@ -314,19 +315,21 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 console.error('파일명 가져오기 오류:', error);
             }
 
+            
             const blob = new Blob([response.data], {
                 type: 'application/pdf',
             });
-
+            
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
             link.download = filename;
-
+            
             document.body.appendChild(link);
             link.click();
-
+            
             setTimeout(() => {
+                setIsLoading(false);
                 document.body.removeChild(link);
                 URL.revokeObjectURL(url);
             }, 100);
@@ -337,11 +340,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
     const handlePDFView = async (detailId: number) => {
         try {
+            setIsOpenPDF(true);
             const response = await RoadmpaPDFViewer(detailId);
             const blob = new Blob([response.data], { type: 'application/pdf' });
             const url = URL.createObjectURL(blob);
             setSelectedPdfUrl(url);
-            setIsOpenPDF(true);
         } catch (error) {
             console.error('PDF 보기 오류:', error);
         }
@@ -681,7 +684,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     label="제목"
                                                     id="title"
                                                     type="text"
-                                                    placeholder="제목"
+                                                    // placeholder="제목"
                                                     maxLength={200}
                                                     value={formDataDetails.title}
                                                     onChange={(e) => {
@@ -708,7 +711,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                         setValue('subCodeId', Number(value));
                                                     }}
                                                     error={errors.subCodeId?.message}
-                                                    placeholder="카테고리 선택"
+                                                    // placeholder="카테고리 선택"
                                                     required
                                                 />
 

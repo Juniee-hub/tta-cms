@@ -699,6 +699,7 @@ const ConsultScheduleListTable = () => {
             month: Number(fixedFilters.month),
         };
 
+        setIsLoading(true);
         try {
             const response = await postSchedulesDownloadPDF(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/pdf' });
@@ -716,6 +717,7 @@ const ConsultScheduleListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const handleDownloadExcel = async () => {
@@ -724,6 +726,7 @@ const ConsultScheduleListTable = () => {
             month: Number(fixedFilters.month),
         };
 
+        setIsLoading(true);
         try {
             const response = await postSchedulesDownloadExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -741,6 +744,7 @@ const ConsultScheduleListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const dayCellContent = (arg: DayCellContentArg) => {

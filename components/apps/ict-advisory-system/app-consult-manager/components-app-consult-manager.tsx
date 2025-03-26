@@ -912,6 +912,7 @@ const AppConsultManagerListTable = () => {
             cnsutId: cnsutId,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadCnsutUnitExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -929,6 +930,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadCnsutCompExcel = async (cnsutId: number) => {
@@ -936,6 +938,7 @@ const AppConsultManagerListTable = () => {
             cnsutId: cnsutId,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadCnsutCompExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -953,6 +956,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadCnsutExcel = async () => {
@@ -963,6 +967,7 @@ const AppConsultManagerListTable = () => {
             cnsutDate: fixedFilters.cnsutDate,
         };
 
+        setIsLoading(true);
         try {
             const response = await postDownloadCnsutExcel(reqDTO);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
@@ -980,9 +985,11 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const downloadFile = async (fileId: number, fileName: string) => {
+        setIsLoading(true);
         try {
             const response = await getDownloadCnsutExpertsRsltFile(fileId);
             const url = window.URL.createObjectURL(new Blob([response.blob])); // Blob 객체로 변환
@@ -995,6 +1002,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
+        setIsLoading(false);
     };
 
     const handleCnsutAppSearch = () => {
@@ -1824,7 +1832,7 @@ const AppConsultManagerListTable = () => {
                                                             id="adminNotes"
                                                             value={cnsutMngRequest.adminNotes}
                                                             // maxLength={100}
-                                                            placeholder="관리자 기술사항 입력"
+                                                            // placeholder="관리자 기술사항 입력"
                                                             onChange={(e) => {
                                                                 handleInputChange(e);
                                                                 setValue('adminNotes', e.target.value);
@@ -1939,7 +1947,7 @@ const AppConsultManagerListTable = () => {
                                                 error={errorsSchedule.title?.message}
                                                 value={cnsutScheduleRequest.title}
                                                 maxLength={300}
-                                                placeholder="주제를 입력하세요"
+                                                // placeholder="주제를 입력하세요"
                                                 onChange={(e) => {
                                                     setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value });
                                                     setValueSchedule('title', e.target.value);
@@ -2084,7 +2092,7 @@ const AppConsultManagerListTable = () => {
                                                 value={cnsutScheduleRequest.place}
                                                 maxLength={100}
                                                 error={errorsSchedule.place?.message}
-                                                placeholder="자문장소를 입력하세요"
+                                                // placeholder="자문장소를 입력하세요"
                                                 onChange={(e) => {
                                                     setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value });
                                                     setValueSchedule('place', e.target.value);

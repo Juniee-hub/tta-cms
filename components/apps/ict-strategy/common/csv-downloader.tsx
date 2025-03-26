@@ -1,5 +1,7 @@
 import { SecondaryFormButton } from '@/components/common/button/form';
 import { useApiPortals } from '@/services/icts';
+import LoadingDialog from '@/components/common/form/Loading';
+import { useState } from 'react';
 
 interface PieChartDownloadCsvProps {
     title: string;
@@ -9,7 +11,8 @@ interface PieChartDownloadCsvProps {
 
 export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloadCsvProps) => {
     const { getUserActivityCsv, getDataReportCsv, getVisitorAffiliationCsv, getPurposeCsv } = useApiPortals();
-
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    
     const handleDownload = async () => {
         let response = new Blob();
         let fileName = '';
@@ -45,12 +48,18 @@ export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloa
         }
         
         if (fileName) {
-            const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = fileName;
-            link.click();
-            URL.revokeObjectURL(link.href);
+            setIsLoading(true);
+            try {
+                const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+            setIsLoading(false);
         }
     };
 
@@ -72,7 +81,8 @@ interface TableDownloadCsvProps {
 
 export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvProps) => {
     const { getPopularityEntrysCsv } = useApiPortals();
-
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    
     const handleDownload = async () => {
         let response = new Blob();
         let fileName = '';
@@ -87,12 +97,18 @@ export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvPr
         } 
 
         if (fileName) {
-            const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = fileName;
-            link.click();
-            URL.revokeObjectURL(link.href);
+            setIsLoading(true);
+            try {
+                const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+            setIsLoading(false);
         }
     };
 
@@ -116,7 +132,8 @@ interface LineDownloadCsvProps {
 
 export const LineCsvDownloader = ({ title, upCodeId, startYear, endYear }: LineDownloadCsvProps) => {
     const { getStdVariationTrendCsv } = useApiPortals();
-
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    
     const handleDownload = async () => {
         let response = new Blob();
         let fileName = '';
@@ -131,12 +148,18 @@ export const LineCsvDownloader = ({ title, upCodeId, startYear, endYear }: LineD
         }
 
         if (fileName) {
-            const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = fileName;
-            link.click();
-            URL.revokeObjectURL(link.href);
+            setIsLoading(true);
+            try {
+                const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+            setIsLoading(false);
         }
     };
 

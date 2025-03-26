@@ -679,7 +679,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                     label="항목 이름"
                                                     id="name"
                                                     value={selectedCell.name}
-                                                    placeholder="항목 이름 입력"
+                                                    // placeholder="항목 이름 입력"
                                                     onChange={(e) => {
                                                         setSelectedCell({ ...selectedCell, name: e.target.value }), setValue('name', e.target.value, { shouldValidate: true });
                                                     }}
@@ -771,7 +771,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                     label="항목 이름"
                                                     id="name"
                                                     value={newItemName}
-                                                    placeholder="새 항목 이름 입력"
+                                                    // placeholder="새 항목 이름 입력"
                                                     onChange={(e) => {
                                                         setNewItemName(e.target.value);
                                                         setValue('name', e.target.value, { shouldValidate: true });

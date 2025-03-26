@@ -607,7 +607,7 @@ const RoadmapStrategyMapList = () => {
                                                     setValue('mainCodeId', Number(value));
                                                 }}
                                                 error={errors.mainCodeId?.message}
-                                                placeholder="배너그룹 선택"
+                                                // placeholder="배너그룹 선택"
                                                 required
                                             />
 
