@@ -31,7 +31,7 @@ import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/d
 import { PreviouslyButton } from '@/components/common/button/form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
-import { PdfViewer } from '@/components/ui/PdfViewer';
+import { PdfViewer } from '@/components/common/PDFViewer/PdfViewer';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
