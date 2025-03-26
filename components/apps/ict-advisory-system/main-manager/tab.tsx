@@ -197,9 +197,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             activeFlag: formData.activeFlag,
         };
 
-        console.log(files);
-        console.log(imageFiles);
-
         try {
             await createMainManager(files, imageFiles, request);
         } catch (error) {
@@ -212,8 +209,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     const handleUpdateMainManager = async () => {
 
         const deleteImageIdsRefine = (imageFiles instanceof File) ? formData.thumbImage?.imageId : null;
-
-        console.log(deleteImageIdsRefine);
 
         const request: UpdateMainManagerRequest = {
             bannerId: formData.bannerId,
@@ -565,6 +560,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                 label={formData.type.toString() === '1022' ? '동영상 파일' : formData.subType === '01' ? '이미지 파일' : formData.subType === '02' ? 'PDF 파일' : '첨부 파일'}
                                                 files={files}
                                                 setFiles={setFiles}
+                                                setValue={setValue}
+                                                setValueParameterName="file"
                                                 activeDeleteFile={activeDeleteFile}
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
@@ -575,6 +572,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                         formData.subType === '02' ? '.pdf' :
                                                         '.jpg, .jpeg, .png, .gif, .bmp, .webp, .mp4, .mov, .avi, .wmv, .mkv, .pdf'}
                                                 // isView={true}
+                                                error={errors.file?.message}
                                             />
 
                                             {formData.type.toString() === '1022' && (
@@ -584,9 +582,12 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     setFiles={setImageFiles}
                                                     isActiveDeleteFile={false}
                                                     handleSetFileDeleteIds={handleRemoveFile}
+                                                    setValue={setValue}
                                                     required={true}
                                                     imagePreview={imagePreview}
                                                     setImagePreview={setImagePreview}
+                                                    setValueParameterName="image"
+                                                    error={errors.image?.message}
                                                 />
                                             )}
 

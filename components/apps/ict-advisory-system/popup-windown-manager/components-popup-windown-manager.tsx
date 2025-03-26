@@ -295,7 +295,7 @@ const PopupWindownManagerListTable = () => {
 
         let deleteFileIds_refine = deleteFileIds;
 
-        if (files.length > 0) {
+        if (files.length > 0 && !files[0]?.imageApi) {
             formData.imageInfoList.forEach((file) => {
                 if (file.imageApi) {
                     deleteFileIds_refine.push(parseInt(file.imageApi.split('/').pop() || '0'));

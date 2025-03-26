@@ -126,6 +126,7 @@ interface FileAttachmentFormProps {
 interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
     register?: any;
     setValue?: UseFormSetValue<any>;
+    setValueParameterName?: string;
     error?: string;
     files?: any;
     setFiles?: (files: any) => void;
@@ -782,6 +783,7 @@ export const FormField = {
         minWidth = 'min-w-[6.25rem]',
         register,
         setValue,
+        setValueParameterName = 'file',
         imagePreview,
         setImagePreview,
         ...props
@@ -808,8 +810,8 @@ export const FormField = {
                 setImagePreview?.(previewUrl);
 
                 if (register && setValue) {
-                    register('file').onChange(e);
-                    setValue('file', uploadedFile);
+                    register(setValueParameterName).onChange(e);
+                    setValue(setValueParameterName, uploadedFile);
                 }
             }
         };
