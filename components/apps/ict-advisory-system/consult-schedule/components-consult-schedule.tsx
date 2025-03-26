@@ -857,6 +857,7 @@ const ConsultScheduleListTable = () => {
                             setDeleteSchedule(row.scheduleId);
                             setIsDeleteModalOpen(true);
                         }}
+                        disabled={row.progressStatusNm !== '자문진행중'}
                     />
                     <EditButton text={row.progressStatusNm === '자문진행중' ? '수정' : '상세보기'} onClick={() => handleClickEditSchedule(row)} />
                 </div>
@@ -1033,6 +1034,7 @@ const ConsultScheduleListTable = () => {
                             setDeleteSchedule(row.scheduleId);
                             setIsDeleteModalOpen(true);
                         }}
+                        disabled={row.progressStatusNm !== "자문진행중"}
                     />
                     <EditButton text={row.progressStatusNm === '자문진행중' ? '수정' : '상세보기'} onClick={() => handleClickEditSchedule(row)} />
                 </div>
