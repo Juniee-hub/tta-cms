@@ -98,8 +98,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
 
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-    const [deleteImageIds, setDeleteImageIds] = useState<number>(0);
-    
+    // const [deleteImageIds, setDeleteImageIds] = useState<number>(0);
+
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -111,6 +111,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         handleSubmit,
         formState: { errors },
         setValue,
+        register,
         reset,
     } = useForm<CreateCmsMainType | UpdateCmsMainType>({
         resolver: zodResolver(isEdit ? UpdateCmsMainSchema : CreateCmsMainSchema),
@@ -119,21 +120,24 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         reValidateMode: 'onSubmit',
     });
 
-    const onSubmit = handleSubmit(async (data) => {
-        if (isEdit) {
-            setIsUpdateModalOpen(true);
-        } else {
-            setIsCreateModalOpen(true);
-        }
-    }, (errors) => {
-        console.log('errors', errors);
-        console.log('formData', formData);
+    const onSubmit = handleSubmit(
+        async (data) => {
+            if (isEdit) {
+                setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
+            }
+        },
+        (errors) => {
+            console.log('errors', errors);
+            console.log('formData', formData);
 
-        Object.keys(errors).forEach((field) => {
-            const value = formData[field as keyof CreateCmsMainType];
-            console.log(`Error in field ${field}:`, value);
-        });
-    });
+            Object.keys(errors).forEach((field) => {
+                const value = formData[field as keyof CreateCmsMainType];
+                console.log(`Error in field ${field}:`, value);
+            });
+        }
+    );
 
     const openModal = () => {
         setValue('type', 0);
@@ -169,10 +173,18 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
 
         try {
             const response = await getMainManager(request);
+            const { subType, ...restResponse } = response;
+            reset({
+                ...restResponse,
+                deleteFiles: [],
+                files: response?.mainBannerFileInfos,
+                ...(response?.thumbImage !== null && { image: response?.thumbImage }),
+                ...(subType !== null && { subType }),
+            } as any);
+
             setFormData(response as FormDataType);
             setFiles(response.mainBannerFileInfos);
             setImageFiles(response.thumbImage);
-            reset(response);
 
             if (response.thumbImage) {
                 console.log(response.thumbImage);
@@ -180,7 +192,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                 const blobFile = URL.createObjectURL(data);
                 setImagePreview(blobFile);
             }
-
         } catch (error) {
             console.log(error);
         }
@@ -207,8 +218,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     };
 
     const handleUpdateMainManager = async () => {
-
-        const deleteImageIdsRefine = (imageFiles instanceof File) ? formData.thumbImage?.imageId : null;
+        const deleteImageIdsRefine = imageFiles instanceof File ? formData.thumbImage?.imageId : null;
 
         const request: UpdateMainManagerRequest = {
             bannerId: formData.bannerId,
@@ -242,14 +252,14 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         }
 
         handleCloseModal();
-        
+
         fetchMainManagers();
     };
 
     const handleCloseModal = () => {
         setModal(false);
         setTimeout(() => {
-            reset();
+            reset(defaultFormData as any);
             setFormData(defaultFormData);
             setIsEdit(false);
             setDeleteFileIds([]);
@@ -281,13 +291,12 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     };
 
-
     const handleRemoveFile = () => {
         setImageFiles([]);
         setImagePreview(null);
         if (formData.thumbImage?.imageId) {
             console.log(formData.thumbImage.imageId);
-            setDeleteImageIds(formData.thumbImage.imageId);
+            // setDeleteImageIds(formData.thumbImage.imageId);
         }
     };
 
@@ -298,7 +307,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         handleCreateMainManager();
 
         handleCloseModal();
-        reset();
+        reset(defaultFormData as any);
         setIsLoading(false);
     };
 
@@ -335,11 +344,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             activeFlag: value,
         }));
     };
-
-    // const handleSetFileDeleteIds = (fileId: number) => {
-    //     setDeleteFileIds([...deleteFileIds, fileId]);
-    //     setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
-    // };
 
     useEffect(() => {
         fetchMainManagers();
@@ -393,11 +397,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             width: 350,
             textAlign: 'left',
-            render: (record) => (
-                <div className="whitespace-pre-wrap break-keep">
-                    {record.title}
-                </div>
-            ),
+            render: (record) => <div className="whitespace-pre-wrap break-keep">{record.title}</div>,
         },
         {
             accessor: 'activeFlag',
@@ -417,15 +417,23 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             title: '관리',
             width: 100,
             textAlign: 'center',
-            render: (record) => <div className="flex justify-center gap-2">
-                <DeleteButton text="삭제" onClick={() => {
-                    setSelectedBannerId(record.bannerId);
-                    setIsDeleteModalOpen(true);
-                }} />
-                <EditButton text="수정" onClick={() => {
-                    handleGetMainManager(record.bannerId)
-                }} />
-            </div>,
+            render: (record) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedBannerId(record.bannerId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
+                    <EditButton
+                        text="수정"
+                        onClick={() => {
+                            handleGetMainManager(record.bannerId);
+                        }}
+                    />
+                </div>
+            ),
         },
     ] as DataTableColumn<GetMainManagerContent>[];
 
@@ -446,7 +454,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                     />
                 </SearchFilter> */}
 
-                <RegisterButton onClick={openModal} className="mb-4 flex items-center justify-end"/>
+                <RegisterButton onClick={openModal} className="mb-4 flex items-center justify-end" />
 
                 <DataTableWrapper columns={columns} data={mainManagerData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
@@ -475,9 +483,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        
                                         <ModalCloseButton handleCloseModal={handleCloseModal} />
-                                        
+
                                         <ModalTitle title={isEdit ? '메인관리 수정' : '메인관리 등록'} />
 
                                         <form onSubmit={onSubmit}>
@@ -557,22 +564,35 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             />
 
                                             <FormField.FileAttachmentForm
-                                                label={formData.type.toString() === '1022' ? '동영상 파일' : formData.subType === '01' ? '이미지 파일' : formData.subType === '02' ? 'PDF 파일' : '첨부 파일'}
+                                                label={
+                                                    formData.type.toString() === '1022'
+                                                        ? '동영상 파일'
+                                                        : formData.subType === '01'
+                                                        ? '이미지 파일'
+                                                        : formData.subType === '02'
+                                                        ? 'PDF 파일'
+                                                        : '첨부 파일'
+                                                }
                                                 files={files}
                                                 setFiles={setFiles}
                                                 setValue={setValue}
-                                                setValueParameterName="file"
                                                 activeDeleteFile={activeDeleteFile}
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
                                                 required={true}
+                                                register={register}
                                                 downloadHandler={handleFileDownload}
-                                                accept={formData.type.toString() === '1022' ? '.mp4, .mov, .avi, .wmv, .mkv' :
-                                                        formData.subType === '01' ? '.jpg, .jpeg, .png, .gif, .bmp, .webp' :
-                                                        formData.subType === '02' ? '.pdf' :
-                                                        '.jpg, .jpeg, .png, .gif, .bmp, .webp, .mp4, .mov, .avi, .wmv, .mkv, .pdf'}
+                                                accept={
+                                                    formData.type.toString() === '1022'
+                                                        ? '.mp4, .mov, .avi, .wmv, .mkv'
+                                                        : formData.subType === '01'
+                                                        ? '.jpg, .jpeg, .png, .gif, .bmp, .webp'
+                                                        : formData.subType === '02'
+                                                        ? '.pdf'
+                                                        : '.jpg, .jpeg, .png, .gif, .bmp, .webp, .mp4, .mov, .avi, .wmv, .mkv, .pdf'
+                                                }
                                                 // isView={true}
-                                                error={errors.file?.message}
+                                                error={errors.files?.message}
                                             />
 
                                             {formData.type.toString() === '1022' && (
@@ -584,6 +604,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     handleSetFileDeleteIds={handleRemoveFile}
                                                     setValue={setValue}
                                                     required={true}
+                                                    register={register}
                                                     imagePreview={imagePreview}
                                                     setImagePreview={setImagePreview}
                                                     setValueParameterName="image"
@@ -594,19 +615,9 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
 
-                                                {!isEdit && (
-                                                    <CreateFormButton
-                                                        type="submit"
-                                                        text="등록"
-                                                    />
-                                                )}
+                                                {!isEdit && <CreateFormButton type="submit" text="등록" />}
 
-                                                {isEdit && (
-                                                    <UpdateFormButton
-                                                        type="submit"
-                                                        text="수정"
-                                                    />
-                                                )}
+                                                {isEdit && <UpdateFormButton type="submit" text="수정" />}
                                             </div>
                                         </form>
                                     </Dialog.Panel>
