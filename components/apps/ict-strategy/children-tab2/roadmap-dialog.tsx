@@ -167,7 +167,7 @@ const RoadmapDialog = ({
             const response = await getIctPlanVersions(request);
             setIctPlanMasters(response);
         } catch (error) {
-            console.error('Failed to load versions:', error);
+            console.log('Failed to load versions:', error);
         }
     };
 
@@ -182,7 +182,7 @@ const RoadmapDialog = ({
             });
             setIctPlanDetails(response);
         } catch (error) {
-            console.error('Failed to load keyword links:', error);
+            console.log('Failed to load keyword links:', error);
         }
     };
 
@@ -194,7 +194,7 @@ const RoadmapDialog = ({
         try {
             const response = await createRoadmapLink(request);
         } catch (error) {
-            console.error('Failed to load keyword links:', error);
+            console.log('Failed to load keyword links:', error);
         }
     };
 
@@ -225,7 +225,7 @@ const RoadmapDialog = ({
         try {
             const response = await createStrategyLink(request);
         } catch (error) {
-            console.error('Failed to create strategy link:', error);
+            console.log('Failed to create strategy link:', error);
         }
     };
 
@@ -244,7 +244,7 @@ const RoadmapDialog = ({
                 onSuccess();
             }
         } catch (error) {
-            console.error('Failed to create roadmap link:', error);
+            console.log('Failed to create roadmap link:', error);
         }
         handleClose();
     };
@@ -268,7 +268,7 @@ const RoadmapDialog = ({
                 onSuccess();
             }
         } catch (error) {
-            console.error('Failed to create roadmap link:', error);
+            console.log('Failed to create roadmap link:', error);
         }
         handleClose();
     };
@@ -282,7 +282,7 @@ const RoadmapDialog = ({
                 onSuccess();
             }
         } catch (error) {
-            console.error('Failed to create strategy link:', error);
+            console.log('Failed to create strategy link:', error);
         }
         handleClose();
     };
@@ -313,7 +313,7 @@ const RoadmapDialog = ({
                 onSuccess();
             }
         } catch (error) {
-            console.error('Failed to create roadmap link:', error);
+            console.log('Failed to create roadmap link:', error);
         }
 
         handleClose();

@@ -101,7 +101,7 @@ const EmployeeAccessListTable = () => {
         try {
             setTooltipAuthNames((prev) => ({ ...prev, [record.loginId]: record.auths }));
         } catch (err) {
-            console.error(err);
+            console.log(err);
         }
     };
 
@@ -116,7 +116,7 @@ const EmployeeAccessListTable = () => {
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching user data:', error);
+            console.log('Error fetching user data:', error);
         }
     };
 
@@ -147,14 +147,14 @@ const EmployeeAccessListTable = () => {
                 position: '없는 계정 정보입니다.',
                 company: '없는 계정 정보입니다.',
             });
-            console.error(err);
+            console.log(err);
         }
         try {
             const response = await postGetManagerAuths({ targetLoginId: loginId });
             setManageAuths(response);
             setManageAuths2(response);
         } catch (err) {
-            console.error(err);
+            console.log(err);
         }
     };
 

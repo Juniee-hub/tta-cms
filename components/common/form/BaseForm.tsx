@@ -99,7 +99,7 @@ export function BaseForm<T extends z.ZodType>({
                 setErrors(formattedErrors);
                 onError?.(formattedErrors);
             }
-            console.error('Validation error:', error);
+            console.log('Validation error:', error);
         }
     };
 

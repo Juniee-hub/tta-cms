@@ -98,7 +98,7 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
             link.click();
             document.body.removeChild(link);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         setIsLoading(false);

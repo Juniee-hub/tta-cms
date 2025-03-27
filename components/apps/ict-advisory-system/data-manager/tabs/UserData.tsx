@@ -32,7 +32,7 @@ const UserDataTab = () => {
             link.click();
             link.remove();
         } catch (error) {
-            console.error('기업정보 다운로드 실패:', error);
+            console.log('기업정보 다운로드 실패:', error);
         }
         setIsLoading(false);
     };
@@ -54,7 +54,7 @@ const UserDataTab = () => {
             link.click();
             link.remove();
         } catch (error) {
-            console.error('전문가정보 다운로드 실패:', error);
+            console.log('전문가정보 다운로드 실패:', error);
         }
         setIsLoading(false);
     };

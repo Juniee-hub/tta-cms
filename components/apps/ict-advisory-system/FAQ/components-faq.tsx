@@ -74,7 +74,7 @@ const FAQListTable = () => {
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching FAQs:', error);
+            console.log('Error fetching FAQs:', error);
         }
     };
 
@@ -88,7 +88,7 @@ const FAQListTable = () => {
             setFormData(response);
         } catch (error) {
             setFormData(defaultFormData);
-            console.error('Error fetching FAQ:', error);
+            console.log('Error fetching FAQ:', error);
         }
         setModal(true);
     };
@@ -132,7 +132,7 @@ const FAQListTable = () => {
             toast({
                 title: '등록 중 오류가 발생했습니다.',
             });
-            console.error(error);
+            console.log(error);
         }
 
         setModal(false);
@@ -162,7 +162,7 @@ const FAQListTable = () => {
             toast({
                 title: '수정 중 오류가 발생했습니다.',
             });
-            console.error(error);
+            console.log(error);
         }
         setModal(false);
         setIsLoading(false);
@@ -186,7 +186,7 @@ const FAQListTable = () => {
             toast({
                 title: '삭제 중 오류가 발생했습니다.',
             });
-            console.error(error);
+            console.log(error);
         }
         setModal(false);
         setIsLoading(false);

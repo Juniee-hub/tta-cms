@@ -129,7 +129,7 @@ const ComponentsQAndAList = () => {
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching board data:', error);
+            console.log('Error fetching board data:', error);
         }
     };
 
@@ -146,7 +146,7 @@ const ComponentsQAndAList = () => {
             setFiles(response.files);
             return response;
         } catch (error) {
-            console.error('Error fetching board details:', error);
+            console.log('Error fetching board details:', error);
         }
     };
 
@@ -177,7 +177,7 @@ const ComponentsQAndAList = () => {
             }
             setOpenModal(true);
         } catch (error) {
-            console.error('Error fetching data:', error);
+            console.log('Error fetching data:', error);
         }
     };
 
@@ -193,7 +193,7 @@ const ComponentsQAndAList = () => {
         try {
             await postCreateQnaAnswers(files, request);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         fetchBoardData(page);
@@ -213,7 +213,7 @@ const ComponentsQAndAList = () => {
     //     try {
     //         await postUpdateAnswer(request);
     //     } catch (error) {
-    //         console.error('Error:', error);
+    //         console.log('Error:', error);
     //     }
 
     //     fetchBoardData(page);
@@ -232,7 +232,7 @@ const ComponentsQAndAList = () => {
         try {
             await postDeleteBoard(request);
         } catch (error) {
-            console.error('Error delete board details:', error);
+            console.log('Error delete board details:', error);
         }
 
         fetchBoardData(page);

@@ -98,7 +98,7 @@ const ComponentsDashboardSales = () => {
                 })));
             }
         } catch (error) {
-            console.error('Error fetching stats:', error);
+            console.log('Error fetching stats:', error);
         }
     };
 
@@ -119,7 +119,7 @@ const ComponentsDashboardSales = () => {
                 setSystemStatus(systemData);
             }
         } catch (error) {
-            console.error('Error fetching system stats:', error);
+            console.log('Error fetching system stats:', error);
         }
     };
 
@@ -303,7 +303,7 @@ const ComponentsDashboardSales = () => {
             link.click();
             URL.revokeObjectURL(link.href);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     }
 

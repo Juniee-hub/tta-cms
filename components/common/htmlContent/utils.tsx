@@ -71,7 +71,7 @@ export const addBaseUrlToSrc = (htmlContent: string, site: string = 'portal'): s
         // 변경된 HTML 반환
         return doc.body.querySelector('div')?.innerHTML || htmlContent;
     } catch (error) {
-        console.error('HTML 파싱 중 오류 발생:', error);
+        console.log('HTML 파싱 중 오류 발생:', error);
         return htmlContent;
     }
 }; 

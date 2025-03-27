@@ -159,7 +159,7 @@ const RoadmapStrategyMapList = () => {
             setTotalRecords(data.totalElements);
             setTotalpage(data.totalPages);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -172,7 +172,7 @@ const RoadmapStrategyMapList = () => {
             const data = await getRoadmapCodedId(requestData);
             setMainCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -191,7 +191,7 @@ const RoadmapStrategyMapList = () => {
 
             return data;
         } catch (error) {
-            console.error('Error fetching roadmap:', error);
+            console.log('Error fetching roadmap:', error);
         }
     };
 
@@ -213,7 +213,7 @@ const RoadmapStrategyMapList = () => {
                 const base64Data = await convertBlobToBase64(response); // Blob to Base64
                 setBase64Image(base64Data);
             } catch (error) {
-                console.error('Error converting image to Base64:', error);
+                console.log('Error converting image to Base64:', error);
             }
         };
 
@@ -277,10 +277,10 @@ const RoadmapStrategyMapList = () => {
                 await postUpdateRoadmaps(file, updateDTO);
                 await fetchRoadmaps(page);
             } else {
-                console.error('File is not defined');
+                console.log('File is not defined');
             }
         } catch (error) {
-            console.error('Error updating banner:', error);
+            console.log('Error updating banner:', error);
         }
 
         closeModal();
@@ -320,10 +320,10 @@ const RoadmapStrategyMapList = () => {
                 await postCreateRoadmaps(file, createDTO);
                 await fetchRoadmaps(page);
             } else {
-                console.error('File is not defined');
+                console.log('File is not defined');
             }
         } catch (error) {
-            console.error('Error creating banner:', error);
+            console.log('Error creating banner:', error);
         }
 
         closeModal();
@@ -339,7 +339,7 @@ const RoadmapStrategyMapList = () => {
             await postDeleteRoadmaps({ masterId: masterIdDel });
             await fetchRoadmaps(page);
         } catch (error) {
-            console.error('Error deleting roadmap:', error);
+            console.log('Error deleting roadmap:', error);
         }
 
         closeModal();

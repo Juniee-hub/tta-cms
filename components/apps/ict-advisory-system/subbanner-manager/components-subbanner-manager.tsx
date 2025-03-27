@@ -191,7 +191,7 @@ const SubbannerManagerListTable = () => {
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -207,7 +207,7 @@ const SubbannerManagerListTable = () => {
             setFiles(response.imageInfoList || []);
             setValue('files', response.imageInfoList || []);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
         setModal(true);
     };
@@ -228,7 +228,7 @@ const SubbannerManagerListTable = () => {
             await postCreateBanner(files, request);
             fetchGetBanners();
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         handleResetData();
@@ -262,7 +262,7 @@ const SubbannerManagerListTable = () => {
             await postUpdateBanner(files, request);
             fetchGetBanners();
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         handleResetData();
@@ -281,7 +281,7 @@ const SubbannerManagerListTable = () => {
             await postDeleteBanner(request);
             fetchGetBanners();
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         handleResetData();

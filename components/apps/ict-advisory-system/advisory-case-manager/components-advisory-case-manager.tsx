@@ -172,7 +172,7 @@ const AdvisoryCaseManagerListTable = () => {
                 [filePath]: imageUrl,
             }));
         } catch (error) {
-            console.error('이미지 로딩 실패:', error);
+            console.log('이미지 로딩 실패:', error);
         }
     };
 
@@ -231,7 +231,7 @@ const AdvisoryCaseManagerListTable = () => {
             await postCreateCase(file, request);
             fetchCaseManagement(page);
         } catch (error) {
-            console.error('케이스 등록 실패:', error);
+            console.log('케이스 등록 실패:', error);
         }
 
         resetData();
@@ -259,7 +259,7 @@ const AdvisoryCaseManagerListTable = () => {
             await postUpdateCase(file, request);
             fetchCaseManagement(page);
         } catch (error) {
-            console.error('케이스 수정 실패:', error);
+            console.log('케이스 수정 실패:', error);
         }
 
         resetData();
@@ -280,7 +280,7 @@ const AdvisoryCaseManagerListTable = () => {
             await postDeleteCase(request);
             fetchCaseManagement(page);
         } catch (error) {
-            console.error('케이스 삭제 실패:', error);
+            console.log('케이스 삭제 실패:', error);
         }
 
         resetData();

@@ -80,7 +80,7 @@ const ComponentsTab6 = () => {
         try {
             await postCreateMaintenance(request);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         setFormData(defaultFormData);

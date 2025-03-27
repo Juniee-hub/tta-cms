@@ -642,7 +642,6 @@ export interface CreateBoardRequest {
     content: string;
     faqClass: number | null;
     processStatus: number | null;
-    activeFlag: string;
     potShowFlag: string;
 }
 

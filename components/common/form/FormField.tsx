@@ -321,7 +321,7 @@ export const FormField = {
                 const editorContent = (window as any).DEXT5.getBodyValue(editorConfig.id) || '';
                 setValue(editorConfig.id, removeHtmlTags(editorContent));
             } catch (error) {
-                console.error('DEXT5 editor error:', error);
+                console.log('DEXT5 editor error:', error);
             }
         }, [isEditorReady, setValue]);
 

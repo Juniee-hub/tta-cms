@@ -165,7 +165,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             await updateEntry(request);
             handleSearch(search);
         } catch (error) {
-            console.error('Failed to update entry:', error);
+            console.log('Failed to update entry:', error);
         }
 
         setRowData(undefined);
@@ -188,7 +188,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             await deleteEntry(request);
             handleSearch(search);
         } catch (error) {
-            console.error('Failed to delete entry:', error);
+            console.log('Failed to delete entry:', error);
         }
 
         setRowData(undefined);
@@ -204,7 +204,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             const data = await getFusionCodeId(requestData);
             setMainCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 

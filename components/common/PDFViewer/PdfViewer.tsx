@@ -65,7 +65,7 @@ export function PdfViewer({
       if (error instanceof Error && error.name === 'AbortError') {
         return;
       }
-      console.error("Error fetching PDF:", error);
+      console.log("Error fetching PDF:", error);
       setError(
         error instanceof Error
           ? error.message

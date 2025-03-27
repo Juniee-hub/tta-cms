@@ -50,7 +50,7 @@ export function PdfViewer({
      
 
     } catch (error) {
-      console.error("Error fetching PDF:", error);
+      console.log("Error fetching PDF:", error);
       setError(
         error instanceof Error
           ? error.message

@@ -103,7 +103,7 @@ const InfoProcessingLogListTable = () => {
         } catch (error) {
             setShowAuditLogs([]);
             setTotalRecords(0);
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

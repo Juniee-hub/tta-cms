@@ -106,14 +106,14 @@ const SiteManagerListTable = () => {
             setValue('contentType', response.contentType);
             setValue('content', response.content);
         } catch (error) {
-            console.error('Error GetContent:', error);
+            console.log('Error GetContent:', error);
         }
         //get content versions
         try {
             const response = await postContentVersions({ contentType });
             setContentVersions(response);
         } catch (error) {
-            console.error('Error GetContentVersions:', error);
+            console.log('Error GetContentVersions:', error);
         }
 
         setSiteManageModal(true);
@@ -125,7 +125,7 @@ const SiteManagerListTable = () => {
             const response = await postContentDetail({ contentId });
             setContentDetail(response);
         } catch (error) {
-            console.error('Error GetContentDetail:', error);
+            console.log('Error GetContentDetail:', error);
         }
         setPastVersionLoadModal(true);
     };
@@ -140,7 +140,7 @@ const SiteManagerListTable = () => {
             setFormData(response);
             setModalKey((prevKey) => prevKey + 1);
         } catch (error) {
-            console.error('Error GetContentDetail:', error);
+            console.log('Error GetContentDetail:', error);
         }
         
         handleClosePastVersionLoadModal();
@@ -184,7 +184,7 @@ const SiteManagerListTable = () => {
                 title: 'Update content Success',
             });
         } catch (error) {
-            console.error('Error UpdateContent:', error);
+            console.log('Error UpdateContent:', error);
         }
         handleCloseSiteManageModal();
         fetchContentCodes();
@@ -508,7 +508,7 @@ const SiteManagerListTable = () => {
                                                         setIsLoadModalOpen(true);
                                                         // onUpdateDetailContentVersion(contentDetail.contentId);
                                                     } else {
-                                                        console.error('Invalid contentId');
+                                                        console.log('Invalid contentId');
                                                         handleClosePastVersionLoadModal();
                                                     }
                                                 }}

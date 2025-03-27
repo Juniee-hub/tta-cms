@@ -35,7 +35,7 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
             setOrgList(response);
             setStrOrg(response[0]);
         } catch (error) {
-            console.error('Failed to get org list:', error);
+            console.log('Failed to get org list:', error);
         }
     };
 
@@ -52,7 +52,7 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
             const maxLvValues = Math.max(...response.currList.map((item) => Math.max(...item.levelInfos.map((levelInfo) => levelInfo.lv))));
             setMaxLvValues(maxLvValues);
         } catch (error) {
-            console.error('Failed to get update list:', error);
+            console.log('Failed to get update list:', error);
         }
     };
 

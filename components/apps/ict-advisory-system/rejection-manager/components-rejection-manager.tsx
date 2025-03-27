@@ -128,7 +128,7 @@ const RejectionManagerListTable = () => {
             setMembersList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -156,7 +156,7 @@ const RejectionManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };

@@ -134,7 +134,7 @@ const TTAStaffManagerListTable = () => {
                 title: 'User deleted successfully',
             });
         } catch (error) {
-            console.error('Error deleting user:', error);
+            console.log('Error deleting user:', error);
         }
         
         setIsLoading(false);
@@ -162,7 +162,7 @@ const TTAStaffManagerListTable = () => {
             setCurrentPageFlagN(1);
             setRegisterModal(true);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -189,7 +189,7 @@ const TTAStaffManagerListTable = () => {
                 title: 'User updated successfully',
             });
         } catch (error) {
-            console.error('Error updating user:', error);
+            console.log('Error updating user:', error);
         }
 
         handleCloseUserDetailModal();
@@ -220,7 +220,7 @@ const TTAStaffManagerListTable = () => {
                 title: 'Users updated successfully',
             });
         } catch (error) {
-            console.error('Error updating users:', error);
+            console.log('Error updating users:', error);
         }
 
         setPage(1);
@@ -265,7 +265,7 @@ const TTAStaffManagerListTable = () => {
             });
 
 
-            console.error('Error fetching user detail:', error);
+            console.log('Error fetching user detail:', error);
         }
         setUserDetailModal(true);
     };

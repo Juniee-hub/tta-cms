@@ -50,7 +50,7 @@ const ComponentsDataRoomList = () => {
         processStatus: '',
         faqClassName: '',
         processStatusName: '',
-        secretFlag: 'Y',
+        secretFlag: 'N',
         potShowFlag: 'Y',
         createdDate: '',
         updatedDate: '',
@@ -136,7 +136,7 @@ const ComponentsDataRoomList = () => {
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching board data:', error);
+            console.log('Error fetching board data:', error);
         }
     };
 
@@ -159,7 +159,7 @@ const ComponentsDataRoomList = () => {
             setIsEdit(true);
             setOpenModal(true);
         } catch (error) {
-            console.error('Error fetching board details:', error);
+            console.log('Error fetching board details:', error);
         }
     };
 
@@ -174,15 +174,14 @@ const ComponentsDataRoomList = () => {
             content: formData.content,
             faqClass: formData.faqClass,
             processStatus: formData.processStatus,
-            activeFlag: 'Y',
-            potShowFlag: 'Y',
+            potShowFlag: formData.potShowFlag,
         };
 
         try {
             await postCreateBoard(files, request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error creating board:', error);
+            console.log('Error creating board:', error);
         }
 
         handleReset();
@@ -201,8 +200,8 @@ const ComponentsDataRoomList = () => {
             content: formData.content,
             faqClass: formData.faqClass,
             processStatus: formData.processStatus,
-            secretFlag: 'Y',
-            potShowFlag: 'Y',
+            secretFlag: 'N',
+            potShowFlag: formData.potShowFlag,
             deleteFileId: deleteFileIds,
         };
 
@@ -210,7 +209,7 @@ const ComponentsDataRoomList = () => {
             await postUpdateBoard(files, request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error updating board:', error);
+            console.log('Error updating board:', error);
         }
 
         handleReset();
@@ -229,7 +228,7 @@ const ComponentsDataRoomList = () => {
             await postDeleteBoard(request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error deleting data:', error);
+            console.log('Error deleting data:', error);
         }
 
         handleReset();
@@ -361,6 +360,12 @@ const ComponentsDataRoomList = () => {
             textAlign: 'center',
         },
         {
+            accessor: 'potShowFlag',
+            title: '표출 여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'createdDate',
             title: '등록일',
             width: 150,
@@ -444,6 +449,18 @@ const ComponentsDataRoomList = () => {
                                             error={errors.title?.message}
                                             required
                                             maxLength={300}
+                                        />
+
+                                        <FormField.Radio
+                                            label="표출 여부"
+                                            name="potShowFlag"
+                                            options={[
+                                                { label: '표출', value: 'Y' },
+                                                { label: '미표출', value: 'N' },
+                                            ]}
+                                            value={formData.potShowFlag}
+                                            onChange={(value) => setFormData({ ...formData, potShowFlag: value })}
+                                            required
                                         />
 
                                         <FormField.WebEditor

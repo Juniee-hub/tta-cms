@@ -56,7 +56,7 @@ const ComponentsTab3 = () => {
             console.log('API Response:', response); // Debug log
             setRecordsData(response);
         } catch (error) {
-            console.error('Failed to fetch fusion service data:', error);
+            console.log('Failed to fetch fusion service data:', error);
         } finally {
             setIsLoading(false);
         }
@@ -72,7 +72,7 @@ const ComponentsTab3 = () => {
             console.log('API Response:', response);
             setModelDropDownData(response);
         } catch (error) {
-            console.error('Failed to fetch model drop down data:', error);
+            console.log('Failed to fetch model drop down data:', error);
         }
     };
 
@@ -166,7 +166,7 @@ const ComponentsTab3 = () => {
             link.click();
             document.body.removeChild(link);
         } catch (error) {
-            console.error('Failed to download CSV:', error);
+            console.log('Failed to download CSV:', error);
         }
         setIsLoading(false);
     };

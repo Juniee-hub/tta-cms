@@ -93,7 +93,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
             setMailTemplates(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
    
@@ -109,7 +109,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
             setValue('title', response.title);
             setValue('content', response.content);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         setManageModal(true);
@@ -128,7 +128,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
             await postCreateMailTemplate(request);
             fetchMailTemplates();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         handleCloseManageModal();
@@ -149,7 +149,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
             await postUpdateMailTemplate(request);
             fetchMailTemplates();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         handleCloseManageModal();
@@ -168,7 +168,7 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
             await postDeleteMailTemplate(request);
             fetchMailTemplates();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         setIsLoading(false);

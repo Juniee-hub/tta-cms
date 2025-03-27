@@ -65,7 +65,7 @@ const Tab1LineChart = () => {
 
             setStats(formattedStats);
         } catch (error) {
-            console.error('Error fetching data:', error);
+            console.log('Error fetching data:', error);
         }
     };
 
@@ -165,7 +165,7 @@ const Tab1LineChart = () => {
                 img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         };
 
         setIsLoading(false);

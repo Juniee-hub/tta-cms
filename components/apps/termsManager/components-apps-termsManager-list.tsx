@@ -150,7 +150,7 @@ const TermsManagerListTable = () => {
             setPrivacys(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching privacy policies:', error);
+            console.log('Error fetching privacy policies:', error);
         }
     };
 
@@ -171,7 +171,7 @@ const TermsManagerListTable = () => {
             setModal(true);
             setShowEditForm(true);
         } catch (error) {
-            console.error('Error fetching privacy policy:', error);
+            console.log('Error fetching privacy policy:', error);
         }
     };
 
@@ -215,7 +215,7 @@ const TermsManagerListTable = () => {
             console.log('Created Privacy Policy:', response);
             fetchPrivacys();
         } catch (error) {
-            console.error('Error creating privacy policy:', error);
+            console.log('Error creating privacy policy:', error);
         }
 
         handleCloseModal();
@@ -243,7 +243,7 @@ const TermsManagerListTable = () => {
             console.log('Updated Privacy Policy:', response);
             fetchPrivacys();
         } catch (error) {
-            console.error('Error updating privacy policy:', error);
+            console.log('Error updating privacy policy:', error);
         }
 
         handleCloseModal();
@@ -267,7 +267,7 @@ const TermsManagerListTable = () => {
                 title: 'Delete Success',
             });
         } catch (error) {
-            console.error('Error updating privacy policy:', error);
+            console.log('Error updating privacy policy:', error);
             toast({
                 title: 'Delete Failed',
             });

@@ -54,7 +54,7 @@ export const RegionStatic = () => {
             const response = await postGetRegionStatistics();
             setRegionStatistics(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

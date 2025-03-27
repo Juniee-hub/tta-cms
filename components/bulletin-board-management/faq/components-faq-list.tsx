@@ -96,7 +96,7 @@ const ComponentsFaqList = () => {
             setFaqClasses(response);
             console.log(response);
         } catch (error) {
-            console.error('FAQ Class 데이터를 가져오는 중 오류가 발생했습니다:', error);
+            console.log('FAQ Class 데이터를 가져오는 중 오류가 발생했습니다:', error);
         }
     };
 
@@ -128,7 +128,7 @@ const ComponentsFaqList = () => {
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching board data:', error);
+            console.log('Error fetching board data:', error);
         }
     };
 
@@ -144,7 +144,7 @@ const ComponentsFaqList = () => {
             const response = await postGetBoard(request);
             return response;
         } catch (error) {
-            console.error('Error fetching board details:', error);
+            console.log('Error fetching board details:', error);
             return null;
         }
     };
@@ -181,7 +181,7 @@ const ComponentsFaqList = () => {
                 }
                 setOpenModal(true);
             } catch (error) {
-                console.error('Error fetching data:', error);
+                console.log('Error fetching data:', error);
             }
         },
         [faqClasses, handleGetBoard, postGetAnswers]
@@ -202,7 +202,7 @@ const ComponentsFaqList = () => {
             await postCreateFaq(request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error creating faq:', error);
+            console.log('Error creating faq:', error);
         }
 
         handleReset();
@@ -226,7 +226,7 @@ const ComponentsFaqList = () => {
             await postUpdateFaq(request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error updating faq:', error);
+            console.log('Error updating faq:', error);
         }
 
         handleReset();
@@ -245,7 +245,7 @@ const ComponentsFaqList = () => {
             await postDeleteBoard(request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error deleting faq:', error);
+            console.log('Error deleting faq:', error);
         }
 
         handleReset();

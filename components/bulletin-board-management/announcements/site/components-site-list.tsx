@@ -134,7 +134,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching board data:', error);
+            console.log('Error fetching board data:', error);
         }
     };
 
@@ -157,7 +157,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             setIsEdit(true);
             setOpenModal(true);
         } catch (error) {
-            console.error('Error fetching board details:', error);
+            console.log('Error fetching board details:', error);
         }
     };
 
@@ -180,7 +180,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             await postCreateBoard(files, request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error creating board:', error);
+            console.log('Error creating board:', error);
         }
 
         handleReset();
@@ -208,7 +208,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             await postUpdateBoard(files, request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error updating board:', error);
+            console.log('Error updating board:', error);
         }
 
         handleReset();
@@ -227,7 +227,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             await postDeleteBoard(request);
             fetchBoardData(page);
         } catch (error) {
-            console.error('Error deleting board:', error);
+            console.log('Error deleting board:', error);
         }
 
         handleReset();

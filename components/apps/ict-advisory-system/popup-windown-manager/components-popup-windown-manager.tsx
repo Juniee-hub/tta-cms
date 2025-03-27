@@ -216,7 +216,7 @@ const PopupWindownManagerListTable = () => {
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -252,7 +252,7 @@ const PopupWindownManagerListTable = () => {
             setValue('sizeWidth', response.sizeWidth);
             setValue('sizeHeight', response.sizeHeight);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -282,7 +282,7 @@ const PopupWindownManagerListTable = () => {
             await postCreatePopupWindow(files, request);
             fetchGetPopupWindow();
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         handleResetData();
@@ -326,7 +326,7 @@ const PopupWindownManagerListTable = () => {
             await postUpdatePopupWindow(files, request);
             fetchGetPopupWindow();
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
         
         handleResetData();
@@ -345,7 +345,7 @@ const PopupWindownManagerListTable = () => {
             await postDeletePopupWindow(request);
             fetchGetPopupWindow();
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         handleResetData();

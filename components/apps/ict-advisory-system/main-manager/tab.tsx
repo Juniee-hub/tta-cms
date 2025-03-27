@@ -152,7 +152,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             setMainManagerData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -182,7 +182,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             }
 
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         setModal(true);
@@ -200,7 +200,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         try {
             await createMainManager(files, imageFiles, request);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         fetchMainManagers();
@@ -224,7 +224,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         try {
             await updateMainManager(files, imageFiles, request);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         fetchMainManagers();
@@ -238,7 +238,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         try {
             await deleteMainManager(request);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         handleCloseModal();

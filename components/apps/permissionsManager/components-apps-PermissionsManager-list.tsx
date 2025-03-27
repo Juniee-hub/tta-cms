@@ -304,7 +304,7 @@ const PermissionsManagerListTable = () => {
             await postDeleteAuth({ authId: authIdDel });
             fetchAuths(currentPage);
         } catch (error) {
-            console.error('Error deleting auth:', error);
+            console.log('Error deleting auth:', error);
         }
 
         handleCloseModal();

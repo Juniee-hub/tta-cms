@@ -181,7 +181,7 @@ export default function TreeMenu() {
             setMenuData(treeStructure);
             setMenuDataOriginal(response);
         } catch (error) {
-            console.error('Error fetching menu data:', error);
+            console.log('Error fetching menu data:', error);
         }
     };
 
@@ -235,7 +235,7 @@ export default function TreeMenu() {
             console.log('Create response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             resetData();
             setIsLoading(false);
@@ -260,7 +260,7 @@ export default function TreeMenu() {
             console.log('Update response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             resetData();
             setIsLoading(false);
@@ -280,7 +280,7 @@ export default function TreeMenu() {
             console.log('Delete response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             resetData();
             setIsLoading(false);
@@ -350,7 +350,7 @@ export default function TreeMenu() {
             // 데이터 새로고침
             await fetchMenuData();
         } catch (error) {
-            console.error('Error updating display order:', error);
+            console.log('Error updating display order:', error);
         }
     };
 

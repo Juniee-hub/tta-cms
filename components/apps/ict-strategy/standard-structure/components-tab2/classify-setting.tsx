@@ -115,7 +115,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             const maxLevel = findMaxLevel(response);
             setTotalLevels(maxLevel);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -170,7 +170,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         try {
             const response = await updateClassification(request);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         setOpenCalssify(false);

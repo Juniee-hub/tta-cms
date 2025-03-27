@@ -41,7 +41,7 @@ const Tab1TableStatistic: React.FC = () => {
             const response = await getPopularityEntrys(request);
             setStatisticData(response);
         } catch (error) {
-            console.error('Error fetching data:', error);
+            console.log('Error fetching data:', error);
         }
     };
 
@@ -57,7 +57,7 @@ const Tab1TableStatistic: React.FC = () => {
             setModal(true);
             // window.open(response.url, '_blank');
         } catch (error) {
-            console.error('Error fetching data:', error);
+            console.log('Error fetching data:', error);
         }
     };
 

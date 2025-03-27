@@ -70,7 +70,7 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
             
 
         } catch (error) {
-            console.error('Error fetching user activity:', error);
+            console.log('Error fetching user activity:', error);
         }
     }
 
@@ -213,7 +213,7 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
                 img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         setIsLoading(false);

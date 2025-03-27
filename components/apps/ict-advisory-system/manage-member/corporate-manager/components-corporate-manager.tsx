@@ -66,7 +66,7 @@ const ComponentsCorporateManager = () => {
             setCompManagers(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -79,7 +79,7 @@ const ComponentsCorporateManager = () => {
             const response = await postGetCompManager(reqDTO);
             setCompManager(response as GetCompManagerResponse & GetChangeManagerResponse);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -92,7 +92,7 @@ const ComponentsCorporateManager = () => {
             const response = await postGetChangeManager(reqDTO);
             setCompManager(response as GetCompManagerResponse & GetChangeManagerResponse);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -120,7 +120,7 @@ const ComponentsCorporateManager = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -135,7 +135,7 @@ const ComponentsCorporateManager = () => {
         try {
             await postUpdateCompManagerStatus(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -149,7 +149,7 @@ const ComponentsCorporateManager = () => {
         try {
             await postUpdateChangeManagerStatus(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

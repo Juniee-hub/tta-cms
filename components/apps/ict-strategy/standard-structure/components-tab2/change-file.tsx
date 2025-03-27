@@ -88,7 +88,7 @@ const ChangeFile = ({ onBack, modelId, setData, existFileName }: ChangeFileProp)
                 }))
             );
         } catch (error: any) {
-            console.error('err:', error);
+            console.log('err:', error);
             alert(error.message);
         } finally {
             setIsLoading(false);

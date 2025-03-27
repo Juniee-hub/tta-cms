@@ -50,7 +50,7 @@ const ConsultDataTab = () => {
             link.click();
             link.remove();
         } catch (error) {
-            console.error('자문신청 다운로드 실패:', error);
+            console.log('자문신청 다운로드 실패:', error);
         }
         setIsLoading(false);
     };
@@ -76,7 +76,7 @@ const ConsultDataTab = () => {
             link.click();
             link.remove();
         } catch (error) {
-            console.error('기업결과 다운로드 실패:', error);
+            console.log('기업결과 다운로드 실패:', error);
         }
     };
 
@@ -101,7 +101,7 @@ const ConsultDataTab = () => {
             link.click();
             link.remove();
         } catch (error) {
-            console.error('전문가결과 다운로드 실패:', error);
+            console.log('전문가결과 다운로드 실패:', error);
         }
     };
 
@@ -127,7 +127,7 @@ const ConsultDataTab = () => {
             const response = await getCnsutsStatistics(request);
             setCnsutsStatistics(response);
         } catch (error) {
-            console.error('자문신청 통계 조회 실패:', error);
+            console.log('자문신청 통계 조회 실패:', error);
         }
     };
 

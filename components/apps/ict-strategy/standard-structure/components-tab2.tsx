@@ -220,7 +220,7 @@ const ComponentsTab2 = () => {
             const totalPages = Math.ceil(response.totalElements / pageSize);
             setTotalPages(totalPages); // totalPages state 추가 필요
         } catch (error) {
-            console.error('Failed to load keyword links:', error);
+            console.log('Failed to load keyword links:', error);
         }
     };
 
@@ -235,7 +235,7 @@ const ComponentsTab2 = () => {
     //         const response = await getIctPlanVersions();
     //         setIctPlanMastersdData(response); // Lấy array từ response.content
     //     } catch (error) {
-    //         console.error('Failed to load keyword links:', error);
+    //         console.log('Failed to load keyword links:', error);
     //     }
     // };
 
@@ -246,7 +246,7 @@ const ComponentsTab2 = () => {
     //         });
     //         setIctPlanDetailsdData(response); // Lấy array từ response.content
     //     } catch (error) {
-    //         console.error('Failed to load keyword links:', error);
+    //         console.log('Failed to load keyword links:', error);
     //     }
     // };
 
@@ -304,7 +304,7 @@ const ComponentsTab2 = () => {
             console.log('response api update view model', response);
             fetchViewModels();
         } catch (error) {
-            console.error('Failed to update view model:', error);
+            console.log('Failed to update view model:', error);
         }
 
         setIsLoading(false);
@@ -324,7 +324,7 @@ const ComponentsTab2 = () => {
             await deleteKeywordLink(deleteRequest);
             await loadKeywordLinks(); // Reload data
         } catch (error) {
-            console.error('Failed to delete:', error);
+            console.log('Failed to delete:', error);
         }
 
         setSelectedRows(new Set());
@@ -420,7 +420,7 @@ const ComponentsTab2 = () => {
         try {
             await updateActiveFlag(request);
         } catch (error) {
-            console.error('Failed to update active flag:', error);
+            console.log('Failed to update active flag:', error);
         }
     };
 
@@ -472,7 +472,7 @@ const ComponentsTab2 = () => {
             setCsvFile(null);
             reset();
         } catch (error) {
-            console.error('Failed to create model:', error);
+            console.log('Failed to create model:', error);
         } finally {
             setIsLoading(false);
         }
@@ -503,7 +503,7 @@ const ComponentsTab2 = () => {
             setNewRowIds((prev) => prev.filter((id) => id !== rowId));
             fetchGetModels();
         } catch (error) {
-            console.error('Failed to delete model:', error);
+            console.log('Failed to delete model:', error);
         }
 
         setIsRow('');
@@ -526,7 +526,7 @@ const ComponentsTab2 = () => {
                 await updateColor(request);
                 setErrorColor({});
             } catch (error) {
-                console.error('Failed to update color:', error);
+                console.log('Failed to update color:', error);
             }
         }
     };
@@ -587,7 +587,7 @@ const ComponentsTab2 = () => {
             link.click();
             document.body.removeChild(link);
         } catch (error) {
-            console.error('다운로드 실패:', error);
+            console.log('다운로드 실패:', error);
         }
 
         setIsLoading(false);
@@ -812,7 +812,7 @@ const ComponentsTab2 = () => {
 
                             fetchGetModels();
                         } catch (error) {
-                            console.error('API 호출 오류:', error);
+                            console.log('API 호출 오류:', error);
                         }
                     };
 
@@ -996,7 +996,7 @@ const ComponentsTab2 = () => {
             await updateDisplayOrder(updateRequests);
             setData(reorderedData);
         } catch (error) {
-            console.error('Failed to update display order:', error);
+            console.log('Failed to update display order:', error);
         }
     };
 

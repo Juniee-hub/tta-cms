@@ -144,7 +144,7 @@ const MajorEventListTable = () => {
             fetchStdScheduleSites();
 
         } catch (error) {
-            console.error('Error updating schedule site:', error);
+            console.log('Error updating schedule site:', error);
         }
         
         setSiteDisplayFlagModal(false);
@@ -192,7 +192,7 @@ const MajorEventListTable = () => {
             setStdSchedules(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching standard schedules:', error);
+            console.log('Error fetching standard schedules:', error);
         }
     };
 
@@ -237,7 +237,7 @@ const MajorEventListTable = () => {
             console.log('Fetched Standard Schedule:', response);
             setFormDataSchedule(response);
         } catch (error) {
-            console.error('Error fetching standard schedule:', error);
+            console.log('Error fetching standard schedule:', error);
         }
         setScheduleListModal(true);
     };
@@ -258,7 +258,7 @@ const MajorEventListTable = () => {
             handleOpenSiteCode(siteCodeIdItem);
             
         } catch (error) {
-            console.error('Error updating standard schedule:', error);
+            console.log('Error updating standard schedule:', error);
         }
         
         setScheduleListModal(false);

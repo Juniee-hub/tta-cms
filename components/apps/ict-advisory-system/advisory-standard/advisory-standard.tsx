@@ -114,7 +114,7 @@ const AdvisoryStandard = () => {
             const response = await postGetContent(request);
             setFormData(response);
         } catch (error) {
-            console.error('Error GetContent:', error);
+            console.log('Error GetContent:', error);
         }
     };
 
@@ -140,7 +140,7 @@ const AdvisoryStandard = () => {
             setFormData(defaultValue);
             fetchContentCodes();
         } catch (error) {
-            console.error('Error UpdateContent:', error);
+            console.log('Error UpdateContent:', error);
         }
     };
 

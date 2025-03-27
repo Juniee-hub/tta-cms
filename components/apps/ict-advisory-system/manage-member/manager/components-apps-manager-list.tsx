@@ -211,7 +211,7 @@ const ManagerListTable = () => {
             setAdmins(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -233,7 +233,7 @@ const ManagerListTable = () => {
             setTargetAdmins(response.content);
             setTargetTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -247,7 +247,7 @@ const ManagerListTable = () => {
             const response = await postCreateAdminTransfer(reqDTO);
             console.log(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

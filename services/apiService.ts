@@ -244,21 +244,21 @@ export const useApi = () => {
         description: error.response.data.message || "API error occurred",
         variant: "destructive",
       });
-      console.error("API Error Response:", error.response.data);
+      console.log("API Error Response:", error.response.data);
     } else if (error.request) {
       toast({
         title: "Network Error",
         description: "No response from server. Please try again later.",
         variant: "destructive",
       });
-      console.error("API Error Request:", error.request);
+      console.log("API Error Request:", error.request);
     } else {
       toast({
         title: "Unexpected Error",
         description: error.message || "An unexpected error occurred",
         variant: "destructive",
       });
-      console.error("API Error Message:", error.message);
+      console.log("API Error Message:", error.message);
     }
   };
   return {

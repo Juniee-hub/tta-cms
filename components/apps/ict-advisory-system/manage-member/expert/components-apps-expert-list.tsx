@@ -197,7 +197,7 @@ const ExpertListTable = () => {
             setExperts(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -212,7 +212,7 @@ const ExpertListTable = () => {
             setExpertLog(newContent);
             setTotalRecordsLog(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -244,7 +244,7 @@ const ExpertListTable = () => {
                 type: response?.typeCd || 0,
             });
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -257,7 +257,7 @@ const ExpertListTable = () => {
             const response = await postGetAllMainCate(reqDTO);
             setAllMainCate(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -288,7 +288,7 @@ const ExpertListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -307,7 +307,7 @@ const ExpertListTable = () => {
                 statusCd: status,
             }));
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -328,7 +328,7 @@ const ExpertListTable = () => {
         try {
             const response = await postUpdateExpertAdditionalInfo(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

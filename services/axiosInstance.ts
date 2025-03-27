@@ -26,7 +26,7 @@ axiosInstance.interceptors.request.use(
     },
     (error) => {
         // Handle errors in the request configuration
-        console.error('Request Error:', error);
+        console.log('Request Error:', error);
         return Promise.reject(error);
     }
 );
@@ -72,7 +72,7 @@ axiosInstance.interceptors.response.use(
         return response;
     },
     (error) => {
-        console.error('Response Error:', error.response?.data);
+        console.log('Response Error:', error.response?.data);
         if (error.response?.status === 401) {
             console.warn('Unauthorized! Redirecting to login...');
             window.location.href = '/auth/login';

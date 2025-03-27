@@ -328,7 +328,7 @@ const AppConsultResultManagerListTable = () => {
             setCnsutResultList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -345,7 +345,7 @@ const AppConsultResultManagerListTable = () => {
                 setCnsutApplicationForm(null);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -359,7 +359,7 @@ const AppConsultResultManagerListTable = () => {
             setCnsutSchedules(response.content);
             setCnsutSchedulesTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -377,7 +377,7 @@ const AppConsultResultManagerListTable = () => {
                 setCnsutExpertsRslt(null);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -395,7 +395,7 @@ const AppConsultResultManagerListTable = () => {
                 setCnsutCompRslt(null);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -410,7 +410,7 @@ const AppConsultResultManagerListTable = () => {
             setCnsutSurvey(response.survey);
             setCnsutResponse(response.response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -419,7 +419,7 @@ const AppConsultResultManagerListTable = () => {
             const response = await postGetAdminManagers();
             setAdminManagers(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -439,7 +439,7 @@ const AppConsultResultManagerListTable = () => {
             setValue('reference', response.reference);
             setAdminOpinionRequest({ ...adminOpinionRequest, adminId: response.adminId, specialNotes: response.specialNotes, reference: response.reference });
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -453,7 +453,7 @@ const AppConsultResultManagerListTable = () => {
             setCnsutChangeManager(response.content);
             setCnsutChangeManagerTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -467,7 +467,7 @@ const AppConsultResultManagerListTable = () => {
             setCnsutsAppStatistics(response);
         } catch (error) {
             setCnsutsAppStatistics(defaultCnsutsAppStatistics);
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -479,7 +479,7 @@ const AppConsultResultManagerListTable = () => {
         try {
             await postUpdateExpertsCnsutStatus(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -491,7 +491,7 @@ const AppConsultResultManagerListTable = () => {
         try {
             const response = await postUpdateCompCnsutStatus(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -511,7 +511,7 @@ const AppConsultResultManagerListTable = () => {
             const response = await postUpdateAdminOpinion(reqDTO);
             setModal(false);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -541,7 +541,7 @@ const AppConsultResultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -563,7 +563,7 @@ const AppConsultResultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -590,7 +590,7 @@ const AppConsultResultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -617,7 +617,7 @@ const AppConsultResultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -643,7 +643,7 @@ const AppConsultResultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -684,7 +684,7 @@ const AppConsultResultManagerListTable = () => {
                 title: 'Update Success',
             });
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -701,7 +701,7 @@ const AppConsultResultManagerListTable = () => {
                 title: 'Update Success',
             });
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };

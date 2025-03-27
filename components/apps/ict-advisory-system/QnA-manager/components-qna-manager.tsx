@@ -215,7 +215,7 @@ const QnAManagerListTable = () => {
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -245,7 +245,7 @@ const QnAManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -269,7 +269,7 @@ const QnAManagerListTable = () => {
             setModal(true);
         } catch (error) {
             setFormData({} as GetQnAResponse);
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -283,7 +283,7 @@ const QnAManagerListTable = () => {
             await postCreateQnA(files, request);
             setModal(false);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         
         setModal(false);
@@ -302,7 +302,7 @@ const QnAManagerListTable = () => {
             await postUpdateQnA(files, request);
             setModal(false);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         setModal(false);
@@ -318,7 +318,7 @@ const QnAManagerListTable = () => {
             await postDeleteQnA(request);
             setModal(false);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         setModal(false);

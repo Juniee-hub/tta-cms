@@ -62,7 +62,7 @@ export interface TableDataType {
 
 //         return data;
 //     } catch (error) {
-//         console.error('Error fetching data models:', error);
+//         console.log('Error fetching data models:', error);
 //         return [];
 //     }
 // };
@@ -100,7 +100,7 @@ export const useDateTable = (rowCount: number = 10) => {
 
                 setData(formattedData);
             } catch (err) {
-                console.error('Error in useInitialData:', err);
+                console.log('Error in useInitialData:', err);
                 setError(err instanceof Error ? err : new Error('Failed to load data'));
             } finally {
                 setLoading(false);

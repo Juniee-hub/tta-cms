@@ -135,7 +135,7 @@ const TermsConditionsManagerTab = () => {
             setPoliciesData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -152,7 +152,7 @@ const TermsConditionsManagerTab = () => {
             setFormData(response);
             reset(response);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         setModal(true);
@@ -172,7 +172,7 @@ const TermsConditionsManagerTab = () => {
             const response = await createPolicy(request);
             setFormData(response);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -190,7 +190,7 @@ const TermsConditionsManagerTab = () => {
         try {
             await updatePolicy(request);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -203,7 +203,7 @@ const TermsConditionsManagerTab = () => {
             await deletePolicy(request);
             setIsDeleteRow(0);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -338,7 +338,7 @@ const TermsConditionsManagerTab = () => {
             setPastPoliciesData(response.content);
             setPastTotalRecords(response.totalElements);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -368,7 +368,7 @@ const TermsConditionsManagerTab = () => {
             }));
             reset({...response, startDate: tomorrow.toISOString(), endDate: '9999-12-31T00:00:00'});
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
         setModalKey((prev) => prev + 1);
     };

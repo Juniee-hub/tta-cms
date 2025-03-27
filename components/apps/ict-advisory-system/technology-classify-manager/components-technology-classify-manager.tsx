@@ -371,7 +371,7 @@ const TechnologyClassifyManagerListTable = () => {
             setTechCatesList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -386,7 +386,7 @@ const TechnologyClassifyManagerListTable = () => {
             setTechCatesListCopy(response.content);
             setTotalRecordsCopy(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -407,7 +407,7 @@ const TechnologyClassifyManagerListTable = () => {
             });
             setModal(true);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -421,7 +421,7 @@ const TechnologyClassifyManagerListTable = () => {
             setMainCateList(response.content);
             setTotalRecordsMainCate(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -440,7 +440,7 @@ const TechnologyClassifyManagerListTable = () => {
             });
             setPopup(true);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
             setPopup(true);
         }
     };
@@ -457,7 +457,7 @@ const TechnologyClassifyManagerListTable = () => {
             console.log(response.content);
             setTotalRecordsSubCate(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -476,7 +476,7 @@ const TechnologyClassifyManagerListTable = () => {
             });
             setPopup1(true);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
             setPopup1(true);
         }
     };
@@ -487,7 +487,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postUpdateTechCate(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -501,7 +501,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postUpdateMainCateDisplayOrder(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -511,7 +511,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postUpdateMainCate(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -521,7 +521,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postUpdateSubCate(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -532,7 +532,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postCreateTechCate(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -552,7 +552,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postCreateMainCate(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -571,7 +571,7 @@ const TechnologyClassifyManagerListTable = () => {
         try {
             const response = await postCreateSubCate(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

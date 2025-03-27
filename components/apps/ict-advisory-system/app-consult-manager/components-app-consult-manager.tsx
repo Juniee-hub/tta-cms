@@ -589,7 +589,7 @@ const AppConsultManagerListTable = () => {
             setCnsutAppList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -602,7 +602,7 @@ const AppConsultManagerListTable = () => {
             const response = await postGetCnsutAppDetail(reqDTO);
             setCnsutAppDetail(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -615,7 +615,7 @@ const AppConsultManagerListTable = () => {
             const response = await postGetAllMainCate(reqDTO);
             setAllMainCate(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -628,7 +628,7 @@ const AppConsultManagerListTable = () => {
             const response = await postGetCnsutCompDetail(reqDTO);
             setCnsutCompDetail(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -642,7 +642,7 @@ const AppConsultManagerListTable = () => {
             setCnsutSchedules(response.content);
             setCnsutSchedulesTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -663,7 +663,7 @@ const AppConsultManagerListTable = () => {
             setCnsutScheduleRequest(response);
             resetSchedule(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setModal3(true);
     }
@@ -689,7 +689,7 @@ const AppConsultManagerListTable = () => {
             await postUpdateCnsutSchedules(reqDTO);
             await fetchCnsutSchedules(cnsutId);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         handleCloseCreateSchedule();
         setIsLoading(false);
@@ -708,7 +708,7 @@ const AppConsultManagerListTable = () => {
             await postDeleteCnsutSchedules(reqDTO);
             await fetchCnsutSchedules(cnsutId);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     }
@@ -720,7 +720,7 @@ const AppConsultManagerListTable = () => {
             setAdminManagers(response);
             console.log('response', response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -757,7 +757,7 @@ const AppConsultManagerListTable = () => {
                 setCnsutMngCreate(true);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         setValue('cnsutId', cnsutId);
@@ -781,7 +781,7 @@ const AppConsultManagerListTable = () => {
             setExpertsList(response.content);
             setTotalRecordsExpertsList(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -803,7 +803,7 @@ const AppConsultManagerListTable = () => {
             setRecognizedExpertsList(response.content);
             setTotalRecordsRecognizedExpertsList(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -817,7 +817,7 @@ const AppConsultManagerListTable = () => {
             setCnsutsAppStatistics(response);
         } catch (error) {
             setCnsutsAppStatistics(defaultCnsutsAppStatistics);
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -835,7 +835,7 @@ const AppConsultManagerListTable = () => {
                 const response = await postCreateCnsutMng(reqDTO);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -854,7 +854,7 @@ const AppConsultManagerListTable = () => {
         try {
             const response = await postUpdateCnsutMng(reqDTO, files);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -863,7 +863,7 @@ const AppConsultManagerListTable = () => {
         try {
             const response = await postCreateSchedule(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setModal3(false);
         setSelectedExpert(null);
@@ -882,7 +882,7 @@ const AppConsultManagerListTable = () => {
             const response = await postUpdateSchedule(reqDTO);
             fetchCnsutSchedules(selectedCnsutApp.cnsutId);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setSelectedSchedule(null);
         setIsLoading(false);
@@ -898,7 +898,7 @@ const AppConsultManagerListTable = () => {
         try {
             const response = await postUpdateCnsutStatus(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -928,7 +928,7 @@ const AppConsultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -954,7 +954,7 @@ const AppConsultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -983,7 +983,7 @@ const AppConsultManagerListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -1000,7 +1000,7 @@ const AppConsultManagerListTable = () => {
             a.click(); // 클릭하여 다운로드 시작
             document.body.removeChild(a); // 링크 요소 제거
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };

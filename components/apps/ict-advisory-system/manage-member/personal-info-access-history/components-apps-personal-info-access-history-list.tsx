@@ -113,7 +113,7 @@ const PersonalInfoAccessHistoryTable = () => {
             setUserInfoAuditLogs(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

@@ -117,7 +117,7 @@ const MainBannerListTable = () => {
                 const blobUrlData = URL.createObjectURL(response);
                 setBase64Image(blobUrlData);
             } catch (error) {
-                console.error('Error converting image to Base64:', error);
+                console.log('Error converting image to Base64:', error);
             }
         };
 
@@ -179,7 +179,7 @@ const MainBannerListTable = () => {
                 title: 'Create Success',
             });
         } catch (error) {
-            console.error('Error creating banner:', error);
+            console.log('Error creating banner:', error);
         }
 
         handleCloseModal();
@@ -234,7 +234,7 @@ const MainBannerListTable = () => {
                 title: 'Update Success',
             });
         } catch (error) {
-            console.error('Error updating banner:', error);
+            console.log('Error updating banner:', error);
         }
 
         handleCloseModal();
@@ -283,7 +283,7 @@ const MainBannerListTable = () => {
                 title: 'Delete Success',
             });
         } catch (error) {
-            console.error('Failed to delete banner:', error);
+            console.log('Failed to delete banner:', error);
         }
     };
 

@@ -64,7 +64,7 @@ const TopManagerListTable = () => {
             const res = await postMasterInfos();
             setRecordsData(res);
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
     };
 
@@ -94,7 +94,7 @@ const TopManagerListTable = () => {
             await postChangeMaster(requestData);
             toast({ title: '최고관리자 변경이 완료되었습니다.' });
         } catch (error) {
-            console.error(error);
+            console.log(error);
         }
 
         setModal2(false);

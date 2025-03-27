@@ -135,7 +135,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             await deleteEntry(request);
             GetLevelEntrys(levelvalue);
         } catch (error) {
-            console.error('Failed to delete entry:', error);
+            console.log('Failed to delete entry:', error);
         }
 
         setIsLoading(false);
@@ -178,7 +178,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             console.log('response api update entry', response);
             GetLevelEntrys(levelvalue);
         } catch (error) {
-            console.error('Failed to update entry:', error);
+            console.log('Failed to update entry:', error);
         }
 
         reset();
@@ -210,7 +210,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             // 화면 업데이트
             setRecordsData(updatedData);
         } catch (error) {
-            console.error('Failed to update display order:', error);
+            console.log('Failed to update display order:', error);
             // API 호출이 실패하면 원래 순서로 되돌림
             [updatedData[index1], updatedData[index2]] = [updatedData[index2], updatedData[index1]];
             setRecordsData(updatedData);
@@ -225,7 +225,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
             setModelDropDown(response);
         } catch (error) {
-            console.error('Failed to get levels:', error);
+            console.log('Failed to get levels:', error);
         }
     };
 
@@ -284,7 +284,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     break;
             }
         } catch (error) {
-            console.error('Failed to get levels:', error);
+            console.log('Failed to get levels:', error);
         }
     };
 
@@ -299,7 +299,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 setRecordsData(response);
             }
         } catch (error) {
-            console.error('Failed to get levels:', error);
+            console.log('Failed to get levels:', error);
         }
     };
 
@@ -370,7 +370,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             const data = await getFusionCodeId(requestData);
             setMainCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 

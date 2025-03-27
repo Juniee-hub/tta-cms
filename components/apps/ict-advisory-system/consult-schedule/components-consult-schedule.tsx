@@ -262,7 +262,7 @@ const ConsultScheduleListTable = () => {
             setEvents(events);
             //console.log(events);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -278,7 +278,7 @@ const ConsultScheduleListTable = () => {
             setSchedules(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -292,7 +292,7 @@ const ConsultScheduleListTable = () => {
             setSchedulesDetail(response.content);
             setTotalRecordsSchedulesDetail(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -306,7 +306,7 @@ const ConsultScheduleListTable = () => {
             setCnsutCompList(response.content);
             setTotalRecordsCnsutCompList(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -319,7 +319,7 @@ const ConsultScheduleListTable = () => {
             setSelectCompCnstList(response.content);
             setTotalRecordsSelectCompCnstList(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -332,7 +332,7 @@ const ConsultScheduleListTable = () => {
             const response = await postGetCnsutApp(reqDTO);
             setCnsutApp(response.content[0]);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -362,7 +362,7 @@ const ConsultScheduleListTable = () => {
             setExpertsList(response.content);
             setTotalRecordsExpertsList(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -377,7 +377,7 @@ const ConsultScheduleListTable = () => {
             const response = await postGetAdminsAll(reqDTO);
             setDefaultAdminsList(response.content);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -403,7 +403,7 @@ const ConsultScheduleListTable = () => {
             setRecognizedExpertsList(response.content);
             setTotalRecordsRecognizedExpertsList(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -417,7 +417,7 @@ const ConsultScheduleListTable = () => {
             const response = await postGetSchedulesStatistics(reqDTO);
             setStatistics(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -535,7 +535,7 @@ const ConsultScheduleListTable = () => {
             await postCreateSchedule(cnsutSchedule as CreateScheduleRequestDTO);
             handleCloseScheduleModal();
         } catch (error) {
-            console.error('Error create schedule:', error);
+            console.log('Error create schedule:', error);
         }
         setIsLoading(false);
     };
@@ -580,7 +580,7 @@ const ConsultScheduleListTable = () => {
         try {
             await postUpdateCnsutSchedules(reqDTO);
         } catch (error) {
-            console.error('Error update schedule:', error);
+            console.log('Error update schedule:', error);
         }
         setIsLoading(false);
         handleCloseScheduleModal();
@@ -652,7 +652,7 @@ const ConsultScheduleListTable = () => {
             setCnsutSchedule({ ...response, launchFlag: response.lunchFlag === 'Y' ? 'Y' : 'N' });
             reset(response);
         } catch (error) {
-            console.error('Error get schedule:', error);
+            console.log('Error get schedule:', error);
         }
 
         setModal(true);
@@ -715,7 +715,7 @@ const ConsultScheduleListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -742,7 +742,7 @@ const ConsultScheduleListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };

@@ -211,7 +211,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             setTotalRecords(response.totalElements);
             setTotalpage(response.totalPages);
         } catch (error) {
-            console.error('Error fetching details:', error);
+            console.log('Error fetching details:', error);
         }
     };
 
@@ -228,7 +228,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             const data = await getRoadmapCodedId(requestData);
             setMainCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -251,7 +251,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             const data = await getRoadmapCodedId(requestData);
             setSubCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -300,7 +300,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             
             setShowDialogDetail(true);
         } catch (error) {
-            console.error('Error fetching details:', error);
+            console.log('Error fetching details:', error);
         }
     };
 
@@ -357,7 +357,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             if (error instanceof Error && error.name === 'AbortError') {
                 console.log('Download cancelled');
             } else {
-                console.error('PDF 다운로드 오류:', error);
+                console.log('PDF 다운로드 오류:', error);
                 if (downloadId) {
                     setDownloadError(downloadId);
                 }
@@ -370,7 +370,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             setIsOpenPDF(true);
             setSelectedPdfId(detailId);
         } catch (error) {
-            console.error('PDF 보기 오류:', error);
+            console.log('PDF 보기 오류:', error);
         }
     };
 
@@ -383,7 +383,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             await postDeleteRoadmapsDetails({ detailId: detailIdDel });
             await fetchDetailRoadmaps(pageDetail);
         } catch (error) {
-            console.error('Error deleting detail:', error);
+            console.log('Error deleting detail:', error);
         }
 
         handleSetCloseModal();
@@ -401,10 +401,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 await postCreateRoadmapsDetails(file, reqDTO);
                 await fetchDetailRoadmaps(pageDetail);
             } else {
-                console.error('File is not defined');
+                console.log('File is not defined');
             }
         } catch (error) {
-            console.error('Error creating detail:', error);
+            console.log('Error creating detail:', error);
         }
 
         handleSetCloseModal();
@@ -428,10 +428,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 await postUpdateRoadmapsDetails(file, reqDTO);
                 await fetchDetailRoadmaps(pageDetail);
             } else {
-                console.error('File is not defined');
+                console.log('File is not defined');
             }
         } catch (error) {
-            console.error('Error updating detail:', error);
+            console.log('Error updating detail:', error);
         }
 
         handleSetCloseModal();

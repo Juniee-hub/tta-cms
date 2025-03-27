@@ -153,7 +153,7 @@ const UtilizationMap = () => {
             setUtilizationmaps(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -166,7 +166,7 @@ const UtilizationMap = () => {
             const data = await getUtilizationmapCodedId(requestData);
             setMainCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -185,7 +185,7 @@ const UtilizationMap = () => {
                 ...data,
             }));
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -202,7 +202,7 @@ const UtilizationMap = () => {
             setIsEdit(true);
             setShowDialog(true);
         } catch (error) {
-            console.error('Error handling edit click:', error);
+            console.log('Error handling edit click:', error);
         }
     };
 
@@ -223,7 +223,7 @@ const UtilizationMap = () => {
             await postUpdateUtilizationmaps(request);
             await fetchUtilizationmaps(page);
         } catch (error) {
-            console.error('Error creating banner:', error);
+            console.log('Error creating banner:', error);
         }
         
         handleCloseModal();
@@ -247,7 +247,7 @@ const UtilizationMap = () => {
             await postCreateUtilizationmaps(request);
             await fetchUtilizationmaps(page);
         } catch (error) {
-            console.error('Error creating banner:', error);
+            console.log('Error creating banner:', error);
         }
 
         handleCloseModal();
@@ -268,7 +268,7 @@ const UtilizationMap = () => {
             await postDeleteUtilizationmaps(request);
             await fetchUtilizationmaps(page);
         } catch (error) {
-            console.error('Error deleting roadmap:', error);
+            console.log('Error deleting roadmap:', error);
         }
 
         handleCloseModal();

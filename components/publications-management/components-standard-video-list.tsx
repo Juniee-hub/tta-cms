@@ -89,7 +89,7 @@ const ComponentsStandardVideoList = () => {
             const response = await postGetVideoTypes();
             setVideoTypes(response);
         } catch (error) {
-            console.error('Error fetching video types:', error);
+            console.log('Error fetching video types:', error);
         }
     };
 
@@ -127,7 +127,7 @@ const ComponentsStandardVideoList = () => {
 
             console.log('Fetched Video:', data);
         } catch (error) {
-            console.error('Error fetching video:', error);
+            console.log('Error fetching video:', error);
         }
 
         setModalOpen(true);
@@ -158,7 +158,7 @@ const ComponentsStandardVideoList = () => {
             fetchVideos(page);
             setIsUpdateModalOpen(false);
         } catch (error) {
-            console.error('Error updating video:', error);
+            console.log('Error updating video:', error);
         }
     };
 
@@ -184,7 +184,7 @@ const ComponentsStandardVideoList = () => {
             fetchVideos(page);
             setIsCreateModalOpen(false);
         } catch (error) {
-            console.error('Error creating video:', error);
+            console.log('Error creating video:', error);
         }
     };
 
@@ -201,7 +201,7 @@ const ComponentsStandardVideoList = () => {
             setFormData(defaultValue);
             fetchVideos(page);
         } catch (error) {
-            console.error('Error deleting video:', error);
+            console.log('Error deleting video:', error);
         }
 
         setSelectedVideo(null);
@@ -228,7 +228,7 @@ const ComponentsStandardVideoList = () => {
             setVideos(sortedVideos);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching videos:', error);
+            console.log('Error fetching videos:', error);
         }
     };
 

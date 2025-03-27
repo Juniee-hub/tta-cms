@@ -38,7 +38,7 @@ const ComponentsAnnouncementsList = () => {
             setNoticeSiteDetail(response);
             console.log('Fetched Notice Site Show:', response);
         } catch (error) {
-            console.error('Error fetching notice site show:', error);
+            console.log('Error fetching notice site show:', error);
         }
     };
 
@@ -60,7 +60,7 @@ const ComponentsAnnouncementsList = () => {
                 fetchNoticeSiteShows();
                 console.log('Fetched Notice Site Shows:', response);
             } catch (error) {
-                console.error('Error fetching notice site shows:', error);
+                console.log('Error fetching notice site shows:', error);
             }
         }
         setAddContactModal(false);
@@ -73,7 +73,7 @@ const ComponentsAnnouncementsList = () => {
             setNoticeSiteShows(response);
             console.log('Fetched Notice Site Shows:', response);
         } catch (error) {
-            console.error('Error fetching notice site shows:', error);
+            console.log('Error fetching notice site shows:', error);
         }
     };
 

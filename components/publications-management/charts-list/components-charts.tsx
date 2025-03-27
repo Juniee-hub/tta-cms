@@ -100,7 +100,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                 count: response.y[index]
             })));
         } catch (error) {
-            console.error('Error fetching PDF viewer stats:', error);
+            console.log('Error fetching PDF viewer stats:', error);
         }
     }
 
@@ -126,7 +126,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                 count: response.y[index]
             })));
         } catch (error) {
-            console.error('Error fetching HTML viewer stats:', error);
+            console.log('Error fetching HTML viewer stats:', error);
         }
     }
     
@@ -155,7 +155,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                 })));
             }
         } catch (error) {
-            console.error('Error fetching PDF download stats:', error);
+            console.log('Error fetching PDF download stats:', error);
         }
     };
     
@@ -245,7 +245,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
             link.click();
             URL.revokeObjectURL(link.href);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     }
         
@@ -382,7 +382,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                     img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
                 }
             } catch (error) {
-                console.error('Error:', error);
+                console.log('Error:', error);
             }
             setIsLoading(false);
         };

@@ -180,7 +180,7 @@ const SendingMailTable = () => {
             setMembersList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -201,7 +201,7 @@ const SendingMailTable = () => {
 
             setAllMainCateList(refineCateList);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -251,7 +251,7 @@ const SendingMailTable = () => {
         try {
             await postSendMails(files, request);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         
         setModal(false);
@@ -286,7 +286,7 @@ const SendingMailTable = () => {
             //console.log("Admin Infosss:", adminInfoResponses);
             setSelectedEmail(adminInfoResponse.email);
         } catch (error) {
-            console.error('Error fetching mail templates', error);
+            console.log('Error fetching mail templates', error);
         }
         setModal(true);
     };

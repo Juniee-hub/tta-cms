@@ -223,7 +223,7 @@ export default function TreeMenu() {
                 setOpenSections(initialOpenSections);
             }
         } catch (error) {
-            console.error('Error fetching menu data:', error);
+            console.log('Error fetching menu data:', error);
         }
     };
 
@@ -241,7 +241,7 @@ export default function TreeMenu() {
             setContent(response.content);
             return response;
         } catch (error) {
-            console.error('Error fetching menu content:', error);
+            console.log('Error fetching menu content:', error);
             return null;
         }
     };
@@ -260,7 +260,7 @@ export default function TreeMenu() {
                 setContent(response.content); // 새로운 content를 설정합니다.
             }
         } catch (error) {
-            console.error('Error fetching menu content:', error);
+            console.log('Error fetching menu content:', error);
         }
 
         setUpMenuId(menu.upMenuId?.toString() || '');
@@ -302,7 +302,7 @@ export default function TreeMenu() {
             console.log('Create response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             setIsLoading(false);
             resetData();
@@ -336,7 +336,7 @@ export default function TreeMenu() {
             console.log('Update response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             setIsLoading(false);
             resetData();
@@ -360,7 +360,7 @@ export default function TreeMenu() {
             console.log('Delete payload:', payload);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             setIsLoading(false);
             resetData();
@@ -425,7 +425,7 @@ export default function TreeMenu() {
             // 데이터 새로고침
             await fetchMenuData();
         } catch (error) {
-            console.error('Error updating display order:', error);
+            console.log('Error updating display order:', error);
         }
     };
 

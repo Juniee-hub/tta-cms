@@ -57,7 +57,7 @@ export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloa
                 link.click();
                 URL.revokeObjectURL(link.href);
             } catch (error) {
-                console.error('Error:', error);
+                console.log('Error:', error);
             }
             setIsLoading(false);
         }
@@ -106,7 +106,7 @@ export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvPr
                 link.click();
                 URL.revokeObjectURL(link.href);
             } catch (error) {
-                console.error('Error:', error);
+                console.log('Error:', error);
             }
             setIsLoading(false);
         }
@@ -157,7 +157,7 @@ export const LineCsvDownloader = ({ title, upCodeId, startYear, endYear }: LineD
                 link.click();
                 URL.revokeObjectURL(link.href);
             } catch (error) {
-                console.error('Error:', error);
+                console.log('Error:', error);
             }
             setIsLoading(false);
         }

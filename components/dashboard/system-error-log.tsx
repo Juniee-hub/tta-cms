@@ -44,7 +44,7 @@ const SystemErrorLogTable = () => {
         try {
             setRecordsData(response.content);
         } catch (err) {
-            console.error(err);
+            console.log(err);
         }
     };
 
@@ -57,7 +57,7 @@ const SystemErrorLogTable = () => {
             const response = await postGetErrorLog(request);
             setDetailErrorLog(response);
         } catch (err) {
-            console.error(err);
+            console.log(err);
         }
 
         setModal(true);

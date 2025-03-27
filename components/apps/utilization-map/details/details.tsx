@@ -189,7 +189,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             setUtilizationmapsDetails(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching details:', error);
+            console.log('Error fetching details:', error);
         }
     };
 
@@ -211,7 +211,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             const data = await getUtilizationmapCodedId(requestData);
             setMainCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -230,7 +230,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             const data = await getUtilizationmapCodedId(requestData);
             setSubCodeList(data);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 
@@ -295,7 +295,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             setShowDialogDetail(true);
             setValue('subCodeId', data.subCodeId);
         } catch (error) {
-            console.error('Error fetching details:', error);
+            console.log('Error fetching details:', error);
         }
     };
 
@@ -329,7 +329,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             await postCreateDetailUtilizationmaps(file, reqDTO);
             await fetchDetails(page);
         } catch (error) {
-            console.error('Error creating details:', error);
+            console.log('Error creating details:', error);
         }
 
         handleCloseModal();
@@ -353,7 +353,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             await postUpdateDetailUtilizationmaps(file, reqDTO);
             await fetchDetails(page);
         } catch (error) {
-            console.error('Error updating details:', error);
+            console.log('Error updating details:', error);
         }
 
         handleCloseModal();
@@ -369,7 +369,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             await deleteDetailsUtilizationmaps({ detailId: detailIdDel });
             await fetchDetails(page);
         } catch (error) {
-            console.error('Error deleting details:', error);
+            console.log('Error deleting details:', error);
         }
 
         handleCloseModal();
@@ -411,7 +411,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             if (error instanceof Error && error.name === 'AbortError') {
                 console.log('Download cancelled');
             } else {
-                console.error('PDF 다운로드 오류:', error);
+                console.log('PDF 다운로드 오류:', error);
                 if (downloadId) {
                     setDownloadError(downloadId);
                 }
@@ -424,7 +424,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             setSelectedPdfId(detailId);
             setIsOpenPDF(true);
         } catch (error) {
-            console.error('PDF 보기 오류:', error);
+            console.log('PDF 보기 오류:', error);
         }
     };
 

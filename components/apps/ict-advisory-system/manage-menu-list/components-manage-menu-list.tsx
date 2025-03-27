@@ -180,7 +180,7 @@ export default function TreeMenu() {
             setMenuData(allMenus); // 원본 데이터 저장
             setMenuTreeData(menuTreeStructure); // 트리 구조 데이터 저장
         } catch (error) {
-            console.error('Error fetching menu data:', error);
+            console.log('Error fetching menu data:', error);
         }
     };
 
@@ -232,7 +232,7 @@ export default function TreeMenu() {
             console.log('Create response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             resetData();
             setIsLoading(false);
@@ -263,7 +263,7 @@ export default function TreeMenu() {
             console.log('Update response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             resetData();
             setIsLoading(false);
@@ -283,7 +283,7 @@ export default function TreeMenu() {
             console.log('Delete response:', response);
             fetchMenuData();
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         } finally {
             resetData();
             setSelectedMenu(null);
@@ -337,7 +337,7 @@ export default function TreeMenu() {
     //     const currentIndex = siblings.findIndex((m) => m.menuId === menu.menuId);
 
     //     if (currentIndex === -1) {
-    //         console.error('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
+    //         console.log('현재 메뉴를 형제 메뉴 목록에서 찾을 수 없습니다.');
     //         return;
     //     }
 
@@ -367,7 +367,7 @@ export default function TreeMenu() {
     //         await updateMenuDisplayOrder(request);
     //         fetchMenuData();
     //     } catch (error) {
-    //         console.error('Error updating display order:', error);
+    //         console.log('Error updating display order:', error);
     //     }
     // };
 
@@ -414,7 +414,7 @@ export default function TreeMenu() {
             await updateMenuDisplayOrder(request);
             await fetchMenuData();
         } catch (error) {
-            console.error('Error updating display order:', error);
+            console.log('Error updating display order:', error);
         }
     };
 

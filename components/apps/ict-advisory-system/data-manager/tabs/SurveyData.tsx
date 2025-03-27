@@ -70,7 +70,7 @@ const SurveyDataTab = () => {
             const response = await getSurveysStatistics(request);
             setSurveyStatistics(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -95,7 +95,7 @@ const SurveyDataTab = () => {
             setSurveys(response.content);
             setSurveyTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -131,7 +131,7 @@ const SurveyDataTab = () => {
             link.click();
             link.remove();
         } catch (error) {
-            console.error('설문결과 다운로드 실패:', error);
+            console.log('설문결과 다운로드 실패:', error);
         }
         setIsLoading(false);
     };

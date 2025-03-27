@@ -122,7 +122,7 @@ const EnterpriseListTable = () => {
             setComps(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -139,7 +139,7 @@ const EnterpriseListTable = () => {
             setCompLog(response.content);
             setTotalRecordsLog(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -153,7 +153,7 @@ const EnterpriseListTable = () => {
 
             setCompApp(response[0]);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -186,7 +186,7 @@ const EnterpriseListTable = () => {
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setIsLoading(false);
     };
@@ -201,7 +201,7 @@ const EnterpriseListTable = () => {
         try {
             await postUpdateCompStatus(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

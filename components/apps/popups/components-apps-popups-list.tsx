@@ -218,7 +218,7 @@ const PopUpsListTable = () => {
                 title: 'Create Success',
             });
         } catch (error) {
-            console.error('Error creating Popup:', error);
+            console.log('Error creating Popup:', error);
         }
 
         handleCloseModal();
@@ -245,7 +245,7 @@ const PopUpsListTable = () => {
                 title: 'Update Success',
             });
         } catch (error) {
-            console.error('Error creating Popup:', error);
+            console.log('Error creating Popup:', error);
         }
 
         handleCloseModal();
@@ -267,7 +267,7 @@ const PopUpsListTable = () => {
                 title: 'Delete Success',
             });
         } catch (error) {
-            console.error('Error deleting Popup:', error);
+            console.log('Error deleting Popup:', error);
             toast({
                 title: 'Delete Failed',
             });

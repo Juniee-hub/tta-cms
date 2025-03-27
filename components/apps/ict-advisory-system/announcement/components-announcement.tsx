@@ -187,7 +187,7 @@ const AnnouncementListTable = () => {
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching notices:', error);
+            console.log('Error fetching notices:', error);
         }
     };
 
@@ -206,7 +206,7 @@ const AnnouncementListTable = () => {
             setValue("showFlag", response.potShowFlag);
             // setValue('files', response.fileInfoResDTOs);
         } catch (error) {
-            console.error('Error fetching notice:', error);
+            console.log('Error fetching notice:', error);
         }
     };
 
@@ -227,7 +227,7 @@ const AnnouncementListTable = () => {
             await postCreateNotice(files, request);
             fetchGetNotices();
         } catch (error) {
-            console.error('Error updating notice:', error);
+            console.log('Error updating notice:', error);
         }
 
         handleCloseModal();
@@ -254,7 +254,7 @@ const AnnouncementListTable = () => {
             await postUpdateNotice(files, request);
             fetchGetNotices();
         } catch (error) {
-            console.error('Error updating notice:', error);
+            console.log('Error updating notice:', error);
         }
         handleCloseModal();
         setIsLoading(false);
@@ -273,7 +273,7 @@ const AnnouncementListTable = () => {
             await postDeleteNotice(request);
             fetchGetNotices();
         } catch (error) {
-            console.error('Error deleting notice:', error);
+            console.log('Error deleting notice:', error);
         }
 
         handleCloseModal();

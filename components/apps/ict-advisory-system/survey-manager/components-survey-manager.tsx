@@ -401,7 +401,7 @@ const ServeyManagerListTable = () => {
             setSurveysList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -421,7 +421,7 @@ const ServeyManagerListTable = () => {
             setSurveysListCopy(response.content);
             setTotalRecordsCopy(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -438,7 +438,7 @@ const ServeyManagerListTable = () => {
             resetMain(response);
 
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         setModal(true);
     };
@@ -453,7 +453,7 @@ const ServeyManagerListTable = () => {
             setSurveyItemsList(response.content);
             setTotalRecordsItem(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -472,7 +472,7 @@ const ServeyManagerListTable = () => {
             console.log('response', response);
 
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -482,7 +482,7 @@ const ServeyManagerListTable = () => {
         try {
             const response = await postUpdateSurvey(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -498,7 +498,7 @@ const ServeyManagerListTable = () => {
             setDeleteSurveyId(0);
                 
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -514,7 +514,7 @@ const ServeyManagerListTable = () => {
             setIsDeleteItemModalOpen(false);
             setDeleteSurveyItemId(0);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -526,7 +526,7 @@ const ServeyManagerListTable = () => {
         try {
             const response = await postUpdateSurveyItemOrderUp(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -538,7 +538,7 @@ const ServeyManagerListTable = () => {
         try {
             const response = await postUpdateSurveyItemOrderDown(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -557,7 +557,7 @@ const ServeyManagerListTable = () => {
         try {
             const response = await postUpdateSurveyItem(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -573,7 +573,7 @@ const ServeyManagerListTable = () => {
         try {
             const response = await postCreateSurvey(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -596,7 +596,7 @@ const ServeyManagerListTable = () => {
         try {
             const response = await postCreateSurveyItem(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

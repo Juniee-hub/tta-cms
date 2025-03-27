@@ -110,7 +110,7 @@ const IPblockManagerListTable = () => {
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -137,7 +137,7 @@ const IPblockManagerListTable = () => {
             setIsEdit(true);
             setIdIPs(ipId);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -158,7 +158,7 @@ const IPblockManagerListTable = () => {
                 fetchIpData(permitFlag);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
         
         handleCloseModal();
@@ -191,7 +191,7 @@ const IPblockManagerListTable = () => {
                 fetchIpData(permitFlag);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
 
         handleCloseModal();
@@ -213,7 +213,7 @@ const IPblockManagerListTable = () => {
                 title: 'Delete Success',
             });
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
             toast({
                 title: 'Delete Failed',
             });

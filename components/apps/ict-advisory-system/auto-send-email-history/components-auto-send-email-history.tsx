@@ -140,7 +140,7 @@ const AutoSendEmailHistoryListTable = () => {
             setMailsList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -153,7 +153,7 @@ const AutoSendEmailHistoryListTable = () => {
             const response = await postGetAutoSendingMail(reqDTO);
             setMailDetail(response);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 
@@ -165,7 +165,7 @@ const AutoSendEmailHistoryListTable = () => {
         try {
             const response = await postDeleteAutoMail(reqDTO);
         } catch (error) {
-            console.error('Error:', error);
+            console.log('Error:', error);
         }
     };
 

@@ -136,7 +136,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             setPublications(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching publications:', error);
+            console.log('Error fetching publications:', error);
         }
     };
 
@@ -181,7 +181,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 title: 'Create Success',
             });
         } catch (error) {
-            console.error('Error creating banner:', error);
+            console.log('Error creating banner:', error);
         }
         
         handleCloseModal();
@@ -211,7 +211,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 title: 'Update Success',
             });
         } catch (error) {
-            console.error('Error updating publication:', error);
+            console.log('Error updating publication:', error);
         }
         
         handleCloseModal();
@@ -235,7 +235,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             setIsDeleteModalOpen(false);
             setDeletecPubId(null);
         } catch (error) {
-            console.error('Error deleting publication:', error);
+            console.log('Error deleting publication:', error);
         }
     };
 
@@ -270,7 +270,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             reset({...filteredResponse, category: category, files: response.files});
             
         } catch (error) {
-            console.error('Error fetching publication detail:', error);
+            console.log('Error fetching publication detail:', error);
         }
         setModal(true);
     };

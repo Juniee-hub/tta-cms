@@ -105,7 +105,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             const response = await createEntry(request);
             console.log('response api create entry', response);
         } catch (error) {
-            console.error('Error creating entry:', error);
+            console.log('Error creating entry:', error);
         }
     };
 
@@ -117,7 +117,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             CreateEntry();
             fetchData();
         } catch (error) {
-            console.error('Error creating entry:', error);
+            console.log('Error creating entry:', error);
         }
         
         setModal(false);
@@ -133,7 +133,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             const response = await getModelDropDown(request);
             setModelDropDown(response);
         } catch (error) {
-            console.error('Error fetching model drop down:', error);
+            console.log('Error fetching model drop down:', error);
         }
     };
 
@@ -192,7 +192,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     break;
             }
         } catch (error) {
-            console.error('Failed to get levels:', error);
+            console.log('Failed to get levels:', error);
         }
     };
 
@@ -265,7 +265,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             const data = await getFusionCodeId(requestData);
             setMainCodeList([{ codeId: 0, codeNameKR: '융합서비스 선택', hidden: true }, ...data]);
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.log('Error fetching roadmaps:', error);
         }
     };
 

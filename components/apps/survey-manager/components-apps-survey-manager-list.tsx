@@ -150,7 +150,7 @@ const SurveyManager = () => {
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.error('Error fetching board data:', error);
+            console.log('Error fetching board data:', error);
         }
     };
 
@@ -163,7 +163,7 @@ const SurveyManager = () => {
             const response = await getSurveyCategory(request);
             setSurveyCategory(response);
         } catch (error) {
-            console.error('Error fetching survey category:', error);
+            console.log('Error fetching survey category:', error);
         }
     };
 
@@ -176,7 +176,7 @@ const SurveyManager = () => {
             const response = await getSurveyQuestionOptions(request);
             setSurveyQuestionOptions(response);
         } catch (error) {
-            console.error('Error fetching survey question options:', error);
+            console.log('Error fetching survey question options:', error);
         }
     };
 
@@ -207,7 +207,7 @@ const SurveyManager = () => {
             });
             setCategory(categoryId);
         } catch (error) {
-            console.error('Error delete board details:', error);
+            console.log('Error delete board details:', error);
         }
     };
 
@@ -226,7 +226,7 @@ const SurveyManager = () => {
             await postCreateSurvey(request);
             fetchSurveyData(page);
         } catch (error) {
-            console.error('Error creating survey:', error);
+            console.log('Error creating survey:', error);
         }
 
         handleCancelSurvey();
@@ -250,7 +250,7 @@ const SurveyManager = () => {
 
             fetchSurveyData(page);
         } catch (error) {
-            console.error('Error update survey details:', error);
+            console.log('Error update survey details:', error);
         }
 
         handleCancelSurvey();
@@ -270,7 +270,7 @@ const SurveyManager = () => {
             await postDeleteSurvey(request);
             fetchSurveyData(page);
         } catch (error) {
-            console.error('Error delete survey details:', error);
+            console.log('Error delete survey details:', error);
         } finally {
             setFormData(defaultFormData);
             setIsLoading(false);
@@ -347,7 +347,7 @@ const SurveyManager = () => {
                 setSurveyDetail(defaultSurveyDetail);
             }
         } catch (error) {
-            console.error('Error fetching survey details:', error);
+            console.log('Error fetching survey details:', error);
             setSurveyDetail(defaultSurveyDetail);
         }
     };
@@ -358,7 +358,7 @@ const SurveyManager = () => {
             setSurveyName(row.surveyName);
             setViewer(true);
         } catch (error) {
-            console.error('Error loading survey details:', error);
+            console.log('Error loading survey details:', error);
         }
     };
 
@@ -436,7 +436,7 @@ const SurveyManager = () => {
                 deletedQuestionIdList: deletedQuestionIdList,
             });
         } catch (error) {
-            console.error('Error update survey details:', error);
+            console.log('Error update survey details:', error);
         }
         
         handleCloseView();
@@ -618,7 +618,7 @@ const SurveyManager = () => {
             setSurveyName(response.surveyName);
             setGuideTextForPreview(response.guideText);
         } catch (error) {
-            console.error('Error get survey:', error);
+            console.log('Error get survey:', error);
         }
     };
 

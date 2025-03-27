@@ -115,7 +115,7 @@ const MemberManagerListTable = () => {
                 });
 
             }
-            console.error('Error fetching user detail:', error);
+            console.log('Error fetching user detail:', error);
         }
     };
 
@@ -126,7 +126,7 @@ const MemberManagerListTable = () => {
             setUserDetail(response);
             setShowDetailTable(true);
         } catch (error) {
-            console.error('Error masking user:', error);
+            console.log('Error masking user:', error);
         }
     };
 
@@ -154,7 +154,7 @@ const MemberManagerListTable = () => {
                 title: 'Audit log registered',
             });
         } catch (error) {
-            console.error('Error registering audit log:', error);
+            console.log('Error registering audit log:', error);
         }
 
         handleCloseModal2();

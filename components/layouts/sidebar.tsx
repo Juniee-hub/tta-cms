@@ -103,7 +103,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
             const formattedMenu = hierarchicalMenu.map((menu) => formatMenuForSidebar(menu));
             setFilteredMenuData(formattedMenu);
         } catch (error) {
-            console.error('Error fetching menu data:', error);
+            console.log('Error fetching menu data:', error);
         }
     };
 
