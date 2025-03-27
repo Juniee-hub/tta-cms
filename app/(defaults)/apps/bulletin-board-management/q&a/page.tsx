@@ -1,4 +1,4 @@
-import ComponentsQAndAList from '@/components/bulletin-board-management/qna/components-qna-list';
+import ComponentsQnAList from '@/components/bulletin-board-management/qna/components-qna-list';
 import Link from 'next/link';
 import { Metadata } from 'next';
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const QAndAPage = () => {
     return (
-        <ComponentsQAndAList />
+        <ComponentsQnAList />
     );
 };
 

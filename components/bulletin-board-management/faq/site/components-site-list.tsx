@@ -1,26 +1,31 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useApiPortals } from '@/services/portals';
-import { GetBoardsItem } from '@/types/portals/types';
-import { DataRoomFormSchema, DataRoomFormType, DataRoomUpdateFormSchema, DataRoomUpdateFormType } from '@/types/bulletin-board/schema';
-import { useToast } from '@/hooks/use-toast';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { CreateFormButton, ListFormButton, UpdateFormButton, PreviouslyButton } from '@/components/common/button/form';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import CheckModal from '@/components/common/modal/check-modal';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import RegisterButton from '@/components/common/datatable/register-button';
+import { useToast } from '@/hooks/use-toast';
+import { useApiPortals } from '@/services/portals';
+import { FaqFormSchema, FaqFormType, FaqUpdateFormSchema, FaqUpdateFormType } from '@/types/bulletin-board/schema';
+import { CreateFaqRequest, DeleteBoardRequest, UpdateFaqRequest } from '@/types/parameters';
+import { GetBoardsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
-import { Fragment } from 'react';
-import { CreateFormButton, UpdateFormButton, ListFormButton } from '@/components/common/button/form';
-import { FormField } from '@/components/common/form/FormField';
-import { CreateBoardRequest, DeleteBoardRequest, UpdateBoardRequest } from '@/types/parameters';
-import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { DataTableColumn } from 'mantine-datatable';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
+import { useRouter } from 'next/navigation';
+
+interface FaqListProps {
+    siteCodeId: number;
+    title: string;
+}
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -38,56 +43,19 @@ const defaultFilters = {
 
 let fixedFilters = defaultFilters;
 
-const ComponentsDataRoomList = () => {
+const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
+    const router = useRouter();
+
     const defaultParams = {
-        boardId: 0,
-        siteCodeId: 2,
-        siteNameEng: '',
-        boardType: 15,
+        turn: '',
+        // division: '',
         title: '',
-        content: '',
-        faqClass: '',
-        processStatus: '',
-        faqClassName: '',
-        processStatusName: '',
-        secretFlag: 'N',
-        potShowFlag: 'Y',
-        createdDate: '',
-        updatedDate: '',
-        creator: '',
-        updaterName: '',
-        fileId: 0,
-        fileName: '',
-        files: [],
+        user: '',
+        author: '',
+        faqClass: 0,
         startDate: '',
         endDate: '',
     };
-
-    // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [totalRecords, setTotalRecords] = useState(0);
-    const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
-    const [formData, setFormData] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
-
-    const [isEdit, setIsEdit] = useState(false);
-    const [openModal, setOpenModal] = useState(false);
-
-    const [files, setFiles] = useState<File[]>([]);
-    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
-    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-
-    const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
-
-    const [resetfilters, setResetfilters] = useState(false);
-    const [filters, setFilters] = useState(defaultFilters);
-
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-
-    const { toast } = useToast();
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -95,31 +63,64 @@ const ComponentsDataRoomList = () => {
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
     const [isLoading, setIsLoading] = useState(false);
 
+    // show/hide
+    const [page, setPage] = useState(1);
+    const pageSize = 10;
+
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
+    const [openModal, setOpenModal] = useState<any>(false);
+
+    const [formData, setFormData] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
+
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
+    const { toast } = useToast();
+    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq, postGetFaqClass } = useApiPortals();
+    const [isEdit, setIsEdit] = useState<boolean>(false);
+    const [faqClasses, setFaqClasses] = useState<any>([]); // FAQ Class 목록 상태
+
     const {
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-    } = useForm<DataRoomFormType | DataRoomUpdateFormType>({
-        resolver: zodResolver(isEdit ? (DataRoomUpdateFormSchema as any) : (DataRoomFormSchema as any)),
+    } = useForm<FaqUpdateFormType | FaqFormType>({
+        resolver: zodResolver(isEdit ? FaqUpdateFormSchema : FaqFormSchema),
         defaultValues: defaultParams,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
 
-    const fetchBoardData = async (page: number, searchType = searchtype, keyword = fixedFilters.keyword) => {
-        if (keyword === null) {
-            setSearchType(null);
-            searchType = null;
+    const fetchFaqClasses = async () => {
+        try {
+            const response = await postGetFaqClass();
+            setFaqClasses(response);
+            console.log(response);
+        } catch (error) {
+            console.log('FAQ Class 데이터를 가져오는 중 오류가 발생했습니다:', error);
         }
-        if (searchType === 'createdDate' && (!startDate || !endDate)) {
-            setSearchType(null);
-            searchType = null;
+    };
+
+    const fetchBoardData = async (page: number, searchType = searchtype, keyword = fixedFilters.keyword) => {
+        if (keyword === '' && searchType !== 'createdDate') {
+            searchType = '';
         }
 
-        const requestData = {
-            siteCodeId: 2,
-            boardType: 15,
+        if (searchType === 'createdDate' && (!startDate || !endDate)) {
+            searchType = '';
+            keyword = '';
+        }
+
+        const request = {
+            siteCodeId: siteCodeId,
+            boardType: 13,
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
             startDate: startDate ? new Date(startDate.getTime() + 9 * 60 * 60 * 1000).toISOString().split('T')[0] + 'T00:00:00' : null,
@@ -127,12 +128,11 @@ const ComponentsDataRoomList = () => {
         };
 
         try {
-            const response = await postGetBoards(requestData, page - 1, pageSize);
+            const response = await postGetBoards(request, page - 1, pageSize);
             const sortedResponse = response.content.map((data, index) => ({
                 ...data,
                 order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
             }));
-
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -143,45 +143,74 @@ const ComponentsDataRoomList = () => {
     const handleGetBoard = async (boardId: number) => {
         const request = {
             boardId: boardId,
-            siteCodeId: 2,
-            boardType: 15,
+            siteCodeId: siteCodeId,
+            boardType: 13,
             faqClass: null,
         };
 
         try {
             const response = await postGetBoard(request);
-            setFormData(response);
-            setFiles(response.files);
-
-            setValue('title', response.title);
-            // setValue('content', response.content);
-
-            setIsEdit(true);
-            setOpenModal(true);
+            return response;
         } catch (error) {
             console.log('Error fetching board details:', error);
+            return null;
         }
     };
+
+    const handleClickEditButton = useCallback(
+        async (boardId: number) => {
+            setIsEdit(true);
+
+            try {
+                const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
+                setFormData(boardDetails);
+
+                const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
+
+                setValue('title', boardDetails?.title || '');
+                setValue('faqClass', Number(_faqClass?.faqClassId));
+                setValue('question', boardDetails?.content || '');
+                setValue('answer', answersResponse[0]?.answer || '');
+
+                if (boardDetails && answersResponse.length > 0) {
+                    setFormData({
+                        ...defaultParams,
+                        ...boardDetails,
+                        answer: answersResponse[0].answer,
+                        answerId: answersResponse[0].answerId,
+                        faqClass: _faqClass?.faqClassId,
+                    });
+                } else if (boardDetails) {
+                    setFormData({
+                        ...defaultParams,
+                        ...boardDetails,
+                        faqClass: _faqClass?.faqClassNm,
+                    });
+                }
+                setOpenModal(true);
+            } catch (error) {
+                console.log('Error fetching data:', error);
+            }
+        },
+        [faqClasses, handleGetBoard, postGetAnswers]
+    );
 
     const handleCreate = async () => {
         setIsCreateModalOpen(false);
         setIsLoading(true);
 
-        const request: CreateBoardRequest = {
-            siteCodeId: 2,
-            boardType: 15,
+        const request: CreateFaqRequest = {
             title: formData.title,
-            content: formData.content,
+            question: formData.content,
+            answer: formData.answer,
             faqClass: formData.faqClass,
-            processStatus: formData.processStatus,
-            potShowFlag: formData.potShowFlag,
         };
 
         try {
-            await postCreateBoard(files, request);
+            await postCreateFaq(request);
             fetchBoardData(page);
         } catch (error) {
-            console.log('Error creating board:', error);
+            console.log('Error creating faq:', error);
         }
 
         handleReset();
@@ -192,24 +221,20 @@ const ComponentsDataRoomList = () => {
         setIsUpdateModalOpen(false);
         setIsLoading(true);
 
-        const request: UpdateBoardRequest = {
+        const request: UpdateFaqRequest = {
             boardId: formData.boardId,
-            siteCodeId: 2,
-            boardType: 15,
             title: formData.title,
-            content: formData.content,
+            question: formData.content,
+            answer: formData.answer,
             faqClass: formData.faqClass,
-            processStatus: formData.processStatus,
-            secretFlag: 'N',
-            potShowFlag: formData.potShowFlag,
-            deleteFileId: deleteFileIds,
+            answerId: formData.answerId,
         };
 
         try {
-            await postUpdateBoard(files, request);
+            await postUpdateFaq(request);
             fetchBoardData(page);
         } catch (error) {
-            console.log('Error updating board:', error);
+            console.log('Error updating faq:', error);
         }
 
         handleReset();
@@ -220,7 +245,7 @@ const ComponentsDataRoomList = () => {
         setIsDeleteModalOpen(false);
         setIsLoading(true);
 
-        const request = {
+        const request: DeleteBoardRequest = {
             boardId: selectedBoardId,
         };
 
@@ -228,32 +253,15 @@ const ComponentsDataRoomList = () => {
             await postDeleteBoard(request);
             fetchBoardData(page);
         } catch (error) {
-            console.log('Error deleting data:', error);
+            console.log('Error deleting faq:', error);
         }
 
         handleReset();
         setIsLoading(false);
     };
 
-    const openRegisterForm = () => {
-        setIsEdit(false);
-        setOpenModal(true);
-    };
-
-    const handleClickEditButton = async (boardId: number) => {
-        setSelectedBoardId(boardId);
-        handleGetBoard(boardId);
-    };
-
-    // file
-    const handleSetFileDeleteIds = (fileId: number) => {
-        setDeleteFileIds([...deleteFileIds, fileId]);
-        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
-    };
-
     const onSubmit = handleSubmit(async (data) => {
-        // updateWebEditorContent();
-
+        console.log(formData);
         if (isEdit) {
             setIsUpdateModalOpen(true);
         } else {
@@ -275,6 +283,10 @@ const ComponentsDataRoomList = () => {
         }
     };
 
+    const handleBack = () => {
+        router.push('/apps/bulletin-board-management/faq');
+    };
+
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             handleSearch();
@@ -294,12 +306,7 @@ const ComponentsDataRoomList = () => {
         setTimeout(() => {
             setIsEdit(false);
             setFormData(JSON.parse(JSON.stringify(defaultParams)));
-            setFiles([]);
             setSelectedBoardId(0);
-            setDeleteFileIds([]);
-
-            setValue('title', '');
-            // setValue('content', '');
             reset({});
         }, 200);
     };
@@ -315,8 +322,8 @@ const ComponentsDataRoomList = () => {
     }, [filters.searchType]);
 
     useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+        fetchFaqClasses();
+    }, []);
 
     useEffect(() => {
         fetchBoardData(page);
@@ -334,11 +341,20 @@ const ComponentsDataRoomList = () => {
             accessor: 'rowNum',
             title: '번호',
             width: 100,
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'faqClass',
+            title: '구분',
+            width: 150,
+            sortable: false,
             textAlign: 'center',
         },
         {
             accessor: 'title',
-            title: <div className="text-center">제목</div>,
+            title: <div className='text-center'>제목</div>,
+            sortable: false,
             width: 350,
             textAlign: 'left',
             render: (row) => (
@@ -360,12 +376,6 @@ const ComponentsDataRoomList = () => {
             textAlign: 'center',
         },
         {
-            accessor: 'potShowFlag',
-            title: '표출 여부',
-            width: 150,
-            textAlign: 'center',
-        },
-        {
             accessor: 'createdDate',
             title: '등록일',
             width: 150,
@@ -373,9 +383,10 @@ const ComponentsDataRoomList = () => {
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
-            accessor: 'manage',
+            accessor: 'action',
             title: '관리',
             width: 150,
+            sortable: false,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
@@ -390,15 +401,16 @@ const ComponentsDataRoomList = () => {
                 </div>
             ),
         },
-    ] as any;
-
-    useEffect(() => {
-        setValue('files', files);
-    }, [files, setValue]);
+    ] as DataTableColumn<GetBoardsItem>[];
 
     return (
         <div className="panel mt-0">
-            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openRegisterForm} />}>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={
+                <div className="flex gap-2">
+                    <PreviouslyButton text="이전으로" onClick={handleBack} />
+                    <RegisterButton onClick={() => setOpenModal(true)} />
+                </div>
+            }>
                 <SearchConditionFilter
                     searchType={filters.searchType}
                     keyword={filters.keyword}
@@ -435,9 +447,22 @@ const ComponentsDataRoomList = () => {
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleReset} />
-                                    <ModalTitle title={`자료실 ${isEdit ? '수정' : '등록'}`} />
+                                    <ModalTitle title={`FAQ ${isEdit ? '수정' : '등록'}`} />
 
                                     <form onSubmit={onSubmit}>
+                                        <FormField.Select
+                                            label="구분"
+                                            name="faqClass"
+                                            value={formData.faqClass || ''}
+                                            options={faqClasses.map((faq: any) => ({ label: faq.faqClassNm, value: faq.faqClassId }))}
+                                            onChange={(value) => {
+                                                setValue('faqClass', value);
+                                                setFormData({ ...formData, faqClass: value });
+                                            }}
+                                            required
+                                            error={errors.faqClass?.message}
+                                        />
+
                                         <FormField.Input
                                             label="제목"
                                             name="title"
@@ -446,53 +471,40 @@ const ComponentsDataRoomList = () => {
                                                 setValue('title', e.target.value);
                                                 setFormData({ ...formData, title: e.target.value });
                                             }}
-                                            error={errors.title?.message}
                                             required
+                                            error={errors.title?.message}
                                             maxLength={300}
                                         />
 
-                                        <FormField.Radio
-                                            label="표출 여부"
-                                            name="potShowFlag"
-                                            options={[
-                                                { label: '표출', value: 'Y' },
-                                                { label: '미표출', value: 'N' },
-                                            ]}
-                                            value={formData.potShowFlag}
-                                            onChange={(value) => setFormData({ ...formData, potShowFlag: value })}
-                                            required
-                                        />
-
-                                        <FormField.WebEditor
-                                            label="내용"
-                                            name="content"
-                                            site="portal"
+                                        <FormField.TextArea
+                                            label="Q 질문"
+                                            name="question"
                                             value={formData.content || ''}
-                                            editorConfig={{
-                                                id: 'content',
-                                                initData: formData.content || '',
+                                            onChange={(e) => {
+                                                setValue('question', e.target.value);
+                                                setFormData({ ...formData, content: e.target.value });
                                             }}
                                             required
-                                            error={errors.content?.message}
+                                            error={errors.question?.message}
                                         />
 
-                                        <FormField.FileAttachmentForm
-                                            files={files}
-                                            setFiles={setFiles}
-                                            activeDeleteFile={activeDeleteFile}
-                                            setActiveDeleteFile={setActiveDeleteFile}
-                                            handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                            error={errors.files?.message}
-                                            required={true}
+                                        <FormField.TextArea
+                                            label="A 답변"
+                                            name="answer"
+                                            value={formData.answer || ''}
+                                            onChange={(e) => {
+                                                setValue('answer', e.target.value);
+                                                setFormData({ ...formData, answer: e.target.value });
+                                            }}
+                                            required
+                                            error={errors.answer?.message}
+                                            maxLength={1300}
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit ? (
-                                                <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
-                                            ) : (
-                                                <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
-                                            )}
+                                            {isEdit && <UpdateFormButton text="수정" type="submit" />}
+                                            {!isEdit && <CreateFormButton text="등록" type="submit" />}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
@@ -511,6 +523,7 @@ const ComponentsDataRoomList = () => {
                     if (selectedBoardId) {
                         handleDelete();
                         setSelectedBoardId(0);
+                        setIsDeleteModalOpen(false);
                     }
                 }}
                 type="delete"
@@ -521,4 +534,4 @@ const ComponentsDataRoomList = () => {
     );
 };
 
-export default ComponentsDataRoomList;
+export default ComponentsFaqList;

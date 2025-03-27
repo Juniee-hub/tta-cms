@@ -12,7 +12,7 @@ import { ListFormButton, UpdateFormButton } from '@/components/common/button/for
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
-import { announcementsSiteData } from './siteData';
+import { siteData } from '@/components/bulletin-board-management/siteData';
 import CheckModal from '@/components/common/modal/check-modal';
 import LoadingDialog from '@/components/common/form/Loading';
 
@@ -95,7 +95,7 @@ const ComponentsAnnouncementsList = () => {
             textAlign: 'center',
             width: 250,
             render: (row: NoticeSiteShow) => {
-                const matchingRow = announcementsSiteData.find((item) => item.title === row.siteNameEng);
+                const matchingRow = siteData('announcements').find((item) => item.title === row.siteNameEng);
                 if (matchingRow) {
                     return (
                         <Link href={matchingRow.detail} className="underline text-blue-500 hover:text-blue-700">

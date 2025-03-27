@@ -1,0 +1,542 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useApiPortals } from '@/services/portals';
+import { GetBoardsItem } from '@/types/portals/types';
+import { DataRoomFormSchema, DataRoomFormType, DataRoomUpdateFormSchema, DataRoomUpdateFormType } from '@/types/bulletin-board/schema';
+import { useToast } from '@/hooks/use-toast';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import CheckModal from '@/components/common/modal/check-modal';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { Dialog, Transition } from '@headlessui/react';
+import { Fragment } from 'react';
+import { CreateFormButton, UpdateFormButton, ListFormButton, PreviouslyButton } from '@/components/common/button/form';
+import { FormField } from '@/components/common/form/FormField';
+import { CreateBoardRequest, DeleteBoardRequest, UpdateBoardRequest } from '@/types/parameters';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import LoadingDialog from '@/components/common/form/Loading';
+import { useRouter } from 'next/navigation';
+
+type SiteProp = {
+    siteCodeId: number;
+    title: string;
+};
+
+const cols = [
+    { accessor: 'title', title: '제목' },
+    { accessor: 'creator', title: '작성자' },
+    { accessor: 'creatorNm', title: '작성자명' },
+    { accessor: 'content', title: '내용' },
+    { accessor: 'createdDate', title: '등록일' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    category: '',
+};
+
+let fixedFilters = defaultFilters;
+
+const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
+    const router = useRouter();
+
+    const defaultParams = {
+        boardId: 0,
+        siteCodeId: siteCodeId,
+        siteNameEng: '',
+        boardType: 15,
+        title: '',
+        content: '',
+        faqClass: '',
+        processStatus: '',
+        faqClassName: '',
+        processStatusName: '',
+        secretFlag: 'N',
+        potShowFlag: 'Y',
+        createdDate: '',
+        updatedDate: '',
+        creator: '',
+        updaterName: '',
+        fileId: 0,
+        fileName: '',
+        files: [],
+        startDate: '',
+        endDate: '',
+    };
+
+    // show/hide
+    const [page, setPage] = useState(1);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
+    const [formData, setFormData] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
+
+    const [isEdit, setIsEdit] = useState(false);
+    const [openModal, setOpenModal] = useState(false);
+
+    const [files, setFiles] = useState<File[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
+    const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
+    const { toast } = useToast();
+
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<DataRoomFormType | DataRoomUpdateFormType>({
+        resolver: zodResolver(isEdit ? (DataRoomUpdateFormSchema as any) : (DataRoomFormSchema as any)),
+        defaultValues: defaultParams,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const fetchBoardData = async (page: number, searchType = searchtype, keyword = fixedFilters.keyword) => {
+        if (keyword === null) {
+            setSearchType(null);
+            searchType = null;
+        }
+        if (searchType === 'createdDate' && (!startDate || !endDate)) {
+            setSearchType(null);
+            searchType = null;
+        }
+
+        const requestData = {
+            siteCodeId: siteCodeId,
+            boardType: 15,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
+            startDate: startDate ? new Date(startDate.getTime() + 9 * 60 * 60 * 1000).toISOString().split('T')[0] + 'T00:00:00' : null,
+            endDate: endDate ? new Date(endDate.getTime() + 9 * 60 * 60 * 1000).toISOString().split('T')[0] + 'T23:59:59' : null,
+        };
+
+        try {
+            const response = await postGetBoards(requestData, page - 1, pageSize);
+            const sortedResponse = response.content.map((data, index) => ({
+                ...data,
+                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
+            }));
+
+            setRecordsData(sortedResponse);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.log('Error fetching board data:', error);
+        }
+    };
+
+    const handleGetBoard = async (boardId: number) => {
+        const request = {
+            boardId: boardId,
+            siteCodeId: siteCodeId,
+            boardType: 15,
+            faqClass: null,
+        };
+
+        try {
+            const response = await postGetBoard(request);
+            setFormData(response);
+            setFiles(response.files);
+
+            setValue('title', response.title);
+            // setValue('content', response.content);
+
+            setIsEdit(true);
+            setOpenModal(true);
+        } catch (error) {
+            console.log('Error fetching board details:', error);
+        }
+    };
+
+    const handleCreate = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
+        const request: CreateBoardRequest = {
+            siteCodeId: siteCodeId,
+            boardType: 15,
+            title: formData.title,
+            content: formData.content,
+            faqClass: formData.faqClass,
+            processStatus: formData.processStatus,
+            potShowFlag: formData.potShowFlag,
+        };
+
+        try {
+            await postCreateBoard(files, request);
+            fetchBoardData(page);
+        } catch (error) {
+            console.log('Error creating board:', error);
+        }
+
+        handleReset();
+        setIsLoading(false);
+    };
+
+    const handleUpdate = async () => {
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+
+        const request: UpdateBoardRequest = {
+            boardId: formData.boardId,
+            siteCodeId: 2,
+            boardType: 15,
+            title: formData.title,
+            content: formData.content,
+            faqClass: formData.faqClass,
+            processStatus: formData.processStatus,
+            secretFlag: 'N',
+            potShowFlag: formData.potShowFlag,
+            deleteFileId: deleteFileIds,
+        };
+
+        try {
+            await postUpdateBoard(files, request);
+            fetchBoardData(page);
+        } catch (error) {
+            console.log('Error updating board:', error);
+        }
+
+        handleReset();
+        setIsLoading(false);
+    };
+
+    const handleDelete = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
+        const request = {
+            boardId: selectedBoardId,
+        };
+
+        try {
+            await postDeleteBoard(request);
+            fetchBoardData(page);
+        } catch (error) {
+            console.log('Error deleting data:', error);
+        }
+
+        handleReset();
+        setIsLoading(false);
+    };
+
+    const openRegisterForm = () => {
+        setIsEdit(false);
+        setOpenModal(true);
+    };
+
+    const handleClickEditButton = async (boardId: number) => {
+        setSelectedBoardId(boardId);
+        handleGetBoard(boardId);
+    };
+
+    // file
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
+    const onSubmit = handleSubmit(async (data) => {
+        // updateWebEditorContent();
+
+        if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
+    });
+
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            category: filters.category,
+        };
+
+        if (page === 1) {
+            fetchBoardData(page);
+        } else {
+            setPage(1);
+        }
+    };
+
+    const handleBack = () => {
+        router.push('/apps/bulletin-board-management/data-room');
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchBoardData(page);
+    };
+
+    const handleReset = () => {
+        setOpenModal(false);
+
+        setTimeout(() => {
+            setIsEdit(false);
+            setFormData(JSON.parse(JSON.stringify(defaultParams)));
+            setFiles([]);
+            setSelectedBoardId(0);
+            setDeleteFileIds([]);
+
+            setValue('title', '');
+            // setValue('content', '');
+            reset({});
+        }, 200);
+    };
+
+    useEffect(() => {
+        if (filters.searchType === 'createdDate') {
+            setStartDate(new Date());
+            setEndDate(new Date());
+        } else {
+            setStartDate(null);
+            setEndDate(null);
+        }
+    }, [filters.searchType]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
+
+    useEffect(() => {
+        fetchBoardData(page);
+    }, [page]);
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchBoardData(page);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div className="text-center">제목</div>,
+            width: 350,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-keep" title={row.title}>
+                    {row.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'creator',
+            title: '작성자',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'creatorNm',
+            title: '작성자명',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'potShowFlag',
+            title: '표출여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'manage',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedBoardId(row.boardId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
+                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
+                </div>
+            ),
+        },
+    ] as any;
+
+    useEffect(() => {
+        setValue('files', files);
+    }, [files, setValue]);
+
+    return (
+        <div className="panel mt-0">
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} 
+            additionalComponent={
+                <div className="flex gap-2">
+                    <PreviouslyButton text="이전으로" onClick={handleBack} />
+                    <RegisterButton onClick={openRegisterForm} />
+                </div>
+            }>
+                <SearchConditionFilter
+                    searchType={filters.searchType}
+                    keyword={filters.keyword}
+                    options={cols}
+                    onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                    onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                    onKeyPress={handleKeyPress}
+                    DateParams={['createdDate']}
+                    startDate={startDate?.toISOString()}
+                    endDate={endDate?.toISOString()}
+                    onStartDateChange={(value) => setStartDate(new Date(value))}
+                    onEndDateChange={(value) => setEndDate(new Date(value))}
+                />
+            </SearchFilter>
+
+            <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
+
+            <Transition appear show={openModal} as={Fragment}>
+                <Dialog as="div" open={openModal} onClose={handleReset} className="relative z-50">
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <div className="fixed inset-0 bg-[black]/60" />
+                    </Transition.Child>
+
+                    <div className="fixed inset-0 overflow-y-auto">
+                        <div className="flex min-h-full items-center justify-center px-4 py-8">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <ModalCloseButton handleCloseModal={handleReset} />
+                                    <ModalTitle title={`자료실 ${isEdit ? '수정' : '등록'}`} />
+
+                                    <form onSubmit={onSubmit}>
+                                        <FormField.Input
+                                            label="제목"
+                                            name="title"
+                                            value={formData.title || ''}
+                                            onChange={(e) => {
+                                                setValue('title', e.target.value);
+                                                setFormData({ ...formData, title: e.target.value });
+                                            }}
+                                            error={errors.title?.message}
+                                            required
+                                            maxLength={300}
+                                        />
+
+                                        <FormField.Radio
+                                            label="표출여부"
+                                            name="potShowFlag"
+                                            options={[
+                                                { label: '표출', value: 'Y' },
+                                                { label: '미표출', value: 'N' },
+                                            ]}
+                                            value={formData.potShowFlag}
+                                            onChange={(value) => setFormData({ ...formData, potShowFlag: value })}
+                                            required
+                                        />
+
+                                        <FormField.WebEditor
+                                            label="내용"
+                                            name="content"
+                                            site="portal"
+                                            value={formData.content || ''}
+                                            editorConfig={{
+                                                id: 'content',
+                                                initData: formData.content || '',
+                                            }}
+                                            required
+                                            error={errors.content?.message}
+                                        />
+
+                                        <FormField.FileAttachmentForm
+                                            files={files}
+                                            setFiles={setFiles}
+                                            activeDeleteFile={activeDeleteFile}
+                                            setActiveDeleteFile={setActiveDeleteFile}
+                                            handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                            error={errors.files?.message}
+                                            required={true}
+                                        />
+
+                                        <div className="mt-8 flex items-center justify-end gap-2">
+                                            <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
+                                            {isEdit ? (
+                                                <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
+                                            ) : (
+                                                <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
+                                            )}
+                                        </div>
+                                    </form>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
+
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+            <CheckModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={() => {
+                    if (selectedBoardId) {
+                        handleDelete();
+                        setSelectedBoardId(0);
+                    }
+                }}
+                type="delete"
+            />
+
+            <LoadingDialog isLoading={isLoading} />
+        </div>
+    );
+};
+
+export default ComponentsList;
