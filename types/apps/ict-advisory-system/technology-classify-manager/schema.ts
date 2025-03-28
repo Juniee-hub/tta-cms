@@ -6,11 +6,15 @@ export const CreateTechCateSchema = z.object({
         .min(1, '코드명은 필수 입력값입니다')
         .max(100, '코드명은 100자를 초과할 수 없습니다.'),
     
-    startDate: z.string()
+    startDate: z.string({
+        required_error: '시작일은 필수 입력값입니다',
+    })
         .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, '시작일은 YYYY-MM-DD 형식이어야 합니다')
         .max(10, '시작일은 10자를 초과할 수 없습니다.'),
     
-    endDate: z.string()
+    endDate: z.string({
+        required_error: '종료일은 필수 입력값입니다',
+    })
         .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, '종료일은 YYYY-MM-DD 형식이어야 합니다')
         .max(10, '종료일은 10자를 초과할 수 없습니다.'),
     
@@ -26,14 +30,21 @@ export const UpdateTechCateSchema = z.object({
         .min(1, '수정할 기술분류 코드 ID는 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '수정할 기술분류 코드 ID는 9223372036854775807보다 클 수 없습니다.'),
     
-    codeNameKr: z.string()
+    codeNameKr: z.string({
+        required_error: '코드명은 필수 입력값입니다',
+    })
+        .min(1, '코드명은 필수 입력값입니다')
         .max(100, '코드명은 100자를 초과할 수 없습니다.'),
     
-    startDate: z.string()
+    startDate: z.string({
+        required_error: '시작일은 필수 입력값입니다',
+    })
         .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, '시작일은 YYYY-MM-DD 형식이어야 합니다')
         .max(10, '시작일은 10자를 초과할 수 없습니다.'),
     
-    endDate: z.string()
+    endDate: z.string({
+        required_error: '종료일은 필수 입력값입니다',
+    })
         .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, '종료일은 YYYY-MM-DD 형식이어야 합니다')
         .max(10, '종료일은 10자를 초과할 수 없습니다.'),
     
@@ -47,7 +58,9 @@ export const CreateMainCateSchema = z.object({
         .min(1, '기술분류 코드값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '기술분류 코드값은 9223372036854775807보다 클 수 없습니다.'),
     
-    codeNameKr: z.string()
+    codeNameKr: z.string({
+        required_error: '대분류명은 필수 입력값입니다',
+    })
         .min(1, '대분류명은 필수 입력값입니다')
         .max(100, '대분류명은 100자를 초과할 수 없습니다.'),
     
@@ -61,7 +74,9 @@ export const UpdateMainCateSchema = z.object({
         .min(1, '대분류 코드값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '대분류 코드값은 9223372036854775807보다 클 수 없습니다.'),
     
-    codeNameKr: z.string()
+    codeNameKr: z.string({
+        required_error: '대분류명은 필수 입력값입니다',
+    })
         .min(1, '대분류명은 필수 입력값입니다')
         .max(100, '대분류명은 100자를 초과할 수 없습니다.'),
     
@@ -75,7 +90,9 @@ export const CreateSubCateSchema = z.object({
         .min(1, '대분류 코드값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '대분류 코드값은 9223372036854775807보다 클 수 없습니다.'),
     
-    codeNameKr: z.string()
+    codeNameKr: z.string({
+        required_error: '중분류명은 필수 입력값입니다',
+    })
         .min(1, '중분류명은 필수 입력값입니다')
         .max(100, '중분류명은 100자를 초과할 수 없습니다.'),
     
@@ -89,7 +106,9 @@ export const UpdateSubCateSchema = z.object({
         .min(1, '중분류 코드값은 1보다 작을 수 없습니다.')
         .max(9223372036854775807, '중분류 코드값은 9223372036854775807보다 클 수 없습니다.'),
     
-    codeNameKr: z.string()
+    codeNameKr: z.string({
+        required_error: '중분류명은 필수 입력값입니다',
+    })
         .min(1, '중분류명은 필수 입력값입니다')
         .max(100, '중분류명은 100자를 초과할 수 없습니다.'),
     
