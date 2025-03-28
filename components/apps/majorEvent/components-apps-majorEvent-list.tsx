@@ -201,10 +201,6 @@ const MajorEventListTable = () => {
     }, []);
 
     useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
         if (siteCodeIdItem > 0) {
             handleOpenSiteCode(siteCodeIdItem);
         }
@@ -264,6 +260,15 @@ const MajorEventListTable = () => {
         setScheduleListModal(false);
         setIsLoading(false);
     };
+
+    const handleCloseScheduleListModal = () => {
+        setSiteCodeIdItem(0);
+
+        setTimeout(() => {
+            setPage(1);
+            setSiteListModal(false);
+        }, 150);
+    }
 
     const site_columns = [
         {
@@ -393,7 +398,7 @@ const MajorEventListTable = () => {
 
                                     <ModalCloseButton handleCloseModal={() => setSiteDisplayFlagModal(false)} />
                                     
-                                    <ModalTitle title={`주요행사 표출여부 수정`}/>
+                                    <ModalTitle title={`주요 행사 표출여부 수정`}/>
 
                                     {formData && (
                                         <div>
@@ -443,9 +448,7 @@ const MajorEventListTable = () => {
                 <Dialog
                     as="div"
                     open={siteListModal}
-                    onClose={() => {
-                        setSiteListModal(false);
-                    }}
+                    onClose={handleCloseScheduleListModal}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -463,7 +466,7 @@ const MajorEventListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
-                                    <ModalCloseButton handleCloseModal={() => setSiteListModal(false)} />
+                                    <ModalCloseButton handleCloseModal={handleCloseScheduleListModal} />
                                     
                                     <ModalTitle title={selectedTitle}/>
 
@@ -516,7 +519,7 @@ const MajorEventListTable = () => {
 
                                     <ModalCloseButton handleCloseModal={() => setScheduleListModal(false)} />
                                     
-                                    <ModalTitle title={`주요행사 상세`}/>
+                                    <ModalTitle title={`주요 행사 상세`}/>
 
                                     <div className="">
                                         <FormField.Input
@@ -575,7 +578,7 @@ const MajorEventListTable = () => {
                                             text="목록"
                                             onClick={() => {
                                                 setScheduleListModal(false);
-                                                setSiteListModal(true);
+                                                // setSiteListModal(true);
                                             }}
                                         />
                                         <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />

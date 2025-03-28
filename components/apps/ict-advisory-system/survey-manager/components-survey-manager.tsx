@@ -813,6 +813,77 @@ const ServeyManagerListTable = () => {
         fetchSurveyItems(selectedSurveys?.surveyId || 0);
     }, [pageItem]);
 
+    const handleDateChange = (value: Date | string | null, field: string) => {
+        if (!value) return;
+
+        const parsedDate = new Date(value);
+        if (isNaN(parsedDate.getTime())) return;
+
+        const formattedDate = parsedDate.toISOString().replace(".000Z", "");
+
+        let startDate = '';
+        let endDate = '';
+
+        if (isEdit) {
+            startDate = updateSurveyRequest.postingStartDate.split('T')[0];
+            endDate = updateSurveyRequest.postingEndDate.split('T')[0];
+        } else {
+            startDate = createSurveyRequest.postingStartDate.split('T')[0];
+            endDate = createSurveyRequest.postingEndDate.split('T')[0];
+        }
+
+        if (field === 'postingStartDate' && new Date(formattedDate) > new Date(endDate)) {
+            if (isEdit) {
+                setUpdateSurveyRequest({ ...updateSurveyRequest,
+                    postingStartDate: formattedDate.split('T')[0],
+                    postingEndDate: '',
+                });
+            } else {
+                setCreateSurveyRequest({ ...createSurveyRequest,
+                    postingStartDate: formattedDate.split('T')[0],
+                    postingEndDate: '',
+                });
+            }
+            setValueMain('postingEndDate', '');
+            setValueMain('postingStartDate', formattedDate.split('T')[0]);
+
+        } else if (field === 'postingEndDate' && new Date(formattedDate) < new Date(startDate)) {
+            if (isEdit) {
+                setUpdateSurveyRequest({ 
+                    ...updateSurveyRequest,
+                    postingStartDate: '',
+                    postingEndDate: formattedDate.split('T')[0],
+                });
+            } else {
+                setCreateSurveyRequest({ 
+                    ...createSurveyRequest,
+                    postingStartDate: '',
+                    postingEndDate: formattedDate.split('T')[0],
+                });
+            }
+            setValueMain('postingStartDate', '');
+            setValueMain('postingEndDate', formattedDate.split('T')[0]);
+
+        } else {
+            if (isEdit) {
+                setUpdateSurveyRequest({ 
+                    ...updateSurveyRequest,
+                    [field]: formattedDate,
+                });
+            } else {
+                setCreateSurveyRequest({ 
+                    ...createSurveyRequest,
+                    [field]: formattedDate,
+                });
+            }
+            if (field === 'postingStartDate') {
+                setValueMain('postingStartDate', formattedDate.split('T')[0]);
+            } else if (field === 'postingEndDate') {
+                setValueMain('postingEndDate', formattedDate.split('T')[0]);
+            }
+        }
+    };
+    
     return (
         <>
             <div className="panel mt-0">
@@ -1232,23 +1303,14 @@ const ServeyManagerListTable = () => {
                                                     label="게시기간"
                                                     startDate={isEdit ? updateSurveyRequest?.postingStartDate : createSurveyRequest?.postingStartDate}
                                                     endDate={isEdit ? updateSurveyRequest?.postingEndDate : createSurveyRequest?.postingEndDate}
-                                                    onStartDateChange={(value) => {
-                                                        if (isEdit) {
-                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingStartDate: value.split('T')[0] });
-                                                        } else {
-                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingStartDate: value.split('T')[0] });
-                                                        }
-                                                        setValueMain('postingStartDate', value.split('T')[0]);
-                                                    }}
-                                                    onEndDateChange={(value) => {
-                                                        if (isEdit) {
-                                                            setUpdateSurveyRequest({ ...updateSurveyRequest, postingEndDate: value.split('T')[0] });
-                                                        } else {
-                                                            setCreateSurveyRequest({ ...createSurveyRequest, postingEndDate: value.split('T')[0] });
-                                                        }
-                                                        setValueMain('postingEndDate', value.split('T')[0]);
-                                                    }}
+                                                    onStartDateChange={(value) => handleDateChange(value, 'postingStartDate')}
+                                                    onEndDateChange={(value) => handleDateChange(value, 'postingEndDate')}
                                                     required
+                                                    error={[
+                                                        errorsMain?.postingStartDate?.message ? errorsMain?.postingStartDate?.message : '',
+                                                        errorsMain?.postingStartDate?.message ? ' ' : '',
+                                                        errorsMain?.postingEndDate?.message ? errorsMain?.postingEndDate?.message : '',
+                                                    ].filter(Boolean).join(' ')}
                                                 />
 
                                                 <FormField.Radio

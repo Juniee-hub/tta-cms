@@ -677,7 +677,7 @@ const TermsConditionsManagerTab = () => {
                                                 required
                                                 error={[
                                                     errors.startDate?.message ? errors.startDate?.message : '',
-                                                    errors.startDate?.message ? '-' : '',
+                                                    errors.startDate?.message ? ' ' : '',
                                                     errors.endDate?.message ? errors.endDate?.message : '',
                                                 ].filter(Boolean).join(' ')}
                                             />

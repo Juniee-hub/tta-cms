@@ -448,11 +448,48 @@ const PopupWindownManagerListTable = () => {
         loadImage();
     }, [formData.imageInfoList]);
 
-    const handleDateChange = (value, field) => {
+    const handleSearchDateChange = (value, field) => {
         setFilters((prev) => ({
             ...prev,
             [field]: value,
         }));
+    };
+
+    const handleDateChange = (value: Date | string | null, field: string) => {
+        if (!value) return;
+
+        const parsedDate = new Date(value);
+        if (isNaN(parsedDate.getTime())) return;
+
+        const formattedDate = parsedDate.toISOString().replace(".000Z", "");
+
+        if (field === 'startDate' && new Date(formattedDate) > new Date(formData.endDate)) {
+            setFormData((prev) => ({
+                ...prev,
+                startDate: formattedDate,
+                endDate: '',
+            }));
+            setValue('endDate', '');
+            setValue('startDate', formattedDate);
+        } else if (field === 'endDate' && new Date(formattedDate) < new Date(formData.startDate)) {
+            setFormData((prev) => ({
+                ...prev,
+                endDate: formattedDate,
+                startDate: '',
+            }));
+            setValue('startDate', '');
+            setValue('endDate', formattedDate);
+        } else {
+            setFormData((prev) => ({
+                ...prev,
+                [field]: formattedDate,
+            }));
+            if (field === 'startDate') {
+                setValue('startDate', formattedDate);
+            } else if (field === 'endDate') {
+                setValue('endDate', formattedDate);
+            }
+        }
     };
 
     return (
@@ -483,8 +520,8 @@ const PopupWindownManagerListTable = () => {
                         label="게시기간"
                         startDate={filters.startDate}
                         endDate={filters.endDate}
-                        startDateChange={(value) => handleDateChange(value.split('T')[0], 'startDate')}
-                        endDateChange={(value) => handleDateChange(value.split('T')[0], 'endDate')}
+                        startDateChange={(value) => handleSearchDateChange(value.split('T')[0], 'startDate')}
+                        endDateChange={(value) => handleSearchDateChange(value.split('T')[0], 'endDate')}
                     />
                 </SearchFilter>
 
@@ -662,17 +699,14 @@ const PopupWindownManagerListTable = () => {
                                                 label="게시기간"
                                                 startDate={formData.startDate}
                                                 endDate={formData.endDate}
-                                                onStartDateChange={(value) => {
-                                                    setFormData((prev) => ({ ...prev, startDate: value }));
-                                                    setValue('startDate', value);
-                                                }}
-                                                onEndDateChange={(value) => {
-                                                    setFormData((prev) => ({ ...prev, endDate: value }));
-                                                    setValue('endDate', value);
-                                                }}
-                                                // readOnly={true}
+                                                onStartDateChange={(date) => handleDateChange(date, 'startDate')}
+                                                onEndDateChange={(date) => handleDateChange(date, 'endDate')}
                                                 required
-                                                error={errors.startDate?.message}
+                                                error={[
+                                                    errors.startDate?.message ? errors.startDate?.message : '',
+                                                    errors.startDate?.message ? ' ' : '',
+                                                    errors.endDate?.message ? errors.endDate?.message : '',
+                                                ].filter(Boolean).join(' ')}
                                             />
 
                                             <FormField.Radio

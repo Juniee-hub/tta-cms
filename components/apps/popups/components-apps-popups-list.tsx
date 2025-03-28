@@ -163,6 +163,7 @@ const PopUpsListTable = () => {
                 endDate: '',
             }));
             setValue('endDate', '');
+            setValue('startDate', formattedDate);
         } else if (field === 'endDate' && new Date(formattedDate) < new Date(formData.startDate)) {
             setFormData((prev) => ({
                 ...prev,
@@ -170,6 +171,7 @@ const PopUpsListTable = () => {
                 startDate: '',
             }));
             setValue('startDate', '');
+            setValue('endDate', formattedDate);
         } else {
             setFormData((prev) => ({
                 ...prev,
@@ -283,6 +285,8 @@ const PopUpsListTable = () => {
         } else {
             setIsCreateModalOpen(true);
         }
+    }, (errors) => {
+        console.log('errors', errors);
     });
 
     const handleOpenModalCreate = () => {
@@ -509,9 +513,12 @@ const PopUpsListTable = () => {
                                             endDate={formData.endDate}
                                             onStartDateChange={(date) => handleDateChange(date, 'startDate')}
                                             onEndDateChange={(date) => handleDateChange(date, 'endDate')}
-                                            error={errors.startDate?.message}
-                                            readOnly={true}
                                             minWidth="min-w-[7.00rem]"
+                                            error={[
+                                                errors.startDate?.message ? errors.startDate?.message : '',
+                                                errors.startDate?.message ? ' ' : '',
+                                                errors.endDate?.message ? errors.endDate?.message : '',
+                                            ].filter(Boolean).join(' ')}
                                         />
 
                                         <FormField.Radio

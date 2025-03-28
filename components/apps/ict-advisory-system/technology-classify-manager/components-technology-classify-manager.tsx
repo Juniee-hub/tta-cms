@@ -45,6 +45,23 @@ const defaultFilters = {
 
 let fixedFilters = defaultFilters;
 
+const defaultCreateCodeRequest = {
+    codeNameKr: '',
+    startDate: new Date().toISOString().split('T')[0],
+    endDate: new Date().toISOString().split('T')[0],
+    activeFlag: 'Y',
+    copyTechCateId: 0,
+};
+
+const defaultUpdateCodeRequest = {
+    codeId: 0,
+    codeNameKr: '',
+    startDate: new Date().toISOString().split('T')[0],
+    endDate: new Date().toISOString().split('T')[0],
+    activeFlag: 'Y',
+    copyTechCateId: 0,
+};
+
 const TechnologyClassifyManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -55,8 +72,8 @@ const TechnologyClassifyManagerListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [selectedCode, setSelectedCode] = useState<TechCates | null>(null);
     const [selectedCodeDetail, setSelectedCodeDetail] = useState<GetTechCateDetailResponse | null>(null);
-    const [updateCodeRequest, setUpdateCodeRequest] = useState<UpdateTechCateDetailRequestDTO | null>(null);
-    const [createCodeRequest, setCreateCodeRequest] = useState<CreateTechCateDetailRequestDTO | null>(null);
+    const [updateCodeRequest, setUpdateCodeRequest] = useState<UpdateTechCateDetailRequestDTO>(defaultUpdateCodeRequest);
+    const [createCodeRequest, setCreateCodeRequest] = useState<CreateTechCateDetailRequestDTO>(defaultCreateCodeRequest);
 
     const [pageCopy, setPageCopy] = useState(1);
     const PAGE_SIZES_COPY = [10, 20, 30, 50, 100];
@@ -605,7 +622,7 @@ const TechnologyClassifyManagerListTable = () => {
         setModal(false);
         setSelectedCode(null);
         setSelectedCodeDetail(null);
-        setUpdateCodeRequest(null);
+        setUpdateCodeRequest(defaultUpdateCodeRequest);
         // setIsEdit(false);
     };
 
@@ -622,13 +639,7 @@ const TechnologyClassifyManagerListTable = () => {
 
     const handleClickCreate = () => {
         setIsEdit(false);
-        setCreateCodeRequest({
-            codeNameKr: '',
-            startDate: '',
-            endDate: '',
-            activeFlag: '',
-            copyTechCateId: null,
-        });
+        setCreateCodeRequest(defaultCreateCodeRequest);
         fetchTechCatesDataCopy();
         setModal(true);
     };
@@ -636,7 +647,7 @@ const TechnologyClassifyManagerListTable = () => {
     const handleCloseCreate = () => {
         setModal(false);
         setIsEdit(false);
-        setUpdateCodeRequest(null);
+        setUpdateCodeRequest(defaultUpdateCodeRequest);
         setTechCatesSearchCopy('');
         setTechCatesListCopy([]);
     };
@@ -790,6 +801,80 @@ const TechnologyClassifyManagerListTable = () => {
         handleCloseCreateSubCate();
         setIsLoading(false);
     };
+
+    const handleDateChange = (value: Date | string | null, field: string) => {
+        if (!value) return;
+
+        const parsedDate = new Date(value);
+        if (isNaN(parsedDate.getTime())) return;
+
+        const formattedDate = parsedDate.toISOString().replace(".000Z", "");
+
+        let startDate = '';
+        let endDate = '';
+
+        if (isEdit) {
+            startDate = updateCodeRequest?.startDate.split('T')[0] || '';
+            endDate = updateCodeRequest?.endDate.split('T')[0] || '';
+        } else {
+            startDate = createCodeRequest?.startDate.split('T')[0] || '';
+            endDate = createCodeRequest?.endDate.split('T')[0] || '';
+        }
+
+        if (field === 'startDate' && new Date(formattedDate) > new Date(endDate)) {
+            if (isEdit) {
+                setUpdateCodeRequest({
+                    ...updateCodeRequest,
+                    startDate: formattedDate.split('T')[0],
+                    endDate: '',
+                });
+            } else {
+                setCreateCodeRequest({
+                    ...createCodeRequest,
+                    startDate: formattedDate.split('T')[0],
+                    endDate: '',
+                });
+            }
+            // setValue('endDate', '');
+            // setValue('startDate', formattedDate.split('T')[0]);
+
+        } else if (field === 'endDate' && new Date(formattedDate) < new Date(startDate)) {
+            if (isEdit) {
+                setUpdateCodeRequest({ 
+                    ...updateCodeRequest,
+                    startDate: '',
+                    endDate: formattedDate.split('T')[0],
+                });
+            } else {
+                setCreateCodeRequest({ 
+                    ...createCodeRequest,
+                    startDate: '',
+                    endDate: formattedDate.split('T')[0],
+                });
+            }
+            // setValue('startDate', '');
+            // setValue('endDate', formattedDate.split('T')[0]);
+
+        } else {
+            if (isEdit) {
+                setUpdateCodeRequest({ 
+                    ...updateCodeRequest,
+                    [field]: formattedDate,
+                });
+            } else {
+                setCreateCodeRequest({ 
+                    ...createCodeRequest,
+                    [field]: formattedDate,
+                });
+            }
+            if (field === 'startDate') {
+                // setValue('startDate', formattedDate.split('T')[0]);
+            } else if (field === 'endDate') {
+                // setValue('endDate', formattedDate.split('T')[0]);
+            }
+        }
+    };
+
 
     const handleSearch = () => {
         fixedFilters = {
@@ -953,20 +1038,8 @@ const TechnologyClassifyManagerListTable = () => {
                                                         label="게시기간"
                                                         startDate={isEdit ? updateCodeRequest?.startDate ?? '' : createCodeRequest?.startDate ?? ''}
                                                         endDate={isEdit ? updateCodeRequest?.endDate ?? '' : createCodeRequest?.endDate ?? ''}
-                                                        onStartDateChange={(value) => {
-                                                            if (isEdit) {
-                                                                setUpdateCodeRequest({ ...updateCodeRequest, startDate: value.split('T')[0] });
-                                                            } else {
-                                                                setCreateCodeRequest({ ...createCodeRequest, startDate: value.split('T')[0] });
-                                                            }
-                                                        }}
-                                                        onEndDateChange={(value) => {
-                                                            if (isEdit) {
-                                                                setUpdateCodeRequest({ ...updateCodeRequest, endDate: value.split('T')[0] });
-                                                            } else {
-                                                                setCreateCodeRequest({ ...createCodeRequest, endDate: value.split('T')[0] });
-                                                            }
-                                                        }}
+                                                        onStartDateChange={(value) => handleDateChange(value, 'startDate')}
+                                                        onEndDateChange={(value) => handleDateChange(value, 'endDate')}
                                                         required
                                                     />
 
