@@ -497,7 +497,7 @@ export const FormField = {
                 {label}
                 {required && <RequiredMark />}
             </label>
-            <div className="flex grow flex-col pt-2 mb-2">
+            <div className="flex grow flex-col mt-2">
                 <div className="flex gap-4">
                     {options.map((option) => (
                         <label key={option.value} className={`tta-radio ${readOnly ? 'cursor-not-allowed' : ''}`}>

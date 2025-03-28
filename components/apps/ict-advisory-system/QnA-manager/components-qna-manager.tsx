@@ -335,7 +335,7 @@ const QnAManagerListTable = () => {
         setIsCreateCheckModal(false);
         setIsLoading(true);
 
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        const editorContent = (window as any).DEXT5.getBodyValue('answer');
         registerFormData.answer = editorContent;
 
         postCreateQnAanswer();
@@ -350,7 +350,7 @@ const QnAManagerListTable = () => {
         setIsUpdateCheckModal(false);
         setIsLoading(true);
 
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        const editorContent = (window as any).DEXT5.getBodyValue('answer');
         answerData.answer = editorContent;
 
         postUpdateQnAanswer();
@@ -537,11 +537,11 @@ const QnAManagerListTable = () => {
                                             <FormField.WebEditor
                                                 label="A 답변"
                                                 site="cnsut"
-                                                name='content'
-                                                value={answerData?.content || ''}
+                                                name='answer'
+                                                value={answerData?.answer || ''}
                                                 editorConfig={{
-                                                    id: 'content',
-                                                    initData: answerData?.content || '',
+                                                    id: 'answer',
+                                                    initData: answerData?.answer || '',
                                                 }}
                                                 required
                                                 error={errors.answer?.message}

@@ -171,7 +171,6 @@ const DataRoomForm = ({
                                         count={!readOnly}
                                     />
 
-
                                     {showPotShowFlag && (
                                         <FormField.Radio
                                             label="표출여부"

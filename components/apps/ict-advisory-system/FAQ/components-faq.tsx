@@ -18,6 +18,10 @@ import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/d
 import { DataTableColumn } from 'mantine-datatable';
 import CheckModal from '@/components/common/modal/check-modal';
 import LoadingDialog from '@/components/common/form/Loading';
+import { CreateCmsFaqRequestDTO, UpdateCmsFaqRequestDTO, CreateCmsFaqSchema, UpdateCmsFaqSchema } from '@/types/apps/ict-advisory-system/FAQ/schema';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -29,6 +33,14 @@ const defaultFormData = {
     updater: '',
     createdDate: '',
     updatedDate: '',
+};
+    
+const defaultFilters = {
+    keyword: '',
+};
+
+let fixedFilters = {
+    keyword: '',
 };
 
 const FAQListTable = () => {
@@ -42,10 +54,9 @@ const FAQListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [search, setSearch] = useState('');
     const [modal, setModal] = useState(false);
-    const [isEditMode, setIsEditMode] = useState(false);
+    const [isEdit, setIsEdit] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [formData, setFormData] = useState(defaultFormData);
-    const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState({
         keyword: '',
     });
@@ -55,14 +66,35 @@ const FAQListTable = () => {
     const [isLoading, setIsLoading] = useState(false);
     
     const [isBoardId, setIsBoardId] = useState(0);
-    
-    const defaultFilters = {
-        keyword: '',
-    };
 
-    let fixedFilters = {
-        keyword: '',
-    };
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateCmsFaqRequestDTO | UpdateCmsFaqRequestDTO>({
+        resolver: zodResolver(isEdit ? (UpdateCmsFaqSchema as any) : (CreateCmsFaqSchema as any)),
+        defaultValues: {
+            ...defaultFormData,
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const onSubmit = handleSubmit(
+        async (data) => {
+            if (isEdit) {
+                setIsUpdateCheckModal(true);
+            } else {
+                setIsCreateCheckModal(true);
+            }
+        },
+        (errors) => {
+            console.log('errors', errors);
+            console.log('formData', formData);
+        }
+    );
+
 
     const fetchFAQsdata = async () => {
         let reqDTO = {
@@ -86,6 +118,7 @@ const FAQListTable = () => {
         try {
             const response = await postGetFAQ(reqDTO);
             setFormData(response);
+            reset(response);
         } catch (error) {
             setFormData(defaultFormData);
             console.log('Error fetching FAQ:', error);
@@ -98,14 +131,14 @@ const FAQListTable = () => {
     }, [page, pageSize]);
 
     const handleRegisterClick = () => {
-        setIsEditMode(false);
+        setIsEdit(false);
         setModal(true);
         setFormData(defaultFormData);
         setSelectedDate(new Date());
     };
 
     const handleRowClick = (rowData: FAQs) => {
-        setIsEditMode(true);
+        setIsEdit(true);
         fetchFAQdata(rowData);
         setSelectedDate(new Date(rowData.createdDate));
     };
@@ -218,8 +251,15 @@ const FAQListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        setResetfilters(true);
         setPage(1);
+    };
+
+    const handleCloseModal = () => {
+        setModal(false);
+        setIsEdit(false);
+        setFormData(defaultFormData);
+        setSelectedDate(new Date());
+        reset(defaultFormData);
     };
 
     const columns = [
@@ -299,7 +339,7 @@ const FAQListTable = () => {
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                    <Dialog as="div" open={modal} onClose={handleCloseModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -323,77 +363,60 @@ const FAQListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={() => setModal(false)} />
-                                        <div className="">
-                                            <ModalTitle title={isEditMode ? `FAQ 수정` : 'FAQ 등록'} />
-                                            <div>
+                                        <ModalCloseButton handleCloseModal={handleCloseModal} />
+                                        <ModalTitle title={isEdit ? `FAQ 수정` : 'FAQ 등록'} />
+                                        <form onSubmit={onSubmit}>
+                                            <FormField.Input
+                                                label="제목"
+                                                id="title"
+                                                value={formData.title}
+                                                maxLength={300}
+                                                onChange={(e) => {
+                                                    setFormData({ ...formData, title: e.target.value });
+                                                    setValue('title', e.target.value);
+                                                }}
+                                                error={errors.title?.message}
+                                            />
+
+                                            {isEdit && (
                                                 <FormField.Input
-                                                    label="제목"
-                                                    id="title"
-                                                    value={formData.title}
-                                                    maxLength={300}
-                                                    // placeholder="FAQ 질문 입력 (입력폼)"
-                                                    onChange={(e) => {
-                                                        setFormData({ ...formData, title: e.target.value });
-                                                    }}
-                                                    // readOnly={isEditMode}
-                                                    // count={!isEditMode}
+                                                    label="작성자"
+                                                    id="updater"
+                                                    value={formData.updater}
+                                                    onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
+                                                    readOnly={isEdit}
+                                                    count={!isEdit}
                                                 />
+                                            )}
 
-                                                {isEditMode && (
-                                                    <FormField.Input
-                                                        label="작성자"
-                                                        id="updater"
-                                                        value={formData.updater}
-                                                        // maxLength={100}
-                                                        // placeholder="관리자"
-                                                        onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
-                                                        readOnly={isEditMode}
-                                                        count={!isEditMode}
-                                                    />
-                                                )}
+                                            <FormField.DatePicker
+                                                label="등록일"
+                                                value={selectedDate ? selectedDate.toISOString() : ''}
+                                                onChange={(dateString) => {
+                                                    setSelectedDate(new Date(dateString));
+                                                }}
+                                            />
 
-                                                <FormField.DatePicker
-                                                    label="등록일"
-                                                    value={selectedDate ? selectedDate.toISOString() : ''}
-                                                    onChange={(dateString) => setSelectedDate(new Date(dateString))}
-                                                />
+                                            <FormField.WebEditor
+                                                label="내용"
+                                                id="content"
+                                                site="cnsut"
+                                                value={formData.content || ''}
+                                                editorConfig={{
+                                                    id: 'content',
+                                                    initData: formData.content || '',
+                                                }}
+                                                error={errors.content?.message}
+                                            />
 
-                                                <FormField.WebEditor
-                                                    label="내용"
-                                                    id="content"
-                                                    site="cnsut"
-                                                    value={formData.content || ''}
-                                                    editorConfig={{
-                                                        id: 'content',
-                                                        initData: formData.content || '',
-                                                    }}
-                                                    // required
-                                                />
-{/* 
-                                                <FormField.TextArea
-                                                    label="내용"
-                                                    id="content"
-                                                    value={formData.content || ''}
-                                                    maxLength={300}
-                                                    onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                                                    placeholder="공지 직접입력 시 사용, 웹 에디터"
-                                                /> */}
-
-                                                {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                                <button type="button" className="btn btn-primary text-nowrap text-white">
-                                                    첨부파일 업로드
-                                                </button> */}
-
-                                                <div className="mt-6 flex items-center justify-end gap-2">
-                                                    <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
-                                                    {isEditMode ? 
-                                                        <UpdateFormButton type="button" onClick={() => setIsUpdateCheckModal(true)} /> : 
-                                                        <CreateFormButton type="button" onClick={() => setIsCreateCheckModal(true)} />
-                                                    }
-                                                </div>
+                                            <div className="mt-6 flex items-center justify-end gap-2">
+                                                <ListFormButton type="button" text="목록" onClick={handleCloseModal} />
+                                                {isEdit ? 
+                                                    <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} /> : 
+                                                    <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
+                                                }
                                             </div>
-                                        </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

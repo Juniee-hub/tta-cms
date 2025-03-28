@@ -740,17 +740,19 @@ const TermsConditionsManagerTab = () => {
                                                 )}
                                             </div>
 
-                                            <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
-
-                                            <DataTableWrapper
-                                                data={pastPoliciesData}
-                                                columns={PastVersion_columns}
-                                                pageSize={pageSize}
-                                                page={pastPage}
-                                                onPageChange={setPastPage}
-                                                totalRecords={pastTotalRecords}
-                                            />
                                         </form>
+
+                                        <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
+
+                                        <DataTableWrapper
+                                            data={pastPoliciesData}
+                                            columns={PastVersion_columns}
+                                            pageSize={pageSize}
+                                            page={pastPage}
+                                            onPageChange={setPastPage}
+                                            totalRecords={pastTotalRecords}
+                                        />
+                                        
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
