@@ -218,7 +218,9 @@ export const useApi = () => {
     data: Record<string, any> | FormData,
   ): Promise<{ blob: Blob; fileName: string }> => {
     try {
-        const response = await axiosInstance.post(url, data);
+        const response = await axiosInstance.post(url, data, {
+            responseType: 'blob',
+        });
 
         const contentDisposition = response.headers['content-disposition'];
         let fileName = '';
@@ -231,7 +233,7 @@ export const useApi = () => {
         }
 
         const blob = new Blob([response.data], { 
-            type: 'text/csv;charset=utf-8'
+            type: 'application/octet-stream'
         });
 
         return { blob, fileName };

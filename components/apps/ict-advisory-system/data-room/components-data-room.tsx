@@ -23,6 +23,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import LoadingDialog from '@/components/common/form/Loading';
+import DataRoomForm from '@/components/common/form/data-room/data-room-form';
 
 const menuTabs = [
     {
@@ -726,169 +727,29 @@ const DataRoomListTable = () => {
                 </>
             </div>
 
-            <Transition appear show={modal} as={Fragment}>
-                <Dialog as="div" open={modal} onClose={handleResetForm} className="relative z-50">
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-[black]/60" />
-                    </Transition.Child>
-
-                    <div className="fixed inset-0 overflow-y-auto">
-                        <div className="flex min-h-full items-center justify-center px-4 py-8">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton handleCloseModal={handleResetForm} />
-
-                                    <ModalTitle title={isEditing ? '자료실 수정' : '자료실 등록'} />
-
-                                    <form onSubmit={onSubmit}>
-                                        <FormField.Select
-                                            className="relative z-20"
-                                            label="구분"
-                                            name="mainCate"
-                                            value={formData.mainCate}
-                                            options={mainCodeInfos.map((item) => ({
-                                                label: item.codeNameKr,
-                                                value: item.codeId,
-                                            }))}
-                                            onChange={(selectedOption) => {
-                                                if (selectedOption) {
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        mainCate: Number(selectedOption),
-                                                    }));
-                                                    setValue('mainCate', Number(selectedOption));
-                                                }
-                                            }}
-                                        />
-
-                                        <FormField.Select
-                                            label="세부구분"
-                                            name="subCate"
-                                            value={formData.subCate}
-                                            options={subCodeInfos.map((item) => ({ value: item.codeId, label: item.codeNameKr }))}
-                                            onChange={(selectedOption) => {
-                                                if (selectedOption) {
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        subCate: Number(selectedOption),
-                                                    }));
-                                                    setValue('subCate', Number(selectedOption));
-                                                }
-                                            }}
-                                            required={true}
-                                            error={errors.subCate?.message}
-                                        />
-
-                                        <FormField.DatePicker
-                                            label="발행일"
-                                            value={formData.publishedDate}
-                                            onChange={(date) => setFormData((prev) => ({ ...prev, publishedDate: date }))} 
-                                        />
-
-                                        <FormField.Input
-                                            label="제목"
-                                            name="title"
-                                            // placeholder="제목 입력(입력폼)"
-                                            value={formData.title}
-                                            onChange={(e) => {
-                                                setFormData((prev) => ({ ...prev, title: e.target.value }));
-                                                setValue('title', e.target.value);
-                                            }}
-                                            error={errors.title?.message}
-                                            required={true}
-                                            maxLength={300}
-                                        />
-
-                                        {formData.mainCate === 366 ? (
-                                            <FormField.Input
-                                                label="링크"
-                                                name="content"
-                                                value={formData.content}
-                                                onChange={(e) => {
-                                                    setFormData({ ...formData, content: e.target.value });
-                                                    setValue('content', e.target.value);
-                                                }}
-                                                required
-                                                error={errors.content?.message}
-                                            />
-                                        ) : (
-                                            <FormField.WebEditor
-                                                label="내용"
-                                                name="content"
-                                                site="portal"
-                                                value={formData.content || ''}
-                                                editorConfig={{
-                                                    id: 'content',
-                                                    initData: formData.content || '',
-                                                }}
-                                                required
-                                                error={errors.content?.message}
-                                            />
-                                        )}
-
-                                        <FormField.FileAttachmentForm
-                                            files={attachedFiles}
-                                            setFiles={setAttachedFiles}
-                                            // setActiveDeleteFile={setActiveDeleteFile}
-                                            // handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                            // error={errors.files}
-                                            required={false}
-                                            readOnly={false}
-                                        />
-
-                                        <FormField.FileAttachmentForm
-                                            label="이미지등록"
-                                            files={imageFiles}
-                                            setFiles={setImageFiles}
-                                            // setActiveDeleteFile={setActiveDeleteFile}
-                                            // handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                            // error={errors.imageInfos}
-                                        />
-
-                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
-                                            <div className="gap-5 sm:flex md:gap-9">
-                                                <div className="flex w-24 shrink-0 items-center text-nowrap font-medium sm:w-20">다운로드여부</div>
-                                                <label className="flex cursor-pointer items-center">
-                                                    <input
-                                                        type="checkbox"
-                                                        className="form-checkbox hover:border-tta-bg/primary"
-                                                        checked={formData.downloadFlag === 'Y'}
-                                                        onChange={(e) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                downloadFlag: e.target.checked ? 'Y' : 'N',
-                                                            }));
-                                                        }}
-                                                    />
-                                                    <span className="ml-2 font-normal">다운로드 허용</span>
-                                                </label>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-4 flex items-center justify-end gap-2">
-                                            <ListFormButton type="button" text="취소" onClick={handleResetForm} />
-
-                                            {isEditing ? (
-                                                <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
-                                            ) : (
-                                                <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
-                                            )}
-                                        </div>
-                                    </form>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
+            <DataRoomForm
+                modal={modal}
+                formData={formData}
+                setFormData={setFormData}
+                isEdit={isEditing}
+                handleReset={handleResetForm}
+                onSubmit={onSubmit}
+                setValue={setValue}
+                errors={errors}
+                files={attachedFiles}
+                setFiles={setAttachedFiles}
+                imageFiles={imageFiles}
+                setImageFiles={setImageFiles}
+                showMainCategory={true}
+                showSubCategory={true}
+                mainCodeInfos={mainCodeInfos}
+                subCodeInfos={subCodeInfos}
+                showDownloadFlag={true}
+                readOnly={false}
+                showPotShowFlag={false}
+                siteCodeId={4}
+                webEditorParameterName="content"
+            />
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={fetchCreateRepository} type="create" />
 

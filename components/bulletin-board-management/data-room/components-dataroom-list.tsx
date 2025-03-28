@@ -119,11 +119,16 @@ const ComponentsDataRoomList = () => {
             width: 100,
             render: (row: NoticeSiteShow) => (
                 <div className="flex justify-center">
-                    <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} />
+                    {/* <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} disabled={true}/> */}
+                    <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => tempToolTip()} />
                 </div>
             ),
         },
     ] as DataTableColumn<NoticeSiteShow>[];
+
+    const tempToolTip = () => {
+        alert("관리 부분은 API 개발/수정 후 기능 추가 예정입니다.");
+    };
 
     return (
         <div className="panel mt-0">

@@ -22,6 +22,7 @@ import { CreateBoardRequest, DeleteBoardRequest, UpdateBoardRequest } from '@/ty
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useRouter } from 'next/navigation';
+import DataRoomForm from '@/components/common/form/data-room/data-room-form';
 
 type SiteProp = {
     siteCodeId: number;
@@ -85,9 +86,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [openModal, setOpenModal] = useState(false);
 
     const [files, setFiles] = useState<File[]>([]);
+    const [imageFiles, setImageFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-
     const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
 
     const [resetfilters, setResetfilters] = useState(false);
@@ -139,10 +140,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
-                        
-            if (response.content && response.content.length > 0 && tempActiveFlag === 'N') {
-                await tempActiveFlagChecker(response.content[0].boardId);
-            }
 
         } catch (error) {
             console.log('Error fetching board data:', error);
@@ -164,11 +161,16 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
             setValue('title', response.title);
             // setValue('content', response.content);
+            
+            if (response.imageFiles && response.imageFiles.length > 0) {
+                setImageFiles(response.imageFiles);
+            }
 
             setIsEdit(true);
             setOpenModal(true);
         } catch (error) {
             console.log('Error fetching board details:', error);
+            tempToolTip();
         }
     };
 
@@ -401,7 +403,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             }}
                         />
                     )}
-                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} disabled={tempActiveFlag === 'N'} />
+                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
                 </div>
             ),
         },
@@ -411,33 +413,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         setValue('files', files);
     }, [files, setValue]);
 
-
-
-
-    const [tempActiveFlag, setTempActiveFlag] = useState<string>('N');
-    useEffect(() => {
-        if (siteCodeId === 2) {
-            setTempActiveFlag('Y');
-        }
-    }, []);
-
-    const tempActiveFlagChecker = async (boardId: number) => {
-        const request = {
-            boardId: boardId,
-            siteCodeId: siteCodeId,
-            boardType: 15,
-            faqClass: null,
-        };
-
-        try {
-            await postGetBoard(request);
-            setTempActiveFlag('Y');
-        } catch (error) {
-            console.log('Error fetching board details:', error);
-        }
-    }
-
-
+    const tempToolTip = () => {
+        alert("관리 부분은 API 개발/수정 후 기능 추가 예정입니다.");
+    };
 
     return (
         <div className="panel mt-0">
@@ -445,7 +423,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             additionalComponent={
                 <div className="flex gap-2">
                     <PreviouslyButton text="이전으로" onClick={handleBack} />
-                    <RegisterButton onClick={openRegisterForm} />
+                    {siteCodeId === 2 && <RegisterButton onClick={openRegisterForm} />}
                 </div>
             }>
                 <SearchConditionFilter
@@ -465,91 +443,26 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-            <Transition appear show={openModal} as={Fragment}>
-                <Dialog as="div" open={openModal} onClose={handleReset} className="relative z-50">
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-[black]/60" />
-                    </Transition.Child>
-
-                    <div className="fixed inset-0 overflow-y-auto">
-                        <div className="flex min-h-full items-center justify-center px-4 py-8">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <ModalCloseButton handleCloseModal={handleReset} />
-                                    <ModalTitle title={`자료실 ${isEdit ? '수정' : '등록'}`} />
-
-                                    <form onSubmit={onSubmit}>
-                                        <FormField.Input
-                                            label="제목"
-                                            name="title"
-                                            value={formData.title || ''}
-                                            onChange={(e) => {
-                                                setValue('title', e.target.value);
-                                                setFormData({ ...formData, title: e.target.value });
-                                            }}
-                                            error={errors.title?.message}
-                                            required
-                                            maxLength={300}
-                                        />
-
-                                        <FormField.Radio
-                                            label="표출여부"
-                                            name="potShowFlag"
-                                            options={[
-                                                { label: '표출', value: 'Y' },
-                                                { label: '미표출', value: 'N' },
-                                            ]}
-                                            value={formData.potShowFlag}
-                                            onChange={(value) => setFormData({ ...formData, potShowFlag: value })}
-                                            required
-                                        />
-
-                                        <FormField.WebEditor
-                                            label="내용"
-                                            name="content"
-                                            site="portal"
-                                            value={formData.content || ''}
-                                            editorConfig={{
-                                                id: 'content',
-                                                initData: formData.content || '',
-                                            }}
-                                            required
-                                            error={errors.content?.message}
-                                        />
-
-                                        <FormField.FileAttachmentForm
-                                            files={files}
-                                            setFiles={setFiles}
-                                            activeDeleteFile={activeDeleteFile}
-                                            setActiveDeleteFile={setActiveDeleteFile}
-                                            handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                            error={errors.files?.message}
-                                            required={true}
-                                        />
-
-                                        <div className="mt-8 flex items-center justify-end gap-2">
-                                            <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit ? (
-                                                <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
-                                            ) : (
-                                                <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })} />
-                                            )}
-                                        </div>
-                                    </form>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
+            <DataRoomForm
+                modal={openModal}
+                formData={formData}
+                setFormData={setFormData}
+                isEdit={isEdit}
+                handleReset={handleReset}
+                onSubmit={onSubmit}
+                setValue={setValue}
+                errors={errors}
+                files={files}
+                setFiles={setFiles}
+                imageFiles={imageFiles}
+                setImageFiles={setImageFiles}
+                activeDeleteFile={activeDeleteFile}
+                setActiveDeleteFile={setActiveDeleteFile}
+                handleSetFileDeleteIds={handleSetFileDeleteIds}
+                readOnly={siteCodeId !== 2}
+                siteCodeId={siteCodeId}
+                webEditorParameterName="content"
+            />
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />

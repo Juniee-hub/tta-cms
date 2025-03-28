@@ -458,7 +458,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                     additionalComponent={
                         <div className="flex gap-2">
                             <PreviouslyButton text="이전으로" onClick={handleBack} />
-                            <RegisterButton onClick={openRegisterForm} />
+                            {siteCodeId === 2 && <RegisterButton onClick={openRegisterForm} />}
                         </div>
                     }>
                     <SearchConditionFilter

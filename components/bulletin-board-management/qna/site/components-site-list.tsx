@@ -132,11 +132,6 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
             const response = await postGetBoards(request, page - 1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
-            
-            if (response.content && response.content.length > 0 && tempActiveFlag === 'N') {
-                await tempActiveFlagChecker(response.content[0].boardId);
-            }
-
         } catch (error) {
             console.log('Error fetching board data:', error);
         }
@@ -165,8 +160,6 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
             const answer = answersResponse.find((answer) => answer.answerId === Math.max(...answersResponse.map((a) => a.answerId)));
             setValue('answer', answer?.answer || '');
 
-            // console.log(answersResponse);
-
             if (boardDetails && answersResponse.length > 0) {
                 setFormData({
                     ...defaultParams,
@@ -184,7 +177,12 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                 });
                 setIsEdit(false);
             }
-            setOpenModal(true);
+            
+            if (!boardDetails) {
+                tempToolTip();
+            } else {
+                setOpenModal(true);
+            }
         } catch (error) {
             console.log('Error fetching data:', error);
         }
@@ -401,7 +399,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
 
                     {siteCodeId !== 2 && (
                         <>
-                            <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} disabled={tempActiveFlag === "N"} />
+                            <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
                         </>
                     )}
                 </div>
@@ -424,34 +422,9 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
         // },
     ] as any;
 
-
-    
-
-    const [tempActiveFlag, setTempActiveFlag] = useState<string>('N');
-    useEffect(() => {
-        if (siteCodeId === 2) {
-            setTempActiveFlag('Y');
-        }
-    }, []);
-
-    const tempActiveFlagChecker = async (boardId: number) => {
-        const request = {
-            boardId: boardId,
-            siteCodeId: siteCodeId,
-            boardType: 14,
-            faqClass: null,
-        };
-
-        try {
-            await postGetBoard(request);
-            setTempActiveFlag('Y');
-        } catch (error) {
-            console.log('Error fetching board details:', error);
-        }
-    }
-
-
-
+    const tempToolTip = () => {
+        alert("관리 부분은 API 개발/수정 후 기능 추가 예정입니다.");
+    };
 
     return (
         <div className="panel mt-0">

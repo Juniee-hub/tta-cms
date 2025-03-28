@@ -485,6 +485,7 @@ export interface GetBoardResponse {
     files: [];
     fileId: number;
     fileName: string;
+    imageFiles: [];
 }
 
 export interface GetBoardsResponse {
