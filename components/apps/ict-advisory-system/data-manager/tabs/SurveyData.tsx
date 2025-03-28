@@ -349,6 +349,7 @@ const SurveyDataTab = () => {
                                         type="button" 
                                         text="엑셀로 다운로드" 
                                         onClick={handleDownloadSurveyResponse}
+                                        disabled={!surveyId}
                                     />
                                 </div>
                             </div>

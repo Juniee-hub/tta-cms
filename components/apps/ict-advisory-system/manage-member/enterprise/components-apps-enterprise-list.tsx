@@ -417,8 +417,9 @@ const EnterpriseListTable = () => {
         {
             accessor: 'title',
             title: '자문주제',
+            width: 350,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-normal break-keep">{row.title as string}</div>,
+            render: (row) => <div className="whitespace-normal break-keep text-left">{row.title as string}</div>,
         },
         {
             accessor: 'name',
@@ -438,7 +439,7 @@ const EnterpriseListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div>
+                <div className="whitespace-pre-wrap break-keep">
                     {row.cnsutDate?.split('~').map((line, index) => (
                         <div key={index}>
                             {line}

@@ -207,7 +207,7 @@ const ExpertListTable = () => {
         };
 
         try {
-            const response = await postGetExpertLog(reqDTO, page - 1, pageSize);
+            const response = await postGetExpertLog(reqDTO, logPage - 1, logPageSize);
             const newContent = response.content.flatMap((item) => (item.cateList.length > 0 ? item.cateList.map((cate) => ({ ...item, cateNm: cate.cateNm })) : [item]));
             setExpertLog(newContent);
             setTotalRecordsLog(response.totalElements);
@@ -540,7 +540,7 @@ const ExpertListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-keep">
+                <div className="whitespace-pre-wrap break-words">
                     <UnderlineButton text={row.name} onClick={() => handleRowClick(row)} />
                 </div>
             ),
@@ -550,21 +550,21 @@ const ExpertListTable = () => {
             title: '아이디',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.username}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.username}</div>,
         },
         {
             accessor: 'currentWorkplace',
             title: '소속',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.currentWorkplace}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.currentWorkplace}</div>,
         },
         {
             accessor: 'position',
             title: '직위',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.position}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.position}</div>,
         },
         {
             accessor: 'cateNm',
@@ -637,31 +637,33 @@ const ExpertListTable = () => {
         {
             accessor: 'cnsutTitle',
             title: '자문주제',
-            // width: 200,
+            width: 350,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-normal break-keep">{row.cnsutTitle}</div>,
+            render: (row) => <div className="whitespace-normal break-keep text-left">{row.cnsutTitle}</div>,
         },
         {
             accessor: 'statusNm',
             title: '진행상태',
-            width: 100,
+            width: 150,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.statusNm}</div>,
         },
         {
             accessor: 'cnsutDate',
             title: '자문일',
             width: 200,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutDate}</div>,
         },
         {
             accessor: 'cateNm',
             title: '구분',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 <div>
                     {row.cateList?.map((item, index) => (
-                        <div key={index}>{item.cateNm}</div>
+                        <div key={index} className="whitespace-pre-wrap break-keep">{item.cateNm}</div>
                     ))}
                 </div>
             ),
