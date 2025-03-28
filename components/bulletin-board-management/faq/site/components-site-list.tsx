@@ -21,6 +21,7 @@ import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useRouter } from 'next/navigation';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
 
 interface FaqListProps {
     siteCodeId: number;
@@ -129,12 +130,12 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
 
         try {
             const response = await postGetBoards(request, page - 1, pageSize);
-            const sortedResponse = response.content.map((data, index) => ({
-                ...data,
-                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
-            }));
-            setRecordsData(sortedResponse);
+            setRecordsData(response.content);
             setTotalRecords(response.totalElements);
+
+            if (response.content && response.content.length > 0 && tempActiveFlag === 'N') {
+                await tempActiveFlagChecker(response.content[0].boardId);
+            }
         } catch (error) {
             console.log('Error fetching board data:', error);
         }
@@ -390,18 +391,48 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton
-                        text="삭제"
-                        onClick={() => {
-                            setSelectedBoardId(row.boardId);
-                            setIsDeleteModalOpen(true);
-                        }}
-                    />
-                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
+                    {siteCodeId === 2 && (
+                        <DeleteButton
+                            text="삭제"
+                            onClick={() => {
+                                setSelectedBoardId(row.boardId);
+                                setIsDeleteModalOpen(true);
+                            }}
+                        />
+                    )}
+                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} disabled={tempActiveFlag === 'N'} />
                 </div>
             ),
         },
     ] as DataTableColumn<GetBoardsItem>[];
+
+
+
+    const [tempActiveFlag, setTempActiveFlag] = useState<string>('N');
+    useEffect(() => {
+        if (siteCodeId === 2) {
+            setTempActiveFlag('Y');
+        }
+    }, []);
+
+    const tempActiveFlagChecker = async (boardId: number) => {
+        const request = {
+            boardId: boardId,
+            siteCodeId: siteCodeId,
+            boardType: 13,
+            faqClass: null,
+        };
+
+        try {
+            await postGetBoard(request);
+            setTempActiveFlag('Y');
+        } catch (error) {
+            console.log('Error fetching board details:', error);
+        }
+    }
+
+
+
 
     return (
         <div className="panel mt-0">
@@ -488,23 +519,24 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             error={errors.question?.message}
                                         />
 
-                                        <FormField.TextArea
+                                        <FormField.WebEditor
                                             label="A 답변"
                                             name="answer"
                                             value={formData.answer || ''}
-                                            onChange={(e) => {
-                                                setValue('answer', e.target.value);
-                                                setFormData({ ...formData, answer: e.target.value });
+                                            setValue={setValue}
+                                            site="portal"
+                                            editorConfig={{
+                                                id: 'answer',
+                                                initData: formData.answer,
                                             }}
                                             required
                                             error={errors.answer?.message}
-                                            maxLength={1300}
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit && <UpdateFormButton text="수정" type="submit" />}
-                                            {!isEdit && <CreateFormButton text="등록" type="submit" />}
+                                            {isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/> : 
+                                                <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/>}
                                         </div>
                                     </form>
                                 </Dialog.Panel>

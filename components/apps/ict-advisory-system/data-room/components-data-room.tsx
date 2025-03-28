@@ -368,8 +368,8 @@ const DataRoomListTable = () => {
 
     const handleCreateClick = () => {
         setIsEditing(false);
-        setModal(true);
         handleResetForm();
+        setModal(true);
     };
 
     // 등록 및 수정
@@ -787,7 +787,11 @@ const DataRoomListTable = () => {
                                             error={errors.subCate?.message}
                                         />
 
-                                        <FormField.DatePicker label="발행일" value={formData.publishedDate} onChange={(date) => setFormData((prev) => ({ ...prev, publishedDate: date }))} />
+                                        <FormField.DatePicker
+                                            label="발행일"
+                                            value={formData.publishedDate}
+                                            onChange={(date) => setFormData((prev) => ({ ...prev, publishedDate: date }))} 
+                                        />
 
                                         <FormField.Input
                                             label="제목"

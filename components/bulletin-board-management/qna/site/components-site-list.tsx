@@ -17,6 +17,8 @@ import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useRouter } from 'next/navigation';
+import { handleUpdateContent } from '@/components/common/validation/web-editor';
+
 interface QnAListProps {
     siteCodeId: number;
     title: string;
@@ -128,13 +130,13 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
 
         try {
             const response = await postGetBoards(request, page - 1, pageSize);
-            const sortedResponse = response.content.map((data, index) => ({
-                ...data,
-                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
-            }));
-
-            setRecordsData(sortedResponse);
+            setRecordsData(response.content);
             setTotalRecords(response.totalElements);
+            
+            if (response.content && response.content.length > 0 && tempActiveFlag === 'N') {
+                await tempActiveFlagChecker(response.content[0].boardId);
+            }
+
         } catch (error) {
             console.log('Error fetching board data:', error);
         }
@@ -382,16 +384,26 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton
-                        text="삭제"
-                        onClick={() => {
-                            setSelectedBoardId(row.boardId);
-                            setIsDeleteModalOpen(true);
-                        }}
-                    />
-                    {row.processStatus === '답변완료' ? 
-                        <EditButton text="답변확인" onClick={() => handleClickEditButton(row.boardId)} /> : 
-                        <EditButton text="답변등록" onClick={() => handleClickEditButton(row.boardId)} />}
+                    {siteCodeId === 2 && (
+                        <>
+                            <DeleteButton
+                                text="삭제"
+                                onClick={() => {
+                                    setSelectedBoardId(row.boardId);
+                                    setIsDeleteModalOpen(true);
+                                }}
+                            />
+                            {row.processStatus === '답변완료' ? 
+                                <EditButton text="답변확인" onClick={() => handleClickEditButton(row.boardId)} /> : 
+                                <EditButton text="답변등록" onClick={() => handleClickEditButton(row.boardId)} />}
+                        </>
+                    )}
+
+                    {siteCodeId !== 2 && (
+                        <>
+                            <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} disabled={tempActiveFlag === "N"} />
+                        </>
+                    )}
                 </div>
             ),
         },
@@ -411,6 +423,35 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
         //     ),
         // },
     ] as any;
+
+
+    
+
+    const [tempActiveFlag, setTempActiveFlag] = useState<string>('N');
+    useEffect(() => {
+        if (siteCodeId === 2) {
+            setTempActiveFlag('Y');
+        }
+    }, []);
+
+    const tempActiveFlagChecker = async (boardId: number) => {
+        const request = {
+            boardId: boardId,
+            siteCodeId: siteCodeId,
+            boardType: 14,
+            faqClass: null,
+        };
+
+        try {
+            await postGetBoard(request);
+            setTempActiveFlag('Y');
+        } catch (error) {
+            console.log('Error fetching board details:', error);
+        }
+    }
+
+
+
 
     return (
         <div className="panel mt-0">
@@ -490,7 +531,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                             count={false}
                                         />
 
-                                        <FormField.TextArea
+                                        {/* <FormField.TextArea
                                             label="A 답변"
                                             id="answer"
                                             value={formData.answer}
@@ -507,6 +548,22 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                             error={errors.answer?.message}
                                             disabled={isEdit}
                                             readOnly={isEdit}
+                                        /> */}
+
+                                        <FormField.WebEditor
+                                            label="A 답변"
+                                            name="answer"
+                                            value={formData.answer || ''}
+                                            placeholder="답변을 입력해주세요"
+                                            setValue={setValue}
+                                            site="portal"
+                                            editorConfig={{
+                                                id: 'answer',
+                                                initData: formData.answer,
+                                            }}
+                                            required
+                                            readOnly={isEdit}
+                                            error={errors.answer?.message}
                                         />
 
                                         <FormField.FileAttachmentForm
@@ -521,7 +578,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
                                             {/* {isEdit && <UpdateFormButton text="답변수정" type="submit" />} */}
-                                            {!isEdit && <CreateFormButton text="답변등록" type="submit" />}
+                                            {!isEdit && <CreateFormButton text="답변등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/>}
                                         </div>
                                     </form>
                                 </Dialog.Panel>

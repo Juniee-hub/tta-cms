@@ -1,6 +1,5 @@
 'use client';
 
-import IconPdf from '@/components/icon/icon-pdf';
 import { Fragment, useEffect, useState } from 'react';
 import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem } from '@/types/portals/types';
@@ -126,13 +125,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
         try {
             const response = await postGetBoards(requestData, page - 1, pageSize);
-            const sortedResponse = response.content.map((data, index) => ({
-                ...data,
-                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
-            }));
 
-            setRecordsData(sortedResponse);
+            setRecordsData(response.content);
             setTotalRecords(response.totalElements);
+
+            if (response.content && response.content.length > 0 && tempActiveFlag === 'N') {
+                await tempActiveFlagChecker(response.content[0].boardId)
+            }
+
         } catch (error) {
             console.log('Error fetching board data:', error);
         }
@@ -173,7 +173,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             content: formData.content,
             faqClass: null,
             processStatus: null,
-            activeFlag: 'Y',
+            // activeFlag: 'Y',
         };
 
         try {
@@ -404,14 +404,16 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton
-                        text="삭제"
-                        onClick={() => {
-                            setSelectedBoardId(row.boardId);
-                            setIsDeleteModalOpen(true);
-                        }}
-                    />
-                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
+                    {siteCodeId === 2 && (
+                        <DeleteButton
+                            text="삭제"
+                            onClick={() => {
+                                setSelectedBoardId(row.boardId);
+                                setIsDeleteModalOpen(true);
+                            }}
+                        />
+                    )}
+                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} disabled={tempActiveFlag === 'N'}/>
                 </div>
             ),
         },
@@ -420,6 +422,34 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     useEffect(() => {
         setValue('files', files);
     }, [files, setValue]);
+
+
+
+
+    const [tempActiveFlag, setTempActiveFlag] = useState<string>('N');
+    useEffect(() => {
+        if (siteCodeId === 2) {
+            setTempActiveFlag('Y');
+        }
+    }, []);
+
+    const tempActiveFlagChecker = async (boardId: number) => {
+        const request = {
+            boardId: boardId,
+            siteCodeId: siteCodeId,
+            boardType: 12,
+            faqClass: null,
+        };
+
+        try {
+            await postGetBoard(request);
+            setTempActiveFlag('Y');
+        } catch (error) {
+            console.log('Error fetching board details:', error);
+        }
+    }
+
+
 
     return (
         <div className="panel mt-0">
