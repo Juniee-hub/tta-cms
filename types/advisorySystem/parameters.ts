@@ -296,7 +296,7 @@ export interface UpdateMainCateRequestDTO {
 }
 
 export interface CreateMainCateRequestDTO {
-    techCateCodeId: number;
+    // techCateCodeId: number;
     codeNameKr: string;
     activeFlag: string;
 }
@@ -312,7 +312,7 @@ export interface UpdateSubCateRequestDTO {
 }
 
 export interface CreateSubCateRequestDTO {
-    mainCateCodeId: number;
+    // mainCateCodeId: number;
     codeNameKr: string;
     activeFlag: string;
 }
