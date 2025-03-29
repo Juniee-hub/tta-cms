@@ -500,6 +500,8 @@ const AppConsultManagerListTable = () => {
         
         // setIsApproveConsultModalOpen(true);
         setIsApproveConsultManagerModalOpen(true);
+    }, (error) => {
+        console.log('error', error);
     });
 
     const onSubmitSchedule = handleSubmitSchedule((data) => {
@@ -508,15 +510,17 @@ const AppConsultManagerListTable = () => {
         } else {
             setIsCreateScheduleModalOpen(true);
         }
+    }, (error) => {
+        console.log('error', error);
     });
 
     const column_recognized_experts = [
         {
             accessor: 'expertName',
             title: '전문가 이름',
-            width: 150,
+            width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
         },
         {
             accessor: 'techMainCateList',
@@ -548,9 +552,9 @@ const AppConsultManagerListTable = () => {
         {
             accessor: 'expertName',
             title: '전문가 이름',
-            width: 150,
+            width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
         },
         {
             accessor: 'mainCateList',
@@ -1052,6 +1056,7 @@ const AppConsultManagerListTable = () => {
 
     const handleInitCnsutScheduleRequest = (cnsutId: number = 0) => {
         setCnsutScheduleRequest(defaultScheduleReq);
+        resetSchedule(defaultScheduleReq);
     };
 
     const handleCreateCnsutMng = async () => {
@@ -2129,6 +2134,20 @@ const AppConsultManagerListTable = () => {
                                                     <ErrorMessage message={errorsSchedule.expertId?.message} />
                                                 </div>
                                             </div>
+
+                                            <FormField.Radio
+                                                label="표출여부"
+                                                name="potShowFlag"
+                                                value={cnsutScheduleRequest.potShowFlag as "Y" | "N"}
+                                                options={[
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
+                                                ]}
+                                                onChange={(value) => {
+                                                    setCnsutScheduleRequest({ ...cnsutScheduleRequest, potShowFlag: value })
+                                                    setValueSchedule('potShowFlag', value)
+                                                }}
+                                            />
 
                                             <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />

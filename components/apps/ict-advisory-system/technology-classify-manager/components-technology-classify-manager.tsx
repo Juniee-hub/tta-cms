@@ -947,7 +947,8 @@ const TechnologyClassifyManagerListTable = () => {
         const parsedDate = new Date(value);
         if (isNaN(parsedDate.getTime())) return;
 
-        const formattedDate = parsedDate.toISOString().replace('.000Z', '');
+        // const formattedDate = parsedDate.toISOString().replace('.000Z', '');
+        const formattedDate = parsedDate.toISOString().split('T')[0];
 
         let startDate = '';
         let endDate = '';
@@ -959,6 +960,10 @@ const TechnologyClassifyManagerListTable = () => {
             startDate = createCodeRequest?.startDate.split('T')[0] || '';
             endDate = createCodeRequest?.endDate.split('T')[0] || '';
         }
+
+        console.log('startDate', new Date(startDate));
+        console.log('endDate', new Date(endDate));
+        console.log('formattedDate', new Date(formattedDate));
 
         if (field === 'startDate' && new Date(formattedDate) > new Date(endDate)) {
             if (isEdit) {
@@ -974,8 +979,8 @@ const TechnologyClassifyManagerListTable = () => {
                     endDate: '',
                 });
             }
-            // setValue('endDate', '');
-            // setValue('startDate', formattedDate.split('T')[0]);
+            setValue('endDate', '');
+            setValue('startDate', formattedDate.split('T')[0]);
         } else if (field === 'endDate' && new Date(formattedDate) < new Date(startDate)) {
             if (isEdit) {
                 setUpdateCodeRequest({
@@ -990,24 +995,24 @@ const TechnologyClassifyManagerListTable = () => {
                     endDate: formattedDate.split('T')[0],
                 });
             }
-            // setValue('startDate', '');
-            // setValue('endDate', formattedDate.split('T')[0]);
+            setValue('startDate', '');
+            setValue('endDate', formattedDate.split('T')[0]);
         } else {
             if (isEdit) {
                 setUpdateCodeRequest({
                     ...updateCodeRequest,
-                    [field]: formattedDate,
+                    [field]: formattedDate.split('T')[0],
                 });
             } else {
                 setCreateCodeRequest({
                     ...createCodeRequest,
-                    [field]: formattedDate,
+                    [field]: formattedDate.split('T')[0],
                 });
             }
             if (field === 'startDate') {
-                // setValue('startDate', formattedDate.split('T')[0]);
+                setValue('startDate', formattedDate.split('T')[0]);
             } else if (field === 'endDate') {
-                // setValue('endDate', formattedDate.split('T')[0]);
+                setValue('endDate', formattedDate.split('T')[0]);
             }
         }
     };
@@ -1180,6 +1185,11 @@ const TechnologyClassifyManagerListTable = () => {
                                                         onStartDateChange={(value) => handleDateChange(value, 'startDate')}
                                                         onEndDateChange={(value) => handleDateChange(value, 'endDate')}
                                                         required
+                                                        error={[
+                                                            errors.startDate?.message ? errors.startDate?.message : '',
+                                                            errors.startDate?.message ? ' ' : '',
+                                                            errors.endDate?.message ? errors.endDate?.message : '',
+                                                        ].filter(Boolean).join(' ')}
                                                     />
 
                                                     <FormField.Radio

@@ -314,6 +314,14 @@ export default function CodeManagerListTable() {
         );
     };
 
+    const handleCloseRegisterModal = () => {
+        setIsRegisterModalOpen(false);
+        setIsCreateModalOpen(false);
+        setTimeout(() => {
+            setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId });
+        }, 200);
+    };
+
     return (
         <div className="panel mt-0">
             <>
@@ -400,7 +408,7 @@ export default function CodeManagerListTable() {
                 </div>
 
                 <Transition appear show={isRegisterModalOpen} as={Fragment}>
-                    <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
+                    <Dialog as="div" open={isRegisterModalOpen} onClose={handleCloseRegisterModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -451,7 +459,7 @@ export default function CodeManagerListTable() {
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" text="목록" onClick={() => {}} />
+                                                <ListFormButton type="button" text="목록" onClick={handleCloseRegisterModal} />
                                                 <CreateFormButton
                                                     type="button"
                                                     text="등록"

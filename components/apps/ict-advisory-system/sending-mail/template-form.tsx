@@ -270,7 +270,9 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
                                         
                                         <ModalTitle title="메일 템플릿 관리" />
                                         
-                                        <RegisterButton onClick={handleCreateModal} />
+                                        <div className="mb-4">
+                                            <RegisterButton onClick={handleCreateModal} />
+                                        </div>
 
                                         <DataTableWrapper columns={columns} data={mailTemplates} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 

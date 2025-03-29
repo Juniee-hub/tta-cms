@@ -58,7 +58,7 @@ const defaultCreateFormData = {
 type ActiveFlagType = 'Y' | 'N';
 
 export default function TreeMenu() {
-    const { postGetCmsMenusAuth, postGetUserMenusAuth, postCreateMenuAuth, postUpdateMenuAuth, postUpdateMenuDisplayOrderAuth, postGetMenuContent } = useApiPortals();
+    const { postGetCmsMenusAuth, postGetUserMenusAuth, postCreateMenuAuth, postUpdateMenuAuth, postUpdateMenuDisplayOrderAuth, postGetMenuContent, postDeleteMenuAuth } = useApiPortals();
 
     const [cmsMenuData, setCmsMenuData] = useState<CMS_Menu[]>([]);
     const [userMenuData, setUserMenuData] = useState<User_Menu[]>([]);
@@ -356,7 +356,7 @@ export default function TreeMenu() {
             };
 
             // API가 존재한다고 가정
-            // const response = await postDeleteMenuAuth(payload);
+            const response = await postDeleteMenuAuth(payload);
             console.log('Delete payload:', payload);
             fetchMenuData();
         } catch (error) {

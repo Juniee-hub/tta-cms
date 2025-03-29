@@ -1447,7 +1447,7 @@ const AppConsultResultManagerListTable = () => {
                                                                             <div className={`mt-4 flex items-center justify-end gap-2`}>
                                                                                 <ListFormButton type="button" text="닫기" onClick={() => handleCloseSurvey()} />
                                                                                 <SecondaryFormButton type="button" text="설문내용 다운로드" onClick={() => setModal2(false)} />
-                                                                                <SecondaryFormButton type="button" text="인쇄" onClick={() => setModal2(false)} />
+                                                                                <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                                             </div>
                                                                         </>
                                                                     </Dialog.Panel>

@@ -497,7 +497,10 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                             <FormField.DatePicker
                                                 label="발행일"
                                                 value={params.publishedDate || ''}
-                                                onChange={(value: string) => setParams((prev) => ({ ...prev, publishedDate: value }))}
+                                                onChange={(value: string) => {
+                                                    setParams((prev) => ({ ...prev, publishedDate: value }));
+                                                    setValue('publishedDate', value);
+                                                }}
                                                 error={errors.publishedDate?.message}
                                                 required={true}
                                                 format="Y-m-d"

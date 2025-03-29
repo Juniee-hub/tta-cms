@@ -259,10 +259,12 @@ const ServeyManagerListTable = () => {
             width: 100,
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
-                    <div className={`${row.activeFlag === 'Y' ? 'cursor-not-allowed' : 'cursor-pointer text-blue-600 hover:text-blue-800 '}`} onClick={() => handleSurveyItemOrderDown(row)}>
+                    <div className={`${selectedSurveys?.activeFlag === 'Y' ? 'cursor-not-allowed' : 'cursor-pointer text-blue-600 hover:text-blue-800 '}`} onClick={() => handleSurveyItemOrderDown(row)}>
+                    {/* <div className={`cursor-pointer text-blue-600 hover:text-blue-800}`} onClick={() => handleSurveyItemOrderDown(row)}> */}
                         {'↓' as ReactNode}
                     </div>
-                    <div className={`${row.activeFlag === 'Y' ? 'cursor-not-allowed' : 'cursor-pointer text-blue-600 hover:text-blue-800 '}`} onClick={() => handleSurveyItemOrderUp(row)}>
+                    <div className={`${selectedSurveys?.activeFlag === 'Y' ? 'cursor-not-allowed' : 'cursor-pointer text-blue-600 hover:text-blue-800 '}`} onClick={() => handleSurveyItemOrderUp(row)}>
+                    {/* // <div className={`cursor-pointer text-blue-600 hover:text-blue-800`} onClick={() => handleSurveyItemOrderUp(row)}> */}
                         {'↑' as ReactNode}
                     </div>
                 </div>

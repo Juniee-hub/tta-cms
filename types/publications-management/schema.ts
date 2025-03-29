@@ -21,15 +21,30 @@ export const CreatePublicationSchema = z.object({
 
     year: z.number().min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다'),
 
-    publishedDate: z.string().min(1, '발행일은 필수 입력 항목입니다'),
+    publishedDate: z.string({
+        invalid_type_error: "발행일은 필수 입력 항목입니다",
+        required_error: "발행일은 필수 입력 항목입니다"
+    }).min(1, '발행일은 필수 입력 항목입니다'),
 
-    title: z.string().min(1, '발간물 제목은 필수 입력 항목입니다').max(300, '발간물 제목은 1 ~ 300자 까지 가능합니다'),
+    title: z.string({
+        invalid_type_error: "발간물 제목은 필수 입력 항목입니다",
+        required_error: "발간물 제목은 필수 입력 항목입니다"
+    }).min(1, '발간물 제목은 필수 입력 항목입니다').max(300, '발간물 제목은 1 ~ 300자 까지 가능합니다'),
 
-    writer: z.string().min(1, '저자는 필수 입력 항목입니다').max(100, '저자는 1 ~ 100자 까지 가능합니다'),
+    writer: z.string({
+        invalid_type_error: "저자는 필수 입력 항목입니다",
+        required_error: "저자는 필수 입력 항목입니다"
+    }).min(1, '저자는 필수 입력 항목입니다').max(100, '저자는 1 ~ 100자 까지 가능합니다'),
 
-    department: z.string().min(1, '소속은 필수 입력 항목입니다').max(100, '소속은 1 ~ 100자 까지 가능합니다'),
+    department: z.string({
+        invalid_type_error: "소속은 필수 입력 항목입니다",
+        required_error: "소속은 필수 입력 항목입니다"
+    }).min(1, '소속은 필수 입력 항목입니다').max(100, '소속은 1 ~ 100자 까지 가능합니다'),
 
-    summary: z.string().max(1300, '요약은 1300자 이하만 가능합니다').optional(),
+    summary: z.string({
+        invalid_type_error: "요약은 1300자 이하만 가능합니다",
+        required_error: "요약은 1300자 이하만 가능합니다"
+    }).max(1300, '요약은 1300자 이하만 가능합니다').optional(),
 
     files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
 });
@@ -42,17 +57,35 @@ export const UpdatePublicationSchema = z.object({
         required_error: "발간물 구분은 필수 입력 항목입니다"
     }).min(1, '발간물 구분은 필수 입력 항목입니다').nullable(),
 
-    year: z.number().min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다'),
+    year: z.number({
+        invalid_type_error: "연도는 1 이상이어야 합니다",
+        required_error: "연도는 1 이상이어야 합니다"
+    }).min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다'),
 
-    publishedDate: z.string().min(1, '발행일은 필수 입력 항목입니다'),
+    publishedDate: z.string({
+        invalid_type_error: "발행일은 필수 입력 항목입니다",
+        required_error: "발행일은 필수 입력 항목입니다"
+    }).min(1, '발행일은 필수 입력 항목입니다'),
 
-    title: z.string().min(1, '발간물 제목은 필수 입력 항목입니다').max(300, '발간물 제목은 1 ~ 300자 까지 가능합니다'),
+    title: z.string({
+        invalid_type_error: "발간물 제목은 필수 입력 항목입니다",
+        required_error: "발간물 제목은 필수 입력 항목입니다"
+    }).min(1, '발간물 제목은 필수 입력 항목입니다').max(300, '발간물 제목은 1 ~ 300자 까지 가능합니다'),
 
-    writer: z.string().min(1, '저자는 필수 입력 항목입니다').max(100, '저자는 1 ~ 100자 까지 가능합니다'),
+    writer: z.string({
+        invalid_type_error: "저자는 필수 입력 항목입니다",
+        required_error: "저자는 필수 입력 항목입니다"
+    }).min(1, '저자는 필수 입력 항목입니다').max(100, '저자는 1 ~ 100자 까지 가능합니다'),
 
-    department: z.string().min(1, '소속은 필수 입력 항목입니다').max(100, '소속은 1 ~ 100자 까지 가능합니다'),
+    department: z.string({
+        invalid_type_error: "소속은 필수 입력 항목입니다",
+        required_error: "소속은 필수 입력 항목입니다"
+    }).min(1, '소속은 필수 입력 항목입니다').max(100, '소속은 1 ~ 100자 까지 가능합니다'),
 
-    summary: z.string().max(1300, '요약은 1300자 이하만 가능합니다').optional(),
+    summary: z.string({
+        invalid_type_error: "요약은 1300자 이하만 가능합니다",
+        required_error: "요약은 1300자 이하만 가능합니다"
+    }).max(1300, '요약은 1300자 이하만 가능합니다').optional(),
 
     deleteFileIds: z.array(z.number()).optional(),
 
@@ -89,14 +122,22 @@ export type GetPublicationType = z.infer<typeof GetPublicationSchema>;
 export const CreateCmsVideoSchema = z.object({
     videoType: z.union([z.number(), z.string().min(1, '동영상 분류는 필수 선택 항목입니다').regex(/^\d+$/, '동영상 분류는 필수 선택 항목입니다')]).transform((val) => (val ? Number(val) : undefined)),
 
-    publishedDate: z.string().optional(),
+    publishedDate: z.string({
+        invalid_type_error: "발행일은 필수 입력 항목입니다",
+        required_error: "발행일은 필수 입력 항목입니다"
+    }).optional(),
 
-    title: z.string().min(1, '동영상 제목은 필수 입력 항목입니다').max(300, '동영상 제목은 1 ~ 300자 까지 가능합니다'),
+    title: z.string({
+        invalid_type_error: "동영상 제목은 필수 입력 항목입니다",
+        required_error: "동영상 제목은 필수 입력 항목입니다"
+    }).min(1, '동영상 제목은 필수 입력 항목입니다').max(300, '동영상 제목은 1 ~ 300자 까지 가능합니다'),
 
     activeFlag: z.string().regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
-    url: z
-        .string()
+    url: z.string({
+            invalid_type_error: "동영상 URL은 필수 입력 항목입니다",
+            required_error: "동영상 URL은 필수 입력 항목입니다"
+        })
         .min(1, '동영상 URL은 필수 입력 항목입니다')
         .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
         .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),
@@ -110,14 +151,22 @@ export const UpdateCmsVideoSchema = z.object({
         .optional()
         .transform((val) => (val ? Number(val) : undefined)),
 
-    publishedDate: z.string().optional(),
+    publishedDate: z.string({
+        invalid_type_error: "발행일은 필수 입력 항목입니다",
+        required_error: "발행일은 필수 입력 항목입니다"
+    }).optional(),
 
-    title: z.string().min(1, '동영상 제목은 필수 입력 항목입니다').max(300, '동영상 제목은 1 ~ 300자 까지 가능합니다'),
+    title: z.string({
+        invalid_type_error: "동영상 제목은 필수 입력 항목입니다",
+        required_error: "동영상 제목은 필수 입력 항목입니다"
+    }).min(1, '동영상 제목은 필수 입력 항목입니다').max(300, '동영상 제목은 1 ~ 300자 까지 가능합니다'),
 
     activeFlag: z.string().regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
-    url: z
-        .string()
+    url: z.string({
+        invalid_type_error: "동영상 URL은 필수 입력 항목입니다",
+        required_error: "동영상 URL은 필수 입력 항목입니다"
+    })
         .min(1, '동영상 URL은 필수 입력 항목입니다')
         .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
         .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),

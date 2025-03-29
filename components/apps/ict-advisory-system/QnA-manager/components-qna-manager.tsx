@@ -23,6 +23,7 @@ import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { CreateCmsQnaAnswerRequestDTO, UpdateCmsQnaAnswerRequestDTO, CreateCmsQnaAnswerRequestSchema, UpdateCmsQnaAnswerRequestSchema } from '@/types/apps/ict-advisory-system/QnA-manager/schema';
 import LoadingDialog from '@/components/common/form/Loading';
+import { set } from 'lodash';
 
 interface RegisterFormData {
     boardId: number;
@@ -265,6 +266,8 @@ const QnAManagerListTable = () => {
                 const answer = response.answerList.find((answer) => answer.answerId === Math.max(...response.answerList.map((a) => a.answerId))) || response.answerList.map[response.answerList.length - 1];
 
                 setAnswerData({answer: answer.answer, answerId: answer.answerId, content: answer.answer})
+
+                setIsEdit(true);
             }
             setModal(true);
         } catch (error) {
@@ -292,6 +295,8 @@ const QnAManagerListTable = () => {
     };
 
     const postUpdateQnAanswer = async () => {
+        setIsEdit(false);
+
         const request: UpdateQnARequest = {
             answerId: answerData.answerId,
             answer: answerData.answer,
@@ -326,7 +331,8 @@ const QnAManagerListTable = () => {
     };
 
     const handleRowClick = (rowData: QnAs) => {
-        setIsEdit(true);
+        // setIsEdit(true);
+        setValue('boardId', rowData.boardId);
         fetchQnAData(rowData.boardId);
         registerFormData.boardId = rowData.boardId;
     };

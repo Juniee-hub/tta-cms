@@ -13,14 +13,14 @@ export const CreateCmsScheduleSchema = z.object({
     startTime: z
         .string()
         .min(1, '시작시간에 대한 값은 필수 입력값입니다')
-        .max(6, '시작시간은 6자를 초과할 수 없습니다')
-        .refine((val) => val !== '00:00', { message: '시작시간을 선택해주세요.' }),
+        .max(6, '시작시간은 6자를 초과할 수 없습니다'),
+        // .refine((val) => val !== '00:00', { message: '시작시간을 선택해주세요.' }),
 
     endTime: z
         .string()
         .min(1, '종료시간에 대한 값은 필수 입력값입니다')
-        .max(6, '종료시간은 6자를 초과할 수 없습니다')
-        .refine((val) => val !== '00:00', { message: '종료시간을 선택해주세요.' }),
+        .max(6, '종료시간은 6자를 초과할 수 없습니다'),
+        // .refine((val) => val !== '00:00', { message: '종료시간을 선택해주세요.' }),
 
     launchFlag: z.string().min(1, '점심시간 포함여부는 필수 입력값입니다'),
 
