@@ -90,8 +90,22 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     });
 
     const CreateEntry = async () => {
+
+        const findLastValidLevelId = () => {
+            for (let i = 7; i >= 1; i--) {
+                const levelId = formData[`levelId${i}`];
+                if (levelId !== null) {
+                    return levelId;
+                }
+            }
+            return null;
+        };
+        
+        const lastLevelId = findLastValidLevelId();
+
         const request = {
             ...formData,
+            levelId: lastLevelId ? lastLevelId : formData.levelId,
             levelId1: formData.levelId1 ? formData.levelId1 : null,
             levelId2: formData.levelId2 ? formData.levelId2 : null,
             levelId3: formData.levelId3 ? formData.levelId3 : null,
@@ -149,6 +163,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             switch (level) {
                 case 1:
                     setLevel1DropDown((prev) => [...prev, ...response]);
+                    if (response.length > 0) {
+                        setValue("levelId1", 0);
+                    }
                     // 상위 레벨이 변경되면 하위 레벨 초기화
                     setLevel2DropDown([]);
                     setLevel3DropDown([]);
@@ -159,6 +176,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     break;
                 case 2:
                     setLevel2DropDown((prev) => [...prev, ...response]);
+                    if (response.length > 0) {
+                        setValue("levelId2", 0);
+                    }
                     setLevel3DropDown([]);
                     setLevel4DropDown([]);
                     setLevel5DropDown([]);
@@ -167,6 +187,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     break;
                 case 3:
                     setLevel3DropDown((prev) => [...prev, ...response]);
+                    if (response.length > 0) {
+                        setValue("levelId3", 0);
+                    }
                     setLevel4DropDown([]);
                     setLevel5DropDown([]);
                     setLevel6DropDown([]);
@@ -174,21 +197,33 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     break;
                 case 4:
                     setLevel4DropDown((prev) => [...prev, ...response]);
+                    if (response.length > 0) {
+                        setValue("levelId4", 0);
+                    }
                     setLevel5DropDown([]);
                     setLevel6DropDown([]);
                     setLevel7DropDown([]);
                     break;
                 case 5:
                     setLevel5DropDown((prev) => [...prev, ...response]);
+                    if (response.length > 0) {
+                        setValue("levelId5", 0);
+                    }
                     setLevel6DropDown([]);
                     setLevel7DropDown([]);
                     break;
                 case 6:
                     setLevel6DropDown((prev) => [...prev, ...response]);
+                    if (response.length > 0) {
+                        setValue("levelId6", 0);
+                    }
                     setLevel7DropDown([]);
                     break;
                 case 7:
                     setLevel7DropDown((prev) => [...prev, ...response]);
+                    if (response.length > 0) {
+                        setValue("levelId7", 0);
+                    }
                     break;
             }
         } catch (error) {
@@ -356,6 +391,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     // placeholder="모델 선택"
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-200"
+                                                    required
                                                 />
 
                                                 <FormField.Select
@@ -381,6 +417,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     disabled={!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0}
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-190"
+                                                    required={level1DropDown && level1DropDown?.length !== 0 && modelvalueForRegister !== 0}
                                                 />
 
                                                 <FormField.Select
@@ -406,6 +443,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     disabled={!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-180"
+                                                    required={level2DropDown && level2DropDown?.length !== 0 && level1Value !== (0 || null)}
                                                 />
 
                                                 <FormField.Select
@@ -431,6 +469,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     disabled={!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-170"
+                                                    required={level3DropDown && level3DropDown?.length !== 0 && level2Value !== (0 || null)}
                                                 />
 
                                                 <FormField.Select
@@ -456,6 +495,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     disabled={!level4DropDown || level4DropDown?.length === 0 || level3Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-160"
+                                                    required={level4DropDown && level4DropDown?.length !== 0 && level3Value !== (0 || null)}
                                                 />
 
                                                 <FormField.Select
@@ -481,6 +521,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     disabled={!level5DropDown || level5DropDown?.length === 0 || level4Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-150"
+                                                    required={level5DropDown && level5DropDown?.length !== 0 && level4Value !== (0 || null)}
                                                 />
 
                                                 <FormField.Select
@@ -506,6 +547,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     disabled={!level6DropDown || level6DropDown?.length === 0 || level5Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-140"
+                                                    required={level6DropDown && level6DropDown?.length !== 0 && level5Value !== (0 || null)}
                                                 />
 
                                                 <FormField.Select
@@ -531,6 +573,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     disabled={!level7DropDown || level7DropDown?.length === 0 || level6Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
                                                     className="relative z-130"
+                                                    required={level7DropDown && level7DropDown?.length !== 0 && level6Value !== (0 || null)}
                                                 />
 
                                                 <FormField.Input
@@ -543,6 +586,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     setValue("stdNum", e.target.value, { shouldValidate: true })
                                                 }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
                                                 />
 
                                                 <FormField.Input
@@ -551,20 +595,25 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     error={errors.stdName?.message}
                                                     value={formData.stdName}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdName: e.target.value })),
-                                                    setValue("stdName", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, stdName: e.target.value })),
+                                                        setValue("stdName", e.target.value, { shouldValidate: true })
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
+                                                    maxLength={200}
                                                 />
-
+{/* 
                                                 <FormField.Input
                                                     label="표준화기구"
                                                     id="stdOrg"
                                                     type="text"
+                                                    error={errors.stdOrg?.message}
                                                     value={formData.stdOrg}
                                                     onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg: e.target.value }))}}
                                                     minWidth="min-w-[7.25rem]"
-                                                />
+                                                    required
+                                                /> */}
 
                                                 <FormField.Input
                                                     label="표준화기구 구분1"
@@ -572,10 +621,13 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     error={errors.stdOrg1?.message}
                                                     type="text"
                                                     value={formData.stdOrg1}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg1: e.target.value })),
-                                                    setValue("stdOrg1", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, stdOrg1: e.target.value })),
+                                                        setValue("stdOrg1", e.target.value, { shouldValidate: true })
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
+                                                    maxLength={200}
                                                 />
 
                                                 <FormField.Input
@@ -588,6 +640,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     setValue("stdOrg2", e.target.value, { shouldValidate: true })
                                                 }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
+                                                    maxLength={200}
                                                 />
 
                                                 <FormField.Input
@@ -600,6 +654,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     setValue("stdOrg3", e.target.value, { shouldValidate: true })
                                                 }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
+                                                    maxLength={200}
                                                 />
 
                                                 <FormField.TextArea
@@ -611,6 +667,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     setValue("stdDesc", e.target.value, { shouldValidate: true })
                                                 }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
+                                                    maxLength={1200}
                                                 />
 
                                                 <FormField.Input
@@ -623,6 +681,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     setValue("url", e.target.value, { shouldValidate: true })
                                                 }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
                                                 />
 
                                                 <FormField.Input
@@ -635,6 +694,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     setValue("acceptedYear", e.target.value, { shouldValidate: true })
                                                 }}
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
+                                                    maxLength={200}
                                                 />
 
                                                 <FormField.Select
@@ -657,6 +718,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     }}
                                                     // placeholder="융합서비스 선택"
                                                     minWidth="min-w-[7.25rem]"
+                                                    required
                                                 />
                                             </div>
                                         </div>

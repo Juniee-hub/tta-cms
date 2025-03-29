@@ -13,6 +13,8 @@ import {
     ClassificationLevelsResponseType,
     UpdateClassificationLevelsResponseSchema,
     UpdateClassificationLevelsResponseType,
+    AddItemsSchema,
+    AddItemsSchemaType,
 } from '@/types/apps/ict-strategy/standard-structure/components-tab2/classify-setting/schema';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ListFormButton, UpdateFormButton } from '@/components/common/button/form';
@@ -85,10 +87,11 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         setValue,
         getValues,
         reset,
-    } = useForm<ClassificationLevelsResponseType | UpdateClassificationLevelsResponseType>({
-        resolver: zodResolver(!isModalOpen ? (ClassificationLevelsResponseSchema as any) : UpdateClassificationLevelsResponseSchema),
+    } = useForm<ClassificationLevelsResponseType | UpdateClassificationLevelsResponseType | AddItemsSchemaType>({
+        resolver: zodResolver(!isModalOpen ? (ClassificationLevelsResponseSchema as any) : !isAddItemModal ? UpdateClassificationLevelsResponseSchema : AddItemsSchema),
         defaultValues: {
             ...defaultFormData,
+            upLevelId: null,
         },
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -97,6 +100,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     const onSubmit = handleSubmit(async (data) => {
         if (!isModalOpen) {
             setIsAddItemModalOpen(true);
+        } else if (isAddItemModal) {
+            setIsUpdateItemModalOpen(true);
         } else {
             setIsUpdateItemModalOpen(true);
         }
@@ -240,7 +245,17 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             }
         });
 
-        console.log('rootLevels', rootLevels);
+        // displayOrder에 따라 정렬
+        const sortByDisplayOrder = (items: ClassificationLevelsResponseWithChildren[]) => {
+            items.sort((a, b) => a.displayOrder - b.displayOrder);
+            items.forEach(item => {
+                        if (item.children.length > 0) {
+                    sortByDisplayOrder(item.children);
+                }
+            });
+        };
+
+        sortByDisplayOrder(rootLevels);
         setClassificationLevelsWithChildren(rootLevels);
     };
 
@@ -292,6 +307,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             isClassification: hasChildren ? 'N' : 'Y',
             haveChildren: hasChildren,
         });
+
+        reset(item);
+
         setIsModalOpen(true);
     };
 
@@ -476,11 +494,17 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 const child = array[i];
                 if (child.levelId.toString() === itemId) {
                     if (i === 0) return false;
+                    // displayOrder 교환
+                    const tempOrder = array[i].displayOrder;
+                    array[i].displayOrder = array[i - 1].displayOrder;
+                    array[i - 1].displayOrder = tempOrder;
+                    
                     const temp = array[i];
                     array[i] = array[i - 1];
                     array[i - 1] = temp;
+                    
                     setMovedItemId(item.levelId.toString());
-                    setTimeout(() => setMovedItemId(null), 1000); // Reset after 1 second
+                    setTimeout(() => setMovedItemId(null), 1000);
                     return true;
                 }
                 if (child.children.length > 0) {
@@ -499,11 +523,17 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 const child = array[i];
                 if (child.levelId.toString() === itemId) {
                     if (i === array.length - 1) return false;
+                    // displayOrder 교환
+                    const tempOrder = array[i].displayOrder;
+                    array[i].displayOrder = array[i + 1].displayOrder;
+                    array[i + 1].displayOrder = tempOrder;
+                    
                     const temp = array[i];
                     array[i] = array[i + 1];
                     array[i + 1] = temp;
+                    
                     setMovedItemId(item.levelId.toString());
-                    setTimeout(() => setMovedItemId(null), 1000); // Reset after 1 second
+                    setTimeout(() => setMovedItemId(null), 1000);
                     return true;
                 }
                 if (child.children.length > 0) {
@@ -681,7 +711,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                     value={selectedCell.name}
                                                     // placeholder="항목 이름 입력"
                                                     onChange={(e) => {
-                                                        setSelectedCell({ ...selectedCell, name: e.target.value }), setValue('name', e.target.value, { shouldValidate: true });
+                                                        setSelectedCell({ ...selectedCell, name: e.target.value });
+                                                        setValue('name', e.target.value);
                                                     }}
                                                     error={errors.name?.message}
                                                     required
@@ -720,7 +751,13 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 </Transition>
 
                 <Transition appear show={isAddItemModal} as={Fragment}>
-                    <Dialog as="div" className="relative z-50" onClose={() => (setIsAddItemModal(false), reset())}>
+                    <Dialog as="div" className="relative z-50" onClose={() => {
+                        setIsAddItemModal(false);
+                        reset();
+                        setSelectedParentId(null);
+                        setNewItemName('');
+                        setNewItemIsClassification('N');
+                    }}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -751,67 +788,70 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                         />
                                         <ModalTitle title={`Level ${selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가`} />
                                         
-                                        <div className="">
-                                            <form>
-                                                <FormField.Select
-                                                    label="상위 레벨"
-                                                    name="upLevelId"
-                                                    value={selectedParentId ?? ''}
-                                                    onChange={(value) => {
-                                                        setSelectedParentId(Number(value));
-                                                        setValue('upLevelId', Number(value), { shouldValidate: true });
+                                        <form onSubmit={onSubmit}>
+                                            <FormField.Select
+                                                label="상위 레벨"
+                                                name="upLevelId"
+                                                value={selectedParentId ?? ''}
+                                                onChange={(value) => {
+                                                    setSelectedParentId(Number(value));
+                                                    setValue('upLevelId', Number(value));
+                                                }}
+                                                options={getPreviousLevelItems().map((item) => ({
+                                                    label: item.title,
+                                                    value: item.id,
+                                                }))}
+                                                required
+                                                error={errors.upLevelId?.message}
+                                            />
+
+                                            <FormField.Input
+                                                label="항목 이름"
+                                                id="name"
+                                                value={newItemName}
+                                                // placeholder="새 항목 이름 입력"
+                                                onChange={(e) => {
+                                                    setNewItemName(e.target.value);
+                                                    setValue('name', e.target.value);
+                                                }}
+                                                error={errors.name?.message}
+                                                required
+                                            />
+
+                                            <FormField.Radio
+                                                label="분류 항목 여부"
+                                                name="isClassification"
+                                                options={[
+                                                    { label: '예', value: 'Y' },
+                                                    { label: '아니오', value: 'N' },
+                                                ]}
+                                                value={newItemIsClassification}
+                                                onChange={(value) => {
+                                                    setNewItemIsClassification(value as 'Y' | 'N');
+                                                    setValue('isClassification', value as 'Y' | 'N');
+                                                }}
+                                            />
+
+                                            <div className="mt-4 flex items-center justify-end gap-2">
+                                                <ListFormButton
+                                                    text="취소"
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setIsAddItemModal(false), reset();
                                                     }}
-                                                    options={getPreviousLevelItems().map((item) => ({
-                                                        label: item.title,
-                                                        value: item.id,
-                                                    }))}
                                                 />
-
-                                                <FormField.Input
-                                                    label="항목 이름"
-                                                    id="name"
-                                                    value={newItemName}
-                                                    // placeholder="새 항목 이름 입력"
-                                                    onChange={(e) => {
-                                                        setNewItemName(e.target.value);
-                                                        setValue('name', e.target.value, { shouldValidate: true });
+                                                <UpdateFormButton
+                                                    text="저장"
+                                                    type="submit"
+                                                    onClick={() => {
+                                                        // setValue('levelId', Date.now(), { shouldValidate: true }),
+                                                        // setValue('isClassification', 'N', { shouldValidate: true }),
+                                                        // setValue('modelId', modelId, { shouldValidate: true }),
+                                                        // onSubmit();
                                                     }}
-                                                    error={errors.name?.message}
-                                                    required
                                                 />
-
-                                                <FormField.Radio
-                                                    label="분류 항목 여부"
-                                                    name="isClassification"
-                                                    options={[
-                                                        { label: '예', value: 'Y' },
-                                                        { label: '아니오', value: 'N' },
-                                                    ]}
-                                                    value={newItemIsClassification}
-                                                    onChange={(value) => setNewItemIsClassification(value as 'Y' | 'N')}
-                                                />
-
-                                                <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <ListFormButton
-                                                        text="취소"
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setIsAddItemModal(false), reset();
-                                                        }}
-                                                    />
-                                                    <UpdateFormButton
-                                                        text="저장"
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setValue('levelId', Date.now(), { shouldValidate: true }),
-                                                                setValue('isClassification', 'N', { shouldValidate: true }),
-                                                                setValue('modelId', modelId, { shouldValidate: true }),
-                                                                onSubmit();
-                                                        }}
-                                                    />
-                                                </div>
-                                            </form>
-                                        </div>
+                                            </div>
+                                        </form>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
