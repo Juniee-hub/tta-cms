@@ -1427,24 +1427,18 @@ const AppConsultResultManagerListTable = () => {
                                                                                                                         : (
                                                                                                                             <div className="flex items-center gap-2">
                                                                                                                                 <span>{item.content}</span>
-                                                                                                                                {cnsutResponse?.surveyResItemList.find(
-                                                                                                                                    (resItem) => 
-                                                                                                                                        resItem.surveyItemId === surveyItem.surveyItemId && 
-                                                                                                                                        resItem.optionId === item.optionId
-                                                                                                                                )?.textRes && (
-                                                                                                                                    <input
-                                                                                                                                        type="text"
-                                                                                                                                        className="form-input flex-1"
-                                                                                                                                        readOnly={true}
-                                                                                                                                        value={
-                                                                                                                                            cnsutResponse?.surveyResItemList.find(
-                                                                                                                                                (resItem) => 
-                                                                                                                                                    resItem.surveyItemId === surveyItem.surveyItemId && 
-                                                                                                                                                    resItem.optionId === item.optionId
-                                                                                                                                            )?.textRes || ''
-                                                                                                                                        }
-                                                                                                                                    />
-                                                                                                                                )}
+                                                                                                                                <input
+                                                                                                                                    type="text"
+                                                                                                                                    className="form-input flex-1 h-8"
+                                                                                                                                    readOnly={true}
+                                                                                                                                    value={
+                                                                                                                                        cnsutResponse?.surveyResItemList.find(
+                                                                                                                                            (resItem) => 
+                                                                                                                                                resItem.surveyItemId === surveyItem.surveyItemId && 
+                                                                                                                                                resItem.optionId === item.optionId
+                                                                                                                                        )?.textRes || ''
+                                                                                                                                    }
+                                                                                                                                />
                                                                                                                             </div>
                                                                                                                         )
                                                                                                                     }
