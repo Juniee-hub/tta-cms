@@ -179,7 +179,9 @@ export const useApi = () => {
     url: string,
   ): Promise<{ blob: Blob; fileName: string }> => {
     try {
-        const response = await axiosInstance.get(url);
+        const response = await axiosInstance.get(url, {
+            responseType: 'blob',
+        });
 
         const contentDisposition = response.headers['content-disposition'];
         let fileName = '';

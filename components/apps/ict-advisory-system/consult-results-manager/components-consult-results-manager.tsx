@@ -140,7 +140,7 @@ const AppConsultResultManagerListTable = () => {
         postGetCnsutResult,
         postDownloadCnsutResultExcel,
         postGetCnsutApplicationForm,
-        postGetCnsutScedules,
+        postGetCnsutSchedules,
         postGetCnsutExpertsRslt,
         getDownloadCnsutExpertsRsltFile,
         postDownloadCnsutExpertsCertification,
@@ -156,6 +156,7 @@ const AppConsultResultManagerListTable = () => {
         postGetCnsutChangeManager,
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
+        postDownloadSurvey,
     } = useApiAdvisorySystem();
 
     const yearCols: { accessor: string; title: string }[] = [];
@@ -355,7 +356,7 @@ const AppConsultResultManagerListTable = () => {
         };
 
         try {
-            const response = await postGetCnsutScedules(reqDTO, page - 1, pageSize);
+            const response = await postGetCnsutSchedules(reqDTO, page - 1, pageSize);
             setCnsutSchedules(response.content);
             setCnsutSchedulesTotalRecords(response.totalElements);
         } catch (error) {
@@ -634,6 +635,28 @@ const AppConsultResultManagerListTable = () => {
             let fileName = response.fileName;
             if (!fileName) {
                 fileName = '사업자등록증.pdf';
+            }
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.log('Error:', error);
+        }
+        setIsLoading(false);
+    };
+
+    const downloadSurvey = async (scheduleId: number) => {
+        setIsLoading(true);
+        try {
+            const response = await postDownloadSurvey(scheduleId);
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '설문내용.xlsx';
             }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1369,7 +1392,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         <ModalCloseButton handleCloseModal={handleCloseSurvey} />
                                                                         <ModalTitle title="설문내용" />
                                                                         <>
-                                                                            <div className="space-y-6 px-4 pt-4">
+                                                                            <div className="space-y-6 px-4 pt-4" ref={contentRef}>
                                                                                 <div>
                                                                                     <h1 className="text-center text-2xl font-medium">{cnsutSurvey?.title}</h1>
                                                                                 </div>
@@ -1398,26 +1421,34 @@ const AppConsultResultManagerListTable = () => {
                                                                                                                     }
                                                                                                                     readOnly={true}
                                                                                                                 />
-                                                                                                                <span>{item.content}</span>
-                                                                                                                {item.content === '기타' && (
-                                                                                                                    <input
-                                                                                                                        type="text"
-                                                                                                                        className="form-input mx-2 flex-1"
-                                                                                                                        value={
-                                                                                                                            cnsutResponse?.surveyResItemList.filter(
-                                                                                                                                (resItem) =>
-                                                                                                                                    resItem.surveyItemId === surveyItem.surveyItemId &&
-                                                                                                                                    resItem.optionResNumber === itemIndex + 1
-                                                                                                                            ).length > 0
-                                                                                                                                ? cnsutResponse?.surveyResItemList.filter(
-                                                                                                                                      (resItem) =>
-                                                                                                                                          resItem.surveyItemId === surveyItem.surveyItemId &&
-                                                                                                                                          resItem.optionResNumber === itemIndex + 1
-                                                                                                                                  )[0].textRes
-                                                                                                                                : ''
-                                                                                                                        }
-                                                                                                                    />
-                                                                                                                )}
+                                                                                                                <span>
+                                                                                                                    {item.inputFlag === "N" 
+                                                                                                                        ? item.content 
+                                                                                                                        : (
+                                                                                                                            <div className="flex items-center gap-2">
+                                                                                                                                <span>{item.content}</span>
+                                                                                                                                {cnsutResponse?.surveyResItemList.find(
+                                                                                                                                    (resItem) => 
+                                                                                                                                        resItem.surveyItemId === surveyItem.surveyItemId && 
+                                                                                                                                        resItem.optionId === item.optionId
+                                                                                                                                )?.textRes && (
+                                                                                                                                    <input
+                                                                                                                                        type="text"
+                                                                                                                                        className="form-input flex-1"
+                                                                                                                                        readOnly={true}
+                                                                                                                                        value={
+                                                                                                                                            cnsutResponse?.surveyResItemList.find(
+                                                                                                                                                (resItem) => 
+                                                                                                                                                    resItem.surveyItemId === surveyItem.surveyItemId && 
+                                                                                                                                                    resItem.optionId === item.optionId
+                                                                                                                                            )?.textRes || ''
+                                                                                                                                        }
+                                                                                                                                    />
+                                                                                                                                )}
+                                                                                                                            </div>
+                                                                                                                        )
+                                                                                                                    }
+                                                                                                                </span>
                                                                                                             </label>
                                                                                                             <div>{surveyItem.textRes || ''}</div>
                                                                                                         </div>
@@ -1444,9 +1475,9 @@ const AppConsultResultManagerListTable = () => {
                                                                                 ))}
                                                                             </div>
 
-                                                                            <div className={`mt-4 flex items-center justify-end gap-2`}>
+                                                                            <div className={`mt-4 flex items-center justify-end gap-2 no-print`}>
                                                                                 <ListFormButton type="button" text="닫기" onClick={() => handleCloseSurvey()} />
-                                                                                <SecondaryFormButton type="button" text="설문내용 다운로드" onClick={() => setModal2(false)} />
+                                                                                <SecondaryFormButton type="button" text="설문내용 다운로드" onClick={() => downloadSurvey(cnsutCompRslt?.scheduleId)} />
                                                                                 <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                                             </div>
                                                                         </>

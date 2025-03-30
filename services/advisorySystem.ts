@@ -598,6 +598,13 @@ export const useApiAdvisorySystem = () => {
         return postData<GetInterruptionCnsutDetailResponse[]>(url, request);
     };
 
+
+    const postDownloadSurvey = async (scheduleId: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-survey/${scheduleId}`;
+        return getBlobData<BlobResponse>(url);
+    };
+
+
     // 자문관리-기술분류관리
     const postGetTechCates = async (request: GetTechCatesRequestDTO, page = 0, size = 20): Promise<GetTechCatesResponse> => {
         const url = `/api/v1/cnsut/cms/codes/get-tech-cates?page=${page}&size=${size}`;
@@ -1385,6 +1392,7 @@ export const useApiAdvisorySystem = () => {
         postDownloadInterruptionCnsutExcel,
         postGetInterruptionCnsut,
         postGetInterruptionCnsutDetail,
+        postDownloadSurvey,
         postGetTechCates,
         postGetTechCateDetail,
         postUpdateTechCate,

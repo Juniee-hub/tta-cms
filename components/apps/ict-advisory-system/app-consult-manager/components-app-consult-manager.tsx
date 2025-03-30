@@ -996,7 +996,8 @@ const AppConsultManagerListTable = () => {
         setIsLoading(true);
         try {
             const response = await getDownloadCnsutExpertsRsltFile(fileId);
-            const url = window.URL.createObjectURL(new Blob([response.blob])); // Blob 객체로 변환
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            const url = window.URL.createObjectURL(blob); // Blob 객체로 변환
             const a = document.createElement('a'); // 링크 요소 생성
             a.href = url;
             a.download = fileName || response.fileName; // 파일 이름 설정
