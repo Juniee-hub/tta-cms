@@ -322,19 +322,31 @@ export default function TreeMenu() {
         try {
             const payload = {
                 menuId: parseInt(menuId),
-                // upMenuId: upMenuId ? parseInt(upMenuId) : null,
                 menuNameKr: menuName,
                 activeFlag: activeFlag,
-                // displayOrder: parseInt(displayOrder),
                 accessAuthedFlag: accessAuthedFlag,
                 menuUrl: menuUrl,
-                // hasContentFlag: hasContentFlag,
                 content: hasContentFlag === 'Y' ? editorContent : null,
             };
 
             const response = await postUpdateMenuAuth(payload);
             console.log('Update response:', response);
-            fetchMenuData();
+            
+            // 메뉴 데이터 새로고침
+            await fetchMenuData();
+            
+            // 업데이트된 메뉴 정보로 handleSelectMenu 호출
+            const updatedMenu = {
+                ...selectedMenu,
+                menuName: menuName,
+                activeFlag: activeFlag,
+                accessAuthedFlag: accessAuthedFlag,
+                menuUrl: menuUrl,
+                hasContentFlag: hasContentFlag,
+                content: hasContentFlag === 'Y' ? editorContent : null,
+            };
+            handleSelectMenu(updatedMenu);
+            
         } catch (error) {
             console.log('Error:', error);
         } finally {
@@ -650,6 +662,19 @@ export default function TreeMenu() {
     //         </li>
     //     ));
 
+    const handleCloseRegisterModal = async () => {
+        setIsRegisterModalOpen(false);
+        setCreateFormData({
+            ...createFormData,
+            menuNameKr: '',
+            activeFlag: 'Y',
+            accessAuthedFlag: 'N',
+            menuUrl: '',
+            hasContentFlag: 'N',
+            content: '',
+        });
+    };
+
     return (
         <div className="panel mt-0">
             <>
@@ -679,6 +704,7 @@ export default function TreeMenu() {
                                         setIsRegisterModalOpen(true);
                                     }}
                                     className="mb-4 flex items-center justify-end"
+                                    disabled={selectedMenu.hasContentFlag === 'Y'}
                                 />
 
                                 <div className="border border-gray-300 p-4">
@@ -786,7 +812,7 @@ export default function TreeMenu() {
                 </div>
 
                 <Transition appear show={isRegisterModalOpen} as={Fragment}>
-                    <Dialog as="div" open={isRegisterModalOpen} onClose={() => setIsRegisterModalOpen(false)}>
+                    <Dialog as="div" open={isRegisterModalOpen} onClose={handleCloseRegisterModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -810,7 +836,7 @@ export default function TreeMenu() {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalCloseButton handleCloseModal={() => setIsRegisterModalOpen(false)} />
+                                        <ModalCloseButton handleCloseModal={handleCloseRegisterModal} />
 
                                         <ModalTitle title="하위 메뉴 등록" />
 
@@ -880,7 +906,7 @@ export default function TreeMenu() {
                                             )}
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" text="목록" onClick={() => {}} />
+                                                <ListFormButton type="button" text="목록" onClick={handleCloseRegisterModal} />
                                                 <CreateFormButton
                                                     type="button"
                                                     text="등록"

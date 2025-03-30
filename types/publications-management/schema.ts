@@ -19,7 +19,10 @@ export const CreatePublicationSchema = z.object({
         required_error: "발간물 구분은 필수 입력 항목입니다"
     }).min(1, '발간물 구분은 필수 입력 항목입니다').nullable(),
 
-    year: z.number().min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다'),
+    year: z.number()
+        .min(1, '연도는 1 이상이어야 합니다')
+        .max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다')
+        .nullable(),
 
     publishedDate: z.string({
         invalid_type_error: "발행일은 필수 입력 항목입니다",
@@ -60,7 +63,8 @@ export const UpdatePublicationSchema = z.object({
     year: z.number({
         invalid_type_error: "연도는 1 이상이어야 합니다",
         required_error: "연도는 1 이상이어야 합니다"
-    }).min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다'),
+    }).min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다')
+        .nullable(),
 
     publishedDate: z.string({
         invalid_type_error: "발행일은 필수 입력 항목입니다",

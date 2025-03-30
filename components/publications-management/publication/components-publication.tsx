@@ -113,6 +113,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         }
     }, (errors) => {
         console.log(errors, 'errors');
+        console.log(params, 'params');
     })
 
     const handleInputChange = (e: any) => {
@@ -267,7 +268,9 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 category: category,
             }));
 
-            reset({...filteredResponse, category: category, files: response.files});
+            console.log(filteredResponse, 'filteredResponse');
+
+            reset({...filteredResponse, category: category, files: response.files, year: response.year || null});
             
         } catch (error) {
             console.log('Error fetching publication detail:', error);
