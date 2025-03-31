@@ -70,6 +70,12 @@ const ComponentsCorporateManager = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchCompManagersData();
+    }, []);
+
+
     const fetchCompManagerData = async (memberId: string) => {
         let reqDTO: GetCompManagerRequestDTO = {
             memberId: memberId,
@@ -372,15 +378,6 @@ const ComponentsCorporateManager = () => {
             setResetfilters(false);
         }
     }, [page, resetfilters]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchCompManagersData();
-    }, []);
 
     return (
         <div className="panel mt-0">

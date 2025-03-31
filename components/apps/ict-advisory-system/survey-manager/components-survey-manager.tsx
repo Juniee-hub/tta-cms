@@ -16,6 +16,8 @@ import {
     SurveyItemRequestDTO,
     UpdateSurveyItemRequestDTO,
     CreateSurveyItemRequestDTO,
+    DeleteSurveyRequestDTO,
+    DeleteSurveyItemRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -31,7 +33,6 @@ import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { CreateCmsSurveyRequestSchema, UpdateCmsSurveyRequestSchema, CreateCmsSurveyItemRequestSchema, UpdateCmsSurveyItemRequestSchema,
     CreateCmsSurveyRequestDTO, UpdateCmsSurveyRequestDTO, CreateCmsSurveyItemRequestDTO, UpdateCmsSurveyItemRequestDTO, 
-    DeleteSurveyRequestDTO, DeleteSurveyItemRequestDTO
  } from '@/types/apps/ict-advisory-system/survey-manager/schema';
 import { DataTableColumn } from 'mantine-datatable';
 import LoadingDialog from '@/components/common/form/Loading';
@@ -404,6 +405,11 @@ const ServeyManagerListTable = () => {
             console.log('Error:', error);
         }
     };
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchSurveysData();
+    }, []);
 
     const fetchSurveysDataCopy = async (searchType = surveySearchTypeCopy, keyword = surveySearchCopy) => {
         let reqDTO: GetSurveysRequestDTO = {
@@ -794,23 +800,15 @@ const ServeyManagerListTable = () => {
     }, [page, resetfilters]);
 
     useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
-        setPageItem(1);
-    }, [pageSizeItem]);
-
-    useEffect(() => {
-        fetchSurveysDataCopy();
+        if (modal) {
+            fetchSurveysDataCopy();
+        }
     }, [pageCopy]);
 
     useEffect(() => {
-        setPageCopy(1);
-    }, [pageSizeCopy]);
-
-    useEffect(() => {
-        fetchSurveyItems(selectedSurveys?.surveyId || 0);
+        if (selectedSurveys) {
+            fetchSurveyItems(selectedSurveys?.surveyId || 0);
+        }
     }, [pageItem]);
 
     const handleDateChange = (value: Date | string | null, field: string) => {
@@ -883,11 +881,6 @@ const ServeyManagerListTable = () => {
             }
         }
     };
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchSurveysData();
-    }, []);
     
     return (
         <>

@@ -160,6 +160,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchMainManagers();
+    }, []);
+    
     const handleGetMainManager = async (bannerId: number) => {
         setValue('type', 0);
         setValue('subType', '');
@@ -436,11 +441,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             ),
         },
     ] as DataTableColumn<GetMainManagerContent>[];
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchMainManagers();
-    }, []);
 
     return (
         <>

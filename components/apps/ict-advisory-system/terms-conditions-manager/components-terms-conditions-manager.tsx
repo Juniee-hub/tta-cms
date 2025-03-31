@@ -139,6 +139,12 @@ const TermsConditionsManagerTab = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.type = '';
+        handleGetPolicies();
+    }, []);
+
     const handleGetPolicy = async (policyId: number) => {
         setIsEdit(true);
         setSelectedPolicyId(policyId);
@@ -321,11 +327,7 @@ const TermsConditionsManagerTab = () => {
 
     useEffect(() => {
         handleGetPolicies();
-    }, [page]);
-
-    useEffect(() => {
-        handleGetPolicies();
-    }, [fixedFilters.type]);
+    }, [page, fixedFilters.type]);
 
     const handleGetPoliciesForPastVersion = async () => {
         const request: GetPoliciesRequest = {
@@ -517,11 +519,6 @@ const TermsConditionsManagerTab = () => {
             ),
         },
     ] as DataTableColumn<PoliciesContent>[];
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        handleGetPolicies();
-    }, []);
 
     return (
         <div className="panel mt-0">

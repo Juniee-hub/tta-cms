@@ -215,6 +215,13 @@ const ManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFiltersTarget = defaultFilters;
+        fetchAdminsData();
+        fetchAdminsDataTarget();
+    }, []);
+
     const fetchAdminsDataTarget = async () => {
         let reqDTO: GetAdminsRequestDTO = {
             adminId: fixedFiltersTarget.adminId || null,
@@ -308,13 +315,6 @@ const ManagerListTable = () => {
         setPage(1);
     };
 
-    useEffect(() => {
-        fetchAdminsData();
-        if (resetfilters) {
-            setResetfilters(false);
-        }
-    }, [page, resetfilters]);
-
     // 이관할 관리자 검색 필터
     const [resetfiltersTarget, setResetfiltersTarget] = useState(false);
     const [showFiltersTarget, setShowFiltersTarget] = useState(true);
@@ -351,10 +351,12 @@ const ManagerListTable = () => {
         setTargetPage(1);
     };
 
-    // 필터나 페이지 변경 시 API 호출
-    // useEffect(() => {
-    //     fetchAdminsDataTarget();
-    // }, []);
+    useEffect(() => {
+        fetchAdminsData();
+        if (resetfilters) {
+            setResetfilters(false);
+        }
+    }, [page, resetfilters]);
 
     useEffect(() => {
         fetchAdminsDataTarget();
@@ -362,27 +364,8 @@ const ManagerListTable = () => {
     }, [targetPage, resetfiltersTarget]);
 
     useEffect(() => {
-        fetchAdminsData();
-    }, [page]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
         fetchAdminsDataTarget();
     }, [targetPage]);
-
-    useEffect(() => {
-        setTargetPage(1);
-    }, [targetPageSize]);
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fixedFiltersTarget = defaultFilters;
-        fetchAdminsData();
-        fetchAdminsDataTarget();
-    }, []);
 
     return (
         <div className="panel mt-0">

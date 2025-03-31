@@ -363,6 +363,12 @@ const DataRoomListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchGetDataRoom();
+        fetchGetCodeInfos(365, 'main');
+    }, []);
+    
     const handleRowClick = (row: DataRoom) => {
         fetchGetDataRoomDetail(row.boardId);
         setIsEditing(true);
@@ -517,46 +523,32 @@ const DataRoomListTable = () => {
             // 표준동영상
             fetchGetCodeInfos(368, 'sub');
         }
-    }, [activeTab, page]);
+    }, [activeTab, page, subCateId]);
 
-    useEffect(() => {
-        // setPage(1);
+    // useEffect(() => {
+    //     // setPage(1);
 
-        if (activeTab === 0 || activeTab === 1) {
-            fetchGetDataRoom();
-        } else {
-            fetchGetRepositoryLink();
-        }
+    //     if (activeTab === 0 || activeTab === 1) {
+    //         fetchGetDataRoom();
+    //     } else {
+    //         fetchGetRepositoryLink();
+    //     }
 
-        // 표준인포그래픽, 표준동영상 세부분류 조회
-        if (activeTab === 0) {
-            // 표준인포그래픽
-            fetchGetCodeInfos(371, 'sub');
-        } else if (activeTab === 1) {
-            // 표준동영상
-            fetchGetCodeInfos(368, 'sub');
-        }
-    }, [subCateId]);
+    //     // 표준인포그래픽, 표준동영상 세부분류 조회
+    //     if (activeTab === 0) {
+    //         // 표준인포그래픽
+    //         fetchGetCodeInfos(371, 'sub');
+    //     } else if (activeTab === 1) {
+    //         // 표준동영상
+    //         fetchGetCodeInfos(368, 'sub');
+    //     }
+    // }, [subCateId]);
 
     useEffect(() => {
         if (isEditing) {
             fetchGetCodeInfos(365, 'main');
         }
     }, [isEditing]);
-
-    useEffect(() => {
-        fetchGetCodeInfos(365, 'main');
-    }, []);
-
-    // useEffect(() => {
-    //     if (mainCateId == 366) {
-    //         fetchGetCodeInfos(368, 'sub');
-    //     } else if (mainCateId == 367) {
-    //         fetchGetCodeInfos(371, 'sub');
-    //     } else {
-    //         setSubCodeInfos([]);
-    //     }
-    // }, [mainCateId]);
 
     useEffect(() => {
         formData.content = '';
@@ -571,11 +563,6 @@ const DataRoomListTable = () => {
     useEffect(() => {
         setFiles([...attachedFiles, ...imageFiles]);
     }, [attachedFiles, imageFiles]);
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchGetDataRoom();
-    }, []);
 
     return (
         <>

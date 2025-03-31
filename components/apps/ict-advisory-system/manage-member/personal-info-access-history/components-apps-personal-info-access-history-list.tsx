@@ -117,9 +117,13 @@ const PersonalInfoAccessHistoryTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUserInfoAuditLogsData();
+    }, []);
+
     // 메인 검색 필터
     const [resetfilters, setResetfilters] = useState(false);
-    // const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const handleSearch = () => {
@@ -150,11 +154,6 @@ const PersonalInfoAccessHistoryTable = () => {
         setPage(1);
     };
 
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchUserInfoAuditLogsData();
-    }, []);
-
     // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
         fetchUserInfoAuditLogsData();
@@ -162,10 +161,6 @@ const PersonalInfoAccessHistoryTable = () => {
             setResetfilters(false);
         }
     }, [page, resetfilters]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
 
     return (
         <>

@@ -20,48 +20,6 @@ import { CompLog, Comps, GetCompAppResponse } from '@/types/advisorySystem/types
 import { FormField } from '@/components/common/form/FormField';
 import LoadingDialog from '@/components/common/form/Loading';
 
-const defaultStats = {
-    seoul: 0,
-    busan: 0,
-    daegu: 0,
-    incheon: 0,
-    gwangju: 0,
-    daejeon: 0,
-    ulsan: 0,
-    sejong: 0,
-    gyeonggi: 0,
-    gangwon: 0,
-    chungbuk: 0,
-    chungnam: 0,
-    jeonbuk: 0,
-    jeonnam: 0,
-    gyeongbuk: 0,
-    gyeongnam: 0,
-    jeju: 0,
-    total: 0,
-};
-
-const StatsRegionName = {
-    seoul: '서울',
-    busan: '부산',
-    daegu: '대구',
-    incheon: '인천',
-    gwangju: '광주',
-    daejeon: '대전',
-    ulsan: '울산',
-    sejong: '세종',
-    gyeonggi: '경기',
-    gangwon: '강원',
-    chungbuk: '충북',
-    chungnam: '충남',
-    jeonbuk: '전북',
-    jeonnam: '전남',
-    gyeongbuk: '경북',
-    gyeongnam: '경남',
-    jeju: '제주',
-    total: '총계',
-};
-
 const defaultFilters = {
     compName: '',
     name: '',
@@ -125,6 +83,11 @@ const EnterpriseListTable = () => {
             console.log('Error:', error);
         }
     };
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchCompsData();
+    }, []);
 
     const fetchCompLog = async (compId: number) => {
         const reqDTO: GetCompIdRequestDTO = {
@@ -297,14 +260,6 @@ const EnterpriseListTable = () => {
             setResetfilters(false);
         }
     }, [page, resetfilters]);
-
-    useEffect(() => {
-        fetchCompsData();
-    }, [page]);
-
-    useEffect(() => {
-        fetchCompsData();
-    }, []);
 
     useEffect(() => {
         fetchCompsData();

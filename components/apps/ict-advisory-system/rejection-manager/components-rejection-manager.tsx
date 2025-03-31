@@ -132,6 +132,11 @@ const RejectionManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUnsubscribeMembers();
+    }, []);
+
     const fetchUnsubscribeMembersDownloadExcelData = async () => {
         let reqDTO: GetUnsubscribeMembersRequestDTO = {
             name: fixedFilters.name,
@@ -213,10 +218,6 @@ const RejectionManagerListTable = () => {
         fetchUnsubscribeMembers();
     }, [page]);
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
@@ -238,11 +239,6 @@ const RejectionManagerListTable = () => {
             setPage(1);
         }
     };
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchUnsubscribeMembers();
-    }, []);
 
     return (
         <>

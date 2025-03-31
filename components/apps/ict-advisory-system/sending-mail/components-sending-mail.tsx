@@ -184,6 +184,14 @@ const SendingMailTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.isCompany = '';
+        fixedFilters.sortNm = 'createdDate';
+        fixedFilters.sort = 'asc';
+        fetchMembersData();
+    }, []);
+
     const fetchAllMainCateData = async () => {
         try {
             const response = await postGetAllMainCate({});
@@ -325,10 +333,6 @@ const SendingMailTable = () => {
         fetchAllMainCateData();
     }, []);
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
@@ -360,11 +364,6 @@ const SendingMailTable = () => {
             setPage(1);
         }
     };
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchMembersData();
-    }, []);
 
     return (
         <div className="panel mt-0">

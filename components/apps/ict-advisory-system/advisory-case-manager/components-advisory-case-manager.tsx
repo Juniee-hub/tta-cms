@@ -149,6 +149,12 @@ const AdvisoryCaseManagerListTable = () => {
         setCaseManagementData(response.content || []);
         setTotalPages(Math.max(1, response.totalPages));
     };
+    
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchCaseManagement(page);
+    }, []);
+
 
     const updateDisplayOrder = async (caseId: number, newOrder: number) => {
         const request = {
@@ -452,11 +458,6 @@ const AdvisoryCaseManagerListTable = () => {
             }
         };
     }, [file]);
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchCaseManagement(page);
-    }, []);
 
     return (
         <div className="panel mt-0">

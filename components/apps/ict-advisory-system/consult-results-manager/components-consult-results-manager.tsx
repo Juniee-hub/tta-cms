@@ -334,6 +334,12 @@ const AppConsultResultManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.cnsutYear = '';
+        fetchCnsutResultData();
+    }, []);
+
     const fetchCnsutApplicationForm = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
             cnsutId: cnsutId,
@@ -803,27 +809,10 @@ const AppConsultResultManagerListTable = () => {
     }, [filters.cnsutYear]);
 
     useEffect(() => {
-        fetchCnsutResultData();
-    }, [page]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
         if (selectedCnsutResult) {
             fetchCnsutSchedules(selectedCnsutResult.cnsutId);
         }
     }, [cnsutSchedulesPage]);
-
-    useEffect(() => {
-        setCnsutSchedulesPage(1);
-    }, [cnsutSchedulesPageSize]);
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchCnsutResultData();
-    }, []);
 
     return (
         <>

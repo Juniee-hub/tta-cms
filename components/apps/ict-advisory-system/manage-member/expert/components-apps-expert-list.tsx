@@ -216,6 +216,11 @@ const ExpertListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchExpertsData();
+    }, []);
+
     const fetchExpertAppData = async (username: string) => {
         let reqDTO: GetExpertIdRequestDTO = {
             expertId: username,
@@ -449,10 +454,6 @@ const ExpertListTable = () => {
 
     useEffect(() => {
         fetchExpertsData();
-    }, [page]);
-
-    useEffect(() => {
-        fetchExpertsData();
         setCheckedExperts([]);
     }, [notApproveFlag]);
 
@@ -467,10 +468,6 @@ const ExpertListTable = () => {
         }
     }, [logPage, logPageSize]);
 
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchExpertsData();
-    }, []);
 
     // useEffect(() => {
     //     if (expertApp) {

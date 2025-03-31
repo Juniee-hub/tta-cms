@@ -501,6 +501,11 @@ const TechnologyClassifyManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchTechCatesData();
+    }, []);
+    
     const fetchTechCatesDataCopy = async (searchType = techCatesSearchTypeCopy, keyword = techCatesSearchCopy) => {
         let reqDTO: GetTechCatesRequestDTO = {
             searchType: searchType || '',
@@ -1051,20 +1056,10 @@ const TechnologyClassifyManagerListTable = () => {
     }, [page, resetfilters]);
 
     useEffect(() => {
-        fetchTechCatesData();
-    }, [page]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
-        fetchTechCatesDataCopy();
+        if (modal) {
+            fetchTechCatesDataCopy();
+        }
     }, [pageCopy]);
-
-    useEffect(() => {
-        setPageCopy(1);
-    }, [pageSizeCopy]);
 
     useEffect(() => {
         if (selectedCode) {
@@ -1086,10 +1081,6 @@ const TechnologyClassifyManagerListTable = () => {
         setPageSubCate(1);
     }, [pageSizeSubCate]);
 
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchTechCatesData();
-    }, []);
 
     return (
         <>

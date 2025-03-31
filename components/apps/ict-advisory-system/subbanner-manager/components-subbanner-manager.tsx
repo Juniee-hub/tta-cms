@@ -39,6 +39,8 @@ const defaultFilters = {
     url: '',
 };
 
+let fixedFilters = defaultFilters;
+
 const SubbannerManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -155,18 +157,17 @@ const SubbannerManagerListTable = () => {
 
     // 필터 상태 추가
     const [showFilters, setShowFilters] = useState(false);
-    const [filters, setFilters] = useState({
-        title: '',
-        url: '',
-    });
+    const [filters, setFilters] = useState(defaultFilters);
 
     const resetFilters = () => {
         setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
         setPage(1);
         fetchGetBanners();
     };
 
     const handleSearch = () => {
+        fixedFilters = filters;
         if (page === 1) {
             fetchGetBanners();
         } else {
@@ -182,8 +183,8 @@ const SubbannerManagerListTable = () => {
 
     const fetchGetBanners = async () => {
         const request: GetBannersRequestDTO = {
-            title: filters.title,
-            url: filters.url,
+            title: fixedFilters.title,
+            url: fixedFilters.url,
         };
 
         try {
@@ -195,6 +196,11 @@ const SubbannerManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchGetBanners();
+    }, []);
+    
     const getBannerInfo = async (bannerId: number) => {
         const request = {
             bannerId: bannerId,
@@ -314,10 +320,6 @@ const SubbannerManagerListTable = () => {
         fetchGetBanners();
     }, [page]);
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
     const handleRowClick = (row: Banners) => {
         setIsEditMode(true);
         getBannerInfo(row.bannerId);
@@ -332,11 +334,6 @@ const SubbannerManagerListTable = () => {
         setDeleteFileIds([...deleteFileIds, fileId]);
         setFiles((prevFiles) => prevFiles.filter((file: any) => file.imageApi.split('/').pop() !== fileId));
     };
-
-    useEffect(() => {
-        resetFilters();
-        fetchGetBanners();
-    }, []);
 
     return (
         <div className="panel mt-0">

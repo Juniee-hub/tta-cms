@@ -177,6 +177,13 @@ const CompanyListTable = () => {
             console.log('Error:', error);
         }
     };
+    
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.year = '';
+        fetchInterruptionCnsutData();
+    }, []);
+
 
     const fetchInterruptionCnsutDetailData = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -275,11 +282,6 @@ const CompanyListTable = () => {
         setPage(1);
     };
 
-    // // 필터나 페이지 변경 시 API 호출
-    // useEffect(() => {
-    //     fetchInterruptionCnsutData();
-    // }, []);
-
     useEffect(() => {
         fixedFilters.year = filters.year;
         fetchInterruptionCnsutData();
@@ -287,15 +289,6 @@ const CompanyListTable = () => {
             setResetfilters(false);
         }
     }, [page, resetfilters, filters.year]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchInterruptionCnsutData();
-    }, []);
 
     return (
         <div className="panel mt-0">

@@ -190,6 +190,12 @@ const AnnouncementListTable = () => {
             console.log('Error fetching notices:', error);
         }
     };
+    
+    useEffect(() => {
+        fixedFilter = defaultFilter;
+        fetchGetNotices();
+    }, []);
+
 
     const fetchGetNotice = async (boardId: number) => {
         try {
@@ -338,11 +344,6 @@ const AnnouncementListTable = () => {
         setIsEdit(false);
         reset(defaultFormData);
     };
-
-    useEffect(() => {
-        fixedFilter = defaultFilter;
-        fetchGetNotices();
-    }, []);
 
     return (
         <div className="panel mt-0">

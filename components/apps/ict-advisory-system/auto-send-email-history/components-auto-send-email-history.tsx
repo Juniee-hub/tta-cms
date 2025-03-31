@@ -144,6 +144,11 @@ const AutoSendEmailHistoryListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchAutoSendingMails();
+    }, []);
+    
     const fetchAutoSendingMailDetail = async (receiverId: number) => {
         let reqDTO: GetAutoSendingMailRequestDTO = {
             receiverId: receiverId,
@@ -233,11 +238,6 @@ const AutoSendEmailHistoryListTable = () => {
         setPage(1);
         fetchAutoSendingMails();
     };
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchAutoSendingMails();
-    }, []);
 
     return (
         <div className="panel mt-0">

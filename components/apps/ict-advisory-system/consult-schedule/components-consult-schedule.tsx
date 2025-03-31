@@ -266,6 +266,15 @@ const ConsultScheduleListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.adminId = '';
+        fixedFilters.year = new Date().getFullYear().toString();
+        fixedFilters.month = (new Date().getMonth() + 1).toString();
+        fetchSchedulesData();
+    }, []);
+
+
     const fetchSchedulesListData = async () => {
         let reqDTO: GetSchedulesRequestDTO = {
             adminId: fixedFilters.adminId,
@@ -761,10 +770,6 @@ const ConsultScheduleListTable = () => {
         });
     };
 
-    // useEffect(() => {
-    //     validateForm(CreateCmsScheduleSchema, cnsutSchedule);
-    // }, [cnsutSchedule]);
-
     useEffect(() => {
         if (viewList) {
             fetchSchedulesListData();
@@ -784,10 +789,6 @@ const ConsultScheduleListTable = () => {
     }, [pageCnsutCompList]);
 
     useEffect(() => {
-        fetchCnsutCompListData();
-    }, [pageCnsutCompList]);
-
-    useEffect(() => {
         fetchCnsutRecognizedExpertsData();
     }, [pageRecognizedExpertsList]);
 
@@ -797,7 +798,7 @@ const ConsultScheduleListTable = () => {
 
     useEffect(() => {
         setCompSearch('');
-    }, [setModal4]);
+    }, [modal4]);
 
     useEffect(() => {
         fetchSelectCompCnstListData();
@@ -806,11 +807,11 @@ const ConsultScheduleListTable = () => {
     useEffect(() => {
         setExpertSearch('');
         setRecognizedExpertSearch('');
-    }, [setModal3]);
+    }, [modal3]);
 
-    useEffect(() => {
-        //setCalendarKey((prevKey) => prevKey + 1);
-    }, [fixedFilters.year, fixedFilters.month]);
+    // useEffect(() => {
+    //     //setCalendarKey((prevKey) => prevKey + 1);
+    // }, [fixedFilters.year, fixedFilters.month]);
 
     const columns1 = [
         {
@@ -1067,12 +1068,7 @@ const ConsultScheduleListTable = () => {
         fetchSchedulesData();
     };
 
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchSchedulesData();
-    }, []);
-
-    const calendarKey = `${filters.year}-${filters.month}`;
+    const calendarKey = `${fixedFilters.year}-${fixedFilters.month}`;
 
     return (
         <div>

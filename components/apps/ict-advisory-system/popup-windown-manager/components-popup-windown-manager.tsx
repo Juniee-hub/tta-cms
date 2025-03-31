@@ -220,6 +220,13 @@ const PopupWindownManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.activeFlag = '';
+        filters.activeFlag = '';
+        fetchGetPopupWindow();
+    }, []);
+
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
@@ -231,10 +238,6 @@ const PopupWindownManagerListTable = () => {
     useEffect(() => {
         fetchGetPopupWindow();
     }, [page, fixedFilters.activeFlag]);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
 
     const getPopupWindowDetail = async (popupId: number) => {
         const request: GetPopupWindowDetailRequestDTO = {
@@ -491,11 +494,6 @@ const PopupWindownManagerListTable = () => {
             }
         }
     };
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchGetPopupWindow();
-    }, []);
 
     return (
         <div className="panel mt-0">

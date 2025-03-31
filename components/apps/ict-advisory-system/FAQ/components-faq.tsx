@@ -108,6 +108,11 @@ const FAQListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchFAQsdata();
+    }, []);
+
     const fetchFAQdata = async (rowData: FAQs) => {
         const reqDTO = {
             boardId: rowData.boardId,
@@ -223,10 +228,6 @@ const FAQListTable = () => {
         setIsLoading(false);
     };
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
     const handleSearch = () => {
         fixedFilters = {
             keyword: filters.keyword,
@@ -319,11 +320,6 @@ const FAQListTable = () => {
         //     },
         // },
     ] as DataTableColumn<FAQs>[];
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchFAQsdata();
-    }, []);
 
     return (
         <div className="panel mt-0">

@@ -484,21 +484,7 @@ const AppConsultManagerListTable = () => {
         reValidateMode: 'onSubmit',
     });
 
-    useEffect(() => {
-        console.log('Validation Errors:', errors);
-    }, [errors]);
-
     const onSubmit = handleSubmit((data) => {
-        console.log('data', data);
-        // if (cnsutSchedule.launchFlag !== 'Y') {
-        //     setErrorsCustom((prev) => ({
-        //         ...prev,
-        //         launchFlag: '체크박스를 선택해주세요!',
-        //     }));
-        //     return;
-        // }
-        
-        // setIsApproveConsultModalOpen(true);
         setIsApproveConsultManagerModalOpen(true);
     }, (error) => {
         console.log('error', error);
@@ -596,6 +582,12 @@ const AppConsultManagerListTable = () => {
             console.log('Error:', error);
         }
     };
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.cnsutDate = '';
+        fetchCnsutAppData();
+    }, []);
 
     const fetchCnsutAppDataDetail = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -1298,11 +1290,6 @@ const AppConsultManagerListTable = () => {
         const { id, value } = e.target;
         setCnsutMngRequest((prev) => ({ ...prev, [id]: value }));
     };
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchCnsutAppData();
-    }, []);
 
     return (
         <>

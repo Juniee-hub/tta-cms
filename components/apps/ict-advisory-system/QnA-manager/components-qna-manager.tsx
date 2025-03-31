@@ -210,6 +210,14 @@ const QnAManagerListTable = () => {
             console.log('Error:', error);
         }
     };
+    
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.processStatus = '';
+        fixedFilters.qnaType = '';
+        fetchQnAsData();
+    }, []);
+
 
     const downloadQnAs = async () => {
         let reqDTO: GetQnAsRequest = {
@@ -424,11 +432,6 @@ const QnAManagerListTable = () => {
             reactToPrintFn();
         }, 100);
     };
-
-    useEffect(() => {
-        fixedFilters = defaultFilters;
-        fetchQnAsData();
-    }, []);
 
     return (
         <div className="panel mt-0">
