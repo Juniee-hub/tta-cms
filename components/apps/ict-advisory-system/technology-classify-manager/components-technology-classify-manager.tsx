@@ -1086,6 +1086,11 @@ const TechnologyClassifyManagerListTable = () => {
         setPageSubCate(1);
     }, [pageSizeSubCate]);
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchTechCatesData();
+    }, []);
+
     return (
         <>
             <div className="panel mt-0">

@@ -333,6 +333,11 @@ const SubbannerManagerListTable = () => {
         setFiles((prevFiles) => prevFiles.filter((file: any) => file.imageApi.split('/').pop() !== fileId));
     };
 
+    useEffect(() => {
+        resetFilters();
+        fetchGetBanners();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>

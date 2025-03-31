@@ -239,6 +239,11 @@ const RejectionManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUnsubscribeMembers();
+    }, []);
+
     return (
         <>
             <div className="panel mt-0">

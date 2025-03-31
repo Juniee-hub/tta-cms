@@ -150,6 +150,11 @@ const PersonalInfoAccessHistoryTable = () => {
         setPage(1);
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUserInfoAuditLogsData();
+    }, []);
+
     // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
         fetchUserInfoAuditLogsData();

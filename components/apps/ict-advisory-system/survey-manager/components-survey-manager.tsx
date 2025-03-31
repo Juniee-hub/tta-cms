@@ -76,9 +76,7 @@ const defaultFilters = {
     keyword: '',
 };
 
-let fixedFilters = {
-    keyword: '',
-};
+let fixedFilters = defaultFilters;
 
 const ServeyManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -885,6 +883,11 @@ const ServeyManagerListTable = () => {
             }
         }
     };
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchSurveysData();
+    }, []);
     
     return (
         <>

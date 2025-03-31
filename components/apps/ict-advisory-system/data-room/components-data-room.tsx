@@ -572,6 +572,11 @@ const DataRoomListTable = () => {
         setFiles([...attachedFiles, ...imageFiles]);
     }, [attachedFiles, imageFiles]);
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchGetDataRoom();
+    }, []);
+
     return (
         <>
             <div className="panel mt-0">

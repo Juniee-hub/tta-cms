@@ -304,6 +304,10 @@ const EnterpriseListTable = () => {
 
     useEffect(() => {
         fetchCompsData();
+    }, []);
+
+    useEffect(() => {
+        fetchCompsData();
         setCheckedComps([]);
     }, [notApproveFlag]);
 

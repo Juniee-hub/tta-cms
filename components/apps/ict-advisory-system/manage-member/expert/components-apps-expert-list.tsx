@@ -467,6 +467,11 @@ const ExpertListTable = () => {
         }
     }, [logPage, logPageSize]);
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchExpertsData();
+    }, []);
+
     // useEffect(() => {
     //     if (expertApp) {
     //         setExpertsAdditionalInfo({

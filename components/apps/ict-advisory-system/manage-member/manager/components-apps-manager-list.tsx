@@ -377,6 +377,13 @@ const ManagerListTable = () => {
         setTargetPage(1);
     }, [targetPageSize]);
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFiltersTarget = defaultFilters;
+        fetchAdminsData();
+        fetchAdminsDataTarget();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>

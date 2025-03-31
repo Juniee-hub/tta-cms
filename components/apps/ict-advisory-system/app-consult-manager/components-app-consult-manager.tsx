@@ -1299,6 +1299,11 @@ const AppConsultManagerListTable = () => {
         setCnsutMngRequest((prev) => ({ ...prev, [id]: value }));
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchCnsutAppData();
+    }, []);
+
     return (
         <>
             <div className="panel mt-0">

@@ -292,6 +292,11 @@ const CompanyListTable = () => {
         setPage(1);
     }, [pageSize]);
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchInterruptionCnsutData();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>

@@ -492,6 +492,11 @@ const PopupWindownManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchGetPopupWindow();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>

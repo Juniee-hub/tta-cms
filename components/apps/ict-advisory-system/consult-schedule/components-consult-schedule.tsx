@@ -1067,6 +1067,11 @@ const ConsultScheduleListTable = () => {
         fetchSchedulesData();
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchSchedulesData();
+    }, []);
+
     const calendarKey = `${filters.year}-${filters.month}`;
 
     return (

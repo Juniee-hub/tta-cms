@@ -453,6 +453,11 @@ const AdvisoryCaseManagerListTable = () => {
         };
     }, [file]);
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchCaseManagement(page);
+    }, []);
+
     return (
         <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>

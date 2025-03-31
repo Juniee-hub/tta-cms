@@ -72,7 +72,6 @@ const defaultCnsutsAppStatistics = {
     shortTerm: 0,
     etc: 0,
 };
-let fixedFilters = defaultFilters;
 
 const defaultFormData = {
     adminId: '',
@@ -81,6 +80,8 @@ const defaultFormData = {
     scheduleId: 0,
     specialNotes: '',
 };
+
+let fixedFilters = defaultFilters;
 
 const AppConsultResultManagerListTable = () => {
     const [page, setPage] = useState(1);
@@ -818,6 +819,11 @@ const AppConsultResultManagerListTable = () => {
     useEffect(() => {
         setCnsutSchedulesPage(1);
     }, [cnsutSchedulesPageSize]);
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchCnsutResultData();
+    }, []);
 
     return (
         <>

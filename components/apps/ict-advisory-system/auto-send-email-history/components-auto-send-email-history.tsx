@@ -234,6 +234,11 @@ const AutoSendEmailHistoryListTable = () => {
         fetchAutoSendingMails();
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchAutoSendingMails();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>

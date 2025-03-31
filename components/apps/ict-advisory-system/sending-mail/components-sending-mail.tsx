@@ -1,7 +1,7 @@
 'use client';
 import { Dialog, Transition } from '@headlessui/react';
 import 'tippy.js/dist/tippy.css';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, use, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import Select from 'react-select';
@@ -360,6 +360,11 @@ const SendingMailTable = () => {
             setPage(1);
         }
     };
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchMembersData();
+    }, []);
 
     return (
         <div className="panel mt-0">

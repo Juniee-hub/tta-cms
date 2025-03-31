@@ -39,9 +39,7 @@ const defaultFilters = {
     keyword: '',
 };
 
-let fixedFilters = {
-    keyword: '',
-};
+let fixedFilters = defaultFilters;
 
 const FAQListTable = () => {
     const { toast } = useToast();
@@ -321,6 +319,11 @@ const FAQListTable = () => {
         //     },
         // },
     ] as DataTableColumn<FAQs>[];
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchFAQsdata();
+    }, []);
 
     return (
         <div className="panel mt-0">

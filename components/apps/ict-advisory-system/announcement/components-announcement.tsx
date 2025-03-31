@@ -338,6 +338,12 @@ const AnnouncementListTable = () => {
         setIsEdit(false);
         reset(defaultFormData);
     };
+
+    useEffect(() => {
+        fixedFilter = defaultFilter;
+        fetchGetNotices();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>

@@ -437,6 +437,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         },
     ] as DataTableColumn<GetMainManagerContent>[];
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchMainManagers();
+    }, []);
+
     return (
         <>
             <div className="panel mt-0">

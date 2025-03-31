@@ -72,12 +72,7 @@ const defaultFilters = {
     creator: '',
 };
 
-let fixedFilters: GetQnAsRequest = {
-    processStatus: '',
-    qnaType: '',
-    title: '',
-    creator: '',
-};
+let fixedFilters: GetQnAsRequest = defaultFilters;
 
 const QnAManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -430,8 +425,10 @@ const QnAManagerListTable = () => {
         }, 100);
     };
 
-    const htmlString = answerData?.answer;
-    const plainText = htmlString.replace(/<[^>]+>/g, '');
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchQnAsData();
+    }, []);
 
     return (
         <div className="panel mt-0">

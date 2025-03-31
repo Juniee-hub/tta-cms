@@ -518,6 +518,11 @@ const TermsConditionsManagerTab = () => {
         },
     ] as DataTableColumn<PoliciesContent>[];
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        handleGetPolicies();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>

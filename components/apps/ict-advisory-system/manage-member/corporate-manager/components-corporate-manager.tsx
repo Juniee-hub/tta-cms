@@ -377,6 +377,11 @@ const ComponentsCorporateManager = () => {
         setPage(1);
     }, [pageSize]);
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchCompManagersData();
+    }, []);
+
     return (
         <div className="panel mt-0">
             <>
