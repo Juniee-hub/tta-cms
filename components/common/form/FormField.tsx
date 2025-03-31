@@ -892,7 +892,7 @@ export const FormField = {
             <div className="flex grow flex-col mt-2">
                 <div className="flex gap-4">
                     {options.map((option) => (
-                        <label key={option.value} className="tta-radio">
+                        <label key={option.value} className="tta-checkbox">
                             {option.label}
                             <input
                                 type="checkbox"
@@ -900,7 +900,7 @@ export const FormField = {
                                 checked={option.checked}
                                 onChange={(e) => onChange(option.value, e.target.checked, options)}
                             />
-                            <span className="tta-radio--checkmark"></span>
+                            <span className="tta-checkbox--checkmark"></span>
                         </label>
                     ))}
                 </div>

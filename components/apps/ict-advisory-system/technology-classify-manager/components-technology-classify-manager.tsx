@@ -371,8 +371,8 @@ const TechnologyClassifyManagerListTable = () => {
     const columns3 = [
         {
             accessor: 'displayOrder',
-            title: '번호',
-            width: 100,
+            title: '표출순서',
+            width: 150,
             textAlign: 'center',
         },
         {

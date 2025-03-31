@@ -125,6 +125,7 @@ export default function CodeManagerICT() {
     const handleSelectMenu = (code: Code) => {
         setSelectedMenu(code);
         setUpCodeId(code.upCodeId?.toString() || '');
+        setUpCodeName(code.upCodeName || '');
         setCodeId(code.codeId.toString());
         setCodeName(code.codeName);
         setDisplayOrder(code.displayOrder.toString());
