@@ -347,7 +347,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
 
     useEffect(() => {
         fetchMainManagers();
-    }, []);
+    }, [page]);
 
     const handleSearch = () => {
         fixedFilters = {

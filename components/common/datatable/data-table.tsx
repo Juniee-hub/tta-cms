@@ -1,4 +1,5 @@
 import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { useEffect } from 'react';
 
 interface DataTableWrapperProps<T> {
     data: T[];
@@ -25,6 +26,12 @@ const DataTableWrapper = <T extends object>({
     div_classname,
     div_style,
 }: DataTableWrapperProps<T>) => {
+    useEffect(() => {
+        if (data?.length === 0 && page && page > 1 && onPageChange) {
+            onPageChange(page - 1);
+        }
+    }, [data, page]);
+
     return (
         <div className={div_classname} style={div_style}>
             {data?.length > 0 ? (
