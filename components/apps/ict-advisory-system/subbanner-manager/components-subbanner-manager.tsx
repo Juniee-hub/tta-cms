@@ -241,7 +241,17 @@ const SubbannerManagerListTable = () => {
 
         let deleteFileIds_refine = deleteFileIds;
 
-        if (files.length > 0) {
+        if (files.length === 1) {
+            if (files[0].imageApi) {
+                deleteFileIds_refine = [];
+            } else {
+                formData.imageInfoList.forEach((file) => {
+                    if (file.imageApi) {
+                        deleteFileIds_refine.push(parseInt(file.imageApi.split('/').pop() || '0'));
+                    }
+                });
+            }
+        } else {
             formData.imageInfoList.forEach((file) => {
                 if (file.imageApi) {
                     deleteFileIds_refine.push(parseInt(file.imageApi.split('/').pop() || '0'));
@@ -446,6 +456,7 @@ const SubbannerManagerListTable = () => {
                                                         error={errors.files?.message}
                                                         onlyOneFile={true}
                                                         setValue={setValue}
+                                                        accept="image/*"
                                                     />
                                                 </div>
                                             </div>
