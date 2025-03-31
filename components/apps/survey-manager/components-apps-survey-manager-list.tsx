@@ -708,17 +708,17 @@ const SurveyManager = () => {
         //     ),
         //     textAlign: 'center',
         // },
-        // {
-        //     accessor: 'download',
-        //     title: '통계 데이터',
-        //     width: 150,
-        //     render: () => (
-        //         <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => setDownload(true)}>
-        //             다운로드
-        //         </button>
-        //     ),
-        //     textAlign: 'center',
-        // },
+        {
+            accessor: 'download',
+            title: '통계 데이터',
+            width: 200,
+            render: () => (
+                <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => tempToolTip()}>
+                    다운로드
+                </button>
+            ),
+            textAlign: 'center',
+        },
         {
             accessor: 'edit',
             title: '관리',
@@ -744,6 +744,10 @@ const SurveyManager = () => {
             reset(formData);
         }
     }, [formData]);
+
+    const tempToolTip = () => {
+        alert("통계 데이터 다운로드 기능은 API 개발 후 기능 추가 예정입니다.");
+    };
 
     return (
         <>
