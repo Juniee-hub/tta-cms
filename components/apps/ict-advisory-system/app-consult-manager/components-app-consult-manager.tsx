@@ -1018,13 +1018,18 @@ const AppConsultManagerListTable = () => {
     };
 
     const handleClickAppDetail = async (cnsutApp: CnsutApps) => {
-        await fetchCnsutAppDataDetail(cnsutApp.cnsutId);
-        await fetchCnsutCompDetail(cnsutApp.cnsutId);
-        await fetchCnsutSchedules(cnsutApp.cnsutId);
-        await fetchCnsutMng(cnsutApp.cnsutId);
-        await fetchAdminManagers();
-        await fetchAllMainCateData();
-        handleInitCnsutScheduleRequest(cnsutApp.cnsutId);
+        try {
+            await fetchCnsutAppDataDetail(cnsutApp.cnsutId);
+            await fetchCnsutCompDetail(cnsutApp.cnsutId);
+            await fetchCnsutSchedules(cnsutApp.cnsutId);
+            await fetchCnsutMng(cnsutApp.cnsutId);
+            await fetchAdminManagers();
+            await fetchAllMainCateData();
+            handleInitCnsutScheduleRequest(cnsutApp.cnsutId);
+
+        } catch (error) {
+            console.log('Error:', error);
+        }
 
         setSelectedCnsutProcessStatus(cnsutApp.progressStatus);
         setSelectedCnsutApp(cnsutApp);
@@ -1097,6 +1102,7 @@ const AppConsultManagerListTable = () => {
         if (status === 390) {
             setIsStopConsultModalOpen(false);
             setIsLoading(true);
+            setModal2(false);
             setModal3(false);
             handleClickAppDetail(selectedRowData);
         } else if (status === 389) {
@@ -1112,12 +1118,17 @@ const AppConsultManagerListTable = () => {
             handleClickAppDetail(selectedRowData);
         }
 
-        updateCnsutStatus(cnsutAppDetail.cnsutId, status, rejectReason);
-        fetchCnsutAppData();
-        // handleCloseAppDetail();
+        try {
+            updateCnsutStatus(cnsutAppDetail.cnsutId, status, rejectReason);
+            fetchCnsutAppData();
+            // handleCloseAppDetail();
+        } catch (error) {
+            console.log('Error:', error);
+        }
         setRejectReason('');
         setIsLoading(false);
     };
+
     const handleClickAddSchedule = () => {
         setCnsutScheduleRequest({
             cnsutId: selectedCnsutApp?.cnsutId || 0,
@@ -2368,7 +2379,7 @@ const AppConsultManagerListTable = () => {
                 isOpen={isRejectConsultModalOpen}
                 onClose={() => setIsRejectConsultModalOpen(false)}
                 onConfirm={() => handleUpdateCnsutStatus(389, rejectReason)}
-                type="update"
+                type="delete"
                 title="자문 반려"
                 message="자문을 반려하시겠습니까?"
                 buttonText2="반려"
