@@ -495,6 +495,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                 onChange={(e) => {
                                                     setFormData((prev) => ({ ...prev, type: parseInt(e) }));
                                                     setValue('type', parseInt(e));
+                                                    if (files.length > 0) {
+                                                        setDeleteFileIds(files.map((file) => file.fileId));
+                                                        setFiles([]);
+                                                        setImageFiles(null);
+                                                    }
                                                 }}
                                                 value={!isEdit ? type : formData.type.toString()}
                                                 className={'relative z-20'}
@@ -510,8 +515,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     onChange={(e) => {
                                                         setFormData((prev) => ({ ...prev, subType: e }));
                                                         setValue('subType', e);
-                                                        setFiles([]);
-                                                        setImageFiles(null);
+                                                        if (files.length > 0) {
+                                                            setDeleteFileIds(files.map((file) => file.fileId));
+                                                            setFiles([]);
+                                                            setImageFiles(null);
+                                                        }
                                                     }}
                                                     value={formData.subType?.toString()}
                                                     disabled={formData.type.toString() !== '1021'}

@@ -658,7 +658,7 @@ export default function TreeMenu() {
                                                     setMainValue('menuUrl', e.target.value);
                                                 }}
                                                 count={false}
-                                                required
+                                                // required
                                                 error={mainErrors.menuUrl?.message}
                                             />
                                         </div>

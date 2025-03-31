@@ -205,6 +205,7 @@ const TermsConditionsManagerTab = () => {
         } catch (error) {
             console.log(error);
         }
+        handleGetPolicies();
     };
 
     const handleCloseModal = () => {
