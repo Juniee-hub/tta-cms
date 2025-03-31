@@ -395,6 +395,8 @@ const FAQListTable = () => {
                                                 onChange={(dateString) => {
                                                     setSelectedDate(new Date(dateString));
                                                 }}
+                                                disabled
+                                                readOnly
                                             />
 
                                             <FormField.WebEditor
