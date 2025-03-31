@@ -22,6 +22,7 @@ import DataTableWrapper from '../common/datatable/data-table';
 import { SelectFilter } from '../common/search/select-filter';
 import { ModalCloseButton, ModalTitle } from '../common/title/modal-title';
 import { EditButton, DeleteButton } from '../common/datatable/button';
+import { BeatLoader } from 'react-spinners';
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },
@@ -439,7 +440,9 @@ const ComponentsStandardVideoList = () => {
                                                     required
                                                 />
                                             ) : (
-                                                <p>Loading...</p>
+                                                <div className="flex items-center justify-center h-full w-full">
+                                                    <BeatLoader color='#6edeac' size={8} />
+                                                </div>
                                             )}
 
                                             <FormField.DatePicker

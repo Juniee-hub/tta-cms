@@ -23,6 +23,7 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { useRouter } from 'next/navigation';
 import LoadingDialog from '@/components/common/form/Loading';
+import { BeatLoader } from 'react-spinners';
 
 interface RoadmapRequestDTO {
     masterId?: number; // Optional for create, required for update
@@ -422,7 +423,9 @@ const RoadmapStrategyMapList = () => {
                         {base64Image ? (
                             <Image src={base64Image} alt={title} fill className="object-cover transition-transform duration-300 hover:scale-105" sizes="90px" priority />
                         ) : (
-                            <p>Loading...</p> // 로딩 중 표시
+                            <div className="flex items-center justify-center h-full w-full">
+                                <BeatLoader color='#6edeac' size={8} />
+                            </div>
                         )}
                     </div>
                 );
