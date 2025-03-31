@@ -24,6 +24,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import LoadingDialog from '@/components/common/form/Loading';
 import DataRoomForm from '@/components/common/form/data-room/data-room-form';
+import { IconSelector } from '@/components/common/icon/icon-selector';
 
 const menuTabs = [
     {
@@ -170,7 +171,7 @@ const DataRoomListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => {
-                return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
+                return row.files && row.files.length > 0 ? <IconSelector filename=".default" className="!mx-auto" height={16} width={16} /> : null;
             },
         },
         {
@@ -229,7 +230,7 @@ const DataRoomListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (row) => {
-                return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
+                return row.files && row.files.length > 0 ? <IconSelector filename=".default" className="!mx-auto" height={16} width={16} /> : null;
             },
         },
         {

@@ -907,7 +907,8 @@ export const useApiAdvisorySystem = () => {
         if (Array.isArray(file)) {
             if (file.length > 0) {
                 file.forEach((f) => {
-                    if (f instanceof File || !( (f as any).fileId || (f as any).imageApi)) {
+                    // File 객체가 아닌 경우엔 모두 날리기..?
+                    if (f instanceof File || !( (f as any).fileId || (f as any).imageApi || (f as any).filePath)) {
                         formData.append(paramName, f);
                     }
                 });

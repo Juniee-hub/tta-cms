@@ -23,7 +23,7 @@ export const createCaseRequestSchema = z.object({
         }
     }),
     file: z.custom<File>((val) => {
-        return (val !== null && val !== undefined && val !== '' && val instanceof File) || (val instanceof FileList && val.length > 0 && val[0] instanceof File);
+        return (val !== null && val !== undefined && val !== '') && (val instanceof File) || (val.length > 0 && val[0] instanceof File);
     }, '파일은 필수 항목입니다'),
 });
 
@@ -48,6 +48,7 @@ export const updateCaseRequestSchema = z.object({
     }),
 
     file: z.custom<File | string>((val) => {
+        console.log(val);
         return val !== null && val !== undefined;
     }, '파일은 필수 항목입니다'),
 });

@@ -96,6 +96,8 @@ const AdvisoryCaseManagerListTable = () => {
     const [isDisplayModalOpen, setIsDisplayModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
+    const [isCreateUpdate, setIsCreateUpdate] = useState(false);
+
     const [displayOrderData, setDisplayOrderData] = useState<{caseId: number, displayOrder: number}>();
 
     const {
@@ -153,7 +155,7 @@ const AdvisoryCaseManagerListTable = () => {
             caseId: caseId,
             displayOrder: newOrder,
         };
-        const response = await postUpdateCaseOrder(request);
+        await postUpdateCaseOrder(request);
 
         fetchCaseManagement(page);
     };
@@ -190,7 +192,10 @@ const AdvisoryCaseManagerListTable = () => {
                 loadImage(caseItem.filePath);
             }
         });
-    }, [caseManagementData]);
+        if (isCreateUpdate) {
+            setIsCreateUpdate(false);
+        }
+    }, [caseManagementData, isCreateUpdate]);
 
     const getCase = async (caseId: number) => {
         const request = {
@@ -257,11 +262,12 @@ const AdvisoryCaseManagerListTable = () => {
 
         try {
             await postUpdateCase(file, request);
+            setIsCreateUpdate(true);
             fetchCaseManagement(page);
         } catch (error) {
             console.log('케이스 수정 실패:', error);
         }
-
+        setImageUrls({});
         resetData();
         setIsLoading(false);
     };
@@ -718,6 +724,7 @@ const AdvisoryCaseManagerListTable = () => {
                                             required={true}
                                             onlyOneFile={true}
                                             setValue={setValue}
+                                            setValueParameterName="file"
                                             // register={register('file')}  // register 함수 직접 호출
                                             error={errors.file?.message}
                                         />

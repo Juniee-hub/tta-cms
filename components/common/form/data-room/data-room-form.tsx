@@ -68,11 +68,7 @@ const DataRoomForm = ({
         }
     }, [siteCodeId]);
 
-
-
-
     return (
-
         <Transition appear show={modal} as={Fragment}>
             <Dialog as="div" open={modal} onClose={handleReset} className="relative z-50">
                 <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -210,7 +206,7 @@ const DataRoomForm = ({
                                         setActiveDeleteFile={setActiveDeleteFile}
                                         handleSetFileDeleteIds={handleSetFileDeleteIds}
                                         error={errors.files?.message}
-                                        required={true}
+                                        required={siteCodeId === 2}
                                         readOnly={readOnly}
                                     />
 
