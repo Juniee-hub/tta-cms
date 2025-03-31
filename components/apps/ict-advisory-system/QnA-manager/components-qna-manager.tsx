@@ -108,6 +108,7 @@ const QnAManagerListTable = () => {
 
     const contentRef = useRef<HTMLDivElement>(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
+    const [printAnswer, setPrintAnswer] = useState('');
 
     const { postGetQnAs, postDownloadQnAs, postGetQnA, postCreateQnA, postUpdateQnA, postDeleteQnA } = useApiAdvisorySystem();
 
@@ -262,6 +263,7 @@ const QnAManagerListTable = () => {
                     response.answerList.find((answer) => answer.answerId === Math.max(...response.answerList.map((a) => a.answerId))) || response.answerList.map[response.answerList.length - 1];
 
                 setAnswerData({ answer: answer.answer, answerId: answer.answerId, content: answer.answer });
+                setPrintAnswer(answer.answer);
 
                 setIsEdit(true);
             }
@@ -420,6 +422,14 @@ const QnAManagerListTable = () => {
         }
     };
 
+    const handlePrint = () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('answer');
+        setPrintAnswer(editorContent);
+        setTimeout(() => {
+            reactToPrintFn();
+        }, 100);
+    };
+
     const htmlString = answerData?.answer;
     const plainText = htmlString.replace(/<[^>]+>/g, '');
 
@@ -536,10 +546,14 @@ const QnAManagerListTable = () => {
                                                 <div className="flex grow flex-col">
                                                     <div
                                                         id="editor-print-content"
-                                                        className="cursor-not-allowedp-4 form-input form-textarea min-h-[12rem] resize-none border border-gray-300 bg-[#f1f2f3] text-[16px] leading-relaxed text-black"
-                                                    >
-                                                        {plainText}
-                                                    </div>
+                                                        className="cursor-not-allowed form-input form-textarea border border-gray-300 bg-[#f1f2f3] text-[16px] leading-relaxed text-black h-auto"
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: printAnswer.replace(
+                                                                /src="\/api\/v1\/web-editor\/image/g,
+                                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/web-editor/image`
+                                                            ) || '',
+                                                        }}
+                                                    />
                                                 </div>
                                             </div>
 
@@ -560,7 +574,7 @@ const QnAManagerListTable = () => {
 
                                                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                                                     <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
-                                                    <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
+                                                    <SecondaryFormButton type="button" text="인쇄" onClick={handlePrint} />
                                                     <DeleteFormButton type="button" text="답변삭제" onClick={() => setIsDeleteCheckModal(true)} />
                                                     {formData?.answerList?.length > 0 ? (
                                                         <UpdateFormButton

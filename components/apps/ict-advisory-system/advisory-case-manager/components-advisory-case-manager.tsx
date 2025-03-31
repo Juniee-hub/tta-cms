@@ -398,8 +398,8 @@ const AdvisoryCaseManagerListTable = () => {
             const imgSrc = firstImg
                 ?.getAttribute('src')
                 ?.replace(
-                    /^\/api\/v1\/cnsut\/web-editor\/image/,
-                    `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
+                    /^\/api\/v1\/web-editor\/image/,
+                    `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/web-editor/image`
                 );
 
             result = (
@@ -814,8 +814,8 @@ const AdvisoryCaseManagerListTable = () => {
                                                         style={{ minHeight: '12rem' }}
                                                         dangerouslySetInnerHTML={{
                                                             __html: formData.content.replace(
-                                                                /src="\/api\/v1\/cnsut\/web-editor\/image/g,
-                                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor/image`
+                                                                /src="\/api\/v1\/web-editor\/image/g,
+                                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/web-editor/image`
                                                             ) || '',
                                                         }}
                                                     />
