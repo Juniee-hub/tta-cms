@@ -51,7 +51,7 @@ const defaultAnswerData: RegisterFormData = {
     boardId: 0,
     answer: '',
     deleteFileIds: [],
-}
+};
 
 const defaultFormData: GetQnAResponse = {
     boardId: 0,
@@ -63,7 +63,7 @@ const defaultFormData: GetQnAResponse = {
     createdDate: '',
     answerList: [],
     files: [],
-}
+};
 
 const defaultFilters = {
     processStatus: '',
@@ -91,7 +91,7 @@ const QnAManagerListTable = () => {
     const [files, setFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-    
+
     // show/hide
     const [modal, setModal] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
@@ -99,7 +99,7 @@ const QnAManagerListTable = () => {
     const [registerFormData, setRegisterFormData] = useState<RegisterFormData>(defaultAnswerData);
     const [formData, setFormData] = useState<GetQnAResponse>(defaultFormData);
 
-    const [answerData, setAnswerData] = useState<any>({answer: '', answerId: 0, content: ''})
+    const [answerData, setAnswerData] = useState<any>({ answer: '', answerId: 0, content: '' });
 
     const [isCreateCheckModal, setIsCreateCheckModal] = useState(false);
     const [isUpdateCheckModal, setIsUpdateCheckModal] = useState(false);
@@ -141,11 +141,7 @@ const QnAManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => (
-                <div className="whitespace-pre-wrap break-keep">
-                    {row.title as ReactNode}
-                </div>
-            ),
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.title as ReactNode}</div>,
         },
         {
             accessor: 'creatorName',
@@ -167,12 +163,11 @@ const QnAManagerListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
-                    <EditButton onClick={() => handleRowClick(row)} text='답변달기' />
+                    <EditButton onClick={() => handleRowClick(row)} text="답변달기" />
                 </div>
             ),
         },
     ] as DataTableColumn<QnAs>[];
-
 
     const {
         handleSubmit,
@@ -263,9 +258,10 @@ const QnAManagerListTable = () => {
             setFiles(response.files);
 
             if (response.answerList.length > 0) {
-                const answer = response.answerList.find((answer) => answer.answerId === Math.max(...response.answerList.map((a) => a.answerId))) || response.answerList.map[response.answerList.length - 1];
+                const answer =
+                    response.answerList.find((answer) => answer.answerId === Math.max(...response.answerList.map((a) => a.answerId))) || response.answerList.map[response.answerList.length - 1];
 
-                setAnswerData({answer: answer.answer, answerId: answer.answerId, content: answer.answer})
+                setAnswerData({ answer: answer.answer, answerId: answer.answerId, content: answer.answer });
 
                 setIsEdit(true);
             }
@@ -288,10 +284,9 @@ const QnAManagerListTable = () => {
         } catch (error) {
             console.log('Error:', error);
         }
-        
+
         setModal(false);
         fetchQnAsData();
-
     };
 
     const postUpdateQnAanswer = async () => {
@@ -347,7 +342,7 @@ const QnAManagerListTable = () => {
         postCreateQnAanswer();
         setIsEdit(false);
         setRegisterFormData({} as RegisterFormData);
-        
+
         resetDataformat();
         setIsLoading(false);
     };
@@ -369,7 +364,7 @@ const QnAManagerListTable = () => {
         setIsLoading(true);
 
         postDeleteQnAanswer();
-        
+
         resetDataformat();
         setIsLoading(false);
     };
@@ -385,7 +380,7 @@ const QnAManagerListTable = () => {
             setFiles([]);
             setDeleteFileIds([]);
             setRegisterFormData({} as RegisterFormData);
-            setAnswerData({answer: '', answerId: 0, content: ''})
+            setAnswerData({ answer: '', answerId: 0, content: '' });
             reset(defaultAnswerData);
         }, 200);
     };
@@ -403,7 +398,6 @@ const QnAManagerListTable = () => {
     useEffect(() => {
         fetchQnAsData();
     }, [page, fixedFilters.processStatus, fixedFilters.qnaType]);
-
 
     const handleSearch = () => {
         fixedFilters = {
@@ -426,10 +420,18 @@ const QnAManagerListTable = () => {
         }
     };
 
+    const htmlString = answerData?.answer;
+    const plainText = htmlString.replace(/<[^>]+>/g, '');
+
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<SecondaryFormButton type="button" text="질문 목록 다운로드" onClick={downloadQnAs} />}>
+                <SearchFilter
+                    onSearch={handleSearch}
+                    onReset={resetFilters}
+                    initialFilters={defaultFilters}
+                    additionalComponent={<SecondaryFormButton type="button" text="질문 목록 다운로드" onClick={downloadQnAs} />}
+                >
                     <ButtonFilter
                         label="처리상태"
                         value={filters.processStatus}
@@ -462,7 +464,7 @@ const QnAManagerListTable = () => {
                 </SearchFilter>
 
                 <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-                
+
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog
                         as="div"
@@ -483,7 +485,7 @@ const QnAManagerListTable = () => {
                         >
                             <div className="fixed inset-0" />
                         </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60" >
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
                             <div className="flex min-h-screen items-center justify-center px-4" ref={contentRef}>
                                 <Transition.Child
                                     as={Fragment}
@@ -504,46 +506,18 @@ const QnAManagerListTable = () => {
                                         <ModalTitle title="Q&A 관리 상세" />
 
                                         <form onSubmit={onSubmit}>
+                                            <FormField.Input label="등록일" id="createdDate" type="text" value={formData.createdDate?.split('T')[0]} readOnly count={false} />
 
-                                            <FormField.Input
-                                                label="등록일"
-                                                id="createdDate"
-                                                type="text"
-                                                value={formData.createdDate?.split('T')[0]}
-                                                readOnly
-                                                count={false}
-                                            />
+                                            <FormField.Input label="제목" id="title" type="text" value={formData.title} readOnly count={false} />
 
-                                            <FormField.Input
-                                                label="제목"
-                                                id="title"
-                                                type="text"
-                                                value={formData.title}
-                                                readOnly
-                                                count={false}
-                                            />
+                                            <FormField.Input label="작성자" id="creator" type="text" value={formData.creator} readOnly count={false} />
 
-                                            <FormField.Input
-                                                label="작성자"
-                                                id="creator"
-                                                type="text"
-                                                value={formData.creator}
-                                                readOnly
-                                                count={false}
-                                            />
-
-                                            <FormField.TextArea
-                                                label="Q 질문"
-                                                id="content_refine"
-                                                value={formData.content}
-                                                readOnly
-                                                count={false}
-                                            />
+                                            <FormField.TextArea label="Q 질문" id="content_refine" value={formData.content} readOnly count={false} />
 
                                             <FormField.WebEditor
                                                 label="A 답변"
                                                 site="cnsut"
-                                                name='answer'
+                                                name="answer"
                                                 value={answerData?.answer || ''}
                                                 editorConfig={{
                                                     id: 'answer',
@@ -551,7 +525,23 @@ const QnAManagerListTable = () => {
                                                 }}
                                                 required
                                                 error={errors.answer?.message}
+                                                className="print:hidden"
                                             />
+
+                                            <div id="printable-content" ref={contentRef} className="hidden justify-between gap-4 print:mb-4 print:flex">
+                                                <label className="min-w-[6.25rem] text-sm font-semibold text-gray-700 dark:text-white" htmlFor="answer">
+                                                    A 답변<span className="text-red-500"> *</span>
+                                                </label>
+
+                                                <div className="flex grow flex-col">
+                                                    <div
+                                                        id="editor-print-content"
+                                                        className="cursor-not-allowedp-4 form-input form-textarea min-h-[12rem] resize-none border border-gray-300 bg-[#f1f2f3] text-[16px] leading-relaxed text-black"
+                                                    >
+                                                        {plainText}
+                                                    </div>
+                                                </div>
+                                            </div>
 
                                             <FormField.FileAttachmentForm
                                                 files={files}
@@ -559,13 +549,13 @@ const QnAManagerListTable = () => {
                                                 activeDeleteFile={activeDeleteFile}
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                                accept='*.*'
+                                                accept="*.*"
                                             />
 
                                             <div className="mt-8 flex w-full flex-col items-center justify-end gap-4 sm:flex-row">
                                                 {/* <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"> */}
-                                                    {/* <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} /> */}
-                                                    {/* <SecondaryFormButton type="button" text="답글 이메일 발송" /> */}
+                                                {/* <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} /> */}
+                                                {/* <SecondaryFormButton type="button" text="답글 이메일 발송" /> */}
                                                 {/* </div> */}
 
                                                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -573,9 +563,17 @@ const QnAManagerListTable = () => {
                                                     <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
                                                     <DeleteFormButton type="button" text="답변삭제" onClick={() => setIsDeleteCheckModal(true)} />
                                                     {formData?.answerList?.length > 0 ? (
-                                                        <UpdateFormButton type="submit" text="답변수정" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })} />
+                                                        <UpdateFormButton
+                                                            type="submit"
+                                                            text="답변수정"
+                                                            onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}
+                                                        />
                                                     ) : (
-                                                        <CreateFormButton type="submit" text="답변등록" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })} />
+                                                        <CreateFormButton
+                                                            type="submit"
+                                                            text="답변등록"
+                                                            onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}
+                                                        />
                                                     )}
                                                 </div>
                                             </div>
