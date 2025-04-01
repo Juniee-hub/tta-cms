@@ -66,13 +66,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     // States
-    const [pageDetail, setPageDetail] = useState(1);
-    const [pageSizeDetail, setPageSizeDetail] = useState(10);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
     const [totalRecords, setTotalRecords] = useState(0);
     const [detailRecords, setDetailRecords] = useState<RoadmapsDetails[]>([]);
-    const [totalpage, setTotalpage] = useState<number>(0);
-    const [searchDetail, setSearchDetail] = useState('');
-    const [searchtypeDetail, setSearchTypeDetail] = useState('title');
+
     const [showDialogDetail, setShowDialogDetail] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -187,12 +185,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     // Functions
-    const fetchDetailRoadmaps = async (page: number, searchType = searchtypeDetail, keyword = searchDetail) => {
-        setDetailRecords([]);
-
-        if (keyword === null) {
-            setSearchTypeDetail('');
-        }
+    const fetchDetailRoadmaps = async (page: number) => {
 
         const requestData: RoadmapsDetailsRequest = {
             masterId: masterId,
@@ -201,15 +194,14 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         };
 
         try {
-            const response = await getDetailsRoadmaps(requestData, page - 1, pageSizeDetail);
+            const response = await getDetailsRoadmaps(requestData, page - 1, pageSize);
             const sortedResponse = response.content.map((data, index) => ({
                 ...data,
-                order: response.totalElements - (page - 1) * pageSizeDetail - index,
+                order: response.totalElements - (page - 1) * pageSize - index,
             }));
 
             setDetailRecords(sortedResponse);
             setTotalRecords(response.totalElements);
-            setTotalpage(response.totalPages);
         } catch (error) {
             console.log('Error fetching details:', error);
         }
@@ -217,12 +209,13 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
     useEffect(() => {
         fixedFilters = defaultFilters;
-        fetchDetailRoadmaps(pageDetail);
+        fetchDetailRoadmaps(page);
+        fetchMainCodeList();
     }, []);
 
     useEffect(() => {
-        fetchDetailRoadmaps(pageDetail);
-    }, [pageDetail]);
+        fetchDetailRoadmaps(page);
+    }, [page]);
 
     const fetchMainCodeList = async () => {
         const requestData = {
@@ -236,10 +229,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             console.log('Error fetching roadmaps:', error);
         }
     };
-
-    useEffect(() => {
-        fetchMainCodeList();
-    }, []);
 
     const fetchSubCodeList = async (version: number) => {
         const versionCode = mainCodeList.find((code) => code.codeKrName === String(version))?.codeId;
@@ -386,7 +375,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
         try {
             await postDeleteRoadmapsDetails({ detailId: detailIdDel });
-            await fetchDetailRoadmaps(pageDetail);
+            await fetchDetailRoadmaps(page);
         } catch (error) {
             console.log('Error deleting detail:', error);
         }
@@ -404,7 +393,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             if (file) {
                 console.log('reqDTO', reqDTO);
                 await postCreateRoadmapsDetails(file, reqDTO);
-                await fetchDetailRoadmaps(pageDetail);
+                await fetchDetailRoadmaps(page);
             } else {
                 console.log('File is not defined');
             }
@@ -431,7 +420,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         try {
             if (file) {
                 await postUpdateRoadmapsDetails(file, reqDTO);
-                await fetchDetailRoadmaps(pageDetail);
+                await fetchDetailRoadmaps(page);
             } else {
                 console.log('File is not defined');
             }
@@ -460,10 +449,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             category: filters.category,
         };
 
-        if (pageDetail === 1) {
-            fetchDetailRoadmaps(pageDetail);
+        if (page === 1) {
+            fetchDetailRoadmaps(page);
         } else {
-            setPageDetail(1);
+            setPage(1);
         }
     };
 
@@ -477,12 +466,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
         setResetfilters(true);
-        fetchDetailRoadmaps(pageDetail);
+        fetchDetailRoadmaps(page);
     };
 
     useEffect(() => {
         if (resetfilters) {
-            fetchDetailRoadmaps(pageDetail);
+            fetchDetailRoadmaps(page);
             setResetfilters(false);
         }
     }, [resetfilters]);
@@ -606,7 +595,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     />
                 </SearchFilter>
 
-                <DataTableWrapper data={detailRecords} columns={columns} totalRecords={totalRecords} page={pageDetail} pageSize={pageSizeDetail} onPageChange={setPageDetail} />
+                <DataTableWrapper data={detailRecords} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <PdfViewer
                     open={isOpenPDF}

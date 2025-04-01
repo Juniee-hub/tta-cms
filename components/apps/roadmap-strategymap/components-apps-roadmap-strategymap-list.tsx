@@ -7,18 +7,15 @@ import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { useApiPortals } from '@/services/icts';
-import { IRootState } from '@/store';
 import { CreateCmsRoadmapSchema, CreateCmsRoadmapType, UpdateCmsRoadmapSchema, UpdateCmsRoadmapType } from '@/types/apps/roadmap-strategymap/schema';
 import { CodeIdResponse, Roadmap, Roadmaps } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
 import { DataTableColumn } from 'mantine-datatable';
 import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { useRouter } from 'next/navigation';
@@ -49,12 +46,10 @@ let fixedFilters = defaultFilters;
 
 const RoadmapStrategyMapList = () => {
     const router = useRouter();
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [search, setSearch] = useState('');
 
     const [file, setFile] = useState<any>(null);
 
@@ -64,9 +59,6 @@ const RoadmapStrategyMapList = () => {
     const [showDialog, setShowDialog] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [isEdit, setIsEdit] = useState(false);
-    const [totalpage, setTotalpage] = useState<number>(0);
-
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
@@ -140,25 +132,19 @@ const RoadmapStrategyMapList = () => {
         }));
     };
 
-    const fetchRoadmaps = async (page: number, searchType = searchtype, keyword = search) => {
+    const fetchRoadmaps = async () => {
         setFormData(defaultData);
 
-        setRoadmaps([]);
-        if (keyword === null) {
-            setSearchType(null);
-        }
-
         const requestData = {
-            masterCategory: 23, // Default category
+            masterCategory: 23,
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
         };
 
         try {
-            const data = await postRoadmaps(requestData, page - 1, pageSize);
-            setRoadmaps(data.content);
-            setTotalRecords(data.totalElements);
-            setTotalpage(data.totalPages);
+            const response = await postRoadmaps(requestData, page - 1, pageSize);
+            setRoadmaps(response.content);
+            setTotalRecords(response.totalElements);
         } catch (error) {
             console.log('Error fetching roadmaps:', error);
         }
@@ -166,14 +152,15 @@ const RoadmapStrategyMapList = () => {
 
     useEffect(() => {
         fixedFilters = defaultFilters;
-        fetchRoadmaps(page);
+        fetchRoadmaps();
+        console.log('page1', page);
     }, []);
-
+    
     const fetchMainCodeList = async () => {
         const requestData = {
             upCodeId: 155,
         };
-
+        
         try {
             const data = await getRoadmapCodedId(requestData);
             setMainCodeList(data);
@@ -232,11 +219,6 @@ const RoadmapStrategyMapList = () => {
         return base64Image;
     };
 
-    useEffect(() => {
-        fetchRoadmaps(page);
-        fetchMainCodeList();
-    }, [page, pageSize]);
-
     const handleEditClick = async (masterId: number) => {
         const roadmapData = await HandleRoadmap(masterId);
         setIsEdit(true);
@@ -281,7 +263,7 @@ const RoadmapStrategyMapList = () => {
         try {
             if (file) {
                 await postUpdateRoadmaps(file, updateDTO);
-                await fetchRoadmaps(page);
+                await fetchRoadmaps();
             } else {
                 console.log('File is not defined');
             }
@@ -324,7 +306,7 @@ const RoadmapStrategyMapList = () => {
         try {
             if (file) {
                 await postCreateRoadmaps(file, createDTO);
-                await fetchRoadmaps(page);
+                await fetchRoadmaps();
             } else {
                 console.log('File is not defined');
             }
@@ -343,7 +325,7 @@ const RoadmapStrategyMapList = () => {
 
         try {
             await postDeleteRoadmaps({ masterId: masterIdDel });
-            await fetchRoadmaps(page);
+            await fetchRoadmaps();
         } catch (error) {
             console.log('Error deleting roadmap:', error);
         }
@@ -353,7 +335,6 @@ const RoadmapStrategyMapList = () => {
     };
 
     const handleRowClick = (row: Roadmaps) => {
-        // window.location.href = `/apps/roadmap-strategymap/${row.masterId}-${row.version}`;
         router.push(`/apps/roadmap-strategymap/${row.masterId}-${row.version}`)
     };
 
@@ -370,10 +351,6 @@ const RoadmapStrategyMapList = () => {
         setFormData(defaultData);
     };
 
-    useEffect(() => {
-        fetchRoadmaps(page);
-    }, [page]);
-
     const handleSearch = () => {
         fixedFilters = {
             searchType: filters.searchType,
@@ -382,7 +359,7 @@ const RoadmapStrategyMapList = () => {
         };
 
         if (page === 1) {
-            fetchRoadmaps(page);
+            fetchRoadmaps();
         } else {
             setPage(1);
         }
@@ -398,12 +375,19 @@ const RoadmapStrategyMapList = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
         setResetfilters(true);
-        fetchRoadmaps(page);
+        fetchRoadmaps();
+        console.log('resetFilters');
     };
+    
+    useEffect(() => {
+        console.log('page2', page);
+        fetchRoadmaps();
+        fetchMainCodeList();
+    }, [page]);
 
     useEffect(() => {
         if (resetfilters) {
-            fetchRoadmaps(page);
+            fetchRoadmaps();
             setResetfilters(false);
         }
     }, [resetfilters]);
@@ -412,7 +396,7 @@ const RoadmapStrategyMapList = () => {
         if (formData.mainCodeId) {
             setValue('mainCodeId', formData.mainCodeId);
         }
-    }, [formData.mainCodeId, setValue]);
+    }, [formData.mainCodeId]);
 
     const columns = [
         {

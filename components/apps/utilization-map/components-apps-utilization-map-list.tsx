@@ -145,12 +145,7 @@ const UtilizationMap = () => {
 
         try {
             const response = await postUtilizationmaps(requestData, page - 1, pageSize);
-            const sortedResponse = response.content.map((data, index) => ({
-                ...data,
-                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
-            }));
-
-            setUtilizationmaps(sortedResponse);
+            setUtilizationmaps(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.log('Error fetching roadmaps:', error);
@@ -366,10 +361,6 @@ const UtilizationMap = () => {
             setResetfilters(false);
         }
     }, [resetfilters]);
-
-    useEffect(() => {
-        console.log('Validation Errors:', errors);
-    }, [errors]);
 
     useEffect(() => {
         if (isEdit) {
