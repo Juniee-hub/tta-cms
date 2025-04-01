@@ -64,6 +64,11 @@ type PublicationProps = {
 
 const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, category_list, cols, titleModal }: PublicationProps) => {
     
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.category = '';
+    }, []);
+
     const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication, postDeletePublication } = useApiPortals();
 
     const [page, setPage] = useState(1);

@@ -105,8 +105,11 @@ const TopManagerListTable = () => {
 
     const handleCloseModal2 = () => {
         setModal2(false);
+        fixedFilters = defaultFilters;
+        fixedFilters.excludeMaster = 'Y';
 
         setTimeout(() => {
+            setFilters(defaultFilters);
             setSelectedUsers([]);
             setPreviousAdminId('');
             setNewAdminId('');

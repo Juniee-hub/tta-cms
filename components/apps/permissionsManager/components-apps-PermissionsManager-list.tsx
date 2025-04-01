@@ -156,6 +156,11 @@ const PermissionsManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchMenus();
+    }, []);
+
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
         setFormData((prev) => ({ ...prev, [id]: value }));

@@ -193,6 +193,11 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchDetails(page);
+    }, []);
+
     const fetchData = async () => {
         const requestData: UtilizationmapRequest = {
             masterId: masterId,
@@ -240,9 +245,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     useEffect(() => {
         fetchData();
-    }, []);
-
-    useEffect(() => {
         fetchMainCodeList();
     }, []);
 
@@ -443,10 +445,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         reset(defaultDetailFormData);
         setIsEditDetail(false);
     };
-
-    useEffect(() => {
-        fetchDetails(page);
-    }, [page]);
 
     const handleSearch = () => {
         fixedFilters = {

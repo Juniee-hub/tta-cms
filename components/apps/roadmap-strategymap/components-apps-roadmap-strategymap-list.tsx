@@ -164,6 +164,11 @@ const RoadmapStrategyMapList = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchRoadmaps(page);
+    }, []);
+
     const fetchMainCodeList = async () => {
         const requestData = {
             upCodeId: 155,

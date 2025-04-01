@@ -157,6 +157,11 @@ const UtilizationMap = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUtilizationmaps(page);
+    }, []);
+
     const fetchMainCodeList = async () => {
         const requestData = {
             upCodeId: 238,
@@ -327,10 +332,6 @@ const UtilizationMap = () => {
         setIsEdit(false);
         setFormData({ ...defaultData, ...defaultIndiData });
     };
-
-    useEffect(() => {
-        fetchUtilizationmaps(page);
-    }, [page]);
 
     const handleSearch = () => {
         fixedFilters = {

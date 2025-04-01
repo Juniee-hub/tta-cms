@@ -138,6 +138,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchBoardData(page);
+    }, []);
+
     const handleGetBoard = async (boardId: number) => {
         const request = {
             boardId: boardId,

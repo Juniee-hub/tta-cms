@@ -120,6 +120,11 @@ const TTAStaffManagerListTable = () => {
         setTotalRecords(response.totalElements);
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUserData(1);
+    }, []);
+
     const handleDeleteUser = async () => {
         setIsDeleteModalOpen(false);
         setIsLoading(true);
@@ -231,7 +236,10 @@ const TTAStaffManagerListTable = () => {
 
     const handleCloseRegisterModal = () => {
         setRegisterModal(false);
+        fixedFilters2 = defaultFilters2;
+
         setTimeout(() => {
+            setFilters2(defaultFilters2);
             setSelectedUsers([]);
         }, 200);
     };
@@ -490,9 +498,6 @@ const TTAStaffManagerListTable = () => {
             textAlign: 'center',
         },
     ] as DataTableColumn<UserInfo>[];
-    useEffect(() => {
-        console.log('Validation Errors:', errors);
-    }, [errors]);
 
     useEffect(() => {
         reset(formData);

@@ -137,6 +137,11 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchBoardData(page);
+    }, []);
+
     const handleGetBoard = async (boardId: number) => {
         const request = {
             boardId: boardId,

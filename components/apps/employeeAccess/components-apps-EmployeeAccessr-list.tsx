@@ -120,6 +120,11 @@ const EmployeeAccessListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUserData(page);
+    }, []);
+
     const fetchAuths = async (page: number = DetailPage) => {
         const requestData = {
             searchType: fixedFilters2.searchType,
@@ -160,8 +165,10 @@ const EmployeeAccessListTable = () => {
 
     const handleCloseAuthDetailModal = () => {
         setUserAuthDetailModal(false);
-        
+        fixedFilters2 = defaultFilters2;
+
         setTimeout(() => {
+            setFilters2(defaultFilters2);
             handleBackToList();
         }, 200);
     };

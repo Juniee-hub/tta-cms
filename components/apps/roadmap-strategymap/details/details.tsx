@@ -216,6 +216,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchDetailRoadmaps(pageDetail);
+    }, []);
+
+    useEffect(() => {
         fetchDetailRoadmaps(pageDetail);
     }, [pageDetail]);
 
@@ -447,10 +452,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         }));
         setValue('file', []);
     };
-
-    useEffect(() => {
-        fetchDetailRoadmaps(pageDetail);
-    }, [pageDetail]);
 
     const handleSearch = () => {
         fixedFilters = {

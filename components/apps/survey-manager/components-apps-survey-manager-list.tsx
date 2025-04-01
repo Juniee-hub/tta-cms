@@ -154,6 +154,13 @@ const SurveyManager = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.activeFlag = '';
+        fixedFilters.category = '';
+        fetchSurveyData(page);
+    }, []);
+
     const getSurveryCategory = async () => {
         const request = {
             upCodeId: 22,

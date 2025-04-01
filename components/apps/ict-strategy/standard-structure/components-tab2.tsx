@@ -226,6 +226,11 @@ const ComponentsTab2 = () => {
 
     useEffect(() => {
         if (showRoadMap) {
+            setSearch('');
+            setCurrentPage(1);
+            setFieldType(Dropdown_Field[0].value);
+            setTypeType(Dropdown_Type[0].value);
+            setSearchType(Dropdown_Searchtype[0].value);
             loadKeywordLinks(currentPage);
         }
     }, [currentPage, showRoadMap]);

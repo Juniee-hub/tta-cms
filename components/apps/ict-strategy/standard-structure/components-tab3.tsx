@@ -34,7 +34,6 @@ const ComponentsTab3 = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [pageSizeDetail, setPageSizeDetail] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState<FusionServiceResponse[]>([]);
     const [modelDropDownData, setModelDropDownData] = useState<ModelDropDownResponse>([]);
 
@@ -140,6 +139,8 @@ const ComponentsTab3 = () => {
     const closeModal = () => {
         setShowDialog(false);
         setTimeout(() => {
+            setFilters(defaultFilters);
+            fixedFilters = defaultFilters;
             setFusionEntry([]);
             resetFilters();
         }, 200);

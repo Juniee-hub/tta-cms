@@ -145,6 +145,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             console.log('Error fetching board data:', error);
         }
     };
+    
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchBoardData(page);
+    }, []);
 
     const handleGetBoard = async (boardId: number) => {
         const request = {

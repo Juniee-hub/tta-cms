@@ -108,6 +108,12 @@ const MainBannerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.type = '';
+        fetchBanners();
+    }, []);
+
     const useBase64Image = (imageUrl: string): string | null => {
         const [base64Image, setBase64Image] = useState<string | null>(null);
 
@@ -130,13 +136,13 @@ const MainBannerListTable = () => {
         return base64Image;
     };
 
-    const isInitialMount = useRef(true);
-    useEffect(() => {
-        if (isInitialMount.current) {
-            isInitialMount.current = false;
-            fetchBanners();
-        }
-    }, []);
+    // const isInitialMount = useRef(true);
+    // useEffect(() => {
+    //     if (isInitialMount.current) {
+    //         isInitialMount.current = false;
+    //         fetchBanners();
+    //     }
+    // }, []);
 
     const addTextField = () => {
         setFormData((prev) => ({ ...prev, contents: [...prev.contents, ''] }));

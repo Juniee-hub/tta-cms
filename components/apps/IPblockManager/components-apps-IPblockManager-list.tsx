@@ -114,6 +114,12 @@ const IPblockManagerListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.permitFlag = '';
+        fetchIpData(null);
+    }, []);
+
     const handleApplyClick = (isAllowed: boolean | null) => {
         setIsAllowed(isAllowed);
         setPermitFlag(isAllowed === null ? null : isAllowed ? 'Y' : 'N');

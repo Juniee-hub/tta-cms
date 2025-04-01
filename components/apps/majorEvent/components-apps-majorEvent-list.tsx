@@ -263,8 +263,10 @@ const MajorEventListTable = () => {
 
     const handleCloseScheduleListModal = () => {
         setSiteCodeIdItem(0);
-
+        fixedFilters = defaultFilters;
+        
         setTimeout(() => {
+            setFilters(defaultFilters);
             setPage(1);
             setSiteListModal(false);
         }, 150);

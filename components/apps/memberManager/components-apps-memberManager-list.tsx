@@ -86,6 +86,11 @@ const MemberManagerListTable = () => {
         setTotalRecords(response.totalElements);
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchUserData(1);
+    }, []);
+
     const handleOpenUserDetail = async (loginId: string | undefined) => {
         try {
             if (!loginId) return;

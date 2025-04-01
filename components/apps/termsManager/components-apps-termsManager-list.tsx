@@ -155,6 +155,12 @@ const TermsManagerListTable = () => {
     };
 
     useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.activeFlag = '';
+        fetchPrivacys(searchtype, '');
+    }, []);
+
+    useEffect(() => {
         fetchPrivacys(searchtype, fixedFilters.title);
     }, [page]);
 

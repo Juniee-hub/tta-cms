@@ -57,7 +57,13 @@ const InfoProcessingLogListTable = () => {
         setShowAuditLogs(response.content);
         setTotalRecords(response.totalElements);
     };
-    
+
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fixedFilters.taskType = '';
+        fetchUserInfoAuditLogs(1);
+    }, []);
+
     const handleSearch = () => {
         fixedFilters = {
             taskType: filters.taskType,

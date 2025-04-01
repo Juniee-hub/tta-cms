@@ -113,6 +113,11 @@ const PopUpsListTable = () => {
         }
     };
 
+    useEffect(() => {
+        fixedFilters = defaultFilters;
+        fetchPopupInfos(page);
+    }, []);
+
     const handleSearch = () => {
         fixedFilters = {
             title: filters.title,
