@@ -528,6 +528,7 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.log('Error:', error);
         }
+        fetchCnsutSchedules(selectedCnsutResult?.cnsutId);
         setIsLoading(false);
     };
 
@@ -733,6 +734,7 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.log('Error:', error);
         }
+        fetchCnsutSchedules(selectedCnsutResult?.cnsutId);
         setIsLoading(false);
     };
 
@@ -750,6 +752,7 @@ const AppConsultResultManagerListTable = () => {
         } catch (error) {
             console.log('Error:', error);
         }
+        fetchCnsutSchedules(selectedCnsutResult?.cnsutId);
         setIsLoading(false);
     };
 

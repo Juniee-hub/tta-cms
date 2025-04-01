@@ -1090,33 +1090,40 @@ const AppConsultManagerListTable = () => {
         setIsLoading(false);
     };
 
-    const handleUpdateCnsutStatus = (status: number, rejectReason: string | null) => {
+    const handleUpdateCnsutStatus = async (status: number, rejectReason: string | null) => {
         if (status === 390) {
             setIsStopConsultModalOpen(false);
             setIsLoading(true);
             setModal2(false);
             setModal3(false);
-            handleClickAppDetail(selectedRowData);
+            // handleClickAppDetail(selectedRowData);
         } else if (status === 389) {
             setIsLoading(true);
             setIsRejectConsultModalOpen(false);
             setModal2(false);
             // setModal(false);
-            handleClickAppDetail(selectedRowData);
+            // handleClickAppDetail(selectedRowData);
         } else if (status === 387) {
             setIsLoading(true);
             setIsApproveConsultModalOpen(false);
             // setModal(false);
+            selectedRowData.progressStatus = 822;
             handleClickAppDetail(selectedRowData);
         }
 
         try {
-            updateCnsutStatus(cnsutAppDetail.cnsutId, status, rejectReason);
-            fetchCnsutAppData();
+            await updateCnsutStatus(cnsutAppDetail.cnsutId, status, rejectReason);
             // handleCloseAppDetail();
         } catch (error) {
             console.log('Error:', error);
         }
+
+        await fetchCnsutAppData();
+        
+        if (status === 390 || status === 389) {
+            handleCloseAppDetail();
+        };
+
         setRejectReason('');
         setIsLoading(false);
     };
@@ -1290,6 +1297,12 @@ const AppConsultManagerListTable = () => {
         const { id, value } = e.target;
         setCnsutMngRequest((prev) => ({ ...prev, [id]: value }));
     };
+
+    useEffect(() => {
+        if (modal2) {
+            setRejectReason('');
+        }
+    }, [modal2]);
 
     return (
         <>
@@ -1628,62 +1641,55 @@ const AppConsultManagerListTable = () => {
                                                                         leaveFrom="opacity-100 scale-100"
                                                                         leaveTo="opacity-0 scale-95"
                                                                     >
-                                                                        <Dialog.Panel
-                                                                            as="div"
-                                                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
-                                                                        >
+                                                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                                                             <ModalCloseButton handleCloseModal={() => setModal2(false)} />
                                                                             <ModalTitle title={rejectType === 0 ? '반려사유 입력' : '중단사유 입력'} />
-                                                                            <div className="p-4 sm:p-6">
-                                                                                {rejectType === 0 ? (
-                                                                                    <>
-                                                                                        {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
+                                                                            {rejectType === 0 ? (
+                                                                                <>
+                                                                                    <FormField.RejectNote
+                                                                                        value={rejectReason}
+                                                                                        placeholder="반려사유를 입력하세요."
+                                                                                        onChange={(value) => setRejectReason(value)}
+                                                                                        maxLength={300}
+                                                                                        // error={rejectReason.length === 0 ? '반려사유를 입력하세요.' : ''}
+                                                                                    />
 
-                                                                                        <textarea
-                                                                                            className="form-input flex flex-col gap-2 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
-                                                                                            placeholder="반려사유를 입력하세요."
-                                                                                            value={rejectReason}
-                                                                                            onChange={(e) => setRejectReason(e.target.value)}
+                                                                                    <div className="mt-4 flex justify-center sm:mt-6">
+                                                                                        <UpdateFormButton
+                                                                                            type="button"
+                                                                                            text="저장"
+                                                                                            onClick={() => {
+                                                                                                setIsRejectConsultModalOpen(true);
+                                                                                            }}
+                                                                                            disabled={rejectReason.length === 0}
                                                                                         />
-                                                                                        {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
+                                                                                    </div>
+                                                                                </>
+                                                                            ) : rejectType === 1 ? (
+                                                                                <>
+                                                                                    {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">중단사유 입력</h1> */}
+                                                                                    <FormField.RejectNote
+                                                                                        value={rejectReason}
+                                                                                        placeholder="중단사유를 입력하세요."
+                                                                                        onChange={(value) => setRejectReason(value)}
+                                                                                        maxLength={300}
+                                                                                        // error={rejectReason.length === 0 ? '반려사유를 입력하세요.' : ''}
+                                                                                    />
 
-                                                                                        <div className="mt-4 flex justify-center sm:mt-6">
-                                                                                            <UpdateFormButton
-                                                                                                type="button"
-                                                                                                text="저장"
-                                                                                                onClick={() => {
-                                                                                                    setIsRejectConsultModalOpen(true);
-                                                                                                }}
-                                                                                                disabled={rejectReason.length > 300}
-                                                                                            />
-                                                                                        </div>
-                                                                                    </>
-                                                                                ) : rejectType === 1 ? (
-                                                                                    <>
-                                                                                        {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">중단사유 입력</h1> */}
-
-                                                                                        <textarea
-                                                                                            className="form-input flex flex-col gap-2 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
-                                                                                            placeholder="중단사유를 입력하세요."
-                                                                                            value={rejectReason}
-                                                                                            onChange={(e) => setRejectReason(e.target.value)}
+                                                                                    <div className="mt-4 flex justify-center sm:mt-6">
+                                                                                        <UpdateFormButton
+                                                                                            type="button"
+                                                                                            text="저장"
+                                                                                            onClick={() => {
+                                                                                                setIsStopConsultModalOpen(true);
+                                                                                            }}
+                                                                                            disabled={rejectReason.length === 0}
                                                                                         />
-                                                                                        {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
-                                                                                        <div className="mt-4 flex justify-center sm:mt-6">
-                                                                                            <UpdateFormButton
-                                                                                                type="button"
-                                                                                                text="저장"
-                                                                                                onClick={() => {
-                                                                                                    setIsStopConsultModalOpen(true);
-                                                                                                }}
-                                                                                                disabled={rejectReason.length > 300}
-                                                                                            />
-                                                                                        </div>
-                                                                                    </>
-                                                                                ) : (
-                                                                                    <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">유효하지 않은 선택입니다.</h1>
-                                                                                )}
-                                                                            </div>
+                                                                                    </div>
+                                                                                </>
+                                                                            ) : (
+                                                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">유효하지 않은 선택입니다.</h1>
+                                                                            )}
                                                                         </Dialog.Panel>
                                                                     </Transition.Child>
                                                                 </div>
@@ -1916,7 +1922,7 @@ const AppConsultManagerListTable = () => {
 
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                        <CreateFormButton type="button" text="자문일정추가" onClick={handleClickAddSchedule} disabled={cnsutMngCreate} />
+                                                        <CreateFormButton type="button" text="자문일정추가" onClick={handleClickAddSchedule} disabled={cnsutMngCreate || selectedRowData?.progressStatusNm === '자문완료'} />
                                                     </div>
                                                 </div>
                                             </TabPanel>
