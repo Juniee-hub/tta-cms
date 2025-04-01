@@ -431,8 +431,8 @@ export interface GetTotalExpertsListResponse extends PageableResponse {
 export interface RecognizedExperts extends PageableResponse {
     expertId: string;
     expertName: string;
-    techMainCateList: mainCateList[];
-    techSubCateList: subCateList[];
+    mainCateList: mainCateList[];
+    subCateList: subCateList[];
 }
 
 export interface GetExpertsListResponse extends PageableResponse {

@@ -509,13 +509,13 @@ const AppConsultManagerListTable = () => {
             render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
         },
         {
-            accessor: 'techMainCateList',
+            accessor: 'mainCateList',
             title: '전문분야',
             width: 300,
             textAlign: 'center',
             render: (row) => (
                 <div className="whitespace-pre-wrap break-keep text-center">
-                    {row.techMainCateList?.map((item, index) => (
+                    {row.mainCateList?.map((item, index) => (
                         <span key={index}>{item.mainCateNm}</span>
                     ))}
                 </div>
@@ -532,7 +532,7 @@ const AppConsultManagerListTable = () => {
                 </div>
             ),
         },
-    ];
+    ] as DataTableColumn<TotalExperts>[];
 
     const column_all_experts = [
         {
@@ -564,7 +564,7 @@ const AppConsultManagerListTable = () => {
                 </div>
             ),
         },
-    ];
+    ] as DataTableColumn<TotalExperts>[];
 
     const fetchCnsutAppData = async () => {
         let reqDTO: GetCnsutAppRequestDTO = {

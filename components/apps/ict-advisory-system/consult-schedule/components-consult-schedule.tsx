@@ -883,7 +883,7 @@ const ConsultScheduleListTable = () => {
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row) => <div className="flex justify-center">{row.techMainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep flex justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',
@@ -911,7 +911,7 @@ const ConsultScheduleListTable = () => {
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row: any) => <div className="flex justify-center">{row.techMainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
+            render: (row: any) => <div className="whitespace-pre-wrap break-keep flex justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',
