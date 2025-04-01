@@ -116,7 +116,6 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
             stroke: {
                 curve: 'straight',
                 width: stats.length === 1 ? 0 : 5,
-                lineCap: 'round',
             },
             markers: {
                 size: stats.length === 1 ? 7 : 5,
@@ -152,7 +151,7 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
                 }
             },
             yaxis: {
-                min: -1,
+                min: 0,
                 max: getYaxisMax(),
                 labels: {
                     padding: 20,
