@@ -527,6 +527,17 @@ export const useApiAdvisorySystem = () => {
         return getBlobData<BlobResponse>(url);
     };
 
+    const getDownloadCnsutExpertsCertificationFile = async (fileid: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/expert/download/${fileid}`;
+        return getBlobData<BlobResponse>(url);
+    };
+
+
+    const getDownloadCnsutExpertsCompanyFile = async (fileid: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/company/download/${fileid}`;
+        return getBlobData<BlobResponse>(url);
+    };
+
     const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download-certification`;
         return postBlobData<BlobResponse>(url, request);
@@ -1381,6 +1392,8 @@ export const useApiAdvisorySystem = () => {
         postDownloadExpertsResultExcel,
         postGetCnsutExpertsRslt,
         getDownloadCnsutExpertsRsltFile,
+        getDownloadCnsutExpertsCertificationFile,
+        getDownloadCnsutExpertsCompanyFile,
         postDownloadCnsutExpertsCertification,
         postUpdateExpertsCnsutStatus,
         postDownloadCompRsltExcel,

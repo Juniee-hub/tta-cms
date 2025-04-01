@@ -214,7 +214,7 @@ const ComponentsTab2 = () => {
                 order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
             }));
 
-            setKeywordsData(sortedResponse); // Lấy array từ response.content
+            setKeywordsData(sortedResponse);
             setTotalRecords(response.totalElements);
             // 전체 페이지 수 계산 추가
             const totalPages = Math.ceil(response.totalElements / pageSize);
@@ -238,7 +238,7 @@ const ComponentsTab2 = () => {
     // const loadIctPlanVersions = async () => {
     //     try {
     //         const response = await getIctPlanVersions();
-    //         setIctPlanMastersdData(response); // Lấy array từ response.content
+    //         setIctPlanMastersdData(response);
     //     } catch (error) {
     //         console.log('Failed to load keyword links:', error);
     //     }
@@ -249,7 +249,7 @@ const ComponentsTab2 = () => {
     //         const response = await getIctPlanDetails({
     //             masterId: 1
     //         });
-    //         setIctPlanDetailsdData(response); // Lấy array từ response.content
+    //         setIctPlanDetailsdData(response);
     //     } catch (error) {
     //         console.log('Failed to load keyword links:', error);
     //     }

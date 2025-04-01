@@ -41,6 +41,11 @@ import { useReactToPrint } from 'react-to-print';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import LoadingDialog from '@/components/common/form/Loading';
 
+interface BlobResponse {
+    blob: Blob;
+    fileName: string;
+}
+
 const menuTabs = [
     {
         label: '자문신청서',
@@ -144,6 +149,8 @@ const AppConsultResultManagerListTable = () => {
         postGetCnsutSchedules,
         postGetCnsutExpertsRslt,
         getDownloadCnsutExpertsRsltFile,
+        getDownloadCnsutExpertsCertificationFile,
+        getDownloadCnsutExpertsCompanyFile,
         postDownloadCnsutExpertsCertification,
         postUpdateExpertsCnsutStatus,
         postDownloadExpertsResultExcel,
@@ -554,10 +561,20 @@ const AppConsultResultManagerListTable = () => {
         setIsLoading(false);
     };
 
-    const downloadCnsutExpertsRsltFile = async (fileId: number) => {
+    const downloadCnsutExpertsRsltFile = async (fileId: number, type = "expert") => {
+
         setIsLoading(true);
+        let response: BlobResponse = {
+            blob: new Blob(),
+            fileName: '',
+        };
+
         try {
-            const response = await getDownloadCnsutExpertsRsltFile(fileId);
+            if (type === "expert") {
+                response = await getDownloadCnsutExpertsCertificationFile(fileId);
+            } else {
+                response = await getDownloadCnsutExpertsCompanyFile(fileId);
+            }
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
             let fileName = response.fileName;
             if (!fileName) {
@@ -1179,11 +1196,11 @@ const AppConsultResultManagerListTable = () => {
                                                                                         label: '자문자료 첨부',
                                                                                         value: (
                                                                                             <>
-                                                                                                {cnsutExpertsRslt?.expertFileList?.map((file) => (
+                                                                                                {cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").map((file) => (
                                                                                                     <div
                                                                                                         key={`file-${file.expertRsltFileId}`}
                                                                                                         className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                        onClick={() => downloadCnsutExpertsRsltFile(file.expertRsltFileId)}
+                                                                                                        onClick={() => downloadCnsutExpertsRsltFile(file.expertRsltFileId, "expert")}
                                                                                                     >
                                                                                                         {file.fileName as ReactNode}
                                                                                                     </div>
@@ -1214,14 +1231,17 @@ const AppConsultResultManagerListTable = () => {
                                                                                     {
                                                                                         label: '자문료 지급 신청서 파일업로드',
                                                                                         value: (
-                                                                                            <div
-                                                                                                key={`file-fee`}
-                                                                                                className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                // onClick={() => downloadCnsutExpertsRsltFile(0)}
-                                                                                            >
-                                                                                                -
-                                                                                            </div>
-                                                                                        ),
+                                                                                            <>
+                                                                                                {cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "경비신청서").map((file) => (
+                                                                                                    <div
+                                                                                                        key={`file-${file.expertRsltFileId}`}
+                                                                                                        className="cursor-pointer text-blue-600 hover:text-blue-800"
+                                                                                                        onClick={() => downloadCnsutExpertsRsltFile(file.expertRsltFileId, "expert")}
+                                                                                                    >
+                                                                                                        {file.fileName as ReactNode}
+                                                                                                    </div>
+                                                                                                )) || ''}
+                                                                                            </>                                                                                        ),
                                                                                     },
                                                                                 ].map(({ label, value }, index) => (
                                                                                     <div key={index} className="flex">
@@ -1295,7 +1315,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                   <div
                                                                                                       key={`file-${file.fileId}`}
                                                                                                       className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                      onClick={() => downloadCnsutExpertsRsltFile(file.fileId)}
+                                                                                                      onClick={() => downloadCnsutExpertsRsltFile(file.fileId, "comp")}
                                                                                                   >
                                                                                                       {file.fileName as ReactNode}
                                                                                                   </div>
@@ -1315,7 +1335,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                   <div
                                                                                                       key={`file-${file.fileId}`}
                                                                                                       className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                      onClick={() => downloadCnsutExpertsRsltFile(file.fileId)}
+                                                                                                      onClick={() => downloadCnsutExpertsRsltFile(file.fileId, "comp")}
                                                                                                   >
                                                                                                       {file.fileName as ReactNode}
                                                                                                   </div>

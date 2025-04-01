@@ -422,9 +422,9 @@ const MainBannerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (record) => (
-                <a href={record.url as string} target="_blank" rel="noopener noreferrer">
+                <div className="whitespace-pre-wrap break-words">
                     {record.url as string}
-                </a>
+                </div>
             ),
         },
         {

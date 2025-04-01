@@ -1,4 +1,3 @@
-import { getKoreanDayOfWeek } from '@/components/common/graph/date-change';
 import { FIXED_COLORS } from '@/components/common/color/color';
 
 export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: string = '', site = 'portal', series = [], xlabel = []) => {
@@ -158,9 +157,8 @@ export const LINE_CHART_OPTIONS: any = (stats: any, type: string = '', title: st
                     padding: 20,
                     align: 'left'
                 },
-                title: {
-                    // text: '접속자 수'
-                },
+                floating: false,
+                forceNiceScale: true,
                 axisBorder: {
                     show: true,
                     color: '#e0e0e0'
