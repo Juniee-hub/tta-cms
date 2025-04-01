@@ -855,8 +855,8 @@ img.dark-img {
 
 .tippy-box[data-theme~='custom-white'] {
     background-color: white;
-    color: black; /* Màu chữ */
-    border: 1px solid #ddd; /* Đường viền */
+    color: black;
+    border: 1px solid #ddd;
     border-color: black;
     box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
 }

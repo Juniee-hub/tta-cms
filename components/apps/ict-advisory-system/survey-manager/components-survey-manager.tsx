@@ -1320,19 +1320,19 @@ const ServeyManagerListTable = () => {
                                                     ]}
                                                     value={
                                                         isEdit
-                                                            ? (updateSurveyRequest?.activeFlag as 'Y' | 'N' | undefined) // Chuyển kiểu đúng
-                                                            : (createSurveyRequest?.activeFlag as 'Y' | 'N' | undefined) // Chuyển kiểu đúng
+                                                            ? (updateSurveyRequest?.activeFlag as 'Y' | 'N' | undefined)
+                                                            : (createSurveyRequest?.activeFlag as 'Y' | 'N' | undefined)
                                                     }
                                                     onChange={(value: 'Y' | 'N') => {
                                                         if (isEdit) {
                                                             setUpdateSurveyRequest((prev) => ({
                                                                 ...prev!,
-                                                                activeFlag: value, // Đảm bảo kiểu dữ liệu hợp lệ
+                                                                activeFlag: value,
                                                             }));
                                                         } else {
                                                             setCreateSurveyRequest((prev) => ({
                                                                 ...prev!,
-                                                                activeFlag: value, // Đảm bảo kiểu dữ liệu hợp lệ
+                                                                activeFlag: value,
                                                             }));
                                                         }
                                                         setValueMain('activeFlag', value);
