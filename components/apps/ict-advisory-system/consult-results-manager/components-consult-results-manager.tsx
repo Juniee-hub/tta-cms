@@ -1137,30 +1137,11 @@ const AppConsultResultManagerListTable = () => {
                                                                                         label: '자문방식',
                                                                                         value: (
                                                                                             <div className="flex items-center gap-4">
-                                                                                                <label className="tta-radio">
-                                                                                                    <input
-                                                                                                        type="radio"
-                                                                                                        name="consultation_method cursor-default"
-                                                                                                        value="대면자문"
-                                                                                                        className="mr-2"
-                                                                                                        checked={cnsutExpertsRslt?.consultationMethod === '대면자문'}
-                                                                                                        disabled={true}
-                                                                                                    />
-                                                                                                    <span className="tta-radio--checkmark"></span>
-                                                                                                    <span className="ltr:pl-2 rtl:pr-2">대면자문</span>
-                                                                                                </label>
-                                                                                                <label className="tta-radio">
-                                                                                                    <input
-                                                                                                        type="radio"
-                                                                                                        name="consultation_method cursor-default"
-                                                                                                        value="비대면자문"
-                                                                                                        className="mr-2"
-                                                                                                        checked={cnsutExpertsRslt?.consultationMethod === '비대면자문'}
-                                                                                                        disabled={true}
-                                                                                                    />
-                                                                                                    <span className="tta-radio--checkmark"></span>
-                                                                                                    <span className="ltr:pl-2 rtl:pr-2">비대면자문</span>
-                                                                                                </label>
+                                                                                                <input 
+                                                                                                    type="text"
+                                                                                                    value={cnsutExpertsRslt?.typeNm || ''}
+                                                                                                    disabled={true}
+                                                                                                />
                                                                                             </div>
                                                                                         ),
                                                                                     },
