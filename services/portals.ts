@@ -127,13 +127,13 @@ import {
     Codes,
     Code,
     CMSMenuAuthItem,
-    UserMenuItem,
     UpdateMenuAuthRequest,
     CreateMenuAuthRequest,
     UpdateMenuDisplayOrderAuthRequest,
     GetMenuContentRequest,
     DeleteMenuAuthRequest,
     GetStaffInfosResponse,
+    UserMenuAuthItem,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -628,12 +628,12 @@ export const useApiPortals = () => {
         return postData<GetMenusResponse>('/api/v1/cms/menus/get-cms-menus', params);
     };
 
-    const postGetUserMenusAuth = async (params: {}): Promise<CMSMenuAuthItem[]> => {
-        return postData<CMSMenuAuthItem[]>('/api/v1/cms/menus/auth/get-user-menus', params);
+    const postGetUserMenusAuth = async (params: {}): Promise<UserMenuAuthItem[]> => {
+        return postData<UserMenuAuthItem[]>('/api/v1/cms/menus/auth/get-user-menus', params);
     };
 
-    const postGetCmsMenusAuth = async (params: {}): Promise<UserMenuItem[]> => {
-        return postData<UserMenuItem[]>('/api/v1/cms/menus/auth/get-cms-menus', params);
+    const postGetCmsMenusAuth = async (params: {}): Promise<CMSMenuAuthItem[]> => {
+        return postData<CMSMenuAuthItem[]>('/api/v1/cms/menus/auth/get-cms-menus', params);
     };
 
     const postCreateMenuAuth = async (params: CreateMenuAuthRequest): Promise<any> => {
