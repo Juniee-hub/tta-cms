@@ -647,8 +647,9 @@ export interface CMSMenuAuthItem {
     menuUrl: string | null;
 }
 
-export interface UserMenuItem {
+export interface UserMenuAuthItem {
     upMenuId: number;
+    upMenuName: string | null;
     menuId: number;
     menuName: string;
     displayOrder: number;
