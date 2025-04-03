@@ -18,6 +18,8 @@ import { useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useRouter } from 'next/navigation';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import { boardType } from '@/components/bulletin-board-management/qna/components-qna-list';
+import { UpdateBoardShowFlagRequest } from '@/types/parameters';
 
 interface QnAListProps {
     siteCodeId: number;
@@ -75,7 +77,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [openModal, setOpenModal] = useState<any>(false);
 
-    const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postUpdateAnswer, postCreateQnaAnswers } = useApiPortals();
+    const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postUpdateAnswer, postCreateQnaAnswers, postUpdateBoardShowFlag } = useApiPortals();
 
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
@@ -83,7 +85,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
     const [isEdit, setIsEdit] = useState(false);
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    // const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -103,7 +105,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
         setValue,
         reset,
     } = useForm<QnaCreateFormType | QnaUpdateFormType>({
-        resolver: zodResolver(isEdit ? QnaUpdateFormSchema : QnaCreateFormSchema),
+        resolver: siteCodeId === 2 ? zodResolver(isEdit ? QnaUpdateFormSchema : QnaCreateFormSchema) : undefined,
         defaultValues: defaultParams as any,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -251,13 +253,39 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
         handleReset();
         setIsLoading(false);
     };
+    
+    const handleUpdateBoardShowFlag = async () => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+        handleReset();
+
+        const request: UpdateBoardShowFlagRequest = {
+            boardId: selectedBoardId,
+            boardType: boardType,
+            siteCodeId: siteCodeId,
+            potShowFlag: formData.potShowFlag,
+        };
+
+        try {
+            await postUpdateBoardShowFlag(request);
+            fetchBoardData(page);
+        } catch (error) {
+            console.log('Error updating board show flag:', error);
+        }
+
+        setIsLoading(false);
+    }
 
     const onSubmit = handleSubmit(async (data) => {
-        console.log(data);
-        if (isEdit) {
-            // setIsUpdateModalOpen(true);
+        if (siteCodeId !== 2) {
+            setIsUpdateModalOpen(true);
         } else {
-            setIsCreateModalOpen(true);
+            if (isEdit) {
+                // setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
+            }
         }
     });
 
@@ -381,6 +409,12 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
+            accessor: 'potShowFlag',
+            title: '표출 여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'manage',
             title: '관리',
             width: 150,
@@ -404,7 +438,13 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
 
                     {siteCodeId !== 2 && (
                         <>
-                            <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
+                            <EditButton
+                                text="수정"
+                                onClick={() => {
+                                    setSelectedBoardId(row.boardId);
+                                    handleClickEditButton(row.boardId);
+                                }}
+                            />
                         </>
                     )}
                 </div>
@@ -484,6 +524,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                             readOnly
                                             count={false}
                                         />
+
                                         <FormField.Input
                                             label="제목"
                                             id="title"
@@ -492,6 +533,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                             readOnly
                                             count={false}
                                         />
+
                                         <FormField.Input
                                             label="작성자"
                                             id="creator"
@@ -500,6 +542,22 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                             readOnly
                                             count={false}
                                         />
+
+                                        {siteCodeId !== 2 && (
+                                            <FormField.Radio
+                                                label="표출 여부"
+                                                name="potShowFlag"
+                                                value={formData.potShowFlag || 'Y'}
+                                                options={[
+                                                    { label: '표출함', value: 'Y' },
+                                                    { label: '표출안함', value: 'N' },
+                                                ]}
+                                                onChange={(value) => {
+                                                    setFormData({ ...formData, potShowFlag: value });
+                                                }}
+                                                required={true}
+                                            />
+                                        )}
 
                                         <FormField.TextArea
                                             label="Q 질문"
@@ -540,7 +598,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                                 initData: formData.answer,
                                             }}
                                             required
-                                            readOnly={isEdit}
+                                            readOnly={isEdit || siteCodeId !== 2}
                                             error={errors.answer?.message}
                                         />
 
@@ -550,13 +608,15 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                             activeDeleteFile={activeDeleteFile}
                                             setActiveDeleteFile={setActiveDeleteFile}
                                             handleSetFileDeleteIds={handleSetFileDeleteIds}
-                                            readOnly={isEdit}
+                                            readOnly={isEdit || siteCodeId !== 2}
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
                                             {/* {isEdit && <UpdateFormButton text="답변수정" type="submit" />} */}
-                                            {!isEdit && <CreateFormButton text="답변등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/>}
+                                            {siteCodeId !== 2 ? <UpdateFormButton text="수정" type="submit" /> : 
+                                                isEdit ? undefined : 
+                                                <CreateFormButton text="답변등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/>}
                                         </div>
                                     </form>
                                 </Dialog.Panel>
@@ -566,9 +626,10 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                 </Dialog>
             </Transition>
 
-
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" /> */}
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateBoardShowFlag} type="update" />
+
             <CheckModal
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}

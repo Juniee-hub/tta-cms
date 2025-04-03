@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem } from '@/types/portals/types';
-import { CreateBoardRequest, UpdateBoardRequest, DeleteBoardRequest } from '@/types/parameters';
+import { CreateBoardRequest, UpdateBoardRequest, DeleteBoardRequest, UpdateBoardShowFlagRequest } from '@/types/parameters';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { DataTableColumn } from 'mantine-datatable';
 import { CreateFormButton, PreviouslyButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
@@ -24,6 +24,7 @@ import { AnnouncementFormSchema, AnnouncementFormType, AnnouncementUpdateFormSch
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
+import { boardType } from '@/components/bulletin-board-management/announcements/components-announcements-list';
 
 type SiteProp = {
     siteCodeId: number;
@@ -71,7 +72,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [openModal, setOpenModal] = useState<any>(false);
     const [isEdit, setIsEdit] = useState<any>(false);
 
-    const { postGetBoards, postGetBoard, postDeleteBoard, postCreateBoard, postUpdateBoard } = useApiPortals();
+    const { postGetBoards, postGetBoard, postDeleteBoard, postCreateBoard, postUpdateBoard, postUpdateBoardShowFlag } = useApiPortals();
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
 
@@ -91,14 +92,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
-
     const {
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
     } = useForm<AnnouncementFormType | AnnouncementUpdateFormType>({
-        resolver: zodResolver(isEdit ? (AnnouncementUpdateFormSchema as any) : (AnnouncementFormSchema as any)),
+        resolver: siteCodeId === 2 ? zodResolver(isEdit ? (AnnouncementUpdateFormSchema as any) : (AnnouncementFormSchema as any)) : undefined,
         defaultValues: defaultParams,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -239,6 +239,29 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         setIsLoading(false);
     };
 
+    const handleUpdateBoardShowFlag = async () => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+        handleReset();
+
+        const request: UpdateBoardShowFlagRequest = {
+            boardId: selectedBoardId,
+            boardType: boardType,
+            siteCodeId: siteCodeId,
+            potShowFlag: formData.potShowFlag,
+        };
+
+        try {
+            await postUpdateBoardShowFlag(request);
+            fetchBoardData(page);
+        } catch (error) {
+            console.log('Error updating board show flag:', error);
+        }
+
+        setIsLoading(false);
+    }
+
     const openRegisterForm = () => {
         reset(defaultParams);
         setIsEdit(false);
@@ -256,19 +279,15 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     };
 
-    // dext5
-    const updateWebEditorContent = () => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
-        // setValue('content', editorContent);
-        formData.content = editorContent;
-    };
-
     const onSubmit = handleSubmit(async (data) => {
-
-        if (isEdit) {
+        if (siteCodeId !== 2) {
             setIsUpdateModalOpen(true);
         } else {
-            setIsCreateModalOpen(true);
+            if (isEdit) {
+                setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
+            }
         }
     }, (errors) => {
         console.log('errors', errors);
@@ -416,9 +435,15 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                 setSelectedBoardId(row.boardId);
                                 setIsDeleteModalOpen(true);
                             }}
-                        />
-                    )}
-                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} disabled={tempActiveFlag === 'N'}/>
+                            />
+                        )}
+                    <EditButton
+                        text="수정"
+                        onClick={() => {
+                            setSelectedBoardId(row.boardId);
+                            handleClickEditButton(row.boardId);
+                        }}
+                    />
                 </div>
             ),
         },
@@ -524,6 +549,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 error={errors.title?.message}
                                                 required
                                                 maxLength={300}
+                                                readOnly={siteCodeId !== 2}
+                                                count={siteCodeId === 2}
                                             />
 
                                             <FormField.Radio
@@ -553,6 +580,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 }}
                                                 required
                                                 error={errors.content?.message}
+                                                readOnly={siteCodeId !== 2}
                                             />
 
                                             <FormField.FileAttachmentForm
@@ -561,14 +589,15 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 activeDeleteFile={activeDeleteFile}
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                readOnly={siteCodeId !== 2}
                                                 // error={errors.files?.message}
                                                 // required={true}
                                             />
 
                                             <div className="mt-8 flex items-center justify-end gap-2">
                                                 <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-
-                                                {isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> : 
+                                                {siteCodeId !== 2 ? <UpdateFormButton text="수정" type="submit" /> : 
+                                                    isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> : 
                                                     <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
                                             </div>
                                         </form>
@@ -580,7 +609,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                 </Transition>
 
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={siteCodeId !== 2 ? handleUpdateBoardShowFlag : handleUpdate} type="update" />
+
                 <CheckModal
                     isOpen={isDeleteModalOpen}
                     onClose={() => setIsDeleteModalOpen(false)}

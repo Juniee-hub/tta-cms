@@ -16,7 +16,7 @@ import { siteURL } from '@/components/bulletin-board-management/siteData';
 import CheckModal from '@/components/common/modal/check-modal';
 import LoadingDialog from '@/components/common/form/Loading';
 
-const boardType = 15;
+export const boardType = 15;
 
 const ComponentsDataRoomList = () => {
 

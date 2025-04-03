@@ -217,6 +217,13 @@ export interface CreateAnswersRequest {
     answer: string; // ID of the board to fetch answers for
 }
 
+export interface UpdateBoardShowFlagRequest {
+    boardId : number;
+    siteCodeId: number;
+    boardType: number;
+    potShowFlag: string;
+}
+
 export interface CreatePublicationRequest {
     files: File[];
     reqDTO: PublicationRequestDTO;
@@ -834,6 +841,7 @@ export interface CreateFaqRequest {
     question: string; // FAQ question
     answer: string; // FAQ answer
     faqClass: number; // FAQ answer
+    potShowFlag: string; // FAQ potShowFlag
 }
 
 export interface UpdateAnswerRequest {
@@ -848,6 +856,7 @@ export interface UpdateFaqRequest {
     answerId: number; // Updated answerId text
     answer: string; // Updated answer text
     faqClass: number; // Updated answer text
+    potShowFlag: string; // Updated potShowFlag
 }
 
 export interface GetMenuRequest {

@@ -9,10 +9,9 @@ import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
-import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { FaqFormSchema, FaqFormType, FaqUpdateFormSchema, FaqUpdateFormType } from '@/types/bulletin-board/schema';
-import { CreateFaqRequest, DeleteBoardRequest, UpdateFaqRequest } from '@/types/parameters';
+import { CreateFaqRequest, DeleteBoardRequest, UpdateFaqRequest, UpdateBoardShowFlagRequest } from '@/types/parameters';
 import { GetBoardsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +21,7 @@ import { useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useRouter } from 'next/navigation';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
+import { boardType } from '@/components/bulletin-board-management/faq/components-faq-list';
 
 interface FaqListProps {
     siteCodeId: number;
@@ -82,8 +82,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    const { toast } = useToast();
-    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq, postGetFaqClass } = useApiPortals();
+    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq, postGetFaqClass, postUpdateBoardShowFlag } = useApiPortals();
     const [isEdit, setIsEdit] = useState<boolean>(false);
     const [faqClasses, setFaqClasses] = useState<any>([]); // FAQ Class 목록 상태
 
@@ -93,7 +92,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
         setValue,
         reset,
     } = useForm<FaqUpdateFormType | FaqFormType>({
-        resolver: zodResolver(isEdit ? FaqUpdateFormSchema : FaqFormSchema),
+        resolver: siteCodeId === 2 ? zodResolver(isEdit ? FaqUpdateFormSchema : FaqFormSchema) : undefined,
         defaultValues: defaultParams,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -181,12 +180,14 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                         answer: answersResponse[0].answer,
                         answerId: answersResponse[0].answerId,
                         faqClass: _faqClass?.faqClassId,
+                        potShowFlag: boardDetails?.potShowFlag || "Y",
                     });
                 } else if (boardDetails) {
                     setFormData({
                         ...defaultParams,
                         ...boardDetails,
                         faqClass: _faqClass?.faqClassNm,
+                        potShowFlag: boardDetails?.potShowFlag || "Y",
                     });
                 }
 
@@ -211,6 +212,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             question: formData.content,
             answer: formData.answer,
             faqClass: formData.faqClass,
+            potShowFlag: formData.potShowFlag,
         };
 
         try {
@@ -235,6 +237,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             answer: formData.answer,
             faqClass: formData.faqClass,
             answerId: formData.answerId,
+            potShowFlag: formData.potShowFlag,
         };
 
         try {
@@ -267,12 +270,38 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
         setIsLoading(false);
     };
 
+    const handleUpdateBoardShowFlag = async () => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+        handleReset();
+
+        const request: UpdateBoardShowFlagRequest = {
+            boardId: selectedBoardId,
+            boardType: boardType,
+            siteCodeId: siteCodeId,
+            potShowFlag: formData.potShowFlag,
+        };
+
+        try {
+            await postUpdateBoardShowFlag(request);
+            fetchBoardData(page);
+        } catch (error) {
+            console.log('Error updating board show flag:', error);
+        }
+
+        setIsLoading(false);
+    }
+
     const onSubmit = handleSubmit(async (data) => {
-        console.log(formData);
-        if (isEdit) {
+        if (siteCodeId !== 2) {
             setIsUpdateModalOpen(true);
         } else {
-            setIsCreateModalOpen(true);
+            if (isEdit) {
+                setIsUpdateModalOpen(true);
+            } else {
+                setIsCreateModalOpen(true);
+            }
         }
     });
 
@@ -357,6 +386,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             width: 150,
             sortable: false,
             textAlign: 'center',
+            render: (row) => row.faqClass || '-',
         },
         {
             accessor: 'title',
@@ -390,6 +420,12 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
+            accessor: 'potShowFlag',
+            title: '표출 여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'action',
             title: '관리',
             width: 150,
@@ -404,9 +440,15 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                 setSelectedBoardId(row.boardId);
                                 setIsDeleteModalOpen(true);
                             }}
-                        />
-                    )}
-                    <EditButton text="수정" onClick={() => handleClickEditButton(row.boardId)} />
+                            />
+                        )}
+                    <EditButton
+                        text="수정"
+                        onClick={() => {
+                            setSelectedBoardId(row.boardId);
+                            handleClickEditButton(row.boardId);
+                        }}
+                    />
                 </div>
             ),
         },
@@ -474,6 +516,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             }}
                                             required
                                             error={errors.faqClass?.message}
+                                            disabled={siteCodeId !== 2}
                                         />
 
                                         <FormField.Input
@@ -487,19 +530,52 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             required
                                             error={errors.title?.message}
                                             maxLength={300}
+                                            disabled={siteCodeId !== 2}
+                                            readOnly={siteCodeId !== 2}
+                                            count={siteCodeId === 2}
                                         />
 
-                                        <FormField.TextArea
-                                            label="Q 질문"
-                                            name="question"
-                                            value={formData.content || ''}
-                                            onChange={(e) => {
-                                                setValue('question', e.target.value);
-                                                setFormData({ ...formData, content: e.target.value });
+                                        <FormField.Radio
+                                            label="표출 여부"
+                                            name="potShowFlag"
+                                            value={formData.potShowFlag || 'Y'}
+                                            options={[
+                                                { label: '표출함', value: 'Y' },
+                                                { label: '표출안함', value: 'N' },
+                                            ]}
+                                            onChange={(value) => {
+                                                setFormData({ ...formData, potShowFlag: value });
                                             }}
-                                            required
-                                            error={errors.question?.message}
+                                            required={true}
                                         />
+
+                                        {siteCodeId === 2 ? (
+                                            <FormField.TextArea
+                                                label="Q 질문"
+                                                name="question"
+                                                value={formData.content || ''}
+                                                onChange={(e) => {
+                                                    setValue('question', e.target.value);
+                                                    setFormData({ ...formData, content: e.target.value });
+                                                }}
+                                                required
+                                                error={errors.question?.message}
+                                                disabled={siteCodeId !== 2}
+                                            />
+                                        ) : (
+                                            <FormField.WebEditor
+                                                label="Q 질문"
+                                                name="question"
+                                                value={formData.content || ''}
+                                                site="portal"
+                                                editorConfig={{
+                                                    id: 'question',
+                                                    initData: formData.content,
+                                                }}
+                                                required
+                                                readOnly={siteCodeId !== 2}
+                                            />
+                                        )}
 
                                         <FormField.WebEditor
                                             label="A 답변"
@@ -513,11 +589,13 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             }}
                                             required
                                             error={errors.answer?.message}
+                                            readOnly={siteCodeId !== 2}
                                         />
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            {isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/> : 
+                                            {siteCodeId !== 2 ? <UpdateFormButton text="수정" type="submit"/> : 
+                                                isEdit ? <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/> : 
                                                 <CreateFormButton text="등록" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'answer' })}/>}
                                         </div>
                                     </form>
@@ -529,7 +607,9 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             </Transition>
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={siteCodeId !== 2 ? handleUpdateBoardShowFlag : handleUpdate} type="update" />
+
             <CheckModal
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}

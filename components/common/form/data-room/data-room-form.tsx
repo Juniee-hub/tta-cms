@@ -169,23 +169,20 @@ const DataRoomForm = ({
                                         count={!readOnly}
                                     />
 
-                                    {showPotShowFlag && (
-                                        <FormField.Radio
-                                            label="표출여부"
-                                            name="potShowFlag"
-                                            options={[
-                                                { label: '표출', value: 'Y' },
-                                                { label: '미표출', value: 'N' },
-                                            ]}
-                                            value={formData.potShowFlag}
-                                            onChange={(value) => setFormData((prev: any) => ({ 
-                                                ...prev, 
-                                                potShowFlag: value 
-                                            }))}
-                                            required
-                                            readOnly={readOnly}
-                                        />
-                                    )}
+                                    <FormField.Radio
+                                        label="표출 여부"
+                                        name="potShowFlag"
+                                        options={[
+                                            { label: '표출', value: 'Y' },
+                                            { label: '미표출', value: 'N' },
+                                        ]}
+                                        value={formData.potShowFlag}
+                                        onChange={(value) => setFormData((prev: any) => ({ 
+                                            ...prev, 
+                                            potShowFlag: value 
+                                        }))}
+                                        required
+                                    />
 
                                     <FormField.WebEditor
                                         label="내용"
@@ -199,6 +196,7 @@ const DataRoomForm = ({
                                         required
                                         error={errors[webEditorParameterName]?.message}
                                         disabled={readOnly}
+                                        readOnly={readOnly}
                                     />
 
                                     <FormField.FileAttachmentForm
@@ -217,6 +215,7 @@ const DataRoomForm = ({
                                             label="이미지등록"
                                             files={imageFiles || []}
                                             setFiles={setImageFiles || (() => {})}
+                                            readOnly={readOnly}
                                         />
                                     
                                     )}

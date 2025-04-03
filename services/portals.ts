@@ -74,6 +74,7 @@ import {
     BoardSiteShowRequest,
     BoardSiteShowUpdateRequest,
     DeleteContentVersionRequest,
+    UpdateBoardShowFlagRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -523,6 +524,17 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/boards/create-qna-answer', formData, 'multipart/form-data');
     };
 
+
+    const postUpdateBoardShowFlag = async (data: UpdateBoardShowFlagRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/boards/update-board-show-flag', data);
+    };
+
+
+
+
+
+
+
     //postUserInfos
     const postUserInfos = async (data: GetUserInfosRequest, page = 0, size = 20): Promise<GetUserInfosResponse> => {
         const url = `/api/v1/portal/cms/users/get-user-infos?page=${page}&size=${size}`;
@@ -881,6 +893,7 @@ export const useApiPortals = () => {
         postCreateFaq,
         postCreateAnswers,
         postCreateQnaAnswers,
+        postUpdateBoardShowFlag,
         postUpdateAnswer,
         postUpdateFaq,
         postGetFaqClass,

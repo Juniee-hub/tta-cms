@@ -18,11 +18,12 @@ import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { CreateFormButton, UpdateFormButton, ListFormButton, PreviouslyButton } from '@/components/common/button/form';
 import { FormField } from '@/components/common/form/FormField';
-import { CreateBoardRequest, DeleteBoardRequest, UpdateBoardRequest } from '@/types/parameters';
+import { CreateBoardRequest, DeleteBoardRequest, UpdateBoardRequest, UpdateBoardShowFlagRequest } from '@/types/parameters';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useRouter } from 'next/navigation';
 import DataRoomForm from '@/components/common/form/data-room/data-room-form';
+import { boardType } from '@/components/bulletin-board-management/data-room/components-dataroom-list';
 
 type SiteProp = {
     siteCodeId: number;
@@ -61,15 +62,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         processStatusName: '',
         secretFlag: 'N',
         potShowFlag: 'Y',
-        createdDate: '',
-        updatedDate: '',
+        createdDate: new Date(),
+        updatedDate: new Date(),
         creator: '',
         updaterName: '',
         fileId: 0,
         fileName: '',
         files: [],
-        startDate: '',
-        endDate: '',
+        startDate: new Date(),
+        endDate: new Date(),
+        mainCate: '',
+        subCate: '',
+        downloadFlag: '',
     };
 
     // show/hide
@@ -89,14 +93,12 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [imageFiles, setImageFiles] = useState<File[]>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-    const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
+    const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard, postUpdateBoardShowFlag } = useApiPortals();
 
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-
-    const { toast } = useToast();
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -104,13 +106,17 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [selectedBoardId, setSelectedBoardId] = useState<number>(0);
     const [isLoading, setIsLoading] = useState(false);
 
+    const [showMainCategory, setShowMainCategory] = useState(false);
+    const [showSubCategory, setShowSubCategory] = useState(false);
+    const [showDownloadFlag, setShowDownloadFlag] = useState(false);
+
     const {
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
     } = useForm<DataRoomFormType | DataRoomUpdateFormType>({
-        resolver: zodResolver(isEdit ? (DataRoomUpdateFormSchema as any) : (DataRoomFormSchema as any)),
+        resolver: siteCodeId === 2 ? zodResolver(isEdit ? (DataRoomUpdateFormSchema as any) : (DataRoomFormSchema as any)) : undefined,
         defaultValues: defaultParams,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -161,7 +167,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
         try {
             const response = await postGetBoard(request);
-            setFormData(response);
+            setFormData({...response, potShowFlag: response.potShowFlag || 'Y'});
             setFiles(response.files);
 
             setValue('title', response.title);
@@ -170,12 +176,20 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             if (response.imageFiles && response.imageFiles.length > 0) {
                 setImageFiles(response.imageFiles);
             }
+            if (response.mainCate) {
+                setShowMainCategory(true);
+            }
+            if (response.subCate) {
+                setShowSubCategory(true);
+            }
+            if (response.downloadFlag) {
+                setShowDownloadFlag(true);
+            }
 
             setIsEdit(true);
             setOpenModal(true);
         } catch (error) {
             console.log('Error fetching board details:', error);
-            tempToolTip();
         }
     };
 
@@ -250,6 +264,29 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         handleReset();
         setIsLoading(false);
     };
+
+    const handleUpdateBoardShowFlag = async () => {
+
+        setIsUpdateModalOpen(false);
+        setIsLoading(true);
+        handleReset();
+
+        const request: UpdateBoardShowFlagRequest = {
+            boardId: selectedBoardId,
+            boardType: boardType,
+            siteCodeId: siteCodeId,
+            potShowFlag: formData.potShowFlag,
+        };
+
+        try {
+            await postUpdateBoardShowFlag(request);
+            fetchBoardData(page);
+        } catch (error) {
+            console.log('Error updating board show flag:', error);
+        }
+
+        setIsLoading(false);
+    }
 
     const openRegisterForm = () => {
         setIsEdit(false);
@@ -380,17 +417,17 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             textAlign: 'center',
         },
         {
-            accessor: 'potShowFlag',
-            title: '표출 여부',
-            width: 150,
-            textAlign: 'center',
-        },
-        {
             accessor: 'createdDate',
             title: '등록일',
             width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'potShowFlag',
+            title: '표출 여부',
+            width: 150,
+            textAlign: 'center',
         },
         {
             accessor: 'manage',
@@ -417,10 +454,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     useEffect(() => {
         setValue('files', files);
     }, [files, setValue]);
-
-    const tempToolTip = () => {
-        alert("관리 부분은 API 개발/수정 후 기능 추가 예정입니다.");
-    };
 
     return (
         <div className="panel mt-0">
@@ -468,10 +501,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                 readOnly={siteCodeId !== 2}
                 siteCodeId={siteCodeId}
                 webEditorParameterName="content"
+                showPotShowFlag={siteCodeId !== 2}
+                showMainCategory={showMainCategory}
+                showSubCategory={showSubCategory}
+                showDownloadFlag={showDownloadFlag}
             />
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={siteCodeId !== 2 ? handleUpdateBoardShowFlag : handleUpdate} type="update" />
             <CheckModal
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
