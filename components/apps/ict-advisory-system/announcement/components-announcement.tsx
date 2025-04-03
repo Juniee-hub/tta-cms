@@ -96,7 +96,7 @@ const AnnouncementListTable = () => {
         },
         {
             accessor: 'creator',
-            title: '작성자',
+            title: '작성자 ID',
             width: 150,
             textAlign: 'center',
         },

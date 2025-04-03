@@ -135,7 +135,7 @@ export const FaqUpdateFormSchema = z.object({
         .describe('제목'),
     createdDate: z.string().describe('등록일').optional(),
     updatedDate: z.string().describe('수정일').optional(),
-    creator: z.string().describe('작성자').optional(),
+    creator: z.string().describe('작성자 ID').optional(),
     creatorNm: z.string().describe('작성자명').optional(),
     faqClass: z.number({ required_error: '구분을 선택해주세요' }).min(1, { message: '구분을 선택해주세요' }).describe('faqClass'),
     question: z.string().min(1, { message: 'FAQ 내용을 입력해주세요' }).describe('Q 내용'),

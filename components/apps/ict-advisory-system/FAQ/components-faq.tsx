@@ -379,7 +379,7 @@ const FAQListTable = () => {
 
                                             {isEdit && (
                                                 <FormField.Input
-                                                    label="작성자"
+                                                    label="작성자 ID"
                                                     id="updater"
                                                     value={formData.updater}
                                                     onChange={(e) => setFormData({ ...formData, updater: e.target.value })}

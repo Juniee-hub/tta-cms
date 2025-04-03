@@ -28,7 +28,7 @@ interface QnAListProps {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'creator', title: '작성자' },
+    { accessor: 'creator', title: '작성자 ID' },
     { accessor: 'creatorNm', title: '작성자명' },
     { accessor: 'content', title: '내용' },
     { accessor: 'createdDate', title: '등록일' },
@@ -391,7 +391,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
         },
         {
             accessor: 'creator',
-            title: '작성자',
+            title: '작성자 ID',
             width: 150,
             textAlign: 'center',
         },
@@ -535,7 +535,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                         />
 
                                         <FormField.Input
-                                            label="작성자"
+                                            label="작성자 ID"
                                             id="creator"
                                             type="text"
                                             value={formData.creator}

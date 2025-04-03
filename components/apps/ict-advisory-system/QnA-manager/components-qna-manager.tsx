@@ -140,7 +140,7 @@ const QnAManagerListTable = () => {
         },
         {
             accessor: 'creatorName',
-            title: '작성자',
+            title: '작성자명',
             width: 150,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-words">{row.creatorName as ReactNode}</div>,
@@ -520,7 +520,7 @@ const QnAManagerListTable = () => {
 
                                             <FormField.Input label="제목" id="title" type="text" value={formData.title} readOnly count={false} />
 
-                                            <FormField.Input label="작성자" id="creator" type="text" value={formData.creator} readOnly count={false} />
+                                            <FormField.Input label="작성자명" id="creator" type="text" value={formData.creator} readOnly count={false} />
 
                                             <FormField.TextArea label="Q 질문" id="content_refine" value={formData.content} readOnly count={false} />
 

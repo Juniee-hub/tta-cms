@@ -286,7 +286,7 @@ const SiteManagerListTable = () => {
         },
         {
             accessor: 'creatorNm',
-            title: '작성자',
+            title: '작성자명',
             width: 150,
             textAlign: 'center',
         },
@@ -355,7 +355,7 @@ const SiteManagerListTable = () => {
                                                     {/* <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} /> */}
                                                     <FormField.Input label="컨텐츠명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
 
-                                                    <FormField.Input label="작성자" name="creatorNm" value={formData.creatorNm} readOnly count={false} />
+                                                    <FormField.Input label="작성자명" name="creatorNm" value={formData.creatorNm} readOnly count={false} />
 
                                                     <FormField.WebEditor
                                                         label="내용"

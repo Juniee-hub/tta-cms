@@ -30,7 +30,7 @@ interface FaqListProps {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'creator', title: '작성자' },
+    { accessor: 'creator', title: '작성자 ID' },
     { accessor: 'creatorNm', title: '작성자명' },
     { accessor: 'content', title: '내용' },
     { accessor: 'createdDate', title: '등록일' },
@@ -402,7 +402,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
         },
         {
             accessor: 'creator',
-            title: '작성자',
+            title: '작성자 ID',
             width: 150,
             textAlign: 'center',
         },
