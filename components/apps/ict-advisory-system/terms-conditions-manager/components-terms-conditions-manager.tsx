@@ -35,7 +35,7 @@ const defaultFormData: GetPolicyResponse = {
     title: '',
     content: '',
     type: '',
-    activeFlag: '',
+    activeFlag: 'Y',
     displayOrder: 1,
     startDate: '',
     endDate: '',
