@@ -1358,6 +1358,7 @@ export interface PoliciesContent {
     policyId: number;
     title: string;
     type: number;
+    activeFlag: string;
     displayOrder: number;
     startDate: string;
     endDate: string;
@@ -1368,6 +1369,7 @@ export interface GetPolicyResponse {
     title: string;
     content: string;
     type: string;
+    activeFlag: string;
     displayOrder: number;
     startDate: string;
     endDate: string;

@@ -35,6 +35,7 @@ const defaultFormData: GetPolicyResponse = {
     title: '',
     content: '',
     type: '',
+    activeFlag: '',
     displayOrder: 1,
     startDate: '',
     endDate: '',
@@ -169,6 +170,7 @@ const TermsConditionsManagerTab = () => {
             title: formData.title,
             content: formData.content,
             type: formData.type,
+            activeFlag: formData.activeFlag,
             displayOrder: formData.displayOrder,
             startDate: formData.startDate,
             endDate: formData.endDate,
@@ -188,6 +190,7 @@ const TermsConditionsManagerTab = () => {
             title: formData.title,
             content: formData.content,
             type: formData.type,
+            activeFlag: formData.activeFlag,
             displayOrder: formData.displayOrder,
             startDate: formData.startDate,
             endDate: formData.endDate,
@@ -440,6 +443,12 @@ const TermsConditionsManagerTab = () => {
             ),
         },
         {
+            accessor: 'activeFlag',
+            title: '표출 여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'displayPeriod',
             title: '표출 기간',
             width: 300,
@@ -474,13 +483,13 @@ const TermsConditionsManagerTab = () => {
         {
             accessor: 'displayOrder',
             title: '표출 순서',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'type',
             title: '구분',
-            width: 50,
+            width: 100,
             textAlign: 'center',
             render: (record) => (
                 <div className="whitespace-pre-wrap break-keep text-center">
@@ -494,6 +503,12 @@ const TermsConditionsManagerTab = () => {
             width: 150,
             textAlign: 'center',
             render: (record) => <div className="whitespace-pre-wrap break-keep text-left">{record.title}</div>,
+        },
+        {
+            accessor: 'activeFlag',
+            title: '표출 여부',
+            width: 100,
+            textAlign: 'center',
         },
         {
             accessor: 'displayPeriod',
@@ -688,6 +703,21 @@ const TermsConditionsManagerTab = () => {
                                                     errors.startDate?.message ? ' ' : '',
                                                     errors.endDate?.message ? errors.endDate?.message : '',
                                                 ].filter(Boolean).join(' ')}
+                                            />
+
+                                            <FormField.Radio
+                                                label="표출 여부"
+                                                name="activeFlag"
+                                                options={[
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
+                                                ]}
+                                                onChange={(value) => {
+                                                    setFormData({ ...formData, activeFlag: value });
+                                                }}
+                                                value={formData.activeFlag as 'Y' | 'N'}
+                                                required
+                                                // error={errors.activeFlag?.message}
                                             />
 
                                             <FormField.WebEditor

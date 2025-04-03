@@ -848,6 +848,7 @@ export interface CreatePolicyRequest {
     title: string;
     content: string;
     type: string;
+    activeFlag: string;
     displayOrder: number;
     startDate: string;
     endDate: string;
@@ -858,6 +859,7 @@ export interface UpdatePolicyRequest {
     title: string;
     content: string;
     type: string;
+    activeFlag: string;
     displayOrder: number;
     startDate: string;
     endDate: string;
