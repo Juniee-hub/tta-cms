@@ -6,23 +6,25 @@ import { DataTableColumn } from 'mantine-datatable';
 import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 import { useApiPortals } from '@/services/portals';
-import { NoticeSiteShow, NoticeSiteShowResponse } from '@/types/portals/types';
-import { NoticeSiteShowRequest, NoticeSiteShowUpdateRequest, GetBoardsRequest } from '@/types/parameters';
+import { BoardSiteShow, BoardSiteShowResponse } from '@/types/portals/types';
+import { BoardSiteShowRequest, BoardSiteShowUpdateRequest, GetBoardSiteShowsRequest, GetBoardsRequest } from '@/types/parameters';
 import { ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
-import { siteData } from '@/components/bulletin-board-management/siteData';
+import { siteURL } from '@/components/bulletin-board-management/siteData';
 import CheckModal from '@/components/common/modal/check-modal';
 import LoadingDialog from '@/components/common/form/Loading';
+
+const boardType = 14;
 
 const ComponentsQnAList = () => {
 
     const [addContactModal, setAddContactModal] = useState<any>(false);
 
-    const { postGetNoticeSiteShows, postGetNoticeSiteShow, postUpdateNoticeSiteShow } = useApiPortals();
-    const [noticeSiteShows, setNoticeSiteShows] = useState<NoticeSiteShow[]>([]);
-    const [noticeSiteDetail, setNoticeSiteDetail] = useState<NoticeSiteShowResponse>();
+    const { postGetBoardSiteShows, postGetBoardSiteShow, postUpdateBoardSiteShow } = useApiPortals();
+    const [boardSiteShows, setBoardSiteShows] = useState<BoardSiteShow[]>([]);
+    const [boardSiteDetail, setBoardSiteDetail] = useState<BoardSiteShowResponse>();
     
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -30,15 +32,16 @@ const ComponentsQnAList = () => {
 
     const handleTitleClick = async (showFlagId: number) => {
         setAddContactModal(true);
-        const requestData: NoticeSiteShowRequest = {
+        const requestData: BoardSiteShowRequest = {
+            boardType: boardType,
             showFlagId,
         };
         try {
-            const response = await postGetNoticeSiteShow(requestData);
-            setNoticeSiteDetail(response);
-            console.log('Fetched Notice Site Show:', response);
+            const response = await postGetBoardSiteShow(requestData);
+            setBoardSiteDetail(response);
+            console.log('Fetched Board Site Show:', response);
         } catch (error) {
-            console.log('Error fetching notice site show:', error);
+            console.log('Error fetching board site show:', error);
         }
     };
 
@@ -50,60 +53,62 @@ const ComponentsQnAList = () => {
         setIsUpdateModalOpen(false);
         setIsLoading(true);
 
-        if (noticeSiteDetail) {
-            const requestData: NoticeSiteShowUpdateRequest = {
-                showFlagId: noticeSiteDetail.showFlagId,
-                showFlag: noticeSiteDetail.showFlag,
+        if (boardSiteDetail) {
+            const requestData: BoardSiteShowUpdateRequest = {
+                boardType: boardType,
+                showFlagId: boardSiteDetail.showFlagId,
+                showFlag: boardSiteDetail.showFlag,
             };
             try {
-                const response = await postUpdateNoticeSiteShow(requestData);
-                fetchNoticeSiteShows();
-                console.log('Fetched Notice Site Shows:', response);
+                const response = await postUpdateBoardSiteShow(requestData);
+                fetchBoardSiteShows();
+                console.log('Fetched Board Site Shows:', response);
             } catch (error) {
-                console.log('Error fetching notice site shows:', error);
+                console.log('Error fetching board site shows:', error);
             }
         }
         setAddContactModal(false);
         setIsLoading(false);
     };
 
-    const fetchNoticeSiteShows = async () => {
+    const fetchBoardSiteShows = async () => {
+        
+        const requestData: GetBoardSiteShowsRequest = {
+            boardType: boardType,
+        };
+
         try {
-            const response = await postGetNoticeSiteShows();
-            setNoticeSiteShows(response);
-            console.log('Fetched Notice Site Shows:', response);
+            const response = await postGetBoardSiteShows(requestData);
+            setBoardSiteShows(response);
+            console.log('Fetched Board Site Shows:', response);
         } catch (error) {
-            console.log('Error fetching notice site shows:', error);
+            console.log('Error fetching board site shows:', error);
         }
     };
 
     useEffect(() => {
-        fetchNoticeSiteShows();
+        fetchBoardSiteShows();
     }, []);
 
 
     const columns = [
         {
-            accessor: 'showFlagId',
+            accessor: 'rowNum',
             title: '번호',
             textAlign: 'center',
             width: 100,
         },
         {
-            accessor: 'siteNameEng',
+            accessor: 'siteNameKr',
             title: '사이트명',
             textAlign: 'center',
             width: 250,
-            render: (row: NoticeSiteShow) => {
-                const matchingRow = siteData('q&a').find((item) => item.title === row.siteNameEng);
-                if (matchingRow) {
-                    return (
-                        <Link href={matchingRow.detail} className="underline text-blue-500 hover:text-blue-700">
-                            {row.siteNameEng}
-                        </Link>
-                    );
-                }
-                return row.siteNameEng;
+            render: (row: BoardSiteShow) => {
+                return (
+                    <Link href={siteURL('q&a', row)} className="underline text-blue-500 hover:text-blue-700">
+                        {row.siteNameKr}
+                    </Link>
+                );
             },
         },
         {
@@ -117,22 +122,17 @@ const ComponentsQnAList = () => {
             title: '관리',
             textAlign: 'center',
             width: 100,
-            render: (row: NoticeSiteShow) => (
+            render: (row: BoardSiteShow) => (
                 <div className="flex justify-center">
-                    {/* <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} disabled={true}/> */}
-                    <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => tempToolTip()} />
+                    <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} />
                 </div>
             ),
         },
-    ] as DataTableColumn<NoticeSiteShow>[];
-
-    const tempToolTip = () => {
-        alert("관리 부분은 API 개발/수정 후 기능 추가 예정입니다.");
-    };
+    ] as DataTableColumn<BoardSiteShow>[];
 
     return (
         <div className="panel mt-0">
-            <DataTableWrapper data={noticeSiteShows} columns={columns} paginationBool={false} />
+            <DataTableWrapper data={boardSiteShows} columns={columns} paginationBool={false} />
 
             <Transition appear show={addContactModal} as={Fragment}>
                 <Dialog as="div" open={addContactModal} onClose={openAddPublication} className="relative z-50">
@@ -156,7 +156,7 @@ const ComponentsQnAList = () => {
                                     
                                     <ModalTitle title="사이트 상세" />
                                     
-                                    {noticeSiteDetail && (
+                                    {boardSiteDetail && (
                                         <div className="pt-4">
                                             <div className="">
                                                 <div>
@@ -164,7 +164,7 @@ const ComponentsQnAList = () => {
                                                         <FormField.Input
                                                             label="사이트명"
                                                             name="title"
-                                                            value={noticeSiteDetail.siteNameEng}
+                                                            value={boardSiteDetail.siteNameKr}
                                                             required
                                                             readOnly={true}
                                                             count={false}
@@ -174,14 +174,14 @@ const ComponentsQnAList = () => {
                                                         <FormField.Radio
                                                             label="표출 여부"
                                                             name="showFlag"
-                                                            value={noticeSiteDetail.showFlag as 'Y' | 'N'}
+                                                            value={boardSiteDetail.showFlag as 'Y' | 'N'}
                                                             options={[
                                                                 { label: '표출', value: 'Y' },
                                                                 { label: '미표출', value: 'N' },
                                                             ]}
                                                             onChange={(value) => {
-                                                                setNoticeSiteDetail({
-                                                                    ...noticeSiteDetail,
+                                                                setBoardSiteDetail({
+                                                                    ...boardSiteDetail,
                                                                     showFlag: value as 'Y' | 'N',
                                                                 });
                                                             }}

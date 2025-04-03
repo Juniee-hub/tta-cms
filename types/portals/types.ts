@@ -337,17 +337,37 @@ export interface VideoTypesResponse {
     rowNum: number;
 }
 
-export interface NoticeSiteShow {
+// export interface NoticeSiteShow {
+//     showFlagId: number;
+//     siteNameEng: string;
+//     siteNameKr: string;
+//     siteCodeId: number;
+//     displayOrder: number;
+//     showFlag: string; // "Y" or "N"
+// }
+
+// export interface NoticeSiteShowResponse {
+//     showFlagId: number;
+//     siteNameEng: string;
+//     siteNameKr: string;
+//     displayOrder: number;
+//     showFlag: string; // "Y" or "N"
+// }
+
+export interface BoardSiteShow {
+    rowNum: number;
     showFlagId: number;
     siteNameEng: string;
+    siteNameKr: string;
     siteCodeId: number;
     displayOrder: number;
     showFlag: string; // "Y" or "N"
 }
 
-export interface NoticeSiteShowResponse {
+export interface BoardSiteShowResponse {
     showFlagId: number;
     siteNameEng: string;
+    siteNameKr: string;
     displayOrder: number;
     showFlag: string; // "Y" or "N"
 }

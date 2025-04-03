@@ -70,6 +70,9 @@ import {
     DeleteCodeRequest,
     UpdateCodeDisplayOrderRequest,
     GetStaffInfosRequest,
+    GetBoardSiteShowsRequest,
+    BoardSiteShowRequest,
+    BoardSiteShowUpdateRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -134,6 +137,8 @@ import {
     DeleteMenuAuthRequest,
     GetStaffInfosResponse,
     UserMenuAuthItem,
+    BoardSiteShowResponse,
+    BoardSiteShow,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -414,20 +419,36 @@ export const useApiPortals = () => {
     const postUpdateVideo = async (data: UpdateVideoRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/videos/update-video', data);
     };
+    
+    /* Deprecated API */
+    // //postGetNoticeSiteShows
+    // const postGetNoticeSiteShows = async (): Promise<NoticeSiteShow[]> => {
+    //     return postData<NoticeSiteShow[]>('/api/v1/portal/cms/boards/get-notice-site-shows', {});
+    // };
+
+    // // postGetNoticeSiteShow
+    // const postGetNoticeSiteShow = async (data: NoticeSiteShowRequest): Promise<NoticeSiteShowResponse> => {
+    //     return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/get-notice-site-show', data);
+    // };
+
+    // // postUpdateNoticeSiteShow
+    // const postUpdateNoticeSiteShow = async (data: NoticeSiteShowUpdateRequest): Promise<any> => {
+    //     return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/update-notice-site-show', data);
+    // };
 
     //postGetNoticeSiteShows
-    const postGetNoticeSiteShows = async (): Promise<NoticeSiteShow[]> => {
-        return postData<NoticeSiteShow[]>('/api/v1/portal/cms/boards/get-notice-site-shows', {});
+    const postGetBoardSiteShows = async (data: GetBoardSiteShowsRequest): Promise<BoardSiteShow[]> => {
+        return postData<BoardSiteShow[]>('/api/v1/portal/cms/boards/get-board-site-shows', data);
     };
 
     // postGetNoticeSiteShow
-    const postGetNoticeSiteShow = async (data: NoticeSiteShowRequest): Promise<NoticeSiteShowResponse> => {
-        return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/get-notice-site-show', data);
+    const postGetBoardSiteShow = async (data: BoardSiteShowRequest): Promise<BoardSiteShowResponse> => {
+        return postData<BoardSiteShowResponse>('/api/v1/portal/cms/boards/get-board-site-show', data);
     };
 
     // postUpdateNoticeSiteShow
-    const postUpdateNoticeSiteShow = async (data: NoticeSiteShowUpdateRequest): Promise<any> => {
-        return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/update-notice-site-show', data);
+    const postUpdateBoardSiteShow = async (data: BoardSiteShowUpdateRequest): Promise<any> => {
+        return postData<BoardSiteShowResponse>('/api/v1/portal/cms/boards/update-board-site-show', data);
     };
 
     //postGetBoard
@@ -833,9 +854,12 @@ export const useApiPortals = () => {
         postDeleteVideo,
         postCreateVideo,
         postUpdateVideo,
-        postGetNoticeSiteShows,
-        postGetNoticeSiteShow,
-        postUpdateNoticeSiteShow,
+        // postGetNoticeSiteShows,
+        // postGetNoticeSiteShow,
+        // postUpdateNoticeSiteShow,
+        postGetBoardSiteShows,
+        postGetBoardSiteShow,
+        postUpdateBoardSiteShow,
         postDeleteBoard,
         postGetAnswers,
         postGetBoard,

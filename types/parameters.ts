@@ -180,11 +180,22 @@ export interface UpdateVideoRequest {
     url: string; // Video URL
 }
 
-export interface NoticeSiteShowRequest {
+// export interface NoticeSiteShowRequest {
+//     showFlagId: number;
+// }
+
+// export interface NoticeSiteShowUpdateRequest {
+//     showFlagId: number;
+//     showFlag: string;
+// }
+
+export interface BoardSiteShowRequest {
+    boardType: number;
     showFlagId: number;
 }
 
-export interface NoticeSiteShowUpdateRequest {
+export interface BoardSiteShowUpdateRequest {
+    boardType: number;
     showFlagId: number;
     showFlag: string;
 }
@@ -618,6 +629,11 @@ export interface UpdateDataLevelsRequest {
     levelId: number;
     categoryId: number;
 }
+
+export interface GetBoardSiteShowsRequest {
+    boardType: number;
+}
+
 
 export interface GetBoardRequest {
     boardId: number;

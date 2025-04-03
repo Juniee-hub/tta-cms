@@ -1,15 +1,31 @@
 import ComponentsFaqList from '@/components/bulletin-board-management/faq/components-faq-list';
-import Link from 'next/link';
+import ComponentsList from '@/components/bulletin-board-management/faq/site/components-site-list';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = {
-    title: '포탈 - FAQ 관리',
-};
+interface Props {
+    searchParams: {
+        siteNameEng: string;
+        siteNameKr: string;
+        siteCodeId: string;
+    }
+}
 
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+    return {
+        title: `포탈 - ${searchParams.siteNameKr ? searchParams.siteNameKr : ''} FAQ 관리`,
+    };
+}
 
-const FaqPage = () => {
+const FaqPage = ({ searchParams }: Props) => {
+    if (!searchParams.siteNameEng || !searchParams.siteNameKr || !searchParams.siteCodeId) {
+        return <ComponentsFaqList />;
+    }
+
     return (
-        <ComponentsFaqList />
+        <ComponentsList 
+            siteCodeId={parseInt(searchParams.siteCodeId)} 
+            title={searchParams.siteNameKr} 
+        />
     );
 };
 

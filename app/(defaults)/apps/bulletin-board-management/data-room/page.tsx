@@ -1,14 +1,31 @@
 import ComponentsDataRoomList from '@/components/bulletin-board-management/data-room/components-dataroom-list';
-import Link from 'next/link';
+import ComponentsList from '@/components/bulletin-board-management/data-room/site/components-site-list';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = {
-    title: '포탈 - 공지사항 관리',
-};
+interface Props {
+    searchParams: {
+        siteNameEng: string;
+        siteNameKr: string;
+        siteCodeId: string;
+    }
+}
 
-const DataRoomPage = () => {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+    return {
+        title: `포탈 - ${searchParams.siteNameKr ? searchParams.siteNameKr : ''} 자료실 관리`,
+    };
+}
+
+const DataRoomPage = ({ searchParams }: Props) => {
+    if (!searchParams.siteNameEng || !searchParams.siteNameKr || !searchParams.siteCodeId) {
+        return <ComponentsDataRoomList />;
+    }
+
     return (
-        <ComponentsDataRoomList />
+        <ComponentsList 
+            siteCodeId={parseInt(searchParams.siteCodeId)} 
+            title={searchParams.siteNameKr} 
+        />
     );
 };
 

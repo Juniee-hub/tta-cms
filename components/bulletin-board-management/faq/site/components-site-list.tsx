@@ -460,7 +460,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleReset} />
-                                    <ModalTitle title={`FAQ ${isEdit ? '수정' : '등록'}`} />
+                                    <ModalTitle title={`${title} FAQ ${isEdit ? '수정' : '등록'}`} />
 
                                     <form onSubmit={onSubmit}>
                                         <FormField.Select

@@ -8,6 +8,7 @@ import { Fragment, useEffect } from 'react';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 interface DataRoomFormProps {
+    title: string;
     modal: boolean;
     formData: any;
     setFormData: (data: any) => void;
@@ -35,6 +36,7 @@ interface DataRoomFormProps {
 }
 
 const DataRoomForm = ({
+    title,
     modal,
     formData,
     setFormData,
@@ -89,7 +91,7 @@ const DataRoomForm = ({
                             <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                 <ModalCloseButton handleCloseModal={handleReset} />
 
-                                <ModalTitle title={isEdit ? '자료실 수정' : '자료실 등록'} />
+                                <ModalTitle title={isEdit ? `${title} 자료실 수정` : `${title} 자료실 등록`} />
 
                                 <form onSubmit={onSubmit}>
                                     {showMainCategory && (

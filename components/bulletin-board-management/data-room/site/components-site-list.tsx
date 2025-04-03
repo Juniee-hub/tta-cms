@@ -449,6 +449,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <DataRoomForm
+                title={title}
                 modal={openModal}
                 formData={formData}
                 setFormData={setFormData}

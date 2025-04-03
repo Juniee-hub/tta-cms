@@ -473,7 +473,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleReset} />
-                                    <ModalTitle title={isEdit ? "Q&A 답변수정" : "Q&A 답변등록"} />
+                                    <ModalTitle title={isEdit ? `${title} 답변수정` : `${title} 답변등록`} />
 
                                     <form onSubmit={onSubmit}>
                                         <FormField.Input
