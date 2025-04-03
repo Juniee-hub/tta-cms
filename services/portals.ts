@@ -140,6 +140,7 @@ import {
     UserMenuAuthItem,
     BoardSiteShowResponse,
     BoardSiteShow,
+    GetAllAuthMenusResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -612,6 +613,10 @@ export const useApiPortals = () => {
         return postData<GetAuthResponse>('/api/v1/portal/cms/auths/get-auth', params);
     };
 
+    const postGetAllAuthMenus = async (): Promise<GetAllAuthMenusResponse> => {
+        return postData<GetAllAuthMenusResponse>('/api/v1/portal/cms/auths/get-all-auth-menus', {});
+    };
+
     const postUpdateAuth = async (params: UpdateAuthRequest): Promise<void> => {
         return postData<void>('/api/v1/portal/cms/auths/update-auth', params);
     };
@@ -891,6 +896,7 @@ export const useApiPortals = () => {
         postCreateAuth,
         postDeleteAuth,
         postGetAuth,
+        postGetAllAuthMenus,
         postUpdateAuth,
         postGetMenus,
         postGetCmsMenus,

@@ -626,6 +626,16 @@ export interface GetAuthResponse {
     cmsAuthMenus: CMSMenuItem[];
 }
 
+export interface GetAllAuthMenusResponse {
+    menuId: number;
+    upMenuId: number | null;
+    menuName: string;
+    menuUrl: string | null;
+    displayOrder: number;
+    hasContentFlag: string;
+    outFlag: string;
+}
+
 export interface UpdateAuthRequest {
     authId: number;
     authName: string;

@@ -814,6 +814,7 @@ export interface DeleteAuthRequest {
 export interface GetAuthRequest {
     authId: number;
 }
+
 export interface GetManagerAuthsRequest {
     targetLoginId: string; // Login ID of the target manager
 }

@@ -51,7 +51,7 @@ const PermissionsManagerListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const pageSize = 10;
 
-    const { postGetAuths, postGetAuth, postCreateAuth, postUpdateAuth, postDeleteAuth, postGetCmsMenus } = useApiPortals();
+    const { postGetAuths, postGetAuth, postCreateAuth, postUpdateAuth, postDeleteAuth, postGetAllAuthMenus } = useApiPortals();
     const [formData, setFormData] = useState<GetAuthResponse>(defaultValue);
     const [authIdDel, setAuthIdDel] = useState<number>();
     const [deletedMenuIds, setDeletedMenuIds] = useState<number[]>([]);
@@ -142,7 +142,7 @@ const PermissionsManagerListTable = () => {
     const fetchMenus = async () => {
         try {
             // postGetMenus에서 postGetCmsMenus로 변경
-            const response = await postGetCmsMenus({});
+            const response = await postGetAllAuthMenus({});
             setMenuORG(response);
             // console.log('원본 CMS 메뉴 데이터:', response);
 
