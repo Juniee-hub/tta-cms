@@ -721,6 +721,7 @@ const DataRoomListTable = () => {
             </div>
 
             <DataRoomForm
+                title="자료실 등록"
                 modal={modal}
                 formData={formData}
                 setFormData={setFormData}

@@ -514,7 +514,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                                 setValue('faqClass', value);
                                                 setFormData({ ...formData, faqClass: value });
                                             }}
-                                            required
+                                            required={siteCodeId === 2}
                                             error={errors.faqClass?.message}
                                             disabled={siteCodeId !== 2}
                                         />
@@ -527,7 +527,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                                 setValue('title', e.target.value);
                                                 setFormData({ ...formData, title: e.target.value });
                                             }}
-                                            required
+                                            required={siteCodeId === 2}
                                             error={errors.title?.message}
                                             maxLength={300}
                                             disabled={siteCodeId !== 2}
@@ -558,7 +558,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                                     setValue('question', e.target.value);
                                                     setFormData({ ...formData, content: e.target.value });
                                                 }}
-                                                required
+                                                required={siteCodeId === 2}
                                                 error={errors.question?.message}
                                                 disabled={siteCodeId !== 2}
                                             />
@@ -572,7 +572,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                                     id: 'question',
                                                     initData: formData.content,
                                                 }}
-                                                required
+                                                required={siteCodeId === 2}
                                                 readOnly={siteCodeId !== 2}
                                             />
                                         )}
@@ -587,7 +587,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                                 id: 'answer',
                                                 initData: formData.answer,
                                             }}
-                                            required
+                                            required={siteCodeId === 2}
                                             error={errors.answer?.message}
                                             readOnly={siteCodeId !== 2}
                                         />

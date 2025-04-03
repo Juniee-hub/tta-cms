@@ -547,7 +547,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     setFormData({ ...formData, title: e.target.value });
                                                 }}
                                                 error={errors.title?.message}
-                                                required
+                                                required={siteCodeId === 2}
                                                 maxLength={300}
                                                 readOnly={siteCodeId !== 2}
                                                 count={siteCodeId === 2}
@@ -578,7 +578,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     id: 'content',
                                                     initData: formData.content,
                                                 }}
-                                                required
+                                                required={siteCodeId === 2}
                                                 error={errors.content?.message}
                                                 readOnly={siteCodeId !== 2}
                                             />

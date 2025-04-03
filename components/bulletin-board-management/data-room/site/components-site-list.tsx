@@ -505,6 +505,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                 showMainCategory={showMainCategory}
                 showSubCategory={showSubCategory}
                 showDownloadFlag={showDownloadFlag}
+                ForOnlyPotShowFlag={siteCodeId !== 2}
             />
 
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />

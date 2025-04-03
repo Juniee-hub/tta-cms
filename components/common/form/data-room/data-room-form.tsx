@@ -33,6 +33,7 @@ interface DataRoomFormProps {
     showPotShowFlag?: boolean;
     siteCodeId?: number;
     webEditorParameterName?: string;
+    ForOnlyPotShowFlag?: boolean;
 }
 
 const DataRoomForm = ({
@@ -61,6 +62,7 @@ const DataRoomForm = ({
     showPotShowFlag = false,
     siteCodeId = 2,
     webEditorParameterName = 'content',
+    ForOnlyPotShowFlag = false,
 }: DataRoomFormProps) => {
 
     let site = 'portal';
@@ -113,7 +115,7 @@ const DataRoomForm = ({
                                                     setValue('mainCate', Number(selectedOption));
                                                 }
                                             }}
-                                            required={true}
+                                            required={siteCodeId === 2}
                                             error={errors.mainCate?.message}
                                             disabled={readOnly}
                                         />
@@ -137,7 +139,7 @@ const DataRoomForm = ({
                                                     setValue('subCate', Number(selectedOption));
                                                 }
                                             }}
-                                            required={true}
+                                            required={siteCodeId === 2}
                                             error={errors.subCate?.message}
                                             disabled={readOnly}
                                         />
@@ -150,7 +152,7 @@ const DataRoomForm = ({
                                             ...prev, 
                                             publishedDate: date 
                                         }))}
-                                        required
+                                        required={siteCodeId === 2}
                                         readOnly={readOnly}
                                     />
 
@@ -163,7 +165,7 @@ const DataRoomForm = ({
                                             setValue('title', e.target.value);
                                         }}
                                         error={errors.title?.message}
-                                        required={true}
+                                        required={siteCodeId === 2}
                                         maxLength={300}
                                         readOnly={readOnly}
                                         count={!readOnly}
@@ -181,7 +183,7 @@ const DataRoomForm = ({
                                             ...prev, 
                                             potShowFlag: value 
                                         }))}
-                                        required
+                                        required={true}
                                     />
 
                                     <FormField.WebEditor
@@ -193,7 +195,7 @@ const DataRoomForm = ({
                                             id: webEditorParameterName,
                                             initData: formData[webEditorParameterName] || '',
                                         }}
-                                        required
+                                        required={siteCodeId === 2}
                                         error={errors[webEditorParameterName]?.message}
                                         disabled={readOnly}
                                         readOnly={readOnly}
@@ -216,8 +218,8 @@ const DataRoomForm = ({
                                             files={imageFiles || []}
                                             setFiles={setImageFiles || (() => {})}
                                             readOnly={readOnly}
+                                            // required={!ForOnlyPotShowFlag}
                                         />
-                                    
                                     )}
 
                                     {showDownloadFlag && (
@@ -235,7 +237,7 @@ const DataRoomForm = ({
                                                     downloadFlag: value
                                                 }));
                                             }}
-                                            required
+                                            required={!ForOnlyPotShowFlag}
                                             error={errors.downloadFlag?.message}
                                             readOnly={readOnly}
                                         />

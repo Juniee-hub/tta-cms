@@ -567,25 +567,6 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                             count={false}
                                         />
 
-                                        {/* <FormField.TextArea
-                                            label="A 답변"
-                                            id="answer"
-                                            value={formData.answer}
-                                            placeholder="답변을 입력해주세요"
-                                            onChange={(e) => {
-                                                setFormData({
-                                                    ...formData,
-                                                    answer: e.target.value,
-                                                });
-                                                setValue('answer', e.target.value);
-                                            }}
-                                            required
-                                            maxLength={1300}
-                                            error={errors.answer?.message}
-                                            disabled={isEdit}
-                                            readOnly={isEdit}
-                                        /> */}
-
                                         <FormField.WebEditor
                                             label="A 답변"
                                             name="answer"
@@ -597,7 +578,7 @@ const ComponentsList = ({ siteCodeId, title }: QnAListProps) => {
                                                 id: 'answer',
                                                 initData: formData.answer,
                                             }}
-                                            required
+                                            required={siteCodeId === 2}
                                             readOnly={isEdit || siteCodeId !== 2}
                                             error={errors.answer?.message}
                                         />
