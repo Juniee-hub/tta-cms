@@ -290,7 +290,7 @@ const TechnologyClassifyManagerListTable = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 100,
             textAlign: 'center',
         },
@@ -371,14 +371,14 @@ const TechnologyClassifyManagerListTable = () => {
     const columns3 = [
         {
             accessor: 'displayOrder',
-            title: '표출순서',
+            title: '표출 순서',
             width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'codeNameKr',
             title: <div style={{ textAlign: 'center' }}>대분류명</div>,
-            width: 350,
+            width: 300,
             textAlign: 'left',
             render: (row) => (
                 <UnderlineButton
@@ -390,14 +390,14 @@ const TechnologyClassifyManagerListTable = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'changeOrder',
-            title: '순번지정',
-            width: 100,
+            title: '표출 순서 변경',
+            width: 200,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
@@ -433,26 +433,26 @@ const TechnologyClassifyManagerListTable = () => {
     const columns4 = [
         {
             accessor: 'displayOrder',
-            title: '번호',
+            title: '표출 순서',
             width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'codeNameKr',
             title: <div style={{ textAlign: 'center' }}>중분류명</div>,
-            width: 350,
+            width: 300,
             textAlign: 'left',
         },
         {
             accessor: 'activeFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'changeOrder',
-            title: '순번지정',
-            width: 150,
+            title: '표출 순서 변경',
+            width: 200,
             textAlign: 'center',
             render: (row) =>
                 row && (
@@ -1147,7 +1147,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
                                                 <div>
                                                     <FormField.Input
-                                                        label="기술분류 제목"
+                                                        label="기술분류명"
                                                         id="codeNameKr"
                                                         value={isEdit ? updateCodeRequest?.codeNameKr ?? '' : createCodeRequest?.codeNameKr ?? ''}
                                                         onChange={(e) => {
@@ -1175,7 +1175,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                     />
 
                                                     <FormField.DatePickerPeriod
-                                                        label="게시기간"
+                                                        label="게시 기간"
                                                         startDate={isEdit ? updateCodeRequest?.startDate ?? '' : createCodeRequest?.startDate ?? ''}
                                                         endDate={isEdit ? updateCodeRequest?.endDate ?? '' : createCodeRequest?.endDate ?? ''}
                                                         onStartDateChange={(value) => handleDateChange(value, 'startDate')}
@@ -1189,11 +1189,11 @@ const TechnologyClassifyManagerListTable = () => {
                                                     />
 
                                                     <FormField.Radio
-                                                        label="표출여부"
+                                                        label="표출 여부"
                                                         name="activeFlag"
                                                         options={[
-                                                            { label: '사용', value: 'Y' },
-                                                            { label: '미사용', value: 'N' },
+                                                            { label: '표출', value: 'Y' },
+                                                            { label: '미표출', value: 'N' },
                                                         ]}
                                                         value={isEdit ? (updateCodeRequest?.activeFlag as 'Y' | 'N') : (createCodeRequest?.activeFlag as 'Y' | 'N')}
                                                         onChange={(value) => {
@@ -1332,7 +1332,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
                                                 <FormField.Input label="기술분류명" id="place" value={selectedCode?.codeNameKr} maxLength={100} placeholder="" readOnly count={false} />
                                                 <FormField.Input
-                                                    label="게시기간"
+                                                    label="게시 기간"
                                                     id="programCode"
                                                     value={`${selectedCode?.startDate.split('T')[0]} ~ ${selectedCode?.endDate.split('T')[0]}`}
                                                     maxLength={100}
@@ -1481,7 +1481,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="표출여부"
+                                                    label="표출 여부"
                                                     name="activeFlag"
                                                     required
                                                     options={[
@@ -1502,6 +1502,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                             }));
                                                         }
                                                     }}
+                                                    required
                                                 />
 
                                                 {isEdit ? (
@@ -1582,7 +1583,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="표출여부"
+                                                    label="표출 여부"
                                                     name="activeFlag"
                                                     options={[
                                                         { label: '사용', value: 'Y' },
@@ -1602,7 +1603,9 @@ const TechnologyClassifyManagerListTable = () => {
                                                             }));
                                                         }
                                                     }}
+                                                    required
                                                 />
+                                                
                                                 {isEdit ? (
                                                     <div className="mt-4 flex items-center justify-end gap-2">
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseSubCateDetail()} />

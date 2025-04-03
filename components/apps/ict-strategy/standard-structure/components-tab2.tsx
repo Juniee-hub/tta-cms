@@ -1066,14 +1066,17 @@ const ComponentsTab2 = () => {
 
                                 return {
                                     className: `
-                        ${hoveredRow?.id === row.id ? 'border-2 border-dashed border-blue-600' : ''}
-                        ${draggingRow?.id === row.id ? 'border-2 border-solid border-grey-200' : ''}
-                      `,
+                                        ${hoveredRow?.id === row.id ? 'border-2 border-dashed border-blue-600' : ''}
+                                        ${draggingRow?.id === row.id ? 'border-2 border-solid border-grey-200' : ''}
+                                    `,
                                 };
                             }}
                             mantineTableProps={{
                                 className:
                                     '[&_.mantine-TableHeadCell-Content]:justify-center [&_.mantine-TableHeadCell-Content]:items-center [&_.mantine-TableHeadCell-Content]:text-center [&_.mantine-Table-td]:whitespace-nowrap [&_.mantine-Table-th]:whitespace-nowrap [&_.mantine-TableHeadCell-Content]:whitespace-nowrap',
+                            }}
+                            localization={{
+                                move: '순서 변경'
                             }}
                         />
                     </div>

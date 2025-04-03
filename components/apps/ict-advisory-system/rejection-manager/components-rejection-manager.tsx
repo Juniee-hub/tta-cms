@@ -71,33 +71,58 @@ const RejectionManagerListTable = () => {
         },
         {
             accessor: 'name',
-            title: '성명',
+            title: '이름',
             width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.name}
+                </div>
+            ),
         },
         {
             accessor: 'memberId',
-            title: '아이디',
+            title: 'ID',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.memberId}
+                </div>
+            ),
         },
         {
             accessor: 'memberType',
             title: '회원구분',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.memberType}
+                </div>
+            ),
         },
         {
             accessor: 'email',
             title: '이메일',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.email}
+                </div>
+            ),
         },
         {
             accessor: 'unsubscribeDate',
             title: '수신거부일',
             width: 150,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.unsubscribeDate}
+                </div>
+            ),
         },
     ] as DataTableColumn<UnsubscribeMembers>[];
 

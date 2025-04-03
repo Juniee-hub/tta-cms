@@ -1,6 +1,6 @@
 'use client';
 
-import { ListFormButton, UpdateFormButton, PreviewButton } from '@/components/common/button/form';
+import { ListFormButton, UpdateFormButton, PreviewButton, DeleteFormButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
@@ -16,7 +16,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import { Form, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import LoadingDialog from '@/components/common/form/Loading';
@@ -73,11 +73,15 @@ const SiteManagerListTable = () => {
     const [formData, setFormData] = useState(defaultValue);
     const [modalKey, setModalKey] = useState(0);
 
+    const [selectedContentVersionId, setSelectedContentVersionId] = useState<number>(0);
+
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
     const [isLoadModalOpen, setIsLoadModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
-    const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail } = useApiPortals();
+    const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail, postDeleteContentVersion } = useApiPortals();
 
     const { handleSubmit, setValue, formState: { errors } } = useForm<UpdateCmsContentType>({
         resolver: zodResolver(UpdateCmsContentSchema),
@@ -128,6 +132,23 @@ const SiteManagerListTable = () => {
             console.log('Error GetContentDetail:', error);
         }
         setPastVersionLoadModal(true);
+    };
+
+    const handleDeleteContentVersion = async () => {
+        setIsDeleteModalOpen(false);
+        setIsLoading(true);
+
+        const request = {
+            contentId: selectedContentVersionId,
+        }
+
+        try {
+            await postDeleteContentVersion(request);
+            await fetchContentCodes();
+        } catch (error) {
+            console.log('Error DeleteContentVersion:', error);
+        }
+        setIsLoading(false);
     };
 
     const onUpdateDetailContentVersion = async (contentId: number) => {
@@ -214,7 +235,7 @@ const SiteManagerListTable = () => {
 
     const site_columns = [
         {
-            accessor: 'displayOrder',
+            accessor: 'rowNum',
             title: '번호',
             width: 100,
             textAlign: 'center',
@@ -259,7 +280,7 @@ const SiteManagerListTable = () => {
         },
         {
             accessor: 'contentTypeName',
-            title: '사이트명',
+            title: '컨텐츠명',
             width: 150,
             textAlign: 'center',
         },
@@ -271,12 +292,20 @@ const SiteManagerListTable = () => {
         },
         {
             accessor: 'select',
-            title: '선택',
+            title: '관리',
             width: 150,
             textAlign: 'center',
             render: (record: ContentVersion) => (
-                <div className="flex h-full items-center justify-center">
-                    <EditButton text="선택" onClick={() => onOpenDetailContentVersion(record.contentId)} className="tta-btn tta-btn--sm tta-btn-secondary" />
+                <div className="flex h-full items-center justify-center gap-2">
+                    <DeleteFormButton 
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedContentVersionId(record.contentId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                        className="tta-btn tta-btn--sm tta-btn-delete" 
+                    />
+                    <EditButton text="불러오기" onClick={() => onOpenDetailContentVersion(record.contentId)} className="tta-btn tta-btn--sm tta-btn-secondary" />
                 </div>
             ),
         },
@@ -318,15 +347,15 @@ const SiteManagerListTable = () => {
                                     <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
                                         <ModalCloseButton handleCloseModal={handleCloseSiteManageModal} />
-                                        <ModalTitle title={`${formData.contentTypeName} 사이트 관리`}/>
+                                        <ModalTitle title={`${formData.contentTypeName} 컨텐츠 관리`}/>
 
                                         <form onSubmit={onSubmit}>
                                             {formData.contentType > 0 && (
-                                                <div className="">
-                                                    <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} />
-                                                    <FormField.Input label="사이트명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
+                                                <>
+                                                    {/* <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} /> */}
+                                                    <FormField.Input label="컨텐츠명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
 
-                                                    <FormField.Input label="제작자" name="creatorNm" value={formData.creatorNm} readOnly count={false} />
+                                                    <FormField.Input label="작성자" name="creatorNm" value={formData.creatorNm} readOnly count={false} />
 
                                                     <FormField.WebEditor
                                                         label="내용"
@@ -340,21 +369,19 @@ const SiteManagerListTable = () => {
                                                         required
                                                         error={errors.content?.message}
                                                         // readOnly
-                                                    />
-                                                </div>
-                                            )}
-                                            <div className="flex flex-wrap justify-end gap-2">
-                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                    <ListFormButton
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setSiteManageModal(false);
-                                                            setFormData(defaultValue);
-                                                        }}
                                                         />
-                                                    <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
-                                                    <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>
-                                                </div>
+                                                </>
+                                            )}
+                                            <div className="flex flex-wrap justify-end gap-2 mb-8">
+                                                <ListFormButton
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSiteManageModal(false);
+                                                        setFormData(defaultValue);
+                                                    }}
+                                                    />
+                                                <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
+                                                <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>
                                             </div>
                                         </form>
 
@@ -524,6 +551,8 @@ const SiteManagerListTable = () => {
                 <CheckModal isOpen={isLoadModalOpen} onClose={() => setIsLoadModalOpen(false)} onConfirm={() => onUpdateDetailContentVersion(contentDetail?.contentId || 0)} type="etc" title="불러오기 요청 확인" typeText="불러오기 요청 확인"/>
                 
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+
+                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteContentVersion} type="delete" />
                 
                 <LoadingDialog isLoading={isLoading} />
             </div>

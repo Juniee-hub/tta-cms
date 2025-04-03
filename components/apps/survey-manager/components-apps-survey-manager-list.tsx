@@ -702,7 +702,7 @@ const SurveyManager = () => {
             title: '활성화 여부',
             width: 125,
             textAlign: 'center',
-            render: (row: SurveysItem) => <div>{row.activeFlag === 'Y' ? '활성' : '비활성'}</div>,
+            // render: (row: SurveysItem) => <div>{row.activeFlag === 'Y' ? '활성' : '비활성'}</div>,
         },
         // {
         //     accessor: 'view',
@@ -870,7 +870,7 @@ const SurveyManager = () => {
                                                     />
                                                     
                                                     <FormField.TextArea
-                                                        label="안내문구"
+                                                        label="안내 문구"
                                                         id="guideText"
                                                         value={formData.guideText}
                                                         onChange={(e) => {
@@ -886,8 +886,8 @@ const SurveyManager = () => {
                                                         label="활성화 여부"
                                                         name="activeFlag"
                                                         options={[
-                                                            { label: '사용', value: 'Y' },
-                                                            { label: '미사용', value: 'N' },
+                                                            { label: '활성화', value: 'Y' },
+                                                            { label: '비활성화', value: 'N' },
                                                         ]}
                                                         value={formData.activeFlag as 'Y' | 'N'}
                                                         onChange={(value) => {

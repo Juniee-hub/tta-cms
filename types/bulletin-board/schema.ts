@@ -37,9 +37,9 @@ export const AnnouncementFormSchema = z.object({
 
     potShowFlag: z
         .enum(['Y', 'N'], {
-            required_error: '표출여부를 선택해주세요',
+            required_error: '표출 여부를 선택해주세요',
         })
-        .describe('표출여부'),
+        .describe('표출 여부'),
 
     content: z
         .string({
@@ -71,9 +71,9 @@ export const AnnouncementUpdateFormSchema = z.object({
 
     potShowFlag: z
         .enum(['Y', 'N'], {
-            required_error: '표출여부를 선택해주세요',
+            required_error: '표출 여부를 선택해주세요',
         })
-        .describe('표출여부'),
+        .describe('표출 여부'),
 
     content: z
         .string({

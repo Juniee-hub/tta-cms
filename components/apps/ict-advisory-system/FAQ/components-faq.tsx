@@ -282,7 +282,7 @@ const FAQListTable = () => {
         },
         {
             accessor: 'createdDate',
-            title: '작성일',
+            title: '등록일',
             width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],

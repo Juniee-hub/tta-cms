@@ -541,6 +541,7 @@ export const FormField = {
                         value={options.find((option) => option.value === selectedValue) || null}
                         isDisabled={disabled || readOnly}
                         menuPosition="fixed"
+                        noOptionsMessage={() => "선택 가능한 항목이 없습니다."}
                     />
                     <ErrorMessage message={error} />
                 </div>

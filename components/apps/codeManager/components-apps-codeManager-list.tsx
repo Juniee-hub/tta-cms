@@ -27,6 +27,7 @@ interface Code {
 const defaultCreateFormData = {
     codeName: '',
     upCodeId: '',
+    upCodeName: '',
     activeFlag: 'Y',
 };
 
@@ -135,7 +136,7 @@ export default function CodeManagerListTable() {
         setDisplayOrder(code.displayOrder.toString());
         setActiveFlag(code.activeFlag as ActiveFlagType);
         toggleDropdown(code.codeId);
-        setCreateFormData({ ...createFormData, upCodeId: code.codeId.toString() });
+        setCreateFormData({ ...createFormData, upCodeId: code.codeId.toString(), upCodeName: code.codeName || '' });
     };
 
     const handleCreateMenu = async () => {
@@ -369,7 +370,7 @@ export default function CodeManagerListTable() {
 
                                     <div className="mb-4 flex items-center">
                                         <FormField.Radio
-                                            label="상태메뉴"
+                                            label="활성화 여부"
                                             name="activeFlag"
                                             options={[
                                                 { label: '활성화', value: 'Y' },
@@ -438,6 +439,7 @@ export default function CodeManagerListTable() {
 
                                         <div className="items-center pt-4">
                                             <FormField.Input label="상위코드ID" name="upCodeIdForCreate" value={createFormData.upCodeId} count={false} readOnly />
+                                            <FormField.Input label="상위코드명" name="upCodeNameForCreate" value={createFormData.upCodeName} count={false} readOnly />
 
                                             <FormField.Input
                                                 label="코드명"

@@ -45,58 +45,82 @@ const PersonalInfoAccessHistoryTable = () => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-keep">{record.rowNum}</div>
+            )
         },
         {
             accessor: 'targetUserId',
             title: '정보주체 ID',
             width: 150,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-keep">{record.targetUserId}</div>
+            )
         },
         {
             accessor: 'targetUserName',
             title: '정보주체 이름',
             width: 150,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-words">{record.targetUserName}</div>
+            )
         },
         {
             accessor: 'creatorId',
             title: '취급자 ID',
             width: 150,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-keep">{record.creatorId}</div>
+            )
         },
         {
             accessor: 'creatorName',
             title: '취급자 이름',
             width: 100,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-keep">{record.creatorName}</div>
+            )
         },
         {
             accessor: 'taskType',
             title: '수행업무',
             width: 150,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-keep">{record.taskType}</div>
+            )
         },
         {
             accessor: 'purpose',
             title: '열람 목적',
             width: 100,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-keep">{record.purpose}</div>
+            )
         },
         {
             accessor: 'taskUserIp',
-            title: '접속지',
+            title: '접속 IP',
             width: 150,
             textAlign: 'center',
+            render: (record: UserInfoAuditLogs) => (
+                <div className="whitespace-pre-wrap break-keep">{record.taskUserIp}</div>
+            )
         },
         {
             accessor: 'createdDate',
-            title: '접속일시',
+            title: '열람 일자',
             width: 200,
             textAlign: 'center',
-            render: (row) => {
-                const date = row.createdDate.split(' ')[0];
-                const time = row.createdDate.split(' ')[1].split('.')[0];
-                return `${date} ${time}`;
+            render: (record: UserInfoAuditLogs) => {
+                const date = record.createdDate.split(' ')[0];
+                const time = record.createdDate.split(' ')[1].split('.')[0];
+                return <div className="whitespace-pre-wrap break-keep">{`${date} ${time}`}</div>;
             },
         },
     ] as DataTableColumn<UserInfoAuditLogs>[];

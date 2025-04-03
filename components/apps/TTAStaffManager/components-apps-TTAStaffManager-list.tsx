@@ -615,18 +615,18 @@ const TTAStaffManagerListTable = () => {
                                             <form onSubmit={onSubmit}>
                                                 <div>
                                                     <FormField.Input 
-                                                        label="회원 ID"
+                                                        label="ID"
                                                         name="targetLoginId"
-                                                        value={formData.targetLoginId || 'null'}
+                                                        value={formData.targetLoginId || ''}
                                                         count={false} 
                                                         readOnly 
                                                         required
                                                     />
 
                                                     <FormField.Input 
-                                                        label="성명"
+                                                        label="이름"
                                                         name="name"
-                                                        value={formData.name || 'null'}
+                                                        value={formData.name || ''}
                                                         count={false} 
                                                         readOnly
                                                     />
@@ -634,7 +634,7 @@ const TTAStaffManagerListTable = () => {
                                                     <FormField.Input 
                                                         label="소속"
                                                         name="company"
-                                                        value={formData.company || 'null'}
+                                                        value={formData.company || ''}
                                                         count={false} 
                                                         readOnly
                                                     />

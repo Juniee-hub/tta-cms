@@ -55,7 +55,7 @@ const defaultFormData: GetPopupWindowDetailResponse & UpdatePopupWindowRequestDT
     sizeHeight: 1,
     startDate: new Date().toISOString(),
     endDate: new Date().toISOString(),
-    notAgainFlag: 'N',
+    notAgainFlag: 'Y',
     activeFlag: 'Y',
     content: '',
     imageInfoList: [],
@@ -564,7 +564,6 @@ const PopupWindownManagerListTable = () => {
                                                 label="제목"
                                                 id="title"
                                                 value={formData.title}
-                                                // placeholder="팝업창 이름 입력"
                                                 onChange={(e) => {
                                                     setFormData({ ...formData, title: e.target.value });
                                                     setValue('title', e.target.value);
@@ -574,10 +573,9 @@ const PopupWindownManagerListTable = () => {
                                                 error={errors.title?.message}
                                             />
                                             <FormField.Input
-                                                label="링크 URL"
+                                                label="링크"
                                                 id="url"
                                                 value={formData.url}
-                                                // placeholder="팝업창 클릭시 이동할 URL 입력"
                                                 onChange={(e) => {
                                                     setFormData({ ...formData, url: e.target.value });
                                                     setValue('url', e.target.value);
@@ -699,7 +697,7 @@ const PopupWindownManagerListTable = () => {
                                             </div>
 
                                             <FormField.DatePickerPeriod
-                                                label="게시기간"
+                                                label="게시 기간"
                                                 startDate={formData.startDate}
                                                 endDate={formData.endDate}
                                                 onStartDateChange={(date) => handleDateChange(date, 'startDate')}
@@ -713,12 +711,12 @@ const PopupWindownManagerListTable = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="게시 상태"
+                                                label="표출 여부"
                                                 name="activeFlag"
                                                 required
                                                 options={[
-                                                    { label: 'Y', value: 'Y' },
-                                                    { label: 'N', value: 'N' },
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
                                                 ]}
                                                 value={formData.activeFlag as 'Y' | 'N'}
                                                 onChange={(value) => {
@@ -733,8 +731,8 @@ const PopupWindownManagerListTable = () => {
                                                 name="notAgainFlag"
                                                 required
                                                 options={[
-                                                    { label: 'Y', value: 'Y' },
-                                                    { label: 'N', value: 'N' },
+                                                    { label: '재표시 허용', value: 'Y' },
+                                                    { label: '재표시 비허용', value: 'N' },
                                                 ]}
                                                 value={formData.notAgainFlag as 'Y' | 'N'}
                                                 onChange={(value) => {

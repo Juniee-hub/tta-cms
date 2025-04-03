@@ -39,7 +39,7 @@ const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'compName', title: '업체명' },
+    { accessor: 'compName', title: '기업명' },
     { accessor: 'content', title: '내용' },
     { accessor: 'cnsutYear', title: '자문 진행 연도' },
 ];
@@ -463,7 +463,7 @@ const AdvisoryCaseManagerListTable = () => {
         <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
                 <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 입력" onKeyPress={handleKeyPress} />
-                <TextFilter label="업체명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="업체명 입력" onKeyPress={handleKeyPress} />
+                <TextFilter label="기업명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="기업명 입력" onKeyPress={handleKeyPress} />
                 <TextFilter label="내용" value={filters.content} onChange={(value) => setFilters({ ...filters, content: value })} placeholder="내용 입력" onKeyPress={handleKeyPress} />
                 <TextFilter
                     label="자문 진행 연도"
@@ -480,7 +480,7 @@ const AdvisoryCaseManagerListTable = () => {
                     <div key={caseItem.caseId} className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
                         {/* 표출순서 */}
                         <div className="mb-4 flex items-center justify-between border-b pb-2">
-                            <span className="ml-3 text-sm font-semibold text-gray-700">표출순서</span>
+                            <span className="ml-3 text-sm font-semibold text-gray-700">표출 순서</span>
                             <input
                                 type="number"
                                 className="w-16 rounded-md border border-gray-300 text-center focus:ring focus:ring-blue-300"
@@ -505,7 +505,7 @@ const AdvisoryCaseManagerListTable = () => {
                                 <table className="w-full text-sm">
                                     <tbody>
                                         <tr>
-                                            <td className="w-20 py-2 align-top font-medium">업체명</td>
+                                            <td className="w-20 py-2 align-top font-medium">기업명</td>
                                             <td>
                                                 <div className="line-clamp-1 text-gray-700">{caseItem.compName}</div>
                                             </td>
@@ -649,7 +649,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     setFormData((prev) => ({ ...prev, createdDate: date }));
                                                 }
                                             }}
-                                            // required
+                                            required
                                         />
 
                                         <FormField.Select
@@ -669,7 +669,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         />
 
                                         <FormField.Checkbox
-                                            label="구분"
+                                            label="자문구분"
                                             options={[
                                                 { 
                                                     label: '표준적용', 
@@ -736,7 +736,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         />
 
                                         <FormField.WebEditor
-                                            label="본문 입력"
+                                            label="내용"
                                             name="content"
                                             value={formData.content}
                                             required
@@ -799,7 +799,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         <table className="w-full text-left text-sm text-gray-700">
                                             <tbody>
                                                 <tr>
-                                                    <td className="w-1/5 text-center font-medium">업체명:</td>
+                                                    <td className="w-1/5 text-center font-medium">기업명:</td>
                                                     <td>
                                                         <div className="whitespace-pre-wrap break-keep text-gray-700">{formData.compName}</div>
                                                     </td>

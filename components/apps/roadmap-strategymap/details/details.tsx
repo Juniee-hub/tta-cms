@@ -232,6 +232,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
     const fetchSubCodeList = async (version: number) => {
         const versionCode = mainCodeList.find((code) => code.codeKrName === String(version))?.codeId;
+
+        console.log('versionCode', versionCode);
+        console.log('mainCodeList', mainCodeList);
+        console.log('version', version);
+
         if (!versionCode) {
             setSubCodeList([]);
             return;
@@ -515,14 +520,14 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         },
         {
             accessor: 'downloadCount',
-            title: '다운수',
-            width: 100,
+            title: '다운로드 횟수',
+            width: 200,
             textAlign: 'center',
             render: ({ downloadCount }) => (downloadCount || 0).toLocaleString(),
         },
         {
             accessor: 'pdfViewer',
-            title: 'PDF보기',
+            title: 'PDF 보기',
             width: 100,
             render: ({ detailId, fileName }) => (
                 <div className="flex justify-center">
@@ -660,20 +665,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     count={false}
                                                 />
 
-                                                <FormField.Input
-                                                    label="제목"
-                                                    id="title"
-                                                    type="text"
-                                                    // placeholder="제목"
-                                                    maxLength={200}
-                                                    value={formDataDetails.title}
-                                                    onChange={(e) => {
-                                                        handleInputChange(e);
-                                                        setValue('title', e.target.value);
-                                                    }}
-                                                    error={errors.title?.message}
-                                                    required
-                                                />
                                                 <FormField.Select
                                                     label="카테고리"
                                                     name="subCodeId"
@@ -692,6 +683,21 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     }}
                                                     error={errors.subCodeId?.message}
                                                     // placeholder="카테고리 선택"
+                                                    required
+                                                />
+
+                                                <FormField.Input
+                                                    label="제목"
+                                                    id="title"
+                                                    type="text"
+                                                    // placeholder="제목"
+                                                    maxLength={200}
+                                                    value={formDataDetails.title}
+                                                    onChange={(e) => {
+                                                        handleInputChange(e);
+                                                        setValue('title', e.target.value);
+                                                    }}
+                                                    error={errors.title?.message}
                                                     required
                                                 />
 
@@ -724,7 +730,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                 />
                                                     
                                                 <FormField.FileAttachmentForm
-                                                    label="PDF파일"
+                                                    label="PDF 첨부"
                                                     files={file}
                                                     setFiles={setFile}
                                                     activeDeleteFile={activeDeleteFile}

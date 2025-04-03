@@ -109,7 +109,7 @@ const AnnouncementListTable = () => {
         },
         {
             accessor: 'potShowFlag',
-            title: '게시여부',
+            title: '표출 여부',
             width: 150,
             textAlign: 'center',
         },
@@ -420,11 +420,11 @@ const AnnouncementListTable = () => {
                                                 )}
 
                                                 <FormField.Radio
-                                                    label="게시 여부"
+                                                    label="표출 여부"
                                                     name="potShowFlag"
                                                     options={[
-                                                        { label: '활성화', value: 'Y' },
-                                                        { label: '비활성화', value: 'N' },
+                                                        { label: '표출', value: 'Y' },
+                                                        { label: '미표출', value: 'N' },
                                                     ]}
                                                     value={formData.showFlag as 'Y' | 'N'}
                                                     onChange={(value) => setFormData((prev) => ({ ...prev, showFlag: value }))}
@@ -433,7 +433,7 @@ const AnnouncementListTable = () => {
                                                 />
 
                                                 <FormField.WebEditor
-                                                    label="공지사항 상세"
+                                                    label="내용"
                                                     site="cnsut"
                                                     name="content"
                                                     value={formData.content || ''}

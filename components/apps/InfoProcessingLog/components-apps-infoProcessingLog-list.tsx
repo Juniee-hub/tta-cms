@@ -146,7 +146,7 @@ const InfoProcessingLogListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
-                <div className="whitespace-pre-wrap break-keep">
+                <div className="whitespace-pre-wrap break-words">
                     {record.targetUserName}
                 </div>
             ),
@@ -175,7 +175,7 @@ const InfoProcessingLogListTable = () => {
         },
         {
             accessor: 'taskType',
-            title: '수행업무',
+            title: '수행 업무',
             width: 100,
             textAlign: 'center',
             render: (record: AuditLog) => (
@@ -186,7 +186,7 @@ const InfoProcessingLogListTable = () => {
         },
         {
             accessor: 'purpose',
-            title: '목적',
+            title: '열람 목적',
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (
@@ -197,7 +197,7 @@ const InfoProcessingLogListTable = () => {
         },
         {
             accessor: 'taskUserIp',
-            title: '접속지',
+            title: '접속 IP',
             width: 200,
             textAlign: 'center',
             render: (record: AuditLog) => (
@@ -208,7 +208,7 @@ const InfoProcessingLogListTable = () => {
         },
         {
             accessor: 'createdDate',
-            title: '접속일자',
+            title: '열람 일자',
             width: 150,
             textAlign: 'center',
             render: (record: AuditLog) => (

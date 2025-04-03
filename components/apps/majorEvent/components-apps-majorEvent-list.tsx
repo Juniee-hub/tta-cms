@@ -82,11 +82,6 @@ const MajorEventListTable = () => {
         reValidateMode: 'onSubmit',
     });
 
-    const handleInputChange = (e: any) => {
-        const { id, value } = e.target;
-        setFormData((prev) => ({ ...prev, [id]: value }));
-    };
-
     const handleRadioChange = (value: string) => {
         setFormData((prev) => ({
             ...prev,
@@ -298,7 +293,7 @@ const MajorEventListTable = () => {
         },
         {
             accessor: 'showFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 150,
             textAlign: 'center',
         },
@@ -351,7 +346,7 @@ const MajorEventListTable = () => {
         },
         {
             accessor: 'potShowFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 100,
             textAlign: 'center',
         },
@@ -400,7 +395,7 @@ const MajorEventListTable = () => {
 
                                     <ModalCloseButton handleCloseModal={() => setSiteDisplayFlagModal(false)} />
                                     
-                                    <ModalTitle title={`주요 행사 표출여부 수정`}/>
+                                    <ModalTitle title={`주요 행사 표출 여부 수정`}/>
 
                                     {formData && (
                                         <div>
@@ -417,7 +412,7 @@ const MajorEventListTable = () => {
                                                     />
 
                                                     <FormField.Radio
-                                                        label="표출여부"
+                                                        label="표출 여부"
                                                         name="activeFlag"
                                                         options={[
                                                             { label: '표출함', value: 'Y' },
@@ -541,7 +536,7 @@ const MajorEventListTable = () => {
                                         />
 
                                         <FormField.Radio
-                                            label="표출여부"
+                                            label="표출 여부"
                                             name="potShowFlag"
                                             options={[
                                                 { label: '표출함', value: 'Y' },

@@ -375,7 +375,7 @@ const PopUpsListTable = () => {
     const columns = [
         {
             accessor: 'displayOrder',
-            title: '우선순위',
+            title: '표출 순서',
             width: 100,
             textAlign: 'center',
         },
@@ -402,7 +402,7 @@ const PopUpsListTable = () => {
             title: '활성화 여부',
             width: 150,
             textAlign: 'center',
-            render: (record) => <span>{record.activeFlag === 'Y' ? '활성화' : '비활성화'}</span>,
+            // render: (record) => <span>{record.activeFlag === 'Y' ? '활성화' : '비활성화'}</span>,
         },
         {
             accessor: 'createdDate',
@@ -468,7 +468,7 @@ const PopUpsListTable = () => {
                                     
                                     <form onSubmit={onSubmit}>
                                         <FormField.Input
-                                            label="표출 우선순위"
+                                            label="표출 순서"
                                             id="displayOrder"
                                             type="number"
                                             // placeholder="1"

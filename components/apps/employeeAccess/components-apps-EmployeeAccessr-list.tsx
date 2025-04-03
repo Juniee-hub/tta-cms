@@ -1,5 +1,5 @@
 'use client';
-import { UnderlineButton, EditButton } from '@/components/common/datatable/button';
+import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
@@ -488,7 +488,7 @@ const EmployeeAccessListTable = () => {
                                                 <ModalTitle title="직원 권한 관리" />
                                                 
                                                 <FormField.Input
-                                                    label="회원 ID"
+                                                    label="ID"
                                                     id="title"
                                                     value={formData.loginId}
                                                     className="pointer-events-none"
@@ -497,7 +497,7 @@ const EmployeeAccessListTable = () => {
                                                     count={false}
                                                 />
                                                 <FormField.Input
-                                                    label="성명"
+                                                    label="이름"
                                                     id="username"
                                                     value={formData.username}
                                                     className="pointer-events-none"

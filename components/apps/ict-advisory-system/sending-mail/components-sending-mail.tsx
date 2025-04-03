@@ -124,15 +124,25 @@ const SendingMailTable = () => {
         },
         {
             accessor: 'memberId',
-            title: '아이디',
+            title: 'ID',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.memberId}
+                </div>
+            ),
         },
         {
             accessor: 'name',
             title: '이름',
             width: 200,
             textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-pre-wrap break-words">
+                    {row.name}
+                </div>
+            ),
         },
         {
             accessor: 'email',
@@ -140,7 +150,7 @@ const SendingMailTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => (
-                <div className="whitespace-pre-wrap break-keep">
+                <div className="whitespace-pre-wrap break-words">
                     {row.email}
                 </div>
             ),

@@ -206,7 +206,7 @@ export default function TreeMenu() {
         setDisplayOrder(code.displayOrder.toString());
         setActiveFlag(code.activeFlag as ActiveFlagType);
         toggleDropdown(code.codeId);
-        setCreateFormData({ ...createFormData, upCodeId: code.codeId });
+        setCreateFormData({ ...createFormData, upCodeId: code.codeId, upCodeName: code.codeName });
 
         // defaultValues 설정
         setMainValue('upCodeId', code.codeId);
@@ -540,7 +540,7 @@ export default function TreeMenu() {
 
                                         <div className="mb-4 flex items-center">
                                             <FormField.Radio
-                                                label="상태메뉴"
+                                                label="활성화 여부"
                                                 name="activeFlag"
                                                 options={[
                                                     { label: '활성화', value: 'Y' },
@@ -609,6 +609,7 @@ export default function TreeMenu() {
 
                                         <form onSubmit={onRegisterSubmit}>
                                             <FormField.Input label="상위코드ID" name="upCodeIdForCreate" value={createFormData.upCodeId} count={false} readOnly required />
+                                            <FormField.Input label="상위코드명" name="upCodeName" value={createFormData.upCodeName} count={false} readOnly required />
 
                                             <FormField.Input
                                                 label="코드명"

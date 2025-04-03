@@ -49,6 +49,7 @@ const defaultCreateFormData = {
     menuNameKr: '',
     activeFlag: 'Y',
     upMenuId: 0,
+    upMenuName: '',
     accessAuthedFlag: 'Y',
     menuUrl: '' as null | string,
     hasContentFlag: 'N',
@@ -274,7 +275,7 @@ export default function TreeMenu() {
 
         setMenuUrl(menu?.menuUrl ? menu.menuUrl : null);
 
-        setCreateFormData({ ...createFormData, upMenuId: menu.menuId.toString() });
+        setCreateFormData({ ...createFormData, upMenuId: menu.menuId.toString(), upMenuName: menu.menuName });
     };
 
     const handleCreateMenu = async () => {
@@ -730,7 +731,7 @@ export default function TreeMenu() {
 
                                     <div className="mb-4 flex items-center">
                                         <FormField.Radio
-                                            label="상태메뉴"
+                                            label="활성화 여부"
                                             name="activeFlag"
                                             options={[
                                                 { label: '활성화', value: 'Y' },
@@ -842,6 +843,7 @@ export default function TreeMenu() {
 
                                         <form>
                                             <FormField.Input label="상위메뉴ID" name="upMenuIdForCreate" value={createFormData.upMenuId} count={false} readOnly />
+                                            <FormField.Input label="상위메뉴명" name="upMenuNameForCreate" value={createFormData.upMenuName} count={false} readOnly />
 
                                             <FormField.Input
                                                 label="메뉴명"

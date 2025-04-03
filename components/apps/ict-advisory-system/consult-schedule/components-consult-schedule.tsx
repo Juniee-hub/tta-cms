@@ -844,7 +844,7 @@ const ConsultScheduleListTable = () => {
         },
         {
             accessor: 'potShowFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 150,
             textAlign: 'center',
         },
@@ -1502,7 +1502,7 @@ const ConsultScheduleListTable = () => {
                                                 </div>
 
                                                 <FormField.Radio
-                                                    label="표출여부"
+                                                    label="표출 여부"
                                                     name="potShowFlag"
                                                     options={[
                                                         { label: '표출', value: 'Y' },

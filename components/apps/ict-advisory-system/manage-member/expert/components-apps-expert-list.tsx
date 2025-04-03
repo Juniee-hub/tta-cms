@@ -538,7 +538,7 @@ const ExpertListTable = () => {
         },
         {
             accessor: 'name',
-            title: '성명',
+            title: '이름',
             width: 150,
             textAlign: 'center',
             render: (row) => (
@@ -549,7 +549,7 @@ const ExpertListTable = () => {
         },
         {
             accessor: 'username',
-            title: '아이디',
+            title: 'ID',
             width: 150,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-words">{row.username}</div>,
@@ -570,7 +570,7 @@ const ExpertListTable = () => {
         },
         {
             accessor: 'cateNm',
-            title: '대분류',
+            title: '분류',
             width: 100,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cateNm}</div>,
@@ -618,7 +618,7 @@ const ExpertListTable = () => {
         },
         {
             accessor: 'historyManagement',
-            title: '이력관리',
+            title: '이력 관리',
             width: 100,
             textAlign: 'center',
             render: (row) => (

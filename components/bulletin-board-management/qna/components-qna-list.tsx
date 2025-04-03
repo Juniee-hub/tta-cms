@@ -113,7 +113,7 @@ const ComponentsQnAList = () => {
         },
         {
             accessor: 'showFlag',
-            title: '표출여부',
+            title: '표출 여부',
             textAlign: 'center',
             width: 150,
         },

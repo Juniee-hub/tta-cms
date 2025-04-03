@@ -398,7 +398,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         },
         {
             accessor: 'potShowFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 100,
             textAlign: 'center',
         },
@@ -527,7 +527,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                             />
 
                                             <FormField.Radio
-                                                label="표출여부"
+                                                label="표출 여부"
                                                 name="potShowFlag"
                                                 value={formData.potShowFlag || 'Y'}
                                                 options={[

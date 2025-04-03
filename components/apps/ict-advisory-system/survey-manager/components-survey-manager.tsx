@@ -142,7 +142,7 @@ const ServeyManagerListTable = () => {
         postDeleteSurveyItem,
     } = useApiAdvisorySystem();
 
-    const cols = [{ accessor: 'title', title: '설문제목' }];
+    const cols = [{ accessor: 'title', title: '설문 제목' }];
 
     const [surveySearchCopy, setSurveySearchCopy] = useState<string>('');
     const [surveySearchTypeCopy, setSurveySearchTypeCopy] = useState<string | null>(cols[0].accessor);
@@ -184,7 +184,7 @@ const ServeyManagerListTable = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '상태',
+            title: '표출 여부',
             width: 100,
             textAlign: 'center',
         },
@@ -228,34 +228,34 @@ const ServeyManagerListTable = () => {
         },
         {
             accessor: 'respTypeNm',
-            title: '형식',
+            title: '설문 형식',
             textAlign: 'center',
             width: 100,
         },
         {
             accessor: 'optionCount',
-            title: '보기개수',
+            title: '보기 개수',
             textAlign: 'center',
             width: 100,
         },
 
         {
             accessor: 'duplicateRespFlag',
-            title: '중복설정',
+            title: '중복 설정',
             textAlign: 'center',
             width: 100,
         },
         {
             accessor: 'activeFlag',
-            title: '표출여부',
+            title: '표출 여부',
             textAlign: 'center',
             width: 100,
         },
         {
             accessor: 'orderNumber',
-            title: '순번지정',
+            title: '표출 순서 변경',
             textAlign: 'center',
-            width: 100,
+            width: 150,
             render: (row) => (
                 <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
                     <div className={`${selectedSurveys?.activeFlag === 'Y' ? 'cursor-not-allowed' : 'cursor-pointer text-blue-600 hover:text-blue-800 '}`} onClick={() => handleSurveyItemOrderDown(row)}>
@@ -887,10 +887,10 @@ const ServeyManagerListTable = () => {
             <div className="panel mt-0">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleClickCreateSurvey()} />}>
                     <TextFilter
-                        label="설문제목"
+                        label="설문 제목"
                         value={filters.keyword}
                         onChange={(value) => setFilters({ ...filters, keyword: value })}
-                        placeholder="설문제목 검색어 입력"
+                        placeholder="설문 제목 검색어 입력"
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
@@ -927,19 +927,19 @@ const ServeyManagerListTable = () => {
                                         <>
                                             <div className="pt-4">
                                                 <FormField.Input
-                                                    label="설문제목"
+                                                    label="설문 제목"
                                                     id="programCode"
                                                     value={`${selectedSurveys?.title}`}
-                                                    // placeholder="설문제목"
+                                                    // placeholder="설문 제목"
                                                     readOnly
                                                     count={false}
                                                 />
 
                                                 <FormField.Input
-                                                    label="게시기간"
+                                                    label="게시 기간"
                                                     id="programCode"
                                                     value={`${selectedSurveys?.postingStartDate.split('T')[0]} ~ ${selectedSurveys?.postingEndDate.split('T')[0]}`}
-                                                    // placeholder="게시기간 표출"
+                                                    // placeholder="게시 기간 표출"
                                                     readOnly
                                                     count={false}
                                                 />
@@ -1271,7 +1271,7 @@ const ServeyManagerListTable = () => {
                                         <div className="pt-4">
                                             <form onSubmit={onSubmitMain}>
                                                 <FormField.Input
-                                                    label="설문제목"
+                                                    label="설문 제목"
                                                     id="surveyTitle"
                                                     value={isEdit ? `${updateSurveyRequest?.title}` : `${createSurveyRequest?.title}`}
                                                     onChange={(e) => {
@@ -1298,7 +1298,7 @@ const ServeyManagerListTable = () => {
                                                 />
 
                                                 <FormField.DatePickerPeriod
-                                                    label="게시기간"
+                                                    label="게시 기간"
                                                     startDate={isEdit ? updateSurveyRequest?.postingStartDate : createSurveyRequest?.postingStartDate}
                                                     endDate={isEdit ? updateSurveyRequest?.postingEndDate : createSurveyRequest?.postingEndDate}
                                                     onStartDateChange={(value) => handleDateChange(value, 'postingStartDate')}
@@ -1312,7 +1312,7 @@ const ServeyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="표출여부"
+                                                    label="표출 여부"
                                                     name="activeFlag"
                                                     options={[
                                                         { label: '사용', value: 'Y' },

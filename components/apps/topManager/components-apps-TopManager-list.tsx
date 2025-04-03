@@ -195,13 +195,13 @@ const TopManagerListTable = () => {
     const Master_columns = [
         {
             accessor: 'name',
-            title: '최고관리자',
+            title: '이름',
             width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'loginId',
-            title: '아이디',
+            title: 'ID',
             width: 100,
             textAlign: 'center',
         },

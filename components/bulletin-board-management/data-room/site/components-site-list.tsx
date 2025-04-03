@@ -381,7 +381,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         },
         {
             accessor: 'potShowFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 150,
             textAlign: 'center',
         },

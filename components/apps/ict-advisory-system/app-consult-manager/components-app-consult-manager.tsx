@@ -230,7 +230,7 @@ const AppConsultManagerListTable = () => {
     } = useApiAdvisorySystem();
 
     const cols = [
-        { accessor: 'compName', title: '업체명' },
+        { accessor: 'compName', title: '기업명' },
         { accessor: 'applicationTilte', title: '신청주제' },
         { accessor: 'adminName', title: '담당관리자' },
     ];
@@ -411,7 +411,7 @@ const AppConsultManagerListTable = () => {
         },
         {
             accessor: 'cateNm',
-            title: '구분',
+            title: '자문구분',
             width: 150,
             textAlign: 'center',
             render: (row) => (
@@ -989,13 +989,13 @@ const AppConsultManagerListTable = () => {
         try {
             const response = await getDownloadCnsutExpertsRsltFile(fileId);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
-            const url = window.URL.createObjectURL(blob); // Blob 객체로 변환
-            const a = document.createElement('a'); // 링크 요소 생성
+            const url = window.URL.createObjectURL(blob); //
+            const a = document.createElement('a');
             a.href = url;
-            a.download = fileName || response.fileName; // 파일 이름 설정
+            a.download = fileName || response.fileName;
             document.body.appendChild(a);
-            a.click(); // 클릭하여 다운로드 시작
-            document.body.removeChild(a); // 링크 요소 제거
+            a.click();
+            document.body.removeChild(a);
         } catch (error) {
             console.log('Error:', error);
         }
@@ -1415,7 +1415,7 @@ const AppConsultManagerListTable = () => {
                                                                                         <div className="col-span-4 p-2">{cnsutAppDetail?.applicationTitle || ''}</div>
                                                                                     </div>
                                                                                     <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">자문내용구분</div>
+                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">자문구분</div>
                                                                                         <div className="col-span-4 p-2">
                                                                                             {[
                                                                                                 {
@@ -1713,7 +1713,7 @@ const AppConsultManagerListTable = () => {
                                                                                     {[
                                                                                         { label: '기업명', value: cnsutCompDetail?.compName || '' },
                                                                                         { label: '설립년도', value: `${cnsutCompDetail?.estbYear}년` || ' 년' },
-                                                                                        { label: '전년도매출액', value: cnsutCompDetail?.salesAmountNm || '' },
+                                                                                        { label: '전년도 매출액', value: cnsutCompDetail?.salesAmountNm || '' },
                                                                                         { label: '상시종업원수', value: cnsutCompDetail?.employeeStatusNm || '' },
                                                                                         { label: '홈페이지', value: cnsutCompDetail?.url || '' },
                                                                                         { label: '주요제품/서비스', value: cnsutCompDetail?.service || '' },
@@ -2146,7 +2146,7 @@ const AppConsultManagerListTable = () => {
                                             </div>
 
                                             <FormField.Radio
-                                                label="표출여부"
+                                                label="표출 여부"
                                                 name="potShowFlag"
                                                 value={cnsutScheduleRequest.potShowFlag as "Y" | "N"}
                                                 options={[

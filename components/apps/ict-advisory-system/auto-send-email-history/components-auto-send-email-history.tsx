@@ -289,11 +289,11 @@ const AutoSendEmailHistoryListTable = () => {
                                                         <th rowSpan={6} className="border-r bg-gray-100 px-4 text-center">
                                                             내역
                                                         </th>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">발신인</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">발신자</th>
                                                         <td>{mailDetail?.sender || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">수신인</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">수신자</th>
                                                         <td>{mailDetail?.receiver || '-'}</td>
                                                     </tr>
                                                     <tr>
@@ -301,7 +301,7 @@ const AutoSendEmailHistoryListTable = () => {
                                                         <td>{mailDetail?.title || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left">발송결과</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left">발송 결과</th>
                                                         <td>{mailDetail?.statusNm || '-'}</td>
                                                     </tr>
                                                     <tr>

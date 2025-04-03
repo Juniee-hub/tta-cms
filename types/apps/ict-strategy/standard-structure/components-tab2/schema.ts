@@ -57,9 +57,9 @@ export const UpdateLevelEntryDisplayOrderUnitSchema = z.object({
         .refine(val => val !== null, { message: "엔트리ID 값을 입력해주세요." }),
 
     displayOrder: z.number()
-        .min(1, "표출순서값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "표출순서값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "표출순서값을 입력해주세요." }),
+        .min(1, "표출 순서값은 1보다 작을 수 없습니다.")
+        .max(9223372036854775807, "표출 순서값은 9223372036854775807보다 클 수 없습니다.")
+        .refine(val => val !== null, { message: "표출 순서값을 입력해주세요." }),
 });
 
 // Type for UpdateEntryReqDTO

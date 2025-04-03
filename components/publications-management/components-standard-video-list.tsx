@@ -411,7 +411,7 @@ const ComponentsStandardVideoList = () => {
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleCloseModal} />
-                                    <ModalTitle title={editmode ? '표준동영상 상세' : '표준동영상 등록'}/>
+                                    <ModalTitle title={editmode ? '표준 동영상 상세' : '표준 동영상 등록'}/>
                                     <div className="">
                                         <form onSubmit={onSubmit}>
                                             {videoTypes ? (

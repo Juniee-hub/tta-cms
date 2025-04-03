@@ -326,7 +326,7 @@ const TermsManagerListTable = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '표출여부',
+            title: '표출 여부',
             width: 150,
             textAlign: 'center',
         },
@@ -354,7 +354,7 @@ const TermsManagerListTable = () => {
         <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={openCreateModal} />}>
                 <ButtonFilter
-                    label="표출여부"
+                    label="표출 여부"
                     value={filters.activeFlag}
                     options={[
                         { label: '전체', value: '' },
@@ -395,125 +395,109 @@ const TermsManagerListTable = () => {
                                     <ModalCloseButton handleCloseModal={handleCloseModal} />
 
                                     {showEditForm ? <ModalTitle title="개인정보 취급 동의서 수정" /> : <ModalTitle title="개인정보 취급 동의서 등록" />}
-                                    <div>
-                                        <form onSubmit={onSubmit}>
-                                            <div className="pt-4">
-                                                <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input
-                                                        label="표출 우선순위"
-                                                        id="displayOrder"
-                                                        type="number"
-                                                        value={formData.displayOrder}
-                                                        onChange={(e) => {
-                                                            handleInputChange(e);
-                                                            setValue('displayOrder', Number(e.target.value) || 0);
-                                                        }}
-                                                        required
-                                                        error={errors.displayOrder?.message}
-                                                        minWidth="min-w-[7rem]"
-                                                    />
-                                                </div>
+                                    <form onSubmit={onSubmit}>
+                                        <FormField.Input
+                                            label="표출 순서"
+                                            id="displayOrder"
+                                            type="number"
+                                            value={formData.displayOrder}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('displayOrder', Number(e.target.value) || 0);
+                                            }}
+                                            required
+                                            error={errors.displayOrder?.message}
+                                        />
 
-                                                <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input
-                                                        label="제목"
-                                                        id="title"
-                                                        value={formData.title || ''}
-                                                        onChange={(e) => {
-                                                            handleInputChange(e);
-                                                            setValue('title', e.target.value);
-                                                        }}
-                                                        required
-                                                        error={errors.title?.message}
-                                                        maxLength={300}
-                                                        minWidth="min-w-[7rem]"
-                                                    />
-                                                </div>
+                                        <FormField.Input
+                                            label="제목"
+                                            id="title"
+                                            value={formData.title || ''}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('title', e.target.value);
+                                            }}
+                                            required
+                                            error={errors.title?.message}
+                                            maxLength={300}
+                                        />
 
-                                                {showEditForm && (
-                                                    <div className="mb-4 items-start justify-between">
-                                                        <FormField.Input
-                                                            label="등록일"
-                                                            id="createdDate"
-                                                            value={formData.createdDate?.split('T')[0].split(' ')[0]}
-                                                            readOnly
-                                                            count={false}
-                                                            minWidth="min-w-[7rem]"
-                                                        />
-                                                    </div>
-                                                )}
-
-                                                {showEditForm && (
-                                                    <div className="mb-4 items-start justify-between">
-                                                        <FormField.Input label="등록자" name="creatorNm" value={formData.creatorNm} readOnly count={false} minWidth="min-w-[7rem]" />
-                                                    </div>
-                                                )}
-
-                                                {showEditForm && (
-                                                    <div className="mb-4 items-start justify-between">
-                                                        <FormField.Input
-                                                            label="마지막 수정일"
-                                                            id="updatedDate"
-                                                            value={formData.updatedDate?.split('T')[0].split(' ')[0]}
-                                                            readOnly
-                                                            count={false}
-                                                            minWidth="min-w-[7rem]"
-                                                        />
-                                                    </div>
-                                                )}
-
-                                                {showEditForm && (
-                                                    <div className="mb-4 items-start justify-between">
-                                                        <FormField.Input label="마지막 수정자" name="updaterNm" value={formData.updaterNm} readOnly count={false} minWidth="min-w-[7rem]" />
-                                                    </div>
-                                                )}
-
-                                                <div className="mb-4 items-start justify-between">
-                                                    <FormField.Radio
-                                                        label="표출여부"
-                                                        name="activeFlag"
-                                                        options={[
-                                                            { label: '표출함', value: 'Y' },
-                                                            { label: '표출안함', value: 'N' },
-                                                        ]}
-                                                        value={formData.activeFlag as 'Y' | 'N'}
-                                                        onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}
-                                                        required
-                                                        error={errors.activeFlag?.message}
-                                                        minWidth="min-w-[7rem]"
-                                                    />
-                                                </div>
-                                                <div className="mb-4 items-start justify-between gap-6">
-                                                    <FormField.WebEditor
-                                                        label="내용"
-                                                        id="content"
-                                                        value={formData.content}
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-                                                        required
-                                                        site="portal"
-                                                        editorConfig={{
-                                                            id: 'content',
-                                                            initData: formData.content,
-                                                        }}
-                                                        minWidth="min-w-[7rem]"
-                                                        error={errors.content?.message}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setModal(false);
-                                                    }}
+                                        {showEditForm && (
+                                            <>
+                                                <FormField.Input
+                                                    label="등록일"
+                                                    id="createdDate"
+                                                    value={formData.createdDate?.split('T')[0].split(' ')[0]}
+                                                    readOnly
+                                                    count={false}
                                                 />
-                                                {/* {showEditForm ? <UpdateFormButton type="button" onClick={handleCreatePrivacy} /> : <CreateFormButton type="button" onClick={handleUpdatePrivacy} />} */}
-                                                {showEditForm ? <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> :
-                                                 <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
-                                            </div>
-                                        </form>
-                                    </div>
+                                                <FormField.Input 
+                                                    label="등록자" 
+                                                    name="creatorNm" 
+                                                    value={formData.creatorNm} 
+                                                    readOnly 
+                                                    count={false} 
+                                                />
+                                            </>
+                                        )}
+
+                                        {showEditForm && (
+                                            <>
+                                                <FormField.Input
+                                                    label="수정일"
+                                                    id="updatedDate"
+                                                    value={formData.updatedDate?.split('T')[0].split(' ')[0]}
+                                                    readOnly
+                                                    count={false}
+                                                />
+                                                <FormField.Input 
+                                                    label="수정자" 
+                                                    name="updaterNm" 
+                                                    value={formData.updaterNm} 
+                                                    readOnly 
+                                                    count={false} 
+                                                />
+                                            </>
+                                        )}
+
+                                        <FormField.Radio
+                                            label="표출 여부"
+                                            name="activeFlag"
+                                            options={[
+                                                { label: '표출함', value: 'Y' },
+                                                { label: '표출안함', value: 'N' },
+                                            ]}
+                                            value={formData.activeFlag as 'Y' | 'N'}
+                                            onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}
+                                            required
+                                            error={errors.activeFlag?.message}
+                                        />
+                                        <FormField.WebEditor
+                                            label="내용"
+                                            id="content"
+                                            value={formData.content}
+                                            onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
+                                            required
+                                            site="portal"
+                                            editorConfig={{
+                                                id: 'content',
+                                                initData: formData.content,
+                                            }}
+                                            error={errors.content?.message}
+                                        />
+
+                                        <div className={`mt-4 flex items-center justify-end gap-2`}>
+                                            <ListFormButton
+                                                type="button"
+                                                onClick={() => {
+                                                    setModal(false);
+                                                }}
+                                            />
+                                            {/* {showEditForm ? <UpdateFormButton type="button" onClick={handleCreatePrivacy} /> : <CreateFormButton type="button" onClick={handleUpdatePrivacy} />} */}
+                                            {showEditForm ? <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/> :
+                                                <CreateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>}
+                                        </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -536,3 +520,4 @@ const TermsManagerListTable = () => {
 };
 
 export default TermsManagerListTable;
+

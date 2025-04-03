@@ -449,10 +449,10 @@ const RoadmapStrategyMapList = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '발행여부',
+            title: '발행 여부',
             width: 100,
             textAlign: 'center',
-            render: (row: Roadmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
+            // render: (row: Roadmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
         },
         {
             accessor: 'edit',
@@ -546,7 +546,7 @@ const RoadmapStrategyMapList = () => {
 
                                             <div className="mb-4 items-start justify-between gap-4 sm:flex">
                                                 <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2 font-medium">
-                                                    대표이미지
+                                                    대표 이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className='flex-col grow'>
@@ -604,7 +604,7 @@ const RoadmapStrategyMapList = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="발행여부"
+                                                label="발행 여부"
                                                 name="activeFlag"
                                                 options={[
                                                     { label: '발행', value: 'Y' },

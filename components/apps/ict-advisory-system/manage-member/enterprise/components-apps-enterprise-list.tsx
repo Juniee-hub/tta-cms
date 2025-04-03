@@ -334,7 +334,7 @@ const EnterpriseListTable = () => {
         },
         {
             accessor: 'cnsutCnt',
-            title: '자문받은횟수',
+            title: '자문 받은 횟수',
             width: 200,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutCnt}</div>,
@@ -348,14 +348,14 @@ const EnterpriseListTable = () => {
         },
         {
             accessor: 'statusNm',
-            title: '승인여부',
+            title: '승인 여부',
             width: 150,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.statusNm}</div>,
         },
         {
             accessor: 'historyManagement',
-            title: '이력관리',
+            title: '이력 관리',
             width: 100,
             textAlign: 'center',
             render: (row) => (
@@ -375,7 +375,7 @@ const EnterpriseListTable = () => {
         },
         {
             accessor: 'title',
-            title: '자문주제',
+            title: '자문 주제',
             width: 350,
             textAlign: 'center',
             render: (row) => <div className="whitespace-normal break-keep text-left">{row.title as string}</div>,
@@ -388,7 +388,7 @@ const EnterpriseListTable = () => {
         },
         {
             accessor: 'progressStatusNm',
-            title: '진행상태',
+            title: '진행 상태',
             width: 150,
             textAlign: 'center',
         },
@@ -448,7 +448,7 @@ const EnterpriseListTable = () => {
                         label="기업명"
                         value={filters.compName}
                         onChange={(value) => setFilters({ ...filters, compName: value })}
-                        placeholder="제목 검색어 입력"
+                        placeholder="기업명 검색어 입력"
                         onKeyPress={handleKeyPress}
                         minWidth="min-w-[7.00rem]"
                     />
@@ -456,7 +456,7 @@ const EnterpriseListTable = () => {
                         label="사업자등록번호"
                         value={filters.compNum}
                         onChange={(value) => setFilters({ ...filters, compNum: value })}
-                        placeholder="제목 검색어 입력"
+                        placeholder="사업자등록번호 검색어 입력"
                         onKeyPress={handleKeyPress}
                         minWidth="min-w-[7.00rem]"
                     />
@@ -578,7 +578,7 @@ const EnterpriseListTable = () => {
                                                 </colgroup>
                                                 <tbody>
                                                     <tr>
-                                                        <th rowSpan={10} className="border-r bg-gray-100 px-4 text-left font-medium">
+                                                        <th rowSpan={10} className="border-r bg-gray-100 px-4 text-center font-medium">
                                                             기업 정보
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left font-medium">기업명</th>
@@ -597,11 +597,11 @@ const EnterpriseListTable = () => {
                                                         <td>{compApp?.estbYear || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">상시종업원수</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">상시 종업원 수</th>
                                                         <td>{compApp?.employeeStatusNm || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">주요제품/서비스</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">주요 제품/서비스</th>
                                                         <td>{compApp?.service || '-'}</td>
                                                     </tr>
                                                     <tr>
@@ -624,7 +624,7 @@ const EnterpriseListTable = () => {
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-left font-medium">
+                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-center font-medium">
                                                             담당자 정보
                                                         </th>
                                                         <th className="border-r bg-gray-100 px-4 text-left font-medium">ID</th>
@@ -651,7 +651,7 @@ const EnterpriseListTable = () => {
                                                         <td>{`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">이메일 주소</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">이메일</th>
                                                         <td>{compApp?.email || ''}</td>
                                                     </tr>
                                                 </tbody>

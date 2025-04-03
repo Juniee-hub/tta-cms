@@ -29,8 +29,8 @@ import {
     GetUserInfoDetailRequest,
     GetUserInfosRequest,
     ManagerAuthsRequest,
-    NoticeSiteShowRequest,
-    NoticeSiteShowUpdateRequest,
+    // NoticeSiteShowRequest,
+    // NoticeSiteShowUpdateRequest,
     PopupRequestDTO,
     PopupSearchRequest,
     PrivacyRequest,
@@ -73,6 +73,7 @@ import {
     GetBoardSiteShowsRequest,
     BoardSiteShowRequest,
     BoardSiteShowUpdateRequest,
+    DeleteContentVersionRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -96,8 +97,8 @@ import {
     ManagerAuth,
     MaskedUserInfo,
     MasterInfo,
-    NoticeSiteShow,
-    NoticeSiteShowResponse,
+    // NoticeSiteShow,
+    // NoticeSiteShowResponse,
     PopupInfoResponse,
     PrivacyResponse,
     PrivacysResponse,
@@ -282,6 +283,11 @@ export const useApiPortals = () => {
     // postUpdateContent
     const postUpdateContent = async (data: UpdateContentRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/contents/update-content', data);
+    };
+
+    // postDeleteContentVersion
+    const postDeleteContentVersion = async (data: DeleteContentVersionRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/contents/delete-content', data);
     };
 
     //postContentVersions
@@ -835,6 +841,7 @@ export const useApiPortals = () => {
         postContentVersions,
         postContentDetail,
         postUpdateContent,
+        postDeleteContentVersion,
         postGetPrivacys,
         postGetPrivacy,
         postCreatePrivacy,

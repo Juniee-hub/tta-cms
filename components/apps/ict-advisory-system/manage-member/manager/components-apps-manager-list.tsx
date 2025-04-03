@@ -92,19 +92,19 @@ const ManagerListTable = () => {
         },
         {
             accessor: 'name',
-            title: '성명',
+            title: '이름',
             width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'adminId',
-            title: '아이디',
+            title: 'ID',
             width: 300,
             textAlign: 'center',
         },
         {
             accessor: 'department',
-            title: '부서명',
+            title: '부서',
             width: 200,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.department}</div>,
@@ -172,19 +172,19 @@ const ManagerListTable = () => {
         },
         {
             accessor: 'name',
-            title: '성명',
+            title: '이름',
             width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'adminId',
-            title: '아이디',
+            title: 'ID',
             width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'department',
-            title: '부서명',
+            title: '부서',
             width: 150,
             textAlign: 'center',
         },
@@ -194,7 +194,7 @@ const ManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => {
-                return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
+                return <div className="whitespace-pre-wrap break-keep">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>;
             },
         },
     ] as DataTableColumn<Admins>[];

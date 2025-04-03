@@ -130,6 +130,10 @@ export interface UpdateContentRequest {
     content: string; // Rich text content to update
 }
 
+export interface DeleteContentVersionRequest {
+    contentId: number;
+}
+
 export interface PrivacysRequest {
     siteCodeId: number;
     searchType: string; // e.g., "title"

@@ -175,7 +175,7 @@ const AppConsultResultManagerListTable = () => {
     }
 
     const cols = [
-        { accessor: 'compName', title: '업체명' },
+        { accessor: 'compName', title: '기업명' },
         { accessor: 'title', title: '주제' },
         { accessor: 'expertsNm', title: '전문가' },
         { accessor: 'adminNm', title: '담당관리자' },
@@ -219,7 +219,7 @@ const AppConsultResultManagerListTable = () => {
         },
         {
             accessor: 'compName',
-            title: '업체명',
+            title: '기업명',
             width: 150,
             textAlign: 'center',
             render: (row) => (
@@ -856,10 +856,10 @@ const AppConsultResultManagerListTable = () => {
                                 />
 
                                 <TextFilter
-                                    label="업체명"
+                                    label="기업명"
                                     value={filters.compName}
                                     onChange={(value) => setFilters({ ...filters, compName: value })}
-                                    placeholder="업체명 검색어 입력"
+                                    placeholder="기업명 검색어 입력"
                                     onKeyPress={handleKeyPress}
                                 />
                                 <TextFilter
@@ -1015,9 +1015,9 @@ const AppConsultResultManagerListTable = () => {
                                                                             <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[
-                                                                                        { label: '업체명', value: cnsutApplicationForm?.compName || '' },
+                                                                                        { label: '기업명', value: cnsutApplicationForm?.compName || '' },
                                                                                         { label: '설립년도', value: `${cnsutApplicationForm?.estbYear || ''}년` },
-                                                                                        { label: '전년도매출액', value: cnsutApplicationForm?.salesAmountNm || '' },
+                                                                                        { label: '전년도 매출액', value: cnsutApplicationForm?.salesAmountNm || '' },
                                                                                         { label: '상시종업원수', value: cnsutApplicationForm?.employeeStatusNm || '' },
                                                                                         { label: '홈페이지', value: cnsutApplicationForm?.url || '' },
                                                                                         { label: '주요제품/서비스', value: cnsutApplicationForm?.service || '' },
@@ -1264,7 +1264,7 @@ const AppConsultResultManagerListTable = () => {
                                                             <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     {[
-                                                                        { label: '업체명', value: cnsutCompRslt?.compName || '' },
+                                                                        { label: '기업명', value: cnsutCompRslt?.compName || '' },
                                                                         { label: '제목', value: cnsutCompRslt?.title || '' },
                                                                         { label: '자문내용 구분', value: cnsutCompRslt?.cateList?.map((cate) => cate.cateNm).join(', ') || '' },
                                                                         {

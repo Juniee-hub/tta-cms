@@ -79,7 +79,7 @@ const CompanyListTable = () => {
     }
 
     const cols = [
-        { accessor: 'compName', title: '업체명' },
+        { accessor: 'compName', title: '기업명' },
         { accessor: 'title', title: '주제' },
     ];
 
@@ -94,7 +94,7 @@ const CompanyListTable = () => {
         },
         {
             accessor: 'compName',
-            title: '업체명',
+            title: '기업명',
             width: 150,
             textAlign: 'center',
             render: (row) => (
@@ -133,7 +133,7 @@ const CompanyListTable = () => {
         },
         {
             accessor: 'cateNm',
-            title: '구분',
+            title: '자문구분',
             width: 150,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,

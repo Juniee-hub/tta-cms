@@ -23,7 +23,6 @@ import { useForm } from 'react-hook-form';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { CreateCmsQnaAnswerRequestDTO, UpdateCmsQnaAnswerRequestDTO, CreateCmsQnaAnswerRequestSchema, UpdateCmsQnaAnswerRequestSchema } from '@/types/apps/ict-advisory-system/QnA-manager/schema';
 import LoadingDialog from '@/components/common/form/Loading';
-import { set } from 'lodash';
 
 interface RegisterFormData {
     boardId: number;
@@ -137,13 +136,14 @@ const QnAManagerListTable = () => {
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             width: 350,
             textAlign: 'left',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.title as ReactNode}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.title as ReactNode}</div>,
         },
         {
             accessor: 'creatorName',
             title: '작성자',
             width: 150,
             textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.creatorName as ReactNode}</div>,
         },
         {
             accessor: 'createdDate',
@@ -155,7 +155,7 @@ const QnAManagerListTable = () => {
         {
             accessor: 'manage',
             title: '답변달기',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">

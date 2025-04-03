@@ -117,11 +117,11 @@ const SubbannerManagerListTable = () => {
         // },
         {
             accessor: 'url',
-            title: 'URL',
+            title: '링크',
             textAlign: 'center',
-            width: 200,
+            width: 250,
             render: (row) => (
-                <div className="break-keep text-center">
+                <div className="whitespace-pre-wrap break-words text-center">
                     {row.url}
                 </div>
             ),
@@ -134,7 +134,7 @@ const SubbannerManagerListTable = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '표시 여부',
+            title: '표출 여부',
             textAlign: 'center',
             width: 150,
         },
@@ -404,7 +404,7 @@ const SubbannerManagerListTable = () => {
                                                     />
 
                                                     <FormField.Input
-                                                        label="링크 URL"
+                                                        label="링크"
                                                         id="url"
                                                         value={formData.url}
                                                         maxLength={300}
@@ -432,11 +432,11 @@ const SubbannerManagerListTable = () => {
                                                     />
 
                                                     <FormField.Radio
-                                                        label="표시 여부"
+                                                        label="표출 여부"
                                                         name="activeFlag"
                                                         options={[
-                                                            { label: '활성화', value: 'Y' },
-                                                            { label: '비활성화', value: 'N' },
+                                                            { label: '표출', value: 'Y' },
+                                                            { label: '미표출', value: 'N' },
                                                         ]}
                                                         value={formData.activeFlag as 'Y' | 'N'}
                                                         onChange={(value) => {

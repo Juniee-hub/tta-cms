@@ -296,14 +296,14 @@ const ComponentsCorporateManager = () => {
         },
         {
             accessor: 'name',
-            title: '담당자 성명',
+            title: '담당자 이름',
             width: 200,
             textAlign: 'center',
             render: (row) => <UnderlineButton onClick={() => handleRowClick(row)} text={row.name} />,
         },
         {
             accessor: 'department',
-            title: '소속부서',
+            title: '소속 부서',
             width: 250,
             textAlign: 'center',
             render: (row) => (
@@ -314,7 +314,7 @@ const ComponentsCorporateManager = () => {
         },
         {
             accessor: 'statusNm',
-            title: '활동상태',
+            title: '활동 상태',
             width: 200,
             textAlign: 'center',
             render: (row) => (
@@ -463,27 +463,27 @@ const ComponentsCorporateManager = () => {
                                                     </tr>
 
                                                     <tr>
-                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-center">
+                                                        <th rowSpan={7} className="border-r bg-gray-100 px-4 text-center font-medium">
                                                             담당자 정보
                                                         </th>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 성명</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">이름</th>
                                                         <td>{compManager?.name || '-'}</td>
                                                     </tr>
 
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 부서</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">부서</th>
                                                         <td>{compManager?.department || '-'}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 연락처</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">연락처</th>
                                                         <td>{`${compManager?.phoneHead}-${compManager?.phoneMid}-${compManager?.phoneTail}`}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">담당자 이메일</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">이메일</th>
                                                         <td>{`${compManager?.emailHead}@${compManager?.emailTail}`}</td>
                                                     </tr>
                                                     <tr>
-                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">활동상태</th>
+                                                        <th className="border-r bg-gray-100 px-4 text-left font-medium">활동 상태</th>
                                                         <td>{compManager?.activeStatusNm || '-'}</td>
                                                     </tr>
                                                 </tbody>

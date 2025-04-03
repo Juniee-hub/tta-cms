@@ -494,7 +494,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
 
                                         <form onSubmit={onSubmit}>
                                             <FormField.Select
-                                                label="구분값"
+                                                label="구분"
                                                 name="type"
                                                 options={type_config}
                                                 onChange={(e) => {
@@ -514,7 +514,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
 
                                             {formData.type.toString() !== '1022' && (
                                                 <FormField.Select
-                                                    label="하위 구분값"
+                                                    label="하위 구분"
                                                     name="subType"
                                                     options={subType_config_1021}
                                                     onChange={(e) => {

@@ -598,6 +598,7 @@ export interface PopularityEntrys {
 export interface Codes {
     codeId: number;
     upCodeId: number;
+    upCodeName: string;
     codeLevel: number;
     codeName: string;
     activeFlag: string;

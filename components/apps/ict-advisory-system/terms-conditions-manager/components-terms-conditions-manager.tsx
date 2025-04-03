@@ -482,13 +482,18 @@ const TermsConditionsManagerTab = () => {
             title: '구분',
             width: 50,
             textAlign: 'center',
+            render: (record) => (
+                <div className="whitespace-pre-wrap break-keep text-center">
+                    {record.type}
+                </div>
+            ),
         },
         {
             accessor: 'title',
             title: '이용약관명',
             width: 150,
             textAlign: 'center',
-            render: (record) => <div className="justify-left flex">{record.title}</div>,
+            render: (record) => <div className="whitespace-pre-wrap break-keep text-left">{record.title}</div>,
         },
         {
             accessor: 'displayPeriod',
@@ -496,7 +501,7 @@ const TermsConditionsManagerTab = () => {
             width: 100,
             textAlign: 'center',
             render: (record) => (
-                <div className="text-center">
+                <div className="whitespace-pre-wrap break-keep text-center">
                     {record.startDate ? record.startDate.split('T')[0] : ''} ~ {record.endDate ? record.endDate.split('T')[0] : ''}
                 </div>
             ),
@@ -631,7 +636,7 @@ const TermsConditionsManagerTab = () => {
 
                                         <form onSubmit={onSubmit}>
                                             <FormField.Select
-                                                label="구분값"
+                                                label="구분"
                                                 name="type"
                                                 options={type_config}
                                                 onChange={(value) => {

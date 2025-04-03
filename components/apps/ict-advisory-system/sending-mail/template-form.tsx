@@ -216,16 +216,23 @@ const MailTemplateForm = ({ templateModal, setTemplateModal }: MailTemplateFormP
             accessor: 'title',
             title: '제목',
             width: 100,
-            textAlign: 'center'
+            textAlign: 'center',
+            render: (row: MailTemplate) => (
+                <div className="whitespace-pre-wrap break-words text-left">
+                    {row.title}
+                </div>
+            ),
         },
         {
             accessor: 'content',
             title: '내용',
             width: 150,
             textAlign: 'center',
-            render: (row: MailTemplate) => {
-                return <div className="text-left">{row.content}</div>;
-            }
+            render: (row: MailTemplate) => (
+                <div className="whitespace-pre-wrap break-words text-left">
+                    {row.content}
+                </div>
+            ),
         },
         {
             accessor: 'manage',

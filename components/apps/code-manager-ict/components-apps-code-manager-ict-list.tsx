@@ -27,6 +27,7 @@ interface Code {
 const defaultCreateFormData = {
     codeName: '',
     upCodeId: '',
+    upCodeName: '',
     activeFlag: 'Y',
 };
 
@@ -82,7 +83,7 @@ export default function CodeManagerICT() {
         // 각 코드를 순회하며 부모 코드에 subCodes로 추가합니다.
         codes.forEach((code) => {
             if (code.upCodeId !== null && codeMap[code.upCodeId]) {
-                codeMap[code.upCodeId].subCodes.push(codeMap[code.codeId]);
+                codeMap[code.upCodeId].subCodes?.push(codeMap[code.codeId]);
             } else {
                 rootCodes.push(codeMap[code.codeId]);
             }
@@ -131,7 +132,7 @@ export default function CodeManagerICT() {
         setDisplayOrder(code.displayOrder.toString());
         setActiveFlag(code.activeFlag as ActiveFlagType);
         toggleDropdown(code.codeId);
-        setCreateFormData({ ...createFormData, upCodeId: code.codeId.toString() });
+        setCreateFormData({ ...createFormData, upCodeId: code.codeId.toString(), upCodeName: code.codeName || '' });
     };
 
     const handleCreateMenu = async () => {
@@ -314,7 +315,7 @@ export default function CodeManagerICT() {
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
                         <div className="h-full overflow-hidden overflow-y-auto">
-                            <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
+                            <ul className="list-none text-sm">{renderMenu()}</ul>
                         </div>
                     </div>
 
@@ -352,7 +353,7 @@ export default function CodeManagerICT() {
 
                                     <div className="mb-4 flex items-center">
                                         <FormField.Radio
-                                            label="상태메뉴"
+                                            label="활성화 여부"
                                             name="activeFlag"
                                             options={[
                                                 { label: '활성화', value: 'Y' },
@@ -421,6 +422,8 @@ export default function CodeManagerICT() {
 
                                         <div className="items-center pt-4">
                                             <FormField.Input label="상위코드ID" name="upCodeIdForCreate" value={createFormData.upCodeId} count={false} readOnly />
+
+                                            <FormField.Input label="상위코드명" name="upCodeName" value={createFormData.upCodeName} count={false} readOnly />
 
                                             <FormField.Input
                                                 label="코드명"

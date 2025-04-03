@@ -403,10 +403,10 @@ const UtilizationMap = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '발행여부',
+            title: '발행 여부',
             width: 150,
             textAlign: 'center',
-            render: (row: Utilizationmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
+            // render: (row: Utilizationmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
         },
         {
             accessor: 'edit',
@@ -539,7 +539,7 @@ const UtilizationMap = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="발행여부"
+                                                label="발행 여부"
                                                 name="activeFlag"
                                                 options={[
                                                     { label: '발행', value: 'Y' },

@@ -527,14 +527,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         },
         {
             accessor: 'downloadCount',
-            title: '다운수',
-            width: 100,
+            title: '다운로드 횟수',
+            width: 200,
             textAlign: 'center',
             render: ({ downloadCount }) => <div className="text-center">{downloadCount}</div>,
         },
         {
             accessor: 'pdf',
-            title: 'PDF보기',
+            title: 'PDF 보기',
             width: 100,
             textAlign: 'center',
             render: ({ detailId, fileName }) => (

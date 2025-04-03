@@ -400,14 +400,14 @@ const MainBannerListTable = () => {
     const columns = [
         {
             accessor: 'displayOrder',
-            title: '우선순위',
+            title: '표출 순서',
             width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'type',
             title: '그룹',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
@@ -449,7 +449,7 @@ const MainBannerListTable = () => {
         },
         {
             accessor: 'updatedDate',
-            title: '등록일',
+            title: '수정일',
             width: 150,
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
@@ -594,7 +594,7 @@ const MainBannerListTable = () => {
                                         />
 
                                         <FormField.Input
-                                            label="순서"
+                                            label="표출 순서"
                                             id="displayOrder"
                                             type="number"
                                             value={formData.displayOrder}
@@ -643,7 +643,7 @@ const MainBannerListTable = () => {
                                         />
 
                                         <FormField.Radio
-                                            label="표출여부"
+                                            label="표출 여부"
                                             name="activeFlag"
                                             options={[
                                                 { label: '노출', value: 'Y' },
