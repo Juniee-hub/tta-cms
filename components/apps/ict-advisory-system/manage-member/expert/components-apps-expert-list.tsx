@@ -317,7 +317,7 @@ const ExpertListTable = () => {
     };
 
     const updateExpertAdditionalInfo = async () => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        const editorContent = (window as any).DEXT5.getBodyValue('additionalInfo');
 
         let reqDTO: UpdateExpertAdditionalInfoRequestDTO = {
             expertId: expertsAdditionalInfo.expertId,
@@ -959,7 +959,7 @@ const ExpertListTable = () => {
                                                     <form className="w-full pt-4" onSubmit={onSubmit}>
                                                         <div className="">
                                                             {[
-                                                                { label: '외부공개', options: ['공개', '비공개'], codes: [299, 300], name: 'publicFlag' },
+                                                                { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag' },
                                                                 { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type' },
                                                                 { label: '구분', options: ['산업계', '학계', '연구소', '정부관계자', '없음'], codes: [305, 306, 307, 795, 796], name: 'cate' },
                                                             ].map((item, idx) => (
