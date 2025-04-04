@@ -287,8 +287,8 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/contents/update-content', data);
     };
 
-    // postDeleteContentVersion
-    const postDeleteContentVersion = async (data: DeleteContentVersionRequest): Promise<any> => {
+    // postDeleteContent
+    const postDeleteContent = async (data: DeleteContentVersionRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/contents/delete-content', data);
     };
 
@@ -858,7 +858,7 @@ export const useApiPortals = () => {
         postContentVersions,
         postContentDetail,
         postUpdateContent,
-        postDeleteContentVersion,
+        postDeleteContent,
         postGetPrivacys,
         postGetPrivacy,
         postCreatePrivacy,

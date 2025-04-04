@@ -4,29 +4,33 @@ import { GetSystemErrorLogResponse, SystemErrorLog } from '@/types/portals/types
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import 'tippy.js/dist/tippy.css';
 import { FormField } from '@/components/common/form/FormField';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ListFormButton } from '@/components/common/button/form';
-import Tippy from '@tippyjs/react';
 import { UnderlineButton } from '@/components/common/datatable/button';
 
 const SystemErrorLogTable = () => {
+
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalRecords, setTotalRecords] = useState(0);
+
     const { postGetErrorLogs, postGetErrorLog } = useApiPortals();
     const [recordsData, setRecordsData] = useState<SystemErrorLog[]>([]);
     const [modal, setModal] = useState(false);
     const [detailErrorLog, setDetailErrorLog] = useState<GetSystemErrorLogResponse>({} as GetSystemErrorLogResponse);
 
-    const TooltipContent = ({ errorDetail }: { errorDetail: string }) => (
-        <div className="flex flex-col gap-1 bg-white p-2 text-sm text-black">
-            <p className="whitespace-pre-wrap break-keep">{errorDetail || '상세 내용이 없습니다.'}</p>
-        </div>
-    );
 
     const fetchSystemErrorLogs = async () => {
-        const response = await postGetErrorLogs({});
+
+        const request = {
+
+        };
+
         try {
+            const response = await postGetErrorLogs(request, page - 1, pageSize);
             setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
         } catch (err) {
             console.log(err);
         }
@@ -49,7 +53,7 @@ const SystemErrorLogTable = () => {
 
     useEffect(() => {
         fetchSystemErrorLogs();
-    }, []);
+    }, [page]);
 
     const columns = [
         {
@@ -58,16 +62,14 @@ const SystemErrorLogTable = () => {
             width: 125,
             textAlign: 'center',
             render: (row: SystemErrorLog) => (
-                <Tippy content={<TooltipContent errorDetail={row.className} />} placement="bottom" theme="custom-white" interactive>
-                    <span>
-                        <UnderlineButton
-                            onClick={() => {
-                                fetchDetailErrorLog(row.errorId);
-                            }}
-                            text={row.className.split('.').pop() || row.className}
-                        />
-                    </span>
-                </Tippy>
+                <div className="whitespace-pre-wrap break-words">
+                    <UnderlineButton
+                        onClick={() => {
+                            fetchDetailErrorLog(row.errorId);
+                    }}
+                        text={row.className}
+                    />
+                </div>
             ),
         },
         {
@@ -90,7 +92,7 @@ const SystemErrorLogTable = () => {
         <div className="panel mt-0">
             <h4 className="mb-5 text-xl font-semibold dark:text-white-light">시스템 에러 로그</h4>
 
-            <DataTableWrapper data={recordsData} columns={columns} paginationBool={false} />
+            <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal} as={Fragment}>
                 <Dialog

@@ -81,7 +81,9 @@ const SiteManagerListTable = () => {
     const [isLoadModalOpen, setIsLoadModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
-    const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail, postDeleteContentVersion } = useApiPortals();
+    const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail, postDeleteContent } = useApiPortals();
+
+    const [contentType, setContentType] = useState<number>(0);
 
     const { handleSubmit, setValue, formState: { errors } } = useForm<UpdateCmsContentType>({
         resolver: zodResolver(UpdateCmsContentSchema),
@@ -104,6 +106,7 @@ const SiteManagerListTable = () => {
     }, []);
 
     const onOpenDetailContent = async (contentType: number) => {
+        setContentType(contentType);
         try {
             const response = await postGetContentCurrent({ contentType });
             setFormData(response);
@@ -143,8 +146,9 @@ const SiteManagerListTable = () => {
         }
 
         try {
-            await postDeleteContentVersion(request);
-            await fetchContentCodes();
+            await postDeleteContent(request);
+            const response = await postContentVersions({ contentType });
+            setContentVersions(response);
         } catch (error) {
             console.log('Error DeleteContentVersion:', error);
         }

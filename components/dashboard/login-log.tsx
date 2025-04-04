@@ -7,18 +7,32 @@ import { DataTableColumn } from 'mantine-datatable';
 
 const LoginHistoryTable = () => {
 
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalRecords, setTotalRecords] = useState(0);
+
     const { postGetLoginLogs } = useApiPortals();
 
     const [recordsData, setRecordsData] = useState<LoginLog[]>([]);
 
     const fetchLoginLogs = async () => {
-        const response = await postGetLoginLogs({});
-        setRecordsData(response.content);
+
+        const request = {
+
+        }
+
+        try {
+            const response = await postGetLoginLogs(request, page - 1, pageSize);
+            setTotalRecords(response.totalElements);
+            setRecordsData(response.content);
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     useEffect(() => {
         fetchLoginLogs();
-    }, []);
+    }, [page]);
 
     const columns = [
         { 
@@ -58,7 +72,7 @@ const LoginHistoryTable = () => {
     return (
         <div className="panel mt-0">
             <h4 className="mb-5 text-xl font-semibold dark:text-white-light">로그인 이력</h4>
-            <DataTableWrapper data={recordsData} columns={columns} paginationBool={false}/>
+            <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
         </div>
     );
 };
