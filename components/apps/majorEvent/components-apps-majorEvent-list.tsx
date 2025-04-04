@@ -413,10 +413,10 @@ const MajorEventListTable = () => {
 
                                                     <FormField.Radio
                                                         label="표출 여부"
-                                                        name="activeFlag"
+                                                        name="showFlag"
                                                         options={[
-                                                            { label: '표출함', value: 'Y' },
-                                                            { label: '표출안함', value: 'N' },
+                                                            { label: '표출', value: 'Y' },
+                                                            { label: '미표출', value: 'N' },
                                                         ]}
                                                         value={formData.showFlag as 'Y' | 'N'}
                                                         onChange={(value) => {
@@ -539,8 +539,8 @@ const MajorEventListTable = () => {
                                             label="표출 여부"
                                             name="potShowFlag"
                                             options={[
-                                                { label: '표출함', value: 'Y' },
-                                                { label: '표출안함', value: 'N' },
+                                                { label: '표출', value: 'Y' },
+                                                { label: '미표출', value: 'N' },
                                             ]}
                                             value={formDataSchedule.potShowFlag as 'Y' | 'N'}
                                             onChange={(value) => {

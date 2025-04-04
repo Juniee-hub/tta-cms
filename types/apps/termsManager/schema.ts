@@ -17,7 +17,7 @@ export const CreatePrivacyPolicySchema = z.object({
         .min(1, '사용여부는 필수 입력 항목입니다')
         .regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
-    displayOrder: z.number().min(1, '노출순서는 1 이상만 가능합니다').max(9223372036854775806, '노출순서는 9223372036854775806 이하만 가능합니다'),
+    displayOrder: z.number().min(1, '표출 순서는 1 이상만 가능합니다').max(9223372036854775806, '표출 순서는 9223372036854775806 이하만 가능합니다'),
 });
 
 export const UpdatePrivacyPolicySchema = z.object({
@@ -37,7 +37,7 @@ export const UpdatePrivacyPolicySchema = z.object({
         .min(1, '사용여부는 필수 입력 항목입니다')
         .regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
-    displayOrder: z.number().min(1, '노출순서는 1 이상만 가능합니다').max(9223372036854775806, '노출순서는 9223372036854775806 이하만 가능합니다'),
+    displayOrder: z.number().min(1, '표출 순서는 1 이상만 가능합니다').max(9223372036854775806, '표출 순서는 9223372036854775806 이하만 가능합니다'),
 });
 
 export const GetPrivacyPolicySchema = z.object({

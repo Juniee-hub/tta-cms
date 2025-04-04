@@ -706,11 +706,11 @@ const TermsConditionsManagerTab = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="표출 여부"
+                                                label="활성화 여부"
                                                 name="activeFlag"
                                                 options={[
-                                                    { label: '표출', value: 'Y' },
-                                                    { label: '미표출', value: 'N' },
+                                                    { label: '활성화', value: 'Y' },
+                                                    { label: '비활성화', value: 'N' },
                                                 ]}
                                                 onChange={(value) => {
                                                     setFormData({ ...formData, activeFlag: value });
@@ -733,7 +733,7 @@ const TermsConditionsManagerTab = () => {
                                                 error={errors.content?.message}
                                             />
 
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <div className="flex flex-wrap justify-end gap-2 mb-4">
                                                 <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
 
                                                 {/* {isEdit && (
@@ -780,7 +780,9 @@ const TermsConditionsManagerTab = () => {
 
                                         </form>
 
-                                        <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
+                                        <hr className="mb-4 my-4 border-t border-gray-300" />
+
+                                        <ModalTitle title='이전버전 불러오기'/>
 
                                         <DataTableWrapper
                                             data={pastPoliciesData}

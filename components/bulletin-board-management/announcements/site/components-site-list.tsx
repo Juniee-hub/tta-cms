@@ -558,8 +558,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 name="potShowFlag"
                                                 value={formData.potShowFlag || 'Y'}
                                                 options={[
-                                                    { label: '표출함', value: 'Y' },
-                                                    { label: '표출안함', value: 'N' },
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
                                                 ]}
                                                 onChange={(value) => {
                                                     setValue('potShowFlag', value);

@@ -1312,11 +1312,11 @@ const ServeyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="표출 여부"
+                                                    label="활성화 여부"
                                                     name="activeFlag"
                                                     options={[
-                                                        { label: '사용', value: 'Y' },
-                                                        { label: '미사용', value: 'N' },
+                                                        { label: '활성화', value: 'Y' },
+                                                        { label: '비활성화', value: 'N' },
                                                     ]}
                                                     value={
                                                         isEdit

@@ -358,8 +358,8 @@ const TermsManagerListTable = () => {
                     value={filters.activeFlag}
                     options={[
                         { label: '전체', value: '' },
-                        { label: '표출함', value: 'Y' },
-                        { label: '표출안함', value: 'N' },
+                        { label: '표출', value: 'Y' },
+                        { label: '미표출', value: 'N' },
                     ]}
                     onChange={(value) => {
                         setFilters((prev) => ({ ...prev, activeFlag: value }));
@@ -461,11 +461,11 @@ const TermsManagerListTable = () => {
                                         )}
 
                                         <FormField.Radio
-                                            label="표출 여부"
+                                            label="활성화 여부"
                                             name="activeFlag"
                                             options={[
-                                                { label: '표출함', value: 'Y' },
-                                                { label: '표출안함', value: 'N' },
+                                                { label: '활성화', value: 'Y' },
+                                                { label: '비활성화', value: 'N' },
                                             ]}
                                             value={formData.activeFlag as 'Y' | 'N'}
                                             onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}

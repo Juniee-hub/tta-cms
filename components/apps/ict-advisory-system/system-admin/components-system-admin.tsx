@@ -35,7 +35,7 @@ const defaultCreateFormData = {
 
 type ActiveFlagType = 'Y' | 'N';
 
-export default function TreeMenu() {
+export default function CodeManagerListTable() {
     const { getCodes, createCode, updateCode, deleteCode, updateCodeDisplayOrder } = useApiAdvisorySystem();
     const [menuDataOriginal, setMenuDataOriginal] = useState<Code[]>([]);
     const [menuData, setMenuData] = useState<Code[]>([]);

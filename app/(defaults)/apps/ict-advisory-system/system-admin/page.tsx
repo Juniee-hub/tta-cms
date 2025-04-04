@@ -1,12 +1,12 @@
-import SystemAdminListTable from '@/components/apps/ict-advisory-system/system-admin/components-system-admin';
+import CodeManagerListTable from '@/components/apps/ict-advisory-system/system-admin/components-system-admin';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
     title: 'ICT자문 - 공통코드관리',
 };
 
-const SystemAdminList = () => {
-    return <SystemAdminListTable />;
+const CodeManagerList = () => {
+    return <CodeManagerListTable />;
 };
 
-export default SystemAdminList;
+export default CodeManagerList;

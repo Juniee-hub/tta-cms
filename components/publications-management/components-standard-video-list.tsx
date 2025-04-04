@@ -321,7 +321,7 @@ const ComponentsStandardVideoList = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '활성화 여부',
+            title: '표출 여부',
             width: 150,
             textAlign: 'center',
         },
@@ -473,11 +473,11 @@ const ComponentsStandardVideoList = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="활성화 여부"
+                                                label="표출 여부"
                                                 name="activeFlag"
                                                 options={[
-                                                    { label: '활성화', value: 'Y' },
-                                                    { label: '비활성화', value: 'N' },
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
                                                 ]}
                                                 value={formData.activeFlag as 'Y' | 'N'}
                                                 onChange={(value) => {

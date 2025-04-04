@@ -372,7 +372,7 @@ const SiteManagerListTable = () => {
                                                         />
                                                 </>
                                             )}
-                                            <div className="flex flex-wrap justify-end gap-2 mb-8">
+                                            <div className="flex flex-wrap justify-end gap-2 mb-4">
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
@@ -385,8 +385,15 @@ const SiteManagerListTable = () => {
                                             </div>
                                         </form>
 
+                                        <hr className="mb-4 my-4 border-t border-gray-300" />
+
                                         <ModalTitle title='이전버전 불러오기'/>
-                                        <DataTableWrapper data={contentVersions} columns={version_columns} paginationBool={false} />
+                                        <DataTableWrapper
+                                            data={contentVersions}
+                                            columns={version_columns}
+                                            paginationBool={false}
+                                        />
+
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>

@@ -102,7 +102,7 @@ const defaultExpertApp = {
 
 const defaultAllMainCate = {
     codeId: 0,
-    mainCatenm: '',
+    mainCateNm: '',
     mainCateCd: 0,
     subCateList: [],
 };
@@ -876,7 +876,7 @@ const ExpertListTable = () => {
                                                                     <td>
                                                                         <div className="flex flex-col gap-2">
                                                                             {allMainCate
-                                                                                .reduce((rows, cate, index) => {
+                                                                                .reduce((rows: any[], cate: any, index: number) => {
                                                                                     if (index % 4 === 0) rows.push([]); // 새로운 행 추가
                                                                                     rows[rows.length - 1].push(cate); // 현재 카테고리 추가
                                                                                     return rows;
@@ -961,7 +961,7 @@ const ExpertListTable = () => {
                                                             {[
                                                                 { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag' },
                                                                 { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type' },
-                                                                { label: '구분', options: ['산업계', '학계', '연구소'], codes: [305, 306, 307], name: 'cate' },
+                                                                { label: '구분', options: ['산업계', '학계', '연구소', '정부관계자', '없음'], codes: [305, 306, 307, 795, 796], name: 'cate' },
                                                             ].map((item, idx) => (
                                                                 <div className="mb-4 h-10 items-center gap-4 sm:flex" key={idx}>
                                                                     <label className="shrink-0 font-medium md:w-[6.25rem]">
@@ -980,7 +980,7 @@ const ExpertListTable = () => {
                                                                                     checked={expertsAdditionalInfo[item.name] === item.codes[index]}
                                                                                     onChange={(e) => {
                                                                                         setExpertsAdditionalInfo((prev) => ({ ...prev, [item.name]: item.codes[index] }));
-                                                                                        setValue(item.name, item.codes[index]);
+                                                                                        setValue(item.name as "publicFlag" | "type" | "cate", item.codes[index]);
                                                                                     }}
                                                                                 />
                                                                                 <span className="tta-radio--checkmark"></span>

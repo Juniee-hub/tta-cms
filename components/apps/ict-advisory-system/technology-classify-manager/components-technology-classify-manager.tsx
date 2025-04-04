@@ -1189,11 +1189,11 @@ const TechnologyClassifyManagerListTable = () => {
                                                     />
 
                                                     <FormField.Radio
-                                                        label="표출 여부"
+                                                        label="활성화 여부"
                                                         name="activeFlag"
                                                         options={[
-                                                            { label: '표출', value: 'Y' },
-                                                            { label: '미표출', value: 'N' },
+                                                            { label: '활성화', value: 'Y' },
+                                                            { label: '비활성화', value: 'N' },
                                                         ]}
                                                         value={isEdit ? (updateCodeRequest?.activeFlag as 'Y' | 'N') : (createCodeRequest?.activeFlag as 'Y' | 'N')}
                                                         onChange={(value) => {
@@ -1481,12 +1481,12 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="표출 여부"
+                                                    label="활성화 여부"
                                                     name="activeFlag"
                                                     required
                                                     options={[
-                                                        { label: '사용', value: 'Y' },
-                                                        { label: '미사용', value: 'N' },
+                                                        { label: '활성화', value: 'Y' },
+                                                        { label: '비활성화', value: 'N' },
                                                     ]}
                                                     value={isEdit ? (updateCodeRequestMainCate?.activeFlag as 'Y' | 'N') : (createCodeRequestMainCate?.activeFlag as 'Y' | 'N')}
                                                     onChange={(value) => {
@@ -1583,11 +1583,11 @@ const TechnologyClassifyManagerListTable = () => {
                                                 />
 
                                                 <FormField.Radio
-                                                    label="표출 여부"
+                                                    label="활성화 여부"
                                                     name="activeFlag"
                                                     options={[
-                                                        { label: '사용', value: 'Y' },
-                                                        { label: '미사용', value: 'N' },
+                                                        { label: '활성화', value: 'Y' },
+                                                        { label: '비활성화', value: 'N' },
                                                     ]}
                                                     value={isEdit ? (updateCodeRequestSubCate?.activeFlag as 'Y' | 'N') : (createCodeRequestSubCate?.activeFlag as 'Y' | 'N')}
                                                     onChange={(value) => {
