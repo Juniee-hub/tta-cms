@@ -508,7 +508,7 @@ const PopUpsListTable = () => {
                                             }}
                                             error={errors.url?.message}
                                             required
-                                            maxLength={300}
+                                            maxLength={2000}
                                             // minWidth="min-w-[7.00rem]"
                                         />
 

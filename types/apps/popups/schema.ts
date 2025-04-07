@@ -49,11 +49,12 @@ export const CreatePopupSchema = z.object({
         .regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
     url: z.string({
-        invalid_type_error: "링크는 필수 입력 항목입니다",
-        required_error: "링크는 필수 입력 항목입니다"
+        invalid_type_error: "팝업 URL은 필수 입력 항목입니다",
+        required_error: "팝업 URL은 필수 입력 항목입니다"
     })
-        .min(1, "링크는 필수 입력 항목입니다")
-        .max(300, "링크는 1 ~ 300자 이하만 가능합니다"),
+        .min(1, "팝업 URL은 필수 입력 항목입니다")
+        .max(2000, "팝업 URL은 1 ~ 2000자 까지 가능합니다")
+        .regex(/^(https?:\/\/)?((([a-zA-Z0-9\-]+\.)+[a-zA-Z]{2,})|localhost|((\d{1,3}\.){3}\d{1,3}))(\:\d{1,5})?(\/[^\s]*)?$/, "팝업 URL은 올바른 형식이어야 합니다"),
 
     file: z.custom<File>((val) => {
         console.log('val', val);
@@ -112,11 +113,12 @@ export const UpdatePopupSchema = z.object({
         .regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
     url: z.string({
-        invalid_type_error: "링크는 필수 입력 항목입니다",
-        required_error: "링크는 필수 입력 항목입니다"
+        invalid_type_error: "팝업 URL은 필수 입력 항목입니다",
+        required_error: "팝업 URL은 필수 입력 항목입니다"
     })
-        .min(1, "링크는 필수 입력 항목입니다")
-        .max(300, "링크는 1 ~ 300자 이하만 가능합니다"),
+        .min(1, "팝업 URL은 필수 입력 항목입니다")
+        .max(2000, "팝업 URL은 1 ~ 2000자 까지 가능합니다")
+        .regex(/^(https?:\/\/)?((([a-zA-Z0-9\-]+\.)+[a-zA-Z]{2,})|localhost|((\d{1,3}\.){3}\d{1,3}))(\:\d{1,5})?(\/[^\s]*)?$/, "팝업 URL은 올바른 형식이어야 합니다"),
 
     file: z.custom<File | string>((val) => {
         return val !== null && val !== undefined;
