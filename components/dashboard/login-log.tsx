@@ -10,15 +10,23 @@ const LoginHistoryTable = () => {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [totalRecords, setTotalRecords] = useState(0);
-
     const { postGetLoginLogs } = useApiPortals();
-
     const [recordsData, setRecordsData] = useState<LoginLog[]>([]);
+    const [dateRange, setDateRange] = useState<{
+        startDate: string;
+        endDate: string;
+    }>({
+        startDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000 + 9 * 60 * 60 * 1000).toISOString(), // 7일 전 (UTC -> KTC 한국 시간)
+        endDate: new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString(), // 오늘 (UTC -> KTC 한국 시간)
+    });
 
     const fetchLoginLogs = async () => {
 
         const request = {
-
+            searchType: 'loginDate',
+            keyword: null,
+            startDate: dateRange.startDate,
+            endDate: dateRange.endDate,
         }
 
         try {

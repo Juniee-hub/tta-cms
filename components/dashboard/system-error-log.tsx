@@ -19,12 +19,21 @@ const SystemErrorLogTable = () => {
     const [recordsData, setRecordsData] = useState<SystemErrorLog[]>([]);
     const [modal, setModal] = useState(false);
     const [detailErrorLog, setDetailErrorLog] = useState<GetSystemErrorLogResponse>({} as GetSystemErrorLogResponse);
-
+    const [dateRange, setDateRange] = useState<{
+        startDate: string;
+        endDate: string;
+    }>({
+        startDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000 + 9 * 60 * 60 * 1000).toISOString(), // 7일 전 (UTC -> KTC 한국 시간)
+        endDate: new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString(), // 오늘 (UTC -> KTC 한국 시간)
+    });
 
     const fetchSystemErrorLogs = async () => {
 
         const request = {
-
+            searchType: 'createdDate',
+            keyword: null,
+            startDate: dateRange.startDate,
+            endDate: dateRange.endDate,
         };
 
         try {
