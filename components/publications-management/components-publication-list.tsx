@@ -1,18 +1,14 @@
 'use client';
 
 import ComponentsPublication from './publication/components-publication';
+import { useApiPortals } from '@/services/portals';
+import { useEffect, useState } from 'react';
 
-const category_list = [
-    { accessor: '', title: '전체', hidden: true },
-    { accessor: '47', title: '동향조사', hidden: false },
-    { accessor: '48', title: '주간동향', hidden: false },
-    { accessor: '49', title: '주간정보', hidden: false },
-    { accessor: '50', title: '월간기사', hidden: false },
-    { accessor: '51', title: '월간정보', hidden: false },
-    { accessor: '52', title: '단신정보', hidden: false },
-    { accessor: '53', title: '이슈보고', hidden: false },
-    { accessor: '54', title: '월간동향', hidden: false },
-];
+interface Category {
+    accessor: string;
+    title: string;
+    hidden: boolean;
+};
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -42,8 +38,43 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsPublicationList = () => {
+    const { postGetPublicationCategory } = useApiPortals();
+    const [categoryList, setCategoryList] = useState<Category[]>([]);
+
+    useEffect(() => {
+        const fetchCategoryList = async () => {
+            const response = await postGetPublicationCategory({ subSectionId: 39 });
+            
+            if (response.length > 0) {
+                const categoryList = [
+                    { accessor: '', title: '전체', hidden: true },
+                    ...response
+                        .sort((a, b) => a.displayOrder - b.displayOrder)
+                        .map((category) => ({
+                            accessor: category.categoryId.toString(),
+                            title: category.categoryNm,
+                            hidden: false,
+                        }))
+                ];
+
+                setCategoryList(categoryList);
+            } else {
+                setCategoryList([]);
+            }
+        };
+
+        fetchCategoryList();
+    }, []);
+
     return (
-        <ComponentsPublication defaultParams={defaultParams} defaultFilters={defaultFilters} fixedFilters={fixedFilters} category_list={category_list} cols={cols} titleModal="ICT표준화 동향정보" />
+        <ComponentsPublication
+            defaultParams={defaultParams}
+            defaultFilters={defaultFilters}
+            fixedFilters={fixedFilters}
+            category_list={categoryList}
+            cols={cols}
+            titleModal="ICT표준화 동향정보"
+        />
     );
 };
 

@@ -24,11 +24,6 @@ import { ModalCloseButton, ModalTitle } from '../common/title/modal-title';
 import { EditButton, DeleteButton } from '../common/datatable/button';
 import { BeatLoader } from 'react-spinners';
 
-const category_list = [
-    { accessor: '', title: '전체', hidden: true },
-    { accessor: '47', title: '동향조사', hidden: false },
-];
-
 const cols = [{ accessor: 'title', title: '제목' }];
 
 const defaultFilters = {

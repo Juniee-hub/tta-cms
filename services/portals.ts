@@ -75,6 +75,7 @@ import {
     BoardSiteShowUpdateRequest,
     DeleteContentVersionRequest,
     UpdateBoardShowFlagRequest,
+    PublicationCategoryRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -142,6 +143,7 @@ import {
     BoardSiteShowResponse,
     BoardSiteShow,
     GetAllAuthMenusResponse,
+    PublicationCategory,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -342,6 +344,13 @@ export const useApiPortals = () => {
     const postPublicationDetail = async (data: PublicationDetailRequest): Promise<Publication> => {
         return postData<Publication>('/api/v1/portal/cms/publications/get-publication', data);
     };
+
+    
+    //postGetPublicationCategory
+    const postGetPublicationCategory = async (data: PublicationCategoryRequest): Promise<PublicationCategory[]> => {
+        return postData<PublicationCategory[]>('/api/v1/portal/cms/publications/get-publication-category', data);
+    };
+
 
     const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files'): FormData => {
         const formData = new FormData();
@@ -847,6 +856,7 @@ export const useApiPortals = () => {
         postUpdatePublication,
         postDeletePublication,
         postPublicationDetail,
+        postGetPublicationCategory,
         postGetStdScheduleSites,
         postGetStdScheduleSite,
         postUpdateStdScheduleSite,

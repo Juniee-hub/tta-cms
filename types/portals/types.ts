@@ -337,6 +337,12 @@ export interface VideoTypesResponse {
     rowNum: number;
 }
 
+export interface PublicationCategory {
+    categoryId: number;
+    categoryNm: string;
+    displayOrder: number;
+}
+
 // export interface NoticeSiteShow {
 //     showFlagId: number;
 //     siteNameEng: string;

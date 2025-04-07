@@ -1,12 +1,14 @@
 'use client';
 
 import ComponentsPublication from './publication/components-publication';
+import { useEffect, useState } from 'react';
+import { useApiPortals } from '@/services/portals';
 
-const category_list = [
-    { accessor: '', title: '전체', hidden: true },
-    { accessor: '56', title: '분석서', hidden: false },
-    { accessor: '57', title: '핸드북', hidden: false },
-];
+interface Category {
+    accessor: string;
+    title: string;
+    hidden: boolean;
+}
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -36,12 +38,41 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsPromotionSystemAnalysisList = () => {
+    const { postGetPublicationCategory } = useApiPortals();
+    const [categoryList, setCategoryList] = useState<Category[]>([]);
+
+    useEffect(() => {
+        const fetchCategoryList = async () => {
+            const response = await postGetPublicationCategory({ subSectionId: 43 });
+
+            if (response.length > 0) {
+                const categoryList = [
+                    { accessor: '', title: '전체', hidden: true },
+                    ...response
+                    .sort((a, b) => a.displayOrder - b.displayOrder)
+                    .map((category) => ({
+                        accessor: category.categoryId.toString(),
+                        title: category.categoryNm,
+                        hidden: false,
+                        }))
+                ];
+
+                setCategoryList(categoryList);
+            } else {
+                setCategoryList([]);
+            }
+        };
+
+        fetchCategoryList();
+    }, []);
+
+
     return (
         <ComponentsPublication
             defaultParams={defaultParams}
             defaultFilters={defaultFilters}
             fixedFilters={fixedFilters}
-            category_list={category_list}
+            category_list={categoryList}
             cols={cols}
             titleModal="ICT 표준화 추진체계 분석서"
         />

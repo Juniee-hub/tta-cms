@@ -184,6 +184,10 @@ export interface UpdateVideoRequest {
     url: string; // Video URL
 }
 
+export interface PublicationCategoryRequest {
+    subSectionId: number;
+}
+
 // export interface NoticeSiteShowRequest {
 //     showFlagId: number;
 // }

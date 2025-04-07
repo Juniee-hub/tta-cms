@@ -1,8 +1,14 @@
 'use client';
 
 import ComponentsPublication from './publication/components-publication';
+import { useEffect, useState } from 'react';
+import { useApiPortals } from '@/services/portals';
 
-const category_list = [];
+interface Category {
+    accessor: string;
+    title: string;
+    hidden: boolean;
+}
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -31,15 +37,42 @@ const defaultFilters = {
 
 let fixedFilters = defaultFilters;
 
-// {editmode ? 'ICT 융합 표준 프레임워크 상세' : 'ICT 융합 표준 프레임워크 등록'}
-
 const ComponentsConvergenceStandardList = () => {
+    const { postGetPublicationCategory } = useApiPortals();
+    const [categoryList, setCategoryList] = useState<Category[]>([]);
+
+    useEffect(() => {
+        const fetchCategoryList = async () => {
+            const response = await postGetPublicationCategory({ subSectionId: 44 });
+
+            if (response.length > 0) {
+                const categoryList = [
+                    { accessor: '', title: '전체', hidden: true },
+                    ...response
+                    .sort((a, b) => a.displayOrder - b.displayOrder)
+                    .map((category) => ({
+                        accessor: category.categoryId.toString(),
+                        title: category.categoryNm,
+                        hidden: false,
+                    }))
+                ];
+
+                setCategoryList(categoryList);
+            } else {
+                setCategoryList([]);
+            }
+        };
+
+        fetchCategoryList();
+        
+    }, []);
+
     return (
         <ComponentsPublication
             defaultParams={defaultParams}
             defaultFilters={defaultFilters}
             fixedFilters={fixedFilters}
-            category_list={category_list}
+            category_list={categoryList}
             cols={cols}
             titleModal="ICT 융합 표준 프레임워크"
         />
