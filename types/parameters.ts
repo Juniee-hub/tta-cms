@@ -23,7 +23,7 @@ export interface SearchRequest {
 
 export interface BannerRequest {
     siteCodeId: number;
-    type: string;
+    // type: string;
     searchType: string;
     keyword: string;
 }
@@ -38,7 +38,7 @@ export interface DeleteBannerRequest {
 
 export interface BannerRequestDTO {
     siteCodeId: number;
-    type: string;
+    // type: string;
     activeFlag: string; // "Y" or "N"
     title: string;
     url: string;
@@ -49,7 +49,7 @@ export interface BannerRequestDTO {
 export interface BannerRequestUpdateDTO {
     siteCodeId: number;
     bannerId: number;
-    type: string;
+    // type: string;
     activeFlag: string; // "Y" or "N"
     title: string;
     url: string;
@@ -74,6 +74,7 @@ export interface PopupRequestDTO {
     startDate: string;
     endDate: string;
     notAgainFlag: string;
+    url: string;
 }
 export interface PopupRequestEditDTO {
     popupId: number;
@@ -84,6 +85,7 @@ export interface PopupRequestEditDTO {
     notAgainFlag: string;
     activeFlag: string;
     deleteFileIds: number[];
+    url: string;
 }
 
 export interface DeletePopupRequest {
@@ -917,17 +919,17 @@ export interface GetStandardVariationTrendRequest {
 
 
 export interface GetLoginLogsRequest {
-    // searchType: string | '';
-    // keyword: string | '';
-    // startDate: string | '';
-    // endDate: string | '';
+    searchType: string;
+    keyword: string | null;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetSystemErrorLogsRequest {
-    searchType: string | '';
-    keyword: string | '';
-    startDate: string | '';
-    endDate: string | '';
+    searchType: string;
+    keyword: string | null;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetSystemErrorLogRequest {

@@ -16,7 +16,7 @@ import { PopupGetInfo, PopupInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
-import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
 
@@ -36,6 +36,7 @@ const defaultFormData: PopupGetInfo = {
     updater: '',
     updaterNm: '',
     imageUrl: '',
+    url: '',
 };
 
 const defaultFilters = {
@@ -210,7 +211,7 @@ const PopUpsListTable = () => {
         setPage(1);
     };
 
-    const handleCreate = async (page: number) => {
+    const handleCreatePopup = async (page: number) => {
         
         setIsCreateModalOpen(false);
         setIsLoading(true);
@@ -221,9 +222,6 @@ const PopUpsListTable = () => {
             const response = await postCreatePopup(file, reqDTO);
             console.log('Popup created without user details:', response);
             fetchPopupInfos(page);
-            toast({
-                title: 'Create Success',
-            });
         } catch (error) {
             console.log('Error creating Popup:', error);
         }
@@ -232,7 +230,7 @@ const PopUpsListTable = () => {
         setIsLoading(false);
     };
 
-    const handleEdit = async (page: number) => {
+    const handleUpdatePopup = async (page: number) => {
 
         setIsUpdateModalOpen(false);
         setIsLoading(true);
@@ -248,9 +246,6 @@ const PopUpsListTable = () => {
             const response = await postUpdatePopup(file, reqDTO);
             console.log('Popup created without user details:', response);
             fetchPopupInfos(page);
-            toast({
-                title: 'Update Success',
-            });
         } catch (error) {
             console.log('Error creating Popup:', error);
         }
@@ -387,6 +382,13 @@ const PopUpsListTable = () => {
             render: (record: PopupInfo) => <div className="whitespace-normal break-keep text-left">{record.title}</div>,
         },
         {
+            accessor: 'url',
+            title: '링크',
+            width: 250,
+            textAlign: 'center',
+            render: (record: PopupInfo) => <div className="whitespace-normal break-words text-left">{record.url}</div>,
+        },
+        {
             accessor: 'dueDate',
             title: '표출기간',
             width: 250,
@@ -399,10 +401,10 @@ const PopUpsListTable = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '활성화 여부',
-            width: 150,
+            title: '표출 여부',
+            width: 100,
             textAlign: 'center',
-            // render: (record) => <span>{record.activeFlag === 'Y' ? '활성화' : '비활성화'}</span>,
+            // render: (record) => <span>{record.activeFlag === 'Y' ? '표출' : '비표출'}</span>,
         },
         {
             accessor: 'createdDate',
@@ -479,11 +481,11 @@ const PopUpsListTable = () => {
                                             }}
                                             error={errors.displayOrder?.message}
                                             required
-                                            minWidth="min-w-[7.00rem]"
+                                            // minWidth="min-w-[7.00rem]"
                                         />
 
                                         <FormField.Input
-                                            label="배너명"
+                                            label="팝업명"
                                             id="title"
                                             value={formData.title}
                                             onChange={(e) => {
@@ -493,9 +495,22 @@ const PopUpsListTable = () => {
                                             error={errors.title?.message}
                                             required
                                             maxLength={100}
-                                            minWidth="min-w-[7.00rem]"
-                                            />
+                                            // minWidth="min-w-[7.00rem]"
+                                        />
 
+                                        <FormField.Input
+                                            label="링크"
+                                            id="url"
+                                            value={formData.url}
+                                            onChange={(e) => {
+                                                handleInputChange(e);
+                                                setValue('url', e.target.value);
+                                            }}
+                                            error={errors.url?.message}
+                                            required
+                                            maxLength={300}
+                                            // minWidth="min-w-[7.00rem]"
+                                        />
 
                                         <FormField.FileAttachmentFormWithPreview
                                             label="이미지"
@@ -509,7 +524,7 @@ const PopUpsListTable = () => {
                                             register={register}
                                             imagePreview={imagePreview}
                                             setImagePreview={setImagePreview}
-                                            minWidth="min-w-[7.00rem]"
+                                            // minWidth="min-w-[7.00rem]"
                                         />
 
                                         <FormField.DatePickerPeriod
@@ -518,7 +533,8 @@ const PopUpsListTable = () => {
                                             endDate={formData.endDate}
                                             onStartDateChange={(date) => handleDateChange(date, 'startDate')}
                                             onEndDateChange={(date) => handleDateChange(date, 'endDate')}
-                                            minWidth="min-w-[7.00rem]"
+                                            required
+                                            // minWidth="min-w-[7.00rem]"
                                             error={[
                                                 errors.startDate?.message ? errors.startDate?.message : '',
                                                 errors.startDate?.message ? ' ' : '',
@@ -540,7 +556,7 @@ const PopUpsListTable = () => {
                                             }}
                                             error={errors.activeFlag?.message}
                                             required
-                                            minWidth="min-w-[7.00rem]"
+                                            // minWidth="min-w-[7.00rem]"
                                         />
 
                                         <FormField.Radio
@@ -557,7 +573,7 @@ const PopUpsListTable = () => {
                                             }}
                                             error={errors.notAgainFlag?.message}
                                             required
-                                            minWidth="min-w-[7.00rem]"
+                                            // minWidth="min-w-[7.00rem]"
                                         />
 
                                         <div className="mt-8 flex flex-row items-center justify-end gap-2">
@@ -573,10 +589,10 @@ const PopUpsListTable = () => {
             </Transition>
 
             {/* 등록 확인 모달 */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={() => handleCreate(page)} type="create" />
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={() => handleCreatePopup(page)} type="create" />
 
             {/* 수정 확인 모달 */}
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleEdit(page)} type="update" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleUpdatePopup(page)} type="update" />
 
             {/* 삭제 확인 모달 */}
             <CheckModal

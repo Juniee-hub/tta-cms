@@ -30,7 +30,7 @@ const cols = [{ accessor: 'title', title: '배너명' }];
 const defaultData = {
     bannerId: 0,
     siteCodeId: 2,
-    type: '',
+    // type: '',
     activeFlag: 'N',
     title: '',
     url: '',
@@ -44,7 +44,7 @@ const defaultData = {
 const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
-    type: '',
+    // type: '',
 };
 
 let fixedFilters = defaultFilters;
@@ -68,7 +68,7 @@ const MainBannerListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
 
     const { toast } = useToast();
-    const [formData, setFormData] = useState<BannerRequestUpdateDTO>(defaultData);
+    const [formData, setFormData] = useState<any>(defaultData);
 
     // 확인 모달 상태 추가
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -93,7 +93,7 @@ const MainBannerListTable = () => {
     const fetchBanners = async () => {
         const request = {
             siteCodeId: 2,
-            type: fixedFilters.type,
+            // type: fixedFilters.type,
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
         };
@@ -110,9 +110,35 @@ const MainBannerListTable = () => {
 
     useEffect(() => {
         fixedFilters = defaultFilters;
-        fixedFilters.type = '';
+        // fixedFilters.type = '';
         fetchBanners();
     }, []);
+    
+    const fetchBanner = async (bannerId: number) => {
+
+        const request = {
+            bannerId: bannerId,
+        };
+
+        try {
+            const response = await postBanner(request);
+            const refine_response = {
+                ...response,
+                contents: response.bannerContents.map((content) => ({
+                    contentId: content.contentId,
+                    contentName: content.contentName,
+                    contentOrder: content.contentOrder
+                    })),
+                deleteContentIds: []
+                }
+            setFormData(refine_response);
+            reset(refine_response)
+        } catch (error) {
+            console.log('Error fetching banner:', error);
+            setFormData(defaultData);
+            reset(defaultData);
+        }
+    };
 
     const useBase64Image = (imageUrl: string): string | null => {
         const [base64Image, setBase64Image] = useState<string | null>(null);
@@ -170,7 +196,7 @@ const MainBannerListTable = () => {
 
         const reqDTO: BannerRequestDTO = {
             siteCodeId: 2,
-            type: formData.type,
+            // type: formData.type,
             activeFlag: formData.activeFlag,
             title: formData.title,
             url: formData.url,
@@ -250,29 +276,10 @@ const MainBannerListTable = () => {
     const handleEditClick = async (record: Banner) => {
         setEditmode(true);
         setModal(true);
-
-        const initialEditData = {
-            bannerId: record.bannerId,
-            siteCodeId: record.siteCodeId,
-            type: record.type === '배너' ? 'banner' : 'carousel',
-            activeFlag: record.activeFlag,
-            title: record.title,
-            url: record.url,
-            displayOrder: record.displayOrder,
-            contents:
-                record.bannerContents?.map((content) => ({
-                    contentId: content.contentId,
-                    contentName: content.contentName,
-                    contentOrder: content.contentOrder,
-                })) || [],
-            deleteContentIds: [],
-            file: record.imageUrl,
-        };
-
-        setFormData(initialEditData);
-        reset(initialEditData);
-
-        if (record.imageUrl) {
+        
+        await fetchBanner(record.bannerId);
+        
+        if (formData.imageUrl) {
             const response = await getBannerImage(record.imageUrl);
             const blobFile = URL.createObjectURL(response);
             setImagePreview(blobFile);
@@ -338,7 +345,7 @@ const MainBannerListTable = () => {
         fixedFilters = {
             searchType: filters.searchType,
             keyword: filters.keyword,
-            type: filters.type,
+            // type: filters.type,
         };
 
         if (page === 1) {
@@ -357,14 +364,15 @@ const MainBannerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        fixedFilters.type = '';
+        // fixedFilters.type = '';
         setPage(1);
         fetchBanners();
     };
 
     useEffect(() => {
         fetchBanners();
-    }, [page, fixedFilters.type]);
+    // }, [page, fixedFilters.type]);
+    }, [page]);
 
     const onSubmit = handleSubmit(
         async (data) => {
@@ -404,12 +412,12 @@ const MainBannerListTable = () => {
             width: 150,
             textAlign: 'center',
         },
-        {
-            accessor: 'type',
-            title: '그룹',
-            width: 150,
-            textAlign: 'center',
-        },
+        // {
+        //     accessor: 'type',
+        //     title: '그룹',
+        //     width: 150,
+        //     textAlign: 'center',
+        // },
         {
             accessor: 'title',
             title: '제목',
@@ -507,7 +515,7 @@ const MainBannerListTable = () => {
     return (
         <div className="panel mt-0">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleRegisterClick} />}>
-                <ButtonFilter
+                {/* <ButtonFilter
                     label="배너그룹"
                     value={filters.type}
                     options={[
@@ -521,7 +529,7 @@ const MainBannerListTable = () => {
                         fixedFilters.type = value;
                     }}
                     // onChangeComplete={fetchBanners}
-                />
+                /> */}
 
                 <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
             </SearchFilter>
@@ -550,7 +558,7 @@ const MainBannerListTable = () => {
                                     <ModalTitle title={editmode ? `메인배너 수정` : `메인배너 등록`} />
 
                                     <form onSubmit={onSubmit}>
-                                        <FormField.Select
+                                        {/* <FormField.Select
                                             label="배너그룹"
                                             name="type"
                                             options={[
@@ -565,7 +573,7 @@ const MainBannerListTable = () => {
                                             error={errors.type?.message}
                                             required
                                             // placeholder="배너그룹 선택"
-                                        />
+                                        /> */}
 
                                         <FormField.Input
                                             label="배너명"
@@ -646,8 +654,8 @@ const MainBannerListTable = () => {
                                             label="표출 여부"
                                             name="activeFlag"
                                             options={[
-                                                { label: '노출', value: 'Y' },
-                                                { label: '일시정지', value: 'N' },
+                                                { label: '표출', value: 'Y' },
+                                                { label: '미표출', value: 'N' },
                                             ]}
                                             value={formData.activeFlag as 'Y' | 'N'}
                                             onChange={(value) => {

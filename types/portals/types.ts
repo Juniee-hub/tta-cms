@@ -24,7 +24,7 @@ export interface BannerResponse {
 export interface postBannerResponse {
     bannerId: number;
     siteCodeId: number;
-    type: string;
+    // type: string;
     activeFlag: string;
     title: string;
     openType: string;
@@ -102,6 +102,7 @@ export interface PopupInfo {
     createdDate: string;
     updatedDate: string;
     imageUrl: string;
+    url: string;
 }
 
 export interface PopupGetInfo {
@@ -120,6 +121,7 @@ export interface PopupGetInfo {
     updater: string;
     updaterNm: string;
     imageUrl: string;
+    url: string;
 }
 
 export interface StdScheduleSite {

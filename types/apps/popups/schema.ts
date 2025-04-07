@@ -10,10 +10,10 @@ export const CreatePopupSchema = z.object({
         },
         z.number({
             invalid_type_error: "숫자만 입력 가능합니다",
-            required_error: "노출 순서는 필수 입력 항목입니다"
+            required_error: "표출 순서는 필수 입력 항목입니다"
         })
-        .min(1, "노출 순서는 1 이상만 가능합니다")
-        .max(9223372036854775806, "노출 순서는 9223372036854775806 이하만 가능합니다")
+        .min(1, "표출 순서는 1 이상만 가능합니다")
+        .max(9223372036854775806, "표출 순서는 9223372036854775806 이하만 가능합니다")
     ),
     
     startDate: z.preprocess(
@@ -48,6 +48,13 @@ export const CreatePopupSchema = z.object({
         .min(1, '사용여부는 필수 입력 항목입니다')
         .regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
+    url: z.string({
+        invalid_type_error: "링크는 필수 입력 항목입니다",
+        required_error: "링크는 필수 입력 항목입니다"
+    })
+        .min(1, "링크는 필수 입력 항목입니다")
+        .max(300, "링크는 1 ~ 300자 이하만 가능합니다"),
+
     file: z.custom<File>((val) => {
         console.log('val', val);
         return (val !== null && val !== undefined && val !== '' && val instanceof File) || (val instanceof FileList && val.length > 0 && val[0] instanceof File);
@@ -64,10 +71,10 @@ export const UpdatePopupSchema = z.object({
         },
         z.number({
             invalid_type_error: "숫자만 입력 가능합니다",
-            required_error: "노출 순서는 필수 입력 항목입니다"
+            required_error: "표출 순서는 필수 입력 항목입니다"
         })
-            .min(1, "노출 순서는 1 이상만 가능합니다")
-            .max(9223372036854775806, "노출 순서는 9223372036854775806 이하만 가능합니다")
+            .min(1, "표출 순서는 1 이상만 가능합니다")
+            .max(9223372036854775806, "표출 순서는 9223372036854775806 이하만 가능합니다")
     ),
 
     title: z.string().min(1, '제목은 필수 입력 항목입니다').max(300, '제목은 1 ~ 300자 이하만 가능합니다'),
@@ -103,6 +110,13 @@ export const UpdatePopupSchema = z.object({
         .string()
         .min(1, '사용여부는 필수 입력 항목입니다')
         .regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
+
+    url: z.string({
+        invalid_type_error: "링크는 필수 입력 항목입니다",
+        required_error: "링크는 필수 입력 항목입니다"
+    })
+        .min(1, "링크는 필수 입력 항목입니다")
+        .max(300, "링크는 1 ~ 300자 이하만 가능합니다"),
 
     file: z.custom<File | string>((val) => {
         return val !== null && val !== undefined;
