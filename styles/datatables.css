@@ -160,7 +160,9 @@ table tr .mantine-Checkbox-root {
 
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root {
     height: 2rem;
-    width: 2rem;
+    min-width: 2rem;
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
     border: 1px solid var(--mantine-color-gray-3);
     background-color: var(--mantine-color-white);
     color: var(--mantine-color-text);
