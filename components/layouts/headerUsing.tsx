@@ -45,7 +45,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
     const loginIdUser = JSON.parse(localStorage.getItem('user') || '{}').username;
     const [user, setUser] = useState<UserInfoDetail>();
 
-    const { postUserInfoDetail } = useApiPortals();
+    const { postUserInfoDetail,postRefreshToken } = useApiPortals();
 
     const fetchUserInfo = async () => {
         const response = await postUserInfoDetail({ loginId: loginIdUser });
@@ -63,9 +63,24 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
         }
     }, [activeMenuName, breadcrumbs]);
 
+    const refreshToken = async () => {
+        try{
+            await postRefreshToken();
+        }catch(error){
+            console.log('error', error);
+        }
+    }
+
     useEffect(() => {
+        refreshToken();
+        let count = 0;
         const interval = setInterval(() => {
+            count++;
             setTimeSpent((prevTime) => prevTime + 1);
+            if (count % 100 === 0) {
+                console.log('refresh token');
+                refreshToken();
+            }
         }, 1000);
 
         return () => clearInterval(interval);

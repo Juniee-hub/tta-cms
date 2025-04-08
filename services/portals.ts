@@ -839,7 +839,16 @@ export const useApiPortals = () => {
         const url = `/api/v1/portal/cms/codes/update-code-display-order`
         return postData<any>(url, data);
     };
-    
+
+ //refeshToken
+ const postRefreshToken = async () => {
+    const url = "/api/v1/portal/cms/users/refresh-token"
+    return await postData<{
+      token: string;
+      isRefresh: "Y" | "N";
+      message: string;
+    }>(url, {});
+  }    
     return {
         postBanners,
         postBanner,
@@ -962,5 +971,6 @@ export const useApiPortals = () => {
         postUpdateCode,
         postDeleteCode,
         postUpdateCodeDisplayOrder,
+        postRefreshToken,
     };
 };
