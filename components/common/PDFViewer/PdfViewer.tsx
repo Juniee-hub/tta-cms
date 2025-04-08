@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/ResizableDraggableDialog";
 import IconX from "@/components/icon/icon-x";
 
-declare const WebViewer: any; // 더 구체적인 타입을 사용할 수도 있습니다
+declare const WebViewer: any;
 
 interface PdfViewerProps {
   open: boolean;
@@ -89,12 +89,10 @@ export function PdfViewer({
   useEffect(() => {
     if(webViewerRef.current){
       WebViewer({
-        path: '/lib', // path to the PDF.js Express'lib' folder on your server
+        path: '/lib',
         licenseKey: `${process.env.NEXT_PUBLIC_PDF_EXPRESS_VIEWER_KEYS}`,
         initialDoc: pdfBlobUrl,
-        // initialDoc: '/path/to/my/file.pdf',  // You can also use documents on your server
       }, webViewerRef.current).then((instance: any) => {
-        // Hide specific buttons or elements from the toolbar
         instance.UI.disableElements([
           'downloadButton',
           'printButton',

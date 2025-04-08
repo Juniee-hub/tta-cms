@@ -165,12 +165,6 @@ const ResizableDraggableDialogContent = React.forwardRef<
     const handleMouseUp = () => {
       if (resizing && tempSize) {
         setSize(tempSize);
-        if (resizing.includes('n')) {
-          setPosition(prev => ({ 
-            ...prev, 
-            y: prev.y + (initialPos.y - dragStart.y) 
-          }));
-        }
       }
       setIsDragging(false);
       setResizing(null);
