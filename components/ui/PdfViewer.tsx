@@ -80,6 +80,7 @@ export function PdfViewer({
         // initialDoc: '/path/to/my/file.pdf',  // You can also use documents on your server
       }, webViewerRef.current).then((instance: any) => {
         // Hide specific buttons or elements from the toolbar
+        instance.UI.setLanguage('ko');
         instance.UI.disableElements([
           'downloadButton',
           'printButton',

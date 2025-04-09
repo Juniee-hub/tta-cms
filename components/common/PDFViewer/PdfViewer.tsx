@@ -93,6 +93,7 @@ export function PdfViewer({
         licenseKey: `${process.env.NEXT_PUBLIC_PDF_EXPRESS_VIEWER_KEYS}`,
         initialDoc: pdfBlobUrl,
       }, webViewerRef.current).then((instance: any) => {
+        instance.UI.setLanguage('ko');
         instance.UI.disableElements([
           'downloadButton',
           'printButton',
