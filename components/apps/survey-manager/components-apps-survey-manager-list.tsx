@@ -72,6 +72,7 @@ const SurveyManager = () => {
         postUpdateSurvey,
         postCreateSurvey,
         getSurveyCategory,
+        getSurveyStatistic,
         postCreateSurveyDetail,
         postUpdateSurveyDetail,
         getSurveyQuestionOptions,
@@ -629,6 +630,29 @@ const SurveyManager = () => {
         }
     };
 
+    const handleDownloadSurveyStatistic = async (row: SurveysItem) => {
+        setIsLoading(true);
+        try {
+            const csvResponse = await getSurveyStatistic(row.surveyId);
+            const csvData = csvResponse.blob;
+            let fileName = csvResponse.fileName;
+            if (!fileName) {
+                fileName = `설문조사 통계 데이터_${row.surveyName}.csv`;
+            }
+            const blob = new Blob([csvData], { type: 'application/octet-stream' });
+            
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = fileName;
+            link.click();
+            window.URL.revokeObjectURL(link.href);
+            
+        } catch (error) {
+            console.log('Error get survey statistic:', error);
+        }
+        setIsLoading(false);
+    };
+
     useEffect(() => {
         fetchSurveyData(page);
     }, [page]);
@@ -719,8 +743,8 @@ const SurveyManager = () => {
             accessor: 'download',
             title: '통계 데이터',
             width: 200,
-            render: () => (
-                <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => tempToolTip()}>
+            render: (row: SurveysItem) => (
+                <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => handleDownloadSurveyStatistic(row)}>
                     다운로드
                 </button>
             ),

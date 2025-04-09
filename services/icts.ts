@@ -445,6 +445,11 @@ export const useApiPortals = () => {
         return postData<SurveyCategory>('/api/v1/strategy/cms/surveys/get-category-drop-down', request);
     };
 
+    const getSurveyStatistic = async (surveyId: number): Promise<CsvResponse> => {
+        const url = `/api/v1/strategy/cms/surveys/get-survey-statistic/${surveyId}`;
+        return getCSVData<CsvResponse>(url);
+    };
+
     const postDeleteSurvey = async (request: DeleteSurveyRequest): Promise<any> => {
         return postData<any>('/api/v1/strategy/cms/surveys/delete-survey', request);
     };
@@ -721,6 +726,7 @@ export const useApiPortals = () => {
         getSurveys,
         getSurvey,
         getSurveyCategory,
+        getSurveyStatistic,
         postDeleteSurvey,
         postUpdateSurvey,
         postCreateSurvey,
