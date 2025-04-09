@@ -551,8 +551,9 @@ export const useApiPortals = () => {
     };
 
     //postUserInfos
-    const postUserInfosAll = async (data: GetUserInfosRequest): Promise<GetUserInfosResponse> => {
-        return postData<GetUserInfosResponse>('/api/v1/portal/cms/users/get-user-infos', data);
+    const postUserInfosAll = async (data: GetUserInfosRequest, page = 0, size = 20): Promise<GetUserInfosResponse> => {
+        const url = `/api/v1/portal/cms/users/get-user-infos?page=${page}&size=${size}`;
+        return postData<GetUserInfosResponse>(url, data);
     };
 
     //postUserInfoDetail

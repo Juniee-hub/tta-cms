@@ -150,7 +150,7 @@ const TTAStaffManagerListTable = () => {
     }, [page]);
 
     useEffect(() => {
-        fetchUserData(currentPageFlagN);
+        handleOpenListNone();
     }, [currentPageFlagN]);
 
     const handleOpenListNone = async () => {
@@ -161,10 +161,10 @@ const TTAStaffManagerListTable = () => {
         };
         
         try {
-            const response = await postUserInfosAll(requestData);
+            const response = await postUserInfosAll(requestData, currentPageFlagN - 1, pageSize);
             setUsersFlagN(response.content);
             setTotalRecordsFlagN(response.totalElements);
-            setCurrentPageFlagN(1);
+            // setCurrentPageFlagN(1);
             setRegisterModal(true);
         } catch (error) {
             console.log(error);
