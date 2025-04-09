@@ -156,8 +156,7 @@ const ComponentsTab3 = () => {
                 fileName = `${fusionServiceName} 융합서비스 키워드 목록.csv`;
             }
 
-            // Blob 생성
-            const blob = new Blob([csvData], { type: 'text/csv' });
+            const blob = new Blob([csvData], { type: 'application/octet-stream' });
 
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);

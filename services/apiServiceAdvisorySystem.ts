@@ -175,7 +175,7 @@ export const useApi = () => {
     }
   };
 
-  const getBlobData = async <T>(
+  const getCSVData = async <T>(
     url: string,
   ): Promise<{ blob: Blob; fileName: string }> => {
     try {
@@ -204,8 +204,10 @@ export const useApi = () => {
             fileName = decodeURIComponent(fileName);
         }
 
-        const blob = new Blob([response.data], { 
-            type: 'text/csv;charset=utf-8'
+        // UTF-8 BOM 추가 (0xEF, 0xBB, 0xBF)
+        const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+        const blob = new Blob([bom, response.data], { 
+            type: 'application/octet-stream'
         });
 
         return { blob, fileName };
@@ -253,6 +255,6 @@ export const useApi = () => {
     postDataBlob,
     getBlobFile,
     postBlobData,
-    getBlobData
+    getCSVData
   };
 };

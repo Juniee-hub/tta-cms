@@ -326,37 +326,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
     }
 
     // 차트 다운로드 핸들러 추가
-    const handleChartDownload = (chartId: string, stats: StatisticsStat[], title: string) => {
-        // CSV 다운로드
-        const handleCSV = () => {
-            const csvRows = [
-                ['조회일', '다운로드 수'],
-                ...stats.map(stat => [stat.date, stat.count])
-            ];
-            const csv = csvRows.map(row => row.join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.csv`;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        };
-
-        // SVG 다운로드
-        const handleSVG = () => {
-            const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
-            if (chartElement) {
-                const svgData = new XMLSerializer().serializeToString(chartElement);
-                const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = `${title}_${SearchStartDate.toISOString().split('T')[0]}_${SearchEndDate.toISOString().split('T')[0]} 통계.svg`;
-                link.click();
-                URL.revokeObjectURL(link.href);
-            }
-        };
-
-        // PNG 다운로드
+    const handleChartDownload = (chartId: string, title: string) => {
         const handlePNG = () => {
             setIsLoading(true);
             try {
@@ -387,7 +357,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
             setIsLoading(false);
         };
 
-        return { handleCSV, handleSVG, handlePNG };
+        return { handlePNG };
     };
 
     return (
@@ -436,7 +406,7 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily',
                                             />
 
                                             <SecondaryFormButton 
-                                                onClick={() => handleChartDownload(`chart_${type}`, Stats, typeTitle).handlePNG()} 
+                                                onClick={() => handleChartDownload(`chart_${type}`, typeTitle).handlePNG()} 
                                                 text="이미지 다운로드" 
                                             />
                                         </div>

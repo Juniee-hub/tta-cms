@@ -290,7 +290,7 @@ const ComponentsDashboardSales = () => {
 
     const downloadCsv = (res: {blob: Blob, fileName: string}, fileName: string) => {
         try {
-            const blob = new Blob([res.blob], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob([res.blob], { type: 'application/octet-stream' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = res.fileName || `${fileName} 현황 (${new Date().toISOString().split('T')[0].replaceAll("-", "")}).csv`;

@@ -161,8 +161,11 @@ export const useApi = () => {
             // URL 디코딩
             fileName = decodeURIComponent(fileName);
         }
-        const blob = new Blob([response.data], { 
-            type: 'text/csv;charset=utf-8'
+
+        // UTF-8 BOM 추가 (0xEF, 0xBB, 0xBF)
+        const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+        const blob = new Blob([bom, response.data], { 
+            type: 'application/octet-stream'
         });
 
         return { blob, fileName };
@@ -188,8 +191,11 @@ export const useApi = () => {
                 fileName = decodeURIComponent(matches[1].replace(/"/g, ''));
             }
         }
-        const blob = new Blob([response.data], { 
-            type: 'text/csv;charset=utf-8'
+
+        // UTF-8 BOM 추가 (0xEF, 0xBB, 0xBF)
+        const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+        const blob = new Blob([bom, response.data], { 
+            type: 'application/octet-stream'
         });
 
         return { blob, fileName };

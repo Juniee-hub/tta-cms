@@ -50,7 +50,8 @@ export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloa
         if (fileName) {
             setIsLoading(true);
             try {
-                const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+                const blob = new Blob([response], { type: 'application/octet-stream' });
+
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
                 link.download = fileName;
@@ -99,7 +100,7 @@ export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvPr
         if (fileName) {
             setIsLoading(true);
             try {
-                const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+                const blob = new Blob([response], { type: 'application/octet-stream' });
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
                 link.download = fileName;
@@ -150,7 +151,7 @@ export const LineCsvDownloader = ({ title, upCodeId, startYear, endYear }: LineD
         if (fileName) {
             setIsLoading(true);
             try {
-                const blob = new Blob([response], { type: 'text/csv;charset=utf-8;' });
+                const blob = new Blob([response], { type: 'application/octet-stream' });
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
                 link.download = fileName;

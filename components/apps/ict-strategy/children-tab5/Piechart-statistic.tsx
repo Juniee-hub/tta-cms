@@ -34,16 +34,12 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
         
         if (task === 'userActivity') {
             date = today.toISOString().split('T')[0].replace(/-/g, '')
-            // date = "20250225"
         } else if (task === 'dataReport') {
             date = today.toISOString().split('T')[0].replace(/-/g, '')
-            // date = "20250225"
         } else if (task === 'visitorAffiliation') {
             date = today.toISOString().split('T')[0]
-            // date = "2025-02-25"
         } else if (task === 'purpose') {
             date = today.toISOString().split('T')[0]
-            // date = "2025-02-25"
         }
 
         const request = {
@@ -153,43 +149,6 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
     // 고유한 차트 ID 추가
     const chartId = `pieChart-${task}`;
 
-    // 다운로드 핸들러 함수들 추가
-    const handleCSVDownload = () => {
-        const csvData = StatisticData.map(item => {
-            return {
-                label: task === 'visitorAffiliation' ? item.affiliation : 
-                       task === 'purpose' ? item.purpose : 
-                       item.label,
-                count: item.count
-            };
-        });
-        
-        const csv = [
-            ['항목', '건수'],
-            ...csvData.map(row => [row.label, row.count])
-        ].map(row => row.join(',')).join('\n');
-
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `${title}_${useType}_${today.toISOString().split('T')[0]}.csv`;
-        link.click();
-        URL.revokeObjectURL(link.href);
-    };
-
-    const handleSVGDownload = () => {
-        const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
-        if (chartElement) {
-            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
-            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(svgBlob);
-            link.download = `${title}_${useType}_${today.toISOString().split('T')[0]}.svg`;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        }
-    };
-
     const handlePNGDownload = () => {
         setIsLoading(true);
         try {
@@ -280,7 +239,6 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
                                 />
                                 <div className="mt-4 flex justify-center gap-2">
                                     <PieChartCsvDownloader title={title} useType={useType} today={today.toISOString().split('T')[0]} />
-                                    {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
                                     <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                                 </div>
                             </div>

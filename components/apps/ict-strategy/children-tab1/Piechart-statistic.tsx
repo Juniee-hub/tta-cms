@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
 import ReactApexChart from 'react-apexcharts';
-import ApexCharts from 'apexcharts';
-
 import { useApiPortals } from '@/services/icts';
 import { DataReport, Purpose, UserActivity, VisitorAffiliation } from '@/types/icts/types';
 import { FIXED_COLORS } from '@/components/common/color/color';
@@ -153,45 +151,6 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
         }
     }
 
-    // 다운로드 핸들러 함수들 수정
-    const handleCSVDownload = () => {
-        const chartElement = document.querySelector(`#${chartId}`);
-        if (chartElement) {
-            const chart = new ApexCharts(chartElement, pieChart.options);
-            const csvData = StatisticData.map(item => {
-                return {
-                    label: task === 'visitorAffiliation' ? item.affiliation : 
-                           task === 'purpose' ? item.purpose : 
-                           item.label,
-                    count: item.count
-                };
-            });
-            
-            const csv = [
-                ['항목', '건수'],
-                ...csvData.map(row => [row.label, row.count])
-            ].map(row => row.join(',')).join('\n');
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `${title}_${useType}.csv`;
-            link.click();
-        }
-    };
-
-    const handleSVGDownload = () => {
-        const chartElement = document.querySelector(`#${chartId} .apexcharts-svg`);
-        if (chartElement) {
-            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
-            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(svgBlob);
-            link.download = `${title}_${useType}.svg`;
-            link.click();
-        }
-    };
-
     const handlePNGDownload = () => {
         setIsLoading(true);
 
@@ -295,7 +254,6 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                 </div>
                 <div className="mt-4 flex justify-center gap-2">
                     <PieChartCsvDownloader title={title} useType={useType} today={today.toISOString().split('T')[0]} />
-                    {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
                     <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                 </div>
             </div>

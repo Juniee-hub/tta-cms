@@ -579,8 +579,7 @@ const ComponentsTab2 = () => {
                 fileName = `${row.original.fileName}`;
             }
 
-            // Blob 생성
-            const blob = new Blob([csvData], { type: 'text/csv' });
+            const blob = new Blob([csvData], { type: 'application/octet-stream' });
 
             // 다운로드 링크 생성
             const link = document.createElement('a');

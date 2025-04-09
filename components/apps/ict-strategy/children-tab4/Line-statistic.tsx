@@ -2,7 +2,6 @@ import { IRootState } from '@/store';
 import { useEffect, useState, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { useSelector } from 'react-redux';
-import { GetStandardStructureDataDashboardResponse } from '@/types/icts/types';
 import { useApiPortals } from '@/services/icts';
 import { LINE_CHART_OPTIONS } from '@/components/common/graph/line-chart-option';
 import { SecondaryFormButton } from '@/components/common/button/form';
@@ -91,13 +90,6 @@ const Tab4LineChart = () => {
             series,
             options: {
                 ...LINE_CHART_OPTIONS(stats, 'dashboard_monthly', '').options,
-                // xaxis: {
-                //     categories: stats.map(stat => stat.date),
-                //     tickPlacement: 'on', // 라벨을 데이터 포인트 중앙에 배치
-                    // labels: {
-                    //     offsetX: -10, // 왼쪽으로 약간 이동시켜 중앙 정렬 느낌 강화
-                    // },
-                // },
                 legend: {
                     show: true,
                     position: 'top',
@@ -107,40 +99,6 @@ const Tab4LineChart = () => {
         };
     }, [stats]);
         
-    // CSV 다운로드 핸들러
-    const handleCSVDownload = () => {
-        if (!stats.length) return;
-        
-        const techTypes = Object.keys(stats[0]).filter(key => key !== 'date');
-        const csvRows = [
-            ['연도/분야', ...techTypes], // 헤더
-            ...stats.map(stat => [
-                stat.date,
-                ...techTypes.map(tech => stat[tech])
-            ])
-        ];
-        
-        const csv = csvRows.map(row => row.join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `ICT_표준데이터_증감추이_${startYear}-${endYear}.csv`;
-        link.click();
-    };
-
-    // SVG 다운로드 핸들러
-    const handleSVGDownload = () => {
-        const chartElement = document.querySelector('#lineChart .apexcharts-svg');
-        if (chartElement) {
-            const svgData = new XMLSerializer().serializeToString(chartElement as Node);
-            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(svgBlob);
-            link.download = `ICT_표준데이터_증감추이_${startYear}-${endYear}.svg`;
-            link.click();
-        }
-    };
-
     // PNG 다운로드 핸들러
     const handlePNGDownload = () => {
         setIsLoading(true);
@@ -241,7 +199,6 @@ const Tab4LineChart = () => {
                     )}
                     <div className="mt-4 flex justify-center gap-2">
                         <LineCsvDownloader title="표준데이터 증감 추이" upCodeId={112} startYear={startYear} endYear={endYear} />
-                        {/* <SecondaryFormButton type="button" text="SVG 다운로드" onClick={handleSVGDownload} /> */}
                         <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                     </div>
                 </div>

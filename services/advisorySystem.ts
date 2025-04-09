@@ -228,7 +228,7 @@ interface BlobResponse {
 }
 
 export const useApiAdvisorySystem = () => {
-    const { postData, getImageFile, postBlobData, getBlobData } = useApi();
+    const { postData, getImageFile, postBlobData, getCSVData } = useApi();
 
     // 회원관리-기업
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
@@ -524,18 +524,18 @@ export const useApiAdvisorySystem = () => {
 
     const getDownloadCnsutExpertsRsltFile = async (fileid: number): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download/${fileid}`;
-        return getBlobData<BlobResponse>(url);
+        return getCSVData<BlobResponse>(url);
     };
 
     const getDownloadCnsutExpertsCertificationFile = async (fileid: number): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/file/expert/download/${fileid}`;
-        return getBlobData<BlobResponse>(url);
+        return getCSVData<BlobResponse>(url);
     };
 
 
     const getDownloadCnsutExpertsCompanyFile = async (fileid: number): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/file/company/download/${fileid}`;
-        return getBlobData<BlobResponse>(url);
+        return getCSVData<BlobResponse>(url);
     };
 
     const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<BlobResponse> => {
@@ -612,7 +612,7 @@ export const useApiAdvisorySystem = () => {
 
     const postDownloadSurvey = async (scheduleId: number): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/download-survey/${scheduleId}`;
-        return getBlobData<BlobResponse>(url);
+        return getCSVData<BlobResponse>(url);
     };
 
 
