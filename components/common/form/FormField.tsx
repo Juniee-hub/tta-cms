@@ -739,33 +739,35 @@ export const FormField = {
                         {files.length === 0 && <ErrorMessage message={error} />}
                     </div>
                 </div>
-                <div className={`mb-4 items-start justify-start gap-4 sm:flex ${className}`}>
-                    {/* <div className={`${minWidth} shrink-0 md:pt-2`}></div> */}
-                    <div className={`${minWidth} font-semibold shrink-0 md:pt-2`}></div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {files.length > 0 &&
-                            !showFileName &&
-                            files.map((file: any, index: number) => (
-                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                    {/* {getFileIcon(file.fileName || file.name || file.imageName)} */}
-                                    <IconSelector filename={file.fileName || file.name || file.imageName} className="!mx-auto" height={16} width={16} />
-                                    <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
-                                        {file.fileName || file.name || file.imageName}
-                                    </span>
-                                    {!readOnly &&
-                                        ((file.fileId || file.imageApi || file.mgnFileId) && handleSetFileDeleteIds ? (
-                                            <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId ? file.fileId : file.imageApi ? file.imageApi.split('/').pop() : file.mgnFileId)} className="text-red-500 hover:text-red-700">
-                                                <IconX className="!h-4 !w-4" />
-                                            </button>
-                                        ) : (
-                                            <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
-                                                <IconX className="!h-4 !w-4" />
-                                            </button>
-                                        ))}
-                                </div>
-                            ))}
+                {files.length > 0 && (
+                    <div className={`mb-4 items-start justify-start gap-4 sm:flex ${className}`}>
+                        {/* <div className={`${minWidth} shrink-0 md:pt-2`}></div> */}
+                        <div className={`${minWidth} font-semibold shrink-0 md:pt-2`}></div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {files.length > 0 &&
+                                !showFileName &&
+                                files.map((file: any, index: number) => (
+                                    <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                        {/* {getFileIcon(file.fileName || file.name || file.imageName)} */}
+                                        <IconSelector filename={file.fileName || file.name || file.imageName} className="!mx-auto" height={16} width={16} />
+                                        <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
+                                            {file.fileName || file.name || file.imageName}
+                                        </span>
+                                        {!readOnly &&
+                                            ((file.fileId || file.imageApi || file.mgnFileId) && handleSetFileDeleteIds ? (
+                                                <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId ? file.fileId : file.imageApi ? file.imageApi.split('/').pop() : file.mgnFileId)} className="text-red-500 hover:text-red-700">
+                                                    <IconX className="!h-4 !w-4" />
+                                                </button>
+                                            ) : (
+                                                <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
+                                                    <IconX className="!h-4 !w-4" />
+                                                </button>
+                                            ))}
+                                    </div>
+                                ))}
+                        </div>
                     </div>
-                </div>
+                )}
             </>
         );
     },

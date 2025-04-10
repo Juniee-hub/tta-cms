@@ -171,20 +171,22 @@ const DataRoomForm = ({
                                         count={!readOnly}
                                     />
 
-                                    <FormField.Radio
-                                        label="표출 여부"
-                                        name="potShowFlag"
-                                        options={[
-                                            { label: '표출', value: 'Y' },
-                                            { label: '미표출', value: 'N' },
-                                        ]}
-                                        value={formData.potShowFlag}
-                                        onChange={(value) => setFormData((prev: any) => ({ 
-                                            ...prev, 
-                                            potShowFlag: value 
-                                        }))}
-                                        required={true}
-                                    />
+                                    {showPotShowFlag && (
+                                        <FormField.Radio
+                                            label="표출 여부"
+                                            name="potShowFlag"
+                                            options={[
+                                                { label: '표출', value: 'Y' },
+                                                { label: '미표출', value: 'N' },
+                                            ]}
+                                            value={formData.potShowFlag}
+                                            onChange={(value) => setFormData((prev: any) => ({ 
+                                                ...prev, 
+                                                potShowFlag: value 
+                                            }))}
+                                            required={true}
+                                        />
+                                    )}
 
                                     <FormField.WebEditor
                                         label="내용"
@@ -218,6 +220,9 @@ const DataRoomForm = ({
                                             files={imageFiles || []}
                                             setFiles={setImageFiles || (() => {})}
                                             readOnly={readOnly}
+                                            activeDeleteFile={activeDeleteFile}
+                                            setActiveDeleteFile={setActiveDeleteFile}
+                                            handleSetFileDeleteIds={handleSetFileDeleteIds}
                                             // required={!ForOnlyPotShowFlag}
                                         />
                                     )}

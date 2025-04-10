@@ -118,6 +118,7 @@ const DataRoomListTable = () => {
     const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
     const [imageFiles, setImageFiles] = useState<File[]>([]);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
 
     const { postGetDataRoom, postGetRepositoryLink, postUpdateRepositoryLink, postGetDataRoomDetail, postGetCodeInfos, postCreateRepository, postUpdateRepository, postDeleteRepository } = useApiAdvisorySystem();
 
@@ -447,6 +448,57 @@ const DataRoomListTable = () => {
         }
     };
 
+    const handleSetFileDeleteIds = (fileId: number) => {
+        console.log('fileId', fileId);
+        
+        // 파일 ID를 deleteFileIds 배열에 추가
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        
+        // 파일 ID에 해당하는 파일을 UI에서 제거
+        // 첨부파일 필터링
+        const updatedAttachedFiles = attachedFiles.filter((file: any) => {
+            // fileId가 있는 경우 fileId로 비교
+            if (file.fileId) {
+                return file.fileId !== fileId;
+            }
+            // imageApi가 있는 경우 imageApi의 마지막 부분과 비교
+            if (file.imageApi) {
+                const imageApiId = file.imageApi.split('/').pop();
+                return imageApiId !== fileId.toString();
+            }
+            // mgnFileId가 있는 경우 mgnFileId로 비교
+            if (file.mgnFileId) {
+                return file.mgnFileId !== fileId;
+            }
+            // 위 조건에 해당하지 않으면 유지
+            return true;
+        });
+        setAttachedFiles(updatedAttachedFiles);
+        
+        // 이미지 파일 필터링
+        const updatedImageFiles = imageFiles.filter((file: any) => {
+            // fileId가 있는 경우 fileId로 비교
+            if (file.fileId) {
+                return file.fileId !== fileId;
+            }
+            // imageApi가 있는 경우 imageApi의 마지막 부분과 비교
+            if (file.imageApi) {
+                const imageApiId = file.imageApi.split('/').pop();
+                return imageApiId !== fileId.toString();
+            }
+            // mgnFileId가 있는 경우 mgnFileId로 비교
+            if (file.mgnFileId) {
+                return file.mgnFileId !== fileId;
+            }
+            // 위 조건에 해당하지 않으면 유지
+            return true;
+        });
+        setImageFiles(updatedImageFiles);
+        
+        // files 상태 업데이트 (첨부파일과 이미지 파일 모두 포함)
+        setFiles([...updatedAttachedFiles, ...updatedImageFiles]);
+    };
+
     const handleResetForm = () => {
         setModal(false);
         setFormData({
@@ -721,7 +773,7 @@ const DataRoomListTable = () => {
             </div>
 
             <DataRoomForm
-                title="자료실 등록"
+                title=""
                 modal={modal}
                 formData={formData}
                 setFormData={setFormData}
@@ -734,6 +786,12 @@ const DataRoomListTable = () => {
                 setFiles={setAttachedFiles}
                 imageFiles={imageFiles}
                 setImageFiles={setImageFiles}
+
+                // 삭제 파일 처리
+                activeDeleteFile={activeDeleteFile}
+                setActiveDeleteFile={setActiveDeleteFile}
+                handleSetFileDeleteIds={handleSetFileDeleteIds}
+
                 showMainCategory={true}
                 showSubCategory={true}
                 mainCodeInfos={mainCodeInfos}

@@ -463,6 +463,12 @@ const MainBannerListTable = () => {
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
         {
+            accessor: 'activeFlag',
+            title: '표출 여부',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'imageUrl',
             width: 200,
             title: '이미지',
