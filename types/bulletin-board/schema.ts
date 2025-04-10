@@ -18,8 +18,8 @@ const fileInstanceSchema = z.custom<File>((val) => val instanceof File, { messag
 
 // Define a schema for stored file objects (existing files with fileId and fileName)
 const storedFileSchema = z.object({
-    fileId: z.number().positive('fileId는 필수 입력 항목입니다'),
-    fileName: z.string().min(1, 'fileName는 필수 입력 항목입니다'),
+    fileId: z.number().positive('fileId는 필수 입력 항목입니다.'),
+    fileName: z.string().min(1, 'fileName는 필수 입력 항목입니다.'),
 });
 
 //#region 등록 - 공지사항
@@ -96,25 +96,25 @@ export const FaqFormSchema = z.object({
 
     title: z
         .string({
-            required_error: 'FAQ 제목은 필수 입력 항목입니다',
+            required_error: '질문은 필수 입력 항목입니다.',
         })
-        .min(1, { message: 'FAQ 제목은 필수 입력 항목입니다' })
-        .max(300, { message: 'FAQ 제목은 300자 이하만 가능합니다' })
-        .refine(oracleMaxLength(300), { message: 'FAQ 제목은 300자 이하만 가능합니다' })
-        .describe('제목'),
+        .min(1, { message: '질문은 필수 입력 항목입니다.' })
+        .max(300, { message: '질문은 300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(300), { message: '질문은 300자 이하만 가능합니다' })
+        .describe('Q 내용'),
 
     question: z
         .string({
-            required_error: 'FAQ 내용을 입력해주세요',
+            required_error: '질문은 필수 입력 항목입니다.',
         })
-        .min(1, { message: 'FAQ 내용을 입력해주세요' })
+        .min(1, { message: '질문은 필수 입력 항목입니다.' })
         .describe('Q 내용'),
 
     answer: z
         .string({
-            required_error: 'FAQ 답변 내용을 입력해주세요.',
+            required_error: '답변은 필수 입력 항목입니다.',
         })
-        .min(1, { message: 'FAQ 답변 내용을 입력해주세요.' })
+        .min(1, { message: '답변은 필수 입력 항목입니다.' })
         .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
         .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
         .describe('A 내용'),
@@ -129,22 +129,22 @@ export const FaqUpdateFormSchema = z.object({
         .string({
             required_error: '제목을 입력해주세요',
         })
-        .min(1, { message: 'FAQ 제목은 필수 입력 항목입니다' })
-        .max(300, { message: 'FAQ 제목은 300자 이하만 가능합니다' })
-        .refine(oracleMaxLength(300), { message: 'FAQ 제목은 300자 이하만 가능합니다' })
+        .min(1, { message: '질문은 필수 입력 항목입니다.' })
+        .max(300, { message: '질문은 300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(300), { message: '질문은 300자 이하만 가능합니다' })
         .describe('제목'),
     createdDate: z.string().describe('등록일').optional(),
     updatedDate: z.string().describe('수정일').optional(),
     creator: z.string().describe('작성자 ID').optional(),
     creatorNm: z.string().describe('작성자명').optional(),
     faqClass: z.number({ required_error: '구분을 선택해주세요' }).min(1, { message: '구분을 선택해주세요' }).describe('faqClass'),
-    question: z.string().min(1, { message: 'FAQ 내용을 입력해주세요' }).describe('Q 내용'),
+    question: z.string().min(1, { message: '질문은 필수 입력 항목입니다.' }).describe('Q 내용'),
 
     answer: z
         .string({
-            required_error: 'FAQ 답변 내용을 입력해주세요.',
+            required_error: '답변은 필수 입력 항목입니다.',
         })
-        .min(1, { message: 'FAQ 답변 내용을 입력해주세요.' })
+        .min(1, { message: '답변은 필수 입력 항목입니다.' })
         .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
         .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
         .describe('A 내용'),

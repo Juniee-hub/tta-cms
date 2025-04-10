@@ -390,7 +390,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
         },
         {
             accessor: 'title',
-            title: <div className='text-center'>제목</div>,
+            title: <div className='text-center'>질문</div>,
             sortable: false,
             width: 350,
             textAlign: 'left',
@@ -519,22 +519,6 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             disabled={siteCodeId !== 2}
                                         />
 
-                                        <FormField.Input
-                                            label="제목"
-                                            name="title"
-                                            value={formData.title || ''}
-                                            onChange={(e) => {
-                                                setValue('title', e.target.value);
-                                                setFormData({ ...formData, title: e.target.value });
-                                            }}
-                                            required={siteCodeId === 2}
-                                            error={errors.title?.message}
-                                            maxLength={300}
-                                            disabled={siteCodeId !== 2}
-                                            readOnly={siteCodeId !== 2}
-                                            count={siteCodeId === 2}
-                                        />
-
                                         <FormField.Radio
                                             label="표출 여부"
                                             name="potShowFlag"
@@ -549,7 +533,24 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             required={true}
                                         />
 
-                                        {siteCodeId === 2 ? (
+                                        <FormField.TextArea
+                                            label="Q 질문"
+                                            name="title"
+                                            value={formData.title || ''}
+                                            onChange={(e) => {
+                                                setValue('title', e.target.value);
+                                                setValue('question', e.target.value);
+                                                setFormData({ ...formData, title: e.target.value, content: e.target.value });
+                                            }}
+                                            required={siteCodeId === 2}
+                                            error={errors.title?.message}
+                                            maxLength={300}
+                                            // disabled={siteCodeId !== 2}
+                                            readOnly={siteCodeId !== 2}
+                                            count={siteCodeId === 2}
+                                        />
+
+                                        {/* {siteCodeId === 2 ? (
                                             <FormField.TextArea
                                                 label="Q 질문"
                                                 name="question"
@@ -575,7 +576,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                                 required={siteCodeId === 2}
                                                 readOnly={siteCodeId !== 2}
                                             />
-                                        )}
+                                        )} */}
 
                                         <FormField.WebEditor
                                             label="A 답변"

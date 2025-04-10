@@ -270,7 +270,7 @@ const FAQListTable = () => {
         },
         {
             accessor: 'title',
-            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            title: <div style={{ textAlign: 'center' }}>질문</div>,
             width: 350,
             textAlign: 'left',
             render: (row) => (
@@ -366,7 +366,7 @@ const FAQListTable = () => {
                                         <ModalTitle title={isEdit ? `FAQ 수정` : 'FAQ 등록'} />
                                         <form onSubmit={onSubmit}>
                                             <FormField.Input
-                                                label="제목"
+                                                label="Q 질문"
                                                 id="title"
                                                 value={formData.title}
                                                 maxLength={300}
@@ -374,6 +374,7 @@ const FAQListTable = () => {
                                                     setFormData({ ...formData, title: e.target.value });
                                                     setValue('title', e.target.value);
                                                 }}
+                                                required
                                                 error={errors.title?.message}
                                             />
 
@@ -396,10 +397,11 @@ const FAQListTable = () => {
                                                 }}
                                                 disabled
                                                 readOnly
+                                                required
                                             />
 
                                             <FormField.WebEditor
-                                                label="내용"
+                                                label="A 답변"
                                                 id="content"
                                                 site="cnsut"
                                                 value={formData.content || ''}
@@ -407,6 +409,7 @@ const FAQListTable = () => {
                                                     id: 'content',
                                                     initData: formData.content || '',
                                                 }}
+                                                required
                                                 error={errors.content?.message}
                                             />
 
