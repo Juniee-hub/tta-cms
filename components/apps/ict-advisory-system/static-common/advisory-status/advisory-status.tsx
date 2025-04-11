@@ -22,7 +22,7 @@ export const AdvisoryStatus = ( { cnsutsAppStatistics, filters }: AdvisoryStatus
                 {/* 제목 영역 */}
                 <div className="border-b bg-gray-50 p-4">
                     <div className="text-center text-xl font-bold text-primary">
-                        {filters.cnsutDate ? filters.cnsutDate : filters.cnsutYear ? filters.cnsutYear + '년' : '전체년도'} 자문 현황
+                        {filters.cnsutDate ? filters.cnsutDate : filters.cnsutYear ? filters.cnsutYear + '년' : '전체연도'} 자문 현황
                     </div>
                 </div>
 

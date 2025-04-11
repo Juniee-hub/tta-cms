@@ -756,7 +756,7 @@ export default function TreeMenu() {
                                     </div>
 
                                     <div className="mb-4 flex items-center">
-                                        <FormField.Input label="메뉴 URL" name="menuUrlForCreate" value={menuUrl || ''} onChange={(e) => setMenuUrl(e.target.value)} count={false} />
+                                        <FormField.Input label="메뉴 링크" name="menuUrlForCreate" value={menuUrl || ''} onChange={(e) => setMenuUrl(e.target.value)} count={false} />
                                     </div>
 
                                     <div className="mb-4 flex items-center">
@@ -876,7 +876,7 @@ export default function TreeMenu() {
                                             />
 
                                             <FormField.Input
-                                                label="메뉴 URL"
+                                                label="메뉴 링크"
                                                 name="menuUrlForCreate"
                                                 value={createFormData.menuUrl || ''}
                                                 onChange={(e) => setCreateFormData({ ...createFormData, menuUrl: e.target.value })}

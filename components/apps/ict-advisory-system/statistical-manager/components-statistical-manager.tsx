@@ -40,7 +40,7 @@ let startYear = 2018;
 const YEAR_OPTIONS: { value: string; label: string }[] = [];
 const MONTH_OPTIONS: { value: string; label: string }[] = [];
 const currentYear = new Date().getFullYear();
-YEAR_OPTIONS.push({ value: 'all', label: '전체년도' });
+YEAR_OPTIONS.push({ value: 'all', label: '전체연도' });
 for (let year = currentYear; year >= startYear; year--) {
     YEAR_OPTIONS.push({ value: year.toString(), label: year.toString() });
     MONTH_OPTIONS.push({ value: year.toString(), label: year.toString() });

@@ -672,7 +672,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 />
 
                                                 <FormField.Input
-                                                    label="URL"
+                                                    label="링크"
                                                     id="url"
                                                     type="text"
                                                     error={errors.url?.message}

@@ -32,8 +32,8 @@ interface RegisterFormData {
 
 const processStatusList = [
     { value: '', label: '전체' },
-    { value: '17', label: '답변완료' },
     { value: '18', label: '답변대기' },
+    { value: '17', label: '답변완료' },
 ];
 
 const qnaTypeList = [

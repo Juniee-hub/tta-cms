@@ -151,7 +151,7 @@ const PopupWindownManagerListTable = () => {
         },
         {
             accessor: 'url',
-            title: '링크URL',
+            title: '링크',
             width: 200,
             textAlign: 'center',
             render: (row) => (
@@ -162,12 +162,12 @@ const PopupWindownManagerListTable = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '게시상태',
+            title: '표출 여부',
             width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center gap-2">
-                    {row.activeFlag === 'Y' ? '게시' : '미게시'}
+                    {row.activeFlag === 'Y' ? '표출' : '미표출'}
                 </div>
             ),
         },
@@ -500,12 +500,12 @@ const PopupWindownManagerListTable = () => {
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={handleCreateClick} />}>
                     <ButtonFilter
-                        label="게시상태"
+                        label="표출 여부"
                         value={filters.activeFlag}
                         options={[
                             { label: '전체', value: '' },
-                            { label: '게시', value: 'Y' },
-                            { label: '미게시', value: 'N' },
+                            { label: '표출', value: 'Y' },
+                            { label: '미표출', value: 'N' },
                         ]}
                         onChange={(value) => {
                             setPage(1);

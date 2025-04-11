@@ -41,7 +41,7 @@ const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'compName', title: '기업명' },
     { accessor: 'content', title: '내용' },
-    { accessor: 'cnsutYear', title: '자문 진행 연도' },
+    { accessor: 'cnsutYear', title: '연도' },
 ];
 
 const cnsutYearOptions: { label: string; value: number }[] = [];
@@ -466,7 +466,7 @@ const AdvisoryCaseManagerListTable = () => {
                 <TextFilter label="기업명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="기업명 입력" onKeyPress={handleKeyPress} />
                 <TextFilter label="내용" value={filters.content} onChange={(value) => setFilters({ ...filters, content: value })} placeholder="내용 입력" onKeyPress={handleKeyPress} />
                 <TextFilter
-                    label="자문 진행 연도"
+                    label="연도"
                     value={filters.cnsutYear}
                     onChange={(value) => setFilters({ ...filters, cnsutYear: value })}
                     placeholder="연도 입력 (예: 2024)"
@@ -653,7 +653,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         />
 
                                         <FormField.Select
-                                            label="사례연도"
+                                            label="자문연도"
                                             name="cnsutYear"
                                             options={cnsutYearOptions}
                                             value={parseInt(formData.cnsutYear) ?? ''}

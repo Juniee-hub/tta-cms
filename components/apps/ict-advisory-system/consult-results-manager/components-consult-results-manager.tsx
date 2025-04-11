@@ -169,7 +169,7 @@ const AppConsultResultManagerListTable = () => {
 
     const yearCols: { accessor: string; title: string }[] = [];
     const currentYear = new Date().getFullYear();
-    yearCols.push({ accessor: '', title: '전체년도' });
+    yearCols.push({ accessor: '', title: '전체연도' });
     for (let year = currentYear; year >= 2010; year--) {
         yearCols.push({ accessor: year.toString(), title: year.toString() });
     }
@@ -1016,7 +1016,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                 <div className="grid grid-cols-1 divide-y break-keep">
                                                                                     {[
                                                                                         { label: '기업명', value: cnsutApplicationForm?.compName || '' },
-                                                                                        { label: '설립년도', value: `${cnsutApplicationForm?.estbYear || ''}년` },
+                                                                                        { label: '설립연도', value: `${cnsutApplicationForm?.estbYear || ''}년` },
                                                                                         { label: '전년도 매출액', value: cnsutApplicationForm?.salesAmountNm || '' },
                                                                                         { label: '상시종업원수', value: cnsutApplicationForm?.employeeStatusNm || '' },
                                                                                         { label: '홈페이지', value: cnsutApplicationForm?.url || '' },

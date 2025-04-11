@@ -289,7 +289,7 @@ const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>{selectedEntry?.stdDesc}</td>
                         </tr>
                         <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>표준 URL</th>
+                            <th style={{ width: '200px', minWidth: '200px' }}>표준 링크</th>
                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
                                 <Link href={selectedEntry?.url || ''} target="_blank">
                                     {selectedEntry?.url || '-'}
@@ -297,7 +297,7 @@ const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
                             </td>
                         </tr>
                         <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>제정년도</th>
+                            <th style={{ width: '200px', minWidth: '200px' }}>제정연도</th>
                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>{selectedEntry?.acceptedYear}</td>
                         </tr>
                         {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (

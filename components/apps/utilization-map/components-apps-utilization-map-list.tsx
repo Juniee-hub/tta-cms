@@ -34,7 +34,7 @@ interface UtilizationmapsRequestDTO {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'version', title: '버전' },
+    { accessor: 'version', title: '구분' },
 ];
 
 const defaultFilters = {
@@ -377,7 +377,7 @@ const UtilizationMap = () => {
         },
         {
             accessor: 'version',
-            title: '버전',
+            title: '구분',
             width: 100,
             textAlign: 'center',
         },
@@ -484,7 +484,7 @@ const UtilizationMap = () => {
                                         <form onSubmit={onSubmit}>
 
                                             <FormField.Input
-                                                label="버전"
+                                                label="구분"
                                                 id="version"
                                                 value={formData.version}
                                                 required

@@ -260,7 +260,7 @@ const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
                             </td>
                         </tr>
                         <tr>
-                            <th>제정년도</th>
+                            <th>제정연도</th>
                             <td>{selectedEntry?.acceptedYear}</td>
                         </tr>
                     </tbody>
