@@ -165,7 +165,7 @@ const TTAStaffManagerListTable = () => {
             setUsersFlagN(response.content);
             setTotalRecordsFlagN(response.totalElements);
             // setCurrentPageFlagN(1);
-            setRegisterModal(true);
+            // setRegisterModal(true);
         } catch (error) {
             console.log(error);
         }
@@ -506,7 +506,7 @@ const TTAStaffManagerListTable = () => {
     return (
         <div className="panel mt-0">
             <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleOpenListNone()} />}>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => { handleOpenListNone(); setRegisterModal(true); }} />}>
                     <SearchConditionFilter
                         searchType={filters.searchType}
                         keyword={filters.keyword}

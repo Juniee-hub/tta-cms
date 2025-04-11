@@ -1085,6 +1085,7 @@ const ConsultScheduleListTable = () => {
                                     fixedFilters.adminId = value;
                                 }}
                                 selectMinWidth="md:w-1/3"
+                                className='z-30'
                             />
 
                             <SelectFilter
@@ -1096,6 +1097,7 @@ const ConsultScheduleListTable = () => {
                                     fixedFilters.year = value;
                                 }}
                                 selectMinWidth="md:w-1/3"
+                                className='z-20'
                             />
 
                             <SelectFilter
@@ -1107,6 +1109,7 @@ const ConsultScheduleListTable = () => {
                                     fixedFilters.month = value;
                                 }}
                                 selectMinWidth="md:w-1/3"
+                                className='z-10'
                             />
                         </SearchFilter>
                     </div>

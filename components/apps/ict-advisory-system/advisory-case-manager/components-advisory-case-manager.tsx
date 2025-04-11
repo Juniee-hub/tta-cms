@@ -480,7 +480,7 @@ const AdvisoryCaseManagerListTable = () => {
                     <div key={caseItem.caseId} className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
                         {/* 표출순서 */}
                         <div className="mb-4 flex items-center justify-between border-b pb-2">
-                            <span className="ml-3 text-sm font-semibold text-gray-700">표출 순서</span>
+                            <span className="ml-3 text-base font-semibold text-gray-700">표출 순서</span>
                             <input
                                 type="number"
                                 className="w-16 rounded-md border border-gray-300 text-center focus:ring focus:ring-blue-300"

@@ -177,6 +177,7 @@ const StatisticalManagerListTable = () => {
                                 }
                             }}
                             selectMinWidth="sm:w-[220px]"
+                            className='z-20'
                         />
                     )}
 
@@ -189,6 +190,7 @@ const StatisticalManagerListTable = () => {
                                 setFilters({ ...filters, menuId: Number(value) });
                             }}
                             selectMinWidth="sm:w-[220px]"
+                            className='z-10'
                         />
                     )}
                 </StatisticsSearchFilter>
