@@ -1,7 +1,8 @@
 'use client';
-import { UpdateFormButton, ListFormButton, PreviouslyButton } from '@/components/common/button/form';
+import { UpdateFormButton, ListFormButton, PreviouslyButton, CreateFormButton } from '@/components/common/button/form';
 import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
@@ -37,13 +38,13 @@ const defaultValueSchedule = {
     startDate: '',
     endDate: '',
     summary: '',
+    link: '',
 };
 
 const defaultFilters = {
     title: '',
 };
 
-// 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
 let fixedFilters = defaultFilters;
 
 const MajorEventListTable = () => {
@@ -69,7 +70,10 @@ const MajorEventListTable = () => {
 
     const [isUpdateSiteModalOpen, setIsUpdateSiteModalOpen] = useState(false);
     const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
+    const [isCreateScheduleModalOpen, setIsCreateScheduleModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    const [isEdit, setIsEdit] = useState(false);
 
     const {
         handleSubmit,
@@ -217,20 +221,37 @@ const MajorEventListTable = () => {
     //     return schedules.filter((schedule) => schedule.title.toLowerCase().includes(keyword.toLowerCase()));
     // };
 
-    const handleOpenDetailSchedule = async (stdScheduleId: number) => {
-        setStdScheduleIdItem(stdScheduleId);
-        const requestData: StdScheduleRequest = {
-            stdScheduleId,
-        };
+    const handleOpenDetailSchedule = async (stdScheduleId: number | null) => {
+        if (stdScheduleId) {
+            setIsEdit(true);
+            setStdScheduleIdItem(stdScheduleId);
+            const requestData: StdScheduleRequest = {
+                stdScheduleId,
+            };
 
-        try {
-            const response = await postGetStdSchedule(requestData);
-            console.log('Fetched Standard Schedule:', response);
-            setFormDataSchedule(response);
-        } catch (error) {
-            console.log('Error fetching standard schedule:', error);
+            try {
+                const response = await postGetStdSchedule(requestData);
+                console.log('Fetched Standard Schedule:', response);
+                setFormDataSchedule(response);
+            } catch (error) {
+                console.log('Error fetching standard schedule:', error);
+            }
         }
+        else {
+            setIsEdit(false);
+            setFormDataSchedule(defaultValueSchedule);
+        }
+        
         setScheduleListModal(true);
+    };
+
+    const createStdSchedule = async () => {
+        setIsCreateScheduleModalOpen(false);
+        setIsLoading(true);
+        
+        
+        setScheduleListModal(false);
+        setIsLoading(false);
     };
 
     const updateStdSchedule = async () => {
@@ -467,7 +488,7 @@ const MajorEventListTable = () => {
                                     
                                     <ModalTitle title={selectedTitle}/>
 
-                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters} additionalComponent={<RegisterButton onClick={() => handleOpenDetailSchedule(null)} />} >
                                         <TextFilter
                                             label="행사명"
                                             value={filters.title}
@@ -516,14 +537,14 @@ const MajorEventListTable = () => {
 
                                     <ModalCloseButton handleCloseModal={() => setScheduleListModal(false)} />
                                     
-                                    <ModalTitle title={`주요 행사 상세`}/>
+                                    <ModalTitle title={`주요 행사 상세 ${isEdit ? '수정' : '등록'}`}/>
 
-                                    <div className="">
+                                    <form>
                                         <FormField.Input
                                             label="행사명"
                                             id="title"
                                             value={formDataSchedule.title}
-                                            readOnly
+                                            readOnly={isEdit}
                                             count={false}
                                         />
 
@@ -531,7 +552,7 @@ const MajorEventListTable = () => {
                                             label="구분"
                                             id="relatedOrg"
                                             value={formDataSchedule.siteNameEng}
-                                            readOnly
+                                            readOnly={isEdit}
                                             count={false}
                                         />
 
@@ -551,25 +572,33 @@ const MajorEventListTable = () => {
                                             required
                                         />
 
+                                        <FormField.Input
+                                            label="링크"
+                                            id="link"
+                                            value={formDataSchedule.link}
+                                            // required
+                                            count={false}
+                                        />
+
                                         <FormField.DatePickerPeriod
                                             label="행사기간"
                                             startDate={formDataSchedule.startDate}
                                             endDate={formDataSchedule.endDate}
                                             onStartDateChange={(value) => handleDateChange(value, 'startDate')}
                                             onEndDateChange={(value) => handleDateChange(value, 'endDate')}
-                                            readOnly={true}
+                                            readOnly={isEdit}
                                         />
 
                                         <FormField.TextArea
                                             label="행사내용"
                                             id="title"
                                             value={formDataSchedule.summary}
-                                            readOnly
+                                            readOnly={isEdit}
                                             maxLength={100}
                                             count={false}
                                         />
                                         
-                                    </div>
+                                    </form>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
                                         <ListFormButton
                                             text="목록"
@@ -578,7 +607,11 @@ const MajorEventListTable = () => {
                                                 // setSiteListModal(true);
                                             }}
                                         />
-                                        <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
+                                        {isEdit ? (
+                                            <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
+                                        ) : (
+                                            <CreateFormButton type="button" text="등록" onClick={() => setIsCreateScheduleModalOpen(true)} />
+                                        )}
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -592,6 +625,9 @@ const MajorEventListTable = () => {
 
             {/* 수정 확인 모달 (사이트 내 행사 출력 여부) */}
             <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" />
+
+            {/* 등록 확인 모달 (사이트 내 행사 출력 여부) */}
+            <CheckModal isOpen={isCreateScheduleModalOpen} onClose={() => setIsCreateScheduleModalOpen(false)} onConfirm={createStdSchedule} type="create" />
 
             <LoadingDialog isLoading={isLoading} />
         </>

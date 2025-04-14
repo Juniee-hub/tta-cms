@@ -39,6 +39,10 @@ const ComponentsAuthLoginForm = () => {
                 maxAge: 60 * 60 * 24, // 1 day in seconds
                 path: '/', // Available throughout the app
             });
+            setCookie(null, 'loginTime', new Date().toISOString(), {
+                maxAge: 60 * 60 * 24, // 1 day in seconds
+                path: '/', // Available throughout the app
+            });
             localStorage.setItem('user', JSON.stringify({ username: credentials.username }));
             router.push('/');
             toast({

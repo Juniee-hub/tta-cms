@@ -43,7 +43,6 @@ const defaultFilters = {
     title: '',
 };
 
-// 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
 let fixedFilters = defaultFilters;
 
 const PopUpsListTable = () => {

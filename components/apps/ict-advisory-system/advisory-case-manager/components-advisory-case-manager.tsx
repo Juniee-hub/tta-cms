@@ -479,7 +479,7 @@ const AdvisoryCaseManagerListTable = () => {
                 {caseManagementData.map((caseItem) => (
                     <div key={caseItem.caseId} className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
                         {/* 표출순서 */}
-                        <div className="mb-4 flex items-center justify-between border-b pb-2">
+                        <div className="flex items-center justify-between border-b pb-2">
                             <span className="ml-3 text-base font-semibold text-gray-700">표출 순서</span>
                             <input
                                 type="number"
@@ -721,7 +721,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         />
 
                                         <FormField.FileAttachmentForm
-                                            label="파일선택"
+                                            label="로고 선택"
                                             files={file}
                                             setFiles={setFile}
                                             activeDeleteFile={activeDeleteFile}

@@ -44,12 +44,21 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
     const [timeSpent, setTimeSpent] = useState(0);
     const loginIdUser = JSON.parse(localStorage.getItem('user') || '{}').username;
     const [user, setUser] = useState<UserInfoDetail>();
+    const [loginTime, setLoginTime] = useState<string>('');
 
     const { postUserInfoDetail,postRefreshToken } = useApiPortals();
 
     const fetchUserInfo = async () => {
         const response = await postUserInfoDetail({ loginId: loginIdUser });
         setUser(response);
+        const loginTimeCookie = document.cookie.split('; ').find(row => row.startsWith('loginTime='));
+        if (loginTimeCookie) {
+            const loginTimeValue = decodeURIComponent(loginTimeCookie.split('=')[1]);
+            const date = new Date(loginTimeValue);
+            // const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+            const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+            setLoginTime(formattedDate);
+        }
     };
 
     useEffect(() => {
@@ -229,7 +238,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                     <strong>사용자:</strong> {user?.username}
                                 </p>
                                 <p className="text-body-xs md:mr-4 md:text-body-md">
-                                    <strong>접속시간:</strong> {formatTime(timeSpent)}
+                                    <strong>로그인 시간:</strong> {loginTime}
                                 </p>
                             </div>
                             <button className="cursor-pointer rounded-full border p-2 text-body-xs md:text-body-md" onClick={handleSignOut}>
