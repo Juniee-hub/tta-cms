@@ -508,7 +508,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                         <FormField.Select
                                             label="구분"
                                             name="faqClass"
-                                            value={formData.faqClass || ''}
+                                            value={faqClasses.find((faq: any) => faq.faqClassNm === formData.faqClass)?.faqClassId || ''}
                                             options={faqClasses.map((faq: any) => ({ label: faq.faqClassNm, value: faq.faqClassId }))}
                                             onChange={(value) => {
                                                 setValue('faqClass', value);
