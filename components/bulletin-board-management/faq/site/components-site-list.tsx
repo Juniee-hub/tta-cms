@@ -167,6 +167,8 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                 // setFormData(boardDetails);
 
                 const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
+                console.log(1111, _faqClass);
+                console.log(1111, boardDetails);
 
                 setValue('title', boardDetails?.title || '');
                 setValue('faqClass', Number(_faqClass?.faqClassId));
@@ -186,7 +188,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                     setFormData({
                         ...defaultParams,
                         ...boardDetails,
-                        faqClass: _faqClass?.faqClassNm,
+                        faqClass: _faqClass?.faqClassId,
                         potShowFlag: boardDetails?.potShowFlag || "Y",
                     });
                 }
@@ -508,7 +510,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                         <FormField.Select
                                             label="구분"
                                             name="faqClass"
-                                            value={faqClasses.find((faq: any) => faq.faqClassNm === formData.faqClass)?.faqClassId || ''}
+                                            value={formData.faqClass || ''}
                                             options={faqClasses.map((faq: any) => ({ label: faq.faqClassNm, value: faq.faqClassId }))}
                                             onChange={(value) => {
                                                 setValue('faqClass', value);
