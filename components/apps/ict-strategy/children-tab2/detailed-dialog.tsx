@@ -45,7 +45,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <IconX />
                                     </button>
                                 </div>
-                                <div className="mb-6 text-heading-md font-bold">로드맵 전략맵 키워드 연결 상세</div>
+                                <div className="mb-6 text-heading-md font-bold">로드맵/전략맵 키워드 연결 상세</div>
                                 <div className="">
                                     <form>
                                         <div className="mb-4">

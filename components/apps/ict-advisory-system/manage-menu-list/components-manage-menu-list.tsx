@@ -591,7 +591,7 @@ export default function TreeMenu() {
                                         </div>
 
                                         <div className="mb-4 flex items-center">
-                                            <FormField.Input label="표시 순서" name="displayOrder" value={getFormData.displayOrder.toString()} count={false} readOnly />
+                                            <FormField.Input label="표출 순서" name="displayOrder" value={getFormData.displayOrder.toString()} count={false} readOnly />
                                         </div>
 
                                         <div className="mb-4 flex items-center">

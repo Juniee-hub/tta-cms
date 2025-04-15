@@ -449,8 +449,8 @@ const RoadmapStrategyMapList = () => {
         },
         {
             accessor: 'activeFlag',
-            title: '발행 여부',
-            width: 100,
+            title: '표출 여부',
+            width: 150,
             textAlign: 'center',
             // render: (row: Roadmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
         },

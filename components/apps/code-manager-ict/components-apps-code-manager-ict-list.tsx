@@ -348,7 +348,7 @@ export default function CodeManagerICT() {
                                     </div>
 
                                     <div className="mb-4 flex items-center">
-                                        <FormField.Input label="표시 순서" name="displayOrder" value={displayOrder} onChange={(e) => setDisplayOrder(e.target.value)} count={false} readOnly />
+                                        <FormField.Input label="표출 순서" name="displayOrder" value={displayOrder} onChange={(e) => setDisplayOrder(e.target.value)} count={false} readOnly />
                                     </div>
 
                                     <div className="mb-4 flex items-center">

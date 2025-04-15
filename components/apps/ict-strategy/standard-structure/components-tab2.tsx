@@ -950,7 +950,7 @@ const ComponentsTab2 = () => {
                                         }}
                                         className="tta-btn tta-btn--sm tta-btn-secondary"
                                     >
-                                        로드맵 전략맵 키워드 연결
+                                        로드맵/전략맵 키워드 연결
                                     </Button>
                                     <Button
                                         className="tta-btn tta-btn--sm tta-btn-delete"
@@ -977,17 +977,6 @@ const ComponentsTab2 = () => {
     useEffect(() => {
         fetchViewModels();
     }, []);
-
-    // const handleUpdateViewModel = async () => {
-    //     const request = {
-    //         activeFlag1: 'Y',
-    //         activeFlag2: 'Y',
-    //         activeFlag3: 'Y'
-    //     }
-    //     const response = await updateViewModel(request);
-    //     });
-    //     console.log('response', response)
-    // }
 
     // 드래그 앤 드롭 후 순서 업데이트 처리
     const handleOrderUpdate = async (reorderedData: ManageDataWithId[]) => {
@@ -1098,14 +1087,14 @@ const ComponentsTab2 = () => {
 
                             <div className="grid grid-cols-4 border-b">
                                 <div className="border-l border-r p-4">
-                                    <div className="flex flex-col items-center justify-center">출력여부</div>
+                                    <div className="flex flex-col items-center justify-center">표출 여부</div>
                                 </div>
 
                                 {viewModels.map((model) => (
                                     <div key={model.codeId} className="flex grow flex-col items-center border-r p-4">
                                         <div className="flex items-center gap-4">
                                             <label className="tta-radio">
-                                                출력
+                                                표출
                                                 <input
                                                     type="radio"
                                                     name={`block-${model.codeId}`}
@@ -1116,7 +1105,7 @@ const ComponentsTab2 = () => {
                                                 <span className="tta-radio--checkmark"></span>
                                             </label>
                                             <label className="tta-radio">
-                                                미출력
+                                                미표출
                                                 <input
                                                     type="radio"
                                                     name={`block-${model.codeId}`}
@@ -1141,7 +1130,7 @@ const ComponentsTab2 = () => {
             {showRoadMap && (
                 <div>
                     <div className="table-responsive mb-5">
-                        <h1 className="my-6 text-lg font-bold">로드맵 전략맵 키워드 연결 관리</h1>
+                        <h1 className="my-6 text-lg font-bold">로드맵/전략맵 키워드 연결 관리</h1>
                         <div className="mb-6 flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                             <div className="flex h-10 w-full cursor-default items-center rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4">
                                 {Dropdown_Field.find((col) => col.value === techdivId)?.accessor || 'N/A'}

@@ -538,7 +538,7 @@ const RoadmapDialog = ({
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleClose} />
-                                    <ModalTitle title={isEdit ? '로드맵 전략맵 키워드 연결 수정' : '로드맵 전략맵 키워드 연결 등록'} />
+                                    <ModalTitle title={isEdit ? '로드맵/전략맵 키워드 연결 수정' : '로드맵/전략맵 키워드 연결 등록'} />
 
                                     <div className="">
                                         <form>

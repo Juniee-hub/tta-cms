@@ -535,7 +535,7 @@ export default function CodeManagerListTable() {
                                         </div>
 
                                         <div className="mb-4 flex items-center">
-                                            <FormField.Input label="표시 순서" name="displayOrder" value={displayOrder} count={false} readOnly required />
+                                            <FormField.Input label="표출 순서" name="displayOrder" value={displayOrder} count={false} readOnly required />
                                         </div>
 
                                         <div className="mb-4 flex items-center">
