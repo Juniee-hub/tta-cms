@@ -105,6 +105,7 @@ const EventListTable = () => {
     }
 
     useEffect(() => {
+        fixedFilters = defaultFilters;
         fetchGetEvents();
     }, []);
 
@@ -347,7 +348,7 @@ const EventListTable = () => {
                     <TextFilter label="행사명" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="행사명 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
 
-                    <DataTableWrapper data={recordsData} columns={schedule_columns} paginationBool={false} />
+                <DataTableWrapper data={recordsData} columns={schedule_columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={handleCloseModal}>
