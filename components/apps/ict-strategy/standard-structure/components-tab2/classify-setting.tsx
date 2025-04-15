@@ -88,7 +88,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         getValues,
         reset,
     } = useForm<ClassificationLevelsResponseType | UpdateClassificationLevelsResponseType | AddItemsSchemaType>({
-        resolver: zodResolver(!isModalOpen ? (ClassificationLevelsResponseSchema as any) : !isAddItemModal ? UpdateClassificationLevelsResponseSchema : AddItemsSchema),
+        // resolver: zodResolver(!isModalOpen ? (ClassificationLevelsResponseSchema as any) : !isAddItemModal ? UpdateClassificationLevelsResponseSchema : AddItemsSchema),
+        resolver: zodResolver(isAddItemModal ? AddItemsSchema : !isModalOpen ? (ClassificationLevelsResponseSchema as any) : UpdateClassificationLevelsResponseSchema),
         defaultValues: {
             ...defaultFormData,
             upLevelId: null,
@@ -105,6 +106,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         } else {
             setIsUpdateItemModalOpen(true);
         }
+    }, (error) => {
+        console.log('error', error);
     });
 
     const getClassificationLevelsData = async () => {
@@ -844,6 +847,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                     text="저장"
                                                     type="submit"
                                                     onClick={() => {
+                                                        console.log(isAddItemModal, isModalOpen)
                                                         // setValue('levelId', Date.now(), { shouldValidate: true }),
                                                         // setValue('isClassification', 'N', { shouldValidate: true }),
                                                         // setValue('modelId', modelId, { shouldValidate: true }),
