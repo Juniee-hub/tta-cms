@@ -550,6 +550,33 @@ export interface GetCnsutSchedulesResponse extends PageableResponse {
     content: CnsutSchedules[];
 }
 
+// 행사 일정 목록 조회
+export interface GetEventsResponse extends PageableResponse{
+    content: GetEvents[]
+}
+
+export interface GetEvents {
+    rowNum: number,
+    stdScheduleId: number,
+    siteNameKr: string,
+    title: string,
+    startDate: string,
+    endDate: string,
+    potShowFlag: string,
+}
+
+export interface GetEventResponse {
+    stdScheduleId: number,
+    siteNameKr: string,
+    relatedOrg: string | null,
+    url: string,
+    title: string,
+    summary: string,
+    potShowFlag: string,
+    startDate: string,
+    endDate: string,
+}
+
 /// 자문관리 - 자문결과관리
 export interface GetCnsutResultRequestDTOResponse extends PageableResponse {
     content: CnsutResult[];

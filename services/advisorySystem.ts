@@ -79,6 +79,8 @@ import {
     GetCnsutVisitStatisticsResponse,
     GetCnsutMenuStatisticsResponse,
     GetStatisticsMenusResponse,
+    GetEventsResponse,
+    GetEventResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -219,6 +221,11 @@ import {
     DeleteSurveyItemRequestDTO,
     GetScheduleRequestDTO,
     DeleteCnsutSchedulesRequestDTO,
+    GetEventsRequestDTO,
+    GetEventRequestDTO,
+    CreateEventRequestDTO,
+    UpdateEventRequestDTO,
+    DeleteEventRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -466,6 +473,32 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/schedules/delete-schedule`;
         return postData<any>(url, request);
     };
+
+    // 행사 일정 목록 관련 신규 API
+    const postGetEvents = async (request: GetEventsRequestDTO, page = 0, size = 20): Promise<GetEventsResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-events?page=${page}&size=${size}`;
+        return postData<GetEventsResponse>(url, request);
+    };
+
+    const postGetEvent = async (request: GetEventRequestDTO): Promise<GetEventResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-event`
+        return postData<GetEventResponse>(url, request)
+    }
+
+    const postCreateEvent = async (request: CreateEventRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/schedules/create-event`
+        return postData<any>(url, request)
+    }
+
+    const postUpdateEvent = async (request: UpdateEventRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/schedules/update-event`
+        return postData<any>(url, request)
+    }
+
+    const postDeleteEvent = async (request: DeleteEventRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/schedules/delete-event`
+        return postData<any>(url, request)
+    }
 
     const postCreateCnsutMng = async (reqDTO: CreateCnsutMngRequestDTO, file?: File): Promise<any> => {
         // Create FormData
@@ -1384,6 +1417,11 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutSchedules,
         postUpdateCnsutSchedules,
         postDeleteCnsutSchedules,
+        postGetEvents,
+        postGetEvent,
+        postCreateEvent,
+        postUpdateEvent,
+        postDeleteEvent,
         postCreateCnsutMng,
         postUpdateCnsutMng,
         postGetCnsutResult,

@@ -231,6 +231,39 @@ export interface DeleteCnsutSchedulesRequestDTO {
     cnsutId: number;
 }
 
+// 행사 일정 목록
+export interface GetEventsRequestDTO {
+    searchYear: number | null,
+    title: string | null,
+}
+
+export interface GetEventRequestDTO {
+    stdScheduleId: number,
+}
+
+export interface CreateEventRequestDTO {
+    title: string,
+    summary: string,
+    url: string | null,
+    potShowFlag: string,
+    startDate: string,
+    endDate: string,
+}
+
+export interface UpdateEventRequestDTO {
+    stdScheduleId: number,
+    title: string,
+    summary: string,
+    url: string,
+    potShowFlag: string,
+    startDate: string,
+    endDate: string,
+}
+
+export interface DeleteEventRequestDTO {
+    stdScheduleId: number,
+}
+
 export interface ExpertRsltIdRequestDTO {
     expertRsltId: number;
 }
@@ -256,8 +289,8 @@ export interface GetInterruptionCnsutRequestDTO {
 
 // 자문관리-기술분류관리
 export interface GetTechCatesRequestDTO {
-    searchType: string;
-    keyword: string;
+    searchType: string | null;
+    keyword: string | null;
 }
 
 export interface GetTechCateDetailRequestDTO {
