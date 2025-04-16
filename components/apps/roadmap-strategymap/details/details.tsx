@@ -650,7 +650,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                 <FormField.Input
                                                     label="버전"
                                                     id="version"
-                                                    value={isEditDetail ? formDataDetails.version : new Date().getFullYear() + 1}
+                                                    value={formDataDetails.version ? formDataDetails.version : new Date().getFullYear() + 1}
                                                     required
                                                     readOnly
                                                     count={false}
