@@ -148,6 +148,8 @@ const CharacterCount = ({ current, max }: { current: number; max?: number }) => 
 
 const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 
+
+
 const ErrorMessage = ({ message }: { message?: string }) =>
     message ? (
         <span className="mt-1 inline-flex items-center gap-1 text-sm text-red-500">
@@ -166,6 +168,11 @@ const ErrorMessage = ({ message }: { message?: string }) =>
             {message}
         </span>
     ) : null;
+
+export const RequiredSet = {
+    RequiredMark: RequiredMark,
+    ErrorMessage: ErrorMessage,
+}    
 
 export const FormField = {
     Input: ({ label, error, className = '', maxLength, required, count = true, minWidth = 'min-w-[6.25rem]', bgColor = '', ...props }: InputFieldProps) => {

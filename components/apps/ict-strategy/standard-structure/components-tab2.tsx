@@ -48,14 +48,14 @@ export const generateUUID = () => {
 // ]
 
 export const Dropdown_Type = [
-    // { accessor: '종류', value: '' },
+    // { accessor: '선택', value: 'all' },
     { accessor: '전체', value: 'all' },
     { accessor: '로드맵', value: 162 },
     { accessor: '전략맵', value: 163 },
 ];
 
 const Dropdown_Searchtype = [
-    { accessor: '구분', value: '' },
+    { accessor: '선택', value: '' },
     { accessor: '표준화 대상 기술명', value: 'target_tech_name' },
     { accessor: '중점 표준화 항목명', value: 'focused_std_item_name' },
 ];
@@ -1176,6 +1176,7 @@ const ComponentsTab2 = () => {
                                         setSearchType(e.target.value);
                                     }
                                 }}
+                                disabled={!(typetype === '162' || typetype === '163')}
                             >
                                 {typetype === '162' ? (
                                     <option value="target_tech_name">표준화 대상 기술명</option>
