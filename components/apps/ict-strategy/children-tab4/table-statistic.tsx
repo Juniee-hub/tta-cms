@@ -84,20 +84,14 @@ const Tab4TableStatistic: React.FC = () => {
             title: '표준번호',
             textAlign: 'center',
             width: 100,
-            render: (row) => 
-                <div className="whitespace-pre-wrap break-keep text-left">
-                    {row.stdNum}
-                </div>
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.stdNum}</div>,
         },
         {
             accessor: 'stdName',
             title: '표준명',
             textAlign: 'center',
             width: 350,
-            render: (row) => 
-                <div className="whitespace-pre-wrap break-keep text-left">
-                    {row.stdName}
-                </div>
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.stdName}</div>,
         },
         {
             accessor: 'count',
@@ -236,32 +230,42 @@ const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
                 <table className="notice-table table-detail modal-table">
                     <tbody>
                         <tr>
-                            <th>표준화기구</th>
-                            <td>{selectedEntry?.stdOrg}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>표준화기구</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry?.stdOrg}
+                            </td>
                         </tr>
                         <tr>
-                            <th>표준번호</th>
-                            <td>{selectedEntry?.stdNum}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>표준번호</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry?.stdNum}
+                            </td>
                         </tr>
                         <tr>
-                            <th>표준명</th>
-                            <td>{selectedEntry?.stdName}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>표준명</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry?.stdName}
+                            </td>
                         </tr>
                         <tr>
-                            <th>내용요약</th>
-                            <td>{selectedEntry?.stdDesc}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>내용요약</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry?.stdDesc}
+                            </td>
                         </tr>
                         <tr>
-                            <th>표준 URL</th>
-                            <td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>표준 URL</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
                                 <Link href={selectedEntry?.url || ''} target="_blank">
                                     {selectedEntry?.url || '-'}
                                 </Link>
                             </td>
                         </tr>
                         <tr>
-                            <th>제정연도</th>
-                            <td>{selectedEntry?.acceptedYear}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>제정연도</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry?.acceptedYear}
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -317,55 +321,70 @@ const TTAView: FC<ViewProps> = ({ selectedEntry }) => {
                 <table className="notice-table table-detail modal-table">
                     <tbody>
                         <tr>
-                            <th>표준번호</th>
-                            <td>{selectedEntry.ttaInfoDTO?.stdNum}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>표준번호</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.stdNum}
+                            </td>
                         </tr>
                         <tr>
-                            <th>제개정일</th>
-                            <td>{selectedEntry.ttaInfoDTO?.updatedDate ? format(new Date(selectedEntry.ttaInfoDTO?.updatedDate), 'yyyy-MM-dd') : '-'}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>제개정일</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.updatedDate ? format(new Date(selectedEntry.ttaInfoDTO?.updatedDate), 'yyyy-MM-dd') : '-'}
+                            </td>
                         </tr>
                         <tr>
-                            <th>총페이지</th>
-                            <td>{selectedEntry.ttaInfoDTO?.totalPage}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>총페이지</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.totalPage}
+                            </td>
                         </tr>
                         <tr>
-                            <th>{'한글\n 표준명'}</th>
-                            <td>{selectedEntry.ttaInfoDTO?.stdNameKr}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>{'한글\n 표준명'}</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.stdNameKr}
+                            </td>
                         </tr>
                         <tr>
-                            <th>{'영문\n 표준명'}</th>
-                            <td>{selectedEntry.ttaInfoDTO?.stdNameEng}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>{'영문\n 표준명'}</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.stdNameEng}
+                            </td>
                         </tr>
                         <tr>
-                            <th>{'한글\n 내용요약'}</th>
-                            <td>{selectedEntry.ttaInfoDTO?.stdDescKr}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>{'한글\n 내용요약'}</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.stdDescKr}
+                            </td>
                         </tr>
                         <tr>
-                            <th>{'영문\n 내용요약'}</th>
-                            <td>{selectedEntry.ttaInfoDTO?.stdDescEng}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>{'영문\n 내용요약'}</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.stdDescEng}
+                            </td>
                         </tr>
                         <tr>
-                            <th>{'관련 IPR\n확약서'}</th>
-                            <td>{selectedEntry.ttaInfoDTO?.ipr}</td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>{'관련 IPR\n확약서'}</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+                                {selectedEntry.ttaInfoDTO?.ipr}
+                            </td>
                         </tr>
                         <tr>
-                            <th>관련파일</th>
-                            <td>
+                            <th style={{ width: '200px', minWidth: '200px' }}>관련파일</th>
+                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
                                 <Link href={selectedEntry.ttaInfoDTO?.iprFile || ''} target="_blank">
                                     {selectedEntry.ttaInfoDTO?.iprFile?.split('/').pop() || '-'}
                                 </Link>
                             </td>
                         </tr>
                         <tr>
-                            <th>표준 이력</th>
-                            <td className="w-full max-w-0 overflow-x-auto">
+                            <th style={{ width: '200px', minWidth: '200px' }}>표준 이력</th>
+                            <td className="max-w-[40rem]" style={{ width: 'calc(100% - 200px)', overflowX: 'auto' }}>
                                 {selectedEntry.ttaInfoDTO?.records && selectedEntry.ttaInfoDTO.records.length > 0 && (
                                     <ResponsiveTable
                                         columns={studyColumns}
                                         data={selectedEntry.ttaInfoDTO.records}
-                                        horizontalClassName="notice-table modal-table "
-                                        verticalClassName="notice-table table-detail modal-table "
-                                        // thStyle=
+                                        horizontalClassName="notice-table modal-table"
+                                        verticalClassName="notice-table table-detail modal-table"
                                     />
                                 )}
                             </td>
