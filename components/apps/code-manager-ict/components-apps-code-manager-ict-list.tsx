@@ -209,7 +209,7 @@ export default function CodeManagerICT() {
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
         setIsRegisterModalOpen(false);
-        setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId });
+        setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId, upCodeName: upCodeName });
     };
 
     // displayOrder 변경 처리
@@ -372,6 +372,7 @@ export default function CodeManagerICT() {
                                         onClick={() => {
                                             setIsDeleteModalOpen(true);
                                         }}
+                                        disabled={menuDataOriginal.some(menu => menu.upCodeId === selectedMenu?.codeId)}
                                     />
                                     <UpdateFormButton
                                         text="저장"
@@ -445,7 +446,7 @@ export default function CodeManagerICT() {
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" text="목록" onClick={() => {}} />
+                                                <ListFormButton type="button" text="목록" onClick={() => {setIsRegisterModalOpen(false)}} />
                                                 <CreateFormButton
                                                     type="button"
                                                     text="등록"

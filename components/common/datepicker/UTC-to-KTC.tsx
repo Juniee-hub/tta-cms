@@ -10,10 +10,11 @@ export function convertKoreanDateToISO(koreanDateString: string) {
     let day = String(date.getDate()).padStart(2, "0");
     let hours = String(date.getHours()).padStart(2, "0");
     let minutes = String(date.getMinutes()).padStart(2, "0");
-    let seconds = String(date.getSeconds()).padStart(2, "0");
+    // let seconds = String(date.getSeconds()).padStart(2, "0");
 
     // ISO 8601 형식 (KST +09:00 유지)
-    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+    // return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+    return `${year}-${month}-${day}T${hours}:${minutes}:${'00'}`;
 }
 
 // // 테스트

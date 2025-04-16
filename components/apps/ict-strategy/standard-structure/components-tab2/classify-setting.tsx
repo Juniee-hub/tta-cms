@@ -846,13 +846,13 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                 <UpdateFormButton
                                                     text="저장"
                                                     type="submit"
-                                                    onClick={() => {
-                                                        console.log(isAddItemModal, isModalOpen)
-                                                        // setValue('levelId', Date.now(), { shouldValidate: true }),
-                                                        // setValue('isClassification', 'N', { shouldValidate: true }),
-                                                        // setValue('modelId', modelId, { shouldValidate: true }),
-                                                        // onSubmit();
-                                                    }}
+                                                    // onClick={() => {
+                                                    //     console.log(isAddItemModal, isModalOpen)
+                                                    //     setValue('levelId', Date.now(), { shouldValidate: true }),
+                                                    //     setValue('isClassification', 'N', { shouldValidate: true }),
+                                                    //     setValue('modelId', modelId, { shouldValidate: true }),
+                                                    //     onSubmit();
+                                                    // }}
                                                 />
                                             </div>
                                         </form>

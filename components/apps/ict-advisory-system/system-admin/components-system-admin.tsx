@@ -293,12 +293,12 @@ export default function CodeManagerListTable() {
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
         setIsRegisterModalOpen(false);
-        setCreateFormData(defaultCreateFormData);
+        setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId || createFormData.upCodeId, upCodeName: upCodeName });
     };
 
     const handleCloseRegisterModal = () => {
         setIsRegisterModalOpen(false);
-        setCreateFormData({ ...createFormData, codeName: '', activeFlag: 'Y' });
+        setCreateFormData({ ...createFormData, codeName: '', activeFlag: 'Y', upCodeId: selectedMenu?.codeId || createFormData.upCodeId, upCodeName: upCodeName });
 
         resetRegisterForm({
             upCodeId: 0,
@@ -562,6 +562,7 @@ export default function CodeManagerListTable() {
                                                 onClick={() => {
                                                     setIsDeleteModalOpen(true);
                                                 }}
+                                                disabled={menuDataOriginal.some(menu => menu.upCodeId === selectedMenu?.codeId)}
                                             />
                                             <UpdateFormButton text="저장" type="submit" />
                                         </div>

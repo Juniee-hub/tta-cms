@@ -217,7 +217,7 @@ export default function CodeManagerListTable() {
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
         setIsRegisterModalOpen(false);
-        setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId });
+        setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId, upCodeName: upCodeName });
     };
 
     // displayOrder 변경 처리
@@ -319,7 +319,7 @@ export default function CodeManagerListTable() {
         setIsRegisterModalOpen(false);
         setIsCreateModalOpen(false);
         setTimeout(() => {
-            setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId });
+            setCreateFormData({ ...defaultCreateFormData, upCodeId: selectedMenu?.codeId.toString() || createFormData.upCodeId, upCodeName: upCodeName });
         }, 200);
     };
 
@@ -389,6 +389,7 @@ export default function CodeManagerListTable() {
                                         onClick={() => {
                                             setIsDeleteModalOpen(true);
                                         }}
+                                        disabled={menuDataOriginal.some(menu => menu.upCodeId === selectedMenu?.codeId)}
                                     />
                                     <UpdateFormButton
                                         text="저장"

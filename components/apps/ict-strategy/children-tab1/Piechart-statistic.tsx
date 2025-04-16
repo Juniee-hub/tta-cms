@@ -84,6 +84,10 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
         fetchStatisticData();
     }, []);
 
+    useEffect(() => {
+        fetchStatisticData();
+    }, [today])
+
     // pieChartOptions
     const pieChart = {
         series: [100], // 기본값 설정
