@@ -148,8 +148,6 @@ const CharacterCount = ({ current, max }: { current: number; max?: number }) => 
 
 const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 
-
-
 const ErrorMessage = ({ message }: { message?: string }) =>
     message ? (
         <span className="mt-1 inline-flex items-center gap-1 text-sm text-red-500">
@@ -172,7 +170,7 @@ const ErrorMessage = ({ message }: { message?: string }) =>
 export const RequiredSet = {
     RequiredMark: RequiredMark,
     ErrorMessage: ErrorMessage,
-}    
+};
 
 export const FormField = {
     Input: ({ label, error, className = '', maxLength, required, count = true, minWidth = 'min-w-[6.25rem]', bgColor = '', ...props }: InputFieldProps) => {
@@ -256,7 +254,9 @@ export const FormField = {
                 </label>
                 <div className="flex grow flex-col">
                     <textarea
-                        className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? FormColor.readOnlyColor : ''} ${disabled ? FormColor.disabledColor : ''}`}
+                        className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? FormColor.readOnlyColor : ''} ${
+                            disabled ? FormColor.disabledColor : ''
+                        }`}
                         {...props}
                         value={props.value || ''}
                         onChange={handleChange}
@@ -270,7 +270,7 @@ export const FormField = {
         );
     },
 
-    WebEditor: ({ label, error, className = '', setValue, required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', readOnly=false, ...props }: WebEditorFieldProps) => {
+    WebEditor: ({ label, error, className = '', setValue, required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', readOnly = false, ...props }: WebEditorFieldProps) => {
         const config =
             site == 'portal'
                 ? {
@@ -303,7 +303,6 @@ export const FormField = {
 
         //     return () => clearInterval(interval); // Clean up on unmount
         // }, []);
-
 
         const [isEditorReady, setIsEditorReady] = useState(false);
 
@@ -501,7 +500,7 @@ export const FormField = {
                 {label}
                 {required && <RequiredMark />}
             </label>
-            <div className="flex grow flex-col mt-2">
+            <div className="mt-2 flex grow flex-col">
                 <div className="flex gap-4">
                     {options.map((option) => (
                         <label key={option.value} className={`tta-radio ${readOnly ? 'cursor-not-allowed' : ''}`}>
@@ -519,10 +518,17 @@ export const FormField = {
     Select: ({ label, options, value, name, onChange, error, className = 'relative z-10', required, placeholder, readOnly, disabled, minWidth = 'min-w-[6.25rem]', ...props }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 
+        useEffect(() => {
+            setSelectedValue(value ?? null);
+        }, [value]);
+
         const handleChange = (selectedOption: OptionSelectItem | null) => {
             if (selectedOption) {
                 setSelectedValue(selectedOption.value);
                 onChange?.(selectedOption.value);
+            } else {
+                setSelectedValue(null);
+                onChange?.(null);
             }
         };
 
@@ -545,7 +551,7 @@ export const FormField = {
                         value={options.find((option) => option.value === selectedValue) || null}
                         isDisabled={disabled || readOnly}
                         menuPosition="fixed"
-                        noOptionsMessage={() => "선택 가능한 항목이 없습니다."}
+                        noOptionsMessage={() => '선택 가능한 항목이 없습니다.'}
                     />
                     <ErrorMessage message={error} />
                 </div>
@@ -697,7 +703,7 @@ export const FormField = {
                         }
                     }
                 }
-                
+
                 if (setActiveDeleteFile) {
                     setActiveDeleteFile(true);
                 }
@@ -746,7 +752,7 @@ export const FormField = {
                 {files.length > 0 && (
                     <div className={`mb-4 items-start justify-start gap-4 sm:flex ${className}`}>
                         {/* <div className={`${minWidth} shrink-0 md:pt-2`}></div> */}
-                        <div className={`${minWidth} font-semibold shrink-0 md:pt-2`}></div>
+                        <div className={`${minWidth} shrink-0 font-semibold md:pt-2`}></div>
                         <div className="flex flex-wrap items-center gap-2">
                             {files.length > 0 &&
                                 !showFileName &&
@@ -759,7 +765,11 @@ export const FormField = {
                                         </span>
                                         {!readOnly &&
                                             ((file.fileId || file.imageApi || file.mgnFileId) && handleSetFileDeleteIds ? (
-                                                <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId ? file.fileId : file.imageApi ? file.imageApi.split('/').pop() : file.mgnFileId)} className="text-red-500 hover:text-red-700">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSetFileDeleteIds(file.fileId ? file.fileId : file.imageApi ? file.imageApi.split('/').pop() : file.mgnFileId)}
+                                                    className="text-red-500 hover:text-red-700"
+                                                >
                                                     <IconX className="!h-4 !w-4" />
                                                 </button>
                                             ) : (
@@ -896,7 +906,7 @@ export const FormField = {
                 {label}
                 {required && <RequiredMark />}
             </label>
-            <div className="flex grow flex-col mt-2">
+            <div className="mt-2 flex grow flex-col">
                 <div className="flex gap-4">
                     {options.map((option) => (
                         <label key={option.value} className="tta-checkbox">
@@ -940,13 +950,7 @@ export const FormField = {
         props?: any;
     }) => (
         <div className="flex grow flex-col">
-            <textarea
-                className="form-input flex h-32 flex-col gap-3 rounded border"
-                placeholder={placeholder}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                maxLength={maxLength}
-            />
+            <textarea className="form-input flex h-32 flex-col gap-3 rounded border" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} maxLength={maxLength} />
             <div className="mt-1 flex items-center justify-between">
                 <CharacterCount current={value.length} max={maxLength} />
             </div>

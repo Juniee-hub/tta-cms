@@ -556,8 +556,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }
                                                         setValue('levelId1', Number(value), { shouldValidate: true });
                                                         setLevel1Value(Number(value));
-                                                        setLevel2Value(null);
-                                                        setLevel2DropDown([]);
+                                                        // setLevel2Value(null);
+                                                        // setLevel2DropDown([]);
                                                     }}
                                                     disabled={!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0}
                                                     minWidth="min-w-[7.25rem]"
@@ -583,8 +583,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }
                                                         setValue('levelId2', Number(value), { shouldValidate: true });
                                                         setLevel2Value(Number(value));
-                                                        setLevel3Value(null);
-                                                        setLevel3DropDown([]);
+                                                        // setLevel3Value(null);
+                                                        // setLevel3DropDown([]);
                                                     }}
                                                     disabled={!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
@@ -611,8 +611,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }
                                                         setValue('levelId3', Number(value), { shouldValidate: true });
                                                         setLevel3Value(Number(value));
-                                                        setLevel4Value(null);
-                                                        setLevel4DropDown([]);
+                                                        // setLevel4Value(null);
+                                                        // setLevel4DropDown([]);
                                                     }}
                                                     disabled={!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
@@ -639,8 +639,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }
                                                         setValue('levelId4', Number(value), { shouldValidate: true });
                                                         setLevel4Value(Number(value));
-                                                        setLevel5Value(null);
-                                                        setLevel5DropDown([]);
+                                                        // setLevel5Value(null);
+                                                        // setLevel5DropDown([]);
                                                     }}
                                                     disabled={!level4DropDown || level4DropDown?.length === 0 || level3Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
@@ -667,8 +667,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }
                                                         setValue('levelId5', Number(value), { shouldValidate: true });
                                                         setLevel5Value(Number(value));
-                                                        setLevel6Value(null);
-                                                        setLevel6DropDown([]);
+                                                        // setLevel6Value(null);
+                                                        // setLevel6DropDown([]);
                                                     }}
                                                     disabled={!level5DropDown || level5DropDown?.length === 0 || level4Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
@@ -695,8 +695,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         }
                                                         setValue('levelId6', Number(value), { shouldValidate: true });
                                                         setLevel6Value(Number(value));
-                                                        setLevel7Value(null);
-                                                        setLevel7DropDown([]);
+                                                        // setLevel7Value(null);
+                                                        // setLevel7DropDown([]);
                                                     }}
                                                     disabled={!level6DropDown || level6DropDown?.length === 0 || level5Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
