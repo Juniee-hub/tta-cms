@@ -1,6 +1,6 @@
 'use client';
 import { UpdateFormButton, ListFormButton, PreviouslyButton, CreateFormButton } from '@/components/common/button/form';
-import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { DeleteButton, EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -10,8 +10,13 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalTitle } from '@/components/common/title/modal-title';
 import { ModalCloseButton } from '@/components/common/title/modal-title';
 import { useApiPortals } from '@/services/portals';
-import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType } from '@/types/apps/majorEvent/schema';
-import { StdScheduleRequest, StdSchedulesRequest, UpdateStdScheduleRequest, UpdateStdScheduleSiteRequest } from '@/types/parameters';
+import { 
+    UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType,
+    CreateCmsStdScheduleSchema, CreateCmsStdScheduleType,
+    UpdateCmsStdScheduleDetailSchema, UpdateCmsStdScheduleDetailType,
+    UpdateCmsStdScheduleDetail_Nositecode2or3_Schema, UpdateCmsStdScheduleDetail_Nositecode2or3_Type
+ } from '@/types/apps/majorEvent/schema';
+import { StdScheduleRequest, StdSchedulesRequest, UpdateStdScheduleDetailRequest, UpdateStdScheduleRequest, UpdateStdScheduleSiteRequest } from '@/types/parameters';
 import { StdSchedule, StdScheduleResponse, StdScheduleSite, StdScheduleSiteResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -32,13 +37,14 @@ const defaultValueSchedule = {
     stdScheduleId: 1,
     siteCodeId: 1,
     siteNameEng: '',
+    siteNameKr: '',
     relatedOrg: '',
     title: '',
-    potShowFlag: '',
-    startDate: '',
-    endDate: '',
+    potShowFlag: 'Y',
+    startDate: new Date().toISOString().split(".")[0], // .000Z
+    endDate: new Date().toISOString().split(".")[0], // .000Z
     summary: '',
-    link: '',
+    url: '',
 };
 
 const defaultFilters = {
@@ -61,7 +67,16 @@ const MajorEventListTable = () => {
     const [stdScheduleSites, setStdScheduleSites] = useState<StdScheduleSite[]>([]);
     const [stdSchedules, setStdSchedules] = useState<StdSchedule[]>([]);
 
-    const { postGetStdScheduleSites, postGetStdScheduleSite, postUpdateStdScheduleSite, postGetStdSchedules, postGetStdSchedule, postUpdateStdSchedule } = useApiPortals();
+    const { postGetStdScheduleSites,
+            postGetStdScheduleSite,
+            postUpdateStdScheduleSite,
+            postGetStdSchedules,
+            postGetStdSchedule,
+            postUpdateStdSchedule,
+            postCreateStdSchedule,
+            postUpdateStdScheduleDetail,
+            postDeleteStdScheduleDetail,
+ } = useApiPortals();
 
     const [formData, setFormData] = useState<StdScheduleSiteResponse>(defaultValue);
     const [formDataSchedule, setFormDataSchedule] = useState<StdScheduleResponse>(defaultValueSchedule);
@@ -69,19 +84,37 @@ const MajorEventListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
 
     const [isUpdateSiteModalOpen, setIsUpdateSiteModalOpen] = useState(false);
-    const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
     const [isCreateScheduleModalOpen, setIsCreateScheduleModalOpen] = useState(false);
+    const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
+    const [isUpdateSchedule_no2or3_ModalOpen, setIsUpdateSchedule_no2or3_ModalOpen] = useState(false);
+    const [isDeleteScheduleModalOpen, setIsDeleteScheduleModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
+    const [siteCodeId, setSiteCodeId] = useState(0);
+    const [stdScheduleId, setStdScheduleId] = useState(0);
+    
     const [isEdit, setIsEdit] = useState(false);
 
     const {
         handleSubmit,
         formState: { errors },
         setValue,
+        reset
     } = useForm<UpdateCmsScheduleSiteFlagType>({
         resolver: zodResolver(UpdateCmsScheduleSiteFlagSchema),
         defaultValues: defaultValue,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const {
+        handleSubmit: handleSubmitSchedule,
+        formState: { errors: scheduleErrors },
+        setValue: setScheduleValue,
+        reset: resetSchedule
+    } = useForm<UpdateCmsStdScheduleDetailType | CreateCmsStdScheduleType | UpdateCmsStdScheduleDetail_Nositecode2or3_Type>({
+        resolver: zodResolver(isEdit ? (siteCodeId!=2 && siteCodeId !=3) ? UpdateCmsStdScheduleDetail_Nositecode2or3_Schema : UpdateCmsStdScheduleDetailSchema : CreateCmsStdScheduleSchema),
+        defaultValues: defaultValueSchedule,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
@@ -98,7 +131,24 @@ const MajorEventListTable = () => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
-        return;
+        if (siteDisplayFlagModal) {
+            setIsUpdateSiteModalOpen(true);
+        }
+    });
+
+    const onSubmitSchedule = handleSubmitSchedule(async (data) => {
+        if (isEdit) {
+            if (siteCodeId !== 2 && siteCodeId !== 3) {
+                setIsUpdateSchedule_no2or3_ModalOpen(true);
+            } else {
+                setIsUpdateScheduleModalOpen(true);
+            }
+        } else {
+            setIsCreateScheduleModalOpen(true)
+        }
+    },
+    (errors) => {
+        console.log('errors', errors);
     });
 
     const fetchStdScheduleSites = async () => {
@@ -110,11 +160,41 @@ const MajorEventListTable = () => {
         }
     };
 
-    const handleDateChange = (value, field) => {
-        setFormDataSchedule((prev) => ({
-            ...prev,
-            [field]: value,
-        }));
+    const handleDateChange = (value: Date | string | null, field: string) => {
+        if (!value) return;
+
+        const parsedDate = new Date(value);
+        if (isNaN(parsedDate.getTime())) return;
+
+        const formattedDate = parsedDate.toISOString().replace(".000Z", "");
+
+        if (field === 'startDate' && new Date(formattedDate) > new Date(formDataSchedule.endDate)) {
+            setFormDataSchedule((prev) => ({
+                ...prev,
+                startDate: formattedDate,
+                endDate: '',
+            }));
+            setScheduleValue('endDate', '');
+            setScheduleValue('startDate', formattedDate);
+        } else if (field === 'endDate' && new Date(formattedDate) < new Date(formDataSchedule.startDate)) {
+            setFormDataSchedule((prev) => ({
+                ...prev,
+                endDate: formattedDate,
+                startDate: '',
+            }));
+            setScheduleValue('startDate', '');
+            setScheduleValue('endDate', formattedDate);
+        } else {
+            setFormDataSchedule((prev) => ({
+                ...prev,
+                [field]: formattedDate,
+            }));
+            if (field === 'startDate') {
+                setScheduleValue('startDate', formattedDate);
+            } else if (field === 'endDate') {
+                setScheduleValue('endDate', formattedDate);
+            }
+        }
     };
 
     const openDetailFlag = async (showFlagId: number) => {
@@ -233,6 +313,10 @@ const MajorEventListTable = () => {
                 const response = await postGetStdSchedule(requestData);
                 console.log('Fetched Standard Schedule:', response);
                 setFormDataSchedule(response);
+                resetSchedule(response);
+                if (!response.summary) {
+                    setScheduleValue('summary', '')
+                }
             } catch (error) {
                 console.log('Error fetching standard schedule:', error);
             }
@@ -244,13 +328,29 @@ const MajorEventListTable = () => {
         
         setScheduleListModal(true);
     };
-
+    
     const createStdSchedule = async () => {
         setIsCreateScheduleModalOpen(false);
         setIsLoading(true);
         
+        const request = {
+            title: formDataSchedule.title,
+            siteCodeId: siteCodeId,
+            potShowFlag: formDataSchedule.potShowFlag,
+            url: formDataSchedule.url,
+            startDate: formDataSchedule.startDate,
+            endDate: formDataSchedule.endDate,
+            summary: formDataSchedule.summary,
+        }
         
-        setScheduleListModal(false);
+        try {
+            await postCreateStdSchedule(request)
+        } catch (error) {
+            console.log('Error fetching standard schedule:', error);
+        }
+        
+        handleOpenSiteCode(siteCodeId);
+        handleCloseScheduleDetailModal();
         setIsLoading(false);
     };
 
@@ -258,33 +358,91 @@ const MajorEventListTable = () => {
         setIsUpdateScheduleModalOpen(false);
         setIsLoading(true);
         
+        const requestData: UpdateStdScheduleDetailRequest = {
+            stdScheduleId: formDataSchedule.stdScheduleId,
+            title: formDataSchedule.title,
+            siteCodeId: siteCodeId,
+            potShowFlag: formDataSchedule.potShowFlag,
+            url: formDataSchedule.url,
+            startDate: formDataSchedule.startDate,
+            endDate: formDataSchedule.endDate,
+            summary: formDataSchedule.summary,
+        };
+        
+        try {
+            await postUpdateStdScheduleDetail(requestData);
+            handleOpenSiteCode(siteCodeIdItem);
+        } catch (error) {
+            console.log('Error updating standard schedule:', error);
+        }
+
+        handleOpenSiteCode(siteCodeId);
+        handleCloseScheduleDetailModal();
+        setIsLoading(false);
+    };
+
+    const updateStdSchedule_No_Sitecode2or3 = async () => {
+        setIsUpdateSchedule_no2or3_ModalOpen(false);
+        setIsLoading(true);
+        
         const requestData: UpdateStdScheduleRequest = {
-            stdScheduleId: stdScheduleIdItem,
+            stdScheduleId: formDataSchedule.stdScheduleId,
             potShowFlag: formDataSchedule.potShowFlag,
         };
         
         try {
-            const response = await postUpdateStdSchedule(requestData);
-            console.log('Standard Schedule updated successfully:', response);
-            
+            await postUpdateStdSchedule(requestData);
             handleOpenSiteCode(siteCodeIdItem);
-            
         } catch (error) {
             console.log('Error updating standard schedule:', error);
         }
+
+        handleOpenSiteCode(siteCodeId);
+        handleCloseScheduleDetailModal();
+        setIsLoading(false);
+    };
+
+    const deleteStdSchedule = async () => {
+        setIsDeleteScheduleModalOpen(false);
+        setIsLoading(true);
         
+        const requestData = {
+            siteCodeId: siteCodeId,
+            stdScheduleId: stdScheduleId,
+        };
+        
+        try {
+            await postDeleteStdScheduleDetail(requestData);
+        } catch (error) {
+            console.log('Error deleting standard schedule:', error);
+        }
+        
+        handleOpenSiteCode(siteCodeId);
         setScheduleListModal(false);
         setIsLoading(false);
     };
 
     const handleCloseScheduleListModal = () => {
+        resetSchedule(defaultValueSchedule);
         setSiteCodeIdItem(0);
         fixedFilters = defaultFilters;
+        setSiteListModal(false);
         
         setTimeout(() => {
             setFilters(defaultFilters);
             setPage(1);
-            setSiteListModal(false);
+            setFormDataSchedule(defaultValueSchedule);
+        }, 150);
+    }
+    
+    const handleCloseScheduleDetailModal = () => {
+        resetSchedule(defaultValueSchedule);
+        setScheduleListModal(false);
+        
+        setTimeout(() => {
+            setFilters(defaultFilters);
+            setPage(1);
+            setFormDataSchedule(defaultValueSchedule);
         }, 150);
     }
 
@@ -305,6 +463,7 @@ const MajorEventListTable = () => {
                 <div className="flex justify-center">
                     <UnderlineButton onClick={() => {
                             setSelectedTitle(record.siteNameKr);
+                            setSiteCodeId(record.siteCodeId);
                             handleOpenSiteCode(record.siteCodeId);
                         }}
                         text={(record as StdScheduleSite).siteNameKr}
@@ -341,13 +500,13 @@ const MajorEventListTable = () => {
         {
             accessor: 'siteNameKr',
             title: '사이트명',
-            width: 200,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: <div className="flex justify-center">행사명</div>,
-            width: 300,
+            width: 200,
             textAlign: 'left',
             render: (record: StdSchedule) => 
                 <div className="whitespace-pre-wrap break-keep">
@@ -374,10 +533,11 @@ const MajorEventListTable = () => {
         {
             accessor: 'details',
             title: '관리',
-            width: 100,
+            width: 200,
             textAlign: 'center',
             render: (record: StdSchedule) => (
-                <div className="flex justify-center">
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {setStdScheduleId(record.stdScheduleId); setIsDeleteScheduleModalOpen(true);}} />
                     <EditButton text="수정" onClick={() => handleOpenDetailSchedule(record.stdScheduleId)} />
                 </div>
             ),
@@ -420,39 +580,37 @@ const MajorEventListTable = () => {
 
                                     {formData && (
                                         <div>
-                                            <div className="">
-                                                <form onSubmit={onSubmit}>
-                                                    <FormField.Input
-                                                        label="사이트명"
-                                                        id="siteNameKr"
-                                                        value={formData.siteNameKr}
-                                                        required
-                                                        readOnly
-                                                        maxLength={100}
-                                                        count={false}
-                                                    />
+                                            <form onSubmit={onSubmit}>
+                                                <FormField.Input
+                                                    label="사이트명"
+                                                    id="siteNameKr"
+                                                    value={formData.siteNameKr}
+                                                    required
+                                                    readOnly
+                                                    maxLength={100}
+                                                    count={false}
+                                                />
 
-                                                    <FormField.Radio
-                                                        label="표출 여부"
-                                                        name="showFlag"
-                                                        options={[
-                                                            { label: '표출', value: 'Y' },
-                                                            { label: '미표출', value: 'N' },
-                                                        ]}
-                                                        value={formData.showFlag as 'Y' | 'N'}
-                                                        onChange={(value) => {
-                                                            handleRadioChange(value);
-                                                            setValue('showFlag', value);
-                                                        }}
-                                                        error={errors.showFlag?.message}
-                                                        required
-                                                    />
-                                                </form>
-                                            </div>
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton text="목록" onClick={() => setSiteDisplayFlagModal(false)} />
-                                                <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateSiteModalOpen(true)} />
-                                            </div>
+                                                <FormField.Radio
+                                                    label="표출 여부"
+                                                    name="showFlag"
+                                                    options={[
+                                                        { label: '표출', value: 'Y' },
+                                                        { label: '미표출', value: 'N' },
+                                                    ]}
+                                                    value={formData.showFlag as 'Y' | 'N'}
+                                                    onChange={(value) => {
+                                                        handleRadioChange(value);
+                                                        setValue('showFlag', value);
+                                                    }}
+                                                    error={errors.showFlag?.message}
+                                                    required
+                                                />
+                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                    <ListFormButton text="목록" onClick={() => setSiteDisplayFlagModal(false)} />
+                                                    <UpdateFormButton type="submit" text="수정" />
+                                                </div>
+                                            </form>
                                         </div>
                                     )}
                                 </Dialog.Panel>
@@ -508,7 +666,7 @@ const MajorEventListTable = () => {
                                         onPageChange={setPage}
                                     />
                                     <div className="mt-8 flex justify-end">
-                                        <ListFormButton text="목록" onClick={() => setSiteListModal(false)} />
+                                        <ListFormButton text="목록" onClick={handleCloseScheduleListModal} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -518,7 +676,7 @@ const MajorEventListTable = () => {
             </Transition>
 
             <Transition appear show={scheduleListModal} as={Fragment}>
-                <Dialog as="div" open={scheduleListModal} onClose={() => setScheduleListModal(false)}>
+                <Dialog as="div" open={scheduleListModal} onClose={handleCloseScheduleDetailModal}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -535,26 +693,35 @@ const MajorEventListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
-                                    <ModalCloseButton handleCloseModal={() => setScheduleListModal(false)} />
+                                    <ModalCloseButton handleCloseModal={handleCloseScheduleDetailModal} />
                                     
                                     <ModalTitle title={`주요 행사 상세 ${isEdit ? '수정' : '등록'}`}/>
 
-                                    <form>
+                                    <form onSubmit={onSubmitSchedule}>
                                         <FormField.Input
                                             label="행사명"
                                             id="title"
                                             value={formDataSchedule.title}
-                                            readOnly={isEdit}
-                                            count={false}
+                                            onChange={(e) => {
+                                                setFormDataSchedule({ ...formDataSchedule, title: e.target.value });
+                                                setScheduleValue('title', e.target.value);
+                                            }}
+                                            required
+                                            maxLength={300}
+                                            error={scheduleErrors?.title?.message}
+                                            readOnly={(siteCodeId !=2 && siteCodeId != 3)}
+                                            count={!(siteCodeId !=2 && siteCodeId != 3)}
                                         />
 
-                                        <FormField.Input
-                                            label="구분"
-                                            id="relatedOrg"
-                                            value={formDataSchedule.siteNameEng}
-                                            readOnly={isEdit}
-                                            count={false}
-                                        />
+                                        {isEdit && (
+                                            <FormField.Input
+                                                label="사이트명"
+                                                id="siteNameKr"
+                                                value={formDataSchedule.siteNameKr}
+                                                count={false}
+                                                readOnly
+                                            />
+                                        )}
 
                                         <FormField.Radio
                                             label="표출 여부"
@@ -566,18 +733,24 @@ const MajorEventListTable = () => {
                                             value={formDataSchedule.potShowFlag as 'Y' | 'N'}
                                             onChange={(value) => {
                                                 handleRadioChange(value);
-                                                setValue('potShowFlag', value);
+                                                setScheduleValue('potShowFlag', value);
                                             }}
-                                            error={errors.potShowFlag?.message}
+                                            error={scheduleErrors?.potShowFlag?.message}
                                             required
                                         />
 
                                         <FormField.Input
                                             label="링크"
-                                            id="link"
-                                            value={formDataSchedule.link}
-                                            // required
-                                            count={false}
+                                            id="url"
+                                            value={formDataSchedule.url}
+                                            required
+                                            maxLength={2000}
+                                            onChange={(e) => {
+                                                setFormDataSchedule({ ...formDataSchedule, url: e.target.value });
+                                                setScheduleValue('url', e.target.value);
+                                            }}
+                                            readOnly={(siteCodeId !=2 && siteCodeId != 3)}
+                                            count={!(siteCodeId !=2 && siteCodeId != 3)}
                                         />
 
                                         <FormField.DatePickerPeriod
@@ -586,33 +759,43 @@ const MajorEventListTable = () => {
                                             endDate={formDataSchedule.endDate}
                                             onStartDateChange={(value) => handleDateChange(value, 'startDate')}
                                             onEndDateChange={(value) => handleDateChange(value, 'endDate')}
-                                            readOnly={isEdit}
+                                            error={[
+                                                scheduleErrors?.startDate?.message ? scheduleErrors?.startDate?.message : '',
+                                                scheduleErrors?.startDate?.message ? ' ' : '',
+                                                scheduleErrors?.endDate?.message ? scheduleErrors?.endDate?.message : '',
+                                            ].filter(Boolean).join(' ')}
+                                            required
+                                            readOnly={(siteCodeId !=2 && siteCodeId != 3)}
                                         />
 
                                         <FormField.TextArea
                                             label="행사내용"
-                                            id="title"
+                                            id="summary"
                                             value={formDataSchedule.summary}
-                                            readOnly={isEdit}
-                                            maxLength={100}
-                                            count={false}
+                                            onChange={(e) => {
+                                                setFormDataSchedule({ ...formDataSchedule, summary: e.target.value });
+                                                setScheduleValue('summary', e.target.value);
+                                            }}
+                                            maxLength={1300}
+                                            error={scheduleErrors?.summary?.message}
+                                            readOnly={(siteCodeId !=2 && siteCodeId != 3)}
+                                            count={!(siteCodeId !=2 && siteCodeId != 3)}
+                                            // required
                                         />
                                         
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <ListFormButton text="목록" onClick={handleCloseScheduleDetailModal} />
+                                            {isEdit ? (
+                                                siteCodeId !== 2 && siteCodeId !== 3 ? (
+                                                    <UpdateFormButton type="submit" text="수정"/>
+                                                ) : (
+                                                    <UpdateFormButton type="submit" text="수정" onClick={() => setScheduleValue("siteCodeId", siteCodeId)}/>
+                                                )
+                                            ) : (
+                                                <CreateFormButton type="submit" text="등록" onClick={() => setScheduleValue("siteCodeId", siteCodeId)}/>
+                                            )}
+                                        </div>
                                     </form>
-                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                        <ListFormButton
-                                            text="목록"
-                                            onClick={() => {
-                                                setScheduleListModal(false);
-                                                // setSiteListModal(true);
-                                            }}
-                                        />
-                                        {isEdit ? (
-                                            <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
-                                        ) : (
-                                            <CreateFormButton type="button" text="등록" onClick={() => setIsCreateScheduleModalOpen(true)} />
-                                        )}
-                                    </div>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -624,10 +807,16 @@ const MajorEventListTable = () => {
             <CheckModal isOpen={isUpdateSiteModalOpen} onClose={() => setIsUpdateSiteModalOpen(false)} onConfirm={handleUpdateFlag} type="update" />
 
             {/* 수정 확인 모달 (사이트 내 행사 출력 여부) */}
+            <CheckModal isOpen={isUpdateSchedule_no2or3_ModalOpen} onClose={() => setIsUpdateSchedule_no2or3_ModalOpen(false)} onConfirm={updateStdSchedule_No_Sitecode2or3} type="update" />
+
+            {/* 수정 확인 모달 (사이트 내 행사 출력 여부) */}
             <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" />
 
             {/* 등록 확인 모달 (사이트 내 행사 출력 여부) */}
             <CheckModal isOpen={isCreateScheduleModalOpen} onClose={() => setIsCreateScheduleModalOpen(false)} onConfirm={createStdSchedule} type="create" />
+
+            {/* 삭제 확인 모달 (사이트 내 행사 출력 여부) */}
+            <CheckModal isOpen={isDeleteScheduleModalOpen} onClose={() => setIsDeleteScheduleModalOpen(false)} onConfirm={deleteStdSchedule} type="delete" />
 
             <LoadingDialog isLoading={isLoading} />
         </>

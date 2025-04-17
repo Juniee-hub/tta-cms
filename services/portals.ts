@@ -48,6 +48,9 @@ import {
     UpdateMenuRequest,
     UpdatePrivacyRequest,
     UpdateStdScheduleRequest,
+    CreateStdScheduleRequest,
+    UpdateStdScheduleDetailRequest,
+    DeleteStdScheduleRequest,
     UpdateStdScheduleSiteRequest,
     UpdateUserInfoRequest,
     UpdateVideoRequest,
@@ -278,6 +281,25 @@ export const useApiPortals = () => {
     const postUpdateStdSchedule = async (data: UpdateStdScheduleRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/schedules/update-std-schedule', data);
     };
+
+    
+    const postCreateStdSchedule = async (data: CreateStdScheduleRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/schedules/create-std-schedule`;
+        return postData<any>(url, data);
+    };
+    
+    const postUpdateStdScheduleDetail = async (data: UpdateStdScheduleDetailRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/schedules/update-std-schedule-detail`
+        return postData<any>(url, data);
+    };
+    
+    const postDeleteStdScheduleDetail = async (data: DeleteStdScheduleRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/schedules/delete-std-schedule`
+        return postData<any>(url, data);
+    };
+    
+
+
 
     // postGetContentCurrent
     const postGetContentCurrent = async (data: GetContentCurrentRequest): Promise<GetContentCurrentResponse> => {
@@ -873,6 +895,9 @@ export const useApiPortals = () => {
         postGetStdSchedules,
         postGetStdSchedule,
         postUpdateStdSchedule,
+        postCreateStdSchedule,
+        postUpdateStdScheduleDetail,
+        postDeleteStdScheduleDetail,
         postGetContentCodes,
         postGetContentCurrent,
         postContentVersions,

@@ -173,9 +173,11 @@ export interface StdScheduleResponse {
     stdScheduleId: number;
     siteCodeId: number;
     siteNameEng: string;
+    siteNameKr: string;
     relatedOrg: string;
     title: string;
     potShowFlag: string;
+    url: string;
     startDate: string; // ISO 8601 format
     endDate: string; // ISO 8601 format
     summary: string;

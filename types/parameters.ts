@@ -123,6 +123,32 @@ export interface UpdateStdScheduleRequest {
     potShowFlag: string; // "Y" or "N"
 }
 
+export interface CreateStdScheduleRequest {
+    title: string;
+    siteCodeId: number;
+    potShowFlag: string;
+    url: string;
+    startDate: string;
+    endDate: string;
+    summary: string;
+}
+
+export interface UpdateStdScheduleDetailRequest {
+    stdScheduleId: number;
+    title: string;
+    siteCodeId: number;
+    potShowFlag: string;
+    url: string;
+    startDate: string;
+    endDate: string;
+    summary: string;
+}
+
+export interface DeleteStdScheduleRequest {
+    siteCodeId: number;
+    stdScheduleId: number;
+}
+
 export interface GetContentCurrentRequest {
     contentType: number;
 }
