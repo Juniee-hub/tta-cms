@@ -162,72 +162,185 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
 
             switch (level) {
                 case 1:
-                    setLevel1DropDown((prev) => [...prev, ...response]);
-                    if (response.length > 0) {
-                        setValue("levelId1", 0);
-                    }
-                    // 상위 레벨이 변경되면 하위 레벨 초기화
+                    // 1차 분류값이 변경되면 2차부터 모두 리셋
+                    setFormData((prev) => ({
+                        ...prev,
+                        levelId1: null,
+                        levelId2: null,
+                        levelId3: null,
+                        levelId4: null,
+                        levelId5: null,
+                        levelId6: null,
+                        levelId7: null,
+                    }));
+                    setLevel1DropDown(response);
                     setLevel2DropDown([]);
                     setLevel3DropDown([]);
                     setLevel4DropDown([]);
                     setLevel5DropDown([]);
                     setLevel6DropDown([]);
                     setLevel7DropDown([]);
+                    setLevel1Value(null);
+                    setLevel2Value(null);
+                    setLevel3Value(null);
+                    setLevel4Value(null);
+                    setLevel5Value(null);
+                    setLevel6Value(null);
+                    setLevel7Value(null);
+                    if (response && response.length > 0){
+                        setValue('levelId1', 0);
+                    } else {
+                        setValue('levelId1', undefined);
+                    }
+                    setValue('levelId2', undefined);
+                    setValue('levelId3', undefined);
+                    setValue('levelId4', undefined);
+                    setValue('levelId5', undefined);
+                    setValue('levelId6', undefined);
+                    setValue('levelId7', undefined);
                     break;
                 case 2:
-                    setLevel2DropDown((prev) => [...prev, ...response]);
-                    if (response.length > 0) {
-                        setValue("levelId2", 0);
-                    }
+                    // 2차 분류값이 변경되면 3차부터 모두 리셋
+                    setFormData((prev) => ({
+                        ...prev,
+                        levelId2: null,
+                        levelId3: null,
+                        levelId4: null,
+                        levelId5: null,
+                        levelId6: null,
+                        levelId7: null,
+                    }));
+                    setLevel2DropDown(response);
                     setLevel3DropDown([]);
                     setLevel4DropDown([]);
                     setLevel5DropDown([]);
                     setLevel6DropDown([]);
                     setLevel7DropDown([]);
+                    setLevel2Value(null);
+                    setLevel3Value(null);
+                    setLevel4Value(null);
+                    setLevel5Value(null);
+                    setLevel6Value(null);
+                    setLevel7Value(null);
+                    if (response && response.length > 0) {
+                        setValue('levelId2', 0);
+                    } else {
+                        setValue('levelId2', undefined);
+                    }
+                    setValue('levelId3', undefined);
+                    setValue('levelId4', undefined);
+                    setValue('levelId5', undefined);
+                    setValue('levelId6', undefined);
+                    setValue('levelId7', undefined);
                     break;
                 case 3:
-                    setLevel3DropDown((prev) => [...prev, ...response]);
-                    if (response.length > 0) {
-                        setValue("levelId3", 0);
-                    }
+                    setFormData((prev) => ({
+                        ...prev,
+                        levelId3: null,
+                        levelId4: null,
+                        levelId5: null,
+                        levelId6: null,
+                        levelId7: null,
+                    }));
+                    setLevel3DropDown(response);
                     setLevel4DropDown([]);
                     setLevel5DropDown([]);
                     setLevel6DropDown([]);
                     setLevel7DropDown([]);
+                    setLevel3Value(null);
+                    setLevel4Value(null);
+                    setLevel5Value(null);
+                    setLevel6Value(null);
+                    setLevel7Value(null);
+                    if (response && response.length > 0) {
+                        setValue('levelId3', 0);
+                    } else {
+                        setValue('levelId3', undefined);
+                    }
+                    setValue('levelId4', undefined);
+                    setValue('levelId5', undefined);
+                    setValue('levelId6', undefined);
+                    setValue('levelId7', undefined);
                     break;
                 case 4:
-                    setLevel4DropDown((prev) => [...prev, ...response]);
-                    if (response.length > 0) {
-                        setValue("levelId4", 0);
-                    }
+                    setFormData((prev) => ({
+                        ...prev,
+                        levelId4: null,
+                        levelId5: null,
+                        levelId6: null,
+                        levelId7: null,
+                    }));
+                    setLevel4DropDown(response);
                     setLevel5DropDown([]);
                     setLevel6DropDown([]);
                     setLevel7DropDown([]);
+                    setLevel4Value(null);
+                    setLevel5Value(null);
+                    setLevel6Value(null);
+                    setLevel7Value(null);
+                    if (response && response.length > 0) {
+                        setValue('levelId4', 0);
+                    } else {
+                        setValue('levelId4', undefined);
+                    }
+                    setValue('levelId5', undefined);
+                    setValue('levelId6', undefined);
+                    setValue('levelId7', undefined);
                     break;
                 case 5:
-                    setLevel5DropDown((prev) => [...prev, ...response]);
-                    if (response.length > 0) {
-                        setValue("levelId5", 0);
-                    }
+                    setFormData((prev) => ({
+                        ...prev,
+                        levelId5: null,
+                        levelId6: null,
+                        levelId7: null,
+                    }));
+                    setLevel5DropDown(response);
                     setLevel6DropDown([]);
                     setLevel7DropDown([]);
+                    setLevel5Value(null);
+                    setLevel6Value(null);
+                    setLevel7Value(null);
+                    if (response && response.length > 0) {
+                        setValue('levelId5', 0);
+                    } else {
+                        setValue('levelId5', undefined);
+                    }
+                    setValue('levelId6', undefined);
+                    setValue('levelId7', undefined);
                     break;
                 case 6:
-                    setLevel6DropDown((prev) => [...prev, ...response]);
-                    if (response.length > 0) {
-                        setValue("levelId6", 0);
-                    }
+                    setFormData((prev) => ({
+                        ...prev,
+                        levelId6: null,
+                        levelId7: null,
+                    }));
+                    setLevel6DropDown(response);
                     setLevel7DropDown([]);
+                    setLevel6Value(null);
+                    setLevel7Value(null);
+                    if (response && response.length > 0) {
+                        setValue('levelId6', 0);
+                    } else {
+                        setValue('levelId6', undefined);
+                    }
+                    setValue('levelId7', undefined);
                     break;
                 case 7:
-                    setLevel7DropDown((prev) => [...prev, ...response]);
-                    if (response.length > 0) {
-                        setValue("levelId7", 0);
+                    setFormData((prev) => ({
+                        ...prev,
+                        levelId7: null,
+                    }));
+                    setLevel7DropDown(response);
+                    setLevel7Value(null);
+                    if (response && response.length > 0) {
+                        setValue('levelId7', 0);
+                    } else {
+                        setValue('levelId7', undefined);
                     }
                     break;
             }
         } catch (error) {
-            console.log('Failed to get levels:', error);
+            console.error('Error fetching level dropdown:', error);
         }
     };
 
@@ -247,6 +360,37 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         }));
 
         if (modelvalueForRegister > 0) {
+            setFormData((prev) => ({
+                ...prev,
+                levelId1: null,
+                levelId2: null,
+                levelId3: null,
+                levelId4: null,
+                levelId5: null,
+                levelId6: null,
+                levelId7: null,
+            }));
+            setLevel1DropDown([]);
+            setLevel2DropDown([]);
+            setLevel3DropDown([]);
+            setLevel4DropDown([]);
+            setLevel5DropDown([]);
+            setLevel6DropDown([]);
+            setLevel7DropDown([]);
+            setLevel1Value(null);
+            setLevel2Value(null);
+            setLevel3Value(null);
+            setLevel4Value(null);
+            setLevel5Value(null);
+            setLevel6Value(null);
+            setLevel7Value(null);
+            setValue('levelId1', undefined);
+            setValue('levelId2', undefined);
+            setValue('levelId3', undefined);
+            setValue('levelId4', undefined);
+            setValue('levelId5', undefined);
+            setValue('levelId6', undefined);
+            setValue('levelId7', undefined);
             GetLevelDropDown(modelvalueForRegister, 1, null);
         }
     }, [modelvalueForRegister]);
@@ -401,14 +545,14 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level1DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden,
                                                     }))}
-                                                    value={formData.mainCodeId}
+                                                    value={formData.levelId1 || ''}
                                                     onChange={(value) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
                                                             levelId1: Number(value),
                                                         }));
+                                                        formData.levelId2 = null
                                                         if(!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0){
                                                         }
                                                         setValue("levelId1", Number(value), { shouldValidate: true })
@@ -427,9 +571,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level2DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden,
                                                     }))}
-                                                    value={formData.mainCodeId}
+                                                    value={formData.levelId2 || ''}
                                                     onChange={(value) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
@@ -455,7 +598,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         value: code.levelId,
                                                         hidden: code.hidden,
                                                     }))}
-                                                    value={formData.mainCodeId}
+                                                    value={formData.levelId3 || ''}
                                                     onChange={(value) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
@@ -481,7 +624,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         value: code.levelId,
                                                         hidden: code.hidden,
                                                     }))}
-                                                    value={formData.mainCodeId}
+                                                    value={formData.levelId4 || ''}
                                                     onChange={(value) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
@@ -507,7 +650,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         value: code.levelId,
                                                         hidden: code.hidden,
                                                     }))}
-                                                    value={formData.mainCodeId}
+                                                    value={formData.levelId5 || ''}
                                                     onChange={(value) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
@@ -533,7 +676,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         value: code.levelId,
                                                         hidden: code.hidden,
                                                     }))}
-                                                    value={formData.mainCodeId}
+                                                    value={formData.levelId6 || ''}
                                                     onChange={(value) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
@@ -559,7 +702,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         value: code.levelId,
                                                         hidden: code.hidden,
                                                     }))}
-                                                    value={formData.mainCodeId}
+                                                    value={formData.levelId7 || ''}
                                                     onChange={(value) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
