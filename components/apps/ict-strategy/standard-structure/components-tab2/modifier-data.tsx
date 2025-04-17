@@ -508,7 +508,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             accessor: 'acceptedYear',
             title: '채택연도',
             textAlign: 'center',
-            width: 150,
+            width: 200,
             render: (row: EntryData) => {
                 useEffect(() => {
                     setValue(`acceptedYear`, row.acceptedYear || '');
@@ -518,7 +518,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                     <div className="whitespace-normal break-keep">
                         <div
                             className={`w-full overflow-auto border p-1 ${errors.acceptedYear?.message && rowData?.entryId === row.entryId ? 'border-red-500' : 'border-none'}`}
-                            style={{ lineHeight: '1.5', minWidth: '200px' }}
+                            style={{ lineHeight: '1.5' }}
                             contentEditable
                             suppressContentEditableWarning={true}
                             onBlur={(e) => {
