@@ -52,7 +52,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
 
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    
+
     // LevelDropDownResponse
     const [level1DropDown, setLevel1DropDown] = useState<any[]>([]);
     const [level2DropDown, setLevel2DropDown] = useState<any[]>([]);
@@ -77,20 +77,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         getValues,
         reset,
     } = useForm<CreateEntryType>({
-        resolver: zodResolver((CreateEntrySchema as any)),
+        resolver: zodResolver(CreateEntrySchema as any),
         defaultValues: {
             ...defaultFormData,
         },
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
-    
+
     const onSubmit = handleSubmit(async (data) => {
-        setIsRegisterModalOpen(true)
+        setIsRegisterModalOpen(true);
     });
 
     const CreateEntry = async () => {
-
         const findLastValidLevelId = () => {
             for (let i = 7; i >= 1; i--) {
                 const levelId = formData[`levelId${i}`];
@@ -100,7 +99,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             }
             return null;
         };
-        
+
         const lastLevelId = findLastValidLevelId();
 
         const request = {
@@ -124,7 +123,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     };
 
     const handleCreateEntry = () => {
-        setIsRegisterModalOpen(false)
+        setIsRegisterModalOpen(false);
         setIsLoading(true);
 
         try {
@@ -133,7 +132,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         } catch (error) {
             console.log('Error creating entry:', error);
         }
-        
+
         setModal(false);
         setIsLoading(false);
     };
@@ -187,7 +186,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     setLevel5Value(null);
                     setLevel6Value(null);
                     setLevel7Value(null);
-                    if (response && response.length > 0){
+                    if (response && response.length > 0) {
                         setValue('levelId1', 0);
                     } else {
                         setValue('levelId1', undefined);
@@ -485,7 +484,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                     onClose={() => {
                         setModal(false);
                         resetData();
-                        reset()
+                        reset();
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -509,7 +508,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                 handleCloseModal={() => {
                                                     setModal(false);
                                                     resetData();
-                                                    reset()
+                                                    reset();
                                                 }}
                                             />
                                             <ModalTitle title={'엔트리 추가'} />
@@ -529,12 +528,12 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId: Number(value),
                                                         }));
-                                                        setValue("levelId", Number(value), { shouldValidate: true })
+                                                        setValue('levelId', Number(value), { shouldValidate: true });
                                                         setModelvalueForRegister(Number(value));
                                                     }}
                                                     // placeholder="모델 선택"
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-200"
+                                                    className="z-200 relative"
                                                     required
                                                 />
 
@@ -552,15 +551,17 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId1: Number(value),
                                                         }));
-                                                        formData.levelId2 = null
-                                                        if(!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0){
+                                                        formData.levelId2 = null;
+                                                        if (!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0) {
                                                         }
-                                                        setValue("levelId1", Number(value), { shouldValidate: true })
+                                                        setValue('levelId1', Number(value), { shouldValidate: true });
                                                         setLevel1Value(Number(value));
+                                                        setLevel2Value(null);
+                                                        setLevel2DropDown([]);
                                                     }}
                                                     disabled={!level1DropDown || level1DropDown?.length === 0 || modelvalueForRegister === 0}
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-190"
+                                                    className="z-190 relative"
                                                     required={level1DropDown && level1DropDown?.length !== 0 && modelvalueForRegister !== 0}
                                                 />
 
@@ -578,14 +579,16 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId2: Number(value),
                                                         }));
-                                                        if(!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        if (!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)) {
                                                         }
-                                                        setValue("levelId2", Number(value), { shouldValidate: true })
+                                                        setValue('levelId2', Number(value), { shouldValidate: true });
                                                         setLevel2Value(Number(value));
+                                                        setLevel3Value(null);
+                                                        setLevel3DropDown([]);
                                                     }}
                                                     disabled={!level2DropDown || level2DropDown?.length === 0 || level1Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-180"
+                                                    className="z-180 relative"
                                                     required={level2DropDown && level2DropDown?.length !== 0 && level1Value !== (0 || null)}
                                                 />
 
@@ -604,14 +607,16 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId3: Number(value),
                                                         }));
-                                                        if(!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)){
+                                                        if (!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)) {
                                                         }
-                                                        setValue("levelId3", Number(value), { shouldValidate: true })
+                                                        setValue('levelId3', Number(value), { shouldValidate: true });
                                                         setLevel3Value(Number(value));
+                                                        setLevel4Value(null);
+                                                        setLevel4DropDown([]);
                                                     }}
                                                     disabled={!level3DropDown || level3DropDown?.length === 0 || level2Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-170"
+                                                    className="z-170 relative"
                                                     required={level3DropDown && level3DropDown?.length !== 0 && level2Value !== (0 || null)}
                                                 />
 
@@ -630,14 +635,16 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId4: Number(value),
                                                         }));
-                                                        if(!level4DropDown || level4DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        if (!level4DropDown || level4DropDown?.length === 0 || level1Value === (0 || null)) {
                                                         }
-                                                        setValue("levelId4", Number(value), { shouldValidate: true })
+                                                        setValue('levelId4', Number(value), { shouldValidate: true });
                                                         setLevel4Value(Number(value));
+                                                        setLevel5Value(null);
+                                                        setLevel5DropDown([]);
                                                     }}
                                                     disabled={!level4DropDown || level4DropDown?.length === 0 || level3Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-160"
+                                                    className="z-160 relative"
                                                     required={level4DropDown && level4DropDown?.length !== 0 && level3Value !== (0 || null)}
                                                 />
 
@@ -656,14 +663,16 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId5: Number(value),
                                                         }));
-                                                        if(!level5DropDown || level5DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        if (!level5DropDown || level5DropDown?.length === 0 || level1Value === (0 || null)) {
                                                         }
-                                                        setValue("levelId5", Number(value), { shouldValidate: true })
+                                                        setValue('levelId5', Number(value), { shouldValidate: true });
                                                         setLevel5Value(Number(value));
+                                                        setLevel6Value(null);
+                                                        setLevel6DropDown([]);
                                                     }}
                                                     disabled={!level5DropDown || level5DropDown?.length === 0 || level4Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-150"
+                                                    className="z-150 relative"
                                                     required={level5DropDown && level5DropDown?.length !== 0 && level4Value !== (0 || null)}
                                                 />
 
@@ -682,14 +691,16 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId6: Number(value),
                                                         }));
-                                                        if(!level6DropDown || level6DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        if (!level6DropDown || level6DropDown?.length === 0 || level1Value === (0 || null)) {
                                                         }
-                                                        setValue("levelId6", Number(value), { shouldValidate: true })
+                                                        setValue('levelId6', Number(value), { shouldValidate: true });
                                                         setLevel6Value(Number(value));
+                                                        setLevel7Value(null);
+                                                        setLevel7DropDown([]);
                                                     }}
                                                     disabled={!level6DropDown || level6DropDown?.length === 0 || level5Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-140"
+                                                    className="z-140 relative"
                                                     required={level6DropDown && level6DropDown?.length !== 0 && level5Value !== (0 || null)}
                                                 />
 
@@ -708,14 +719,14 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             levelId7: Number(value),
                                                         }));
-                                                        if(!level7DropDown || level7DropDown?.length === 0 || level1Value === (0 || null)){
+                                                        if (!level7DropDown || level7DropDown?.length === 0 || level1Value === (0 || null)) {
                                                         }
-                                                        setValue("levelId7", Number(value), { shouldValidate: true })
+                                                        setValue('levelId7', Number(value), { shouldValidate: true });
                                                         setLevel7Value(Number(value));
                                                     }}
                                                     disabled={!level7DropDown || level7DropDown?.length === 0 || level6Value === (0 || null)}
                                                     minWidth="min-w-[7.25rem]"
-                                                    className="relative z-130"
+                                                    className="z-130 relative"
                                                     required={level7DropDown && level7DropDown?.length !== 0 && level6Value !== (0 || null)}
                                                 />
 
@@ -725,9 +736,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     error={errors.stdNum?.message}
                                                     value={formData.stdNum}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdNum: e.target.value })), 
-                                                    setValue("stdNum", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, stdNum: e.target.value })), setValue('stdNum', e.target.value, { shouldValidate: true });
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
                                                 />
@@ -739,14 +750,13 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     error={errors.stdName?.message}
                                                     value={formData.stdName}
                                                     onChange={(e) => {
-                                                        setFormData((prev) => ({ ...prev, stdName: e.target.value })),
-                                                        setValue("stdName", e.target.value, { shouldValidate: true })
+                                                        setFormData((prev) => ({ ...prev, stdName: e.target.value })), setValue('stdName', e.target.value, { shouldValidate: true });
                                                     }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
                                                     maxLength={200}
                                                 />
-{/* 
+                                                {/* 
                                                 <FormField.Input
                                                     label="표준화기구"
                                                     id="stdOrg"
@@ -765,8 +775,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.stdOrg1}
                                                     onChange={(e) => {
-                                                        setFormData((prev) => ({ ...prev, stdOrg1: e.target.value })),
-                                                        setValue("stdOrg1", e.target.value, { shouldValidate: true })
+                                                        setFormData((prev) => ({ ...prev, stdOrg1: e.target.value })), setValue('stdOrg1', e.target.value, { shouldValidate: true });
                                                     }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
@@ -779,9 +788,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     error={errors.stdOrg2?.message}
                                                     type="text"
                                                     value={formData.stdOrg2}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg2: e.target.value })),
-                                                    setValue("stdOrg2", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, stdOrg2: e.target.value })), setValue('stdOrg2', e.target.value, { shouldValidate: true });
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
                                                     maxLength={200}
@@ -793,9 +802,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     error={errors.stdOrg3?.message}
                                                     type="text"
                                                     value={formData.stdOrg3}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdOrg3: e.target.value })),
-                                                    setValue("stdOrg3", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, stdOrg3: e.target.value })), setValue('stdOrg3', e.target.value, { shouldValidate: true });
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
                                                     maxLength={200}
@@ -806,9 +815,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     id="stdDesc"
                                                     error={errors.stdDesc?.message}
                                                     value={formData.stdDesc}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, stdDesc: e.target.value })),
-                                                    setValue("stdDesc", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, stdDesc: e.target.value })), setValue('stdDesc', e.target.value, { shouldValidate: true });
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
                                                     maxLength={1200}
@@ -820,9 +829,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     error={errors.url?.message}
                                                     value={formData.url}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, url: e.target.value })),
-                                                    setValue("url", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, url: e.target.value })), setValue('url', e.target.value, { shouldValidate: true });
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
                                                 />
@@ -833,9 +842,9 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     error={errors.acceptedYear?.message}
                                                     type="text"
                                                     value={formData.acceptedYear}
-                                                    onChange={(e) => {setFormData((prev) => ({ ...prev, acceptedYear: e.target.value })),
-                                                    setValue("acceptedYear", e.target.value, { shouldValidate: true })
-                                                }}
+                                                    onChange={(e) => {
+                                                        setFormData((prev) => ({ ...prev, acceptedYear: e.target.value })), setValue('acceptedYear', e.target.value, { shouldValidate: true });
+                                                    }}
                                                     minWidth="min-w-[7.25rem]"
                                                     required
                                                     maxLength={200}
@@ -856,8 +865,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             ...prev,
                                                             fusionService: Number(value),
                                                         }));
-                                                        setValue("fusionService", Number(value), { shouldValidate: true })
-
+                                                        setValue('fusionService', Number(value), { shouldValidate: true });
                                                     }}
                                                     // placeholder="융합서비스 선택"
                                                     minWidth="min-w-[7.25rem]"
@@ -867,11 +875,14 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                         </div>
 
                                         <div className="mt-4 flex items-center justify-end gap-2">
-                                            <ListFormButton text="목록" onClick={() => {
-                                                setModal(false);
-                                                resetData();
-                                                reset()
-                                            }} />
+                                            <ListFormButton
+                                                text="목록"
+                                                onClick={() => {
+                                                    setModal(false);
+                                                    resetData();
+                                                    reset();
+                                                }}
+                                            />
                                             <CreateFormButton text="등록" onClick={() => onSubmit()} />
                                         </div>
                                     </>
