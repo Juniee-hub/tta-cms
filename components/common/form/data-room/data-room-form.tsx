@@ -115,7 +115,7 @@ const DataRoomForm = ({
                                                     setValue('mainCate', Number(selectedOption));
                                                 }
                                             }}
-                                            required={siteCodeId === 2}
+                                            required={siteCodeId === 2 || !readOnly}
                                             error={errors.mainCate?.message}
                                             disabled={readOnly}
                                         />
@@ -139,7 +139,7 @@ const DataRoomForm = ({
                                                     setValue('subCate', Number(selectedOption));
                                                 }
                                             }}
-                                            required={siteCodeId === 2}
+                                            required={siteCodeId === 2 || !readOnly}
                                             error={errors.subCate?.message}
                                             disabled={readOnly}
                                         />
@@ -152,7 +152,7 @@ const DataRoomForm = ({
                                             ...prev, 
                                             publishedDate: date 
                                         }))}
-                                        required={siteCodeId === 2}
+                                        required={siteCodeId === 2 || !readOnly}
                                         readOnly={readOnly}
                                     />
 
@@ -165,7 +165,7 @@ const DataRoomForm = ({
                                             setValue('title', e.target.value);
                                         }}
                                         error={errors.title?.message}
-                                        required={siteCodeId === 2}
+                                        required={siteCodeId === 2 || !readOnly}
                                         maxLength={300}
                                         readOnly={readOnly}
                                         count={!readOnly}
@@ -197,7 +197,7 @@ const DataRoomForm = ({
                                             id: webEditorParameterName,
                                             initData: formData[webEditorParameterName] || '',
                                         }}
-                                        required={siteCodeId === 2}
+                                        required={siteCodeId === 2 || !readOnly}
                                         error={errors[webEditorParameterName]?.message}
                                         disabled={readOnly}
                                         readOnly={readOnly}
@@ -210,7 +210,7 @@ const DataRoomForm = ({
                                         setActiveDeleteFile={setActiveDeleteFile}
                                         handleSetFileDeleteIds={handleSetFileDeleteIds}
                                         error={errors.files?.message}
-                                        required={siteCodeId === 2}
+                                        required={siteCodeId === 2 || !readOnly}
                                         readOnly={readOnly}
                                     />
 
