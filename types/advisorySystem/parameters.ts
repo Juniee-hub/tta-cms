@@ -421,7 +421,7 @@ export interface DeleteNoticeRequestDTO {
 export interface GetDataRoomRequestDTO {
     siteCodeId: number;
     boardType: number;
-    mainCate: number;
+    mainCate: number | null;
     subCate: number | null;
     searchType: string | null;
     keyword: string | null;
