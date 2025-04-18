@@ -55,6 +55,7 @@ TTA CMS(TTA Content Management System)은 TTA 서비스의 컨텐츠 관리를 �
   - react-sortablejs 6.1.4
   - react-spinners 0.15.0
   - react-to-print 3.0.5
+  - jspdf
 
 ## 디렉토리 구조
 ```
