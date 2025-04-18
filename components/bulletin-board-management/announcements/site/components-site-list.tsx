@@ -25,6 +25,7 @@ import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
 import { boardType } from '@/components/bulletin-board-management/announcements/components-announcements-list';
+import { useRouter } from 'next/navigation';
 
 type SiteProp = {
     siteCodeId: number;
@@ -64,6 +65,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         endDate: '',
     };
 
+    const router = useRouter();
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -308,7 +310,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const handleBack = () => {
-        window.location.href = '/apps/bulletin-board-management/announcements';
+        router.push('/apps/bulletin-board-management/announcements');
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

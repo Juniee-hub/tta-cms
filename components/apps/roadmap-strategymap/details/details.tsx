@@ -23,6 +23,7 @@ import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
 import { PdfViewer } from '@/components/common/PDFViewer/PdfViewer';
 import { useDownloadController, DownloadManager } from '@/components/common/download/download-controller';
+import { useRouter } from 'next/navigation';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -64,6 +65,7 @@ let fixedFilters = defaultFilters;
 const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     // Redux
     // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    const router = useRouter();
 
     // States
     const [page, setPage] = useState(1);
@@ -318,7 +320,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleBack = () => {
-        window.location.href = '/apps/roadmap-strategymap';
+        router.push('/apps/roadmap-strategymap');
     };
 
     const handleDownloadClick = async (row: RoadmapsDetails) => {

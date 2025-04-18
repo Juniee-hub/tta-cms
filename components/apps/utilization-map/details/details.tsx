@@ -257,7 +257,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     }, [detailFormData.version, utilizationmapsDetails]);
 
     const handleBack = () => {
-        router.back();
+        router.push('/apps/utilization-map');
     };
 
     const handleRemoveFile = () => {
