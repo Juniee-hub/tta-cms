@@ -1252,7 +1252,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 setExpertIdCnsut(cnsutExpertsRslt?.expertRsltId);
                                                                 setIsExpertResultApproveModalOpen(true);
                                                             }}
-                                                            disabled={!cnsutExpertsRslt}
+                                                            disabled={!cnsutExpertsRslt || cnsutExpertsRslt.status === '승인완료'}
                                                         />
                                                     </div>
                                                 </div>
@@ -1355,7 +1355,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 setCorpRsltIdCnsut(cnsutCompRslt?.corpRsltId);
                                                                 setIsUpdateModalOpen2(true);
                                                             }}
-                                                            disabled={!cnsutCompRslt}
+                                                            disabled={!cnsutCompRslt || cnsutCompRslt.status === '승인완료'}
                                                         />
                                                     </div>
                                                 </div>

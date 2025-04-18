@@ -841,6 +841,11 @@ const ConsultScheduleListTable = () => {
             title: '자문장소',
             width: 150,
             textAlign: 'center',
+            render: (record: any) => (
+                <div className='whitespace-pre-wrap break-keep'>
+                    {record.place}
+                </div>
+            )
         },
         {
             accessor: 'potShowFlag',

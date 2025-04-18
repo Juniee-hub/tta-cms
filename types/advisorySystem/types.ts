@@ -717,6 +717,7 @@ export interface CnsutExpertsResultResponse {
     etcRslt: string | null;
     cnsutFee: string;
     expertRsltId: number;
+    status: string;
 }
 
 export interface GetCnsutChangeManagerResponse extends PageableResponse {
