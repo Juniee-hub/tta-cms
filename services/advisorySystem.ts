@@ -235,7 +235,7 @@ interface BlobResponse {
 }
 
 export const useApiAdvisorySystem = () => {
-    const { postData, getImageFile, postBlobData, getCSVData } = useApi();
+    const { postData, getImageFile, postBlobData, getCSVData, getBlobFile } = useApi();
 
     // 회원관리-기업
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
@@ -246,6 +246,11 @@ export const useApiAdvisorySystem = () => {
     const postCompDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/companies/download-excel`;
         return postBlobData<BlobResponse>(url, request);
+    };
+
+    const getCompDownloadBusinessRegistrationCertificate = async (compId: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/${compId}`;
+        return getBlobFile<BlobResponse>(url);
     };
 
     const postGetCompLog = async (request: GetCompIdRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
@@ -1377,6 +1382,7 @@ export const useApiAdvisorySystem = () => {
         getImageFile,
         postGetComps,
         postCompDownloadExcel,
+        getCompDownloadBusinessRegistrationCertificate,
         postGetCompLog,
         postGetCompApp,
         postUpdateCompStatus,

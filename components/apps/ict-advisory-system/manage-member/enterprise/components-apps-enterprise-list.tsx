@@ -52,7 +52,7 @@ const EnterpriseListTable = () => {
     const [isHistoryModal, setIsHistoryModal] = useState(false);
     const [isRejectModal, setIsRejectModal] = useState(false);
 
-    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, postGetRegionStatistics } = useApiAdvisorySystem();
+    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, getCompDownloadBusinessRegistrationCertificate } = useApiAdvisorySystem();
     const [search, setSearch] = useState('');
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
@@ -137,6 +137,32 @@ const EnterpriseListTable = () => {
             let fileName = response.fileName;
             if (!fileName) {
                 fileName = '기업 목록.xlsx';
+            }
+
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName; // 다운로드할 파일 이름
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.log('Error:', error);
+        }
+        setIsLoading(false);
+    };
+
+    const fetchCompDownloadBusinessRegistrationCertificate = async (compId:number) => {
+
+        setIsLoading(true);
+
+        try {
+            const response = await getCompDownloadBusinessRegistrationCertificate(compId);
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '사업자등록증.pdf';
             }
 
             const url = window.URL.createObjectURL(blob);
@@ -618,8 +644,16 @@ const EnterpriseListTable = () => {
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left font-medium">사업자등록증</th>
                                                         <td>
-                                                            {' '}
-                                                            <Image src="/assets/images/image2.png" alt="사업자등록증" className="object-cover" width={129} height={195} />
+                                                            {compApp?.filePath ? (
+                                                                <button
+                                                                    onClick={() => fetchCompDownloadBusinessRegistrationCertificate(compApp.compId)}
+                                                                    className="text-blue-500 hover:text-blue-700 underline"
+                                                                >
+                                                                    {compApp.fileName || '사업자등록증.pdf'}
+                                                                </button>
+                                                            ) : (
+                                                                <span>-</span>
+                                                            )}
                                                         </td>
                                                     </tr>
                                                     <tr>

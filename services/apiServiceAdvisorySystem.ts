@@ -156,22 +156,45 @@ export const useApi = () => {
     }
   };
 
-  const getBlobFile = async <T>(url: string, params?: Record<string, any>): Promise<T> => {
-
-    if (!url) {
-      return;
-    }
-
+  const getBlobFile = async <T>(
+    url: string,
+  ): Promise<{ blob: Blob; fileName: string }> => {
     try {
-      const response = await axiosInstance.get(url, {
-        params,
-        responseType: 'blob', // receive blob data
-      });
-  
-      return response.data as T;  // return blob
+        const response = await axiosInstance.get(url, {
+            responseType: 'blob',
+        });
+
+        const contentDisposition = response.headers['content-disposition'];
+        let fileName = '';
+        
+        if (contentDisposition) {
+            // filename*=UTF-8'' 형식 처리
+            if (contentDisposition.includes("filename*=UTF-8''")) {
+                fileName = contentDisposition
+                    .split("filename*=UTF-8''")[1]
+                    .replace(/"/g, '');
+            } 
+            // filename= 형식 처리
+            else {
+                const matches = /filename=([^;]+)/.exec(contentDisposition);
+                if (matches?.[1]) {
+                    fileName = matches[1].replace(/"/g, '');
+                }
+            }
+            // URL 디코딩
+            fileName = decodeURIComponent(fileName);
+        }
+
+        // UTF-8 BOM 추가 (0xEF, 0xBB, 0xBF)
+        const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+        const blob = new Blob([bom, response.data], { 
+            type: 'application/octet-stream'
+        });
+
+        return { blob, fileName };
     } catch (error) {
-      handleApiError(error);
-      throw error;
+        handleApiError(error);
+        throw error;
     }
   };
 
