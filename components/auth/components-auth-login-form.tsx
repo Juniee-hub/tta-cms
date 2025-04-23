@@ -50,7 +50,7 @@ const ComponentsAuthLoginForm = () => {
             });
             // window.location.reload();
         } else {
-            setLoginError('아이디 또는 비밀번호를 확인해주세요.');
+            setLoginError(response.message);
             toast({
                 title: 'Login failed.',
                 variant: 'destructive',

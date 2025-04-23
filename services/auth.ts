@@ -6,6 +6,7 @@ import { useApi } from './apiService';
 interface LoginResponse {
     isSuccess: string;
     token: string;
+    message: string;
 }
 
 export const useApiAuth = () => {
