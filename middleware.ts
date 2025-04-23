@@ -3,7 +3,7 @@ import { parse } from 'cookie';
 
 export async function middleware(req: NextRequest) {
     const cookies = req.headers.get('cookie');
-    const token = cookies ? parse(cookies)['token'] : null; // Extract token from cookies
+    const token = cookies ? parse(cookies)['cms_token'] : null; // Extract token from cookies
 
     if (!token) {
         // If no token found, redirect to login page
