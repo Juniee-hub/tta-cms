@@ -1485,10 +1485,10 @@ const AppConsultManagerListTable = () => {
                                                                                             ].map((item, idx) => (
                                                                                                 <div className="flex flex-wrap gap-4" key={`mainCate-${idx}`}>
                                                                                                     {item.value
-                                                                                                        .filter((v) => v.subCateNm !== '기타')
+                                                                                                        // .filter((v) => v.subCateNm !== '기타')
                                                                                                         .map((subCate, index) => (
                                                                                                             <label key={index} className="tta-checkbox">
-                                                                                                                {subCate.subCateNm}
+                                                                                                                {subCate.subCateNm }{ subCate.subCateNm==='기타' && (": "+ subCate.etcName) }
                                                                                                                 <input
                                                                                                                     type="checkbox"
                                                                                                                     name={item.name}
@@ -1498,7 +1498,7 @@ const AppConsultManagerListTable = () => {
                                                                                                                 <span className="tta-checkbox--checkmark"></span>
                                                                                                             </label>
                                                                                                         ))}
-                                                                                                    {item.value
+                                                                                                    {/* {item.value
                                                                                                         .filter((v) => v.subCateNm === '기타')
                                                                                                         .map((subCate, index) => (
                                                                                                             <label key={index} className="flex min-w-[100px] items-center gap-2">
@@ -1508,9 +1508,9 @@ const AppConsultManagerListTable = () => {
                                                                                                                     className="form-checkbox cursor-default"
                                                                                                                     checked={true}
                                                                                                                 />
-                                                                                                                <span className="ml-2">{`${subCate.subCateNm}: ${subCate.etcName}`}</span>
+                                                                                                                <span className="">{`${subCate.subCateNm}: ${subCate.etcName}`}</span>
                                                                                                             </label>
-                                                                                                        ))}
+                                                                                                        ))} */}
                                                                                                 </div>
                                                                                             ))}
                                                                                         </div>

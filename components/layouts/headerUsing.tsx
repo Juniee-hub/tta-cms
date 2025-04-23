@@ -207,7 +207,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
     };
 
     const handleSignOut = async () => {
-        setCookie(null, 'token', '', {
+        setCookie(null, 'cms_token', '', {
             maxAge: 0, // Immediately expires the cookie
             path: '/', // Make sure the cookie is deleted across the entire app
         });

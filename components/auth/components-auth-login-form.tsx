@@ -35,7 +35,7 @@ const ComponentsAuthLoginForm = () => {
         resetSidebarState();
         if (response.isSuccess === 'Y') {
             setLoginError('');
-            setCookie(null, 'token', response.token, {
+            setCookie(null, 'cms_token', response.token, {
                 maxAge: 60 * 60 * 24, // 1 day in seconds
                 path: '/', // Available throughout the app
             });
