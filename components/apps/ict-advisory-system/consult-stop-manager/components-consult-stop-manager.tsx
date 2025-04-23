@@ -391,7 +391,7 @@ const CompanyListTable = () => {
                                                                     {[
                                                                         {
                                                                             label: '자문희망일',
-                                                                            value: `${cnsutDetail?.desiredDateFirst ? cnsutDetail.desiredDateFirst.split('T')[0] : ''}, ${
+                                                                            value: `${cnsutDetail?.desiredDateFirst ? cnsutDetail.desiredDateFirst.split('T')[0] : ''} ~ ${
                                                                                 cnsutDetail?.desiredDateSecond ? cnsutDetail.desiredDateSecond.split('T')[0] : ''
                                                                             }`,
                                                                         },

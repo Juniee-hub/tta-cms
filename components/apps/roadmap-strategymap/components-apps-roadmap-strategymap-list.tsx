@@ -33,7 +33,7 @@ interface RoadmapRequestDTO {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'version', title: '구분' },
+    { accessor: 'version', title: '버전' },
 ];
 
 const defaultFilters = {
@@ -422,7 +422,7 @@ const RoadmapStrategyMapList = () => {
         },
         {
             accessor: 'version',
-            title: '구분',
+            title: '버전',
             width: 100,
             textAlign: 'center',
             render: ({ version }) => `${version}`,
@@ -445,7 +445,7 @@ const RoadmapStrategyMapList = () => {
             title: '발행일',
             width: 150,
             textAlign: 'center',
-            render: ({ publishedDate }) => new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
+            render: ({ publishedDate }) => publishedDate.split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
         },
         {
             accessor: 'activeFlag',
@@ -522,7 +522,7 @@ const RoadmapStrategyMapList = () => {
                                         
                                         <form onSubmit={onSubmit}>
                                             <FormField.Input 
-                                                label="구분" 
+                                                label="버전" 
                                                 id="version" 
                                                 value={formData.version} 
                                                 required 
@@ -534,7 +534,7 @@ const RoadmapStrategyMapList = () => {
                                                 label="발행일"
                                                 value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''}
                                                 required 
-                                                readOnly={isEdit}
+                                                // readOnly={isEdit}
                                                 onChange={(date) => {
                                                     setFormData((prev) => ({
                                                         ...prev,
@@ -604,11 +604,11 @@ const RoadmapStrategyMapList = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="발행 여부"
+                                                label="표출 여부"
                                                 name="activeFlag"
                                                 options={[
-                                                    { label: '발행', value: 'Y' },
-                                                    { label: '미발행', value: 'N' },
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
                                                 ]}
                                                 value={formData.activeFlag as 'Y' | 'N'}
                                                 onChange={(value) => {

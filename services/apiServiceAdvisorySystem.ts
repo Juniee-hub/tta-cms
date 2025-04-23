@@ -269,6 +269,126 @@ export const useApi = () => {
         throw error;
     }
   };
+
+  const getPdfFile = async <T>(url: string, params?: Record<string, any>, onProgress?: (progress: number) => void, signal?: AbortSignal): Promise<{ data: Blob; headers: any; filename: string }> => {
+    if (!url) {
+        throw new Error('URL is required');
+    }
+
+    try {
+        const response = await axiosInstance.get(url, {
+            params,
+            responseType: 'arraybuffer',
+            headers: {
+                'Accept': 'application/octet-stream'
+            },
+            onDownloadProgress: (progressEvent) => {
+              if (onProgress && progressEvent.total) {
+                const percentCompleted = Math.round(
+                  (progressEvent.loaded * 100) / progressEvent.total
+                );
+                onProgress(percentCompleted);
+              }
+            },
+            signal: signal,
+        });
+
+        const contentDisposition = response.headers['content-disposition'];
+        let fileName = '';
+        
+        if (contentDisposition) {
+            // filename*=UTF-8'' 형식 처리
+            if (contentDisposition.includes("filename*=UTF-8''")) {
+                fileName = contentDisposition
+                    .split("filename*=UTF-8''")[1]
+                    .replace(/"/g, '');
+            } 
+            // filename= 형식 처리
+            else {
+                const matches = /filename=([^;]+)/.exec(contentDisposition);
+                if (matches?.[1]) {
+                    fileName = matches[1].replace(/"/g, '');
+                }
+            }
+            // URL 디코딩
+            fileName = decodeURIComponent(fileName);
+        }
+
+        const blob = new Blob([response.data], { 
+            type: 'application/pdf'
+        });
+
+        return {
+            data: blob,
+            headers: response.headers,
+            filename: fileName
+        };
+    } catch (error) {
+        handleApiError(error);
+        throw error;
+    }
+  };
+
+  const postPdfFile = async <T>(url: string, data: Record<string, any> | FormData, params?: Record<string, any>, onProgress?: (progress: number) => void, signal?: AbortSignal): Promise<{ data: Blob; headers: any; filename: string }> => {
+    if (!url) {
+        throw new Error('URL is required');
+    }
+
+    try {
+        const response = await axiosInstance.post(url, data, {
+            params,
+            responseType: 'arraybuffer',
+            headers: {
+                'Accept': 'application/octet-stream'
+            },
+            onDownloadProgress: (progressEvent) => {
+              if (onProgress && progressEvent.total) {
+                const percentCompleted = Math.round(
+                  (progressEvent.loaded * 100) / progressEvent.total
+                );
+                onProgress(percentCompleted);
+              }
+            },
+            signal: signal,
+        });
+
+        const contentDisposition = response.headers['content-disposition'];
+        let fileName = '';
+        
+        if (contentDisposition) {
+            // filename*=UTF-8'' 형식 처리
+            if (contentDisposition.includes("filename*=UTF-8''")) {
+                fileName = contentDisposition
+                    .split("filename*=UTF-8''")[1]
+                    .replace(/"/g, '');
+            } 
+            // filename= 형식 처리
+            else {
+                const matches = /filename=([^;]+)/.exec(contentDisposition);
+                if (matches?.[1]) {
+                    fileName = matches[1].replace(/"/g, '');
+                }
+            }
+            // URL 디코딩
+            fileName = decodeURIComponent(fileName);
+        }
+
+        const blob = new Blob([response.data], { 
+            type: 'application/pdf'
+        });
+
+        return {
+            data: blob,
+            headers: response.headers,
+            filename: fileName
+        };
+    } catch (error) {
+        handleApiError(error);
+        throw error;
+    }
+  };
+
+
   return {
     getImageFile,
     getData,
@@ -278,6 +398,8 @@ export const useApi = () => {
     postDataBlob,
     getBlobFile,
     postBlobData,
-    getCSVData
+    getCSVData,
+    getPdfFile,
+    postPdfFile,
   };
 };

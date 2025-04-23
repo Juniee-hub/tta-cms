@@ -51,6 +51,7 @@ import { useReactToPrint } from 'react-to-print';
 import { DataTableColumn } from 'mantine-datatable';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import LoadingDialog from '@/components/common/form/Loading';
+import PDFViewerDownloader from '@/components/common/PDFController/PDFController';
 
 export interface TableRecord {
     id: number;
@@ -224,6 +225,7 @@ const AppConsultManagerListTable = () => {
         postGetRecognizedExperts,
         postGetRegionStatistics,
         getDownloadCnsutExpertsRsltFile,
+        getPDFViewerCnsutExpertsRsltFile,
         postGetCnsutsAppStatistics,
         postDownloadCnsutExcel,
         postUpdateSchedule,
@@ -984,7 +986,7 @@ const AppConsultManagerListTable = () => {
         setIsLoading(false);
     };
 
-    const downloadFile = async (fileId: number, fileName: string) => {
+    const downloadFile = async (fileId: number) => {
         setIsLoading(true);
         try {
             const response = await getDownloadCnsutExpertsRsltFile(fileId);
@@ -992,7 +994,7 @@ const AppConsultManagerListTable = () => {
             const url = window.URL.createObjectURL(blob); //
             const a = document.createElement('a');
             a.href = url;
-            a.download = fileName || response.fileName;
+            a.download = response.fileName || "설명자료.pdf";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1767,17 +1769,15 @@ const AppConsultManagerListTable = () => {
                                                                                         <div className="w-full p-2">
                                                                                             {cnsutCompDetail?.productServiceList?.length ? (
                                                                                                 cnsutCompDetail.productServiceList.map((item, index) => (
-                                                                                                    <div
-                                                                                                        key={index}
-                                                                                                        className="cursor-pointer whitespace-normal break-keep text-blue-600 hover:text-blue-800"
-                                                                                                        onClick={() => downloadFile(item.fileId, item.fileName)}
-                                                                                                        title={item.fileName}
-                                                                                                    >
-                                                                                                        {item.fileName}
-                                                                                                    </div>
+                                                                                                    <PDFViewerDownloader
+                                                                                                        fileName={item?.fileName}
+                                                                                                        fileId={item?.fileId || 0}
+                                                                                                        onView={getPDFViewerCnsutExpertsRsltFile}
+                                                                                                        onDownload={downloadFile}
+                                                                                                    />
                                                                                                 ))
                                                                                             ) : (
-                                                                                                <span className="text-gray-500">첨부 파일 없음</span>
+                                                                                                <span className="text-gray-500">-</span>
                                                                                             )}
                                                                                         </div>
                                                                                     </div>

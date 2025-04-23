@@ -34,7 +34,7 @@ interface UtilizationmapsRequestDTO {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'version', title: '구분' },
+    { accessor: 'version', title: '버전' },
 ];
 
 const defaultFilters = {
@@ -377,7 +377,7 @@ const UtilizationMap = () => {
         },
         {
             accessor: 'version',
-            title: '구분',
+            title: '버전',
             width: 100,
             textAlign: 'center',
         },
@@ -484,7 +484,7 @@ const UtilizationMap = () => {
                                         <form onSubmit={onSubmit}>
 
                                             <FormField.Input
-                                                label="구분"
+                                                label="버전"
                                                 id="version"
                                                 value={formData.version}
                                                 required
@@ -496,7 +496,7 @@ const UtilizationMap = () => {
                                                 label="발행일"
                                                 value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''} 
                                                 required 
-                                                readOnly={isEdit}
+                                                // readOnly={isEdit}
                                                 onChange={(value) => {
                                                     setFormData((prev) => ({
                                                         ...prev,
@@ -539,11 +539,11 @@ const UtilizationMap = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="발행 여부"
+                                                label="표출 여부"
                                                 name="activeFlag"
                                                 options={[
-                                                    { label: '발행', value: 'Y' },
-                                                    { label: '미발행', value: 'N' },
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
                                                 ]}
                                                 value={formData.activeFlag as 'Y' | 'N'}
                                                 onChange={(value) => {

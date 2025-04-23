@@ -754,13 +754,13 @@ const SurveyManager = () => {
             textAlign: 'center',
             render: (row: SurveysItem) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton
+                    {/* <DeleteButton
                         text="삭제"
                         onClick={() => {
                             setSurveyIdDel(row.surveyId);
                             setIsDeleteModalOpen(true);
                         }}
-                    />
+                    /> */}
                     <EditButton text="수정" onClick={() => openEditDialog(row)} />
                 </div>
             ),

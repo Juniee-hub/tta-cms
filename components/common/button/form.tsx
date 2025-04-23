@@ -1,4 +1,6 @@
 import IconArrowBackward from "@/components/icon/icon-arrow-backward";
+import { IconSelector } from '@/components/common/icon/icon-selector';
+import IconDownload from '@/components/icon/icon-download';
 
 // 등록
 interface CreateFormButtonProps {
@@ -181,5 +183,28 @@ const StatisticsChartButton = ({ text, onClick, className = 'tta-btn tta-btn--md
         </button>
     );
 };
+
+// PDF뷰어, 다운로드 버튼 통일
+interface PDFViewer_Download_ButtonProps {
+    className?: string;
+    onClick: () => void;
+    type?: 'viewer' | 'download';
+}
+
+export const PDFViewer_Download_Button = ({ onClick, type = 'viewer' }: PDFViewer_Download_ButtonProps) => {
+    return (
+        <div
+            onClick={onClick}
+            className="cursor-pointer"
+        >
+            {type === 'viewer' ? (
+                <IconSelector filename={`.pdf`} height={21} width={21}/>
+            ) : (
+                <IconDownload />
+            )}
+        </div>
+    );
+};
+
 
 export { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, PreviouslyButton, PreviewButton, SearchFormButton, StatisticsTableButton, StatisticsChartButton, DownloadFormButton };

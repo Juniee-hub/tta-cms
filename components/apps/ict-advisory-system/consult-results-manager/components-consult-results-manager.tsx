@@ -6,7 +6,7 @@ import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 
 import { AdvisoryStatus } from '@/components/apps/ict-advisory-system/static-common/advisory-status/advisory-status';
 import { RegionStatic } from '@/components/apps/ict-advisory-system/static-common/region-static/region-static';
-import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, PDFViewer_Download_Button, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
@@ -40,6 +40,7 @@ import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import LoadingDialog from '@/components/common/form/Loading';
+import PDFViewerDownloader from '@/components/common/PDFController/PDFController';
 
 interface BlobResponse {
     blob: Blob;
@@ -150,8 +151,13 @@ const AppConsultResultManagerListTable = () => {
         postGetCnsutExpertsRslt,
         getDownloadCnsutExpertsRsltFile,
         getDownloadCnsutExpertsCertificationFile,
-        getDownloadCnsutExpertsCompanyFile,
+        getPDFViewerCnsutExpertsCertificationFile,
+        getDownloadCnsutExpertsFile,
+        getPDFViewerCnsutExpertsFile,
+        getDownloadCnsutCompanyFile,
+        getPDFViewerCnsutCompanyFile,
         postDownloadCnsutExpertsCertification,
+        postPDFViewerCnsutExpertsCertification,
         postUpdateExpertsCnsutStatus,
         postDownloadExpertsResultExcel,
         postDownloadCompRsltExcel,
@@ -562,7 +568,7 @@ const AppConsultResultManagerListTable = () => {
         setIsLoading(false);
     };
 
-    const downloadCnsutExpertsRsltFile = async (fileId: number, type = "expert") => {
+    const downloadCnsutExpertsRsltFile = async (fileId: number) => {
 
         setIsLoading(true);
         let response: BlobResponse = {
@@ -571,15 +577,39 @@ const AppConsultResultManagerListTable = () => {
         };
 
         try {
-            if (type === "expert") {
-                response = await getDownloadCnsutExpertsCertificationFile(fileId);
-            } else {
-                response = await getDownloadCnsutExpertsCompanyFile(fileId);
-            }
+            response = await getDownloadCnsutExpertsFile(fileId);
             const blob = new Blob([response.blob], { type: 'application/octet-stream' });
             let fileName = response.fileName;
             if (!fileName) {
                 fileName = '전문가 자문결과내용.xlsx';
+            }
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.log('Error:', error);
+        }
+        setIsLoading(false);
+    };
+
+    const downloadCnsutCompRsltFile = async (fileId: number) => {
+
+        setIsLoading(true);
+        let response: BlobResponse = {
+            blob: new Blob(),
+            fileName: '',
+        };
+
+        try {
+            response = await getDownloadCnsutCompanyFile(fileId);
+            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+            let fileName = response.fileName;
+            if (!fileName) {
+                fileName = '기업 자문결과내용.xlsx';
             }
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -978,7 +1008,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                                 [cnsutApplicationForm?.desiredDateFirst, cnsutApplicationForm?.desiredDateSecond]
                                                                                                     .filter(Boolean)
                                                                                                     .map((date) => date?.split('T')[0])
-                                                                                                    .join(', ') || '날짜 미지정',
+                                                                                                    .join(' ~ ') || '날짜 미지정',
                                                                                         },
                                                                                         { label: '참석 예정인원', value: `${cnsutApplicationForm?.expectedParticipantsCnt || ''}명` },
                                                                                         { label: '자문 신청배경 및 목적', value: cnsutApplicationForm?.applicationBackground || '' },
@@ -1058,14 +1088,13 @@ const AppConsultResultManagerListTable = () => {
                                                                                         {
                                                                                             label: '사업자등록증',
                                                                                             value: (
-                                                                                                <div className="flex gap-2">
-                                                                                                    <SecondaryFormButton
-                                                                                                        type="button"
-                                                                                                        text="다운로드"
-                                                                                                        onClick={() => downloadCnsutExpertsCertification(cnsutApplicationForm?.cnsutId)}
-                                                                                                    />
-                                                                                                </div>
-                                                                                            ),
+                                                                                                <PDFViewerDownloader
+                                                                                                    fileName={cnsutApplicationForm?.fileName || null}
+                                                                                                    fileId={cnsutApplicationForm?.cnsutId || 0}
+                                                                                                    onView={postPDFViewerCnsutExpertsCertification}
+                                                                                                    onDownload={downloadCnsutExpertsCertification}
+                                                                                                />
+                                                                                            )
                                                                                         }, // 수정필요. 다운로드가 필요할 듯함
                                                                                     ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
@@ -1179,17 +1208,18 @@ const AppConsultResultManagerListTable = () => {
                                                                                     {
                                                                                         label: '자문자료 첨부',
                                                                                         value: (
-                                                                                            <>
-                                                                                                {cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").map((file) => (
-                                                                                                    <div
-                                                                                                        key={`file-${file.expertRsltFileId}`}
-                                                                                                        className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                        onClick={() => downloadCnsutExpertsRsltFile(file.expertRsltFileId, "expert")}
-                                                                                                    >
-                                                                                                        {file.fileName as ReactNode}
-                                                                                                    </div>
-                                                                                                )) || ''}
-                                                                                            </>
+                                                                                            cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료") && cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").length > 0 ? (
+                                                                                                cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").map((file) => (
+                                                                                                    <PDFViewerDownloader
+                                                                                                        fileName={file?.fileName || null}
+                                                                                                        fileId={file?.expertRsltFileId || 0}
+                                                                                                        onView={getPDFViewerCnsutExpertsFile}
+                                                                                                        onDownload={downloadCnsutExpertsRsltFile}
+                                                                                                    />
+                                                                                                ))
+                                                                                            ):(
+                                                                                                <span>-</span>
+                                                                                            )
                                                                                         ),
                                                                                     },
                                                                                     { label: '자문성과', value: cnsutExpertsRslt?.etcRslt || '' },
@@ -1217,14 +1247,14 @@ const AppConsultResultManagerListTable = () => {
                                                                                         value: (
                                                                                             <>
                                                                                                 {cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "경비신청서").map((file) => (
-                                                                                                    <div
-                                                                                                        key={`file-${file.expertRsltFileId}`}
-                                                                                                        className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                        onClick={() => downloadCnsutExpertsRsltFile(file.expertRsltFileId, "expert")}
-                                                                                                    >
-                                                                                                        {file.fileName as ReactNode}
-                                                                                                    </div>
+                                                                                                    <PDFViewerDownloader
+                                                                                                        fileName={file?.fileName || null}
+                                                                                                        fileId={file?.expertRsltFileId || 0}
+                                                                                                        onView={getPDFViewerCnsutExpertsFile}
+                                                                                                        onDownload={downloadCnsutExpertsRsltFile}
+                                                                                                    />
                                                                                                 )) || ''}
+
                                                                                             </>                                                                                        ),
                                                                                     },
                                                                                 ].map(({ label, value }, index) => (
@@ -1296,13 +1326,12 @@ const AppConsultResultManagerListTable = () => {
                                                                                         ? cnsutCompRslt?.fileList
                                                                                               .filter((file) => file.type === 716)
                                                                                               .map((file) => (
-                                                                                                  <div
-                                                                                                      key={`file-${file.fileId}`}
-                                                                                                      className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                      onClick={() => downloadCnsutExpertsRsltFile(file.fileId, "comp")}
-                                                                                                  >
-                                                                                                      {file.fileName as ReactNode}
-                                                                                                  </div>
+                                                                                                <PDFViewerDownloader
+                                                                                                    fileName={file?.fileName || null}
+                                                                                                    fileId={file?.fileId || 0}
+                                                                                                    onView={getPDFViewerCnsutCompanyFile}
+                                                                                                    onDownload={downloadCnsutCompRsltFile}
+                                                                                                />
                                                                                               ))
                                                                                         : ''}
                                                                                 </>
@@ -1316,13 +1345,12 @@ const AppConsultResultManagerListTable = () => {
                                                                                         ? cnsutCompRslt?.fileList
                                                                                               .filter((file) => file.type !== 716)
                                                                                               .map((file) => (
-                                                                                                  <div
-                                                                                                      key={`file-${file.fileId}`}
-                                                                                                      className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                                                                      onClick={() => downloadCnsutExpertsRsltFile(file.fileId, "comp")}
-                                                                                                  >
-                                                                                                      {file.fileName as ReactNode}
-                                                                                                  </div>
+                                                                                                <PDFViewerDownloader
+                                                                                                    fileName={file?.fileName || null}
+                                                                                                    fileId={file?.fileId || 0}
+                                                                                                    onView={getPDFViewerCnsutCompanyFile}
+                                                                                                    onDownload={downloadCnsutCompRsltFile}
+                                                                                                />
                                                                                               ))
                                                                                         : ''}
                                                                                 </>

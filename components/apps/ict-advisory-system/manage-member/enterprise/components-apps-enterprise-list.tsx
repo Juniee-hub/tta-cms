@@ -19,6 +19,7 @@ import { DownloadExcelRequestDTO, GetCompIdRequestDTO, GetCompsRequestDTO, Updat
 import { CompLog, Comps, GetCompAppResponse } from '@/types/advisorySystem/types';
 import { FormField } from '@/components/common/form/FormField';
 import LoadingDialog from '@/components/common/form/Loading';
+import PDFViewerDownloader from '@/components/common/PDFController/PDFController';
 
 const defaultFilters = {
     compName: '',
@@ -52,7 +53,7 @@ const EnterpriseListTable = () => {
     const [isHistoryModal, setIsHistoryModal] = useState(false);
     const [isRejectModal, setIsRejectModal] = useState(false);
 
-    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, getCompDownloadBusinessRegistrationCertificate } = useApiAdvisorySystem();
+    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, getCompDownloadBusinessRegistrationCertificate, getCompPDFViewerBusinessRegistrationCertificate } = useApiAdvisorySystem();
     const [search, setSearch] = useState('');
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
@@ -645,12 +646,18 @@ const EnterpriseListTable = () => {
                                                         <th className="border-r bg-gray-100 px-4 text-left font-medium">사업자등록증</th>
                                                         <td>
                                                             {compApp?.filePath ? (
-                                                                <button
-                                                                    onClick={() => fetchCompDownloadBusinessRegistrationCertificate(compApp.compId)}
-                                                                    className="text-blue-500 hover:text-blue-700 underline"
-                                                                >
-                                                                    {compApp.fileName || '사업자등록증.pdf'}
-                                                                </button>
+                                                                <div className="flex items-center gap-6">
+                                                                    <span className="">{compApp.fileName || ''}</span>
+
+                                                                    {compApp.fileName && (
+                                                                        <PDFViewerDownloader
+                                                                            fileName={compApp?.fileName || null}
+                                                                            fileId={compApp?.compId || 0}
+                                                                            onView={getCompPDFViewerBusinessRegistrationCertificate}
+                                                                            onDownload={fetchCompDownloadBusinessRegistrationCertificate}
+                                                                        />
+                                                                    )}
+                                                                </div>
                                                             ) : (
                                                                 <span>-</span>
                                                             )}
