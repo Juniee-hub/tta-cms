@@ -294,12 +294,22 @@ export interface GetUserInfosRequest {
     ttaStaffFlag: string; // Whether the user is a TTA staff member
 }
 
+export interface GetUserNotTTAStaffRequest {
+    searchType: string; // Type of search
+    keyword: string; // Search keyword (can be empty)
+}
+
 export interface GetUserInfoDetailRequest {
     loginId: string;
 }
 
 export interface UserDeleteRequest {
     targetLoginId: string;
+}
+
+export interface UserCreateRequest {
+    loginId : string;
+    name : string;
 }
 
 export interface AuditLogRequest {
