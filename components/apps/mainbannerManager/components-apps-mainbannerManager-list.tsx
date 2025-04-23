@@ -133,6 +133,13 @@ const MainBannerListTable = () => {
                 }
             setFormData(refine_response);
             reset(refine_response)
+            if (refine_response.imageUrl) {
+                const response = await getBannerImage(refine_response.imageUrl);
+                const blobFile = URL.createObjectURL(response);
+                setImagePreview(blobFile);
+                setFile(refine_response.imageUrl);
+            }
+    
         } catch (error) {
             console.log('Error fetching banner:', error);
             setFormData(defaultData);
@@ -279,12 +286,6 @@ const MainBannerListTable = () => {
         
         await fetchBanner(record.bannerId);
         
-        if (formData.imageUrl) {
-            const response = await getBannerImage(record.imageUrl);
-            const blobFile = URL.createObjectURL(response);
-            setImagePreview(blobFile);
-            setFile(record.imageUrl);
-        }
     };
 
     const handleDeleteBanner = async (bannerId: number) => {
