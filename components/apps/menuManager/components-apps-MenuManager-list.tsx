@@ -61,6 +61,8 @@ type ActiveFlagType = 'Y' | 'N';
 export default function TreeMenu() {
     const { postGetCmsMenusAuth, postGetUserMenusAuth, postCreateMenuAuth, postUpdateMenuAuth, postUpdateMenuDisplayOrderAuth, postGetMenuContent, postDeleteMenuAuth } = useApiPortals();
 
+    const [cmsMenuDataOriginal, setCmsMenuDataOriginal] = useState<CMS_Menu[]>([]);
+    const [userMenuDataOriginal, setUserMenuDataOriginal] = useState<User_Menu[]>([]);
     const [cmsMenuData, setCmsMenuData] = useState<CMS_Menu[]>([]);
     const [userMenuData, setUserMenuData] = useState<User_Menu[]>([]);
     const [cmsMenuTreeData, setCmsMenuTreeData] = useState<CMS_Menu[]>([]);
@@ -214,6 +216,9 @@ export default function TreeMenu() {
             setUserMenuData(userResponse);
             const userTreeStructure = buildUserMenuTreeStructure(userResponse);
             setUserMenuTreeData(userTreeStructure);
+
+            setCmsMenuDataOriginal(cmsResponse)
+            setUserMenuDataOriginal(userResponse)
 
             // 최초 로드 시에만 모든 메뉴를 닫힌 상태로 초기화
             if (Object.keys(openSections).length === 0) {
@@ -793,6 +798,7 @@ export default function TreeMenu() {
                                         onClick={() => {
                                             setIsDeleteModalOpen(true);
                                         }}
+                                        disabled={cmsMenuDataOriginal.some(menu => menu.upMenuId === selectedMenu?.menuId) || userMenuDataOriginal.some(menu => menu.upMenuId === selectedMenu?.menuId)}
                                     />
                                     <UpdateFormButton
                                         text="수정"
