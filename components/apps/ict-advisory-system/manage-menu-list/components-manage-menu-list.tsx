@@ -59,6 +59,7 @@ type ActiveFlagType = 'Y' | 'N';
 export default function TreeMenu() {
     const { getMenus, createMenu, updateMenu, deleteMenu, updateMenuDisplayOrder } = useApiAdvisorySystem();
 
+    const [menuDataOriginal, setMenuDataOriginal] = useState<Menus[]>([]);
     const [menuData, setMenuData] = useState<Menus[]>([]);
     const [menuTreeData, setMenuTreeData] = useState<Menus[]>([]);
 
@@ -179,6 +180,7 @@ export default function TreeMenu() {
             // 상태 업데이트
             setMenuData(allMenus); // 원본 데이터 저장
             setMenuTreeData(menuTreeStructure); // 트리 구조 데이터 저장
+            setMenuDataOriginal(allMenus);
         } catch (error) {
             console.log('Error fetching menu data:', error);
         }
@@ -682,6 +684,7 @@ export default function TreeMenu() {
                                                 onClick={() => {
                                                     setIsDeleteModalOpen(true);
                                                 }}
+                                                disabled={menuDataOriginal.some(menu => menu.upMenuId === selectedMenu?.menuId)}
                                             />
                                             <UpdateFormButton
                                                 text="저장"
