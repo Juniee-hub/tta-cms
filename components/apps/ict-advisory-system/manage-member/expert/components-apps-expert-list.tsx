@@ -652,10 +652,10 @@ const ExpertListTable = () => {
         },
         {
             accessor: 'cnsutDate',
-            title: '자문일',
+            title: '자문일시',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutDate}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutDate.slice(0, -3)}</div>, //cnsutDate": "2025-04-24 00:00:00",
         },
         {
             accessor: 'cateNm',

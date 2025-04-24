@@ -1424,6 +1424,17 @@ export const useApiAdvisorySystem = () => {
         return getImageFile<Blob>(url);
     };
 
+    // 파일 다운로드 공통
+    const getCnsutFileDownload = async (type:string, fileId: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${fileId}`;
+        return getBlobFile<BlobResponse>(url);
+    };
+
+    const getCnsutFilePDFViewer = async (type:string, fileId: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${fileId}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -1635,5 +1646,7 @@ export const useApiAdvisorySystem = () => {
         updateCodeDisplayOrder,
         getPreviewImage,
         postUpdateSchedule,
+        getCnsutFileDownload,
+        getCnsutFilePDFViewer,
     };
 };

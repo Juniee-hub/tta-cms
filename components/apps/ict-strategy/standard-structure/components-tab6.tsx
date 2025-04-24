@@ -7,7 +7,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 import { useApiPortals } from '@/services/icts';
 import { CreateMaintenanceRequest } from '@/types/parameters';
-import { CreateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, DeleteFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { convertKoreanDateToISO } from '@/components/common/datepicker/UTC-to-KTC';
 import LoadingDialog from '@/components/common/form/Loading';
@@ -32,6 +32,7 @@ const ComponentsTab6 = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [formData, setFormData] = useState<CreateMaintenanceRequest>(defaultFormData);
     const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+    const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const { postCreateMaintenance } = useApiPortals();
@@ -75,6 +76,31 @@ const ComponentsTab6 = () => {
             startDate: startDateString,
             endDate: endDateString,
             content: formData.content,
+        };
+
+        try {
+            await postCreateMaintenance(request);
+        } catch (error) {
+            console.log(error);
+        }
+
+        setFormData(defaultFormData);
+        setIsLoading(false);
+    };
+
+    const handleReleaseMaintenance = async () => {
+
+        setIsReleaseModalOpen(false);
+        setIsLoading(true);
+
+        let startDateString = "1945-08-15T12:00:00"
+
+        let endDateString = "1945-08-15T12:00:00"
+
+        const request = {
+            startDate: startDateString,
+            endDate: endDateString,
+            content: "점검 해제입니다.",
         };
 
         try {
@@ -232,8 +258,9 @@ const ComponentsTab6 = () => {
                         />
                     </div>
                 </form>
-                <div className={`mt-4 flex flex-col items-center justify-center sm:flex-row`}>
+                <div className={`mt-4 flex flex-col items-center justify-center sm:flex-row gap-2`}>
                     <CreateFormButton text="등록" onClick={() => setIsRegisterModalOpen(true)} />
+                    <DeleteFormButton type="button" text="점검 해제" onClick={() => setIsReleaseModalOpen(true)} />
                 </div>
                 
             </div>
@@ -245,6 +272,15 @@ const ComponentsTab6 = () => {
                 type="update"
                 title="점검 등록"
                 message="점검 등록을 진행하시겠습니까?"
+            />
+
+            <CheckModal
+                isOpen={isReleaseModalOpen}
+                onClose={() => setIsReleaseModalOpen(false)}
+                onConfirm={handleReleaseMaintenance}
+                type="delete"
+                title="점검 해제"
+                message="점검 해제를 진행하시겠습니까?"
             />
 
             <LoadingDialog isLoading={isLoading} />

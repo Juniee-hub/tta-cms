@@ -884,11 +884,18 @@ const ConsultScheduleListTable = () => {
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
+            accessor: 'workPlace',
+            title: '소속',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.workPlace}</div>,
+        },
+        {
             accessor: 'techMainCateList',
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep flex justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',
@@ -912,11 +919,18 @@ const ConsultScheduleListTable = () => {
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
+            accessor: 'workPlace',
+            title: '소속',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.workPlace}</div>,
+        },
+        {
             accessor: 'techMainCateList',
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row: any) => <div className="whitespace-pre-wrap break-keep flex justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
+            render: (row: any) => <div className="whitespace-pre-wrap break-keep justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',

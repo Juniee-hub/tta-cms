@@ -258,10 +258,10 @@ const AppConsultResultManagerListTable = () => {
         },
         {
             accessor: 'startDate',
-            title: '자문일',
-            width: 150,
+            title: '자문일시',
+            width: 200,
             textAlign: 'center',
-            render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.startDate ? row.startDate.replace('T', ' ').slice(0, -3) : ''}</div>,
         },
         {
             accessor: 'cateNm',
@@ -1272,7 +1272,7 @@ const AppConsultResultManagerListTable = () => {
                                                     </div>
                                                     <div className={`mt-4 flex flex-wrap items-center justify-end gap-2`}>
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                        <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExpertsRsltExcel(cnsutExpertsRslt?.scheduleId)} />
+                                                        {/* <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutExpertsRsltExcel(cnsutExpertsRslt?.scheduleId)} /> */}
                                                         <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} disabled={!cnsutExpertsRslt} />
 
                                                         <UpdateFormButton
@@ -1368,12 +1368,12 @@ const AppConsultResultManagerListTable = () => {
                                                     </div>
                                                     <div className={`mt-4 flex flex-wrap items-center justify-end gap-2`}>
                                                         <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                        <SecondaryFormButton
+                                                        {/* <SecondaryFormButton
                                                             type="button"
                                                             text="다운로드"
                                                             onClick={() => downloadCnsutCompRsltExcel(cnsutCompRslt?.scheduleId)}
                                                             disabled={!cnsutCompRslt}
-                                                        />
+                                                        /> */}
                                                         <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} disabled={!cnsutCompRslt} />
                                                         <CreateFormButton type="button" text="설문조사" onClick={() => handleClickSurvey(cnsutCompRslt?.scheduleId)} disabled={!cnsutCompRslt} />
                                                         <UpdateFormButton
