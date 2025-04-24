@@ -23,6 +23,7 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } 
 import CheckModal from '@/components/common/modal/check-modal';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -174,7 +175,7 @@ const ComponentsTab2 = () => {
     const [isDataVisualizationModalOpen, setIsDataVisualizationModalOpen] = useState(false);
     const [isRowDeleteModalOpen, setIsRowDeleteModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
     const [isRow, setIsRow] = useState('');
 
     // 컴포넌트 마운트 시 현재 데이터의 최대 rowNum을 설정
@@ -883,7 +884,7 @@ const ComponentsTab2 = () => {
             },
             {
                 accessorKey: 'activeFlag',
-                header: '표출 여부',
+                header: '표시',
                 enableSorting: false,
                 enableFiltering: false,
                 Cell: ({ row }) => (
@@ -1017,18 +1018,48 @@ const ComponentsTab2 = () => {
         loadInitialData();
     }, []);
 
+    const handleLeftClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        e.stopPropagation();
+        if (scrollContainerRef.current) {
+            scrollContainerRef.current.scrollTo({
+                left: scrollContainerRef.current.scrollLeft - 300,
+                behavior: 'smooth',
+            });
+        }
+    };
+
+    const handleRightClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        e.stopPropagation();
+        if (scrollContainerRef.current) {
+            scrollContainerRef.current.scrollTo({
+                left: scrollContainerRef.current.scrollLeft + 300,
+                behavior: 'smooth',
+            });
+        }
+    };
+
     return (
         <>
             {!showRoadMap && !changeFile && !modifierData && !openCalssify && (
                 <div className="pt-5">
                     <div className="mb-4 flex items-center justify-between">
-                        <h1 className="text-xl font-bold text-gray-900">데이터 목록</h1>
+                        <div className="flex items-center gap-2">
+                         <h1 className="text-xl font-bold text-gray-900">데이터 목록</h1>
+                            <div className="flex items-center gap-2">
+                                <div className='border border-gray-300 rounded-md p-1' onClick={handleLeftClick}>
+                                    <ChevronLeftIcon className="h-4 w-4 text-gray-500" />
+                                </div>
+                                <div className='border border-gray-300 rounded-md p-1' onClick={handleRightClick}>
+                                    <ChevronRightIcon className="h-4 w-4 text-gray-500" />
+                                </div>
+                            </div>
+                        </div>
                         <div className="flex gap-2">
                             <UpdateFormButton type="button" text="데이터 수정" onClick={() => setModifierData(true)} />
                             <CreateFormButton type="button" text="분야 추가" onClick={handleAddRow} />
                         </div>
                     </div>
-                    <div className="relative w-full overflow-x-auto">
+                    <div className="relative w-full overflow-x-auto" ref={scrollContainerRef}>
                         <MantineReactTable
                             autoResetPageIndex={false}
                             columns={columns}
@@ -1238,6 +1269,7 @@ const ComponentsTab2 = () => {
                                     <th className="text-center">Lv.4</th>
                                     <th className="text-center">Lv.5</th>
                                     <th className="text-center">Lv.6</th>
+                                    <th className="text-center">Lv.7</th>
                                     <th className="text-center">종류</th>
                                     <th className="text-center">버전</th>
                                     <th className="min-w-[100px] text-center">
@@ -1263,6 +1295,7 @@ const ComponentsTab2 = () => {
                                         <td className="whitespace-nowrap text-center">{data.levelId4Nm}</td>
                                         <td className="whitespace-nowrap text-center">{data.levelId5Nm}</td>
                                         <td className="whitespace-nowrap text-center">{data.levelId6Nm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.levelId7Nm}</td>
                                         <td className="whitespace-nowrap text-center">{data.subCodeNm}</td>
                                         <td className="whitespace-nowrap text-center">{data.version}</td>
                                         <td className="whitespace-nowrap text-center">{data.targetTechStartPage ? `${data.targetTechStartPage}-${data.targetTechEndPage}`

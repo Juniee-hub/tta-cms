@@ -126,21 +126,7 @@ export function PdfViewer({
         initialWidth={"50vw"}
         initialHeight="80vh"
       >
-        <ResizableDraggableDialogTitle className="flex items-center text-blue-400 text-xl font-semibold p-padding/6 h-[50px] ">
-          <button
-            onClick={() => {
-              onOpenChange(false);
-              if (abortControllerRef.current) {
-                abortControllerRef.current.abort();
-                abortControllerRef.current = null;
-              }
-            }}
-            className="text-black hover:text-gray-300 ml-auto"
-            aria-label="Close"
-          >
-            <IconX />
-          </button>
-        </ResizableDraggableDialogTitle>
+        <ResizableDraggableDialogTitle className="flex items-center text-blue-400 text-xl font-semibold p-2"/>
         <div className="overflow-auto w-full flex-1">
           {error ? (
             <div className="flex flex-col items-center justify-center h-full p-4">

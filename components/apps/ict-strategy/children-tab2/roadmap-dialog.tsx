@@ -213,9 +213,6 @@ const RoadmapDialog = ({
         const newErrors: Record<string, string> = {};
         
         // 필수 필드 검증
-        // if (!data.version || data.version < 1) {
-        //     newErrors.version = '종류를 선택해주세요.';
-        // }
         if (!isEdit) {
             if(typetype < 1) {
                 newErrors.typetype = '종류를 선택해주세요.';
@@ -225,22 +222,7 @@ const RoadmapDialog = ({
                 newErrors.levelId1 = 'Lv.1을 선택해주세요.';
             }
 
-            if (levels[2][1] && levels[2][1].length > 0 && (!data.levelId2 || data.levelId2 < 1)) {
-                newErrors.levelId2 = 'Lv.2을 선택해주세요.';
-            }
-
-            if (levels[3][1] && levels[3][1].length > 0 && (!data.levelId3 || data.levelId3 < 1)) {
-                newErrors.levelId3 = 'Lv.3을 선택해주세요.';
-            }
-            if (levels[4][1] && levels[4][1].length > 0 && (!data.levelId4 || data.levelId4 < 1)) {
-                newErrors.levelId4 = 'Lv.4을 선택해주세요.';
-            }
-            if (levels[5][1] && levels[5][1].length > 0 && (!data.levelId5 || data.levelId5 < 1)) {
-                newErrors.levelId5 = 'Lv.5을 선택해주세요.';
-            }
-            
-
-            
+           
             
             if (!data.targetTechName || data.targetTechName.trim() === '') {
                 newErrors.targetTechName = '표준화대상기술명을 입력해주세요.';
@@ -293,7 +275,6 @@ const RoadmapDialog = ({
             }
         }
         
-        console.log(data);
         // 로드맵인 경우 페이지 검증
         if (typetype === 162) {
            
@@ -570,7 +551,7 @@ const RoadmapDialog = ({
         }
     }, [formData.version]);
 
-    // 레벨 1 처리 후 레벨 2 처리
+    // Update the level 1 useEffect
     useEffect(() => {
         if (isEdit && selectedRow?.levelId1 && levels[1][1]?.length > 0) {
             setLevels((prev) => ({
@@ -579,6 +560,8 @@ const RoadmapDialog = ({
                 [3]: [null, []],
                 [4]: [null, []],
                 [5]: [null, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
             setLevelId(2);
         } else if (levels[1][0]) {
@@ -589,11 +572,13 @@ const RoadmapDialog = ({
                 [3]: [null, []],
                 [4]: [null, []],
                 [5]: [null, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
         }
     }, [levels[1][1], levels[1][0]]);
 
-    // 레벨 2 처리 후 레벨 3 처리
+    // Update the level 2 useEffect
     useEffect(() => {
         if (isEdit && selectedRow?.levelId2 && levels[2][1]?.length > 0) {
             setLevels((prev) => ({
@@ -601,6 +586,8 @@ const RoadmapDialog = ({
                 [3]: [selectedRow.levelId2, []],
                 [4]: [null, []],
                 [5]: [null, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
             setLevelId(3);
         } else if (levels[2][0]) {
@@ -610,17 +597,21 @@ const RoadmapDialog = ({
                 [3]: [null, []],
                 [4]: [null, []],
                 [5]: [null, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
         }
     }, [levels[2][1], levels[2][0]]);
 
-    // 레벨 3 처리 후 레벨 4 처리
+    // Update the level 3 useEffect
     useEffect(() => {
         if (isEdit && selectedRow?.levelId3 && levels[3][1]?.length > 0) {
             setLevels((prev) => ({
                 ...prev,
                 [4]: [selectedRow.levelId3, []],
                 [5]: [null, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
             setLevelId(4);
         } else if (levels[3][0]) {
@@ -629,16 +620,20 @@ const RoadmapDialog = ({
                 ...prev,
                 [4]: [null, []],
                 [5]: [null, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
         }
     }, [levels[3][1], levels[3][0]]);
 
-    // 레벨 4 처리 후 레벨 5 처리
+    // Update the level 4 useEffect
     useEffect(() => {
         if (isEdit && selectedRow?.levelId4 && levels[4][1]?.length > 0) {
             setLevels((prev) => ({
                 ...prev,
                 [5]: [selectedRow.levelId4, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
             setLevelId(5);
         } else if (levels[4][0]) {
@@ -646,9 +641,56 @@ const RoadmapDialog = ({
             setLevels((prev) => ({
                 ...prev,
                 [5]: [null, []],
+                [6]: [null, []],
+                [7]: [null, []],
             }));
         }
     }, [levels[4][1], levels[4][0]]);
+
+    // Add level 5 useEffect
+    useEffect(() => {
+        if (isEdit && selectedRow?.levelId5 && levels[5][1]?.length > 0) {
+            setLevels((prev) => ({
+                ...prev,
+                [6]: [selectedRow.levelId5, []],
+                [7]: [null, []],
+            }));
+            setLevelId(6);
+        } else if (levels[5][0]) {
+            // 레벨 5가 변경되면 하위 레벨 초기화
+            setLevels((prev) => ({
+                ...prev,
+                [6]: [null, []],
+                [7]: [null, []],
+            }));
+        }
+    }, [levels[5][1], levels[5][0]]);
+
+    // Add level 6 useEffect
+    useEffect(() => {
+        if (isEdit && selectedRow?.levelId6 && levels[6][1]?.length > 0) {
+            setLevels((prev) => ({
+                ...prev,
+                [7]: [selectedRow.levelId6, []],
+            }));
+            setLevelId(7);
+        } else if (levels[6][0]) {
+            // 레벨 6이 변경되면 하위 레벨 초기화
+            setLevels((prev) => ({
+                ...prev,
+                [7]: [null, []],
+            }));
+        }
+    }, [levels[6][1], levels[6][0]]);
+
+    // Add level 7 useEffect for consistency
+    useEffect(() => {
+        // Level 7 is the last level, so no need to set next level
+        // Just handle it for consistency
+        if (isEdit && selectedRow?.levelId7 && levels[7][1]?.length > 0) {
+            handleReplaceLevelId(Number(selectedRow.levelId7));
+        } 
+    }, [levels[7][1], levels[7][0]]);
 
     // typeNm이 변경될 때 초기 상태를 설정하는 useEffect 추가
     useEffect(() => {
@@ -806,7 +848,7 @@ const RoadmapDialog = ({
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="activate" className="w-24 shrink-0 font-medium">
-                                                    Lv.2 {!isEdit && (levels[2][1] && levels[2][1].length > 0) && RequiredSet.RequiredMark()}
+                                                    Lv.2 
                                                 </label>
                                                 {(levels[2][1] && levels[2][1].length > 0) || isEdit ? (
                                                     !isEdit ? (
@@ -856,7 +898,7 @@ const RoadmapDialog = ({
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="activate" className="w-24 shrink-0 font-medium">
-                                                    Lv.3 {!isEdit && (levels[3][1] && levels[3][1].length > 0) && RequiredSet.RequiredMark()}
+                                                    Lv.3 
                                                 </label>
                                                 {(levels[3][1] && levels[3][1].length > 0) || isEdit ? (
                                                     !isEdit ? (
@@ -908,7 +950,7 @@ const RoadmapDialog = ({
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="activate" className="w-24 shrink-0 font-medium">
-                                                    Lv.4 {!isEdit && (levels[4][1] && levels[4][1].length > 0) && RequiredSet.RequiredMark()}
+                                                    Lv.4 
                                                 </label>
                                                 {(levels[4][1] && levels[4][1].length > 0) || isEdit ? (
                                                     !isEdit ? (
@@ -960,7 +1002,7 @@ const RoadmapDialog = ({
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="activate" className="w-24 shrink-0 font-medium">
-                                                    Lv.5 {!isEdit && (levels[5][1] && levels[5][1].length > 0) && RequiredSet.RequiredMark()}
+                                                    Lv.5
                                                 </label>
                                                 {(levels[5][1] && levels[5][1].length > 0) || isEdit ? (
                                                     !isEdit ? (
@@ -1001,6 +1043,106 @@ const RoadmapDialog = ({
                                                     ) : (
                                                         <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
                                                             {formData.levelId5Nm}
+                                                        </div>
+                                                    )
+                                                ) : (
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                )}
+                                            </div>
+
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
+                                                    Lv.6
+                                                </label>
+                                                {(levels[6][1] && levels[6][1].length > 0) || isEdit ? (
+                                                    !isEdit ? (
+                                                        <div className="flex flex-col w-full">
+                                                            <select
+                                                                id="level6"
+                                                                className={`form-select ${errors.levelId6 ? 'border-red-500' : ''}`}
+                                                                value={levels[7][0] || ''}
+                                                                onChange={(e) => {
+                                                                    const selectedValue = e.target.value;
+                                                                    setLevels((prevLevels) => ({
+                                                                        ...prevLevels,
+                                                                        [7]: [selectedValue, [[]]],
+                                                                    }));
+                                                                    handleReplaceLevelId(Number(selectedValue || 0));
+                                                                    setLevelId(7);
+                                                                    setFormData((prev) => ({
+                                                                        ...prev,
+                                                                        levelId6: selectedValue ? Number(selectedValue) : null,
+                                                                    }));
+                                                                    // 필드 변경 시 오류 제거
+                                                                    if (errors.levelId6) {
+                                                                        setErrors(prev => ({...prev, levelId6: undefined}));
+                                                                    }
+                                                                }}
+                                                            >
+                                                                <option value="" hidden={true}>
+                                                                    선택
+                                                                </option>
+                                                                {levels[6][1].map((item: any, index: number) => (
+                                                                    <option key={index} value={item.levelId}>
+                                                                        {item.name}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            {errors.levelId6 && <p className="text-red-500 text-sm mt-1">{errors.levelId6}</p>}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                            {formData.levelId6Nm}
+                                                        </div>
+                                                    )
+                                                ) : (
+                                                    <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]"></div>
+                                                )}
+                                            </div>
+
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="activate" className="w-24 shrink-0 font-medium">
+                                                    Lv.7
+                                                </label>
+                                                {(levels[7][1] && levels[7][1].length > 0) || isEdit ? (
+                                                    !isEdit ? (
+                                                        <div className="flex flex-col w-full">
+                                                            <select
+                                                                id="level5"
+                                                                className={`form-select ${errors.levelId7 ? 'border-red-500' : ''}`}
+                                                                value={levels[7][0] || ''}
+                                                                onChange={(e) => {
+                                                                    const selectedValue = e.target.value;
+                                                                    setLevels((prevLevels) => ({
+                                                                        ...prevLevels,
+                                                                        [7]: [selectedValue, [[]]],
+                                                                    }));
+                                                                    handleReplaceLevelId(Number(selectedValue || 0));
+                                                                    setLevelId(7);
+                                                                    setFormData((prev) => ({
+                                                                        ...prev,
+                                                                        levelId7: selectedValue ? Number(selectedValue) : null,
+                                                                    }));
+                                                                    // 필드 변경 시 오류 제거
+                                                                    if (errors.levelId7) {
+                                                                        setErrors(prev => ({...prev, levelId7: undefined}));
+                                                                    }
+                                                                }}
+                                                            >
+                                                                <option value="" hidden={true}>
+                                                                    선택
+                                                                </option>
+                                                                {levels[7][1].map((item: any, index: number) => (
+                                                                    <option key={index} value={item.levelId}>
+                                                                        {item.name}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            {errors.levelId7 && <p className="text-red-500 text-sm mt-1">{errors.levelId7}</p>}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex h-10 flex-1 items-center rounded-md border border-gray-300 bg-gray-100 px-4  dark:border-[#253b5c] dark:bg-[#1b2e4b]">
+                                                            {formData.levelId7Nm}
                                                         </div>
                                                     )
                                                 ) : (
