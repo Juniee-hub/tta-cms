@@ -5,6 +5,7 @@ import {
   ResizableDraggableDialogTitle 
 } from "@/components/ui/ResizableDraggableDialog";
 import IconX from "@/components/icon/icon-x";
+import { initWebViewer } from "@/utils/webViewerUtils";
 
 declare const WebViewer: any;
 
@@ -88,21 +89,8 @@ export function PdfViewer({
 
   useEffect(() => {
     if(webViewerRef.current){
-      WebViewer({
-        path: '/lib',
-        licenseKey: `${process.env.NEXT_PUBLIC_PDF_EXPRESS_VIEWER_KEYS}`,
-        initialDoc: pdfBlobUrl,
-      }, webViewerRef.current).then((instance: any) => {
-        instance.UI.setLanguage('ko');
-        instance.UI.disableElements([
-          'downloadButton',
-          'printButton',
-          'saveButton',
-          'ribbons',
-          'toolbarGroup-Edit',
-          'toolbarGroup-Insert',
-          'toolbarGroup-Shapes'
-        ]);
+      initWebViewer(webViewerRef.current, pdfBlobUrl, (open) => {
+        onOpenChange(open);
       });
     }
     return () => {
