@@ -56,6 +56,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
         faqClass: 0,
         startDate: '',
         endDate: '',
+        potShowFlag: 'Y',
     };
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
