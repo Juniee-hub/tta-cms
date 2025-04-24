@@ -74,6 +74,7 @@ const MajorEventListTable = () => {
         try {
             const data = await postGetStdScheduleSite({ showFlagId });
             setFormData(data);
+            reset(data);
         } catch (err) {
             console.log({ err });
         }

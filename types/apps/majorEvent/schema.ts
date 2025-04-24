@@ -5,10 +5,6 @@ export const UpdateCmsScheduleSiteFlagSchema = z.object({
     showFlag: z.string()
         .min(1, '표출 여부는 필수 입력 항목입니다')
         .regex(/^[YN]$/, '표출 여부는 Y 또는 N만 가능합니다'),
-    potShowFlag: z
-        .string()
-        .min(1, '포털 표출 여부는 필수 입력값입니다')
-        .regex(/^[YN]$/, "포털 표출 여부는 'Y' 또는 'N'만 입력 가능합니다"),
 });
 
 export type UpdateCmsScheduleSiteFlagType = z.infer<typeof UpdateCmsScheduleSiteFlagSchema>;
