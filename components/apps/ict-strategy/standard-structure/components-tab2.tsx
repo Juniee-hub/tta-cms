@@ -883,7 +883,7 @@ const ComponentsTab2 = () => {
             },
             {
                 accessorKey: 'activeFlag',
-                header: '표시',
+                header: '표출 여부',
                 enableSorting: false,
                 enableFiltering: false,
                 Cell: ({ row }) => (
