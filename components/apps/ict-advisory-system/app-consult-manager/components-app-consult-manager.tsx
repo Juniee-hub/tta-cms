@@ -68,10 +68,10 @@ export interface TableRecord {
 
 const menuTabs = [
     {
-        label: '신청내용',
+        label: '기업정보',
     },
     {
-        label: '기업정보',
+        label: '신청내용',
     },
     {
         label: '자문관리',
@@ -109,7 +109,7 @@ const defaultScheduleReq: CreateScheduleRequestDTO & UpdateCnsutSchedulesRequest
     startTime: '00:00',
     endTime: '00:00',
     launchFlag: 'N',
-    potShowFlag: 'N',
+    potShowFlag: 'Y',
     place: '',
     expertId: 0,
     lunchFlag: 'N',
@@ -388,10 +388,10 @@ const AppConsultManagerListTable = () => {
         },
         {
             accessor: 'startDate',
-            title: '자문일',
-            width: 150,
+            title: '자문일시',
+            width: 200,
             textAlign: 'center',
-            render: (row) => <div className="text-center">{row.startDate ? new Date(row.startDate).toISOString().split('T')[0] : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.startDate ? row.startDate.replace('T', ' ').slice(0, -3) : ''}</div>,
         },
         {
             accessor: 'statusNm',
@@ -511,6 +511,13 @@ const AppConsultManagerListTable = () => {
             render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
         },
         {
+            accessor: 'workPlace',
+            title: '소속',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.workPlace}</div>,
+        },
+        {
             accessor: 'mainCateList',
             title: '전문분야',
             width: 300,
@@ -543,6 +550,13 @@ const AppConsultManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-words">{row.expertName}</div>,
+        },
+        {
+            accessor: 'workPlace',
+            title: '소속',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-words">{row.workPlace}</div>,
         },
         {
             accessor: 'mainCateList',
@@ -678,7 +692,7 @@ const AppConsultManagerListTable = () => {
             startTime: cnsutScheduleRequest.startTime,
             endTime: cnsutScheduleRequest.endTime,
             lunchFlag: cnsutScheduleRequest.lunchFlag,
-            potShowFlag: cnsutScheduleRequest.potShowFlag,
+            potShowFlag: cnsutScheduleRequest.potShowFlag || "Y",
             place: cnsutScheduleRequest.place,
             expertId: cnsutScheduleRequest.expertId,
         };
@@ -857,7 +871,18 @@ const AppConsultManagerListTable = () => {
     };
 
     const CreateSchedule = async () => {
-        let reqDTO: CreateScheduleRequestDTO = cnsutScheduleRequest;
+        let reqDTO: CreateScheduleRequestDTO = {
+            cnsutId: cnsutScheduleRequest.cnsutId,
+            title: cnsutScheduleRequest.title,
+            stdScheduleStart: cnsutScheduleRequest.stdScheduleStart,
+            startTime: cnsutScheduleRequest.startTime,
+            endTime: cnsutScheduleRequest.endTime,
+            launchFlag: cnsutScheduleRequest.launchFlag,
+            place: cnsutScheduleRequest.place,
+            expertId: cnsutScheduleRequest.expertId,
+            potShowFlag: cnsutScheduleRequest.potShowFlag || "Y",
+        
+        };
         try {
             const response = await postCreateSchedule(reqDTO);
         } catch (error) {
@@ -1399,6 +1424,104 @@ const AppConsultManagerListTable = () => {
                                         </div>
                                         <TabPanels>
                                             <TabPanel>
+                                                <div className="pt-4">
+                                                    <div className="max-w-full overflow-x-auto">
+                                                        <div className="w-[910px]">
+                                                            <div className="border" ref={contentRef}>
+                                                                <div className="grid grid-cols-1 divide-y">
+                                                                    <div className="flex">
+                                                                        {/* <div className="flex w-28 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div> */}
+                                                                        <div className="w-full flex-1">
+                                                                            <div className="grid grid-cols-5 divide-x">
+                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">기업현황</div>
+                                                                                <div className="col-span-4 divide-y">
+                                                                                    {[
+                                                                                        { label: '기업명', value: cnsutCompDetail?.compName || '' },
+                                                                                        { label: '설립연도', value: `${cnsutCompDetail?.estbYear}년` || ' 년' },
+                                                                                        { label: '전년도 매출액', value: cnsutCompDetail?.salesAmountNm || '' },
+                                                                                        { label: '상시종업원수', value: cnsutCompDetail?.employeeStatusNm || '' },
+                                                                                        { label: '홈페이지', value: cnsutCompDetail?.url || '' },
+                                                                                        { label: '주요제품/서비스', value: cnsutCompDetail?.service || '' },
+                                                                                        { label: '주소', value: cnsutCompDetail?.addr || '' },
+                                                                                    ].map(({ label, value }, index) => (
+                                                                                        <div key={index} className="flex">
+                                                                                            <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
+                                                                                            <div className="col-span-4 p-2">{value}</div>
+                                                                                        </div>
+                                                                                    ))}
+                                                                                </div>
+                                                                            </div>
+
+                                                                            <div className="grid grid-cols-5 divide-x border-t">
+                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">대표담당자</div>
+                                                                                <div className="col-span-4 divide-y">
+                                                                                    <div className="flex">
+                                                                                        <div className="flex w-24 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-medium">
+                                                                                            인적사항
+                                                                                        </div>
+                                                                                        <div className="col-span-4 w-full flex-grow divide-y">
+                                                                                            {[
+                                                                                                { label: '성명', value: cnsutCompDetail?.name || '' },
+                                                                                                { label: '부서', value: cnsutCompDetail?.department || '' },
+                                                                                                { label: '직위', value: cnsutCompDetail?.position || '' },
+                                                                                                {
+                                                                                                    label: '휴대폰',
+                                                                                                    value:
+                                                                                                        `${cnsutCompDetail?.mobileHead}-${cnsutCompDetail?.mobileMid}-${cnsutCompDetail?.mobileTail}` ||
+                                                                                                        '',
+                                                                                                },
+                                                                                                {
+                                                                                                    label: '유선전화',
+                                                                                                    value:
+                                                                                                        `${cnsutCompDetail?.phoneHead}-${cnsutCompDetail?.phoneMid}-${cnsutCompDetail?.phoneTail}` ||
+                                                                                                        '',
+                                                                                                },
+                                                                                                { label: 'E-mail', value: `${cnsutCompDetail?.emailHead}@${cnsutCompDetail?.emailTail}` || '' },
+                                                                                            ].map(({ label, value }, index) => (
+                                                                                                <div key={index} className="flex items-center">
+                                                                                                    <div className="w-24 flex-shrink-0 border-r bg-gray-100 p-2 font-medium">{label}</div>
+                                                                                                    <div className="col-span-5 p-2">{value}</div>
+                                                                                                </div>
+                                                                                            ))}
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div className="flex items-stretch">
+                                                                                        <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">
+                                                                                            제품/서비스 설명자료
+                                                                                        </div>
+                                                                                        <div className="w-full p-2">
+                                                                                            {cnsutCompDetail?.productServiceList?.length ? (
+                                                                                                cnsutCompDetail.productServiceList.map((item, index) => (
+                                                                                                    <PDFViewerDownloader
+                                                                                                        fileName={item?.fileName}
+                                                                                                        fileId={item?.fileId || 0}
+                                                                                                        onView={getPDFViewerCnsutExpertsRsltFile}
+                                                                                                        onDownload={downloadFile}
+                                                                                                    />
+                                                                                                ))
+                                                                                            ) : (
+                                                                                                <span className="text-gray-500">-</span>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mt-4 flex items-center justify-end gap-2">
+                                                        <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
+                                                        {/* <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)} /> */}
+                                                        <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
+                                                    </div>
+                                                </div>
+                                            </TabPanel>
+
+                                            <TabPanel>
                                                 <>
                                                     <div className="pt-4">
                                                         <div className="max-w-full overflow-x-auto">
@@ -1573,11 +1696,11 @@ const AppConsultManagerListTable = () => {
 
                                                         <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
                                                             <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                            <SecondaryFormButton
+                                                            {/* <SecondaryFormButton
                                                                 type="button"
                                                                 text="다운로드"
                                                                 onClick={() => cnsutAppDetail?.cnsutId && downloadCnsutUnitExcel(cnsutAppDetail.cnsutId)}
-                                                            />
+                                                            /> */}
                                                             <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
 
                                                             {selectedCnsutProcessStatus === 333 && (
@@ -1700,103 +1823,7 @@ const AppConsultManagerListTable = () => {
                                                     </Transition>
                                                 </>
                                             </TabPanel>
-                                            <TabPanel>
-                                                <div className="pt-4">
-                                                    <div className="max-w-full overflow-x-auto">
-                                                        <div className="w-[910px]">
-                                                            <div className="border" ref={contentRef}>
-                                                                <div className="grid grid-cols-1 divide-y">
-                                                                    <div className="flex">
-                                                                        {/* <div className="flex w-28 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div> */}
-                                                                        <div className="w-full flex-1">
-                                                                            <div className="grid grid-cols-5 divide-x">
-                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">기업현황</div>
-                                                                                <div className="col-span-4 divide-y">
-                                                                                    {[
-                                                                                        { label: '기업명', value: cnsutCompDetail?.compName || '' },
-                                                                                        { label: '설립연도', value: `${cnsutCompDetail?.estbYear}년` || ' 년' },
-                                                                                        { label: '전년도 매출액', value: cnsutCompDetail?.salesAmountNm || '' },
-                                                                                        { label: '상시종업원수', value: cnsutCompDetail?.employeeStatusNm || '' },
-                                                                                        { label: '홈페이지', value: cnsutCompDetail?.url || '' },
-                                                                                        { label: '주요제품/서비스', value: cnsutCompDetail?.service || '' },
-                                                                                        { label: '주소', value: cnsutCompDetail?.addr || '' },
-                                                                                    ].map(({ label, value }, index) => (
-                                                                                        <div key={index} className="flex">
-                                                                                            <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
-                                                                                            <div className="col-span-4 p-2">{value}</div>
-                                                                                        </div>
-                                                                                    ))}
-                                                                                </div>
-                                                                            </div>
 
-                                                                            <div className="grid grid-cols-5 divide-x border-t">
-                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">대표담당자</div>
-                                                                                <div className="col-span-4 divide-y">
-                                                                                    <div className="flex">
-                                                                                        <div className="flex w-24 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-medium">
-                                                                                            인적사항
-                                                                                        </div>
-                                                                                        <div className="col-span-4 w-full flex-grow divide-y">
-                                                                                            {[
-                                                                                                { label: '성명', value: cnsutCompDetail?.name || '' },
-                                                                                                { label: '부서', value: cnsutCompDetail?.department || '' },
-                                                                                                { label: '직위', value: cnsutCompDetail?.position || '' },
-                                                                                                {
-                                                                                                    label: '휴대폰',
-                                                                                                    value:
-                                                                                                        `${cnsutCompDetail?.mobileHead}-${cnsutCompDetail?.mobileMid}-${cnsutCompDetail?.mobileTail}` ||
-                                                                                                        '',
-                                                                                                },
-                                                                                                {
-                                                                                                    label: '유선전화',
-                                                                                                    value:
-                                                                                                        `${cnsutCompDetail?.phoneHead}-${cnsutCompDetail?.phoneMid}-${cnsutCompDetail?.phoneTail}` ||
-                                                                                                        '',
-                                                                                                },
-                                                                                                { label: 'E-mail', value: `${cnsutCompDetail?.emailHead}@${cnsutCompDetail?.emailTail}` || '' },
-                                                                                            ].map(({ label, value }, index) => (
-                                                                                                <div key={index} className="flex items-center">
-                                                                                                    <div className="w-24 flex-shrink-0 border-r bg-gray-100 p-2 font-medium">{label}</div>
-                                                                                                    <div className="col-span-5 p-2">{value}</div>
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div className="flex items-stretch">
-                                                                                        <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">
-                                                                                            제품/서비스 설명자료
-                                                                                        </div>
-                                                                                        <div className="w-full p-2">
-                                                                                            {cnsutCompDetail?.productServiceList?.length ? (
-                                                                                                cnsutCompDetail.productServiceList.map((item, index) => (
-                                                                                                    <PDFViewerDownloader
-                                                                                                        fileName={item?.fileName}
-                                                                                                        fileId={item?.fileId || 0}
-                                                                                                        onView={getPDFViewerCnsutExpertsRsltFile}
-                                                                                                        onDownload={downloadFile}
-                                                                                                    />
-                                                                                                ))
-                                                                                            ) : (
-                                                                                                <span className="text-gray-500">-</span>
-                                                                                            )}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="mt-4 flex items-center justify-end gap-2">
-                                                        <ListFormButton type="button" text="목록" onClick={() => handleCloseAppDetail()} />
-                                                        <SecondaryFormButton type="button" text="다운로드" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)} />
-                                                        <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
-                                                    </div>
-                                                </div>
-                                            </TabPanel>
                                             <TabPanel>
                                                 <div className="pt-5 sm:pt-8">
                                                     <form onSubmit={onSubmit}>
@@ -2145,7 +2172,7 @@ const AppConsultManagerListTable = () => {
                                                 </div>
                                             </div>
 
-                                            <FormField.Radio
+                                            {/* <FormField.Radio
                                                 label="표출 여부"
                                                 name="potShowFlag"
                                                 value={cnsutScheduleRequest.potShowFlag as "Y" | "N"}
@@ -2157,7 +2184,7 @@ const AppConsultManagerListTable = () => {
                                                     setCnsutScheduleRequest({ ...cnsutScheduleRequest, potShowFlag: value })
                                                     setValueSchedule('potShowFlag', value)
                                                 }}
-                                            />
+                                            /> */}
 
                                             <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton type="button" text="취소" onClick={() => handleCloseCreateSchedule()} />
@@ -2416,15 +2443,15 @@ const AppConsultManagerListTable = () => {
                 buttonText2="등록"
             />
 
-            {/* 자문일정 결과접수로 수정 확인 */}
+            {/* 자문일정 자문완료로 수정 확인 */}
             <CheckModal
                 isOpen={isUpdateFinishScheduleModalOpen}
                 onClose={() => setIsUpdateFinishScheduleModalOpen(false)}
                 onConfirm={() => UpdateSchedule(selectedSchedule, 334)}
                 type="update"
-                title="자문 일정 결과접수로 수정"
-                message="자문 일정을 결과접수로 수정하시겠습니까?"
-                buttonText2="수정"
+                title="자문 일정 완료"
+                message="자문 일정을 완료하시겠습니까?"
+                buttonText2="완료"
             />
 
             {/* 자문일정 수정 확인 */}

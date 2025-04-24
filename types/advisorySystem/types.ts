@@ -420,6 +420,7 @@ export interface mainCateList {
 export interface TotalExperts extends PageableResponse {
     expertId: string;
     expertName: string;
+    workPlace: string;
     mainCateList: mainCateList[];
     subCateList: subCateList[];
 }
@@ -431,6 +432,7 @@ export interface GetTotalExpertsListResponse extends PageableResponse {
 export interface RecognizedExperts extends PageableResponse {
     expertId: string;
     expertName: string;
+    workPlace: string;
     mainCateList: mainCateList[];
     subCateList: subCateList[];
 }

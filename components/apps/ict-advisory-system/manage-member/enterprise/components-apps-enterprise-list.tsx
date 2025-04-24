@@ -420,7 +420,7 @@ const EnterpriseListTable = () => {
         },
         {
             accessor: 'cnsutDate',
-            title: '자문일',
+            title: '자문일시',
             width: 200,
             textAlign: 'center',
             render: (row) => (
