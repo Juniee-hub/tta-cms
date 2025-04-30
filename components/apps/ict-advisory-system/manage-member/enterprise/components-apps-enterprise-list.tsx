@@ -1,7 +1,7 @@
 'use client';
 
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTableColumn } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import Image from 'next/image';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 
@@ -16,7 +16,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { DownloadExcelRequestDTO, GetCompIdRequestDTO, GetCompsRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
-import { CompLog, Comps, GetCompAppResponse } from '@/types/advisorySystem/types';
+import { CompLog, Comps, GetCompAppResponse, GetCompUsersResponse } from '@/types/advisorySystem/types';
 import { FormField } from '@/components/common/form/FormField';
 import LoadingDialog from '@/components/common/form/Loading';
 import PDFViewerDownloader from '@/components/common/PDFController/PDFController';
@@ -29,7 +29,32 @@ const defaultFilters = {
     notApproveFlag: '',
 };
 
+const testRow = [
+    {
+        memberId: 'test1',
+        memberName: '홍길동',
+        isManagerChangeFlag: 'Y',
+        isManager : 'N'
+    },
+    {
+        memberId: 'test2',
+        memberName: '이순신',
+        isManagerChangeFlag: 'N',
+        isManager : 'Y'
+    },
+    {
+        memberId: 'test3',
+        memberName: '임꺽정',
+        isManagerChangeFlag: 'N',
+        isManager : 'N'
+    },
+]
+
 let fixedFilters = defaultFilters;
+
+interface CompUsers extends GetCompUsersResponse {
+    selected: boolean;
+}
 
 const EnterpriseListTable = () => {
     const [page, setPage] = useState(1);
@@ -52,11 +77,16 @@ const EnterpriseListTable = () => {
     const [showDetails, setShowDetails] = useState(false);
     const [isHistoryModal, setIsHistoryModal] = useState(false);
     const [isRejectModal, setIsRejectModal] = useState(false);
+    const [isManagerChangeModal, setIsManagerChangeModal] = useState(false);
+    const [managerChangeConfirmModal, setManagerChangeConfirmModal] = useState(false);
 
-    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, getCompDownloadBusinessRegistrationCertificate, getCompPDFViewerBusinessRegistrationCertificate } = useApiAdvisorySystem();
+    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, getCompDownloadBusinessRegistrationCertificate, getCompPDFViewerBusinessRegistrationCertificate,
+        postGetCompUsers,postUpdateChangeManagerStatus
+     } = useApiAdvisorySystem();
     const [search, setSearch] = useState('');
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+    const [compUsers, setCompUsers] = useState<CompUsers[]>([]);
 
     const [rejectReason, setRejectReason] = useState<string>('');
 
@@ -65,6 +95,8 @@ const EnterpriseListTable = () => {
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    const [selectedManagerChange, setSelectedManagerChange] = useState<string>("");
 
     const fetchCompsData = async () => {
         let reqDTO: GetCompsRequestDTO = {
@@ -206,11 +238,33 @@ const EnterpriseListTable = () => {
         setIsHistoryModal(true);
     };
 
+    const handleRowClickManagerChange = async (row) => {
+        // await fetchCompLog(row.compId);
+        // setSelectedCompany(row);
+        await postGetCompUsers({compId: row.compId}).then((response) => {
+            setCompUsers(response.map((user) => ({ ...user, selected: false })));
+            setIsManagerChangeModal(true);
+        }).catch((error) => {
+            console.log('Error:', error);
+            alert('오류가 발생했습니다.');
+        });
+        
+    };
+
     const handleInitCompLog = () => {
         setIsHistoryModal(false);
         setSelectedCompany(null);
         setLogPage(1);
         setLogPageSize(LOG_PAGE_SIZES[0]);
+    };
+
+    const handleResetSelectedManager = () => {
+        setSelectedManagerChange("");
+    };
+
+    const handleConfirmManagerChange = () => {
+        if (!selectedManagerChange) return;
+        setManagerChangeConfirmModal(true);
     };
 
     const handleConfirmReject = (status: 295 | 296 | 297) => {
@@ -279,6 +333,24 @@ const EnterpriseListTable = () => {
         setPage(1);
     };
 
+    const handleManagerChangeConfirm = async () => {
+        if (!selectedManagerChange) return;
+        
+        try {
+            await postUpdateChangeManagerStatus({
+                memberId: selectedManagerChange,
+                status: 296, // Assuming 1 is the status for pending change
+                notes: null
+            });
+            setIsManagerChangeModal(false);
+            setManagerChangeConfirmModal(false);
+            handleResetSelectedManager();
+            fetchCompsData();
+        } catch (error) {
+            console.error('Error updating manager:', error);
+        }
+    };
+
     // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
         fetchCompsData();
@@ -307,7 +379,7 @@ const EnterpriseListTable = () => {
         {
             accessor: 'select',
             title: '선택',
-            width: 75,
+            width: 60,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
@@ -332,13 +404,13 @@ const EnterpriseListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 100,
+            width: 80,
             textAlign: 'center',
         },
         {
             accessor: 'compName',
             title: '기업명',
-            width: 350,
+            width: 280,
             textAlign: 'center',
             render: (row) =>
                 notApproveFlag === null ? (
@@ -361,7 +433,7 @@ const EnterpriseListTable = () => {
         {
             accessor: 'cnsutCnt',
             title: '자문 받은 횟수',
-            width: 200,
+            width: 150,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutCnt}</div>,
         },
@@ -375,7 +447,7 @@ const EnterpriseListTable = () => {
         {
             accessor: 'statusNm',
             title: '승인 여부',
-            width: 150,
+            width: 100,
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.statusNm}</div>,
         },
@@ -389,6 +461,23 @@ const EnterpriseListTable = () => {
                     <SecondaryButton text="이력보기" onClick={() => handleRowClickLog(row)} />
                 </div>
             ),
+        },
+        {
+            accessor: 'flag',
+            title: '담당자 변경',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => {
+                if(row.flag === 'Y') {
+                    return (
+                        <div className="flex items-center justify-center">
+                            <SecondaryButton text="변경하기" onClick={() => handleRowClickManagerChange(row)} />
+                        </div>
+                    );
+                }
+
+                return null;
+            }
         },
     ] as DataTableColumn<Comps>[];
 
@@ -449,6 +538,57 @@ const EnterpriseListTable = () => {
             ),
         },
     ] as DataTableColumn<CompLog>[];
+    
+    const columns3 = [
+        {
+            accessor: 'select',
+            title: '선택',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5 ml-2 ">
+                        <input 
+                            type="radio" 
+                            name="managerChange" 
+                            className="h-4 w-4 cursor-pointer hidden" 
+                            checked={selectedManagerChange === row.memberId}
+                            onChange={() => setSelectedManagerChange(row.memberId)}
+                        />
+                        <span className="tta-checkbox--checkmark rounded-full">
+                           
+                        </span>
+                    </label>
+                </div>
+            ),
+        },
+        {
+            accessor: 'memberId',
+            title: '회원 ID',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'memberName',
+            title: '회원 이름',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'isManager',
+            title: '대표',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.isManager === 'Y' ? '대표' : ''}</div>,
+        },
+        {
+            accessor: 'isManagerChangeFlag',
+            title: '담당자 변경 신청',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.isManagerChangeFlag === 'Y' ? '신청' : ''}</div>,
+        },
+    ] as DataTableColumn<CompUsers>[];
 
     return (
         <div className="panel mt-0">
@@ -515,6 +655,72 @@ const EnterpriseListTable = () => {
                         </tbody>
                     </table>
                 </div> */}
+                <Transition appear show={isManagerChangeModal} as={Fragment}>
+                    <Dialog as="div" open={isManagerChangeModal} onClose={() => {
+                        setIsManagerChangeModal(false);
+                        handleResetSelectedManager();
+                    }}>
+                        <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel className="panel w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={() => {
+                                            setIsManagerChangeModal(false);
+                                            handleResetSelectedManager();
+                                        }} />
+                                        <ModalTitle title="담당자 변경 신청" />
+
+                                        <DataTable<CompUsers>
+                                            className="table-hover whitespace-nowrap"
+                                            withTableBorder
+                                            withColumnBorders
+                                            highlightOnHover
+                                            records={compUsers}
+                                            columns={columns3}
+                                            minHeight={170}
+                                        />
+
+                                        <div className="mt-4 flex justify-end gap-2">
+                                            <ListFormButton
+                                                type="button"
+                                                text="취소"
+                                                onClick={() => {
+                                                    setIsManagerChangeModal(false);
+                                                    handleResetSelectedManager();
+                                                }}
+                                            />
+                                            <UpdateFormButton
+                                                type="button"
+                                                text="변경"
+                                                onClick={handleConfirmManagerChange}
+                                                disabled={!selectedManagerChange}
+                                            />
+                                        </div>
+                                    </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                    </Dialog>
+                </Transition>
 
                 <Transition appear show={isHistoryModal} as={Fragment}>
                     <Dialog as="div" open={isHistoryModal} onClose={handleInitCompLog}>
@@ -808,6 +1014,8 @@ const EnterpriseListTable = () => {
                     </Dialog>
                 </Transition>
 
+                
+
                 {/* 수정 확인 모달 */}
                 <CheckModal
                     isOpen={isUpdateModalOpen}
@@ -828,6 +1036,16 @@ const EnterpriseListTable = () => {
                     title="반려 확인"
                     message="신청 내역을 반려하시겠습니까?"
                     type="delete"
+                />
+
+                {/* 담당자 변경 신청 모달 */}
+                <CheckModal
+                    isOpen={managerChangeConfirmModal}
+                    onClose={() => setManagerChangeConfirmModal(false)}
+                    onConfirm={handleManagerChangeConfirm}
+                    title="담당자 변경 신청"
+                    message="담당자 변경 신청을 하시겠습니까?"
+                    type="create"
                 />
 
                 <LoadingDialog isLoading={isLoading} />

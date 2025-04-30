@@ -13,6 +13,7 @@ import { OptionSelectItem, selectStyles } from '@/utils/select';
 import { removeHtmlTags } from '@/lib/utils';
 import { FormColor } from '@/components/common/color/form-color';
 import { IconSelector } from '@/components/common/icon/icon-selector';
+import { PreviewModal } from '@/components/common/modal/PreviewModal';
 
 export const FormLabel = 'font-medium shrink-0 md:pt-2';
 
@@ -284,27 +285,10 @@ export const FormField = {
                       Width: '100%',
                   };
 
-        // if you this func, "HTML" and "TEXT" not open in Editor
-        // useEffect(() => {
-        //     let previousContent = '';
-        //     // Function to capture value on changes
-        //     const handleValueChange = () => {
-        //         const content = (window as any).DEXT5?.getBodyValue(editorConfig.id);
-        //         if (content !== previousContent && setValue) {
-        //             previousContent = content;
-        //             setValue(editorConfig.id, removeHtmlTags(content));
-        //         }
-        //     };
-
-        //     // Add a periodic check to simulate `onChange`
-        //     const interval = setInterval(() => {
-        //         handleValueChange();
-        //     }, 500);
-
-        //     return () => clearInterval(interval); // Clean up on unmount
-        // }, []);
-
         const [isEditorReady, setIsEditorReady] = useState(false);
+        const [showPreview, setShowPreview] = useState(false);
+        const [previewContent, setPreviewContent] = useState('');
+        const [deviceType, setDeviceType] = useState('mobile');
 
         useEffect(() => {
             const checkEditor = setInterval(() => {
@@ -328,15 +312,36 @@ export const FormField = {
             }
         }, [isEditorReady, setValue]);
 
+        const handleOpenPreview = () => {
+            if (isEditorReady) {
+                try {
+                    const content = (window as any).DEXT5.getBodyValue(editorConfig.id) || '';
+                    setPreviewContent(content);
+                    setShowPreview(true);
+                } catch (error) {
+                    console.log('Error getting editor content:', error);
+                }
+            }
+        };
+
         return (
             <>
                 {!readOnly ? (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth} ${FormLabel}`} htmlFor={props.id}>
+                        <label className={`${minWidth} ${FormLabel}`}>
                             {label}
                             {required && <RequiredMark />}
                         </label>
                         <div className="flex grow flex-col">
+                            <div className='flex gap-2 mb-2'>
+                                <button 
+                                    type="button" 
+                                    className="btn btn-info shrink-0 rounded-md"
+                                    onClick={handleOpenPreview}
+                                >
+                                    미리보기
+                                </button>
+                            </div>
                             <DEXT5Editor id={editorConfig.id} initData={editorConfig.initData} config={config} readOnly={readOnly} />
                             <div className="mt-1 flex items-center justify-between">
                                 <ErrorMessage message={error} />
@@ -345,7 +350,7 @@ export const FormField = {
                     </div>
                 ) : (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth} ${FormLabel}`} htmlFor={props.id}>
+                        <label className={`${minWidth} ${FormLabel}`}>
                             {label}
                             {required && <RequiredMark />}
                         </label>
@@ -359,6 +364,14 @@ export const FormField = {
                             />
                         </div>
                     </div>
+                )}
+
+                {showPreview && (
+                    <PreviewModal
+                        isOpen={showPreview}
+                        onClose={() => setShowPreview(false)}
+                        content={previewContent}
+                    />
                 )}
             </>
         );

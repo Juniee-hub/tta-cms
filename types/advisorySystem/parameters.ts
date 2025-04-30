@@ -7,6 +7,13 @@ export interface GetCompsRequestDTO {
     notApproveFlag: string | null;
 }
 
+export interface GetCompUsersRequestDTO {
+    memberId: string;
+    memberName: string;
+    isManagerChangeFlag: 'Y' | 'N';
+    isManager: 'Y' | 'N';
+}
+
 export interface DownloadExcelRequestDTO extends GetCompsRequestDTO {
     compList: number[];
 }
@@ -33,6 +40,10 @@ export interface GetCompManagerRequestDTO {
 
 export interface UpdateCompManagerStatusRequestDTO extends GetCompManagerRequestDTO {
     status: number;
+    notes: string | null;
+}
+export interface UpdateExpertManagerStatusRequestDTO extends GetExpertIdRequestDTO {
+    status: 358 | 359;
     notes: string | null;
 }
 
@@ -73,6 +84,7 @@ export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequest
     additionalInfo: string;
     recognizedExpert: string | null | any;
     others: string | null | any;
+    additionalFlag: 299 | 300;
 }
 
 export interface DownloadExcelExpertRequestDTO extends GetExpertsRequestDTO {

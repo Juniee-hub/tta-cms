@@ -44,6 +44,12 @@ export interface Comps {
 export interface GetCompsResponse extends PageableResponse {
     content: Comps[];
 }
+export interface GetCompUsersResponse {
+    memberId: string;
+    memberName: string;
+    isManagerChangeFlag: 'Y' | 'N';
+    isManager: 'Y' | 'N';
+}
 
 export interface CompLog {
     rowNum: number;
@@ -244,6 +250,12 @@ export interface GetExpertAppResponse {
     expertAppCareerReqDTOList: ExpertAppCareerReqDTOList[];
     expertAppTechMainCateReqDTOList: ExpertAppTechMainCateReqDTOList[];
     expertAppTechSubCateReqDTOList: ExpertAppTechSubCateReqDTOList[];
+    majorProject: string;
+    techTransferRecord: string;
+    researchAchievements: string;
+    additionalNotes: string;
+    fileName: string | null;
+    additionalFlagCd: 299 | 300;
 }
 
 export interface GetAllMainCateResponse {

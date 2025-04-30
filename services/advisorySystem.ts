@@ -81,6 +81,7 @@ import {
     GetStatisticsMenusResponse,
     GetEventsResponse,
     GetEventResponse,
+    GetCompUsersResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -226,6 +227,7 @@ import {
     CreateEventRequestDTO,
     UpdateEventRequestDTO,
     DeleteEventRequestDTO,
+    UpdateExpertManagerStatusRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -247,6 +249,12 @@ export const useApiAdvisorySystem = () => {
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comps?page=${page}&size=${size}`;
         return postData<GetCompsResponse>(url, request);
+    };
+
+    ///api/v1/cnsut/cms/companies/get-comp-users
+    const postGetCompUsers = async (request: {compId: number}, page = 0, size = 20): Promise<GetCompUsersResponse[]> => {
+        const url = `/api/v1/cnsut/cms/companies/get-comp-users?page=${page}&size=${size}`;
+        return postData<GetCompUsersResponse[]>(url, request);
     };
 
     const postCompDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<BlobResponse> => {
@@ -292,6 +300,12 @@ export const useApiAdvisorySystem = () => {
 
     const postUpdateCompManagerStatus = async (request: UpdateCompManagerStatusRequestDTO) => {
         const url = `/api/v1/cnsut/cms/companies/update-manager-status`;
+        return postData<any>(url, request);
+    };
+
+    ///api/v1/cnsut/cms/experts/update-manager-status
+    const postUpdateExpertManagerStatus = async (request: UpdateExpertManagerStatusRequestDTO) => {
+        const url = `/api/v1/cnsut/cms/experts/update-manager-status`;
         return postData<any>(url, request);
     };
 
@@ -1648,5 +1662,7 @@ export const useApiAdvisorySystem = () => {
         postUpdateSchedule,
         getCnsutFileDownload,
         getCnsutFilePDFViewer,
+        postGetCompUsers,
+        postUpdateExpertManagerStatus,
     };
 };
