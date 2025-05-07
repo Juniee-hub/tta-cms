@@ -1,5 +1,5 @@
 'use client';
-import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, DownloadFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton, SecondaryButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
@@ -18,6 +18,8 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
+import DatePicker from '@/components/common/datepicker/date-picker';
+import { addDays, format } from 'date-fns';
 
 const defaultFormData = {
     surveyId: 0,
@@ -101,6 +103,11 @@ const SurveyManager = () => {
 
     const [isCreateDetailModalOpen, setIsCreateDetailModalOpen] = useState<boolean>(false);
     const [isUpdateDetailModalOpen, setIsUpdateDetailModalOpen] = useState<boolean>(false);
+    const [statisticModalOpen, setStatisticModalOpen] = useState<boolean>(false);
+    const [startDate, setStartDate] = useState<Date>(addDays(new Date(), -30));
+    const [endDate, setEndDate] = useState<Date>(addDays(new Date(), 30));
+    const [selectedSurvey, setSelectedSurvey] = useState<SurveysItem|null>(null);
+
     const [isLoading, setIsLoading] = useState(false);
 
     const {
@@ -310,6 +317,25 @@ const SurveyManager = () => {
     const openAddDialog = () => {
         setIsEdit(false);
         setShowDialog(true);
+    };
+
+
+    const handleDownloadStatistic = async () => {
+        if (selectedSurvey) {
+            handleDownloadSurveyStatistic(selectedSurvey);
+        }
+    }
+
+    const handleStatisticModalClose = () => {
+        setStatisticModalOpen(false);
+        setSelectedSurvey(null);
+        setStartDate(addDays(new Date(), -30));
+        setEndDate(addDays(new Date(), 30));
+    };
+
+    const handleStatisticModalOpen = (row: SurveysItem) => {
+        setStatisticModalOpen(true);
+        setSelectedSurvey(row);
     };
 
     useEffect(() => {
@@ -630,7 +656,11 @@ const SurveyManager = () => {
     const handleDownloadSurveyStatistic = async (row: SurveysItem) => {
         setIsLoading(true);
         try {
-            const csvResponse = await getSurveyStatistic(row.surveyId);
+            const csvResponse = await getSurveyStatistic({
+                surveyId: row.surveyId,
+                startDate: format(startDate, 'yyyy-MM-dd'),
+                endDate: format(endDate, 'yyyy-MM-dd'),
+            });
             const csvData = csvResponse.blob;
             let fileName = csvResponse.fileName;
             if (!fileName) {
@@ -741,7 +771,7 @@ const SurveyManager = () => {
             title: '통계 데이터',
             width: 200,
             render: (row: SurveysItem) => (
-                <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => handleDownloadSurveyStatistic(row)}>
+                <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => handleStatisticModalOpen(row)}>
                     다운로드
                 </button>
             ),
@@ -1402,6 +1432,43 @@ const SurveyManager = () => {
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
+                <Transition appear show={statisticModalOpen} as={Fragment}>
+                    <Dialog as="div" open={statisticModalOpen} onClose={handleStatisticModalClose} className="relative z-50">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                        >
+                            <div className="fixed inset-0 bg-[black]/60" />
+                        </Transition.Child>
+
+                        <div className="fixed inset-0 overflow-y-auto">
+                            <div className="flex min-h-full items-center justify-center px-4 py-8">
+                                <Dialog.Panel className="panel w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <ModalCloseButton handleCloseModal={handleStatisticModalClose} />
+                                    <ModalTitle title={'통계 데이터 다운로드'} />
+
+
+                                    <div className="flex flex-col gap-4 ">
+                                        <div className="flex gap-3 items-center">
+                                            <span>기간 설정</span>
+                                            <DatePicker className="w-32" value={startDate.toISOString()} onChange={(date) => setStartDate(date)} />
+                                            <span>~</span>
+                                            <DatePicker className="w-32" value={endDate.toISOString()} onChange={(date) => setEndDate(date)} />
+                                        </div>
+                                        <div className="flex flex-col items-center justify-end sm:flex-row gap-2 mt-4">
+                                            <ListFormButton type="button" onClick={handleStatisticModalClose} text="닫기" />
+                                            <DownloadFormButton type="button" onClick={handleDownloadStatistic} text="다운로드" />
+                                        </div>
+                                    </div>
+                                </Dialog.Panel>
                             </div>
                         </div>
                     </Dialog>

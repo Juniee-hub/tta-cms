@@ -125,6 +125,7 @@ import {
     CreateCodeRequest,
     DeleteCodeRequest,
     GetPopularityEntryRequest,
+    GetSurveyStatisticRequest,
 } from '@/types/parameters';
 
 import { useApi } from './apiService';
@@ -445,8 +446,11 @@ export const useApiPortals = () => {
         return postData<SurveyCategory>('/api/v1/strategy/cms/surveys/get-category-drop-down', request);
     };
 
-    const getSurveyStatistic = async (surveyId: number): Promise<CsvResponse> => {
-        const url = `/api/v1/strategy/cms/surveys/get-survey-statistic/${surveyId}`;
+    const getSurveyStatistic = async (request: GetSurveyStatisticRequest): Promise<CsvResponse> => {
+        const surveyId = request.surveyId;
+        const startDate = request.startDate;
+        const endDate = request.endDate;
+        const url = `/api/v1/strategy/cms/surveys/get-survey-statistic/${surveyId}?startDate=${startDate}&endDate=${endDate}`;
         return getCSVData<CsvResponse>(url);
     };
 

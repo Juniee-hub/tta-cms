@@ -787,6 +787,12 @@ export interface GetSurveyCategoryRequest {
     upCodeId: number;
 }
 
+export interface GetSurveyStatisticRequest {
+    surveyId: number;
+    startDate: string;
+    endDate: string;
+}
+
 export interface UpdateSurveyDetailRequest {
     updateList: UpdateSurveyDetails;
     deletedOptionIdList: number[];

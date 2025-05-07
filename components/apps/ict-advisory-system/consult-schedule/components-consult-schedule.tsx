@@ -612,6 +612,7 @@ const ConsultScheduleListTable = () => {
             } else {
                 await fetchSchedulesData();
             }
+            await fetchSchedulesDetailData(selectedDate?.toISOString().split('T')[0] || '');
 
             setSelectedCnsutComp(null);
             setSelectCompCnst(null);
