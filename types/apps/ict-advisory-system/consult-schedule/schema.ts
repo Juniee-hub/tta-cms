@@ -29,6 +29,10 @@ export const CreateCmsScheduleSchema = z.object({
         .string()
         .min(1, '표출 여부는 필수 입력값입니다')
         .refine((val) => val === 'Y' || val === 'N', {message: '표출 여부는 Y 또는 N 값만 허용합니다'}),
+
+    type: z.number().min(1, '자문유형은 필수 입력값입니다'),
+
+    cnsutFee: z.number()
 });
 
 export const UpdateCmsScheduleSchema = z.object({
@@ -52,6 +56,10 @@ export const UpdateCmsScheduleSchema = z.object({
     expertId: z.number().min(1, '전문가 ID는 필수 입력값입니다'),
 
     potShowFlag: z.string().min(1, '표출 여부는 필수 입력값입니다'),
+
+    type: z.number().min(1, '자문유형은 필수 입력값입니다'),
+
+    cnsutFee: z.number()
 });
 
 export type CreateCmsScheduleType = z.infer<typeof CreateCmsScheduleSchema>;

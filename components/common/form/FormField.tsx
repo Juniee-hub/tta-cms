@@ -564,7 +564,7 @@ export const FormField = {
                         <label key={option.value} className={`tta-radio ${readOnly ? 'cursor-not-allowed' : ''}`}>
                             {option.label}
                             <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')} disabled={readOnly} />
-                            <span className={`tta-radio--checkmark ${readOnly ? 'cursor-not-allowed' : ''}`}></span>
+                            <span className={`tta-radio--checkmark ${readOnly ? 'cursor-not-allowed' : ''}  ${value !== option.value && readOnly ? 'bg-gray-200' : ''}`}></span>
                         </label>
                     ))}
                 </div>
