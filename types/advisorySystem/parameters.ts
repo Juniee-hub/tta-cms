@@ -144,6 +144,8 @@ export interface CreateScheduleRequestDTO {
     place: string;
     expertId: number;
     potShowFlag: string;
+    cnsutFee: number;
+    type: number;
 }
 
 export interface UpdateScheduleRequestDTO {
@@ -206,6 +208,8 @@ export interface UpdateCnsutSchedulesRequestDTO {
     place: string;
     expertId: number;
     potShowFlag: string;
+    type: number;
+    cnsutFee: number;
 }
 
 export interface CreateCnsutMngRequestDTO {

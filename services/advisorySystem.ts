@@ -707,6 +707,11 @@ export const useApiAdvisorySystem = () => {
         return postData<GetInterruptionCnsutDetailResponse[]>(url, request);
     };
 
+    const postRestoreInterruptionCnsut = async (request: CnsutIdRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/restore-interruption-cnsut`;
+        return postData<any>(url, request);
+    };
+
 
     const postDownloadSurvey = async (scheduleId: number): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/download-survey/${scheduleId}`;
@@ -1664,5 +1669,6 @@ export const useApiAdvisorySystem = () => {
         getCnsutFilePDFViewer,
         postGetCompUsers,
         postUpdateExpertManagerStatus,
+        postRestoreInterruptionCnsut,
     };
 };

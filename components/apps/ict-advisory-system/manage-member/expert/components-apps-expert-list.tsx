@@ -665,7 +665,12 @@ const ExpertListTable = () => {
             width: 100,
             textAlign: 'center',
         },
-        
+        {
+            accessor: 'additionalFlagNm',
+            title: '추가정보 여부',
+            width: 150,
+            textAlign: 'center',
+        },
         {
             accessor: 'typeNm',
             title: '구분',

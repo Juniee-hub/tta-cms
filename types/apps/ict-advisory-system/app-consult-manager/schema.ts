@@ -27,6 +27,10 @@ export const CreateCmsScheduleSchema = z.object({
     place: z.string().min(1, '장소는 필수 입력값입니다').max(300, '장소는 300자를 초과할 수 없습니다'),
 
     expertId: z.number().min(1, '전문가는 필수 입력값입니다').max(9223372036854775807, '전문가는 필수 입력값입니다'),
+
+    cnsutFee: z.number(),
+
+    type: z.number().min(1, '자문방법은 필수 입력값입니다'),
 });
 
 export const UpdateCmsCnsutStatusSchema = z.object({
@@ -137,6 +141,10 @@ export const UpdateCmsScheduleSchema = z.object({
     place: z.string().min(1, '장소는 필수 입력값입니다').max(300, '장소는 300자를 초과할 수 없습니다'),
 
     expertId: z.number().min(1, '전문가 ID는 필수 입력값입니다'),
+
+    cnsutFee: z.number(),
+
+    type: z.number().min(1, '자문방법은 필수 입력값입니다'),
 
     // potShowFlag: z.string().min(1, '표출 여부는 필수 입력값입니다'),
 });

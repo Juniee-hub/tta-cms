@@ -528,6 +528,51 @@ export const FormField = {
         </div>
     ),
 
+    MultiRadio: ({
+        label,
+        options,
+        name,
+        value,
+        onChange,
+        error,
+        className = '',
+        required,
+        readOnly,
+        minWidth = 'min-w-[6.25rem]',
+        ...props
+    }: {
+        label: string;
+        options: { label: string; value: string }[];
+        name: string;
+        value?: string;
+        onChange?: (value: string) => void;
+        error?: string;
+        className?: string;
+        required?: boolean;
+        readOnly?: boolean;
+        minWidth?: string;
+        props?: any;
+    }) => (
+        <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+            <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
+                {label}
+                {required && <RequiredMark />}
+            </label>
+            <div className="mt-2 flex grow flex-col">
+                <div className="flex gap-4">
+                    {options.map((option) => (
+                        <label key={option.value} className={`tta-radio ${readOnly ? 'cursor-not-allowed' : ''}`}>
+                            {option.label}
+                            <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')} disabled={readOnly} />
+                            <span className={`tta-radio--checkmark ${readOnly ? 'cursor-not-allowed' : ''}`}></span>
+                        </label>
+                    ))}
+                </div>
+                <ErrorMessage message={error} />
+            </div>
+        </div>
+    ),
+
     Select: ({ label, options, value, name, onChange, error, className = 'relative z-10', required, placeholder, readOnly, disabled, minWidth = 'min-w-[6.25rem]', ...props }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 

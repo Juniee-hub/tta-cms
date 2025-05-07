@@ -786,6 +786,7 @@ export interface InterruptionCnsuts {
         cate: number;
         cateNm: string;
     }[];
+    restoreFlag: 'Y' | 'N';
 }
 
 export interface GetInterruptionCnsutResponse extends PageableResponse {
