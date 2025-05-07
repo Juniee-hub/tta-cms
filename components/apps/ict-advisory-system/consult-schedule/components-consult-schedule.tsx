@@ -87,6 +87,8 @@ const defaultCnsutSchedule: CreateScheduleRequestDTO & GetScheduleResponse = {
     progressStatusName: '',
     type: 0,
     cnsutFee: 0,
+    typeCd: 0,
+    typeNm: '',
 };
 
 const defaultFilters = {
@@ -713,7 +715,7 @@ const ConsultScheduleListTable = () => {
 
         try {
             const response = await postGetSchedule(request);
-            const newResponse = { ...response, launchFlag: response.lunchFlag === 'Y' ? 'Y' : 'N', type: response.typeCd, cnsutFee: Number(response.cnsutFee || 0) };
+            const newResponse = { ...response, launchFlag: response.lunchFlag === 'Y' ? 'Y' : 'N', type: response.typeCd, cnsutFee: Number(response?.cnsutFee || 0) } as any;
             setCnsutSchedule(newResponse);
             reset(newResponse);
         } catch (error) {
@@ -1557,7 +1559,6 @@ const ConsultScheduleListTable = () => {
                                                     required
                                                     error={errors.type?.message}
                                                     readOnly={isEdit && cnsutSchedule.progressStatusName !== "자문진행중"}
-                                                    disabled={isEdit && cnsutSchedule.progressStatusName !== "자문진행중"}
                                                 />
                                                 <FormField.Input
                                                     label='자문비용'

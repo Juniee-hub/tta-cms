@@ -2207,7 +2207,6 @@ const AppConsultManagerListTable = () => {
                                                 required
                                                 error={errorsSchedule.type?.message}
                                                 readOnly={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
-                                                disabled={isEditSchedule && cnsutScheduleRequest.progressStatusName !== "자문진행중"}
                                             />
                                             <FormField.Input
                                                 label='자문비용'

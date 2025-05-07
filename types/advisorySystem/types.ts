@@ -317,6 +317,9 @@ export interface Schedules {
     expertName: string;
     progressStatus: number;
     progressStatusNm: string;
+    typeCd: number;
+    typeNm: string;
+    cnsutFee: number;
 }
 
 export interface GetSchedulesResponse extends PageableResponse {
@@ -340,6 +343,9 @@ export interface GetScheduleResponse {
     potShowFlag: string;
     progressStatus: number;
     progressStatusName: string;
+    typeCd: number;
+    typeNm: string;
+    cnsutFee: number;
 }
 
 export interface SchedulesDetails extends PageableResponse {
