@@ -12,7 +12,7 @@ import { CodeIdResponse, Roadmap, Roadmaps } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
-import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton, UnderlineButton, SecondaryButton } from '@/components/common/datatable/button';
 import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -461,10 +461,13 @@ const RoadmapStrategyMapList = () => {
             textAlign: 'center',
             render: (record: Roadmaps) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {
+                    {/* <DeleteButton text="삭제" onClick={() => {
                         setMasterIdDel(record.masterId);
                         setIsDeleteModalOpen(true);
-                    }} />
+                    }} /> */}
+                    <SecondaryButton text="하위 수정"                 
+                        onClick={() => handleRowClick(record)}
+                    />
                     <EditButton text="수정" onClick={() => {
                         handleEditClick(record.masterId);
                     }} />
@@ -521,13 +524,20 @@ const RoadmapStrategyMapList = () => {
                                         <ModalTitle title={isEdit ? '로드맵/전략맵 상위 수정' : '로드맵/전략맵 상위 등록'} />
                                         
                                         <form onSubmit={onSubmit}>
-                                            <FormField.Input 
+                                            <FormField.YearPicker 
                                                 label="버전" 
-                                                id="version" 
-                                                value={formData.version} 
+                                                value={formData.version ? formData.version.toString() : ''} 
                                                 required 
-                                                readOnly
-                                                count={false}
+                                                onChange={(value) => {
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        version: Number(value),
+                                                    }));
+                                                    setValue('version', Number(value));
+                                                }}
+                                                maxYear={new Date().getFullYear() + 5}
+                                                minYear={1988}
+                                                readOnly={isEdit}
                                             />
 
                                             <FormField.DatePicker
@@ -619,10 +629,21 @@ const RoadmapStrategyMapList = () => {
                                                 required
                                             />
 
-                                            <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton type="button" onClick={closeModal} text={isEdit ? '목록' : '취소'} />
-                                                {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                            <div className="mt-4 flex justify-between">
+                                                <div className='h-full'>
+                                                    {isEdit && 
+                                                    (<DeleteFormButton  text="삭제" onClick={() => {
+                                                        setMasterIdDel(formData.masterId);
+                                                        setIsDeleteModalOpen(true);
+                                                    }} />)}
+                                                </div>
+                                                <div className="flex justify-end gap-2">
+                                                    <ListFormButton type="button" onClick={closeModal} text={isEdit ? '목록' : '취소'} />
+                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                </div>
+
                                             </div>
+                                            
                                         </form>
                                     </Dialog.Panel>
                                 </Transition.Child>

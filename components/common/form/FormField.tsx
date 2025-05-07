@@ -638,7 +638,6 @@ export const FormField = {
     }: DatePickerFieldProps) => {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
-                {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
                 <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
@@ -652,6 +651,64 @@ export const FormField = {
                         readOnly={readOnly}
                         dateFormat={format}
                     />
+                    <ErrorMessage message={error} />
+                </div>
+            </div>
+        );
+    },
+
+    YearPicker: ({
+        label,
+        error,
+        className = '',
+        required,
+        minWidth = 'min-w-[6.25rem]',
+        value,
+        onChange,
+        placeholder = '연도 선택',
+        minYear,
+        maxYear,
+        readOnly = false,
+        ...props
+    }: {
+        label: string;
+        error?: string;
+        className?: string;
+        required?: boolean;
+        minWidth?: string;
+        value: string;
+        onChange: (value: string) => void;
+        placeholder?: string;
+        minYear?: number;
+        maxYear?: number;
+        readOnly?: boolean;
+    }) => {
+        const currentYear = new Date().getFullYear();
+        const years = Array.from(
+            { length: (maxYear || currentYear) - (minYear || currentYear - 100) + 1 },
+            (_, i) => (minYear || currentYear - 100) + i
+        ).reverse();
+
+        return (
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
+                <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
+                    {label}
+                    {required && <RequiredMark />}
+                </label>
+                <div className={`flex grow flex-col ${className}`}>
+                    <select
+                        className={`form-select ${error ? 'border-red-500' : ''} ${readOnly ? FormColor.readOnlyColor : ''}`}
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                        disabled={readOnly}
+                    >
+                        <option value="">{placeholder}</option>
+                        {years.map((year) => (
+                            <option key={year} value={year}>
+                                {year}
+                            </option>
+                        ))}
+                    </select>
                     <ErrorMessage message={error} />
                 </div>
             </div>

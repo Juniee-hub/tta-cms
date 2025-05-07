@@ -4,9 +4,10 @@
 import * as React from 'react';
 
 import type { ToastActionElement, ToastProps } from '@/components/ui/toast';
+import { useToastStore, type ToasterToast } from '@/store/use-toast-store';
 
-const TOAST_LIMIT = 1;
-const TOAST_REMOVE_DELAY = 1000000;
+const TOAST_LIMIT = 5;
+const TOAST_REMOVE_DELAY = 3000;
 
 type ToasterToast = ToastProps & {
     id: string;
@@ -137,62 +138,27 @@ function dispatch(action: Action) {
 type Toast = Omit<ToasterToast, 'id'>;
 
 function toast({ ...props }: Toast) {
-    if (process.env.NEXT_PUBLIC_USE_TOAST !== 'true') {
-        return {
-            id: '',
-            dismiss: () => {},
-            update: () => {},
-        };
-    }
-
-    const id = genId();
-
-    const update = (props: ToasterToast) =>
-        dispatch({
-            type: 'UPDATE_TOAST',
-            toast: { ...props, id },
-        });
-    const dismiss = () => dispatch({ type: 'DISMISS_TOAST', toastId: id });
-
-    dispatch({
-        type: 'ADD_TOAST',
-        toast: {
-            ...props,
-            id,
-            open: true,
-            onOpenChange: (open) => {
-                if (!open) dismiss();
-            },
-        },
-    });
-
-    return {
-        id: id,
-        dismiss,
-        update,
-    };
+  const id = useToastStore.getState().addToast(props);
+  
+  return {
+    id,
+    dismiss: () => {
+      useToastStore.getState().dismissToast(id);
+    },
+    update: (props: Partial<Toast>) => {
+      useToastStore.getState().updateToast({ ...props, id });
+    },
+  };
 }
 
 function useToast() {
-    const [state, setState] = React.useState<State>(memoryState);
+  const { toasts, dismissToast } = useToastStore();
 
-    React.useEffect(() => {
-        if (process.env.NEXT_PUBLIC_USE_TOAST === 'true') {
-            listeners.push(setState);
-            return () => {
-                const index = listeners.indexOf(setState);
-                if (index > -1) {
-                    listeners.splice(index, 1);
-                }
-            };
-        }
-    }, [state]);
-
-    return {
-        ...state,
-        toast: process.env.NEXT_PUBLIC_USE_TOAST === 'true' ? toast : () => {},
-        dismiss: (toastId?: string) => process.env.NEXT_PUBLIC_USE_TOAST === 'true' ? dispatch({ type: 'DISMISS_TOAST', toastId }) : () => {},
-    };
+  return {
+    toasts,
+    toast,
+    dismiss: dismissToast,
+  };
 }
 
 export { toast, useToast };
