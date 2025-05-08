@@ -362,7 +362,7 @@ const CompanyListTable = () => {
                                             </button>
                                         </div> */}
                                         <div className="max-w-full overflow-x-auto">
-                                            <div className="w-[910px]">
+                                            <div className="min-w-[910px]">
                                                 <div className="border">
                                                     <div className="grid grid-cols-1 divide-y">
                                                         <div className="flex">

@@ -70,12 +70,15 @@ export interface TableRecord {
 const menuTabs = [
     {
         label: '기업정보',
+        status: 0
     },
     {
         label: '신청내용',
+        status: 0
     },
     {
         label: '자문관리',
+        status: 387
     },
 ];
 
@@ -648,6 +651,9 @@ const AppConsultManagerListTable = () => {
     };
 
     const fetchCnsutSchedules = async (cnsutId: number) => {
+        if(!selectedCnsutApp || selectedCnsutApp.status !== 387){
+            return;
+        }
         let reqDTO: CnsutIdRequestDTO = {
             cnsutId: cnsutId,
         };
@@ -1060,6 +1066,7 @@ const AppConsultManagerListTable = () => {
 
         setSelectedCnsutProcessStatus(cnsutApp.progressStatus);
         setSelectedCnsutApp(cnsutApp);
+
         setModal(true);
     };
 
@@ -1460,13 +1467,13 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
+                                <Dialog.Panel as="div" className="panel my-8 min-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <ModalCloseButton handleCloseModal={handleCloseAppDetail} />
                                     <ModalTitle title="신청자문관리" />
                                     <TabGroup>
                                         <div className="overflow-x-auto">
                                             <TabList className="flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
-                                                {menuTabs.map((item, i) => (
+                                                {menuTabs.filter((item) => item.status === 0 || item.status === selectedCnsutApp?.status).map((item, i) => (
                                                     <Tab as={Fragment} key={`tab-ict-${i}`}>
                                                         {({ selected }) => (
                                                             <button
@@ -1486,34 +1493,93 @@ const AppConsultManagerListTable = () => {
                                             <TabPanel>
                                                 <div className="pt-4">
                                                     <div className="max-w-full overflow-x-auto">
-                                                        <div className="w-[910px]">
+                                                        <div className="w-full">
                                                             <div className="border" ref={contentRef}>
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     <div className="flex">
-                                                                        {/* <div className="flex w-28 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div> */}
+                                                                        <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">기업현황</div>
                                                                         <div className="w-full flex-1">
-                                                                            <div className="grid grid-cols-5 divide-x">
-                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">기업현황</div>
-                                                                                <div className="col-span-4 divide-y">
-                                                                                    {[
-                                                                                        { label: '기업명', value: cnsutCompDetail?.compName || '' },
-                                                                                        { label: '설립연도', value: `${cnsutCompDetail?.estbYear}년` || ' 년' },
-                                                                                        { label: '전년도 매출액', value: cnsutCompDetail?.salesAmountNm || '' },
-                                                                                        { label: '상시종업원수', value: cnsutCompDetail?.employeeStatusNm || '' },
-                                                                                        { label: '홈페이지', value: cnsutCompDetail?.url || '' },
-                                                                                        { label: '주요제품/서비스', value: cnsutCompDetail?.service || '' },
-                                                                                        { label: '주소', value: cnsutCompDetail?.addr || '' },
-                                                                                    ].map(({ label, value }, index) => (
+                                                                            <div className="grid grid-cols-1 divide-y">
+                                                                                {[
+                                                                                    { label: '기업명', value: cnsutCompDetail?.compName || '' },
+                                                                                    { label: '설립연도', value: `${cnsutCompDetail?.estbYear}년` || ' 년' },
+                                                                                    { label: '전년도 매출액', value: cnsutCompDetail?.salesAmountNm || '' },
+                                                                                    { label: '상시종업원수', value: cnsutCompDetail?.employeeStatusNm || '' },
+                                                                                    { label: '홈페이지', value: cnsutCompDetail?.url || '' },
+                                                                                    { label: '주요제품/서비스', value: cnsutCompDetail?.service || '' },
+                                                                                    { label: '주소', value: cnsutCompDetail?.addr || '' },
+                                                                                ].map(({ label, value }, index) => (
+                                                                                    <div key={index} className="flex">
+                                                                                        <div className="w-56 border-r bg-gray-100 p-2 font-medium">{label}</div>
+                                                                                        <div className="flex-1 p-2">{value}</div>
+                                                                                    </div>
+                                                                                ))}
+                                                                            </div>
+                                                                        </div>
+                                                                     </div>
+                                                                     <div className="flex">
+                                                                    <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">대표담당자</div>
+                                                                        <div className='flex flex-col flex-1'>
+                                                                        <div className="flex ">
+                                                                            <div className="flex w-24 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-medium">
+                                                                                인적사항
+                                                                            </div>
+                                                                            <div className="w-full flex-1">
+                                                                                <div className="grid grid-cols-1 divide-y">
+                                                                                {[
+                                                                                    { label: '성명', value: cnsutCompDetail?.name || '' },
+                                                                                    { label: '부서', value: cnsutCompDetail?.department || '' },
+                                                                                    { label: '직위', value: cnsutCompDetail?.position || '' },
+                                                                                    {
+                                                                                        label: '휴대폰',
+                                                                                        value:
+                                                                                            `${cnsutCompDetail?.mobileHead}-${cnsutCompDetail?.mobileMid}-${cnsutCompDetail?.mobileTail}` ||
+                                                                                            '',
+                                                                                    },
+                                                                                    {
+                                                                                        label: '유선전화',
+                                                                                        value:
+                                                                                            `${cnsutCompDetail?.phoneHead}-${cnsutCompDetail?.phoneMid}-${cnsutCompDetail?.phoneTail}` ||
+                                                                                            '',
+                                                                                    },
+                                                                                    { label: 'E-mail', value: `${cnsutCompDetail?.emailHead}@${cnsutCompDetail?.emailTail}` || '' },
+                                                                                ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
-                                                                                            <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">{label}</div>
-                                                                                            <div className="col-span-4 p-2">{value}</div>
+                                                                                            <div className="w-32 border-r bg-gray-100 p-2 font-medium">{label}</div>
+                                                                                            <div className="flex-1 p-2">{value}</div>
                                                                                         </div>
                                                                                     ))}
                                                                                 </div>
+                                                                                
+                                                                            </div> 
+                                                                        </div>
+                                                                        <div className="flex items-stretch border-t">
+                                                                            <div className="flex w-56 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">
+                                                                                제품/서비스 설명자료
                                                                             </div>
+                                                                            <div className="w-full p-2">
+                                                                                {cnsutCompDetail?.productServiceList?.length ? (
+                                                                                    cnsutCompDetail.productServiceList.map((item, index) => (
+                                                                                        <PDFViewerDownloader
+                                                                                            fileName={item?.fileName}
+                                                                                            fileId={item?.fileId || 0}
+                                                                                            onView={getPDFViewerCnsutExpertsRsltFile}
+                                                                                            onDownload={downloadFile}
+                                                                                        />
+                                                                                    ))
+                                                                                ) : (
+                                                                                    <span className="text-gray-500">-</span>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                        </div>
 
-                                                                            <div className="grid grid-cols-5 divide-x border-t">
-                                                                                <div className="row-span-2 flex items-center bg-gray-100 p-2 font-medium">대표담당자</div>
+                                                                            
+                                                                        {/* <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">기업정보</div> */}
+                                                                       
+
+                                                                            {/* <div className="grid grid-cols-5 divide-x border-t ">
+                                                                                <div className="col-span-1 flex items-center bg-gray-100 p-2 font-medium">대표담당자</div>
                                                                                 <div className="col-span-4 divide-y">
                                                                                     <div className="flex">
                                                                                         <div className="flex w-24 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-medium">
@@ -1544,6 +1610,7 @@ const AppConsultManagerListTable = () => {
                                                                                                 </div>
                                                                                             ))}
                                                                                         </div>
+                                                                                        
                                                                                     </div>
                                                                                     <div className="flex items-stretch">
                                                                                         <div className="flex w-48 flex-shrink-0 items-center border-r bg-gray-100 p-2 font-medium">
@@ -1565,8 +1632,9 @@ const AppConsultManagerListTable = () => {
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
-                                                                            </div>
-                                                                        </div>
+                                                                            </div> */}
+                                                                       
+                                                                    
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1585,170 +1653,169 @@ const AppConsultManagerListTable = () => {
                                                 <>
                                                     <div className="pt-4">
                                                         <div className="max-w-full overflow-x-auto">
-                                                            <div className="w-[910px]">
+                                                            <div className="w-full">
                                                                 <div className="overflow-hidden rounded-md border" ref={contentRef}>
                                                                     <div className="grid grid-cols-1">
-                                                                        <div className="flex">
-                                                                            <div className="w-full flex-1">
-                                                                                <div className="divide-y border-b">
-                                                                                    <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">문서번호</div>
-                                                                                        <div className="col-span-4 p-2">{cnsutAppDetail?.cnsutDocumentNumber || ''}</div>
+                                                                    <div className="flex">
+                                                                        <div className="w-full flex-1">
+                                                                            <div className="grid grid-cols-1 divide-y">
+                                                                                {[
+                                                                                    { label: '문서번호', value: cnsutAppDetail?.cnsutDocumentNumber || '' },
+                                                                                    { label: '신청목적', value: cnsutAppDetail?.applicationTitle || '' },
+                                                                                ].map(({ label, value }, index) => (
+                                                                                    <div key={index} className="flex">
+                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
+                                                                                        <div className="flex-1 p-2">{value}</div>
                                                                                     </div>
-                                                                                    <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">신청목적</div>
-                                                                                        <div className="col-span-4 p-2">{cnsutAppDetail?.applicationTitle || ''}</div>
-                                                                                    </div>
-                                                                                    <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">자문구분</div>
-                                                                                        <div className="col-span-4 p-2">
-                                                                                            {[
-                                                                                                {
-                                                                                                    options: ['표준적용', '표준개발', '동향파악'],
-                                                                                                    codes: [347, 348, 349],
-                                                                                                    name: 'cnsutCate',
-                                                                                                    value: cnsutAppDetail?.cnsutCateReqDTOList || [],
-                                                                                                },
-                                                                                            ].map((item, idx) => (
-                                                                                                <div className="flex flex-wrap gap-4" key={`cnsutCate-${idx}`}>
-                                                                                                    {item.options.map((option, index) => (
-                                                                                                        <label key={index} className="tta-checkbox">
-                                                                                                            {option}
-                                                                                                            <input
-                                                                                                                type="checkbox"
-                                                                                                                name={item.name}
-                                                                                                                className="form-checkbox cursor-default"
-                                                                                                                checked={item.value.some((v) => v.cate === item.codes[index])}
-                                                                                                            />
-                                                                                                            <span className="tta-checkbox--checkmark"></span>
-                                                                                                        </label>
-                                                                                                    ))}
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">기술구분</div>
-                                                                                        <div className="col-span-4 p-2">
-                                                                                            {[
-                                                                                                {
-                                                                                                    options: allMainCate?.map((item) => item.mainCateNm) || [],
-                                                                                                    codes: allMainCate?.map((item) => item.mainCateCd) || [],
-                                                                                                    name: 'mainCate',
-                                                                                                    value: cnsutAppDetail?.cnsutTechMainCateReqDTOList || [],
-                                                                                                },
-                                                                                            ].map((item, idx) => (
-                                                                                                <div className="flex flex-wrap gap-4" key={`mainCate-${idx}`}>
-                                                                                                    {item.options.map((option, index) => (
-                                                                                                        <label key={index} className="tta-checkbox">
-                                                                                                            {option}
-                                                                                                            <input
-                                                                                                                type="checkbox"
-                                                                                                                name={item.name}
-                                                                                                                className="form-checkbox cursor-default"
-                                                                                                                checked={item.value.some((v) => v.mainCateNm === item.options[index])}
-                                                                                                            />
-                                                                                                            <span className="tta-checkbox--checkmark"></span>
-                                                                                                        </label>
-                                                                                                    ))}
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">세부기술구분</div>
-                                                                                        <div className="col-span-4 p-2">
-                                                                                            {[
-                                                                                                {
-                                                                                                    options: allMainCate?.map((item) => item.mainCateNm) || [],
-                                                                                                    codes: allMainCate?.map((item) => item.mainCateCd) || [],
-                                                                                                    name: 'mainCate',
-                                                                                                    value:
-                                                                                                        cnsutAppDetail?.cnsutTechMainCateReqDTOList.flatMap((item) => item.cnsutTechSubCateReqDTOS) ||
-                                                                                                        [],
-                                                                                                },
-                                                                                            ].map((item, idx) => (
-                                                                                                <div className="flex flex-wrap gap-4" key={`mainCate-${idx}`}>
-                                                                                                    {item.value
-                                                                                                        // .filter((v) => v.subCateNm !== '기타')
-                                                                                                        .map((subCate, index) => (
-                                                                                                            <label key={index} className="tta-checkbox">
-                                                                                                                {subCate.subCateNm }{ subCate.subCateNm==='기타' && (": "+ subCate.etcName) }
-                                                                                                                <input
-                                                                                                                    type="checkbox"
-                                                                                                                    name={item.name}
-                                                                                                                    className="form-checkbox cursor-default"
-                                                                                                                    checked={true}
-                                                                                                                />
-                                                                                                                <span className="tta-checkbox--checkmark"></span>
-                                                                                                            </label>
-                                                                                                        ))}
-                                                                                                    {/* {item.value
-                                                                                                        .filter((v) => v.subCateNm === '기타')
-                                                                                                        .map((subCate, index) => (
-                                                                                                            <label key={index} className="flex min-w-[100px] items-center gap-2">
-                                                                                                                <input
-                                                                                                                    type="checkbox"
-                                                                                                                    name={item.name}
-                                                                                                                    className="form-checkbox cursor-default"
-                                                                                                                    checked={true}
-                                                                                                                />
-                                                                                                                <span className="">{`${subCate.subCateNm}: ${subCate.etcName}`}</span>
-                                                                                                            </label>
-                                                                                                        ))} */}
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div className="divide-y">
-                                                                                    <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 flex items-center border-r bg-gray-100 p-2 font-medium">신청사항</div>
-                                                                                        <div className="col-span-4 p-0">
-                                                                                            <div className="divide-y">
-                                                                                                {[
-                                                                                                    {
-                                                                                                        label: '자문희망일',
-                                                                                                        value:
-                                                                                                            cnsutAppDetail?.desiredDateFirst && cnsutAppDetail?.desiredDateSecond
-                                                                                                                ? `${new Date(cnsutAppDetail.desiredDateFirst).toISOString().split('T')[0]} ~ ${
-                                                                                                                      new Date(cnsutAppDetail.desiredDateSecond).toISOString().split('T')[0]
-                                                                                                                  }`
-                                                                                                                : '',
-                                                                                                    },
-                                                                                                    { label: '참석 예정인원', value: cnsutAppDetail?.expectedParticipantsCnt || '' },
-                                                                                                    { label: '자문 신청 배경 및 목적', value: cnsutAppDetail?.applicationBackground || '' },
-                                                                                                    { label: '자문요청사항', value: cnsutAppDetail?.requestDetails || '' },
-                                                                                                    {
-                                                                                                        label: '자문으로 기획 또는 구현하고자 하는 기술/제품/서비스 및 관련 표준',
-                                                                                                        value: cnsutAppDetail?.targetTechStd || '',
-                                                                                                    },
-                                                                                                    { label: '관련하여 추진중인 정부사업', value: cnsutAppDetail?.ongoingGovProjects || '' },
-                                                                                                ].map(({ label, value }, index) => (
-                                                                                                    <div key={index} className="grid grid-cols-4">
-                                                                                                        <div className="col-span-1 border-r bg-gray-50 p-2 font-medium">{label}</div>
-                                                                                                        <div className="col-span-3 p-2">{value}</div>
-                                                                                                    </div>
+                                                                                ))}
+                                                                                <div className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문구분</div>
+                                                                                    <div className="flex-1 p-2">
+                                                                                    {[
+                                                                                            {
+                                                                                                options: ['표준적용', '표준개발', '동향파악'],
+                                                                                                codes: [347, 348, 349],
+                                                                                                name: 'cnsutCate',
+                                                                                                value: cnsutAppDetail?.cnsutCateReqDTOList || [],
+                                                                                            },
+                                                                                        ].map((item, idx) => (
+                                                                                            <div className="flex flex-wrap gap-4" key={`cnsutCate-${idx}`}>
+                                                                                                {item.options.map((option, index) => (
+                                                                                                    <label key={index} className="tta-checkbox">
+                                                                                                        {option}
+                                                                                                        <input
+                                                                                                            type="checkbox"
+                                                                                                            name={item.name}
+                                                                                                            className="form-checkbox cursor-default"
+                                                                                                            checked={item.value.some((v) => v.cate === item.codes[index])}
+                                                                                                        />
+                                                                                                        <span className="tta-checkbox--checkmark"></span>
+                                                                                                    </label>
                                                                                                 ))}
                                                                                             </div>
-                                                                                        </div>
+                                                                                        ))}
                                                                                     </div>
                                                                                 </div>
-
-                                                                                <div className="divide-y border-t">
-                                                                                    <div className="grid grid-cols-5">
-                                                                                        <div className="col-span-1 border-r bg-gray-100 p-2 font-medium">자문 전문가</div>
-                                                                                        {/* <div className="col-span-4 p-2">{cnsutAppDetail?.expertNm || '아직 전문가가 없습니다'}</div> */}
-                                                                                        <div className="col-span-4 p-2">
-                                                                                            {cnsutAppDetail?.directInput
-                                                                                                ? `직접입력: ${cnsutAppDetail?.directInput}`
-                                                                                                : cnsutAppDetail?.expertList.map((item) => item.expertNm).join(', ') || '-'}
+                                                                                <div className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">기술구분</div>
+                                                                                    <div className="flex-1 p-2">
+                                                                                    {[
+                                                                                        {
+                                                                                            options: allMainCate?.map((item) => item.mainCateNm) || [],
+                                                                                            codes: allMainCate?.map((item) => item.mainCateCd) || [],
+                                                                                            name: 'mainCate',
+                                                                                            value: cnsutAppDetail?.cnsutTechMainCateReqDTOList || [],
+                                                                                        },
+                                                                                    ].map((item, idx) => (
+                                                                                        <div className="flex flex-wrap gap-4" key={`mainCate-${idx}`}>
+                                                                                            {item.options.map((option, index) => (
+                                                                                                <label key={index} className="tta-checkbox">
+                                                                                                    {option}
+                                                                                                    <input
+                                                                                                        type="checkbox"
+                                                                                                        name={item.name}
+                                                                                                        className="form-checkbox cursor-default"
+                                                                                                        checked={item.value.some((v) => v.mainCateNm === item.options[index])}
+                                                                                                    />
+                                                                                                    <span className="tta-checkbox--checkmark"></span>
+                                                                                                </label>
+                                                                                            ))}
                                                                                         </div>
+                                                                                    ))}
                                                                                     </div>
+                                                                                </div>
+                                                                                <div className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">세부기술구분</div>
+                                                                                    <div className="flex-1 p-2">
+                                                                                    {[
+                                                                                        {
+                                                                                            options: allMainCate?.map((item) => item.mainCateNm) || [],
+                                                                                            codes: allMainCate?.map((item) => item.mainCateCd) || [],
+                                                                                            name: 'mainCate',
+                                                                                            value:
+                                                                                                cnsutAppDetail?.cnsutTechMainCateReqDTOList.flatMap((item) => item.cnsutTechSubCateReqDTOS) ||
+                                                                                                [],
+                                                                                        },
+                                                                                    ].map((item, idx) => (
+                                                                                        <div className="flex flex-wrap gap-4" key={`mainCate-${idx}`}>
+                                                                                            {item.value
+                                                                                                // .filter((v) => v.subCateNm !== '기타')
+                                                                                                .map((subCate, index) => (
+                                                                                                    <label key={index} className="tta-checkbox">
+                                                                                                        {subCate.subCateNm }{ subCate.subCateNm==='기타' && (": "+ subCate.etcName) }
+                                                                                                        <input
+                                                                                                            type="checkbox"
+                                                                                                            name={item.name}
+                                                                                                            className="form-checkbox cursor-default"
+                                                                                                            checked={true}
+                                                                                                        />
+                                                                                                        <span className="tta-checkbox--checkmark"></span>
+                                                                                                    </label>
+                                                                                                ))}
+                                                                                            {/* {item.value
+                                                                                                .filter((v) => v.subCateNm === '기타')
+                                                                                                .map((subCate, index) => (
+                                                                                                    <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                                                                        <input
+                                                                                                            type="checkbox"
+                                                                                                            name={item.name}
+                                                                                                            className="form-checkbox cursor-default"
+                                                                                                            checked={true}
+                                                                                                        />
+                                                                                                        <span className="">{`${subCate.subCateNm}: ${subCate.etcName}`}</span>
+                                                                                                    </label>
+                                                                                                ))} */}
+                                                                                        </div>
+                                                                                    ))}
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="flex ">
+                                                                            <div className="flex w-40 flex-shrink-0 items-center border-r bg-gray-100 p-2 text-center font-medium">
+                                                                                신청사항
+                                                                            </div>
+                                                                            <div className="w-full flex-1">
+                                                                                <div className="grid grid-cols-1 divide-y">
+                                                                                {[
+                                                                                    {
+                                                                                        label: '자문희망일',
+                                                                                        value:
+                                                                                            cnsutAppDetail?.desiredDateFirst && cnsutAppDetail?.desiredDateSecond
+                                                                                                ? `${new Date(cnsutAppDetail.desiredDateFirst).toISOString().split('T')[0]} ~ ${
+                                                                                                        new Date(cnsutAppDetail.desiredDateSecond).toISOString().split('T')[0]
+                                                                                                    }`
+                                                                                                : '',
+                                                                                    },
+                                                                                    { label: '참석 예정인원', value: cnsutAppDetail?.expectedParticipantsCnt || '' },
+                                                                                    { label: '자문 신청 배경 및 목적', value: cnsutAppDetail?.applicationBackground || '' },
+                                                                                    { label: '자문요청사항', value: cnsutAppDetail?.requestDetails || '' },
+                                                                                    {
+                                                                                        label: '자문으로 기획 또는 구현하고자 하는 \n기술/제품/서비스 및 관련 표준',
+                                                                                        value: cnsutAppDetail?.targetTechStd || '',
+                                                                                    },
+                                                                                    { label: '관련하여 추진중인 정부사업', value: cnsutAppDetail?.ongoingGovProjects || '' },
+                                                                                ].map(({ label, value }, index) => (
+                                                                                        <div key={index} className="flex">
+                                                                                            <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">{label}</div>
+                                                                                            <div className="flex-1 p-2">{value}</div>
+                                                                                        </div>
+                                                                                    ))}
                                                                                 </div>
                                                                             </div>
+                                            
                                                                         </div>
+                                                                        <div className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문전문가</div>
+                                                                                    <div className="flex-1 p-2">
+                                                                                        {cnsutAppDetail?.directInput
+                                                                                                ? `직접입력: ${cnsutAppDetail?.directInput}`
+                                                                                                : cnsutAppDetail?.expertList.map((item) => item.expertNm).join(', ') || '-'}
+                                                                                    </div>
+                                                                            </div>
+                                                                    </div>
+                                                                            
+                                                                        </div>
+                                                                     </div>
+                                                                        
                                                                     </div>
                                                                 </div>
                                                             </div>

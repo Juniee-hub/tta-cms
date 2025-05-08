@@ -566,14 +566,15 @@ const UtilizationMap = () => {
                                             />
                                             <div className="mt-4 flex justify-between">
                                                 <div className='h-full'>
+                                                    
+                                                </div>
+                                                <div className="flex justify-end gap-2">
+                                                    <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />       
                                                     {isEdit && 
                                                     (<DeleteFormButton  text="삭제" onClick={() => {
                                                         setMasterIdDel(formData.masterId);
                                                         setIsDeleteModalOpen(true);
-                                                    }} />)}
-                                                </div>
-                                                <div className="flex justify-end gap-2">
-                                                    <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />                                                    
+                                                    }} />)}                                             
                                                     {isEdit ? <UpdateFormButton type="submit"/> : <CreateFormButton type="submit"/>}
                                                 </div>
                                             </div>

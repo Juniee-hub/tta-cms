@@ -962,7 +962,7 @@ const AppConsultResultManagerListTable = () => {
                                                 <>
                                                     <div className="pt-4">
                                                         <div className="max-w-full overflow-x-auto">
-                                                            <div className="w-[910px]">
+                                                            <div className="w-full">
                                                                 <div className="border" ref={contentRef}>
                                                                     <div className="grid grid-cols-1 divide-y">
                                                                         <div className="flex">
@@ -1119,7 +1119,7 @@ const AppConsultResultManagerListTable = () => {
                                             <TabPanel>
                                                 <div className="pt-4">
                                                     <div className="max-w-full overflow-x-auto">
-                                                        <div className="w-[910px]">
+                                                        <div className="w-full">
                                                             <div className="border" ref={contentRef}>
                                                                 <div className="grid grid-cols-1 divide-y">
                                                                     <div className="flex">

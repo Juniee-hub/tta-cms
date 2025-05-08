@@ -45,6 +45,13 @@
 /* Common*/
 @import './common.css';
 
+/* Print styles */
+@media print {
+  body {
+    padding: 20px !important;
+  }
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
