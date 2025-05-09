@@ -6,7 +6,7 @@ type ButtonType = 'button' | 'submit';
 
 interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     width: string;
-    children: React.ReactNode;
+    children?: React.ReactNode;
     variant?: ButtonVariant;
     fontWeight?: FontWeight;
     leftIcon?: React.ReactNode;
@@ -43,7 +43,6 @@ const Button = ({ variant = 'default', width, leftIcon, rightIcon, className = '
             {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}
             {children}
             {rightIcon && <span className="flex-shrink-0">{rightIcon}</span>}
-            <div className=""></div>
         </button>
     );
 };
