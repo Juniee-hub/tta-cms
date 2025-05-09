@@ -54,7 +54,6 @@ const ForumNews = () => {
 
     return (
         <>
-            {/* 타이틀 컴포넌트 - 5  */}
             <Title>포럼 소식</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
