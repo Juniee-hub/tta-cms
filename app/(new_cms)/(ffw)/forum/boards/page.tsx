@@ -1,5 +1,7 @@
+import ForumBoards from '@/components/new_cms_page/ffw/ForumBoards';
+
 const Page = () => {
-    return <div>test</div>;
+    return <ForumBoards />;
 };
 
 export default Page;
