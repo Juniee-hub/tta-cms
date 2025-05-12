@@ -1,5 +1,4 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import SearchDropdown from '@/components/new_cms/common/dropdown/SearchDropdown';
 import { SearchType } from '.';
 
 const SCOPE_DROPDOWN_ITEMS = ['전체', '국내포럼', '국외포럼'];
@@ -23,7 +22,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Dropdown label={labelHandler('국내/외', searchState.scope)} items={SCOPE_DROPDOWN_ITEMS} currentValue={searchState.scope} onChangeValue={(value) => onSearchChange('scope', value)} />
                 <Dropdown label={labelHandler('기술분야', searchState.tech)} items={TECH_DROPDOWN_ITEMS} currentValue={searchState.tech} onChangeValue={(value) => onSearchChange('tech', value)} />
                 <div className="h-10 w-[1px] bg-[#D9D9D9]" />
-                <div className="flex h-11 items-center gap-[10px]">
+                <div className="flex h-11 w-[616px] items-center gap-[10px]">
                     <input
                         type="text"
                         placeholder="검색어를 입력하세요."

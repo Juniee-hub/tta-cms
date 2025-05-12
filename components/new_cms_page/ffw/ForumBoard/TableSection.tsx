@@ -96,14 +96,14 @@ const mockData = [
     },
 ];
 const columns = [
-    { key: 'checkbox', label: '', width: 'sm' },
-    { key: 'id', label: 'No.', width: 'sm' },
-    { key: 'category', label: '카테고리', width: 'md' },
-    { key: 'organization', label: '기구명', width: 'md' },
-    { key: 'title', label: '제목', width: 'auto' },
-    { key: 'status', label: '상태', width: 'md' },
-    { key: 'registerDate', label: '등록일', width: 'md' },
-    { key: 'publishDate', label: '발행일', width: 'md' },
+    { key: 'checkbox', label: '', width: 'w-[60px]' },
+    { key: 'id', label: 'No.', width: 'w-[60px]' },
+    { key: 'category', label: '카테고리', width: 'w-[180px]' },
+    { key: 'organization', label: '기구명', width: 'w-[180px]' },
+    { key: 'title', label: '제목', width: 'w-full' },
+    { key: 'status', label: '상태', width: 'w-[180px]' },
+    { key: 'registerDate', label: '등록일', width: 'w-[180px]' },
+    { key: 'publishDate', label: '발행일', width: 'w-[180px]' },
 ];
 
 interface Props {
@@ -123,9 +123,9 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     조회수 통계 보기
                 </Button>
             </div>
-            <table className="flex flex-col">
+            <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
-                    <tr className="flex">
+                    <tr>
                         {columns.map((column) => (
                             <TableHeaderCell key={column.key} width={column.width}>
                                 {column.label}
