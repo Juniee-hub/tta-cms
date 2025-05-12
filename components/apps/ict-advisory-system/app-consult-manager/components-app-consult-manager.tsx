@@ -27,6 +27,7 @@ import {
     GetCnsutAppRequestDTO,
     GetCnsutExpertsRequestDTO,
     GetScheduleRequestDTO,
+    UpdateCnsutAppRequestDTO,
     UpdateCnsutMngRequestDTO,
     UpdateCnsutSchedulesRequestDTO,
     UpdateCnsutStatusRequestDTO,
@@ -44,7 +45,7 @@ import {
     RecognizedExperts,
     TotalExperts,
 } from '@/types/advisorySystem/types';
-import { CreateCnsutMngSchema, CreateCnsutMngType, CreateCmsScheduleReqDTO, CreateCmsScheduleReqDTOType, UpdateCmsScheduleType, CreateCmsScheduleSchema, UpdateCmsScheduleSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
+import { CreateCnsutMngSchema, CreateCnsutMngType, CreateCmsScheduleReqDTO, CreateCmsScheduleReqDTOType, UpdateCmsScheduleType, CreateCmsScheduleSchema, UpdateCmsScheduleSchema, EditApplicationContentType, EditApplicationContentSchema } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
@@ -53,6 +54,8 @@ import { SelectFilter } from '@/components/common/search/select-filter';
 import LoadingDialog from '@/components/common/form/Loading';
 import PDFViewerDownloader from '@/components/common/PDFController/PDFController';
 import { cnsutMethodOptions } from '@/utils/option';
+import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
 export interface TableRecord {
     id: number;
@@ -127,11 +130,24 @@ const defaultScheduleReq: CreateScheduleRequestDTO & UpdateCnsutSchedulesRequest
     type: 0,
 }
 
+const defaultAppContent = {
+    cnsutId: 0,
+    applicationTitle: '',
+    applicationBackground: '',
+    requestDetails: '',
+    targetTechStd: '',
+    ongoingGovProjects: '',
+    desiredDateFirst: '',
+    desiredDateSecond: '',
+    expectedParticipantsCnt: 0,
+}
+
 let fixedFilters = defaultFilters;
 
 const AppConsultManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
+    const { toast } = useToast();
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -201,6 +217,7 @@ const AppConsultManagerListTable = () => {
     const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
     const [isUpdateFinishScheduleModalOpen, setIsUpdateFinishScheduleModalOpen] = useState(false);
     const [isDeleteScheduleModalOpen, setIsDeleteScheduleModalOpen] = useState(false);
+    const [isSaveConsultModalOpen, setIsSaveConsultModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const [selectedSchedule, setSelectedSchedule] = useState<CnsutSchedules | null>(null);
@@ -209,6 +226,8 @@ const AppConsultManagerListTable = () => {
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
 
     const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse>(defaultCnsutsAppStatistics);
+
+    const [cnsutAppContent, setCnsutAppContent] = useState<EditApplicationContentType>(defaultAppContent);
 
     const {
         postGetCnsutApp,
@@ -235,6 +254,7 @@ const AppConsultManagerListTable = () => {
         postGetCnsutsAppStatistics,
         postDownloadCnsutExcel,
         postUpdateSchedule,
+        postUpdateCnsutApp,
     } = useApiAdvisorySystem();
 
     const cols = [
@@ -480,6 +500,20 @@ const AppConsultManagerListTable = () => {
     });
 
     const {
+        handleSubmit: handleSubmitAppContent,
+        formState: { errors: errorsAppContent },
+        setValue: setValueAppContent,
+        register: registerAppContent,
+        reset: resetAppContent,
+        getValues: getValuesAppContent,
+    } = useForm<EditApplicationContentType>({
+        resolver: zodResolver(EditApplicationContentSchema),
+        defaultValues: defaultAppContent,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const {
         handleSubmit: handleSubmitSchedule,
         formState: { errors: errorsSchedule },
         setValue: setValueSchedule,
@@ -496,6 +530,45 @@ const AppConsultManagerListTable = () => {
         setIsApproveConsultManagerModalOpen(true);
     }, (error) => {
         console.log('error', error);
+    });
+
+    const onSubmitAppContent = handleSubmitAppContent(async (data) => {
+        // console.log('data', data);
+
+        let reqDTO: UpdateCnsutAppRequestDTO = {
+            cnsutId: data.cnsutId,
+            applicationTitle: data.applicationTitle,
+            desiredDateFirst: data.desiredDateFirst,
+            desiredDateSecond: data.desiredDateSecond,
+            expectedParticipantsCnt: data.expectedParticipantsCnt,
+            applicationBackground: data.applicationBackground,
+            requestDetails: data.requestDetails,
+            targetTechStd: data.targetTechStd,
+            ongoingGovProjects: data.ongoingGovProjects,
+        };
+
+        await postUpdateCnsutApp(reqDTO).then(() => {
+            toast({
+                title: 'Save Success',
+                description: '자문 내용이 저장되었습니다.'
+            });
+        })
+        
+        setIsSaveConsultModalOpen(false);
+
+
+        
+        
+
+    }, (error) => {
+        console.log('error', error);
+        toast({
+            title: 'Save Failed',
+            description: '자문 내용 저장에 실패했습니다.',
+            variant: "destructive",
+        });
+        setIsSaveConsultModalOpen(false);
+
     });
 
     const onSubmitSchedule = handleSubmitSchedule((data) => {
@@ -611,6 +684,18 @@ const AppConsultManagerListTable = () => {
         fetchCnsutAppData();
     }, []);
 
+    const resetCnsutAppDetail = (data: any) => {
+        if(data){
+            setCnsutAppDetail(data);
+            resetAppContent({...data, desiredDateFirst: format(data.desiredDateFirst, 'yyyy-MM-dd'), desiredDateSecond: format(data.desiredDateSecond, 'yyyy-MM-dd')});
+            setCnsutAppContent(data);
+        }else{
+            setCnsutAppDetail(null);
+            resetAppContent({...defaultAppContent, desiredDateFirst: format(defaultAppContent.desiredDateFirst, 'yyyy-MM-dd'), desiredDateSecond: format(defaultAppContent.desiredDateSecond, 'yyyy-MM-dd')});
+            setCnsutAppContent(defaultAppContent);
+        }
+    }
+
     const fetchCnsutAppDataDetail = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
             cnsutId: cnsutId,
@@ -618,7 +703,8 @@ const AppConsultManagerListTable = () => {
 
         try {
             const response = await postGetCnsutAppDetail(reqDTO);
-            setCnsutAppDetail(response);
+            // setCnsutAppDetail(response);
+            resetCnsutAppDetail(response);
         } catch (error) {
             console.log('Error:', error);
         }
@@ -650,7 +736,7 @@ const AppConsultManagerListTable = () => {
         }
     };
 
-    const fetchCnsutSchedules = async (cnsutId: number) => {
+    const fetchCnsutSchedules = useCallback(async (cnsutId: number) => {
         if(!selectedCnsutApp || selectedCnsutApp.status !== 387){
             return;
         }
@@ -665,7 +751,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.log('Error:', error);
         }
-    };
+    }, [cnsutSchedulesPage, pageSize, selectedCnsutApp]);
 
 
     const handleClickEditSchedule = async (row: CnsutSchedules) => {
@@ -881,6 +967,8 @@ const AppConsultManagerListTable = () => {
         }
     };
 
+
+
     const CreateSchedule = async () => {
         let reqDTO: CreateScheduleRequestDTO = {
             cnsutId: cnsutScheduleRequest.cnsutId,
@@ -1054,7 +1142,7 @@ const AppConsultManagerListTable = () => {
         try {
             await fetchCnsutAppDataDetail(cnsutApp.cnsutId);
             await fetchCnsutCompDetail(cnsutApp.cnsutId);
-            await fetchCnsutSchedules(cnsutApp.cnsutId);
+            // await fetchCnsutSchedules(cnsutApp.cnsutId);
             await fetchCnsutMng(cnsutApp.cnsutId);
             await fetchAdminManagers();
             await fetchAllMainCateData();
@@ -1074,7 +1162,8 @@ const AppConsultManagerListTable = () => {
         setModal(false);
         setTimeout(() => {
             setSelectedCnsutApp(null);
-            setCnsutAppDetail(null);
+            // setCnsutAppDetail(null);
+            resetCnsutAppDetail(null);
             setCnsutSchedules([]);
             setCnsutSchedulesPage(1);
             setFiles([]);
@@ -1343,11 +1432,23 @@ const AppConsultManagerListTable = () => {
         setCnsutMngRequest((prev) => ({ ...prev, [id]: value }));
     };
 
+    const handleChangeAppContent = (e: any) => {
+        const { id, value } = e.target;
+        setCnsutAppContent((prev) => ({ ...prev, [id]: value }));
+    };
+
     useEffect(() => {
         if (modal2) {
             setRejectReason('');
         }
     }, [modal2]);
+
+    useEffect(() => {
+        if (selectedCnsutApp) {
+            // console.log(selectedCnsutApp);
+            fetchCnsutSchedules(selectedCnsutApp.cnsutId);
+        }
+    }, [selectedCnsutApp]);
 
     const calculateConsultTime = (startTime: string, endTime: string) => {
         const [startHour, startMinute] = startTime.split(':').map(Number);
@@ -1655,19 +1756,39 @@ const AppConsultManagerListTable = () => {
                                                         <div className="max-w-full overflow-x-auto">
                                                             <div className="w-full">
                                                                 <div className="overflow-hidden rounded-md border" ref={contentRef}>
+                                                                    <form onSubmit={onSubmitAppContent}>
+                                                                    
                                                                     <div className="grid grid-cols-1">
+
                                                                     <div className="flex">
                                                                         <div className="w-full flex-1">
                                                                             <div className="grid grid-cols-1 divide-y">
+                                                                               
                                                                                 {[
                                                                                     { label: '문서번호', value: cnsutAppDetail?.cnsutDocumentNumber || '' },
-                                                                                    { label: '신청목적', value: cnsutAppDetail?.applicationTitle || '' },
+                                                                                    // { label: '신청목적', value: cnsutAppDetail?.applicationTitle || '' },
                                                                                 ].map(({ label, value }, index) => (
                                                                                     <div key={index} className="flex">
                                                                                         <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                                         <div className="flex-1 p-2">{value}</div>
                                                                                     </div>
                                                                                 ))}
+                                                                                <div  className="flex">
+                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">신청주제</div>
+                                                                                        <div className="flex-1 p-2">
+                                                                                            <FormField.Input
+                                                                                                label=''
+                                                                                                minWidth='min-w-0'
+                                                                                                value={cnsutAppContent.applicationTitle || ''}
+                                                                                                id='applicationTitle'
+                                                                                                onChange={(e) => {
+                                                                                                    handleChangeAppContent(e);
+                                                                                                    setValueAppContent('applicationTitle', e.target.value);
+                                                                                                }}
+                                                                                                maxLength={100}
+                                                                                            />
+                                                                                        </div>
+                                                                                    </div>
                                                                                 <div className="flex">
                                                                                     <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문구분</div>
                                                                                     <div className="flex-1 p-2">
@@ -1775,7 +1896,7 @@ const AppConsultManagerListTable = () => {
                                                                             </div>
                                                                             <div className="w-full flex-1">
                                                                                 <div className="grid grid-cols-1 divide-y">
-                                                                                {[
+                                                                                {/* {[
                                                                                     {
                                                                                         label: '자문희망일',
                                                                                         value:
@@ -1786,19 +1907,141 @@ const AppConsultManagerListTable = () => {
                                                                                                 : '',
                                                                                     },
                                                                                     { label: '참석 예정인원', value: cnsutAppDetail?.expectedParticipantsCnt || '' },
-                                                                                    { label: '자문 신청 배경 및 목적', value: cnsutAppDetail?.applicationBackground || '' },
-                                                                                    { label: '자문요청사항', value: cnsutAppDetail?.requestDetails || '' },
-                                                                                    {
-                                                                                        label: '자문으로 기획 또는 구현하고자 하는 \n기술/제품/서비스 및 관련 표준',
-                                                                                        value: cnsutAppDetail?.targetTechStd || '',
-                                                                                    },
-                                                                                    { label: '관련하여 추진중인 정부사업', value: cnsutAppDetail?.ongoingGovProjects || '' },
+                                                                                    // { label: '자문 신청 배경 및 목적', value: cnsutAppDetail?.applicationBackground || '' },
+                                                                                    // { label: '자문요청사항', value: cnsutAppDetail?.requestDetails || '' },
+                                                                                    // {
+                                                                                    //     label: '자문으로 기획 또는 구현하고자 하는 \n기술/제품/서비스 및 관련 표준',
+                                                                                    //     value: cnsutAppDetail?.targetTechStd || '',
+                                                                                    // },
+                                                                                    // { label: '관련하여 추진중인 정부사업', value: cnsutAppDetail?.ongoingGovProjects || '' },
                                                                                 ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex">
                                                                                             <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">{label}</div>
                                                                                             <div className="flex-1 p-2">{value}</div>
                                                                                         </div>
-                                                                                    ))}
+                                                                                    ))} */}
+                                                                                    <div  className="flex">
+                                                                                        <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">자문희망일</div>
+                                                                                        <div className="flex-1 p-2 ">
+                                                                                            <div className="flex items-center gap-2">
+                                                                                            <FormField.DatePicker
+                                                                                                label=''
+                                                                                                minWidth='min-w-0'
+                                                                                                value={cnsutAppContent.desiredDateFirst || ''}
+                                                                                                id='desiredDateFirst'
+                                                                                                onChange={(value) => {
+                                                                                                    const date = format(value, 'yyyy-MM-dd');
+                                                                                                    handleChangeAppContent({
+                                                                                                        target: {
+                                                                                                            id: 'desiredDateFirst',
+                                                                                                            value: value,
+                                                                                                        },
+                                                                                                    });
+                                                                                                    setValueAppContent('desiredDateFirst', date);
+                                                                                                }}
+                                                                                            />
+                                                                                            <span className="ml-4 mb-4">~</span>
+                                                                                            <FormField.DatePicker
+                                                                                                label=''
+                                                                                                minWidth='min-w-0'
+                                                                                                value={cnsutAppContent.desiredDateSecond || ''}
+                                                                                                id='desiredDateSecond'
+                                                                                                onChange={(value) => {
+                                                                                                    const date = format(value, 'yyyy-MM-dd');   
+                                                                                                    handleChangeAppContent({
+                                                                                                        target: {
+                                                                                                            id: 'desiredDateSecond',
+                                                                                                            value: value,
+                                                                                                        },
+                                                                                                    });
+                                                                                                    setValueAppContent('desiredDateSecond', date);
+                                                                                                }}
+                                                                                            />
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div  className="flex">
+                                                                                        <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">참석 예정인원</div>
+                                                                                        <div className="flex-1 p-2 ">
+                                                                                            <div className="flex items-center gap-2">
+                                                                                                <FormField.Input
+                                                                                                    type='number'
+                                                                                                    min={0}
+                                                                                                    label=''
+                                                                                                    minWidth='min-w-0'
+                                                                                                    value={cnsutAppContent.expectedParticipantsCnt || ''}
+                                                                                                    id='expectedParticipantsCnt'
+                                                                                                    onChange={(e) => {
+                                                                                                        handleChangeAppContent(e);
+                                                                                                        setValueAppContent('expectedParticipantsCnt', Number(e.target.value));
+                                                                                                    }}
+                                                                                                />
+                                                                                                <span className="mb-4">명</span>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                    <div  className="flex">
+                                                                                        <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">자문 신청 배경 및 목적</div>
+                                                                                        <div className="flex-1 p-2 ">
+                                                                                            <FormField.TextArea
+                                                                                                label=''
+                                                                                                minWidth='min-w-0'
+                                                                                                value={cnsutAppContent.applicationBackground || ''}
+                                                                                                id='applicationBackground'
+                                                                                                onChange={(e) => {
+                                                                                                    handleChangeAppContent(e);
+                                                                                                    setValueAppContent('applicationBackground', e.target.value);
+                                                                                                }}
+                                                                                                
+                                                                                            />
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div  className="flex">
+                                                                                        <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">자문요청사항</div>
+                                                                                        <div className="flex-1 p-2 ">
+                                                                                            <FormField.TextArea
+                                                                                                label=''
+                                                                                                minWidth='min-w-0'
+                                                                                                value={cnsutAppContent.requestDetails || ''}
+                                                                                                id='requestDetails'
+                                                                                                onChange={(e) => {
+                                                                                                    handleChangeAppContent(e);
+                                                                                                    setValueAppContent('requestDetails', e.target.value);
+                                                                                                }}
+                                                                                            />
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div  className="flex">
+                                                                                        <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">자문으로 기획 또는 구현하고자 하는 기술/제품/서비스 및 관련 표준</div>
+                                                                                        <div className="flex-1 p-2 ">
+                                                                                            <FormField.TextArea
+                                                                                                label=''
+                                                                                                minWidth='min-w-0'
+                                                                                                value={cnsutAppContent.targetTechStd || ''}
+                                                                                                id='targetTechStd'
+                                                                                                onChange={(e) => {
+                                                                                                    handleChangeAppContent(e);
+                                                                                                    setValueAppContent('targetTechStd', e.target.value);
+                                                                                                }}
+                                                                                            />
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div  className="flex">
+                                                                                        <div className="w-64 border-r bg-gray-100 p-2 font-medium whitespace-pre-line break-keep">추진중인 정부사업</div>
+                                                                                        <div className="flex-1 p-2 ">
+                                                                                            <FormField.TextArea
+                                                                                                label=''
+                                                                                                minWidth='min-w-0'
+                                                                                                value={cnsutAppContent.ongoingGovProjects || ''}
+                                                                                                id='ongoingGovProjects'
+                                                                                                onChange={(e) => {
+                                                                                                    handleChangeAppContent(e);
+                                                                                                    setValueAppContent('ongoingGovProjects', e.target.value);
+                                                                                                }}
+                                                                                            />
+                                                                                        </div>
+                                                                                    </div>
                                                                                 </div>
                                                                             </div>
                                             
@@ -1817,6 +2060,7 @@ const AppConsultManagerListTable = () => {
                                                                      </div>
                                                                         
                                                                     </div>
+                                                                    </form>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1829,6 +2073,7 @@ const AppConsultManagerListTable = () => {
                                                                 onClick={() => cnsutAppDetail?.cnsutId && downloadCnsutUnitExcel(cnsutAppDetail.cnsutId)}
                                                             /> */}
                                                             <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} />
+                                                            <SecondaryFormButton type="button" text="저장" onClick={() => setIsSaveConsultModalOpen(true)} />
 
                                                             {selectedCnsutProcessStatus === 333 && (
                                                                 <>
@@ -1983,6 +2228,7 @@ const AppConsultManagerListTable = () => {
                                                                                                 setCnsutMngRequest((prev) => ({ ...prev, cate: newValue }));
                                                                                                 setValue('cate', newValue, { shouldValidate: true });
                                                                                             }}
+                                                                                            
                                                                                         />
 
                                                                                         <span className="tta-radio--checkmark"></span>
@@ -2633,6 +2879,17 @@ const AppConsultManagerListTable = () => {
                 buttonText2="삭제"
             />
 
+            {/* 자문 저장 확인 */}
+            <CheckModal
+                isOpen={isSaveConsultModalOpen}
+                onClose={() => setIsSaveConsultModalOpen(false)}
+                onConfirm={() => onSubmitAppContent()}
+                type="update"
+                title="자문 저장"
+                message="자문을 저장하시겠습니까?"
+                buttonText2="저장"
+            />
+            
             <LoadingDialog isLoading={isLoading} />
         </>
     );

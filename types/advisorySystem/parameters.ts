@@ -220,6 +220,27 @@ export interface CreateCnsutMngRequestDTO {
     approvalDate: string;
 }
 
+export interface UpdateCnsutAppRequestDTO {
+    // "cnsutId": 20,
+    // "applicationTitle": "SDN 기반 공통 플랫폼 적용 장비 개발",
+    // "desiredDateFirst": "2020-03-01",
+    // "desiredDateSecond": "2021-03-01",
+    // "expectedParticipantsCnt": 20,
+    // "applicationBackground": "아주 오랜 옛날부터 계획되었던 것입니다.",
+    // "requestDetails": "스타트업 기업으로 시장, 기업, 제품의 동향자료 파악",
+    // "targetTechStd": "제품 및 서비스 : 진행 중인 개발 제품/서비스 활용, 개발 및 상용화 일정",
+    // "ongoingGovProjects": "개발부서에서 웹사이트 구축 사업 진행"
+    cnsutId: number;
+    applicationTitle: string;
+    desiredDateFirst: string;
+    desiredDateSecond: string;
+    expectedParticipantsCnt: number;
+    applicationBackground: string;
+    requestDetails: string;
+    targetTechStd: string;
+    ongoingGovProjects: string;
+}
+
 export interface UpdateCnsutMngRequestDTO {
     managementId: number;
     cnsutId: number;

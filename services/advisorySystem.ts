@@ -228,6 +228,7 @@ import {
     UpdateEventRequestDTO,
     DeleteEventRequestDTO,
     UpdateExpertManagerStatusRequestDTO,
+    UpdateCnsutAppRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -551,6 +552,11 @@ export const useApiAdvisorySystem = () => {
 
         // Send the POST request
         return postData<any>('/api/v1/cnsut/cms/consultations/create-cnsut-mng', formData, 'multipart/form-data');
+    };
+
+    const postUpdateCnsutApp = async (request: UpdateCnsutAppRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-cnsut-app`;
+        return postData<any>(url, request);
     };
 
     const postUpdateCnsutMng = async (request: UpdateCnsutMngRequestDTO, file: File[] | File | null): Promise<any> => {
@@ -1670,5 +1676,6 @@ export const useApiAdvisorySystem = () => {
         postGetCompUsers,
         postUpdateExpertManagerStatus,
         postRestoreInterruptionCnsut,
+        postUpdateCnsutApp
     };
 };

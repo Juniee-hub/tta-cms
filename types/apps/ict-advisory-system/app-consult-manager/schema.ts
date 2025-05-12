@@ -149,5 +149,29 @@ export const UpdateCmsScheduleSchema = z.object({
     // potShowFlag: z.string().min(1, '표출 여부는 필수 입력값입니다'),
 });
 
+export const EditApplicationContentSchema = z.object({
+    cnsutId: z.number().min(1, '자문ID값은 필수 입력값입니다'),
+    applicationTitle: z.string().max(100, '신청목적은 100자 이내로 입력해주세요.'),
+    applicationBackground: z.string().max(1000, '자문 신청 배경 및 목적은 1000자 이내로 입력해주세요.'),
+    requestDetails: z.string().max(1000, '자문요청사항은 1000자 이내로 입력해주세요.'),
+    targetTechStd: z.string().max(1000, '기술/제품/서비스 및 관련 표준은 1000자 이내로 입력해주세요.'),
+    ongoingGovProjects: z.string().max(1000, '추진중인 정부사업은 1000자 이내로 입력해주세요.'),
+    desiredDateFirst: z.string().min(1, '참석 예정일은 필수 입력값입니다'),
+    desiredDateSecond: z.string().min(1, '참석 예정일은 필수 입력값입니다'),
+    expectedParticipantsCnt: z.number().min(0, '참석 예정인원은 필수 입력값입니다'),
+});
+
+export const EditCnsutExpertsRsltSchema = z.object({
+    cnsutId: z.number().min(1, '자문ID값은 필수 입력값입니다'),
+    scheduleId: z.number().min(1, '일정ID값은 필수 입력값입니다'),
+    title: z.string().max(100, '자문제목은 100자 이내로 입력해주세요.'),
+    mainIssue: z.string().max(1000, '주요이슈는 1000자 이내로 입력해주세요.'),
+    content: z.string().max(1000, '자문내용은 1000자 이내로 입력해주세요.'),
+    
+});
+
+
 export type CreateCmsScheduleReqDTOType = z.infer<typeof CreateCmsScheduleReqDTO>;
 export type UpdateCmsScheduleType = z.infer<typeof UpdateCmsScheduleSchema>;
+export type EditApplicationContentType = z.infer<typeof EditApplicationContentSchema>;
+export type EditCnsutExpertsRsltType = z.infer<typeof EditCnsutExpertsRsltSchema>;

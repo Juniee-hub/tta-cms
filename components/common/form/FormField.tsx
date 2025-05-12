@@ -197,6 +197,7 @@ export const FormField = {
                 // 숫자와 백스페이스, 화살표 키만 허용
                 if (charCode < 48 || charCode > 57) {
                     e.preventDefault();
+                    return;
                 }
             }
         };
