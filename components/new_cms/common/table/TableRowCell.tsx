@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 interface TableRowDataType {
     id: string | number;
     category?: string;
@@ -21,28 +23,35 @@ interface Props {
 }
 
 const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
-    const widthStyles = {
-        auto: 'flex-[1_0_0] justify-start',
-        sm: 'w-[60px] justify-center',
-        md: 'w-[180px] justify-center',
+    const isCenter = (width: string) => {
+        return width === 'w-full' ? 'text-left' : 'text-center';
     };
 
+    const variantHandler = (key: string) => {
+        switch (key) {
+            case 'checkbox':
+                return (
+                    <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={(e) => {
+                            e.stopPropagation();
+                            onSelect?.(data.id);
+                        }}
+                    />
+                );
+            //TODO: 추후 파일 다운로드 로직 필요
+            case 'file':
+                return <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />;
+            default:
+                return data[key];
+        }
+    };
     return (
-        <tr className="flex">
+        <tr>
             {columns.map((column) => (
-                <td key={column.key} className={`${widthStyles[column.width]} flex h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}>
-                    {column.key === 'checkbox' ? (
-                        <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={(e) => {
-                                e.stopPropagation();
-                                onSelect?.(data.id);
-                            }}
-                        />
-                    ) : (
-                        data[column.key]
-                    )}
+                <td key={column.key} className={`${column.width} ${isCenter(column.width)} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}>
+                    {variantHandler(column.key)}
                 </td>
             ))}
         </tr>
