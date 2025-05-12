@@ -25,6 +25,8 @@ import {
     GetCnsutResultRequestDTO,
     GetCnsutsAppStatisticsRequestDTO,
     UpdateCnsutAppRequestDTO,
+    UpdateCompCnsutRsltRequestDTO,
+    UpdateExpertsCnsutRsltRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import {
     CnsutExpertsResultResponse,
@@ -42,7 +44,7 @@ import { useReactToPrint } from 'react-to-print';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import LoadingDialog from '@/components/common/form/Loading';
 import PDFViewerDownloader from '@/components/common/PDFController/PDFController';
-import { EditApplicationContentSchema, EditApplicationContentType } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
+import { EditApplicationContentSchema, EditApplicationContentType, UpdateCompCnsutRsltSchema, UpdateCompCnsutRsltType, UpdateExpertsCnsutRsltSchema, UpdateExpertsCnsutRsltType } from '@/types/apps/ict-advisory-system/app-consult-manager/schema';
 import { format } from 'date-fns';
 
 interface BlobResponse {
@@ -85,6 +87,23 @@ const defaultAppContent = {
     expectedParticipantsCnt: 0,
 };
 
+const defaultCompCnsutRslt = {
+    cnsutId: 0,
+    scheduleId: 0,
+    participantCnt: 0,
+    content: '',
+    deleteFiles: [],
+};
+
+const defaultExpertsCnsutRslt = {
+    expertRsltId: 0,
+    mainIssue: '',
+    content: '',
+    etcRslt: '',
+    cnsutFee: 0,
+    deleteFiles: [],
+};
+
 const defaultCnsutsAppStatistics = {
     totals: 0,
     completion: 0,
@@ -124,6 +143,8 @@ const AppConsultResultManagerListTable = () => {
     const [cnsutSurvey, setCnsutSurvey] = useState<any | null>(null);
     const [cnsutResponse, setCnsutResponse] = useState<any | null>(null);
     const [cnsutAppContent, setCnsutAppContent] = useState(defaultAppContent);
+    const [cnsutCompCnsutRslt, setCnsutCompCnsutRslt] = useState(defaultCompCnsutRslt);
+    const [cnsutExpertsCnsutRslt, setCnsutExpertsCnsutRslt] = useState(defaultExpertsCnsutRslt);
 
     const [cnsutChangeManagerPage, setCnsutChangeManagerPage] = useState(1);
     const CNSUT_CHANGE_MANAGER_PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -187,7 +208,9 @@ const AppConsultResultManagerListTable = () => {
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
         postDownloadSurvey,
-        postUpdateCnsutApp
+        postUpdateCnsutApp,
+        postUpdateCompCnsutRslt,
+        postUpdateExpertsCnsutRslt
     } = useApiAdvisorySystem();
 
     const yearCols: { accessor: string; title: string }[] = [];
@@ -211,7 +234,8 @@ const AppConsultResultManagerListTable = () => {
 
     const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse>(defaultCnsutsAppStatistics);
     const [isSaveConsultModalOpen, setIsSaveConsultModalOpen] = useState(false);
-
+    const [isSaveCompConsultModalOpen, setIsSaveCompConsultModalOpen] = useState(false);
+    const [isSaveExpertsConsultModalOpen, setIsSaveExpertsConsultModalOpen] = useState(false);
 
     const {
         handleSubmit,
@@ -249,6 +273,36 @@ const AppConsultResultManagerListTable = () => {
         reValidateMode: 'onSubmit',
     });
 
+    const {
+        handleSubmit: handleSubmitCompCnsutRslt,
+        formState: { errors: errorsCompCnsutRslt },
+        setValue: setValueCompCnsutRslt,
+        register: registerCompCnsutRslt,
+        reset: resetCompCnsutRslt,
+        getValues: getValuesCompCnsutRslt,
+    } = useForm<UpdateCompCnsutRsltType>({
+        resolver: zodResolver(UpdateCompCnsutRsltSchema),
+        defaultValues: defaultCompCnsutRslt,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+    
+
+    const {
+        handleSubmit: handleSubmitExpertsCnsutRslt,
+        formState: { errors: errorsExpertsCnsutRslt },
+        setValue: setValueExpertsCnsutRslt,
+        register: registerExpertsCnsutRslt,
+        reset: resetExpertsCnsutRslt,
+        getValues: getValuesExpertsCnsutRslt,
+    } = useForm<UpdateExpertsCnsutRsltType>({
+        resolver: zodResolver(UpdateExpertsCnsutRsltSchema),
+        defaultValues: defaultExpertsCnsutRslt,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+    
+
     const onSubmitAppContent = handleSubmitAppContent(
         async (data) => {
             let reqDTO: UpdateCnsutAppRequestDTO = {
@@ -279,6 +333,69 @@ const AppConsultResultManagerListTable = () => {
                 variant: "destructive",
             });
             setIsSaveConsultModalOpen(false);
+            console.log(errors);
+        }
+    );
+
+    const onSubmitCompCnsutRslt = handleSubmitCompCnsutRslt(
+        async (data) => {
+            let reqDTO: UpdateCompCnsutRsltRequestDTO = {
+                cnsutId: data.cnsutId,
+                scheduleId: data.scheduleId,
+                participantCnt: data.participantCnt,
+                content: data.content,
+                deleteFiles: data.deleteFiles,
+            };
+
+            await postUpdateCompCnsutRslt(reqDTO).then(() => {
+                toast({
+                    title: 'Save Success',
+                    description: '기업 자문 결과가 저장되었습니다.'
+                });
+                setIsSaveCompConsultModalOpen(false);
+
+            })
+
+        },
+        (errors) => {
+            toast({
+                title: 'Save Failed',
+                description: '기업 자문 결과 저장에 실패했습니다.',
+                variant: "destructive",
+            });
+            setIsSaveCompConsultModalOpen(false);
+            console.log(errors);
+        }
+    );
+
+
+    const onSubmitExpertsCnsutRslt = handleSubmitExpertsCnsutRslt(
+        async (data) => {
+            const reqDTO: UpdateExpertsCnsutRsltRequestDTO = {
+                expertRsltId: data.expertRsltId,
+                mainIssue: data.mainIssue,
+                etcRslt: data.etcRslt,
+                cnsutFee: data.cnsutFee,
+                content: data.content,
+                deleteFiles: data.deleteFiles,
+            };
+
+            await postUpdateExpertsCnsutRslt(reqDTO).then(() => {
+                toast({
+                    title: 'Save Success',
+                    description: '전문가 자문 결과가 저장되었습니다.'
+                });
+                setIsSaveExpertsConsultModalOpen(false);
+            })
+            
+        },
+        (errors) => {
+            toast({
+                title: 'Save Failed',
+                description: '전문가 자문 결과 저장에 실패했습니다.',
+                variant: "destructive",
+            });
+            setIsSaveExpertsConsultModalOpen(false);
             console.log(errors);
         }
     );
@@ -452,7 +569,41 @@ const AppConsultResultManagerListTable = () => {
             setCnsutAppContent(defaultAppContent);
         }
     }
-    
+
+    const resetCnsutCompCnsutRslt = (data: any) => {
+        if(data){
+            resetCompCnsutRslt({...data});
+            setCnsutCompCnsutRslt(data);
+            setCnsutCompRslt(data);
+        }else{
+            resetCompCnsutRslt({...defaultCompCnsutRslt});
+            setCnsutCompCnsutRslt(defaultCompCnsutRslt);
+            setCnsutCompRslt(null);
+        }
+    }
+
+    const resetCnsutExpertsCnsutRslt = (data: any) => {
+        if(data){
+            resetExpertsCnsutRslt({...data, cnsutFee: Number(data.cnsutFee)});
+            setCnsutExpertsCnsutRslt(data);
+            setCnsutExpertsRslt(data);
+        }else{
+            resetExpertsCnsutRslt({...defaultExpertsCnsutRslt});
+            setCnsutExpertsCnsutRslt(defaultExpertsCnsutRslt);
+            setCnsutExpertsRslt(null);
+        }
+    }
+
+
+    const handleSetCnsutCompRslt = (filed: keyof UpdateCompCnsutRsltType, value:any) => {
+        setValueCompCnsutRslt(filed, value);
+        setCnsutCompCnsutRslt((prev) => ({...prev, [filed]: value}));
+    }
+
+    const handleSetCnsutExpertsRslt = (filed: keyof UpdateExpertsCnsutRsltType, value:any) => {
+        setValueExpertsCnsutRslt(filed, value);
+        setCnsutExpertsCnsutRslt((prev) => ({...prev, [filed]: value}));
+    }
 
     // Update fetchCnsutApplicationForm to initialize cnsutAppContent
     const fetchCnsutApplicationForm = async (cnsutId: number) => {
@@ -499,9 +650,11 @@ const AppConsultResultManagerListTable = () => {
         try {
             const response = await postGetCnsutExpertsRslt(reqDTO);
             if (response.length > 0) {
-                setCnsutExpertsRslt(response[0]);
+                resetCnsutExpertsCnsutRslt(response[0]);
+                // setCnsutExpertsRslt(response[0]);
             } else {
-                setCnsutExpertsRslt(null);
+                resetCnsutExpertsCnsutRslt(null);
+                // setCnsutExpertsRslt(null);
             }
         } catch (error) {
             console.log('Error:', error);
@@ -517,9 +670,11 @@ const AppConsultResultManagerListTable = () => {
         try {
             const response = await postGetCnsutCompRslt(reqDTO);
             if (response.length > 0) {
-                setCnsutCompRslt(response[0]);
+                resetCnsutCompCnsutRslt(response[0]);
+                // setCnsutCompRslt(response[0]);
             } else {
-                setCnsutCompRslt(null);
+                resetCnsutCompCnsutRslt(null);
+                // setCnsutCompRslt(null);
             }
         } catch (error) {
             console.log('Error:', error);
@@ -1432,11 +1587,89 @@ const AppConsultResultManagerListTable = () => {
                                                                                         label: '자문장소',
                                                                                         value: cnsutExpertsRslt?.scheduleInfoList?.length > 0 ? cnsutExpertsRslt.scheduleInfoList[0].place : '',
                                                                                     },
-                                                                                    { label: '주요이슈', value: cnsutExpertsRslt?.mainIssue || '' },
-                                                                                    { label: '자문내용', value: cnsutExpertsRslt?.content || '' },
-                                                                                    {
-                                                                                        label: '자문자료 첨부',
-                                                                                        value: (
+                                                                                    // { label: '주요이슈', value: cnsutExpertsRslt?.mainIssue || '' },
+                                                                                    // { label: '자문내용', value: cnsutExpertsRslt?.content || '' },
+                                                                                    // {
+                                                                                    //     label: '자문자료 첨부',
+                                                                                    //     value: (
+                                                                                    //         cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료") && cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").length > 0 ? (
+                                                                                    //             cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").map((file) => (
+                                                                                    //                 <PDFViewerDownloader
+                                                                                    //                     fileName={file?.fileName || null}
+                                                                                    //                     fileId={file?.expertRsltFileId || 0}
+                                                                                    //                     onView={getPDFViewerCnsutExpertsFile}
+                                                                                    //                     onDownload={downloadCnsutExpertsRsltFile}
+                                                                                    //                 />
+                                                                                    //             ))
+                                                                                    //         ):(
+                                                                                    //             <span>-</span>
+                                                                                    //         )
+                                                                                    //     ),
+                                                                                    // },
+                                                                                    // { label: '자문성과', value: cnsutExpertsRslt?.etcRslt || '' },
+                                                                                ].map(({ label, value }, index) => (
+                                                                                    <div key={index} className="flex">
+                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
+                                                                                        <div className="flex-1 p-2">{value}</div>
+                                                                                    </div>
+                                                                                ))}
+                                                                                <div  className="flex">
+                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">주요이슈</div>
+                                                                                        <div className="flex-1 p-2">
+                                                                                            <FormField.TextArea
+                                                                                                minWidth="min-w-0"
+                                                                                                label=""
+                                                                                                id="mainIssue"
+                                                                                                value={cnsutExpertsCnsutRslt?.mainIssue || ''}
+                                                                                                onChange={(e) => handleSetCnsutExpertsRslt('mainIssue', e.target.value)}
+                                                                                            />
+                                                                                        </div>   
+                                                                                    </div>
+                                                                                <div  className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문내용</div>
+                                                                                    <div className="flex-1 p-2">
+                                                                                        <FormField.TextArea
+                                                                                            minWidth="min-w-0"
+                                                                                            label=""
+                                                                                            id="content"
+                                                                                            value={cnsutExpertsCnsutRslt?.content || ''}
+                                                                                            onChange={(e) => handleSetCnsutExpertsRslt('content', e.target.value)}
+                                                                                        />
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div  className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문성과</div>
+                                                                                    <div className="flex-1 p-2">
+                                                                                        <FormField.TextArea
+                                                                                            minWidth="min-w-0"
+                                                                                            label=""
+                                                                                            id="etcRslt"
+                                                                                            value={cnsutExpertsCnsutRslt?.etcRslt || ''}
+                                                                                            onChange={(e) => handleSetCnsutExpertsRslt('etcRslt', e.target.value)}
+                                                                                        />
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div  className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문료</div>
+                                                                                    <div className="flex-1 p-2">
+                                                                                        <div className="flex items-center gap-2">
+                                                                                            <FormField.Input
+                                                                                                minWidth="min-w-0"
+                                                                                                type="number"
+                                                                                                label=""
+                                                                                                id="cnsutFee"
+                                                                                                value={cnsutExpertsCnsutRslt?.cnsutFee || ''}
+                                                                                                onChange={(e) => handleSetCnsutExpertsRslt('cnsutFee', Number(e.target.value))}
+                                                                                            />
+                                                                                            <span className="mb-4">원</span>
+                                                                                            <p className='mb-4 text-xs text-gray-500'>{Number(cnsutExpertsCnsutRslt?.cnsutFee).toLocaleString()+' 원'}</p>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div  className="flex">
+                                                                                    <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문자료 첨부</div>
+                                                                                    <div className="flex-1 p-2">{
+                                                                                        (
                                                                                             cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료") && cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").length > 0 ? (
                                                                                                 cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").map((file) => (
                                                                                                     <PDFViewerDownloader
@@ -1449,20 +1682,14 @@ const AppConsultResultManagerListTable = () => {
                                                                                             ):(
                                                                                                 <span>-</span>
                                                                                             )
-                                                                                        ),
-                                                                                    },
-                                                                                    { label: '자문성과', value: cnsutExpertsRslt?.etcRslt || '' },
-                                                                                ].map(({ label, value }, index) => (
-                                                                                    <div key={index} className="flex">
-                                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
-                                                                                        <div className="flex-1 p-2">{value}</div>
+                                                                                        )}
                                                                                     </div>
-                                                                                ))}
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
 
-                                                                    <div className="flex">
+                                                                    {/* <div className="flex">
                                                                         <div className="flex w-40 items-center border-r bg-gray-100 p-2 font-medium">
                                                                             자문료 지급 <br />
                                                                             신청서
@@ -1494,7 +1721,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                 ))}
                                                                             </div>
                                                                         </div>
-                                                                    </div>
+                                                                    </div> */}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1508,7 +1735,7 @@ const AppConsultResultManagerListTable = () => {
                                                             disabled={!cnsutExpertsRslt}
                                                         /> */}
                                                         <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} disabled={!cnsutExpertsRslt} />
-
+                                                        <SecondaryFormButton type="button" text="저장" onClick={() => setIsSaveExpertsConsultModalOpen(true)} />
                                                         <UpdateFormButton
                                                             type="button"
                                                             text="승인"
@@ -1551,7 +1778,7 @@ const AppConsultResultManagerListTable = () => {
                                                                         },
                                                                         { label: '자문장소', value: cnsutCompRslt?.scheduleInfoList?.length > 0 ? cnsutCompRslt.scheduleInfoList[0].place : '' },
                                                                         { label: '자문전문가', value: cnsutCompRslt?.expertNm || '' },
-                                                                        { label: '참석인원', value: `${cnsutCompRslt?.participantCnt || ''}명` },
+                                                                        // { label: '참석인원', value: `${cnsutCompRslt?.participantCnt || ''}명` },
                                                                         {
                                                                             label: '자문참석자 명단',
                                                                             value: (
@@ -1571,31 +1798,75 @@ const AppConsultResultManagerListTable = () => {
                                                                                 </>
                                                                             ),
                                                                         },
-                                                                        {
-                                                                            label: '기타첨부파일',
-                                                                            value: (
-                                                                                <>
-                                                                                    {cnsutCompRslt?.fileList.length > 0
-                                                                                        ? cnsutCompRslt?.fileList
-                                                                                              .filter((file) => file.type !== 716)
-                                                                                              .map((file) => (
-                                                                                                <PDFViewerDownloader
-                                                                                                    fileName={file?.fileName || null}
-                                                                                                    fileId={file?.fileId || 0}
-                                                                                                    onView={getPDFViewerCnsutCompanyFile}
-                                                                                                    onDownload={downloadCnsutCompRsltFile}
-                                                                                                />
-                                                                                              ))
-                                                                                        : ''}
-                                                                                </>
-                                                                            ),
-                                                                        },
+                                                                        // {
+                                                                        //     label: '기타첨부파일',
+                                                                        //     value: (
+                                                                        //         <>
+                                                                        //             {cnsutCompRslt?.fileList.length > 0
+                                                                        //                 ? cnsutCompRslt?.fileList
+                                                                        //                       .filter((file) => file.type !== 716)
+                                                                        //                       .map((file) => (
+                                                                        //                         <PDFViewerDownloader
+                                                                        //                             fileName={file?.fileName || null}
+                                                                        //                             fileId={file?.fileId || 0}
+                                                                        //                             onView={getPDFViewerCnsutCompanyFile}
+                                                                        //                             onDownload={downloadCnsutCompRsltFile}
+                                                                        //                         />
+                                                                        //                       ))
+                                                                        //                 : ''}
+                                                                        //         </>
+                                                                        //     ),
+                                                                        // },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
                                                                             <div className="w-40 border-r bg-gray-100 p-2 font-medium">{label}</div>
                                                                             <div className="flex-1 p-2">{value}</div>
                                                                         </div>
                                                                     ))}
+                                                                    <div  className="flex">
+                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">참석인원</div>
+                                                                        <div className="flex-1 p-2">
+                                                                            <FormField.Input
+                                                                                minWidth="min-w-0"
+                                                                                label=""
+                                                                                id="participantCnt"
+                                                                                value={Number(cnsutCompCnsutRslt?.participantCnt)}
+                                                                                onChange={(e) => handleSetCnsutCompRslt('participantCnt', e.target.value)}
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+                                                                    <div  className="flex">
+                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문내용</div>
+                                                                        <div className="flex-1 p-2">
+                                                                            <FormField.TextArea
+                                                                                minWidth="min-w-0"
+                                                                                label=""
+                                                                                id="content"
+                                                                                value={cnsutCompCnsutRslt?.content}
+                                                                                onChange={(e) => handleSetCnsutCompRslt('content', e.target.value)}
+                                                                            />
+                                                                            
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    <div  className="flex">
+                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문참석자 명단</div>
+                                                                        <div className="flex-1 p-2">
+                                                                            {cnsutCompRslt?.fileList?.length > 0
+                                                                            ? cnsutCompRslt?.fileList
+                                                                                    .filter((file) => file.type !== 716)
+                                                                                    .map((file) => (
+                                                                                    <PDFViewerDownloader
+                                                                                        fileName={file?.fileName || null}
+                                                                                        fileId={file?.fileId || 0}
+                                                                                        onView={getPDFViewerCnsutCompanyFile}
+                                                                                        onDownload={downloadCnsutCompRsltFile}
+                                                                                    />
+                                                                                    ))
+                                                                            : ''}
+                                                                        </div>
+                                                                    </div>
+
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1609,6 +1880,7 @@ const AppConsultResultManagerListTable = () => {
                                                             disabled={!cnsutCompRslt}
                                                         /> */}
                                                         <SecondaryFormButton type="button" text="인쇄" onClick={() => reactToPrintFn()} disabled={!cnsutCompRslt} />
+                                                        <SecondaryFormButton type="button" text="저장" onClick={() => setIsSaveCompConsultModalOpen(true)} />
                                                         <CreateFormButton type="button" text="설문조사" onClick={() => handleClickSurvey(cnsutCompRslt?.scheduleId)} disabled={!cnsutCompRslt} />
                                                         <UpdateFormButton
                                                             type="button"
@@ -1938,6 +2210,26 @@ const AppConsultResultManagerListTable = () => {
             />
 
             
+
+            <CheckModal
+                isOpen={isSaveCompConsultModalOpen}
+                onClose={() => setIsSaveCompConsultModalOpen(false)}
+                onConfirm={onSubmitCompCnsutRslt}
+                type="update"
+                title="기업 자문 결과 저장"
+                message="기업 자문 결과를 저장하시겠습니까?"
+                buttonText2="저장"
+            />
+
+<CheckModal
+                isOpen={isSaveExpertsConsultModalOpen}
+                onClose={() => setIsSaveExpertsConsultModalOpen(false)}
+                onConfirm={onSubmitExpertsCnsutRslt}
+                type="update"
+                title="전문가 자문 결과 저장"
+                message="전문가 자문 결과를 저장하시겠습니까?"
+                buttonText2="저장"
+            />
 
             <CheckModal
                 isOpen={isSaveConsultModalOpen}

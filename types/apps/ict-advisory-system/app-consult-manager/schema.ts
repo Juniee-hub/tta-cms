@@ -170,8 +170,26 @@ export const EditCnsutExpertsRsltSchema = z.object({
     
 });
 
+export const UpdateCompCnsutRsltSchema = z.object({
+    cnsutId: z.number().min(1, '자문ID값은 필수 입력값입니다'),
+    scheduleId: z.number().min(1, '일정ID값은 필수 입력값입니다'),
+    participantCnt: z.number().min(1, '참석 인원은 필수 입력값입니다'),
+    content: z.string().min(1, '자문내용은 필수 입력값입니다'),
+    deleteFiles: z.array(z.number()).optional(),
+});
+
+export const UpdateExpertsCnsutRsltSchema = z.object({  
+    expertRsltId: z.number().min(1, '전문가 자문결과ID값은 필수 입력값입니다'),
+    mainIssue: z.string().min(1, '주요이슈는 필수 입력값입니다'),
+    etcRslt: z.string().min(1, '기타결과는 필수 입력값입니다'),
+    cnsutFee: z.number().min(0, '자문비용은 필수 입력값입니다'),
+    content: z.string().min(1, '자문내용은 필수 입력값입니다'),
+    deleteFiles: z.array(z.number()).optional(),
+});
 
 export type CreateCmsScheduleReqDTOType = z.infer<typeof CreateCmsScheduleReqDTO>;
 export type UpdateCmsScheduleType = z.infer<typeof UpdateCmsScheduleSchema>;
 export type EditApplicationContentType = z.infer<typeof EditApplicationContentSchema>;
 export type EditCnsutExpertsRsltType = z.infer<typeof EditCnsutExpertsRsltSchema>;
+export type UpdateCompCnsutRsltType = z.infer<typeof UpdateCompCnsutRsltSchema>;
+export type UpdateExpertsCnsutRsltType = z.infer<typeof UpdateExpertsCnsutRsltSchema>;

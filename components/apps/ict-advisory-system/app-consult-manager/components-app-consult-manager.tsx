@@ -218,6 +218,7 @@ const AppConsultManagerListTable = () => {
     const [isUpdateFinishScheduleModalOpen, setIsUpdateFinishScheduleModalOpen] = useState(false);
     const [isDeleteScheduleModalOpen, setIsDeleteScheduleModalOpen] = useState(false);
     const [isSaveConsultModalOpen, setIsSaveConsultModalOpen] = useState(false);
+    const [isSaveConsultResultModalOpen, setIsSaveConsultResultModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const [selectedSchedule, setSelectedSchedule] = useState<CnsutSchedules | null>(null);
@@ -2890,6 +2891,18 @@ const AppConsultManagerListTable = () => {
                 buttonText2="저장"
             />
             
+            {/* 기업 자문 결과 확인 */}
+            <CheckModal
+                isOpen={isSaveConsultResultModalOpen}
+                onClose={() => setIsSaveConsultResultModalOpen(false)}
+                onConfirm={() => {
+                    console.log('saveConsultResult');
+                }}
+                type="update"
+                title="기업 자문 결과 저장"
+                message="기업 자문 결과를 저장하시겠습니까?"
+                buttonText2="저장"
+            />
             <LoadingDialog isLoading={isLoading} />
         </>
     );

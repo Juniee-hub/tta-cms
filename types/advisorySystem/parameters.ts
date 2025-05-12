@@ -259,6 +259,23 @@ export interface GetCnsutResultRequestDTO {
     adminNm: string | null;
 }
 
+export interface UpdateCompCnsutRsltRequestDTO {
+    cnsutId: number;
+    scheduleId: number;
+    participantCnt: number;
+    content: string;
+    deleteFiles?: number[];
+}
+
+export interface UpdateExpertsCnsutRsltRequestDTO {
+    expertRsltId: number;
+    mainIssue: string;
+    etcRslt: string;
+    cnsutFee: number;
+    content: string;
+    deleteFiles?: number[];
+}
+
 export interface CnsutRsltRequestDTO extends CnsutIdRequestDTO {
     scheduleId: number;
 }

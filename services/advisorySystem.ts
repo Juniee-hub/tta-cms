@@ -229,6 +229,8 @@ import {
     DeleteEventRequestDTO,
     UpdateExpertManagerStatusRequestDTO,
     UpdateCnsutAppRequestDTO,
+    UpdateCompCnsutRsltRequestDTO,
+    UpdateExpertsCnsutRsltRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -570,6 +572,23 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/consultations/get-rslts?page=${page}&size=${size}`;
         return postData<GetCnsutResultRequestDTOResponse>(url, request);
     };
+
+    const postUpdateCompCnsutRslt = async (request: UpdateCompCnsutRsltRequestDTO, file?: File): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-comp-cnsut-rslt`;
+        const formData = createFormData(file ? file : null, request, "participantFiles");
+        const emptyFile = new Blob([], { type: 'application/octet-stream' });
+        formData.append('etcFiles', emptyFile, 'empty-file');
+        
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    // /api/v1/cnsut/cms/consultations/update-experts-cnsut-rslt
+
+    const postUpdateExpertsCnsutRslt = async (request: UpdateExpertsCnsutRsltRequestDTO, file?: File): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-experts-cnsut-rslt`;
+        const formData = createFormData(file ? file : null, request, "files");
+        return postData<any>(url, formData, 'multipart/form-data');
+    }
 
     const postDownloadCnsutResultExcel = async (request: GetCnsutResultRequestDTO): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/download-rslts-excel`;
@@ -1676,6 +1695,8 @@ export const useApiAdvisorySystem = () => {
         postGetCompUsers,
         postUpdateExpertManagerStatus,
         postRestoreInterruptionCnsut,
-        postUpdateCnsutApp
+        postUpdateCnsutApp,
+        postUpdateCompCnsutRslt,
+        postUpdateExpertsCnsutRslt
     };
 };
