@@ -980,27 +980,37 @@ export interface GetSystemErrorLogRequest {
 
 export interface GetStatisticsUserActivityRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetStatisticsDataReportRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetStatisticsVisitorAffiliationRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetStatisticsPurposeRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetPopularityEntrysRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetCodesRequest {

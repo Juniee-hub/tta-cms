@@ -1,5 +1,6 @@
 import Tab4LineChart from "@/components/apps/ict-strategy/children-tab4/Line-statistic";
 import Tab4TableStatistic from "@/components/apps/ict-strategy/children-tab4/table-statistic";
+import Tab1TableStatistic from "../children-tab1/table-statistic";
 
 const ComponentsTab4: React.FC = () => {
     return (
@@ -10,7 +11,7 @@ const ComponentsTab4: React.FC = () => {
                     <Tab4LineChart />
                 </div>
                 <div className="border border-gray-300 p-4 rounded-lg">
-                    <Tab4TableStatistic />
+                    <Tab1TableStatistic />
                 </div>
             </div>
         </>

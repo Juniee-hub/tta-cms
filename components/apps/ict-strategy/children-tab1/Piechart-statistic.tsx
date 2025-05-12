@@ -7,17 +7,23 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { SecondaryFormButton } from '@/components/common/button/form';
 import { PieChartCsvDownloader } from '../common/csv-downloader';
 import LoadingDialog from '@/components/common/form/Loading';
+import { addDays } from 'date-fns';
 
 interface ComponentsTab1PieChartProps {
     task: string;
     type?: string;
+    title?: string;
 }
 
-const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day' }) => {
+const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day', title = '' }) => {
     
-    const title = task === 'userActivity' ? '이용자 통계' : task === 'dataReport' ? '데이터 보고서 다운로드 통계' : task === 'visitorAffiliation' ? '방문자 소속 조직' : '데이터 활용 목적';
+    // const title = task === 'userActivity' ? '이용자 통계' : task === 'dataReport' ? '데이터 보고서 다운로드 통계' : task === 'visitorAffiliation' ? '방문자 소속 조직' : '데이터 활용 목적';
 
     const [today, setToday] = useState<Date>(new Date(new Date().toISOString()))
+    const [startDate, setStartDate] = useState<Date>(addDays(new Date(new Date().toISOString()), -30))
+    const [endDate, setEndDate] = useState<Date>(new Date(new Date().toISOString()))
+
+
     
     const [isMounted, setIsMounted] = useState<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -34,25 +40,31 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
     const chartId = `pieChart-${task}`; // 고유한 차트 ID 생성
 
     const fetchStatisticData = async () => {
-        let date = ''
+        let _startDate = ''
+        let _endDate = ''
         
         if (task === 'userActivity') {
-            date = today.toISOString().split('T')[0].replace(/-/g, '')
-            // date = "20250225"
+            // date = today.toISOString().split('T')[0].replace(/-/g, '')
+            _startDate = startDate.toISOString().split('T')[0].replace(/-/g, '')
+            _endDate = endDate.toISOString().split('T')[0].replace(/-/g, '')
         } else if (task === 'dataReport') {
-            date = today.toISOString().split('T')[0].replace(/-/g, '')
-            // date = "20250225"
+            // date = today.toISOString().split('T')[0].replace(/-/g, '')
+            _startDate = startDate.toISOString().split('T')[0].replace(/-/g, '')
+            _endDate = endDate.toISOString().split('T')[0].replace(/-/g, '')
         } else if (task === 'visitorAffiliation') {
-            date = today.toISOString().split('T')[0]
-            // date = "2025-02-25"
+            // date = today.toISOString().split('T')[0]
+            _startDate = startDate.toISOString().split('T')[0]
+            _endDate = endDate.toISOString().split('T')[0]
         } else if (task === 'purpose') {
-            date = today.toISOString().split('T')[0]
-            // date = "2025-02-25"
+            // date = today.toISOString().split('T')[0]
+            _startDate = startDate.toISOString().split('T')[0]
+            _endDate = endDate.toISOString().split('T')[0]
         }
 
         const request = {
             type: useType,
-            date: date,
+            startDate: _startDate,
+            endDate: _endDate,
         }
 
         try {
@@ -195,8 +207,14 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                     <span className="text-lg font-semibold text-gray-700">기간설정 : </span>
                     <DatePicker
                         className="w-32"
-                        value={today.toISOString()}
-                        onChange={(date) => setToday(date)}
+                        value={startDate.toISOString()}
+                        onChange={(date) => setStartDate(date)}
+                    />
+                    <span className="text-lg font-semibold text-gray-700">~</span>
+                    <DatePicker
+                        className="w-32"
+                        value={endDate.toISOString()}
+                        onChange={(date) => setEndDate(date)}
                     />
                 </div>
             </div>
@@ -205,12 +223,26 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
                         <h1 className="text-lg  text-blue-500">
-                            {useType === 'day' ? 
-                                today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월 ' + today.getDate() + '일' :
-                                useType === 'month' ? 
-                                    today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월' :
-                                    today.getFullYear() + '년'
-                            }
+                            <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2">
+                                {useType === 'day' ? 
+                                    startDate.getFullYear() + '년 ' + (startDate.getMonth() + 1) + '월 ' + startDate.getDate() + '일' :
+                                    useType === 'month' ? 
+                                        startDate.getFullYear() + '년 ' + (startDate.getMonth() + 1) + '월' :
+                                        startDate.getFullYear() + '년'
+                                }
+                                </div>
+                                <span className="text-lg font-semibold text-blue-500">~</span>
+                                <div className="flex items-center gap-2">
+                                {useType === 'day' ? 
+                                    endDate.getFullYear() + '년 ' + (endDate.getMonth() + 1) + '월 ' + endDate.getDate() + '일' :
+                                    useType === 'month' ? 
+                                        endDate.getFullYear() + '년 ' + (endDate.getMonth() + 1) + '월' :
+                                        endDate.getFullYear() + '년'
+                                }
+                                </div>
+                            </div>
+                            
                             <span className="text-black"> 통계를 제공합니다</span>
                         </h1>
 

@@ -456,8 +456,8 @@ const ComponentsTab2 = () => {
             actions: false,
         };
 
-        setData((prevData) => [...prevData, newRow]);
-        setNewRowIds((prev) => [...prev, String(newRowNum)]);
+        setData((prevData) => [newRow,...prevData ]);
+        setNewRowIds((prev) => [String(newRowNum),...prev ]);
     };
 
     const handleCreateModel = async (row: ManageDataWithId) => {
@@ -884,7 +884,7 @@ const ComponentsTab2 = () => {
             },
             {
                 accessorKey: 'activeFlag',
-                header: '표시',
+                header: '표출여부',
                 enableSorting: false,
                 enableFiltering: false,
                 Cell: ({ row }) => (

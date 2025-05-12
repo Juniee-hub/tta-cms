@@ -17,7 +17,8 @@ interface ViewProps {
 }
 
 const Tab1TableStatistic: React.FC = () => {
-    const [today, setToday] = useState<Date>(new Date(new Date().toISOString()));
+    const [startDate, setStartDate] = useState<Date>(new Date(new Date().setDate(new Date().getDate() - 30)));
+    const [endDate, setEndDate] = useState<Date>(new Date(new Date().toISOString()));
 
     const [StatisticData, setStatisticData] = useState<PopularityEntrys[]>([]);
 
@@ -34,7 +35,8 @@ const Tab1TableStatistic: React.FC = () => {
     const fetchPopularityEntrysData = async () => {
         const request = {
             type: useType,
-            date: today.toISOString().split('T')[0].replace(/-/g, ''),
+            startDate: startDate.toISOString().split('T')[0].replace(/-/g, ''),
+            endDate: endDate.toISOString().split('T')[0].replace(/-/g, ''),
         };
 
         try {
@@ -63,7 +65,7 @@ const Tab1TableStatistic: React.FC = () => {
 
     useEffect(() => {
         fetchPopularityEntrysData();
-    }, [useType, today]);
+    }, [useType, startDate, endDate]);
 
     useEffect(() => {
         if (selectedEntryId) {
@@ -136,7 +138,9 @@ const Tab1TableStatistic: React.FC = () => {
                 <h1 className="text-xl font-bold text-gray-900">인기표준데이터 조회</h1>
                 <div className="flex items-center gap-2">
                     <span className="text-lg font-semibold text-gray-700">기간설정 : </span>
-                    <DatePicker className="w-32" value={today.toISOString()} onChange={(date) => setToday(date)} />
+                    <DatePicker className="w-32" value={startDate.toISOString()} onChange={(date) => setStartDate(date)} />
+                    <span className="text-lg font-semibold text-gray-700">~</span>
+                    <DatePicker className="w-32" value={endDate.toISOString()} onChange={(date) => setEndDate(date)} />
                 </div>
             </div>
 
@@ -144,11 +148,23 @@ const Tab1TableStatistic: React.FC = () => {
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
                         <h1 className="text-lg  text-blue-500">
-                            {useType === 'day'
-                                ? today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월 ' + today.getDate() + '일'
-                                : useType === 'month'
-                                ? today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월'
-                                : today.getFullYear() + '년'}
+                            <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2">
+                                {useType === 'day'
+                                    ? startDate.getFullYear() + '년 ' + (startDate.getMonth() + 1) + '월 ' + startDate.getDate() + '일'
+                                    : useType === 'month'
+                                    ? startDate.getFullYear() + '년 ' + (startDate.getMonth() + 1) + '월'
+                                    : startDate.getFullYear() + '년'}
+                                </div>
+                                <span className="text-lg font-semibold text-blue-500">~</span>
+                                <div className="flex items-center gap-2">
+                                {useType === 'day'
+                                    ? endDate.getFullYear() + '년 ' + (endDate.getMonth() + 1) + '월 ' + endDate.getDate() + '일'
+                                    : useType === 'month'
+                                    ? endDate.getFullYear() + '년 ' + (endDate.getMonth() + 1) + '월'
+                                    : endDate.getFullYear() + '년'}
+                                </div>
+                            </div>
                             <span className="text-black"> 통계를 제공합니다</span>
                         </h1>
 
@@ -172,7 +188,7 @@ const Tab1TableStatistic: React.FC = () => {
                     <DataTableWrapper columns={columns} data={StatisticData} paginationBool={false} />
 
                     <div className="mt-4 flex justify-center">
-                        <TableCsvDownloader title="인기표준데이터 조회" useType={useType} today={today.toISOString().split('T')[0].replace(/-/g, '')} />
+                        <TableCsvDownloader title="인기표준데이터 조회" useType={useType} today={endDate.toISOString().split('T')[0].replace(/-/g, '')} />
                     </div>
                 </div>
             </div>
