@@ -17,7 +17,7 @@ export interface SearchType {
     searchValue: string;
 }
 
-const ForumBoards = () => {
+const ForumBoard = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         scope: '전체',
         tech: '전체',
@@ -62,4 +62,4 @@ const ForumBoards = () => {
     );
 };
 
-export default ForumBoards;
+export default ForumBoard;

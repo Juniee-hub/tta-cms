@@ -17,20 +17,30 @@ const menuData: MenuItem[] = [
     {
         id: '2',
         label: '포럼관리',
-        href: '/forum/boards',
+        href: '/forum/board',
     },
     {
         id: '3',
-        label: '게시판 관리',
-        href: '/meetings',
+        label: '게시판 관리-공지사항',
+        href: '/board/notice',
     },
     {
         id: '4',
+        label: '게시판 관리-자료실',
+        href: '/board/library',
+    },
+    {
+        id: '5',
+        label: '게시판 관리-FAQ',
+        href: '/board/faq',
+    },
+    {
+        id: '6',
         label: '기술분야 관리',
         href: '/tech-fields',
     },
     {
-        id: '5',
+        id: '7',
         label: '관리자 관리',
         href: '/admin-management',
     },
