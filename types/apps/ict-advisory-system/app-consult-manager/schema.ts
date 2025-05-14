@@ -176,6 +176,8 @@ export const UpdateCompCnsutRsltSchema = z.object({
     participantCnt: z.number().min(1, '참석 인원은 필수 입력값입니다'),
     content: z.string().min(1, '자문내용은 필수 입력값입니다'),
     deleteFiles: z.array(z.number()).optional(),
+    etcFiles: z.array(z.any()).optional(),
+    participantFiles: z.array(z.any()).optional(),
 });
 
 export const UpdateExpertsCnsutRsltSchema = z.object({  
@@ -185,6 +187,8 @@ export const UpdateExpertsCnsutRsltSchema = z.object({
     cnsutFee: z.number().min(0, '자문비용은 필수 입력값입니다'),
     content: z.string().min(1, '자문내용은 필수 입력값입니다'),
     deleteFiles: z.array(z.number()).optional(),
+    files: z.array(z.any()).optional(),
+  
 });
 
 export type CreateCmsScheduleReqDTOType = z.infer<typeof CreateCmsScheduleReqDTO>;

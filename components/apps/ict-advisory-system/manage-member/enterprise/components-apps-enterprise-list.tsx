@@ -197,7 +197,6 @@ const EnterpriseListTable = () => {
             if (!fileName) {
                 fileName = '사업자등록증.pdf';
             }
-
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;

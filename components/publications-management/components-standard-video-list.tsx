@@ -44,6 +44,7 @@ const ComponentsStandardVideoList = () => {
         publishedDate: new Date().toISOString(),
         activeFlag: 'Y',
         url: '',
+        pinnedFlag: 'N',
     };
 
     // show/hide
@@ -439,6 +440,21 @@ const ComponentsStandardVideoList = () => {
                                                     <BeatLoader color='#6edeac' size={8} />
                                                 </div>
                                             )}
+                                             <FormField.Radio
+                                                label="상단 고정"
+                                                name="pinnedFlag"
+                                                options={[
+                                                    { label: '고정', value: 'Y' },
+                                                    { label: '미고정', value: 'N' },
+                                                ]}
+                                                value={formData.pinnedFlag as 'Y' | 'N'}
+                                                onChange={(value) => {
+                                                    handleRadioChange(value);
+                                                    setValue('pinnedFlag', value);
+                                                }}
+                                                error={errors.activeFlag?.message}
+                                                required
+                                            />
 
                                             <FormField.DatePicker
                                                 label="발행일"
@@ -482,6 +498,7 @@ const ComponentsStandardVideoList = () => {
                                                 error={errors.activeFlag?.message}
                                                 required
                                             />
+                                            
                                             <FormField.Input
                                                 label="유튜브 주소"
                                                 id="url"

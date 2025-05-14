@@ -93,6 +93,8 @@ const defaultCompCnsutRslt = {
     participantCnt: 0,
     content: '',
     deleteFiles: [],
+    etcFiles: [],
+    participantFiles: [],
 };
 
 const defaultExpertsCnsutRslt = {
@@ -102,6 +104,8 @@ const defaultExpertsCnsutRslt = {
     etcRslt: '',
     cnsutFee: 0,
     deleteFiles: [],
+    files:[]
+
 };
 
 const defaultCnsutsAppStatistics = {
@@ -347,12 +351,13 @@ const AppConsultResultManagerListTable = () => {
                 deleteFiles: data.deleteFiles,
             };
 
-            await postUpdateCompCnsutRslt(reqDTO).then(() => {
+            await postUpdateCompCnsutRslt(reqDTO, data.participantFiles, data.etcFiles).then(() => {
                 toast({
                     title: 'Save Success',
                     description: '기업 자문 결과가 저장되었습니다.'
                 });
                 setIsSaveCompConsultModalOpen(false);
+                handleClickAppDetail(selectedCnsutResult);
 
             })
 
@@ -380,12 +385,13 @@ const AppConsultResultManagerListTable = () => {
                 deleteFiles: data.deleteFiles,
             };
 
-            await postUpdateExpertsCnsutRslt(reqDTO).then(() => {
+            await postUpdateExpertsCnsutRslt(reqDTO, data.files||[]).then(() => {
                 toast({
                     title: 'Save Success',
                     description: '전문가 자문 결과가 저장되었습니다.'
                 });
                 setIsSaveExpertsConsultModalOpen(false);
+                handleClickAppDetail(selectedCnsutResult);
             })
             
         },
@@ -572,8 +578,8 @@ const AppConsultResultManagerListTable = () => {
 
     const resetCnsutCompCnsutRslt = (data: any) => {
         if(data){
-            resetCompCnsutRslt({...data});
-            setCnsutCompCnsutRslt(data);
+            resetCompCnsutRslt({...data, deleteFiles: data.deleteFiles || [], etcFiles: data.fileList?.filter(file => file.type === 717) || [], participantFiles: data.fileList?.filter(file => file.type === 716) || []});
+            setCnsutCompCnsutRslt({...data, deleteFiles: data.deleteFiles || [], etcFiles: data.fileList?.filter(file => file.type === 717) || [], participantFiles: data.fileList?.filter(file => file.type === 716) || []});
             setCnsutCompRslt(data);
         }else{
             resetCompCnsutRslt({...defaultCompCnsutRslt});
@@ -584,8 +590,8 @@ const AppConsultResultManagerListTable = () => {
 
     const resetCnsutExpertsCnsutRslt = (data: any) => {
         if(data){
-            resetExpertsCnsutRslt({...data, cnsutFee: Number(data.cnsutFee)});
-            setCnsutExpertsCnsutRslt(data);
+            resetExpertsCnsutRslt({...data, cnsutFee: Number(data.cnsutFee), deleteFiles: data.deleteFiles || [], files: data.expertFileList.map(file => ({...file, fileId: file.expertRsltFileId})) || []});
+            setCnsutExpertsCnsutRslt({...data, deleteFiles: data.deleteFiles || [], files: data.expertFileList.map(file => ({...file, fileId: file.expertRsltFileId})) || []});
             setCnsutExpertsRslt(data);
         }else{
             resetExpertsCnsutRslt({...defaultExpertsCnsutRslt});
@@ -599,6 +605,31 @@ const AppConsultResultManagerListTable = () => {
         setValueCompCnsutRslt(filed, value);
         setCnsutCompCnsutRslt((prev) => ({...prev, [filed]: value}));
     }
+
+    const handleDeleteCnsutCompRsltFile = (value:number,type:number) => {
+        const newDeleteFiles = [...cnsutCompCnsutRslt?.deleteFiles || [], value];
+        if(type === 717){   
+            const etcFiles = cnsutCompCnsutRslt?.etcFiles?.filter(file => file.fileId !== value);
+
+            setValueCompCnsutRslt('deleteFiles', newDeleteFiles);
+            setValueCompCnsutRslt('etcFiles', etcFiles);
+            setCnsutCompCnsutRslt((prev) => ({...prev, deleteFiles: newDeleteFiles, etcFiles: etcFiles}));
+        }else if(type === 716){
+            const participantFiles = cnsutCompCnsutRslt?.participantFiles?.filter(file => file.fileId !== value);
+            setValueCompCnsutRslt('deleteFiles', newDeleteFiles);
+            setValueCompCnsutRslt('participantFiles', participantFiles);
+            setCnsutCompCnsutRslt((prev) => ({...prev, deleteFiles: newDeleteFiles, participantFiles: participantFiles}));
+        }
+    }
+
+    const handleDeleteCnsutExpertsRsltFile = (value:number) => {
+        const newDeleteFiles = [...cnsutExpertsCnsutRslt?.deleteFiles || [], value];
+        setValueExpertsCnsutRslt('deleteFiles', newDeleteFiles);
+        setValueExpertsCnsutRslt('files', cnsutExpertsCnsutRslt?.files?.filter(file => file.fileId !== value));
+        setCnsutExpertsCnsutRslt((prev) => ({...prev, deleteFiles: newDeleteFiles, files: cnsutExpertsCnsutRslt?.files?.filter(file => file.fileId !== value)}));
+    }
+
+   
 
     const handleSetCnsutExpertsRslt = (filed: keyof UpdateExpertsCnsutRsltType, value:any) => {
         setValueExpertsCnsutRslt(filed, value);
@@ -1668,21 +1699,21 @@ const AppConsultResultManagerListTable = () => {
                                                                                 </div>
                                                                                 <div  className="flex">
                                                                                     <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문자료 첨부</div>
-                                                                                    <div className="flex-1 p-2">{
-                                                                                        (
-                                                                                            cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료") && cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").length > 0 ? (
-                                                                                                cnsutExpertsRslt?.expertFileList?.filter(file => file.typeNm === "자문자료").map((file) => (
-                                                                                                    <PDFViewerDownloader
-                                                                                                        fileName={file?.fileName || null}
-                                                                                                        fileId={file?.expertRsltFileId || 0}
-                                                                                                        onView={getPDFViewerCnsutExpertsFile}
-                                                                                                        onDownload={downloadCnsutExpertsRsltFile}
-                                                                                                    />
-                                                                                                ))
-                                                                                            ):(
-                                                                                                <span>-</span>
-                                                                                            )
-                                                                                        )}
+                                                                                    <div className="flex-1 p-2">
+                                                                                        <FormField.FileAttachmentForm
+                                                                                            minWidth='min-w-0'
+                                                                                            label=""
+                                                                                            files={cnsutExpertsCnsutRslt?.files}
+                                                                                            _type='expertRslt'
+                                                                                            setFiles={(files)=>{
+                                                                                                handleSetCnsutExpertsRslt('files', files);
+                                                                                            }}
+                                                                                            
+                                                                                            handleSetFileDeleteIds={(fileIds) => {
+                                                                                                handleDeleteCnsutExpertsRsltFile(fileIds);
+                                                                                            }}
+                                                                                            accept=".pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
+                                                                                        ></FormField.FileAttachmentForm>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
@@ -1779,25 +1810,25 @@ const AppConsultResultManagerListTable = () => {
                                                                         { label: '자문장소', value: cnsutCompRslt?.scheduleInfoList?.length > 0 ? cnsutCompRslt.scheduleInfoList[0].place : '' },
                                                                         { label: '자문전문가', value: cnsutCompRslt?.expertNm || '' },
                                                                         // { label: '참석인원', value: `${cnsutCompRslt?.participantCnt || ''}명` },
-                                                                        {
-                                                                            label: '자문참석자 명단',
-                                                                            value: (
-                                                                                <>
-                                                                                    {cnsutCompRslt?.fileList.length > 0
-                                                                                        ? cnsutCompRslt?.fileList
-                                                                                              .filter((file) => file.type === 716)
-                                                                                              .map((file) => (
-                                                                                                <PDFViewerDownloader
-                                                                                                    fileName={file?.fileName || null}
-                                                                                                    fileId={file?.fileId || 0}
-                                                                                                    onView={getPDFViewerCnsutCompanyFile}
-                                                                                                    onDownload={downloadCnsutCompRsltFile}
-                                                                                                />
-                                                                                              ))
-                                                                                        : ''}
-                                                                                </>
-                                                                            ),
-                                                                        },
+                                                                        // {
+                                                                        //     label: '자문참석자 명단',
+                                                                        //     value: (
+                                                                        //         <>
+                                                                        //             {cnsutCompRslt?.fileList.length > 0
+                                                                        //                 ? cnsutCompRslt?.fileList
+                                                                        //                       .filter((file) => file.type === 716)
+                                                                        //                       .map((file) => (
+                                                                        //                         <PDFViewerDownloader
+                                                                        //                             fileName={file?.fileName || null}
+                                                                        //                             fileId={file?.fileId || 0}
+                                                                        //                             onView={getPDFViewerCnsutCompanyFile}
+                                                                        //                             onDownload={downloadCnsutCompRsltFile}
+                                                                        //                         />
+                                                                        //                       ))
+                                                                        //                 : ''}
+                                                                        //         </>
+                                                                        //     ),
+                                                                        // },
                                                                         // {
                                                                         //     label: '기타첨부파일',
                                                                         //     value: (
@@ -1824,14 +1855,34 @@ const AppConsultResultManagerListTable = () => {
                                                                         </div>
                                                                     ))}
                                                                     <div  className="flex">
+                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">참석자명단</div>
+                                                                        <div className="flex-1 p-2">
+                                                                            <FormField.FileAttachmentForm
+                                                                                minWidth='min-w-0'
+                                                                                label=""
+                                                                                files={cnsutCompCnsutRslt?.participantFiles}
+                                                                                _type='compRslt'
+                                                                                setFiles={(files)=>{
+                                                                                    handleSetCnsutCompRslt('participantFiles', files);
+                                                                                }}
+                                                                                
+                                                                                handleSetFileDeleteIds={(fileIds) => {
+                                                                                    handleDeleteCnsutCompRsltFile(fileIds,716);
+                                                                                }}
+                                                                                accept=".pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
+                                                                            ></FormField.FileAttachmentForm>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div  className="flex">
                                                                         <div className="w-40 border-r bg-gray-100 p-2 font-medium">참석인원</div>
                                                                         <div className="flex-1 p-2">
                                                                             <FormField.Input
                                                                                 minWidth="min-w-0"
+                                                                                type="number"
                                                                                 label=""
                                                                                 id="participantCnt"
                                                                                 value={Number(cnsutCompCnsutRslt?.participantCnt)}
-                                                                                onChange={(e) => handleSetCnsutCompRslt('participantCnt', e.target.value)}
+                                                                                onChange={(e) => handleSetCnsutCompRslt('participantCnt', Number(e.target.value))}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1850,20 +1901,22 @@ const AppConsultResultManagerListTable = () => {
                                                                     </div>
                                                                     
                                                                     <div  className="flex">
-                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">자문참석자 명단</div>
+                                                                        <div className="w-40 border-r bg-gray-100 p-2 font-medium">기타첨부파일</div>
                                                                         <div className="flex-1 p-2">
-                                                                            {cnsutCompRslt?.fileList?.length > 0
-                                                                            ? cnsutCompRslt?.fileList
-                                                                                    .filter((file) => file.type !== 716)
-                                                                                    .map((file) => (
-                                                                                    <PDFViewerDownloader
-                                                                                        fileName={file?.fileName || null}
-                                                                                        fileId={file?.fileId || 0}
-                                                                                        onView={getPDFViewerCnsutCompanyFile}
-                                                                                        onDownload={downloadCnsutCompRsltFile}
-                                                                                    />
-                                                                                    ))
-                                                                            : ''}
+                                                                            <FormField.FileAttachmentForm
+                                                                                minWidth='min-w-0'
+                                                                                label=""
+                                                                                files={cnsutCompCnsutRslt?.etcFiles}
+                                                                                _type='compRslt'
+                                                                                setFiles={(files)=>{
+                                                                                    handleSetCnsutCompRslt('etcFiles', files);
+                                                                                }}
+                                                                                
+                                                                                handleSetFileDeleteIds={(fileIds) => {
+                                                                                    handleDeleteCnsutCompRsltFile(fileIds,717);
+                                                                                }}
+                                                                                accept=".pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
+                                                                            ></FormField.FileAttachmentForm>
                                                                         </div>
                                                                     </div>
 

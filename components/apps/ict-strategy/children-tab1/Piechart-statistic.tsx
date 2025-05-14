@@ -7,7 +7,7 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { SecondaryFormButton } from '@/components/common/button/form';
 import { PieChartCsvDownloader } from '../common/csv-downloader';
 import LoadingDialog from '@/components/common/form/Loading';
-import { addDays } from 'date-fns';
+import { addDays, format } from 'date-fns';
 
 interface ComponentsTab1PieChartProps {
     task: string;
@@ -40,31 +40,11 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
     const chartId = `pieChart-${task}`; // 고유한 차트 ID 생성
 
     const fetchStatisticData = async () => {
-        let _startDate = ''
-        let _endDate = ''
-        
-        if (task === 'userActivity') {
-            // date = today.toISOString().split('T')[0].replace(/-/g, '')
-            _startDate = startDate.toISOString().split('T')[0].replace(/-/g, '')
-            _endDate = endDate.toISOString().split('T')[0].replace(/-/g, '')
-        } else if (task === 'dataReport') {
-            // date = today.toISOString().split('T')[0].replace(/-/g, '')
-            _startDate = startDate.toISOString().split('T')[0].replace(/-/g, '')
-            _endDate = endDate.toISOString().split('T')[0].replace(/-/g, '')
-        } else if (task === 'visitorAffiliation') {
-            // date = today.toISOString().split('T')[0]
-            _startDate = startDate.toISOString().split('T')[0]
-            _endDate = endDate.toISOString().split('T')[0]
-        } else if (task === 'purpose') {
-            // date = today.toISOString().split('T')[0]
-            _startDate = startDate.toISOString().split('T')[0]
-            _endDate = endDate.toISOString().split('T')[0]
-        }
-
+      
         const request = {
             type: useType,
-            startDate: _startDate,
-            endDate: _endDate,
+            startDate: format(new Date(startDate), 'yyyy-MM-dd'),
+            endDate: format(new Date(endDate), 'yyyy-MM-dd'),
         }
 
         try {
@@ -289,7 +269,7 @@ const Tab1PieChart: React.FC<ComponentsTab1PieChartProps> = ({ task, type = 'day
                     </div>
                 </div>
                 <div className="mt-4 flex justify-center gap-2">
-                    <PieChartCsvDownloader title={title} useType={useType} today={today.toISOString().split('T')[0]} />
+                    <PieChartCsvDownloader title={title} useType={useType} startDate={format(new Date(startDate), 'yyyy-MM-dd')} endDate={format(new Date(endDate), 'yyyy-MM-dd')} />
                     <SecondaryFormButton type="button" text="이미지 다운로드" onClick={handlePNGDownload} />
                 </div>
             </div>

@@ -6,10 +6,11 @@ import { useState } from 'react';
 interface PieChartDownloadCsvProps {
     title: string;
     useType: string;
-    today: string;
+    startDate: string;
+    endDate: string;
 };
 
-export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloadCsvProps) => {
+export const PieChartCsvDownloader = ({ title, useType, startDate, endDate }: PieChartDownloadCsvProps) => {
     const { getUserActivityCsv, getDataReportCsv, getVisitorAffiliationCsv, getPurposeCsv } = useApiPortals();
     const [isLoading, setIsLoading] = useState<boolean>(false);
     
@@ -18,28 +19,28 @@ export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloa
         let fileName = '';
 
         if (title === '이용자 통계') {
-            const csvResponse = await getUserActivityCsv(useType, today);
+            const csvResponse = await getUserActivityCsv(useType, startDate, endDate);
             response = csvResponse.blob;
             fileName = csvResponse.fileName;
             if (!fileName) {
                 fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
             }
         } else if (title === '방문자 소속 조직') {
-            const csvResponse = await getVisitorAffiliationCsv(useType, today);
+            const csvResponse = await getVisitorAffiliationCsv(useType, startDate, endDate);
             response = csvResponse.blob;
             fileName = csvResponse.fileName;
             if (!fileName) {
                 fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
             }
         } else if (title === '데이터 보고서 다운로드 통계') {
-            const csvResponse = await getDataReportCsv(useType, today);
+            const csvResponse = await getDataReportCsv(useType, startDate, endDate);
             response = csvResponse.blob;
             fileName = csvResponse.fileName;
             if (!fileName) {
                 fileName = useType === 'day' ? `일별 ${title} 조회` : useType === 'month' ? `월별 ${title} 조회` : `연별 ${title} 조회`;
             }
         } else if (title === '데이터 활용 목적') {
-            const csvResponse = await getPurposeCsv(useType, today);
+            const csvResponse = await getPurposeCsv(useType, startDate, endDate);
             response = csvResponse.blob;
             fileName = csvResponse.fileName;
             if (!fileName) {
@@ -77,10 +78,11 @@ export const PieChartCsvDownloader = ({ title, useType, today }: PieChartDownloa
 interface TableDownloadCsvProps {
     title: string;
     useType: string;
-    today: string;
+    startDate: string;
+    endDate: string;
 };
 
-export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvProps) => {
+export const TableCsvDownloader = ({ title, useType, startDate, endDate }: TableDownloadCsvProps) => {
     const { getPopularityEntrysCsv } = useApiPortals();
     const [isLoading, setIsLoading] = useState<boolean>(false);
     
@@ -89,7 +91,7 @@ export const TableCsvDownloader = ({ title, useType, today }: TableDownloadCsvPr
         let fileName = '';
 
         if (title === '인기표준데이터 조회') {
-            const csvResponse = await getPopularityEntrysCsv(useType, today);
+            const csvResponse = await getPopularityEntrysCsv(useType, startDate, endDate);
             response = csvResponse.blob;
             fileName = csvResponse.fileName;
             if (!fileName) {
@@ -139,7 +141,7 @@ export const LineCsvDownloader = ({ title, upCodeId, startYear, endYear }: LineD
         let response = new Blob();
         let fileName = '';
 
-        if (title === '표준데이터 증감 추이') {
+        if (title === '표준데이터 증감 추이' && upCodeId && startYear && endYear) {
             const csvResponse = await getStdVariationTrendCsv(upCodeId, startYear, endYear);
             response = csvResponse.blob;
             fileName = csvResponse.fileName;

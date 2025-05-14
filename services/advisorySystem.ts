@@ -233,6 +233,7 @@ import {
     UpdateExpertsCnsutRsltRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
+import { B } from '@fullcalendar/core/internal-common';
 
 interface BlobResponse {
     blob: Blob;
@@ -573,11 +574,21 @@ export const useApiAdvisorySystem = () => {
         return postData<GetCnsutResultRequestDTOResponse>(url, request);
     };
 
-    const postUpdateCompCnsutRslt = async (request: UpdateCompCnsutRsltRequestDTO, file?: File): Promise<any> => {
+    const postUpdateCompCnsutRslt = async (request: UpdateCompCnsutRsltRequestDTO, participantFiles?: File[], etcFiles?: File[]): Promise<any> => {
         const url = `/api/v1/cnsut/cms/consultations/update-comp-cnsut-rslt`;
-        const formData = createFormData(file ? file : null, request, "participantFiles");
         const emptyFile = new Blob([], { type: 'application/octet-stream' });
-        formData.append('etcFiles', emptyFile, 'empty-file');
+        const formData = createFormData(participantFiles ? participantFiles : null, request, "participantFiles");
+        if(etcFiles){
+            if(Array.isArray(etcFiles)) {
+                etcFiles.forEach(file => {
+                    formData.append('etcFiles', file);
+                });
+            } else {
+                formData.append('etcFiles', etcFiles);
+            }
+        }else{
+            formData.append('etcFiles', emptyFile, 'empty-file');
+        }
         
         return postData<any>(url, formData, 'multipart/form-data');
     };
@@ -644,6 +655,17 @@ export const useApiAdvisorySystem = () => {
     const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download-certification`;
         return postBlobData<BlobResponse>(url, request);
+    };
+
+    //  /api/v1/cms/files/download/{type}/{id} : common 파일 다운로드
+    const getDownloadCommonFile = async (type: string, id: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${id}`;
+        return getBlobFile<BlobResponse>(url);
+    };
+
+    const getPDFViewerCommonFile = async (type: string, id: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${id}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
     };
 
     const getDownloadCnsutCompanyFile = async (fileid: number): Promise<BlobResponse> => {
@@ -1697,6 +1719,8 @@ export const useApiAdvisorySystem = () => {
         postRestoreInterruptionCnsut,
         postUpdateCnsutApp,
         postUpdateCompCnsutRslt,
-        postUpdateExpertsCnsutRslt
+        postUpdateExpertsCnsutRslt,
+        getDownloadCommonFile,
+        getPDFViewerCommonFile
     };
 };

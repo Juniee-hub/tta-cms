@@ -14,6 +14,7 @@ import { removeHtmlTags } from '@/lib/utils';
 import { FormColor } from '@/components/common/color/form-color';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import { PreviewModal } from '@/components/common/modal/PreviewModal';
+import PDFViewerCommon from '../PDFController/PDFControllerCommon';
 
 export const FormLabel = 'font-medium shrink-0 md:pt-2';
 
@@ -119,6 +120,7 @@ interface FileAttachmentFormProps {
     placeholder?: string;
     accept?: string;
     oneFile?: boolean;
+    _type?: string;
 }
 
 interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
@@ -782,6 +784,7 @@ export const FormField = {
         placeholder = '선택된 파일이 없습니다.',
         accept = '*.*',
         oneFile = false,
+        _type,
         ...props
     }: FileAttachmentFormProps) => {
         const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -876,9 +879,12 @@ export const FormField = {
                                     <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                         {/* {getFileIcon(file.fileName || file.name || file.imageName)} */}
                                         <IconSelector filename={file.fileName || file.name || file.imageName} className="!mx-auto" height={16} width={16} />
-                                        <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
-                                            {file.fileName || file.name || file.imageName}
-                                        </span>
+                                        {_type&& (file.fileId || file.imageApi || file.mgnFileId) ? (
+                                            <PDFViewerCommon fileName={file.fileName || file.name || file.imageName} fileId={file.fileId || file.imageApi || file.mgnFileId} type={_type} />
+                                        ) : (
+                                            <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
+                                                {file.fileName || file.name || file.imageName}
+                                        </span>)}
                                         {!readOnly &&
                                             ((file.fileId || file.imageApi || file.mgnFileId) && handleSetFileDeleteIds ? (
                                                 <button

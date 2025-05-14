@@ -602,8 +602,8 @@ export const useApiPortals = () => {
     };
 
     // 표준구조모델 > 방문자 목적 엑셀 다운로드
-    const getPurposeCsv = async (type: string, date: string): Promise<CsvResponse> => {
-        const url = `/api/v1/strategy/cms/statistics/get-purpose-csv?type=${type}&date=${date}`;
+    const getPurposeCsv = async (type: string, startDate: string, endDate: string): Promise<CsvResponse> => {
+        const url = `/api/v1/strategy/cms/statistics/get-purpose-csv?type=${type}&startDate=${startDate}&endDate=${endDate}`;
         return getCSVData<CsvResponse>(url);
     };
 
@@ -614,26 +614,26 @@ export const useApiPortals = () => {
     };
 
     // 표준구조모델 > CMS 이용자 통계 엑셀 다운
-    const getUserActivityCsv = async (type: string, date: string): Promise<CsvResponse> => {
-        const url = `/api/v1/strategy/cms/statistics/get-user-activity-csv?type=${type}&date=${date}`;
+    const getUserActivityCsv = async (type: string, startDate: string, endDate: string): Promise<CsvResponse> => {
+        const url = `/api/v1/strategy/cms/statistics/get-user-activity-csv?type=${type}&startDate=${startDate}&endDate=${endDate}`;
         return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > 방문자 소속 조직 엑셀 다운
-    const getVisitorAffiliationCsv = async (type: string, date: string): Promise<CsvResponse> => {
-        const url = `/api/v1/strategy/cms/statistics/get-visitor-Affiliation-csv?type=${type}&date=${date}`;
+    const getVisitorAffiliationCsv = async (type: string, startDate: string, endDate: string): Promise<CsvResponse> => {
+        const url = `/api/v1/strategy/cms/statistics/get-visitor-Affiliation-csv?type=${type}&startDate=${startDate}&endDate=${endDate}`;
         return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > 인기 표준데이터 엑셀 다운
-    const getPopularityEntrysCsv = async (type: string, date: string): Promise<CsvResponse> => {
-        const url = `/api/v1/strategy/cms/statistics/get-popularity-entrys-csv?type=${type}&date=${date}`;
+    const getPopularityEntrysCsv = async (type: string, startDate: string, endDate: string): Promise<CsvResponse> => {
+        const url = `/api/v1/strategy/cms/statistics/get-popularity-entrys-csv?type=${type}&startDate=${startDate}&endDate=${endDate}`;
         return getCSVData<CsvResponse>(url);
     };
 
     // 표준구조모델 > 데이터 보고서 다운로드 엑셀 다운
-    const getDataReportCsv = async (type: string, date: string): Promise<CsvResponse> => {
-        const url = `/api/v1/strategy/cms/statistics/get-data-report-csv?type=${type}&date=${date}`;
+    const getDataReportCsv = async (type: string, startDate: string, endDate: string): Promise<CsvResponse> => {
+        const url = `/api/v1/strategy/cms/statistics/get-data-report-csv?type=${type}&startDate=${startDate}&endDate=${endDate}`;
         return getCSVData<CsvResponse>(url);
     };
 

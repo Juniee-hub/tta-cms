@@ -35,8 +35,8 @@ const Tab1TableStatistic: React.FC = () => {
     const fetchPopularityEntrysData = async () => {
         const request = {
             type: useType,
-            startDate: startDate.toISOString().split('T')[0].replace(/-/g, ''),
-            endDate: endDate.toISOString().split('T')[0].replace(/-/g, ''),
+            startDate: format(new Date(startDate), 'yyyy-MM-dd'),
+            endDate: format(new Date(endDate), 'yyyy-MM-dd'),
         };
 
         try {
@@ -188,7 +188,7 @@ const Tab1TableStatistic: React.FC = () => {
                     <DataTableWrapper columns={columns} data={StatisticData} paginationBool={false} />
 
                     <div className="mt-4 flex justify-center">
-                        <TableCsvDownloader title="인기표준데이터 조회" useType={useType} today={endDate.toISOString().split('T')[0].replace(/-/g, '')} />
+                        <TableCsvDownloader title="인기표준데이터 조회" useType={useType} startDate={format(new Date(startDate), 'yyyy-MM-dd')} endDate={format(new Date(endDate), 'yyyy-MM-dd')} />
                     </div>
                 </div>
             </div>

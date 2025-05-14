@@ -210,6 +210,7 @@ export interface UpdateVideoRequest {
     title: string; // Title of the video
     activeFlag: string; // "Y" or "N"
     url: string; // Video URL
+    pinnedFlag: string; // "Y" or "N"
 }
 
 export interface PublicationCategoryRequest {
