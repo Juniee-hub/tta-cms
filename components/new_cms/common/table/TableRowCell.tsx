@@ -42,7 +42,14 @@ const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
                 );
             //TODO: 추후 파일 다운로드 로직 필요
             case 'file':
-                return <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />;
+                return (
+                    <div className="flex justify-center gap-3">
+                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                    </div>
+                );
+            case 'color':
+                return <div className="size-4 place-self-center rounded-full" style={{ backgroundColor: data[key] }} />;
             default:
                 return data[key];
         }
