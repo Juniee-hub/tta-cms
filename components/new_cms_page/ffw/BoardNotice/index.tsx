@@ -39,7 +39,7 @@ const BoardNotice = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        router.push(`/board/notice?page=${pageNumber}`);
     };
 
     return (

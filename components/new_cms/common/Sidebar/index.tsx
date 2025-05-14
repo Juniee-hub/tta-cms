@@ -36,11 +36,16 @@ const menuData: MenuItem[] = [
     },
     {
         id: '6',
-        label: '기술분야 관리',
-        href: '/tech-fields',
+        label: '회의일정(국내)',
+        href: '/meeting',
     },
     {
         id: '7',
+        label: '기술분야 관리',
+        href: '/tech-field',
+    },
+    {
+        id: '8',
         label: '관리자 관리',
         href: '/admin-management',
     },

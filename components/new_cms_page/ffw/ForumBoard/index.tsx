@@ -49,7 +49,7 @@ const ForumBoard = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        router.push(`/forum/board?page=${pageNumber}`);
     };
 
     return (

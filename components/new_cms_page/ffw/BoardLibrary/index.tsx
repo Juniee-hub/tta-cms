@@ -39,7 +39,7 @@ const BoardLibrary = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        router.push(`/board/library?page=${pageNumber}`);
     };
 
     return (

@@ -16,7 +16,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
 
     return (
         <section className="mt-5 flex flex-[1_0_0] items-center justify-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
-            <div className="flex h-11 w-[1100px] items-center justify-center gap-[10px]">
+            <div className="flex h-11 items-center justify-center gap-[10px]">
                 <div className="flex h-11 w-[866px] items-center gap-[10px]">
                     <input
                         type="text"
