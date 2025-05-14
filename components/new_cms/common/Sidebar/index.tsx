@@ -1,0 +1,65 @@
+import Image from 'next/image';
+import Link from 'next/link';
+
+interface MenuItem {
+    id: string;
+    label: string;
+    href: string;
+    children?: MenuItem[];
+}
+
+const menuData: MenuItem[] = [
+    {
+        id: '1',
+        label: '포럼소식',
+        href: '/forum/news',
+    },
+    {
+        id: '2',
+        label: '포럼관리',
+        href: '/forum/board',
+    },
+    {
+        id: '3',
+        label: '게시판 관리-공지사항',
+        href: '/board/notice',
+    },
+    {
+        id: '4',
+        label: '게시판 관리-자료실',
+        href: '/board/library',
+    },
+    {
+        id: '5',
+        label: '게시판 관리-FAQ',
+        href: '/board/faq',
+    },
+    {
+        id: '6',
+        label: '기술분야 관리',
+        href: '/tech-fields',
+    },
+    {
+        id: '7',
+        label: '관리자 관리',
+        href: '/admin-management',
+    },
+];
+
+const Sidebar = () => {
+    return (
+        <aside className="flex h-screen w-[260px] flex-col gap-[34px] bg-[#052561] p-[24px_16px] text-white">
+            <section className="flex items-center gap-[3px]">
+                <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
+                <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
+            </section>
+            {menuData.map((menu) => (
+                <Link key={menu.id} href={menu.href} className="flex flex-col items-start gap-[14px] self-stretch">
+                    <span>{menu.label}</span>
+                </Link>
+            ))}
+        </aside>
+    );
+};
+
+export default Sidebar;
