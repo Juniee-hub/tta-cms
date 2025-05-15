@@ -16,6 +16,7 @@ const Input = ({ name, placeholder, value, className, disabled }: Props) => {
             placeholder={placeholder}
             className={cn(
                 'flex w-full items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 py-[10.5px] text-[15px] font-medium text-[#1E2124] focus:outline-none focus:ring-0',
+                disabled && 'bg-[#F4F5F6]',
                 className
             )}
             value={value}
