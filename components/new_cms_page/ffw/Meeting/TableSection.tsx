@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Button from '@/components/ui/new-cms/Button';
+import NewCmsIconCalendar from '@/components/icon/new_cms/icon-calendar';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
@@ -85,7 +85,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
-                <Button leftIcon={<Image src="/assets/newIcon/calendar.svg" alt="calendar" width={20} height={20} className="aspect-square" />} width="w-[164px]" fontWeight="bold">
+                <Button leftIcon={<NewCmsIconCalendar className="text-[#256EF4]" />} width="w-[164px]" fontWeight="bold">
                     캘린더로 보기
                 </Button>
             </div>

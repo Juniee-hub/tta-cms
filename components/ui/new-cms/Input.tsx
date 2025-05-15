@@ -1,0 +1,27 @@
+import { cn } from '@/lib/utils';
+
+interface Props {
+    name: string;
+    placeholder?: string;
+    value?: string;
+    className?: string;
+    disabled?: boolean;
+}
+
+const Input = ({ name, placeholder, value, className, disabled }: Props) => {
+    return (
+        <input
+            type="text"
+            name={name}
+            placeholder={placeholder}
+            className={cn(
+                'flex w-full items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 py-[10.5px] text-[15px] font-medium text-[#1E2124] focus:outline-none focus:ring-0',
+                className
+            )}
+            value={value}
+            disabled={disabled}
+        />
+    );
+};
+
+export default Input;
