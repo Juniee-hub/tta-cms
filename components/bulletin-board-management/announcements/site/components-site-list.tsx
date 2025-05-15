@@ -60,6 +60,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         processStatus: null,
         secretFlag: 'N' as 'Y' | 'N',
         potShowFlag: 'Y' as 'Y' | 'N',
+        pinnedFlag: 'N' as 'Y' | 'N',
         files: [],
         startDate: '',
         endDate: '',
@@ -180,6 +181,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             content: formData.content,
             faqClass: null,
             processStatus: null,
+            pinnedFlag: formData.pinnedFlag,
             // activeFlag: 'Y',
         };
 
@@ -209,6 +211,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             processStatus: formData.processStatus,
             secretFlag: formData.secretFlag as 'Y' | 'N',
             deleteFileId: deleteFileIds,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -370,6 +373,17 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum){
+                  return row.rowNum;
+                }else{
+                  return (
+                    <div className="flex items-center justify-center">
+                      <img src={"/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                    </div>
+                  )
+                }
+              },
         },
         {
             accessor: 'title',
@@ -566,6 +580,21 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 onChange={(value) => {
                                                     setValue('potShowFlag', value);
                                                     setFormData({ ...formData, potShowFlag: value });
+                                                }}
+                                                required={true}
+                                            />
+                                            
+                                            <FormField.Radio
+                                                label="상단고정"
+                                                name="pinnedFlag"
+                                                value={formData.pinnedFlag || 'N'}
+                                                options={[
+                                                    { label: '고정', value: 'Y' },
+                                                    { label: '미고정', value: 'N' },
+                                                ]}
+                                                onChange={(value) => {
+                                                    setValue('pinnedFlag', value);
+                                                    setFormData({ ...formData, pinnedFlag: value });
                                                 }}
                                                 required={true}
                                             />

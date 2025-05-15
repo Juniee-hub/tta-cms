@@ -267,6 +267,7 @@ export interface PublicationFile {
 }
 
 export interface Publication {
+    rowNum?: number;
     publicationId: number;
     mainSection: string;
     subSection: string;
@@ -403,6 +404,7 @@ export interface PublicationRequestDTO {
     writer: string;
     department: string;
     summary: string;
+    pinnedFlag: string;
 }
 
 export interface PublicationUpdateRequestDTO {
@@ -415,6 +417,7 @@ export interface PublicationUpdateRequestDTO {
     department: string;
     summary: string;
     deleteFileIds: number[];
+    pinnedFlag: string;
 }
 
 export interface PublicationDeleteRequestDTO {
@@ -548,6 +551,7 @@ export interface GetBoardsResponse {
 }
 
 export interface GetBoardsItem {
+    rowNum?: number;
     boardId: number;
     title: string;
     viewCount: number;

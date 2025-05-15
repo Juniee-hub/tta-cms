@@ -41,6 +41,12 @@ export const AnnouncementFormSchema = z.object({
         })
         .describe('표출 여부'),
 
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
+
     content: z
         .string({
             required_error: '내용을 입력해주세요',
@@ -74,6 +80,12 @@ export const AnnouncementUpdateFormSchema = z.object({
             required_error: '표출 여부를 선택해주세요',
         })
         .describe('표출 여부'),
+
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
 
     content: z
         .string({
@@ -118,6 +130,12 @@ export const FaqFormSchema = z.object({
         .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
         .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
         .describe('A 내용'),
+
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
 });
 
 //#endregion
@@ -150,6 +168,11 @@ export const FaqUpdateFormSchema = z.object({
         .describe('A 내용'),
     answerId: z.number().describe('answerId').optional(),
 
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
     // answerId: z.number()
     //     .min(1, { message: 'answerId는 1 이상이어야 합니다' })
     //     .max(9223372036854775807, { message: 'answerId는 9223372036854775807 이하만 가능합니다.' })
@@ -202,6 +225,12 @@ export const DataRoomFormSchema = z.object({
         .describe('내용'),
 
     files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
+
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
 });
 //#endregion
 
@@ -229,6 +258,12 @@ export const DataRoomUpdateFormSchema = z.object({
         .min(1, '파일 목록은 비어 있을 수 없습니다')
         .default([]),
     deleteFileId: z.string().optional().describe('삭제할 파일 ID'),
+
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
 });
 //#endregion
 

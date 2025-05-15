@@ -713,6 +713,7 @@ export interface CreateBoardRequest {
     faqClass: number | null;
     processStatus: number | null;
     potShowFlag: string;
+    pinnedFlag: string;
 }
 
 export interface UpdateBoardRequest {
@@ -725,6 +726,7 @@ export interface UpdateBoardRequest {
     processStatus: number;
     secretFlag: string;
     potShowFlag: string;
+    pinnedFlag: string;
     deleteFileId: number[];
 }
 
@@ -891,6 +893,7 @@ export interface CreateFaqRequest {
     answer: string; // FAQ answer
     faqClass: number; // FAQ answer
     potShowFlag: string; // FAQ potShowFlag
+    pinnedFlag: string; // FAQ pinnedFlag
 }
 
 export interface UpdateAnswerRequest {
@@ -906,6 +909,7 @@ export interface UpdateFaqRequest {
     answer: string; // Updated answer text
     faqClass: number; // Updated answer text
     potShowFlag: string; // Updated potShowFlag
+    pinnedFlag: string; // Updated pinnedFlag
 }
 
 export interface GetMenuRequest {

@@ -57,6 +57,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
         startDate: '',
         endDate: '',
         potShowFlag: 'Y',
+        pinnedFlag: 'N' as 'Y' | 'N',
     };
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -216,6 +217,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             answer: formData.answer,
             faqClass: formData.faqClass,
             potShowFlag: formData.potShowFlag,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -241,6 +243,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             faqClass: formData.faqClass,
             answerId: formData.answerId,
             potShowFlag: formData.potShowFlag,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -535,6 +538,22 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             }}
                                             required={true}
                                         />
+
+                                        {/* <FormField.Radio
+                                            label="상단고정"
+                                            name="pinnedFlag"
+                                            value={formData.pinnedFlag || 'N'}
+                                            options={[
+                                                { label: '고정', value: 'Y' },
+                                                { label: '미고정', value: 'N' },
+                                            ]}
+                                            onChange={(value) => {
+                                                setValue('pinnedFlag', value);
+                                                setFormData({ ...formData, pinnedFlag: value });
+                                            }}
+                                            required={true}
+
+                                        /> */}
 
                                         <FormField.TextArea
                                             label="Q 질문"

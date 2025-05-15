@@ -37,14 +37,14 @@ let fixedFilters = defaultFilters;
 const ComponentsStandardVideoList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    const defaultValue: UpdateVideoRequest = {
+    const defaultValue = {
         videoId: 1,
         title: '',
         videoType: '',
         publishedDate: new Date().toISOString(),
         activeFlag: 'Y',
         url: '',
-        pinnedFlag: 'N',
+        pinnedFlag: 'N' as 'Y' | 'N',
     };
 
     // show/hide
@@ -146,6 +146,7 @@ const ComponentsStandardVideoList = () => {
             title: formData.title,
             activeFlag: formData.activeFlag,
             url: formData.url,
+            pinnedFlag: formData.pinnedFlag as 'Y' | 'N'
         };
 
         try {
@@ -167,7 +168,7 @@ const ComponentsStandardVideoList = () => {
         setEditmode(false);
 
         const requestData: CreateVideoRequest = {
-            videoType: formData.videoType,
+            videoType: Number(formData.videoType),
             publishedDate: formData.publishedDate,
             title: formData.title,
             activeFlag: formData.activeFlag,
@@ -297,6 +298,17 @@ const ComponentsStandardVideoList = () => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum){
+                  return row.rowNum;
+                }else{
+                  return (
+                    <div className="flex items-center justify-center">
+                      <img src={"/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                    </div>
+                  )
+                }
+              },
         },
         {
             accessor: 'videoType',
@@ -449,7 +461,10 @@ const ComponentsStandardVideoList = () => {
                                                 ]}
                                                 value={formData.pinnedFlag as 'Y' | 'N'}
                                                 onChange={(value) => {
-                                                    handleRadioChange(value);
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        pinnedFlag: value,
+                                                    }));
                                                     setValue('pinnedFlag', value);
                                                 }}
                                                 error={errors.activeFlag?.message}

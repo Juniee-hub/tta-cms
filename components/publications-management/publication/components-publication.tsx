@@ -40,6 +40,7 @@ interface Params {
     writer: string;
     department: string;
     summary: string;
+    pinnedFlag: 'Y' | 'N';
 }
 
 interface Filters {
@@ -185,6 +186,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             writer: params.writer,
             department: params.department,
             summary: params.summary,
+            pinnedFlag: params.pinnedFlag,
         };
 
         try {
@@ -215,6 +217,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             department: params.department,
             summary: params.summary || '',
             deleteFileIds: deleteFileIds,
+            pinnedFlag: params.pinnedFlag,
         };
         
         try {
@@ -367,6 +370,17 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum){
+                  return row.rowNum;
+                }else{
+                  return (
+                    <div className="flex items-center justify-center">
+                      <img src={"/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                    </div>
+                  )
+                }
+              },
         },
         {
             accessor: 'category',
@@ -558,6 +572,20 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 error={errors.department?.message}
                                                 required={true}
                                                 maxLength={100}
+                                            />
+
+                                            <FormField.Radio
+                                                label="상단고정"
+                                                name="pinnedFlag"
+                                                value={params.pinnedFlag || 'N'}
+                                                options={[
+                                                    { label: '고정', value: 'Y' },
+                                                    { label: '미고정', value: 'N' },
+                                                ]}
+                                                onChange={(value) => {
+                                                    setParams((prev) => ({ ...prev, pinnedFlag: value }));
+                                                    setValue('pinnedFlag', value);
+                                                }}
                                             />
 
                                             <FormField.FileAttachmentForm

@@ -49,6 +49,12 @@ export const CreatePublicationSchema = z.object({
         required_error: "요약은 1300자 이하만 가능합니다"
     }).max(1300, '요약은 1300자 이하만 가능합니다').optional(),
 
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
+
     files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
 });
 
@@ -90,6 +96,12 @@ export const UpdatePublicationSchema = z.object({
         invalid_type_error: "요약은 1300자 이하만 가능합니다",
         required_error: "요약은 1300자 이하만 가능합니다"
     }).max(1300, '요약은 1300자 이하만 가능합니다').optional(),
+
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
 
     deleteFileIds: z.array(z.number()).optional(),
 
@@ -146,7 +158,11 @@ export const CreateCmsVideoSchema = z.object({
         .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
         .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),
 
-    pinnedFlag: z.string().regex(/^[YN]$/, '상단 고정은 Y 또는 N만 가능합니다'),
+    // pinnedFlag: z
+    //     .enum(['Y', 'N'], {
+    //         required_error: '상단고정 여부를 선택해주세요',
+    //     })
+    //     .describe('상단고정 여부'),
 });
 
 export const UpdateCmsVideoSchema = z.object({
@@ -177,7 +193,11 @@ export const UpdateCmsVideoSchema = z.object({
         .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
         .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),
 
-    pinnedFlag: z.string().regex(/^[YN]$/, '상단 고정은 Y 또는 N만 가능합니다'),
+    // pinnedFlag: z
+    //     .enum(['Y', 'N'], {
+    //         required_error: '상단고정 여부를 선택해주세요',
+    //     })
+    //     .describe('상단고정 여부'),
 });
 
 export type CreateCmsVideoType = z.infer<typeof CreateCmsVideoSchema>;
