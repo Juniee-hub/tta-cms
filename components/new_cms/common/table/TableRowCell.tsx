@@ -1,11 +1,12 @@
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 interface TableRowDataType {
     id: string | number;
     category?: string;
     organization?: string;
     title?: string;
-    status?: string;
+    state?: string;
     registerDate?: string;
     publishDate?: string;
 }
@@ -20,9 +21,11 @@ interface Props {
     isSelected?: boolean;
     onSelect?: (id: string | number) => void;
     columns: ColumnType[];
+    redirectUrl?: string;
 }
 
-const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
+const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) => {
+    const router = useRouter();
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -54,13 +57,30 @@ const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
                 return data[key];
         }
     };
+
+    const handleRedirect = () => {
+        if (redirectUrl) {
+            router.push(`${redirectUrl}`);
+        }
+    };
+
     return (
-        <tr>
-            {columns.map((column) => (
-                <td key={column.key} className={`${column.width} ${isCenter(column.width)} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}>
-                    {variantHandler(column.key)}
-                </td>
-            ))}
+        <tr onClick={handleRedirect}>
+            {columns.map((column) =>
+                column.key === 'checkbox' ? (
+                    <td
+                        key={column.key}
+                        className={`${column.width} ${isCenter(column.width)} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {variantHandler(column.key)}
+                    </td>
+                ) : (
+                    <td key={column.key} className={`${column.width} ${isCenter(column.width)} h-12 cursor-pointer items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}>
+                        {variantHandler(column.key)}
+                    </td>
+                )
+            )}
         </tr>
     );
 };
