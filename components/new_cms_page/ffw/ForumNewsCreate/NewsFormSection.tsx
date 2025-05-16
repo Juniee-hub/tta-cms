@@ -43,10 +43,10 @@ const FormSection = () => {
             </FormField>
 
             <FormField label="발행일" isFullWidth={false}>
-                <FormInputCalendar />
+                <FormInputCalendar name="publishDate" />
             </FormField>
             <FormField label="등록일" isFullWidth={false}>
-                <FormInputCalendar defaultValue={today} disabled />
+                <FormInputCalendar defaultValue={today} disabled name="registerDate" />
             </FormField>
 
             <FormField label="기구명" isRequired isFullWidth={false}>

@@ -13,11 +13,12 @@ interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     disabled?: boolean;
     className?: string;
     type?: ButtonType;
+    onClick?: (e: React.MouseEvent) => void;
 }
 
-const Button = ({ variant = 'default', width, leftIcon, onClose, className = '', disabled = false, children, fontWeight = 'normal', type = 'button', ...props }: Props) => {
+const Button = ({ variant = 'default', width, leftIcon, onClose, className = '', disabled = false, children, fontWeight = 'normal', type = 'button', onClick, ...props }: Props) => {
     return (
-        <button type={type} disabled={disabled} className={ButtonClass({ variant, fontWeight, width, className })} {...props}>
+        <button type={type} disabled={disabled} className={ButtonClass({ variant, fontWeight, width, className })} {...props} onClick={onClick}>
             {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}
             {children}
             {onClose && <span className="ml-4 flex-shrink-0 cursor-pointer">{<Cross1Icon onClick={onClose} />}</span>}

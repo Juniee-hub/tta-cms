@@ -6,10 +6,10 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 const mockData = [
     {
         id: '00',
-        category: '뉴스',
+        category: '행사',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -18,16 +18,16 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '대기',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
     {
         id: '02',
-        category: '뉴스',
+        category: '행사',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '완료',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -36,7 +36,7 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -45,7 +45,7 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -54,7 +54,7 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -63,7 +63,7 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -72,7 +72,7 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -81,7 +81,7 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -90,7 +90,7 @@ const mockData = [
         category: '뉴스',
         organization: '기구명',
         title: '제목을 입력해주세요.',
-        status: '숨김',
+        state: '숨김',
         registerDate: '2025-03-01',
         publishDate: '2025-03-01',
     },
@@ -101,7 +101,7 @@ const columns = [
     { key: 'category', label: '카테고리', width: 'w-[180px]' },
     { key: 'organization', label: '기구명', width: 'w-[180px]' },
     { key: 'title', label: '제목', width: 'w-full' },
-    { key: 'status', label: '상태', width: 'w-[180px]' },
+    { key: 'state', label: '상태', width: 'w-[180px]' },
     { key: 'registerDate', label: '등록일', width: 'w-[180px]' },
     { key: 'publishDate', label: '발행일', width: 'w-[180px]' },
 ];
@@ -135,7 +135,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} isSelected={selectedRows.includes(data.id)} onSelect={(id: string | number) => handleRowSelect(id.toString())} columns={columns} />
+                        <TableRowCell
+                            key={data.id}
+                            data={data}
+                            isSelected={selectedRows.includes(data.id)}
+                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            columns={columns}
+                            redirectUrl={`/forum/news/${data.id}?state=${data.state}&category=${data.category}`}
+                        />
                     ))}
                 </tbody>
             </table>
