@@ -7,16 +7,18 @@ import NewCmsIconCalendar from '@/components/icon/new_cms/icon-calendar';
 import { Korean } from 'flatpickr/dist/l10n/ko';
 
 interface Props {
+    name: string;
     defaultValue?: string;
     disabled?: boolean;
     width?: string;
 }
 
-const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full' }: Props) => {
+const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name }: Props) => {
     return (
         <div className={`${width} relative cursor-pointer`}>
             <Flatpickr
                 value={defaultValue}
+                name={name}
                 options={{
                     dateFormat: 'Y.m.d',
                     locale: Korean,

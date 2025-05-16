@@ -1,5 +1,7 @@
+import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
+
 const BottomSection = () => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
@@ -9,9 +11,9 @@ const BottomSection = () => {
                 </LinkButton>
             </div>
             <div className="flex gap-3">
-                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href="/forum/news/create">
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} type="submit">
                     등록
-                </LinkButton>
+                </Button>
             </div>
         </section>
     );

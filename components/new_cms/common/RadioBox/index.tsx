@@ -1,16 +1,16 @@
 interface Props {
     datas: string[];
     name: string;
-    checked?: boolean;
+    checkedValue?: string;
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const RadioBox = ({ datas, name, checked, onChange }: Props) => {
+const RadioBox = ({ datas, name, checkedValue, onChange }: Props) => {
     return (
         <div className="flex gap-20 p-[10px]">
             {datas.map((data) => (
                 <label key={data} className="flex cursor-pointer items-center gap-3 font-normal">
-                    <input type="radio" value={data} name={name} className="size-5" checked={checked} onChange={onChange} />
+                    <input type="radio" value={data} name={name} className="size-5" checked={checkedValue === data} onChange={onChange} />
                     <p>{data}</p>
                 </label>
             ))}
