@@ -158,6 +158,13 @@ export interface UpdateContentRequest {
     content: string; // Rich text content to update
 }
 
+export interface UpdateContent2Request {
+    contentType: number;
+    content: string; // Rich text content to update
+    contentId: number;
+    contentTypeName: string;
+}
+
 export interface DeleteContentVersionRequest {
     contentId: number;
 }

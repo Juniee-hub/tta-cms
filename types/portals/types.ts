@@ -224,6 +224,39 @@ export interface ContentVersion {
     creator: string; // Name of the creator
 }
 
+export interface GetContentsRequest {
+    contentType: number;
+    page: number;
+    size: number;
+}
+
+export interface GetContent {
+    contentId: number;
+    contentName: string;
+    contentType: number;
+    contentTypeName: string;
+    createdDate: string;
+    creator: string;
+    creatorNm: string;
+    rowNum: number;
+    updatedDate: string;
+    updater: string;
+    updaterNm: string;
+}
+
+export interface GetContentsResponse {
+    content: GetContent[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
 export interface PrivacyPolicy {
     privacyPolicyId: number;
     siteCodeId: number;

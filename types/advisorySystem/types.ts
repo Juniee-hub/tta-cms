@@ -1030,6 +1030,7 @@ export interface GetNoticesResponse extends PageableResponse {
 }
 
 export interface Notices {
+    rowNum: number;
     boardId: number;
     title: string;
     creator: string;
@@ -1037,6 +1038,7 @@ export interface Notices {
     createdDate: string;
     updatedDate: string;
     potShowFlag: string;
+    pinnedFlag: 'Y' | 'N';
 }
 
 export interface GetNoticeResponse {
@@ -1049,6 +1051,7 @@ export interface GetNoticeResponse {
     updatedDate: string;
     fileInfoResDTOs: File[];
     potShowFlag: string;
+    pinnedFlag: 'Y' | 'N';
 }
 
 // 정보관리 - 자료실

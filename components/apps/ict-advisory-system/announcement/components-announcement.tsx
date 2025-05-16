@@ -40,6 +40,7 @@ const defaultFormData: GetNoticeResponse & UpdateNoticeRequestDTO & CreateNotice
     deleteFileIds: [],
     showFlag: 'Y',
     potShowFlag: 'Y',
+    pinnedFlag: 'N' as 'Y' | 'N'
 };
 
 const defaultFilter = {
@@ -84,6 +85,16 @@ const AnnouncementListTable = () => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum === null) {
+                    return (
+                        <div className="flex items-center justify-center">
+                            <img src={"/assets/pin.svg"} alt="pinned" className="w-4 h-4" />
+                        </div>
+                    );
+                }
+                return row.rowNum;
+            },
         },
         {
             accessor: 'title',
@@ -227,6 +238,7 @@ const AnnouncementListTable = () => {
             title: formData.title,
             content: formData.content,
             showFlag: formData.showFlag,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -254,6 +266,7 @@ const AnnouncementListTable = () => {
             content: formData.content,
             deleteFileIds: deleteFileIds,
             potShowFlag: formData.showFlag,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -429,6 +442,19 @@ const AnnouncementListTable = () => {
                                                     value={formData.showFlag as 'Y' | 'N'}
                                                     onChange={(value) => setFormData((prev) => ({ ...prev, showFlag: value }))}
                                                     error={errors.showFlag?.message}
+                                                    required
+                                                />
+
+                                                <FormField.Radio
+                                                    label="상단고정"
+                                                    name="pinnedFlag"
+                                                    options={[
+                                                        { label: '고정', value: 'Y' },
+                                                        { label: '미고정', value: 'N' },
+                                                    ]}
+                                                    value={formData.pinnedFlag as 'Y' | 'N'}
+                                                    onChange={(value) => setFormData((prev) => ({ ...prev, pinnedFlag: value }))}
+                                                    error={errors.pinnedFlag?.message}
                                                     required
                                                 />
 

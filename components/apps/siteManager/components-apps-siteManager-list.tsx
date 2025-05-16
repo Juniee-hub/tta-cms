@@ -11,15 +11,16 @@ import HeaderPreview from '@/components/layouts/headerPreview';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { UpdateCmsContentSchema, UpdateCmsContentType } from '@/types/apps/siteManager/schema';
-import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/types';
+import { ContentCode, ContentDetail, ContentVersion, GetContent } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import LoadingDialog from '@/components/common/form/Loading';
+import { format } from 'date-fns';
 
 const menuTabs = [
     {
@@ -81,11 +82,17 @@ const SiteManagerListTable = () => {
     const [isLoadModalOpen, setIsLoadModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
-    const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail, postDeleteContent } = useApiPortals();
+    const [contentPage, setContentPage] = useState<number>(0);
+    const [contentPageTotal, setContentPageTotal] = useState<number>(0);
+    const [contentPageList, setContentPageList] = useState<GetContent[]>([]);
+    const [resetKey, setResetKey] = useState<number>(0);
+
+    const { postGetContentCodes, postGetContentCurrent, postUpdateContent,
+         postContentVersions, postContentDetail, postDeleteContent, postGetContents,getContent ,deleteContent} = useApiPortals();
 
     const [contentType, setContentType] = useState<number>(0);
 
-    const { handleSubmit, setValue, formState: { errors } } = useForm<UpdateCmsContentType>({
+    const { handleSubmit, setValue, formState: { errors }, reset } = useForm<UpdateCmsContentType>({
         resolver: zodResolver(UpdateCmsContentSchema),
         defaultValues: defaultValue,
         mode: 'onSubmit',
@@ -105,6 +112,21 @@ const SiteManagerListTable = () => {
         fetchContentCodes();
     }, []);
 
+    useEffect(() => {
+        searchContentPage();
+    }, [contentPage]);
+
+    const searchContentPage = useCallback(async () => {
+        try {
+            const response = await postGetContents({ contentType:31, page: contentPage, size: 10 });
+            // console.log(response);
+            setContentPageList(response.content);
+            setContentPageTotal(response.totalElements);
+        } catch (error) {
+            console.log('Error GetContent:', error);
+        }
+    }, [contentPage]);
+
     const onOpenDetailContent = async (contentType: number) => {
         setContentType(contentType);
         try {
@@ -112,6 +134,10 @@ const SiteManagerListTable = () => {
             setFormData(response);
             setValue('contentType', response.contentType);
             setValue('content', response.content);
+            if(contentType === 31) {
+                searchContentPage();
+                setResetKey((prevKey) => prevKey + 1);
+            } 
         } catch (error) {
             console.log('Error GetContent:', error);
         }
@@ -127,15 +153,24 @@ const SiteManagerListTable = () => {
 
     };
 
-    const onOpenDetailContentVersion = async (contentId: number) => {
+    const onOpenDetailContentVersion = useCallback(async (contentId: number) => {
         try {
-            const response = await postContentDetail({ contentId });
-            setContentDetail(response);
+            if(contentType === 31) {
+                const response = await getContent({ contentId });
+                setFormData(response);
+                reset(response);
+                setResetKey((prevKey) => prevKey + 1);
+
+            } else {
+                const response = await postContentDetail({ contentId });
+                setContentDetail(response);
+                setPastVersionLoadModal(true);
+
+            }
         } catch (error) {
             console.log('Error GetContentDetail:', error);
         }
-        setPastVersionLoadModal(true);
-    };
+    }, [contentType]);
 
     const handleDeleteContentVersion = async () => {
         setIsDeleteModalOpen(false);
@@ -146,7 +181,16 @@ const SiteManagerListTable = () => {
         }
 
         try {
-            await postDeleteContent(request);
+            if(contentType === 31) {
+                await deleteContent(request).then(() => {
+                    toast({
+                        title: '개인정보 처리방침 컨텐츠를 삭제했습니다.',
+                    });
+                    onOpenDetailContent(31);
+                });
+            } else {
+                await postDeleteContent(request);
+            }
             const response = await postContentVersions({ contentType });
             setContentVersions(response);
         } catch (error) {
@@ -206,13 +250,14 @@ const SiteManagerListTable = () => {
                 content: formData.content,
             });
             toast({
-                title: 'Update content Success',
+                title: '컨텐츠를 수정했습니다.',
             });
+            onOpenDetailContent(formData.contentType);
         } catch (error) {
             console.log('Error UpdateContent:', error);
         }
-        handleCloseSiteManageModal();
-        fetchContentCodes();
+        // handleCloseSiteManageModal();
+        // fetchContentCodes();
         setIsLoading(false);
     };
 
@@ -315,6 +360,55 @@ const SiteManagerListTable = () => {
         },
     ] as DataTableColumn<ContentVersion>[];
 
+
+    const content_columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'contentTypeName',
+            title: '컨텐츠명',
+            width: 150,
+            textAlign: 'center',
+            
+        },
+        {
+            accessor: 'creatorNm',
+            title: '작성자명',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '생성일자',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => format(row.createdDate, 'yyyy-MM-dd')
+        },
+        {
+            accessor: 'select',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (record: ContentVersion) => (
+                <div className="flex h-full items-center justify-center gap-2">
+                    <DeleteFormButton 
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedContentVersionId(record.contentId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                        className="tta-btn tta-btn--sm tta-btn-delete" 
+                    />
+                    <EditButton text="불러오기" onClick={() => onOpenDetailContentVersion(record.contentId)} className="tta-btn tta-btn--sm tta-btn-secondary" />
+                </div>
+            ),
+        },
+
+    ] as DataTableColumn<GetContent>[];
     return (
         <>
             <div className="panel mt-0">
@@ -353,11 +447,20 @@ const SiteManagerListTable = () => {
                                         <ModalCloseButton handleCloseModal={handleCloseSiteManageModal} />
                                         <ModalTitle title={`${formData.contentTypeName} 컨텐츠 관리`}/>
 
-                                        <form onSubmit={onSubmit}>
+                                        <form onSubmit={onSubmit} key={resetKey}>
                                             {formData.contentType > 0 && (
                                                 <>
                                                     {/* <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} /> */}
-                                                    <FormField.Input label="컨텐츠명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
+                                                    <FormField.Input label="컨텐츠명" name="contentTypeName" value={formData.contentTypeName} 
+                                                    required={contentType === 31}
+                                                    readOnly={contentType !== 31} count={false}
+                                                    onChange={(e) => {
+                                                        if(contentType === 31) {
+                                                            setFormData({ ...formData, contentTypeName: e.target.value });
+                                                            setValue('contentTypeName', e.target.value);
+                                                        }
+                                                    }}
+                                                    />
 
                                                     <FormField.Input label="작성자명" name="creatorNm" value={formData.creatorNm} readOnly count={false} />
 
@@ -391,12 +494,30 @@ const SiteManagerListTable = () => {
 
                                         <hr className="mb-4 my-4 border-t border-gray-300" />
 
-                                        <ModalTitle title='이전버전 불러오기'/>
-                                        <DataTableWrapper
-                                            data={contentVersions}
-                                            columns={version_columns}
-                                            paginationBool={false}
-                                        />
+                                        {contentType!==31 ? (
+                                            <>
+                                                <ModalTitle title='이전버전 불러오기'/>
+                                                <DataTableWrapper
+                                                    data={contentVersions}
+                                                    columns={version_columns}
+                                                    paginationBool={false}
+                                                />
+                                            </>
+                                        ):(
+                                            <>
+                                                <ModalTitle title='게시판 목록'/>
+                                                <DataTableWrapper
+                                                    data={contentPageList}
+                                                    columns={content_columns}
+                                                    onPageChange={(page) => {
+                                                        setContentPage(Math.max(page-1, 0));
+                                                    }}
+                                                    totalRecords={contentPageTotal}
+                                                    page={contentPage+1}
+                                                    pageSize={10}
+                                                />
+                                            </>
+                                        )}
 
                                     </Dialog.Panel>
                                 </Transition.Child>
