@@ -3,6 +3,7 @@ import IconLockDots from '@/components/icon/icon-lock-dots';
 import IconMail from '@/components/icon/icon-mail';
 import { useToast } from '@/hooks/use-toast';
 import { useApiAuth } from '@/services/auth';
+import { encryptWithRSA } from '@/utils/encryption';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { setCookie } from 'nookies';
@@ -31,7 +32,7 @@ const ComponentsAuthLoginForm = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const response = await postLogin({ loginId: credentials.username, password: credentials.password });
+        const response = await postLogin({ loginId: await encryptWithRSA(credentials.username), password: await encryptWithRSA(credentials.password) });
         resetSidebarState();
         if (response.isSuccess === 'Y') {
             setLoginError('');
