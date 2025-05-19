@@ -751,6 +751,11 @@ export const useApiPortals = () => {
         return postData<CMSMenuAuthItem[]>('/api/v1/cms/menus/auth/get-cms-menus', params);
     };
 
+    // /api/v1/cms/menus/auth/get-family-sites
+    const postGetFamilySites = async (params: {}): Promise<CMSMenuAuthItem[]> => {
+        return postData<CMSMenuAuthItem[]>('/api/v1/cms/menus/auth/get-family-sites', params);
+    };
+
     const postCreateMenuAuth = async (params: CreateMenuAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/create-menu', params);
     };
@@ -1040,6 +1045,7 @@ export const useApiPortals = () => {
         postRefreshToken,
         postGetContents,
         getContent,
-        deleteContent
+        deleteContent,
+        postGetFamilySites
     };
 };

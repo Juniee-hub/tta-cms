@@ -59,14 +59,17 @@ const defaultCreateFormData = {
 type ActiveFlagType = 'Y' | 'N';
 
 export default function TreeMenu() {
-    const { postGetCmsMenusAuth, postGetUserMenusAuth, postCreateMenuAuth, postUpdateMenuAuth, postUpdateMenuDisplayOrderAuth, postGetMenuContent, postDeleteMenuAuth } = useApiPortals();
+    const { postGetCmsMenusAuth, postGetUserMenusAuth, postCreateMenuAuth, postUpdateMenuAuth, postUpdateMenuDisplayOrderAuth, postGetMenuContent, postDeleteMenuAuth , postGetFamilySites} = useApiPortals();
 
     const [cmsMenuDataOriginal, setCmsMenuDataOriginal] = useState<CMS_Menu[]>([]);
     const [userMenuDataOriginal, setUserMenuDataOriginal] = useState<User_Menu[]>([]);
+    const [familyMenuDataOriginal,setFamilyMenuDataOriginal] = useState<CMS_Menu[]>([]);
     const [cmsMenuData, setCmsMenuData] = useState<CMS_Menu[]>([]);
     const [userMenuData, setUserMenuData] = useState<User_Menu[]>([]);
     const [cmsMenuTreeData, setCmsMenuTreeData] = useState<CMS_Menu[]>([]);
     const [userMenuTreeData, setUserMenuTreeData] = useState<User_Menu[]>([]);
+    const [familyMenuData, setFamilyMenuData] = useState<CMS_Menu[]>([]);
+    const [familyTreeData, setFamilyTreeData] = useState<CMS_Menu[]>([]);
 
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
     const [selectedMenu, setSelectedMenu] = useState<Menu | null>(null);
@@ -210,6 +213,11 @@ export default function TreeMenu() {
             // console.log(cmsTreeStructure);
             setCmsMenuTreeData(cmsTreeStructure);
 
+            const familyResponse = await postGetFamilySites({});
+            setFamilyMenuData(familyResponse)
+            const familyTreeStructure = buildCmsMenuTreeStructure(familyResponse);
+            setFamilyTreeData(familyTreeStructure)
+
             // User 메뉴 데이터 가져오기
             const userResponse = await postGetUserMenusAuth({});
 
@@ -219,6 +227,7 @@ export default function TreeMenu() {
 
             setCmsMenuDataOriginal(cmsResponse)
             setUserMenuDataOriginal(userResponse)
+            setFamilyMenuDataOriginal(familyResponse)
 
             // 최초 로드 시에만 모든 메뉴를 닫힌 상태로 초기화
             if (Object.keys(openSections).length === 0) {
@@ -402,13 +411,18 @@ export default function TreeMenu() {
         // User 메뉴에서 찾기
         const targetUser = userMenuData.find((m) => m.menuId === menuItem.id);
 
+        // Family 메뉴에서 찾기
+        const targetFamily = familyMenuData.find((m)=>m.menuId == menuItem.id);
+
         // CMS 메뉴 또는 User 메뉴 중 하나라도 찾으면 실행
-        const menu = targetCMS || targetUser;
+        const menu = targetCMS || targetUser || targetFamily;
         if (!menu) return;
 
         try {
             // `cmsMenuData` 또는 `userMenuData`에서 같은 부모를 가진 형제 메뉴 찾기
-            let siblings = targetCMS ? cmsMenuData.filter((m) => m.upMenuId === menu.upMenuId) : userMenuData.filter((m) => m.upMenuId === menu.upMenuId);
+            let siblings = targetCMS ? cmsMenuData.filter((m) => m.upMenuId === menu.upMenuId) : 
+            targetFamily?  familyMenuData.filter((m) => m.upMenuId === menu.upMenuId) : 
+            userMenuData.filter((m) => m.upMenuId === menu.upMenuId);
 
             if (siblings.length <= 1) {
                 return;
@@ -471,8 +485,11 @@ export default function TreeMenu() {
         // User 메뉴에서 찾기
         const targetUser = userMenuData.find((menu) => menu.menuId === _item.id);
 
+        // Family 메뉴에서 찾기
+        const targetFamily = familyMenuData.find((menu) => menu.menuId === _item.id);
+
         // CMS 메뉴 또는 User 메뉴 중 하나라도 찾으면 handleSelectMenu 실행
-        const targetMenu = targetCMS || targetUser;
+        const targetMenu = targetCMS || targetUser || targetFamily;
 
         if (targetMenu) {
             handleSelectMenu(targetMenu);
@@ -486,7 +503,7 @@ export default function TreeMenu() {
         const mappedMenuData = cmsMenuTreeData.map(menuItemMapper);
 
         return (
-            <div className="mb-2">
+            <div className="">
                 {mappedMenuData.map((item) => (
                     <MenuList
                         key={item.id}
@@ -610,6 +627,17 @@ export default function TreeMenu() {
         );
     };
 
+    const renderFamilyMenu = () => {
+        const mappedMenuData = familyTreeData.map(menuItemMapper);
+        return (
+            <>
+                {mappedMenuData.map((item) => (
+                    <MenuList key={item.id} item={item} menuData={mappedMenuData} isLineTitle={false} isMainListBackground={true} isUpDownButton={true} handleOnclick={handleOnclick} handleUpdateDisplayOrder={handleUpdateDisplayOrder} isAllOpen={isAllOpen} selectedMenuId={selectedMenuId} verticalViews={[]} isLastChild={false} />
+                ))}
+            </>
+        );
+    }
+
     // const renderUserMenuOld = (menus: User_Menu[]) =>
     //     menus.map((menu) => (
     //         <li key={menu.menuId} className="">
@@ -690,7 +718,7 @@ export default function TreeMenu() {
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
 
-                        <div className="h-full overflow-y-auto">
+                        <div className="h-full overflow-y-auto flex flex-col gap-2">
                             {/* CMS 메뉴 */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul> */}
                             <ul className="list-none overflow-hidden text-sm">{renderCmsMenu()}</ul>
@@ -698,6 +726,8 @@ export default function TreeMenu() {
                             {/* <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2> */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu(userMenuTreeData)}</ul> */}
                             <ul className="list-none overflow-hidden text-sm">{renderUserMenu()}</ul>
+
+                            <ul className="list-none overflow-hidden text-sm">{renderFamilyMenu()}</ul>
                         </div>
                     </div>
 
