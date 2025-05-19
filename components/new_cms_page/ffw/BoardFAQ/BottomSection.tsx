@@ -1,4 +1,5 @@
 import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
 import Pagination from '@/components/new_cms/common/Pagination';
 import { PlusIcon } from '@radix-ui/react-icons';
 
@@ -21,9 +22,9 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
             <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
             <div className="flex gap-3">
                 <Button width="w-[120px]" className="border-none" />
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />}>
+                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href="/board/faq/create">
                     등록
-                </Button>
+                </LinkButton>
             </div>
         </section>
     );
