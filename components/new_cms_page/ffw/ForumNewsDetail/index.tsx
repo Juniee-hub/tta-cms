@@ -5,7 +5,7 @@ import FormSection from './FormSection';
 import BottomSection from './BottomSection';
 import { useSearchParams } from 'next/navigation';
 
-const ForumNewsCreate = () => {
+const ForumNewsDetail = () => {
     const searchParams = useSearchParams();
     const state = searchParams?.get('state');
     const category = searchParams?.get('category');
@@ -21,4 +21,4 @@ const ForumNewsCreate = () => {
     );
 };
 
-export default ForumNewsCreate;
+export default ForumNewsDetail;

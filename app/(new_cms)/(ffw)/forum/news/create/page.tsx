@@ -1,7 +1,7 @@
-import ForumNewsCreate from '@/components/new_cms_page/ffw/ForumNewsCreate';
+import ForumNewsDetail from '@/components/new_cms_page/ffw/ForumNewsDetail';
 
 const Page = () => {
-    return <ForumNewsCreate />;
+    return <ForumNewsDetail />;
 };
 
 export default Page;
