@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
-import RadioBox from '@/components/new_cms/common/RadioBox';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import SearchDropdown from '@/components/new_cms/common/dropdown/SearchDropdown';
