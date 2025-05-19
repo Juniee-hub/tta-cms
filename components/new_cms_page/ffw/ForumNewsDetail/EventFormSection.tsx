@@ -11,14 +11,12 @@ import TranslateButton from '@/components/new_cms/common/TranslateButton';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import FormFile from '@/components/new_cms/common/form/FormFile';
 import CheckBox from '@/components/new_cms/common/CheckBox';
+import { ORG_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 
 interface DropdwonType {
     tech: string;
     org: string;
 }
-
-const TECH_DROPDOWN_ITEMS = ['전체', 'SW_AI', '디바이스', '미래통신-전파', '방송-컨텐츠', '블록체인-융합', '차세대보안'];
-const ORG_DROPDOWN_ITEMS = ['기구명', '기구명1', '기구명2', '기구명3'];
 
 const EventFormSection = () => {
     const [dropdownState, setDropdownState] = useState<DropdwonType>({

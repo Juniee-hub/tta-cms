@@ -1,9 +1,6 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
-
-const SCOPE_DROPDOWN_ITEMS = ['전체', '국내포럼', '국외포럼'];
-const TECH_DROPDOWN_ITEMS = ['전체', 'SW_AI', '디바이스', '미래통신-전파', '방송-컨텐츠', '블록체인-융합', '차세대보안'];
-const COUNT_DROPDOWN_ITEMS = ['10', '20', '50', '100'];
+import { SCOPE_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS, COUNT_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 
 interface Props {
     searchState: SearchType;

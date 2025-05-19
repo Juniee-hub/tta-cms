@@ -1,7 +1,6 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
-
-const COUNT_DROPDOWN_ITEMS = ['10', '20', '50', '100'];
+import { COUNT_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 
 interface Props {
     searchState: SearchType;
