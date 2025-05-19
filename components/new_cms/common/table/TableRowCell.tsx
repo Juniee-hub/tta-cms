@@ -48,7 +48,6 @@ const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) =
                 return (
                     <div className="flex justify-center gap-3">
                         <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
-                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
                     </div>
                 );
             case 'color':

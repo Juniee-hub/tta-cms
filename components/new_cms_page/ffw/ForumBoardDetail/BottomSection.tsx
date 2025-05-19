@@ -51,7 +51,7 @@ const BottomSection = ({ state }: Props) => {
             return;
         }
 
-        // TODO: 취소, 숨김 취소, 숨김 등 submit 이 아닌 이벤트 처리 ( api 연동 )
+        // TODO: 삭제 등 submit 이 아닌 이벤트 처리 ( api 연동 )
         onRedirect();
     };
 

@@ -24,7 +24,9 @@ const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name }: P
                     locale: Korean,
                     clickOpens: disabled ? false : true,
                 }}
-                className={`${disabled ? 'cursor-default bg-[#F4F5F6]' : 'cursor-pointer'} h-11 w-full rounded-[5px] border border-[#CDD1D0] px-5 text-[#1E2124] focus:outline-none focus:ring-0`}
+                className={`${
+                    disabled ? 'cursor-default bg-[#F4F5F6] text-[#6D7882]' : 'cursor-pointer'
+                } h-11 w-full rounded-[5px] border border-[#CDD1D0] px-5 text-[#1E2124] focus:outline-none focus:ring-0`}
             />
             <div className="absolute right-5 top-1/2 -translate-y-1/2">
                 <NewCmsIconCalendar className="text-[#58616A]" />
