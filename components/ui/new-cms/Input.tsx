@@ -6,9 +6,10 @@ interface Props {
     value?: string;
     className?: string;
     disabled?: boolean;
+    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const Input = ({ name, placeholder, value, className, disabled }: Props) => {
+const Input = ({ name, placeholder, value, className, disabled, onChange }: Props) => {
     return (
         <input
             type="text"
@@ -21,6 +22,7 @@ const Input = ({ name, placeholder, value, className, disabled }: Props) => {
             )}
             value={value}
             disabled={disabled}
+            onChange={onChange}
         />
     );
 };
