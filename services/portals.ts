@@ -81,6 +81,7 @@ import {
     PublicationCategoryRequest,
     UserCreateRequest,
     GetUserNotTTAStaffRequest,
+    UpdateContent2Request,
 } from '@/types/parameters';
 import {
     Answer,
@@ -354,9 +355,18 @@ export const useApiPortals = () => {
     const url = `/api/v1/portal/cms/contents/board/delete-content`;
     return postData<any>(url, data);
    };
-//    const postUpdateContent = async (data: UpdateContentRequest): Promise<any> => {
-//     return postData<any>('/api/v1/portal/cms/contents/board/update-content', data);
-//    };
+
+//    /api/v1/portal/cms/contents/board/update-content
+
+   const updateContent = async (data: UpdateContent2Request): Promise<any> => {
+    const url = `/api/v1/portal/cms/contents/board/update-content`;
+    return postData<any>(url, {
+        contentType: data.contentType,
+        content: data.content,
+        contentId: data.contentId,
+        contentName: data.contentTypeName
+    });
+   };
 
 
 
@@ -1046,6 +1056,7 @@ export const useApiPortals = () => {
         postGetContents,
         getContent,
         deleteContent,
-        postGetFamilySites
+        postGetFamilySites,
+        updateContent
     };
 };

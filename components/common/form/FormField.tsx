@@ -315,7 +315,8 @@ export const FormField = {
             }
         }, [isEditorReady, setValue]);
 
-        const handleOpenPreview = () => {
+        const handleOpenPreview = (event: React.MouseEvent<HTMLButtonElement>) => {
+            event.preventDefault();
             if (isEditorReady) {
                 try {
                     const content = (window as any).DEXT5.getBodyValue(editorConfig.id) || '';
