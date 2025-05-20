@@ -6,11 +6,12 @@ import { useState, useMemo } from 'react';
 interface Props {
     label: string;
     items: string[];
+    width?: string;
     currentValue: string;
     onChangeValue: (value: string) => void;
 }
 
-const SearchDropdown = ({ label, items, currentValue, onChangeValue }: Props) => {
+const SearchDropdown = ({ label, items, currentValue, onChangeValue, width }: Props) => {
     const [searchValue, setSearchValue] = useState('');
 
     const filteredItems = useMemo(() => {
@@ -19,7 +20,11 @@ const SearchDropdown = ({ label, items, currentValue, onChangeValue }: Props) =>
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger className="flex flex-[1_0_0] items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0">
+            <DropdownMenuTrigger
+                className={`${
+                    width ? width : 'flex-[1_0_0]'
+                } flex items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0`}
+            >
                 {label}
                 <ChevronDownIcon className="ml-2 h-5 w-5 text-black" />
             </DropdownMenuTrigger>

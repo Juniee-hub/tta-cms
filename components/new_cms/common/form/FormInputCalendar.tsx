@@ -11,9 +11,10 @@ interface Props {
     defaultValue?: string;
     disabled?: boolean;
     width?: string;
+    onChange?: (value: Date) => void;
 }
 
-const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name }: Props) => {
+const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name, onChange }: Props) => {
     return (
         <div className={`${width} relative cursor-pointer`}>
             <Flatpickr
@@ -23,6 +24,9 @@ const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name }: P
                     dateFormat: 'Y.m.d',
                     locale: Korean,
                     clickOpens: disabled ? false : true,
+                    onChange: (date) => {
+                        onChange?.(date[0]);
+                    },
                 }}
                 className={`${
                     disabled ? 'cursor-default bg-[#F4F5F6] text-[#6D7882]' : 'cursor-pointer'

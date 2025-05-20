@@ -6,12 +6,17 @@ interface Props {
     items: string[];
     currentValue: string;
     onChangeValue: (value: string) => void;
+    width?: string;
 }
 
-const Dropdown = ({ label, items, currentValue, onChangeValue }: Props) => {
+const Dropdown = ({ label, items, currentValue, onChangeValue, width }: Props) => {
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger className="flex flex-[1_0_0] items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0">
+            <DropdownMenuTrigger
+                className={`${
+                    width ? width : 'flex-[1_0_0]'
+                } flex items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0`}
+            >
                 {label}
                 <ChevronDownIcon className="ml-2 h-5 w-5 text-black" />
             </DropdownMenuTrigger>
