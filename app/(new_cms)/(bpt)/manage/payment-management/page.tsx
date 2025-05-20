@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import ManagePaymentManagement from '@/components/new_cms_page/bpt/ManagePaymentManagement';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <ManagePaymentManagement />;
 };
 
 export default Page;

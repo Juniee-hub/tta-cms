@@ -15,16 +15,16 @@ interface ColumnType {
     key: string;
     label: string;
     width: string;
+    className?: string;
 }
 interface Props {
     data: TableRowDataType;
     isSelected?: boolean;
     onSelect?: (id: string | number) => void;
     columns: ColumnType[];
-    className?: string;
 }
 
-const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => {
+const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -45,7 +45,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => 
             case 'link':
                 return (
                     <Link href="/manage/list-of-application/application" className="w-[auto]">
-                        <p className="text-center text-[15px] font-normal leading-[10%] text-[#0b50d0] underline">{data[key]}</p>
+                        <p className=" text-[15px] font-normal leading-[10%] text-[#0b50d0] underline">{data[key]}</p>
                     </Link>
                 );
             //TODO: 추후 파일 다운로드 로직 필요
@@ -58,7 +58,10 @@ const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => 
     return (
         <tr>
             {columns.map((column) => (
-                <td key={column.key} className={`${className} ${column.width} ${isCenter(column.width)} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}>
+                <td
+                    key={column.key}
+                    className={`${column.className ? column.className : isCenter(column.width)} ${column.width} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
+                >
                     {variantHandler(column.key)}
                 </td>
             ))}
