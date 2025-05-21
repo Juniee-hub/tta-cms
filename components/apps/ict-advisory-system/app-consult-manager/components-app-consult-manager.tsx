@@ -2298,6 +2298,7 @@ const AppConsultManagerListTable = () => {
                                                             handleSetFileDeleteIds={handleSetFileDeleteIds}
                                                             onlyOneFile={true}
                                                             minWidth="min-w-[7.5rem]"
+                                                            _type='cnsut'
                                                         />
 
                                                         <div className="mt-6 mb-10 flex items-center justify-end gap-2">

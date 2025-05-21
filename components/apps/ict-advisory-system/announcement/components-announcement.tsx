@@ -483,6 +483,7 @@ const AnnouncementListTable = () => {
                                                     accept="*.*"
                                                     register={register}
                                                     setValue={setValue}
+                                                    _type='board'
                                                 />
 
                                                 <div className="mt-4 flex items-center justify-end gap-2">

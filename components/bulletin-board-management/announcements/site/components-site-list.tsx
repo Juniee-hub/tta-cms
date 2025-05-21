@@ -621,6 +621,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
                                                 readOnly={siteCodeId !== 2}
+                                                _type='board'
                                                 // error={errors.files?.message}
                                                 // required={true}
                                             />

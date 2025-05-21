@@ -602,6 +602,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 }}
                                                 error={errors.files?.message}
                                                 required={true}
+                                                _type='pub'
                                             />
 
                                             <FormField.TextArea

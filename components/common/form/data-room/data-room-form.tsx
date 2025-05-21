@@ -227,6 +227,7 @@ const DataRoomForm = ({
                                         error={errors.files?.message}
                                         required={siteCodeId === 2 || !readOnly}
                                         readOnly={readOnly}
+                                        _type='board'
                                     />
 
                                     {siteCodeId === 4 && (
@@ -239,6 +240,7 @@ const DataRoomForm = ({
                                             setActiveDeleteFile={setActiveDeleteFile}
                                             handleSetFileDeleteIds={handleSetFileDeleteIds}
                                             // required={!ForOnlyPotShowFlag}
+                                            
                                         />
                                     )}
 

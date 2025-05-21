@@ -308,6 +308,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
+        console.log(data, 'data');
         // updateWebEditorContent();
 
         if (isEdit) {
