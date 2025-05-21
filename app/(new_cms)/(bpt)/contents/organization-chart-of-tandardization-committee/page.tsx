@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import ContentsOrganizationChartOfTandardizationCommittee from '@/components/new_cms_page/bpt/ContentsOrganizationChartOfTandardizationCommittee';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <ContentsOrganizationChartOfTandardizationCommittee />;
 };
 
 export default Page;

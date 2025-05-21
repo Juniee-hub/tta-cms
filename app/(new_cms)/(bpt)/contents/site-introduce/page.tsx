@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import ContentsSiteIntroduce from '@/components/new_cms_page/bpt/ContentsSiteIntroduce';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <ContentsSiteIntroduce />;
 };
 
 export default Page;

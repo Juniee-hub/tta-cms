@@ -14,7 +14,7 @@ export interface SearchType {
 
 const ManageQualificationManagementCooperation = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        range: `유효회원 `,
+        range: `유효회원`,
     });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
@@ -48,7 +48,7 @@ const ManageQualificationManagementCooperation = () => {
             <TabSection activeTab={activeTab} setActiveTab={setActiveTab} />
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <BottomSection searchState={searchState} currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );
 };

@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import PersonalInformationInquiryHistory from '@/components/new_cms_page/bpt/PersonalInformationInquiryHistory';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <PersonalInformationInquiryHistory />;
 };
 
 export default Page;

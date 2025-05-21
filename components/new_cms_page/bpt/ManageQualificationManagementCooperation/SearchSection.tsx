@@ -1,3 +1,4 @@
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 
@@ -10,8 +11,20 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+    const router = useRouter();
+    const pathname = usePathname();
+
+    console.log(searchState);
+
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== '전체' ? currentValue : label}`;
+    };
+
+    const handleSearch = (value?: string) => {
+        const params = new URLSearchParams();
+        params.set('filter', value ?? searchState.range); // value가 없으면 현재 state 사용
+        router.push(`${pathname}?${params.toString()}`);
+        onSubmit();
     };
 
     return (
@@ -24,13 +37,16 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
 
                     <div className="flex h-[44px] w-[346px] items-center gap-2.5">
                         <Dropdown
-                            label={labelHandler('전체 회원사', searchState.range)}
+                            label={labelHandler('전체', searchState.range)}
                             items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
                             currentValue={searchState.range}
-                            onChangeValue={(value) => onSearchChange('range', value)}
+                            onChangeValue={(value) => {
+                                onSearchChange('range', value);
+                                handleSearch(value);
+                            }}
                         />
 
-                        <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
+                        <button onClick={() => handleSearch()} className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white">
                             검색
                         </button>
                     </div>

@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import MailTemplateManagement from '@/components/new_cms_page/bpt/MailTemplateManagement';
 
-const Page = () => {
-    return <BoardFAQ />;
+const page = () => {
+    return <MailTemplateManagement />;
 };
 
-export default Page;
+export default page;

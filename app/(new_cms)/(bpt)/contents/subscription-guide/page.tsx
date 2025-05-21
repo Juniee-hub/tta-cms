@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import ContentsSubscriptionGuide from '@/components/new_cms_page/bpt/ContentsSubscriptionGuide';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <ContentsSubscriptionGuide />;
 };
 
 export default Page;
