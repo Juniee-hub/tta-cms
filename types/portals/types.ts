@@ -314,6 +314,7 @@ export interface Publication {
     writer: string;
     summary: string;
     files: []; // Array of file IDs
+    htmlDirPath: string;
 }
 
 export interface PublicationsResponse {
@@ -438,6 +439,7 @@ export interface PublicationRequestDTO {
     department: string;
     summary: string;
     pinnedFlag: string;
+    htmlDirPath: string;
 }
 
 export interface PublicationUpdateRequestDTO {
@@ -451,6 +453,7 @@ export interface PublicationUpdateRequestDTO {
     summary: string;
     deleteFileIds: number[];
     pinnedFlag: string;
+    htmlDirPath: string;
 }
 
 export interface PublicationDeleteRequestDTO {

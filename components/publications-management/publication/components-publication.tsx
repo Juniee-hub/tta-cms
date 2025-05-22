@@ -16,12 +16,13 @@ import { SelectFilter } from '@/components/common/search/select-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
-import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import { CreateFormButton, ListFormButton, PreviewButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteButton, EditButton, SecondaryButton } from '@/components/common/datatable/button';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
+import { HtmlPackageViewer } from './HtmlPackageViewer';
 
 interface Category {
     accessor: string;
@@ -96,6 +97,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deletecPubId, setDeletecPubId] = useState<number | null>(null);
+    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState<boolean>(false);
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -187,6 +189,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             department: params.department,
             summary: params.summary,
             pinnedFlag: params.pinnedFlag,
+            htmlDirPath: params.htmlDirPath,
         };
 
         try {
@@ -218,6 +221,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             summary: params.summary || '',
             deleteFileIds: deleteFileIds,
             pinnedFlag: params.pinnedFlag,
+            htmlDirPath: params.htmlDirPath,
         };
         
         try {
@@ -281,9 +285,10 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 publicationId: response.publicationId,
                 categoryNm: categoryNm,
                 category: category,
+                htmlDirPath: response.htmlDirPath,
             }));
 
-            console.log(filteredResponse, 'filteredResponse');
+            // console.log(filteredResponse, 'filteredResponse');
 
             reset({...filteredResponse, category: category, files: response.files, year: response.year || null});
             
@@ -588,6 +593,45 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 }}
                                             />
 
+                                            <div className="flex items-center gap-2 ">
+                                            <FormField.Input
+                                                className='flex-1'
+                                                label="HTML 패키지 경로"
+                                                id="htmlDirPath"
+                                                value={params.htmlDirPath || ''}
+                                                onChange={(e) => {
+
+                                                    console.log(e.target.value, 'e.target.value');
+                                                    const value = e.target.value;
+                                                    const regex = /^\/[a-zA-Z0-9_-]+$/;                                                    
+                                                    if (!regex.test(value)) {
+                                                        toast({
+                                                            title: 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다.',
+                                                        });
+
+                                                        return false;
+                                                    }
+
+                                                    handleInputChange(e);
+                                                    setValue('htmlDirPath', e.target.value);
+                                                }}
+                                                error={errors.htmlDirPath?.message}
+                                                required={true}
+                                                maxLength={300}
+                                            />
+                                            <button
+                                                type="button"
+                                                className='tta-btn tta-btn--md tta-btn-secondary mb-10'
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    setIsPreviewModalOpen(true);
+                                                }}
+                                                
+                                            >
+                                                HTML 패키지 미리보기
+                                            </button>
+                                            </div>
+
                                             <FormField.FileAttachmentForm
                                                 files={files}
                                                 setFiles={(newFiles) => {
@@ -641,6 +685,13 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                     </div>
                 </Dialog>
             </Transition>
+
+            {/* HTML 패키지 미리보기 모달 */}
+            <HtmlPackageViewer
+                open={isPreviewModalOpen}
+                onOpenChange={(open) => setIsPreviewModalOpen(open)}
+                htmlDirPath={"http://std.tta.or.kr/publications/guides-cases/html"+params.htmlDirPath}
+            />
 
             {/* 등록 확인 모달 */}
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePublication} type="create" />

@@ -56,6 +56,9 @@ export const CreatePublicationSchema = z.object({
         .describe('상단고정 여부'),
 
     files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
+
+    htmlDirPath: z.string().regex(/^\/[a-zA-Z0-9_-]+$/, 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다')
+        .max(100, 'HTML 패키지 경로는 100자 이하만 가능합니다'),
 });
 
 export const UpdatePublicationSchema = z.object({
@@ -109,6 +112,9 @@ export const UpdatePublicationSchema = z.object({
         .array(z.union([fileInstanceSchema, storedFileSchema]))
         .min(1, '파일 목록은 비어 있을 수 없습니다')
         .default([]),
+
+    htmlDirPath: z.string().regex(/^\/[a-zA-Z0-9_-]+$/, 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다')
+        .max(100, 'HTML 패키지 경로는 100자 이하만 가능합니다'),
 });
 
 export const DeletePublicationSchema = z.object({
