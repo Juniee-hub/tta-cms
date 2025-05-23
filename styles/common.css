@@ -209,7 +209,7 @@
     }
 
     .tta-radio--disabled {
-        @apply relative block select-none pl-7 text-body-md font-normal cursor-not-allowed;
+        @apply relative block cursor-not-allowed select-none pl-7 text-body-md font-normal;
     }
 
     /* Hide the browser's default radio button */
@@ -283,4 +283,16 @@
         min-width: 150px !important;
         @apply z-auto w-full text-body-sm md:w-auto md:text-body-md;
     }
+}
+
+/* editor */
+
+#editor1 {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#dext_frame_holdereditor1 {
+    width: 100% !important;
+    height: 100% !important;
 }

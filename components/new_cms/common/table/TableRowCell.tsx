@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 interface TableRowDataType {
     id: string | number;
@@ -14,6 +15,7 @@ interface ColumnType {
     key: string;
     label: string;
     width: string;
+    className?: string;
 }
 interface Props {
     data: TableRowDataType;
@@ -40,6 +42,12 @@ const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
                         }}
                     />
                 );
+            case 'link':
+                return (
+                    <Link href="/manage/list-of-application/application" className="w-[auto]">
+                        <p className=" text-[15px] font-normal leading-[10%] text-[#0b50d0] underline">{data[key]}</p>
+                    </Link>
+                );
             //TODO: 추후 파일 다운로드 로직 필요
             case 'file':
                 return <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />;
@@ -50,7 +58,10 @@ const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
     return (
         <tr>
             {columns.map((column) => (
-                <td key={column.key} className={`${column.width} ${isCenter(column.width)} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}>
+                <td
+                    key={column.key}
+                    className={`${column.className ? column.className : isCenter(column.width)} ${column.width} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
+                >
                     {variantHandler(column.key)}
                 </td>
             ))}

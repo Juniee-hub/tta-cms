@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import Reference from '@/components/new_cms_page/bpt/Reference';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <Reference />;
 };
 
 export default Page;

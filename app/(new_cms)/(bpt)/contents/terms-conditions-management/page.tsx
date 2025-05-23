@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import ContentsTermsConditionsManagement from '@/components/new_cms_page/bpt/ContentsTermsConditionsManagement';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <ContentsTermsConditionsManagement />;
 };
 
 export default Page;

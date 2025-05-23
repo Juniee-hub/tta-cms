@@ -1,7 +1,7 @@
-import BoardFAQ from '@/components/new_cms_page/ffw/BoardFAQ';
+import MailShipmentHistory from '@/components/new_cms_page/bpt/MailShipmentHistory';
 
 const Page = () => {
-    return <BoardFAQ />;
+    return <MailShipmentHistory />;
 };
 
 export default Page;

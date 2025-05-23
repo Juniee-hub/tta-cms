@@ -37,7 +37,7 @@
         "clsx": "^2.1.1",
         "date-fns": "^4.1.0",
         "dayjs": "^1.11.13",
-        "dext5editor-react": "^1.0.11",
+        "dext5editor-react": "^1.0.15",
         "eslint": "8.32.0",
         "eslint-config-next": "13.1.2",
         "i18next": "^22.4.10",
