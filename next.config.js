@@ -21,18 +21,15 @@ const nextConfig = {
                 protocol: 'https', // YouTube 이미지 URL은 HTTPS만 사용
                 hostname: 'img.youtube.com',
                 pathname: '/vi/**', // YouTube 썸네일 경로
-            },    
+            },
             {
-                protocol: url.protocol.replace(":", ""),  // 'http' or 'https'
-                hostname: url.hostname,                     // e.g., '211.253.241.175'
-                port: url.port,                             // e.g., '8090'
+                protocol: url.protocol.replace(':', ''), // 'http' or 'https'
+                hostname: url.hostname, // e.g., '211.253.241.175'
+                port: url.port, // e.g., '8090'
                 pathname: '/api/v1/portal/cms/banners/file/**',
             },
         ],
-        domains: [
-            '211.253.241.175',
-            'img.youtube.com'
-        ],
+        domains: ['211.253.241.175', 'img.youtube.com'],
     },
 };
 
