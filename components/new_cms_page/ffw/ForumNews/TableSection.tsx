@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
@@ -119,9 +119,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
-                <Button leftIcon={<Image src="/assets/newIcon/viewChart.svg" alt="viewChart" width={20} height={20} className="aspect-square" />} width="w-[164px]" fontWeight="bold">
+                <LinkButton
+                    leftIcon={<Image src="/assets/newIcon/viewChart.svg" alt="viewChart" width={20} height={20} className="aspect-square" />}
+                    width="w-[164px]"
+                    fontWeight="bold"
+                    href="/forum/news/statistical"
+                >
                     조회수 통계 보기
-                </Button>
+                </LinkButton>
             </div>
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
