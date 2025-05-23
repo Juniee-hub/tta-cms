@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 interface TableRowDataType {
     id: string | number;
+    link?: { data: string; link: string };
     category?: string;
     organization?: string;
     title?: string;
@@ -22,9 +23,10 @@ interface Props {
     isSelected?: boolean;
     onSelect?: (id: string | number) => void;
     columns: ColumnType[];
+    className?: string;
 }
 
-const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
+const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -44,9 +46,16 @@ const TableRow = ({ data, isSelected, onSelect, columns }: Props) => {
                 );
             case 'link':
                 return (
-                    <Link href="/manage/list-of-application/application" className="w-[auto]">
-                        <p className=" text-[15px] font-normal leading-[10%] text-[#0b50d0] underline">{data[key]}</p>
+                    <Link href={data[key]?.link as string} className="w-[auto]">
+                        <p className=" text-[15px] font-normal leading-[10%] text-[#0b50d0] underline">{data[key]?.data}</p>
                     </Link>
+                );
+            case 'event':
+                return (
+                    <p onClick={data[key]?.event} className="cursor-pointer">
+                        <span className="text-center text-[15px] font-bold text-[#0b50d0] underline">{data[key]?.data}</span>
+                        <span className="text-center text-[15px] text-[#1e2124]">{data[key]?.text}</span>
+                    </p>
                 );
             //TODO: 추후 파일 다운로드 로직 필요
             case 'file':

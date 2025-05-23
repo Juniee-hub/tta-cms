@@ -218,7 +218,7 @@ const TableSection = () => {
                 </div>
             </div>
             {isModalOpen && (
-                <Modal onClose={onCloseModal}>
+                <Modal width="w-[1268px]" onClose={onCloseModal} title={'메일발송'}>
                     <EmailModal />
                 </Modal>
             )}
