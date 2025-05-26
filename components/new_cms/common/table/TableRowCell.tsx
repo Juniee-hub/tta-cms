@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 interface TableRowDataType {
     id: string | number;
@@ -25,6 +27,11 @@ interface Props {
 }
 
 const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) => {
+    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: data.id });
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
     const router = useRouter();
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
@@ -52,6 +59,13 @@ const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) =
                 );
             case 'color':
                 return <div className="size-4 place-self-center rounded-full" style={{ backgroundColor: data[key] }} />;
+            case 'dragId':
+                return (
+                    <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
+                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="cursor-pointer place-self-center" />
+                        {data['id']}
+                    </div>
+                );
             default:
                 return data[key];
         }
@@ -64,7 +78,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) =
     };
 
     return (
-        <tr onClick={handleRedirect}>
+        <tr onClick={handleRedirect} ref={setNodeRef} style={style}>
             {columns.map((column) =>
                 column.key === 'checkbox' ? (
                     <td
@@ -75,7 +89,12 @@ const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) =
                         {variantHandler(column.key)}
                     </td>
                 ) : (
-                    <td key={column.key} className={`${column.width} ${isCenter(column.width)} h-12 cursor-pointer items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}>
+                    <td
+                        key={column.key}
+                        className={`${column.width} ${isCenter(column.width)} ${
+                            column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
+                        } h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
+                    >
                         {variantHandler(column.key)}
                     </td>
                 )

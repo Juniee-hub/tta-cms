@@ -7,6 +7,69 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 
+const mockData = [
+    {
+        id: '00',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '01',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '02',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '03',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '04',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '05',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '06',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '07',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '08',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+    {
+        id: '09',
+        field: '분야',
+        title: '포럼명',
+        representativeRole: '대표역할',
+    },
+];
+
 export interface SearchType {
     scope: string;
     tech: string;
@@ -38,12 +101,13 @@ const ForumBoard = () => {
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
+    const [items, setItems] = useState(mockData);
 
     const handleRowSelect = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
+    // TODO: 검색 기능 추가 시 사용
     const onSubmit = () => {
         //console.log(searchState);
     };
@@ -52,12 +116,17 @@ const ForumBoard = () => {
         router.push(`/forum/board?page=${pageNumber}`);
     };
 
+    //TODO: 정렬된 items api 저장 필요
+    const onSortSave = () => {
+        alert('정렬이 변경되었습니다.');
+    };
+
     return (
         <>
             <Title>포럼 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} items={items} changeItems={setItems} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} onSortSave={onSortSave} />
         </>
     );
 };
