@@ -18,7 +18,7 @@ const Dropdown = ({ label, items, currentValue, onChangeValue, width }: Props) =
                 } flex items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0`}
             >
                 {label}
-                <ChevronDownIcon className="ml-2 h-5 w-5 text-black" />
+                <ChevronDownIcon className="ml-2 size-5 text-black" />
             </DropdownMenuTrigger>
             <DropdownMenuContent className="max-h-[245px] min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto bg-white">
                 {items.map((item) => (

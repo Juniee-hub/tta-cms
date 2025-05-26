@@ -6,6 +6,70 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import CalendarSection from './CalendarSection';
+
+const mockData = [
+    {
+        id: '00',
+        title: '회의명',
+        date: '2025.05.23 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '01',
+        title: '회의명',
+        date: '2025.05.23 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '02',
+        title: '회의명',
+        date: '2025.05.23 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '03',
+        title: '회의명',
+        date: '2025.05.26 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '04',
+        title: '회의명',
+        date: '2025.05.27 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '05',
+        title: '회의명',
+        date: '2025.05.28 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '06',
+        title: '회의명',
+        date: '2025.06.02 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '07',
+        title: '회의명',
+        date: '2025.06.02 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '08',
+        title: '회의명',
+        date: '2025.06.02 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+    {
+        id: '09',
+        title: '회의명',
+        date: '2025.06.02 05:00 ~ 18:00',
+        place: '회의장소 명',
+    },
+];
 
 export interface SearchType {
     count: string;
@@ -27,10 +91,15 @@ const Meeting = () => {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
+    const [isCalendarView, setIsCalendarView] = useState(false);
     const router = useRouter();
 
     const handleRowSelect = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
+    };
+
+    const handleCalendarView = () => {
+        setIsCalendarView((prev) => !prev);
     };
 
     // TODO: 추후 검색 기능 추가 시 사용
@@ -46,8 +115,17 @@ const Meeting = () => {
         <>
             <Title>회의일정(국내)</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            {isCalendarView ? (
+                <>
+                    <CalendarSection totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} />
+                    <BottomSection />
+                </>
+            ) : (
+                <>
+                    <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} />
+                    <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+                </>
+            )}
         </>
     );
 };

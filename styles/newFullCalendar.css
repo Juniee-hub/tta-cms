@@ -1,0 +1,106 @@
+.new-full-calendar {
+    --fc-event-bg-color: #fff;
+    --fc-event-border-color: #fff;
+    --fc-event-text-color: #000000;
+    --fc-today-bg-color: #f2f5f7;
+}
+
+.new-full-calendar .fc-scrollgrid {
+    border: none;
+}
+
+.new-full-calendar .fc-scrollgrid::after {
+    content: '';
+    position: absolute;
+    top: 40px;
+    right: 0;
+    width: 1px;
+    height: 94.5%;
+    background-color: #ddd;
+    pointer-events: none;
+}
+
+.new-full-calendar .fc-col-header-cell {
+    background-color: #fff;
+    border-bottom: 4px solid #000000 !important;
+    border-right: 0;
+}
+
+.new-full-calendar .fc-theme-standard th {
+    border: none;
+    padding: 0 !important;
+}
+
+.new-full-calendar .fc-theme-standard td {
+    box-sizing: border-box;
+    border-left: 1px solid #ddd;
+}
+
+.new-full-calendar .fc-theme-standard td:last-child {
+    border-right: none;
+}
+
+.new-full-calendar .fc-day-sat,
+.new-full-calendar .fc-day-sun {
+    color: #e8e8e8 !important;
+}
+
+.new-full-calendar .fc-daygrid-day-top {
+    flex-direction: row;
+}
+
+.new-full-calendar .fc-daygrid-day {
+    font-weight: 700;
+    position: relative;
+    height: 170px;
+}
+
+.new-full-calendar .fc-header-toolbar > .fc-toolbar-chunk:nth-of-type(3) {
+    display: flex;
+}
+
+.new-full-calendar .fc-header-toolbar > .fc-toolbar-chunk:nth-of-type(3) .fc-button-group .fc-today-button {
+    border: none;
+    box-shadow: none;
+    background-color: #fff;
+}
+
+.new-full-calendar .fc-header-toolbar > .fc-toolbar-chunk:nth-of-type(3) .fc-button-group .fc-prev-button,
+.new-full-calendar .fc-header-toolbar > .fc-toolbar-chunk:nth-of-type(3) .fc-next-button {
+    background-color: #fff;
+    color: #000;
+    border: none;
+    font-size: 15px;
+}
+
+.new-full-calendar .fc-daygrid-day-events .fc-event-main {
+    padding-top: 10px;
+    cursor: pointer;
+}
+
+.new-full-calendar .fc-event-end,
+.new-full-calendar .fc-daygrid-event,
+.new-full-calendar .fc-daygrid-block-event,
+.new-full-calendar .fc-h-event::after {
+    background-color: #fff;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.new-full-calendar .fc-daygrid-event {
+    min-height: 20px;
+}
+
+.new-full-calendar .fc-daygrid-day-events {
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+.new-full-calendar .fc-event-title-container {
+    padding-left: 6px;
+}
+
+.new-full-calendar .fc-event-time {
+    display: none;
+}
