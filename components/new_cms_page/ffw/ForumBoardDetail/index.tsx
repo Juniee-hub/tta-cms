@@ -12,7 +12,7 @@ const ForumBoardDetail = () => {
     //TODO: id에 따른 데이터 불러온 후 데이터 전달
     return (
         <>
-            <Title>포럼 관리 등록</Title>
+            <Title>{createState === 'create' ? '포럼 관리 등록' : '포럼 관리'}</Title>
             <FormSection>
                 <BottomSection state={createState} />
             </FormSection>
