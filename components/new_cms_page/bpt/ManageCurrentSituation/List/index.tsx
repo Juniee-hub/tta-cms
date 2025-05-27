@@ -13,7 +13,7 @@ export interface SearchType {
     year: string;
 }
 
-const ManageCurrentSituationTemporary = () => {
+const ManageCurrentSituationList = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         range: `전체 회원사`,
         year: `YYYY년`,
@@ -54,4 +54,4 @@ const ManageCurrentSituationTemporary = () => {
     );
 };
 
-export default ManageCurrentSituationTemporary;
+export default ManageCurrentSituationList;

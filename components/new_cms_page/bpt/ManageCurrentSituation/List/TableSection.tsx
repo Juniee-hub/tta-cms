@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = {
     id: '00',
-    name: '(주)삼성전자',
+    link: { data: '(주)삼성전자', link: '/manage/current-situation/detail' },
     url: 'https:tta.or.kr/tta/index.do',
     representative: '홍길동',
     liaisonPractitioner: '고길동',
@@ -17,17 +17,17 @@ const mockData = {
 };
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'name', label: '업체명', width: 'w-full' },
-    { key: 'url', label: '경로', width: 'w-full' },
-    { key: 'representative', label: '대표자', width: 'w-full' },
-    { key: 'liaisonPractitioner', label: '연락실무자', width: 'w-full' },
-    { key: 'phone', label: '전화번호', width: 'w-full' },
-    { key: 'email', label: 'E-mail', width: 'w-full' },
-    { key: 'participationClassification', label: '참가구분', width: 'w-full' },
-    { key: 'companyClassification', label: '업체구분', width: 'w-full' },
-    { key: 'accountNumber', label: '구좌수', width: 'w-full' },
-    { key: 'datePaymentMembershipFees', label: '회비납입일', width: 'w-full' },
-    { key: 'termOfValidity', label: '유효기간', width: 'w-full' },
+    { key: 'link', label: '업체명', width: 'w-full', className: 'text-center' },
+    { key: 'url', label: '경로', width: 'w-full', className: 'text-center' },
+    { key: 'representative', label: '대표자', width: 'w-full', className: 'text-center' },
+    { key: 'liaisonPractitioner', label: '연락실무자', width: 'w-full', className: 'text-center' },
+    { key: 'phone', label: '전화번호', width: 'w-full', className: 'text-center' },
+    { key: 'email', label: 'E-mail', width: 'w-full', className: 'text-center' },
+    { key: 'participationClassification', label: '참가구분', width: 'w-full', className: 'text-center' },
+    { key: 'companyClassification', label: '업체구분', width: 'w-full', className: 'text-center' },
+    { key: 'accountNumber', label: '구좌수', width: 'w-full', className: 'text-center' },
+    { key: 'datePaymentMembershipFees', label: '회비납입일', width: 'w-full', className: 'text-center' },
+    { key: 'termOfValidity', label: '유효기간', width: 'w-full', className: 'text-center' },
 ];
 
 interface Props {
@@ -53,7 +53,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     {Array.from({ length: 10 }, () => ({ ...mockData })).map((data) => (
                         <TableRowCell
                             key={data.id}
-                            className="wrap-break-word whitespace-normal break-words text-center"
+                            className="text-center break-words whitespace-normal wrap-break-word"
                             data={data}
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}

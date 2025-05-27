@@ -1,129 +1,228 @@
-import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
-import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import TableTitle from '@/components/new_cms/bpt/table/tableA/TableTitle';
+import ButtonA from '@/components/new_cms/bpt/button/ButtonA';
+import TableHeaderCell from '@/components/new_cms/bpt/table/tableA/TableHeaderCell';
+import TableRowCell from '@/components/new_cms/bpt/table/tableA/TableRowCell';
+import Modal from '@/components/new_cms/bpt/modal';
+import EmailModal from '@/components/new_cms/bpt/modal/EmailModal';
 
-const mockData = [
+const mockDataParticipationData = [
     {
-        id: '00',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
+        title: '정회원',
+        values: [
+            { label: '완납', value: 10 },
+            { label: '미납', value: 0 },
+            { label: '계', value: 0 },
+        ],
     },
     {
-        id: '01',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
+        title: '준회원',
+        values: [
+            { label: '완납', value: 10 },
+            { label: '미납', value: 0 },
+            { label: '계', value: 0 },
+        ],
     },
     {
-        id: '02',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
+        title: '협력회원',
+        values: [
+            { label: '완납', value: 10 },
+            { label: '미납', value: 0 },
+            { label: '계', value: 0 },
+        ],
     },
     {
-        id: '03',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '04',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '05',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '06',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '07',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '08',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '09',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
+        title: '계',
+        values: [
+            { label: '완납', value: 10 },
+            { label: '미납', value: 0 },
+            { label: '계', value: 0 },
+        ],
     },
 ];
-const columns = [
-    { key: 'checkbox', label: '', width: 'w-[60px]' },
-    { key: 'id', label: 'No.', width: 'w-[100px]' },
-    { key: 'title', label: '제목', width: 'w-full' },
-    { key: 'user', label: '회원구분', width: 'w-[160px]' },
-    { key: 'file', label: '첨부파일', width: 'w-[100px]' },
-    { key: 'registerDate', label: '등록일', width: 'w-[200px]' },
-    { key: 'viewCount', label: '조회수', width: 'w-[160px]' },
+const mockDataCompanyClassification = [
+    {
+        title: `통신사업자`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `일반업체`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `협회 및 조합`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `연구소`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `방송사`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `외국업체`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `기타`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `계`,
+        values: [{ label: `계`, value: 0 }],
+    },
+];
+const mockDataActivityStatus = [
+    {
+        title: `납입유예`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `투표권 상실`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `자격 정지`,
+        values: [{ label: `계`, value: 0 }],
+    },
+    {
+        title: `계`,
+        values: [{ label: `계`, value: 0 }],
+    },
 ];
 
-interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
-    totalCount: number;
-}
+const TableSection = () => {
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+    const onOpenModal = () => {
+        console.log(`openModal`);
+        setIsModalOpen(true);
+    };
+
+    const onCloseModal = () => {
+        setIsModalOpen(false);
+    };
+
+    const router = useRouter();
+    const onMoveList = () => {
+        router.push('/manage/current-situation/list');
+    };
+
     return (
-        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
-            <div className="flex items-end justify-between self-stretch text-[15px]">
-                <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
-                </h3>
-            </div>
-            <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
-                    <tr>
-                        {columns.map((column) => (
-                            <TableHeaderCell key={column.key} width={column.width}>
-                                {column.label}
-                            </TableHeaderCell>
+        <>
+            <div>
+                <div>
+                    <TableTitle title="참가 구분별">
+                        {/* TODO: 추후 엑셀 저장 기능 추가  */}
+                        <ButtonA text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
+                    </TableTitle>
+                    <div className="flex items-center gap-3.5 self-stretch">
+                        {mockDataParticipationData.map((row) => (
+                            <table key={row.title} className="w-full table-fixed">
+                                <thead>
+                                    <tr>
+                                        <TableHeaderCell width="w-[384.5px]" colSpan={3}>
+                                            {row.title}
+                                        </TableHeaderCell>
+                                    </tr>
+                                    <tr className="border-b border-l border-[#e6e8ea]">
+                                        {row.values.map((cell) => (
+                                            <TableRowCell key={cell.label} width="w-[128px]" type="text" text={cell.label} />
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className=" border-l border-[#e6e8ea]">
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={idx} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
+                                        ))}
+                                    </tr>
+                                    <tr className=" border-l border-[#e6e8ea]">
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={idx} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                        ))}
+                                    </tr>
+                                </tbody>
+                            </table>
                         ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} isSelected={selectedRows.includes(data.id)} onSelect={(id: string | number) => handleRowSelect(id.toString())} columns={columns} />
-                    ))}
-                </tbody>
-            </table>
-        </section>
+                    </div>
+                </div>
+                <div>
+                    <TableTitle title="업체구분별" />
+                    <div className="flex items-center gap-3.5 self-stretch">
+                        {mockDataCompanyClassification.map((row) => (
+                            <table key={row.title} className="w-full table-fixed">
+                                <thead>
+                                    <tr>
+                                        <TableHeaderCell width="w-[185.25px]" colSpan={1}>
+                                            {row.title}
+                                        </TableHeaderCell>
+                                    </tr>
+                                    <tr className="border-b border-l border-[#e6e8ea]">
+                                        {row.values.map((cell) => (
+                                            <TableRowCell key={cell.label} width="w-[128px]" type="text" text={cell.label} />
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className=" border-l border-[#e6e8ea]">
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={idx} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
+                                        ))}
+                                    </tr>
+                                    <tr className=" border-l border-[#e6e8ea]">
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={idx} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                        ))}
+                                    </tr>
+                                </tbody>
+                            </table>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <TableTitle title="활동 현황별" />
+                    <div className="flex items-center gap-3.5 self-stretch">
+                        {mockDataActivityStatus.map((row) => (
+                            <table key={row.title} className="w-[auto]">
+                                <thead>
+                                    <tr>
+                                        <TableHeaderCell width="w-[175.25px]" colSpan={1}>
+                                            {row.title}
+                                        </TableHeaderCell>
+                                    </tr>
+                                    <tr className="border-b border-l border-[#e6e8ea]">
+                                        {row.values.map((cell) => (
+                                            <TableRowCell key={cell.label} width="w-[128px]" type="text" text={cell.label} />
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className=" border-l border-[#e6e8ea]">
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={idx} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
+                                        ))}
+                                    </tr>
+                                    <tr className=" border-l border-[#e6e8ea]">
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={idx} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                        ))}
+                                    </tr>
+                                </tbody>
+                            </table>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            {isModalOpen && (
+                <Modal width="w-[1268px]" onClose={onCloseModal} title={'메일발송'}>
+                    <EmailModal />
+                </Modal>
+            )}
+        </>
     );
 };
 

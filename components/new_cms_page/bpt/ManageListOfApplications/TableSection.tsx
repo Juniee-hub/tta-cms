@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = {
     id: '000',
-    link: '㈜테스트컴퍼니',
+    link: { data: '㈜테스트컴퍼니', link: '/manage/list-of-applications/application' },
     participationClassification: '정회원',
     dateApplication: 'YYYY-MM-DD',
 };
@@ -39,8 +39,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {Array.from({ length: 10 }, () => ({ ...mockData })).map((data) => (
-                        <TableRowCell key={data.id} data={data} isSelected={selectedRows.includes(data.id)} onSelect={(id: string | number) => handleRowSelect(id.toString())} columns={columns} />
+                    {Array.from({ length: 10 }, () => ({ ...mockData })).map((data, idx) => (
+                        <TableRowCell
+                            key={data.id + idx}
+                            data={data}
+                            isSelected={selectedRows.includes(data.id)}
+                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            columns={columns}
+                        />
                     ))}
                 </tbody>
             </table>
