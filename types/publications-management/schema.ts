@@ -57,8 +57,11 @@ export const CreatePublicationSchema = z.object({
 
     files: z.array(fileInstanceSchema).min(1, '파일 목록은 비어 있을 수 없습니다').default([]),
 
-    htmlDirPath: z.string().regex(/^\/[a-zA-Z0-9_-]+$/, 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다')
-        .max(100, 'HTML 패키지 경로는 100자 이하만 가능합니다'),
+    htmlDirPath: z.union([
+        z.literal(''),
+        z.string().regex(/^\/[a-zA-Z0-9_-]*$/, 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다')
+        .max(100, 'HTML 패키지 경로는 100자 이하만 가능합니다')
+    ]).optional()
 });
 
 export const UpdatePublicationSchema = z.object({
@@ -113,8 +116,11 @@ export const UpdatePublicationSchema = z.object({
         .min(1, '파일 목록은 비어 있을 수 없습니다')
         .default([]),
 
-    htmlDirPath: z.string().regex(/^\/[a-zA-Z0-9_-]+$/, 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다')
-        .max(100, 'HTML 패키지 경로는 100자 이하만 가능합니다'),
+        htmlDirPath: z.union([
+            z.literal(''),
+            z.string().regex(/^\/[a-zA-Z0-9_-]*$/, 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다')
+            .max(100, 'HTML 패키지 경로는 100자 이하만 가능합니다')
+        ]).optional()
 });
 
 export const DeletePublicationSchema = z.object({

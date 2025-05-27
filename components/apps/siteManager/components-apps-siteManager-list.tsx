@@ -612,7 +612,7 @@ const SiteManagerListTable = () => {
                                             {(formData.contentTypeName === '인사말' || formData.contentTypeName === '표준화현황') && (
                                                 <div>
                                                     <HeaderPreview menuItems={headerMenu} bgColor={'bg-[#0053a0]'} />
-                                                    <div className="flex h-[115px] w-full items-center bg-cover bg-center" style={{ backgroundImage: `url(/assets/images/sub-banner-01.png)` }}>
+                                                    <div className="flex h-[115px] w-full items-center bg-cover bg-center" style={{ backgroundImage: `url(/cms/assets/images/sub-banner-01.png)` }}>
                                                         <div className="pl-4 text-white">
                                                             <h1 className="w-ful text-left text-[44px] font-bold">ICT 표준화</h1>
                                                         </div>
@@ -703,7 +703,7 @@ const SiteManagerListTable = () => {
                                             <>
                                                 <div className="flex flex-col items-center text-center">
                                                     {/* <div>
-                                                        <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
+                                                        <img src="/cms/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                                     </div> */}
                                                     <div className="mt-4 border border-gray-400 px-40 py-8" dangerouslySetInnerHTML={{ __html: contentDetail.content }} />
                                                 </div>

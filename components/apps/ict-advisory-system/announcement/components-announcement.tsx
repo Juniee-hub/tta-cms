@@ -89,7 +89,7 @@ const AnnouncementListTable = () => {
                 if(row.rowNum === null) {
                     return (
                         <div className="flex items-center justify-center">
-                            <img src={"/assets/pin.svg"} alt="pinned" className="w-4 h-4" />
+                            <img src={"/cms/assets/pin.svg"} alt="pinned" className="w-4 h-4" />
                         </div>
                     );
                 }

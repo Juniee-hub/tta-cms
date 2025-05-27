@@ -26,7 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <html lang="en">
             <head>
                 <link rel="stylesheet" as="style" crossOrigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css" />
-                <Script src="/lib/webviewer.min.js" />
+                <Script src="/cms/lib/webviewer.min.js" />
+                <Script src="/cms/dext5editor/js/dext5editor.js" />
+                {/* <Script src="/cms/dext5editor/plugin/nexacro/21/dext5editor.nexacro21.js" /> */}
             </head>
             <body>
                 <ProviderComponent>{children}</ProviderComponent>

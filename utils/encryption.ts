@@ -13,7 +13,7 @@ import { JSEncrypt } from "jsencrypt";
 export const encryptWithRSA = async (data: string): Promise<string> => {
   try {
     // Fetch the server's public key
-    const response = await fetch("/assets/public.pem");
+    const response = await fetch("/cms/assets/public.pem");
     const publicKey = await response.text();
 
     // Create a new JSEncrypt instance

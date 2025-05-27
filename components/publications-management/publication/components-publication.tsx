@@ -221,8 +221,10 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             summary: params.summary || '',
             deleteFileIds: deleteFileIds,
             pinnedFlag: params.pinnedFlag,
-            htmlDirPath: params.htmlDirPath,
+            htmlDirPath: params.htmlDirPath||'',
         };
+
+       
         
         try {
             await postUpdatePublication(files, requestData);
@@ -381,7 +383,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 }else{
                   return (
                     <div className="flex items-center justify-center">
-                      <img src={"/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                      <img src={"/cms/assets/pin.svg"} alt="loading" className="w-4 h-4" />
                     </div>
                   )
                 }
@@ -600,16 +602,17 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 id="htmlDirPath"
                                                 value={params.htmlDirPath || ''}
                                                 onChange={(e) => {
-
-                                                    console.log(e.target.value, 'e.target.value');
                                                     const value = e.target.value;
-                                                    const regex = /^\/[a-zA-Z0-9_-]+$/;                                                    
-                                                    if (!regex.test(value)) {
-                                                        toast({
-                                                            title: 'HTML 패키지 경로는 영문자, 숫자, 특수문자만 입력 가능합니다.',
-                                                        });
-
-                                                        return false;
+                                                    
+                                                    // 빈 값이 아닌 경우에만 유효성 검사 수행
+                                                    if (value && value.trim() !== '') {
+                                                        const regex = /^\/[a-zA-Z0-9_-]*$/;
+                                                        if (!regex.test(value)) {
+                                                            toast({
+                                                                title: 'HTML 패키지 경로는 /로 시작하고 영문자, 숫자, _, - 만 입력 가능합니다.',
+                                                            });
+                                                            return false;
+                                                        }
                                                     }
 
                                                     handleInputChange(e);

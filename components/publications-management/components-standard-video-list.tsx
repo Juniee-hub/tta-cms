@@ -304,7 +304,7 @@ const ComponentsStandardVideoList = () => {
                 }else{
                   return (
                     <div className="flex items-center justify-center">
-                      <img src={"/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                      <img src={"/cms/assets/pin.svg"} alt="loading" className="w-4 h-4" />
                     </div>
                   )
                 }

@@ -220,7 +220,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                 <div className="relative flex w-full items-center bg-white px-5 py-2.5 dark:bg-black">
                     <div className="horizontal-logo flex items-center justify-between lg:hidden ltr:mr-2 rtl:ml-2">
                         <Link href="/" className="main-logo flex shrink-0 items-center">
-                            <img className="inline ltr:-ml-1 rtl:-mr-1" src="/assets/images/logo.svg" alt="logo" />
+                            <img className="inline ltr:-ml-1 rtl:-mr-1" src="/cms/assets/images/logo.svg" alt="logo" />
                         </Link>
                         <button
                             type="button"

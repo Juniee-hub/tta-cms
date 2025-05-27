@@ -269,7 +269,7 @@ const AdvisoryStandard = () => {
                                                 <div className="w-full">
                                                     <div className="mx-auto flex w-full max-w-screen-2xl items-center p-2">
                                                         <div className="flex items-center">
-                                                            <img src="/assets/logo.svg" alt="Logo" className="h-8" />
+                                                            <img src="/cms/assets/logo.svg" alt="Logo" className="h-8" />
                                                         </div>
 
                                                         <div className="mx-auto flex items-center space-x-2">

@@ -196,7 +196,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                 <div className="relative flex w-full items-center bg-white px-5 py-2.5 dark:bg-black">
                     <div className="horizontal-logo flex items-center justify-between lg:hidden ltr:mr-2 rtl:ml-2">
                         <Link href="/" className="main-logo flex shrink-0 items-center">
-                            <img className="inline ltr:-ml-1 rtl:-mr-1" src="/assets/images/logo.svg" alt="logo" />
+                            <img className="inline ltr:-ml-1 rtl:-mr-1" src="/cms/assets/images/logo.svg" alt="logo" />
                         </Link>
                         <button
                             type="button"
@@ -255,7 +255,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                 offset={[0, 8]}
                                 placement={`${isRtl ? 'bottom-start' : 'bottom-end'}`}
                                 btnClassName="block p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
-                                button={i18n.language && <img className="h-5 w-5 rounded-full object-cover" src={`/assets/images/flags/${i18n.language.toUpperCase()}.svg`} alt="flag" />}
+                                button={i18n.language && <img className="h-5 w-5 rounded-full object-cover" src={`/cms/assets/images/flags/${i18n.language.toUpperCase()}.svg`} alt="flag" />}
                             >
                                 <ul className="grid w-[280px] grid-cols-2 gap-2 !px-2 font-semibold text-dark dark:text-white-dark dark:text-white-light/90">
                                     {themeConfig.languageList.map((item: any) => {
@@ -269,7 +269,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                                         setLocale(item.code);
                                                     }}
                                                 >
-                                                    <img src={`/assets/images/flags/${item.code.toUpperCase()}.svg`} alt="flag" className="h-5 w-5 rounded-full object-cover" />
+                                                    <img src={`/cms/assets/images/flags/${item.code.toUpperCase()}.svg`} alt="flag" className="h-5 w-5 rounded-full object-cover" />
                                                     <span className="ltr:ml-3 rtl:mr-3">{item.name}</span>
                                                 </button>
                                             </li>
@@ -288,7 +288,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                 <ul className="w-[300px] !py-0 text-xs text-dark dark:text-white-dark sm:w-[375px]">
                                     <li className="mb-5" onClick={(e) => e.stopPropagation()}>
                                         <div className="relative !h-[68px] w-full overflow-hidden rounded-t-md p-5 text-white hover:!bg-transparent">
-                                            <div className="bg- absolute inset-0 h-full w-full bg-[url(/assets/images/menu-heade.jpg)] bg-cover bg-center bg-no-repeat"></div>
+                                            <div className="bg- absolute inset-0 h-full w-full bg-[url(/cms/assets/images/menu-heade.jpg)] bg-cover bg-center bg-no-repeat"></div>
                                             <h4 className="relative z-10 text-lg font-semibold">Messages</h4>
                                         </div>
                                     </li>
@@ -363,7 +363,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                                         <div className="group flex items-center px-4 py-2">
                                                             <div className="grid place-content-center rounded">
                                                                 <div className="relative h-12 w-12">
-                                                                    <img className="h-12 w-12 rounded-full object-cover" alt="profile" src={`/assets/images/${notification.profile}`} />
+                                                                    <img className="h-12 w-12 rounded-full object-cover" alt="profile" src={`/cms/assets/images/${notification.profile}`} />
                                                                     <span className="absolute bottom-0 right-[6px] block h-2 w-2 rounded-full bg-success"></span>
                                                                 </div>
                                                             </div>
@@ -412,12 +412,12 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                 offset={[0, 8]}
                                 placement={`${isRtl ? 'bottom-start' : 'bottom-end'}`}
                                 btnClassName="relative group block"
-                                button={<img className="h-9 w-9 rounded-full object-cover saturate-50 group-hover:saturate-100" src="/assets/images/user-profile.jpeg" alt="userProfile" />}
+                                button={<img className="h-9 w-9 rounded-full object-cover saturate-50 group-hover:saturate-100" src="/cms/assets/images/user-profile.jpeg" alt="userProfile" />}
                             >
                                 <ul className="w-[250px] !py-0 font-semibold text-dark dark:text-white-dark dark:text-white-light/90">
                                     <li>
                                         <div className="flex items-center px-4 py-4">
-                                            {/* <img className="h-10 w-10 rounded-md object-cover" src="/assets/images/user-profile.jpeg" alt="userProfile" /> */}
+                                            {/* <img className="h-10 w-10 rounded-md object-cover" src="/cms/assets/images/user-profile.jpeg" alt="userProfile" /> */}
                                             <div className="truncate ltr:pl-4 rtl:pr-4">
                                                 <h4 className="text-base">
                                                     {user?.username}
