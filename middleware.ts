@@ -8,7 +8,7 @@ export async function middleware(req: NextRequest) {
 
     if (!token) {
         // If no token found, redirect to login page
-        return NextResponse.redirect(new URL(preFix+'auth/login', req.url));
+        return NextResponse.redirect(new URL(preFix+'/auth/login', req.url));
     }
 
     // If token exists, allow the request to continue

@@ -24,8 +24,8 @@ const authOptions: AuthOptions = {
         strategy: 'jwt', // Use JWT for session management
     },
     pages: {
-        signIn: preFix+'auth/login', // Custom login page route
-        error: preFix+'auth/login', // Redirect to login on errors
+        signIn: preFix+'/auth/login', // Custom login page route
+        error: preFix+'/auth/login', // Redirect to login on errors
     },
     callbacks: {
         async jwt({ token, user }: any) {
