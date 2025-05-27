@@ -87,7 +87,7 @@ const BreadCrumble = () => {
         setFilter(searchParams.get('filter'));
     }, [searchParams]);
 
-    const segments = pathname.split('/').filter(Boolean); // ex: ['manage', 'qualification-management', 'regular']
+    const segments = pathname.split('/').filter(Boolean);
 
     if (segments.length === 0) return null;
 
@@ -126,13 +126,6 @@ const BreadCrumble = () => {
             crumbs.push(depth3Item.label);
         }
     }
-
-    // depth3
-    // const depth3Segment = segments[2];
-    // const depth3Item = mapItem.depth3?.find((d3) => d3.segment === depth3Segment);
-    // if (depth3Segment && depth3Item && (!depth2Item?.filter || !depth2Item.filter.find((f) => Object.keys(f)[0] === depth3Segment))) {
-    //     crumbs.push(depth3Item.label);
-    // }
 
     return (
         <div className="flex h-[47px] w-full gap-2.5 self-stretch border-solid border-[#dddddd] bg-white">
