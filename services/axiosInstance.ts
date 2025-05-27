@@ -1,3 +1,4 @@
+import { preFix } from '@/utils/preFix';
 import axios from 'axios';
 import { parseCookies, setCookie } from 'nookies';
 
@@ -76,7 +77,7 @@ axiosInstance.interceptors.response.use(
         console.log('Response Error:', error.response?.data);
         if (error.response?.status === 401) {
             console.warn('Unauthorized! Redirecting to login...');
-            window.location.href = '/auth/login';
+            window.location.href = preFix+'auth/login';
         }
         return Promise.reject(error);
     }
