@@ -189,7 +189,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             department: params.department,
             summary: params.summary,
             pinnedFlag: params.pinnedFlag,
-            htmlDirPath: params.htmlDirPath,
+            htmlDirPath: params.htmlDirPath==='' ? null : params.htmlDirPath,
         };
 
         try {
@@ -221,7 +221,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             summary: params.summary || '',
             deleteFileIds: deleteFileIds,
             pinnedFlag: params.pinnedFlag,
-            htmlDirPath: params.htmlDirPath||'',
+            htmlDirPath: params.htmlDirPath==='' ? null : params.htmlDirPath,
         };
 
        
