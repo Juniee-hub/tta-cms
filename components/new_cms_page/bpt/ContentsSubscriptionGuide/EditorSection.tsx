@@ -13,7 +13,9 @@ const EditorSection = () => {
     return (
         <div className=" flex w-full flex-col gap-[10px]">
             <SubTitle>사업참가 가입안내</SubTitle>
-            <DextEditor content={editorContent} onChange={onEditorContentChange} />
+            <div className="h-[660px]">
+                <DextEditor content={editorContent} onChange={onEditorContentChange} />
+            </div>
         </div>
     );
 };

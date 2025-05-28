@@ -3,7 +3,7 @@ interface Props {
     width?: string;
 }
 const Label = ({ text, width }: Props) => {
-    return <p className={`${width} whitespace-nowrap text-[15px] font-bold leading-[10%] text-[#222222]`}>{text}</p>;
+    return <p className={`${width} text-[15px] font-medium  text-[#1e2124]`}>{text}</p>;
 };
 
 export default Label;

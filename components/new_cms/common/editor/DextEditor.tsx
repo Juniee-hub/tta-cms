@@ -31,7 +31,12 @@ const DextEditor = ({ content = '', onChange }: Props) => {
         }
     }, []);
 
-    return <DEXT5Editor ref={editorRef} id="editor1" width={'100%'} onChange={handleChange} style={{ width: '100%' }} className="w-full" />;
+    return (
+        <div className="flex h-full w-full items-center justify-center gap-2.5 self-stretch rounded-[5px] border border-solid border-[#cdd1d0] bg-white px-5">
+            <p className="text-[15px] font-medium  text-[#8a949e]">웹 에디터</p>
+        </div>
+    );
+    // return <DEXT5Editor ref={editorRef} id="editor1" width={'100%'} onChange={handleChange} style={{ width: '100%' }} className="w-full" />;
 };
 
 export default DextEditor;

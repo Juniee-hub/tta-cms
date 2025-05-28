@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 import { Button } from './Button';
 import { Calendar } from './Calendar';
-import { Popover, PopoverContent, PopoverTrigger } from './Popover';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
 
 interface Props {
     width: string;
@@ -21,12 +21,11 @@ export default function DatePicker({ width, disabled }: Props) {
     };
 
     return (
-        <div className="flex items-center justify-center">
-            <Popover open={isStartOpen} onOpenChange={setIsStartOpen}>
-                <PopoverTrigger asChild>
+        <div className="flex items-center">
+            <PopoverPrimitive.Root open={isStartOpen} onOpenChange={setIsStartOpen}>
+                <PopoverPrimitive.Trigger asChild>
                     <Button disabled={disabled} variant="outline" className={`${width} relative flex justify-between text-left font-normal ${!startDate ? 'text-gray-500' : ''}`}>
-                        <p>{startDate ? format(startDate, 'PPP') : 'YYYY-MM-DD'}</p>
-
+                        <p>{startDate ? format(startDate, 'yyyy.MM.dd') : 'YYYY-MM-DD'}</p>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                             <path
                                 fill-rule="evenodd"
@@ -36,11 +35,14 @@ export default function DatePicker({ width, disabled }: Props) {
                             />
                         </svg>
                     </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={startDate} onSelect={handleStartSelect} initialFocus />
-                </PopoverContent>
-            </Popover>
+                </PopoverPrimitive.Trigger>
+
+                <PopoverPrimitive.Portal>
+                    <PopoverPrimitive.Content sideOffset={8} className="z-[9999] w-auto rounded-md bg-white p-4 shadow-lg">
+                        <Calendar mode="single" selected={startDate} onSelect={handleStartSelect} initialFocus />
+                    </PopoverPrimitive.Content>
+                </PopoverPrimitive.Portal>
+            </PopoverPrimitive.Root>
         </div>
     );
 }

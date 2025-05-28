@@ -1,5 +1,4 @@
 'use client';
-// FileInput.tsx
 import { useRef } from 'react';
 import React, { useState } from 'react';
 import Button from './Button';
@@ -65,7 +64,7 @@ const FileUploadRow = ({
                                 fill="#256EF4"
                             />
                         </svg>
-                        <div className="px-3 py-1 text-sm bg-gray-100 ">
+                        <div className="bg-gray-100 px-3 py-1 text-sm ">
                             <p className="text-[15px] font-semibold leading-[10%] text-[#1e2124]">{file.name}</p>
                         </div>
                         <button className="items-center justify-center" onClick={onFileRemove}>

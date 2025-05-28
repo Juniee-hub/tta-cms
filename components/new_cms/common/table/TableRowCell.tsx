@@ -44,6 +44,20 @@ const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => 
                         }}
                     />
                 );
+            case 'payMoney':
+                return (
+                    <p>
+                        <span className='text-[#1e2124]" pr-[10px] text-[15px] font-medium'>{data[key]?.data}</span>
+                        <span className="text-[15px] font-semibold text-[#052561]">{data[key]?.unit}</span>
+                    </p>
+                );
+            case 'shareMoney':
+                return (
+                    <p className="">
+                        <span className='className="text-[15px] text-[#1e2124]" pr-[10px] font-medium'>{data[key]?.data}</span>
+                        <span className="text-[15px] font-semibold text-[#052561]">{data[key]?.unit}</span>
+                    </p>
+                );
             case 'link':
                 return (
                     <Link href={data[key]?.link as string} className="w-[auto]">

@@ -11,7 +11,7 @@ import Button from '../../common/form/Button';
 import Checkbox from '../../common/form/Checkbox';
 import Dropdown from '../../common/form/Dropdown';
 import FileInput from '../../common/form/FileInput';
-import Textarea from '../../common/form/Textarea';
+import DextEditor from '../../common/editor/DextEditor';
 
 export default function EmailModal() {
     const [isChecked, setIsChecked] = useState(false);
@@ -67,13 +67,13 @@ export default function EmailModal() {
 
                 {/* 우측 렌더링 영역 */}
                 <div className="flex w-[500px] flex-col gap-2.5 self-stretch bg-[#ecf2fe] p-3.5">
-                    {finalRecipients.map((recipient, index) => (
-                        <div key={index} className="flex grow gap-2.5 self-stretch rounded-[5px] border border-solid border-[#cdd1d0] bg-white p-[20px]">
-                            <p className="text-[15px] font-medium leading-[10%] text-[#1e2124]">
+                    <div className="flex grow gap-2.5 self-stretch rounded-[5px] border border-solid border-[#cdd1d0] bg-white p-[20px]">
+                        {finalRecipients.map((recipient, index) => (
+                            <p className="text-[15px] font-medium leading-[10%] text-[#1e2124]" key={index}>
                                 {recipient.name} {recipient.email}
                             </p>
-                        </div>
-                    ))}
+                        ))}
+                    </div>
                     {/* 체크박스 */}
                     <Checkbox label="개별 발송" isChecked={isChecked} setIsChecked={setIsChecked} />
                 </div>
@@ -103,10 +103,12 @@ export default function EmailModal() {
                         width="w-[234px]"
                         height="h-[40px]"
                         selectOptions={[
-                            { value: 'direct', label: '직접입력' },
-                            { value: 'template1', label: '템플릿 1' },
-                            { value: 'template2', label: '템플릿 2' },
-                            { value: 'template3', label: '템플릿 3' },
+                            { value: 'option0', label: '직접입력' },
+                            { value: 'option1', label: '분담금 납입완료' },
+                            { value: 'option2', label: '투표권상실 예고' },
+                            { value: 'option3', label: '투표권상실 처리 완료' },
+                            { value: 'option4', label: '반려' },
+                            { value: 'option5', label: '회원사' },
                         ]}
                         defaultSelectValue="direct"
                         onSelectChange={(val) => console.log('Selected:', val)}
@@ -118,8 +120,8 @@ export default function EmailModal() {
 
             <div className="grid grid-cols-[114px_1fr] border-b">
                 <TitleCell title="내용" />
-                <div className="flex grow flex-col items-end justify-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                    <Textarea placeholder="편집기" className="min-h-[214px]" />
+                <div className="flex h-[288px] grow flex-col items-end justify-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
+                    <DextEditor />
                     <div className="flex w-[100%] justify-end">
                         <Button text="미리보기" color="text-[#1e2124]" bg="bg-[#fff]" width="w-[auto]" height="h-[44px]" border=" border border-solid border-[#cdd1d0]" />
                     </div>

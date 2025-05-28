@@ -10,7 +10,7 @@ const EditorSection = () => {
     };
 
     return (
-        <div className="mt-[20px] w-full">
+        <div className="mt-[20px] h-[660px] w-full">
             <DextEditor content={editorContent} onChange={onEditorContentChange} />
         </div>
     );

@@ -46,14 +46,13 @@ export default function CertificateModal() {
                         <span>30</span>일
                     </p>
                 </div>
-                <p className="flex self-stretch justify-center gap-5">
+                <p className="flex justify-center gap-5 self-stretch">
                     <span className="text-[15px] font-semibold  text-[#58616a]">회장</span>
                     <span className="text-[15px] font-normal  text-[#1e2124]">홍 길 동</span>
                     <span className="text-[15px] font-normal  text-[#131416]">(인)</span>
                 </p>
                 <img className="mt-[20px]" src="/assets/images/tta-logo.png" alt="tta-logo" />
             </div>
-            <div></div>
         </div>
     );
 }

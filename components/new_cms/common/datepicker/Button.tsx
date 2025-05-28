@@ -13,8 +13,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className = '', var
     const disabledStyles = 'disabled:opacity-70 disabled:cursor-not-allowed disabled:border-gray-400 disabled:bg-gray-100';
 
     const variants = {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        outline: 'border border-input border-[#cdd1d0] bg-background hover:bg-accent hover:text-accent-foreground',
+        default: 'bg-primary text-primary-foreground hover:bg-primary/90 border  border-[#cdd1d0]',
+        outline: 'border border-[#cdd1d0] bg-background hover:bg-accent hover:text-accent-foreground',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
     };
 
