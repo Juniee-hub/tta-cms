@@ -26,7 +26,7 @@ export default function DatePicker({ width, height, disabled }: Props) {
             <PopoverPrimitive.Root open={isStartOpen} onOpenChange={setIsStartOpen}>
                 <PopoverPrimitive.Trigger asChild>
                     <Button disabled={disabled} variant="outline" className={`${width} ${height} relative flex justify-between text-left font-normal ${!startDate ? 'text-gray-500' : ''}`}>
-                        <p>{startDate ? format(startDate, 'yyyy.MM.dd') : 'YYYY-MM-DD'}</p>
+                        <p className={`${!startDate ? 'text-gray-400' : 'text-black'}`}>{startDate ? format(startDate, 'yyyy.MM.dd') : 'YYYY-MM-DD'}</p>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                             <path
                                 fill-rule="evenodd"

@@ -16,7 +16,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sea
             case '유효회원':
                 return <></>;
 
-            case '자격 정지':
+            case '자격정지':
                 return <></>;
             case '제명':
                 return <></>;
@@ -35,7 +35,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sea
                         </Button>
                     </>
                 );
-            case '자격 정지':
+            case '자격정지':
                 return (
                     <>
                         <Button width="w-[120px]" variant="red" fontWeight="bold">

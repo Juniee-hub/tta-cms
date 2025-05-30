@@ -9,7 +9,8 @@ import Input from '@/components/new_cms/common/form/Input';
 import Label from '@/components/new_cms/common/form/Label';
 import Button from '@/components/new_cms/common/form/Button';
 import { SingleFileInput } from '@/components/new_cms/common/form/FileInput';
-import DatePicker from '@/components/new_cms/common/form/Datepicker';
+import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
+// import DatePicker from '@/components/new_cms/common/form/Datepicker';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Dropdown from '@/components/new_cms/common/form/Dropdown';
 import Textarea from '@/components/new_cms/common/form/Textarea';
@@ -150,7 +151,7 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="설립년월일" />
                     <div className="p-2.5">
-                        <DatePicker placeholder="YYYY.MM.DD" value={participantData.registrationDate} onChange={(date) => handleInputChange('registrationDate', date)} />
+                        <DatePicker width="w-[100%]" />
                     </div>
                     <TitleCell
                         title="자본금
@@ -202,27 +203,27 @@ export default function ParticipantForm() {
                     <TitleCell title={`가입동기\n(표준화 활동계획)`} />
                     <div className="flex grow flex-col justify-center gap-6 border-solid border-[#cdd1d0] bg-white px-2.5 py-5">
                         <div className="flex items-center gap-9">
-                            <Checkbox label="표준화자문/구현지원/멘토링" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="정부사업 프로젝트" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="위원회이슈 수동참여" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="표준화자문/구현지원/멘토링" />
+                            <Checkbox label="정부사업 프로젝트" />
+                            <Checkbox label="위원회이슈 수동참여" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="당사 개발 표준제안(에디터)/포럼표준" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="3GPP/oneM2M 참여" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="시험인증 혜택" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="당사 개발 표준제안(에디터)/포럼표준" />
+                            <Checkbox label="3GPP/oneM2M 참여" />
+                            <Checkbox label="시험인증 혜택" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="시험인증 혜택" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="지인 소개" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="표준화 동향 파악" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="특허 관련" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="의장단 역할/포럼 사무국 간사역할 수행" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="시험인증 혜택" />
+                            <Checkbox label="지인 소개" />
+                            <Checkbox label="표준화 동향 파악" />
+                            <Checkbox label="특허 관련" />
+                            <Checkbox label="의장단 역할/포럼 사무국 간사역할 수행" />
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <Checkbox label="기타" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="기타" />
                             <Input placeholder="000" width="max-w-[510px]" className="h-[44px]" />
                         </div>
                     </div>
@@ -270,9 +271,9 @@ export default function ParticipantForm() {
                         <div className="grid grid-cols-[210px_1fr]">
                             <TitleCell title="국제협력프로그램" />
                             <div className="flex items-center gap-2.5 p-2.5">
-                                <Checkbox label="미참가" isChecked={false} setIsChecked={() => {}} />
-                                <Checkbox label="oneM2M" isChecked={false} setIsChecked={() => {}} />
-                                <Checkbox label="3GPP" isChecked={false} setIsChecked={() => {}} />
+                                <Checkbox label="미참가" />
+                                <Checkbox label="oneM2M" />
+                                <Checkbox label="3GPP" />
                             </div>
                         </div>
                     </div>
@@ -323,9 +324,9 @@ export default function ParticipantForm() {
                         <div className="grid grid-cols-[210px_1fr]">
                             <TitleCell title="국제협력프로그램" />
                             <div className="flex items-center gap-2.5 p-2.5">
-                                <Checkbox label="미참가" isChecked={false} setIsChecked={() => {}} />
-                                <Checkbox label="oneM2M" isChecked={false} setIsChecked={() => {}} />
-                                <Checkbox label="3GPP" isChecked={false} setIsChecked={() => {}} />
+                                <Checkbox label="미참가" />
+                                <Checkbox label="oneM2M" />
+                                <Checkbox label="3GPP" />
                             </div>
                         </div>
                     </div>

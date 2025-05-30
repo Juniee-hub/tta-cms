@@ -130,7 +130,7 @@ export default function EmailModal() {
 
             <div className="grid grid-cols-[114px_1fr] border-b">
                 <TitleCell title="첨부파일" />
-                <div className="p-2.5">
+                <div className="flex w-full items-center p-2.5">
                     <FileInput />
                 </div>
             </div>

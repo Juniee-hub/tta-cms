@@ -24,15 +24,15 @@ export default function PrintModal() {
                 {/* 회사 정보 섹션 */}
                 <div className="grid grid-cols-[210px_404px_1fr] border-b">
                     <TitleCell title="회사(단체명)" />
-                    <div className="flex grow flex-col justify-center gap-2.5 border-solid border-[#cdd1d0] bg-white px-6 py-2.5">
-                        <div className="flex items-center gap-2.5 self-stretch border-b border-[#e6e8ea] pb-2.5">
-                            <div className="flex h-[44px] items-center gap-2.5">
+                    <div className="flex grow flex-col justify-center gap-[10px] border-solid border-[#cdd1d0] bg-white px-6 py-2.5">
+                        <div className="flex items-center gap-[10px] self-stretch border-b border-[#e6e8ea] pb-2.5">
+                            <div className="flex h-[44px] items-center gap-[10px]">
                                 <Label text="한글" />
                                 <Content text="‘회사(단체)명’" />
                             </div>
                         </div>
-                        <div className="flex items-center gap-2.5 self-stretch">
-                            <div className="flex h-[44px] items-center gap-2.5">
+                        <div className="flex items-center gap-[10px] self-stretch">
+                            <div className="flex h-[44px] items-center gap-[10px]">
                                 <Label text="영문" />
                                 <Content text="‘회사(단체)명’" />
                             </div>
@@ -58,21 +58,21 @@ export default function PrintModal() {
                 <div className="grid grid-cols-[210px_1fr] border-b">
                     <TitleCell title="주소" />
                     <div className="flex grow flex-col justify-center border-[#cdd1d0] bg-white px-6 py-2.5">
-                        <div className="flex items-center gap-2.5 self-stretch border-b border-[#e6e8ea] pb-2.5">
-                            <div className="flex h-[44px] items-center gap-2.5">
+                        <div className="flex items-center gap-[10px] self-stretch border-b border-[#e6e8ea] pb-2.5">
+                            <div className="flex h-[44px] items-center gap-[10px]">
                                 <Label text="우편번호" />
 
                                 <Content text="00000" />
                             </div>
                         </div>
-                        <div className="flex items-center gap-2.5 self-stretch border-b border-[#e6e8ea] pb-2.5">
-                            <div className="flex h-[44px] items-center gap-2.5">
+                        <div className="flex items-center gap-[10px] self-stretch border-b border-[#e6e8ea] pb-2.5">
+                            <div className="flex h-[44px] items-center gap-[10px]">
                                 <Label text="한글" />
                                 <Content text="한글주소명" />
                             </div>
                         </div>
-                        <div className="flex items-center gap-2.5 self-stretch pb-2.5">
-                            <div className="flex h-[44px] items-center gap-2.5">
+                        <div className="flex items-center gap-[10px] self-stretch pb-2.5">
+                            <div className="flex h-[44px] items-center gap-[10px]">
                                 <Label text="영문" />
                                 <Content text="영문주소명" />
                             </div>
@@ -141,27 +141,27 @@ export default function PrintModal() {
                     <TitleCell title={`가입동기\n(표준화 활동계획)`} />
                     <div className="flex grow flex-col justify-center gap-6 border-solid border-[#cdd1d0] bg-white px-2.5 py-5">
                         <div className="flex items-center gap-9">
-                            <Checkbox label="표준화자문/구현지원/멘토링" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="정부사업 프로젝트" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="위원회이슈 수동참여" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="표준화자문/구현지원/멘토링" />
+                            <Checkbox label="정부사업 프로젝트" />
+                            <Checkbox label="위원회이슈 수동참여" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="당사 개발 표준제안(에디터)/포럼표준" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="3GPP/oneM2M 참여" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="시험인증 혜택" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="당사 개발 표준제안(에디터)/포럼표준" />
+                            <Checkbox label="3GPP/oneM2M 참여" />
+                            <Checkbox label="시험인증 혜택" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="시험인증 혜택" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="지인 소개" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="표준화 동향 파악" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="특허 관련" isChecked={false} setIsChecked={() => {}} />
-                            <Checkbox label="의장단 역할/포럼 사무국 간사역할 수행" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="시험인증 혜택" />
+                            <Checkbox label="지인 소개" />
+                            <Checkbox label="표준화 동향 파악" />
+                            <Checkbox label="특허 관련" />
+                            <Checkbox label="의장단 역할/포럼 사무국 간사역할 수행" />
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <Checkbox label="기타" isChecked={false} setIsChecked={() => {}} />
+                            <Checkbox label="기타" />
                         </div>
                     </div>
                 </div>
@@ -186,9 +186,9 @@ export default function PrintModal() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="국제협력프로그램" />
                     <div className="flex items-center gap-4 p-4">
-                        <Checkbox label="미참가" isChecked={false} setIsChecked={() => {}} />
-                        <Checkbox label="oneM2M" isChecked={false} setIsChecked={() => {}} />
-                        <Checkbox label="3GPP" isChecked={false} setIsChecked={() => {}} />
+                        <Checkbox label="미참가" />
+                        <Checkbox label="oneM2M" />
+                        <Checkbox label="3GPP" />
                     </div>
                 </div>
 
@@ -198,15 +198,15 @@ export default function PrintModal() {
                     <div className="p-4">
                         <div>
                             <div className="mb-2.5 grid grid-cols-[1fr_1fr_1fr] gap-[24px] border-b border-[#cdd1d0] pb-2.5">
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="성명" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="부서" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="직위" />
                                     <Content text="txt" />
                                 </div>
@@ -214,15 +214,15 @@ export default function PrintModal() {
                         </div>
                         <div>
                             <div className="grid grid-cols-[1fr_1fr_1fr] gap-[24px] ">
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="전화번호" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="E-mail" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="FAX" />
                                     <Content text="txt" />
                                 </div>
@@ -236,15 +236,15 @@ export default function PrintModal() {
                     <div className="p-4">
                         <div>
                             <div className="mb-2.5 grid grid-cols-[1fr_1fr_1fr] gap-[24px] border-b border-[#cdd1d0] pb-2.5">
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="성명" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="부서" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="직위" />
                                     <Content text="txt" />
                                 </div>
@@ -252,15 +252,15 @@ export default function PrintModal() {
                         </div>
                         <div>
                             <div className="grid grid-cols-[1fr_1fr_1fr] gap-[24px] ">
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="전화번호" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="E-mail" />
                                     <Content text="txt" />
                                 </div>
-                                <div className="flex grow items-center gap-2.5">
+                                <div className="flex grow items-center gap-[10px]">
                                     <GrayLabel text="FAX" />
                                     <Content text="txt" />
                                 </div>
@@ -274,15 +274,15 @@ export default function PrintModal() {
                     <TitleCell title="TTA 내부추천자" />
                     <div className="p-4">
                         <div className="grid grid-cols-[1fr_1fr_1fr] gap-[24px]">
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px]">
                                 <GrayLabel text="성명" />
                                 <Content text="txt" />
                             </div>
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px]">
                                 <GrayLabel text="부서" />
                                 <Content text="txt" />
                             </div>
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px]">
                                 <GrayLabel text="직위" />
                                 <Content text="txt" />
                             </div>
@@ -295,29 +295,29 @@ export default function PrintModal() {
                     <TitleCell title="세금계산서 발행정보" />
                     <div className="p-4">
                         <div className="mb-2.5 grid grid-cols-[1fr_1fr_1fr] gap-[24px] border-b border-[#cdd1d0] pb-2.5">
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px]">
                                 <GrayLabel text="업종" />
                                 <Content text="txt" />
                             </div>
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px]">
                                 <GrayLabel text="업태" />
                                 <Content text="txt" />
                             </div>
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px]">
                                 <GrayLabel text="성명" />
                                 <Content text="txt" />
                             </div>
                         </div>
-                        <div className="grid grid-cols-[1fr_1fr_1fr] gap-[11.3px]">
-                            <div className="flex grow items-center gap-2.5">
+                        <div className="flex items-center">
+                            <div className="flex  items-center gap-[10px] pr-[16px]">
                                 <GrayLabel text="사업자등록증" width="w-[126px]" />
-                                <FileDownload className="max-w-[184px]" name="첨부파일.jpg" file={new File(['Hello World'], 'example.pdf', { type: 'application/pdf' })} />
+                                <FileDownload className="" name="첨부파일.jpg" file={new File(['Hello World'], 'example.pdf', { type: 'application/pdf' })} />
                             </div>
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px] pr-[24px]">
                                 <GrayLabel text="전화번호" />
                                 <Content text="txt" />
                             </div>
-                            <div className="flex grow items-center gap-2.5">
+                            <div className="flex grow items-center gap-[10px]">
                                 <GrayLabel text="E-mail" />
                                 <Content text="txt" />
                             </div>
@@ -383,7 +383,7 @@ export default function PrintModal() {
                     </p>
                 </div>
 
-                <div className="mt-[14px] flex items-center gap-2.5">
+                <div className="mt-[14px] flex items-center gap-[10px]">
                     <img src="/assets/images/tta-logo.png" alt="tta-logo" />
                     <p className="text-[15px] font-semibold text-[#1e2124]">귀하</p>
                 </div>

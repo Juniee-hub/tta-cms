@@ -4,7 +4,7 @@ import { SearchType } from '.';
 
 import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
 
-const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['자격', '유효회원', '납입유예', '투표권 상실', '자격정지', '제명'];
+const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['자격', '유효회원', '자격정지', '제명'];
 
 interface Props {
     searchState: SearchType;

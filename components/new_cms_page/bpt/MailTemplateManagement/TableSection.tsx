@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = {
     id: '00',
-    title: '‘템플릿 제목’',
+    linkText: { link: '/mail/template-management/detail', data: '‘템플릿 제목’' },
     writer: '한국정보통신기술협회',
     registerDay: 'YYYY-MM-DD',
 };
@@ -11,7 +11,7 @@ const mockData = {
 const columns = [
     { key: 'checkbox', label: '', width: 'w-[60px]' },
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'title', label: '템플릿 제목', width: 'w-full' },
+    { key: 'linkText', label: '템플릿 제목', width: 'w-full' },
     { key: 'writer', label: '작성자', width: 'w-[300px]' },
     { key: 'registerDay', label: '등록일', width: 'w-[300px]' },
 ];

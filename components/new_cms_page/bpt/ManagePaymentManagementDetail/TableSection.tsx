@@ -145,7 +145,7 @@ export default function TableSection() {
                     <TitleCell title="참가구분" />
                     <div className="flex items-center p-2.5">
                         <Dropdown
-                            width="w-full"
+                            width="w-[263.75px]"
                             height="h-[40px]"
                             selectOptions={[
                                 { value: 'option1', label: '정회원' },

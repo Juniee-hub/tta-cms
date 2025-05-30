@@ -19,10 +19,10 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sea
                 return <></>;
             case '투표권 상실':
                 return <></>;
-            case '자격 정지':
+            case '자격정지':
                 return (
                     <Button width="w-[120px]" variant="red" fontWeight="bold">
-                        자격정지 처리
+                        제명 처리
                     </Button>
                 );
             case '제명':
@@ -69,11 +69,11 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sea
                         </Button>
                     </>
                 );
-            case '자격 정지':
+            case '자격정지':
                 return (
                     <>
                         <Button width="w-[120px]" variant="red" fontWeight="bold">
-                            자격정지 처리
+                            제명 처리
                         </Button>
                         <Button width="w-[120px]" fontWeight="bold" variant="navy">
                             메일 발송
