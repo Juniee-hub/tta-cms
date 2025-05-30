@@ -37,7 +37,7 @@ const ManageListOfApplications = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        router.push(`/manage/list-of-applications?page=${pageNumber}`);
     };
 
     return (

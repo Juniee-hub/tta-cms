@@ -8,12 +8,12 @@ import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 
 export interface SearchType {
-    range: string;
+    searchValue: string;
 }
 
 const ManagePaymentManagement = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        range: `전체 `,
+        searchValue: ``,
     });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
@@ -37,7 +37,7 @@ const ManagePaymentManagement = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        router.push(`/manage/payment-management?page=${pageNumber}`);
     };
 
     return (

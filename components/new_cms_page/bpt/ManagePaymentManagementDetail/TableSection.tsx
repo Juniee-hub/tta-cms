@@ -70,23 +70,23 @@ export default function TableSection() {
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="업체 축약명" />
-                    <div className="p-4">
+                    <div className="p-2.5">
                         <Input placeholder="010-1111-1111" className="h-[44px]" value="010-1111-1111" />
                     </div>
                     <TitleCell title="가입일" />
-                    <div className="w-full p-4">
+                    <div className="w-full p-2.5">
                         <DatePicker width={'w-[540px]'} />
                     </div>
                 </div>
 
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="분담금액" />
-                    <div className="flex items-center p-4">
+                    <div className="flex items-center p-2.5">
                         <Input placeholder="0,000" className="flex-1" value="0" />
                         <span className="ml-2">천원</span>
                     </div>
                     <TitleCell title="출연금액" />
-                    <div className="flex items-center p-4">
+                    <div className="flex items-center p-2.5">
                         <Input placeholder="0,000" className="flex-1" value="0" />
                         <span className="ml-2">천원</span>
                     </div>
@@ -94,12 +94,12 @@ export default function TableSection() {
 
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="납입액" />
-                    <div className="flex items-center p-4">
+                    <div className="flex items-center p-2.5">
                         <Input placeholder="0,000" className="flex-1" value="0" />
                         <span className="ml-2">천원</span>
                     </div>
                     <TitleCell title="구좌수" />
-                    <div className="flex items-center p-4">
+                    <div className="flex items-center p-2.5">
                         <Input placeholder="0,000" className="flex-1" value="0" />
                         <span className="ml-2">구좌</span>
                     </div>
@@ -107,7 +107,7 @@ export default function TableSection() {
 
                 <div className="grid grid-cols-[210px_1fr] border-b">
                     <TitleCell title="업체명" />
-                    <div className="p-4">
+                    <div className="flex items-center p-2.5">
                         <Content text="업체명" />
                     </div>
                 </div>
@@ -121,29 +121,29 @@ export default function TableSection() {
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="연도" />
-                    <div className="p-4">
+                    <div className="p-2.5">
                         <Input placeholder="010-1111-1111" className="h-[44px]" value="010-1111-1111" />
                     </div>
                     <TitleCell title="분담금액(천원)" />
-                    <div className="p-4">
+                    <div className="p-2.5">
                         <Input placeholder="0,000" className="h-[44px]" value="0" />
                     </div>
                 </div>
 
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="납부금액(천원)" />
-                    <div className="p-4">
+                    <div className="p-2.5">
                         <Input placeholder="0,000" className="h-[44px]" value="0" />
                     </div>
                     <TitleCell title="회비납입일" />
-                    <div className="w-full p-4">
+                    <div className="w-full p-2.5">
                         <DatePicker width={'w-[540px]'} />
                     </div>
                 </div>
 
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="참가구분" />
-                    <div className="flex items-center p-4">
+                    <div className="flex items-center p-2.5">
                         <Dropdown
                             width="w-full"
                             height="h-[40px]"
@@ -157,7 +157,7 @@ export default function TableSection() {
                         />
                     </div>
                     <TitleCell title="구좌수" />
-                    <div className="flex items-center p-4">
+                    <div className="flex items-center p-2.5">
                         <Input placeholder="0,000" className="flex-1" value="0" />
                         <span className="ml-2">구좌</span>
                     </div>
@@ -177,8 +177,8 @@ export default function TableSection() {
                 <table className="w-full table-fixed">
                     <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                         <tr>
-                            {columns.map((column) => (
-                                <TableHeaderCell key={column.key} width={column.width}>
+                            {columns.map((column, idx) => (
+                                <TableHeaderCell key={column.key + idx} width={column.width}>
                                     {column.label}
                                 </TableHeaderCell>
                             ))}
@@ -186,7 +186,13 @@ export default function TableSection() {
                     </thead>
                     <tbody>
                         {Array.from({ length: 3 }, () => ({ ...mockData })).map((data, idx) => (
-                            <TableRowCell key={idx} data={data} isSelected={selectedRows.includes(data.id)} onSelect={(id: string | number) => handleRowSelect(id.toString())} columns={columns} />
+                            <TableRowCell
+                                key={data.id + idx}
+                                data={data}
+                                isSelected={selectedRows.includes(data.id)}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                columns={columns}
+                            />
                         ))}
                     </tbody>
                 </table>

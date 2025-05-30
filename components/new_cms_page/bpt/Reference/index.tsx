@@ -41,7 +41,7 @@ const Reference = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/manage/qualification-management?page=${pageNumber}`);
+        router.push(`/reference?page=${pageNumber}`);
     };
 
     return (

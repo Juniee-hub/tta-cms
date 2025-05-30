@@ -61,7 +61,13 @@ const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => 
             case 'link':
                 return (
                     <Link href={data[key]?.link as string} className="w-[auto]">
-                        <p className=" text-[15px] font-normal leading-[10%] text-[#0b50d0] underline">{data[key]?.data}</p>
+                        <p className=" text-[15px] font-normal  text-[#0b50d0] underline">{data[key]?.data}</p>
+                    </Link>
+                );
+            case 'linkText':
+                return (
+                    <Link href={data[key]?.link as string} className="w-[auto]">
+                        <p className=" text-[15px] font-normal  text-[#1e2124]">{data[key]?.data}</p>
                     </Link>
                 );
             case 'event':

@@ -22,7 +22,7 @@ const MailShipmentHistory = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        router.push(`/mail/shipment-history?page=${pageNumber}`);
     };
 
     return (

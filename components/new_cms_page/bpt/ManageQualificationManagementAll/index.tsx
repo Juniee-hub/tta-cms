@@ -10,11 +10,13 @@ import BottomSection from './BottomSection';
 
 export interface SearchType {
     range: string;
+    date: string;
 }
 
 const ManageQualificationManagementAll = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         range: `자격 `,
+        date: ``,
     });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
@@ -39,7 +41,7 @@ const ManageQualificationManagementAll = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/manage/qualification-management?page=${pageNumber}`);
+        router.push(`/manage/qualification-management/all?page=${pageNumber}`);
     };
 
     return (

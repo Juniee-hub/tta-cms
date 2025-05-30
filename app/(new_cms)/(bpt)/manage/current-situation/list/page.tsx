@@ -1,4 +1,4 @@
-import ManageCurrentSituationList from '@/components/new_cms_page/bpt/ManageCurrentSituation/List';
+import ManageCurrentSituationList from '@/components/new_cms_page/bpt/ManageCurrentSituation/list';
 const page = () => {
     return <ManageCurrentSituationList />;
 };

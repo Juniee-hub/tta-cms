@@ -120,8 +120,8 @@ const TableSection = () => {
                         <ButtonA text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
                     </TableTitle>
                     <div className="flex items-center gap-3.5 self-stretch">
-                        {mockDataParticipationData.map((row) => (
-                            <table key={row.title} className="w-full table-fixed">
+                        {mockDataParticipationData.map((row, idx) => (
+                            <table key={row.title + idx} className="w-full table-fixed">
                                 <thead>
                                     <tr>
                                         <TableHeaderCell width="w-[384.5px]" colSpan={3}>
@@ -137,12 +137,12 @@ const TableSection = () => {
                                 <tbody>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={idx} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
+                                            <TableRowCell key={cell.value + idx + '개사'} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
                                         ))}
                                     </tr>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={idx} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                            <TableRowCell key={cell.value + idx + 'icon'} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
                                         ))}
                                     </tr>
                                 </tbody>
@@ -153,8 +153,8 @@ const TableSection = () => {
                 <div>
                     <TableTitle title="업체구분별" />
                     <div className="flex items-center gap-3.5 self-stretch">
-                        {mockDataCompanyClassification.map((row) => (
-                            <table key={row.title} className="w-full table-fixed">
+                        {mockDataCompanyClassification.map((row, idx) => (
+                            <table key={row.title + idx} className="w-full table-fixed">
                                 <thead>
                                     <tr>
                                         <TableHeaderCell width="w-[185.25px]" colSpan={1}>
@@ -162,20 +162,20 @@ const TableSection = () => {
                                         </TableHeaderCell>
                                     </tr>
                                     <tr className="border-b border-l border-[#e6e8ea]">
-                                        {row.values.map((cell) => (
-                                            <TableRowCell key={cell.label} width="w-[128px]" type="text" text={cell.label} />
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={cell.label + idx} width="w-[128px]" type="text" text={cell.label} />
                                         ))}
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={idx} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
+                                            <TableRowCell key={cell.value + idx + '개사'} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
                                         ))}
                                     </tr>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={idx} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                            <TableRowCell key={cell.value + idx + 'icon'} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
                                         ))}
                                     </tr>
                                 </tbody>
@@ -186,8 +186,8 @@ const TableSection = () => {
                 <div>
                     <TableTitle title="활동 현황별" />
                     <div className="flex items-center gap-3.5 self-stretch">
-                        {mockDataActivityStatus.map((row) => (
-                            <table key={row.title} className="w-[auto]">
+                        {mockDataActivityStatus.map((row, idx) => (
+                            <table key={row.title + idx} className="w-[auto]">
                                 <thead>
                                     <tr>
                                         <TableHeaderCell width="w-[175.25px]" colSpan={1}>
@@ -195,20 +195,20 @@ const TableSection = () => {
                                         </TableHeaderCell>
                                     </tr>
                                     <tr className="border-b border-l border-[#e6e8ea]">
-                                        {row.values.map((cell) => (
-                                            <TableRowCell key={cell.label} width="w-[128px]" type="text" text={cell.label} />
+                                        {row.values.map((cell, idx) => (
+                                            <TableRowCell key={cell.label + idx} width="w-[128px]" type="text" text={cell.label} />
                                         ))}
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={idx} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
+                                            <TableRowCell key={cell.value + idx + '개사'} width="w-[auto]" type="link" link={`${cell.value}개사`} onClick={onMoveList} />
                                         ))}
                                     </tr>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={idx} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                            <TableRowCell key={cell.value + idx + 'icon'} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
                                         ))}
                                     </tr>
                                 </tbody>

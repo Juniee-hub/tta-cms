@@ -61,9 +61,8 @@ export default function ParticipantForm() {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
-    const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
-    };
+    //TODO: 모달별 페이지네이션 이벤트 등록
+    const onPageChange = () => {};
 
     return (
         <>

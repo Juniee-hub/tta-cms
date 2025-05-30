@@ -34,7 +34,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         />
                         <Dropdown
                             label={labelHandler('키워드', searchState.keyword)}
-                            items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
+                            items={COUNT_DROPDOWN_ITEMS_CONDITION_2}
                             currentValue={searchState.keyword}
                             onChangeValue={(value) => onSearchChange('keyword', value)}
                             className="min-w-[250px]"

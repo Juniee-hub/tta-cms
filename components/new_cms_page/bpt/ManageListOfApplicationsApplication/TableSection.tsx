@@ -43,7 +43,7 @@ export default function ParticipantForm() {
             <TableTitle title="사업참가자신청서"></TableTitle>
             <div className="border-t border-[#1e2124]">
                 {/* 회사 정보 섹션 */}
-                <div className="grid grid-cols-[210px_1fr_1fr] border-b">
+                <div className="grid grid-cols-[210px_580px_1fr] border-b">
                     <TitleCell title="회사(단체명)" />
                     <div className="flex grow flex-col justify-center gap-2.5 border-solid border-[#cdd1d0] bg-white px-6 py-2.5">
                         <div className="flex items-center gap-2.5 self-stretch border-b border-[#e6e8ea] pb-2.5">
@@ -179,13 +179,6 @@ export default function ParticipantForm() {
                             <Checkbox label="표준화 동향 파악" isChecked={false} setIsChecked={() => {}} />
                             <Checkbox label="특허 관련" isChecked={false} setIsChecked={() => {}} />
                             <Checkbox label="의장단 역할/포럼 사무국 간사역할 수행" isChecked={false} setIsChecked={() => {}} />
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <Checkbox label="특허 검색" isChecked={false} setIsChecked={() => {}} />
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Checkbox label="이전된 업체/표준 사업자 간서비스 수행" isChecked={false} setIsChecked={() => {}} />
                         </div>
 
                         <div className="flex items-center gap-3">

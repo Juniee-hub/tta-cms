@@ -7,11 +7,12 @@ import { Calendar } from './Calendar';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 
 interface Props {
-    width: string;
+    width?: string;
+    height?: string;
     disabled?: boolean;
 }
 
-export default function DatePicker({ width, disabled }: Props) {
+export default function DatePicker({ width, height, disabled }: Props) {
     const [startDate, setStartDate] = useState<Date>();
     const [isStartOpen, setIsStartOpen] = useState(false);
 
@@ -24,7 +25,7 @@ export default function DatePicker({ width, disabled }: Props) {
         <div className="flex items-center">
             <PopoverPrimitive.Root open={isStartOpen} onOpenChange={setIsStartOpen}>
                 <PopoverPrimitive.Trigger asChild>
-                    <Button disabled={disabled} variant="outline" className={`${width} relative flex justify-between text-left font-normal ${!startDate ? 'text-gray-500' : ''}`}>
+                    <Button disabled={disabled} variant="outline" className={`${width} ${height} relative flex justify-between text-left font-normal ${!startDate ? 'text-gray-500' : ''}`}>
                         <p>{startDate ? format(startDate, 'yyyy.MM.dd') : 'YYYY-MM-DD'}</p>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                             <path

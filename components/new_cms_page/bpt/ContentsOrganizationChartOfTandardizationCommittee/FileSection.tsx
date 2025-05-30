@@ -1,16 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import GeneralFileInput from '@/components/new_cms/common/input/GeneralFileInput';
-import DextEditor from '@/components/new_cms/common/editor/DextEditor';
-
 const FileSection = () => {
-    const [editorContent, setEditorContent] = useState('');
-    const onEditorContentChange = (value: string) => {
-        setEditorContent(value);
-    };
-
     return (
         <div className=" flex w-full flex-col gap-[10px]">
             <SubTitle>TTA 표준화위원회 조직도 파일 관리</SubTitle>

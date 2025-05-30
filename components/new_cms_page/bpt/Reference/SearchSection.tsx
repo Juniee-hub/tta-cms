@@ -2,7 +2,7 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 import DateRangePicker from '@/components/new_cms/common/datepicker/DataRangePicker';
 
-const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['전체', '일부'];
+const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['전체', '회원사 동향', '파일', '공지사항', 'FAQ'];
 
 interface Props {
     searchState: SearchType;

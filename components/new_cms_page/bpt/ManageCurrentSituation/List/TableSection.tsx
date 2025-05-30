@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = {
     id: '00',
-    link: { data: '(주)삼성전자', link: '/manage/current-situation/detail' },
+    linkText: { data: '(주)삼성전자', link: '/manage/current-situation/detail' },
     url: 'https:tta.or.kr/tta/index.do',
     representative: '홍길동',
     liaisonPractitioner: '고길동',
@@ -17,7 +17,7 @@ const mockData = {
 };
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'link', label: '업체명', width: 'w-full', className: 'text-center' },
+    { key: 'linkText', label: '업체명', width: 'w-full', className: 'text-center' },
     { key: 'url', label: '경로', width: 'w-full', className: 'text-center' },
     { key: 'representative', label: '대표자', width: 'w-full', className: 'text-center' },
     { key: 'liaisonPractitioner', label: '연락실무자', width: 'w-full', className: 'text-center' },
@@ -50,9 +50,9 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {Array.from({ length: 10 }, () => ({ ...mockData })).map((data) => (
+                    {Array.from({ length: 10 }, () => ({ ...mockData })).map((data, idx) => (
                         <TableRowCell
-                            key={data.id}
+                            key={data.id + idx}
                             className="text-center break-words whitespace-normal wrap-break-word"
                             data={data}
                             isSelected={selectedRows.includes(data.id)}

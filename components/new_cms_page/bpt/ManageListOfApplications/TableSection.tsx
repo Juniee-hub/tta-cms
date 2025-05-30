@@ -31,8 +31,8 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                     <tr>
-                        {columns.map((column) => (
-                            <TableHeaderCell key={column.key} width={column.width}>
+                        {columns.map((column, idx) => (
+                            <TableHeaderCell key={column.key + idx} width={column.width}>
                                 {column.label}
                             </TableHeaderCell>
                         ))}

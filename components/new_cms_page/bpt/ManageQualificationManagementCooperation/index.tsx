@@ -39,7 +39,7 @@ const ManageQualificationManagementCooperation = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/manage/qualification-management?page=${pageNumber}`);
+        router.push(`/manage/qualification-management/cooperation?page=${pageNumber}`);
     };
 
     return (

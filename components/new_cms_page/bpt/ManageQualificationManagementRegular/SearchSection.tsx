@@ -2,7 +2,9 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 
-const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['유효회원', '납입유예', '투표권 상실', '자격 정지', '제명'];
+import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
+
+const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['자격', '유효회원', '납입유예', '투표권 상실', '자격정지', '제명'];
 
 interface Props {
     searchState: SearchType;
@@ -35,7 +37,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         검색조건
                     </label>
 
-                    <div className="flex h-[44px] w-[346px] items-center gap-2.5">
+                    <div className="flex h-[44px]  w-[606px] items-center gap-2.5">
                         <Dropdown
                             label={labelHandler('전체', searchState.range)}
                             items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
@@ -45,8 +47,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                                 handleSearch(value);
                             }}
                         />
-
-                        <button onClick={() => handleSearch()} className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white">
+                        <DatePicker width="w-[250px]" height="h-[44px]" />
+                        <button onClick={() => handleSearch()} className="flex h-[44px] items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white">
                             검색
                         </button>
                     </div>

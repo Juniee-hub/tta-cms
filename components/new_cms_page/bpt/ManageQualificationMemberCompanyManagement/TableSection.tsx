@@ -86,11 +86,11 @@ export default function ParticipantForm() {
                     <TitleCell title="상태 변화 이력 정보" />
                     <div className="flex grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
                         <div className="flex w-full">
-                            {mockData.map((item) => (
-                                <div className="flex w-full flex-col border-r border-[#e6e8ea]" key={item.title}>
+                            {mockData.map((item, idx) => (
+                                <div className="flex w-full flex-col border-r border-[#e6e8ea]" key={item.title + idx}>
                                     <TableEHeaderCell title={item.title} />
-                                    {item.content.map((con) => (
-                                        <TableErowCell content={con} key={con} />
+                                    {item.content.map((con, idx) => (
+                                        <TableErowCell content={con} key={con + idx} />
                                     ))}
                                 </div>
                             ))}

@@ -3,9 +3,10 @@ import React from 'react';
 interface Props {
     name: string;
     file: File;
+    className?: string;
 }
 
-const FileDownload = ({ name, file }: Props) => {
+const FileDownload = ({ name, file, className }: Props) => {
     const onFileDownload = () => {
         const url = URL.createObjectURL(file);
         const a = document.createElement('a');
@@ -18,7 +19,7 @@ const FileDownload = ({ name, file }: Props) => {
     };
 
     return (
-        <div onClick={onFileDownload} className=" flex h-[44px] w-[184px] cursor-pointer items-center gap-[4px]  rounded-[5px] bg-[#ecf2fe] p-3.5">
+        <div onClick={onFileDownload} className={`${className} flex h-[44px] w-[184px] cursor-pointer items-center gap-[4px]  rounded-[5px] bg-[#ecf2fe] p-3.5`}>
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path
                     fill-rule="evenodd"

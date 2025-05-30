@@ -1,5 +1,6 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import ButtonA from '@/components/new_cms/bpt/button/ButtonA';
 
 const mockData = {
     id: '000',
@@ -35,12 +36,13 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
+                <ButtonA text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
             </div>
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                     <tr>
-                        {columns.map((column) => (
-                            <TableHeaderCell key={column.key} width={column.width}>
+                        {columns.map((column, idx) => (
+                            <TableHeaderCell key={column.key + idx} width={column.width}>
                                 {column.label}
                             </TableHeaderCell>
                         ))}
@@ -49,7 +51,13 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 <tbody>
                     {Array.from({ length: 10 }, () => ({ ...mockData })).map((data, idx) => {
                         return (
-                            <TableRowCell key={data.id} data={data} isSelected={selectedRows.includes(data.id)} onSelect={(id: string | number) => handleRowSelect(id.toString())} columns={columns} />
+                            <TableRowCell
+                                key={data.id + idx}
+                                data={data}
+                                isSelected={selectedRows.includes(data.id)}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                columns={columns}
+                            />
                         );
                     })}
                 </tbody>
