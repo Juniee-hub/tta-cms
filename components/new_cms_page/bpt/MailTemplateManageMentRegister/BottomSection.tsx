@@ -2,23 +2,21 @@
 
 import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
-import Pagination from '@/components/new_cms/common/Pagination';
 
-interface Props {
-    totalCount: number;
-    currentPage: number;
-    onPageChange: (page: number) => void;
-    renderCount: number;
-}
-
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
+const BottomSection = () => {
     const router = useRouter();
-    const onMoveRegister = () => {
-        router.push('/mail/template-management/register');
+    const onRegisterTemplate = () => {
+        const isConfirmed = window.confirm('등록 하시겠습니까?');
+        if (isConfirmed) {
+            //TODO: 게시글 등록,등록 후 목록 페이지 이동
+        }
+    };
+    const onCancelRegister = () => {
+        router.push('/mail/template-management');
     };
     return (
         <section className="mt-[34px] flex items-center justify-end gap-3 self-stretch">
-            <Button width="w-[140px]" fontWeight="bold" variant="red" onClick={() => {}}>
+            <Button width="w-[140px]" fontWeight="bold" variant="red" onClick={onCancelRegister}>
                 취소
             </Button>
 
@@ -27,7 +25,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
                 fontWeight="bold"
                 variant="navy"
                 onClick={() => {
-                    onMoveRegister();
+                    onRegisterTemplate();
                 }}
             >
                 등록

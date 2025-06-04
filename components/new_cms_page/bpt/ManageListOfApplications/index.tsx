@@ -32,9 +32,7 @@ const ManageListOfApplications = () => {
     };
 
     // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        //console.log(searchState);
-    };
+    const onSubmit = () => {};
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/manage/list-of-applications?page=${pageNumber}`);

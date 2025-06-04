@@ -58,8 +58,6 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                             type="text"
                             placeholder="검색어를 입력하세요."
                             className="flex w-[510px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
-                            value={searchState.searchValue}
-                            onChange={(e) => onSearchChange('searchValue', e.target.value)}
                         />
                         <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
                             검색

@@ -31,13 +31,17 @@ interface Props {
 }
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+    const onSaveExcel = () => {
+        //TODO: 엑셀 저장 이벤트 추가
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>{' '}
-                <ButtonA text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
+                <ButtonA onClick={onSaveExcel} text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
             </div>
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
@@ -54,9 +58,9 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                         return (
                             <TableRowCell
                                 key={data.id + idx}
-                                data={data}
-                                isSelected={selectedRows.includes(data.id)}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                data={{ ...data, id: idx }}
+                                isSelected={selectedRows.includes(idx.toString())}
+                                onSelect={(idx: string | number) => handleRowSelect(idx.toString())}
                                 columns={columns}
                             />
                         );

@@ -1,8 +1,8 @@
 'use client';
 
 interface Props {
-    value: string;
-    setValue: React.Dispatch<React.SetStateAction<string>>;
+    value?: string;
+    setValue?: React.Dispatch<React.SetStateAction<string>>;
     placeholder?: string;
     disabled?: boolean;
 }
@@ -17,7 +17,7 @@ const TextInput = ({ value, setValue, placeholder, disabled }: Props) => {
             }`}
             value={value}
             onChange={(e) => {
-                setValue(e.target.value);
+                setValue && setValue(e.target.value);
             }}
             disabled={disabled ? disabled : false}
         />

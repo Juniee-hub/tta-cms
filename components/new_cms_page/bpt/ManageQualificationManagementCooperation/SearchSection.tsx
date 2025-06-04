@@ -16,10 +16,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const router = useRouter();
     const pathname = usePathname();
 
-    console.log(searchState);
-
     const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '전체' ? currentValue : label}`;
+        return `${currentValue === '' ? label : currentValue}`;
     };
 
     const handleSearch = (value?: string) => {
@@ -39,7 +37,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
 
                     <div className="flex h-[44px]  w-[606px] items-center gap-2.5">
                         <Dropdown
-                            label={labelHandler('전체', searchState.range)}
+                            label={labelHandler('자격', searchState.range)}
                             items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
                             currentValue={searchState.range}
                             onChangeValue={(value) => {

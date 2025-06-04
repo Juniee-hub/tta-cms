@@ -15,7 +15,7 @@ export interface SearchType {
 
 const ManageQualificationManagementAll = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        range: `자격 `,
+        range: ``,
         date: ``,
     });
 

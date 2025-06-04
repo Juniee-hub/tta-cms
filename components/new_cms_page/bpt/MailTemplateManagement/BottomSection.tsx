@@ -13,12 +13,15 @@ interface Props {
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
     const router = useRouter();
+    const onDeleteSelected = () => {
+        //TODO: 삭제 이벤트 추가
+    };
     const onMoveRegister = () => {
         router.push('/mail/template-management/register');
     };
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
-            <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={() => {}}>
+            <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={onDeleteSelected}>
                 선택 삭제
             </Button>
             <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />

@@ -1,21 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import React from 'react';
-import { useRouter } from 'next/navigation';
 import TableTitle from '@/components/new_cms/bpt/table/tableA/TableTitle';
 import TitleCell from '@/components/new_cms/bpt/table/tableC/TitleCell';
-import TitleCellD from '@/components/new_cms/bpt/table/tableD/TitleCellD';
-import Input from '@/components/new_cms/common/form/Input';
 import FileDownload from '@/components/new_cms/common/form/FileDownload';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
-import Dropdown from '@/components/new_cms/common/form/Dropdown';
 import GrayLabel from '@/components/new_cms/common/form/GrayLabel';
-import Modal from '@/components/new_cms/bpt/modal';
 import Label from '@/components/new_cms/bpt/table/tableC/Label';
 import Content from '@/components/new_cms/bpt/table/tableC/Content';
 import PriceContent from '@/components/new_cms/bpt/table/tableC/PriceContent';
-import Button from '@/components/ui/new-cms/Button';
 
 export default function PrintModal() {
     return (
@@ -141,27 +134,27 @@ export default function PrintModal() {
                     <TitleCell title={`가입동기\n(표준화 활동계획)`} />
                     <div className="flex grow flex-col justify-center gap-6 border-solid border-[#cdd1d0] bg-white px-2.5 py-5">
                         <div className="flex items-center gap-9">
-                            <Checkbox label="표준화자문/구현지원/멘토링" />
-                            <Checkbox label="정부사업 프로젝트" />
-                            <Checkbox label="위원회이슈 수동참여" />
+                            <Checkbox disabled={true} label="표준화자문/구현지원/멘토링" />
+                            <Checkbox disabled={true} label="정부사업 프로젝트" />
+                            <Checkbox disabled={true} label="위원회이슈 수동참여" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="당사 개발 표준제안(에디터)/포럼표준" />
-                            <Checkbox label="3GPP/oneM2M 참여" />
-                            <Checkbox label="시험인증 혜택" />
+                            <Checkbox disabled={true} label="당사 개발 표준제안(에디터)/포럼표준" />
+                            <Checkbox disabled={true} label="3GPP/oneM2M 참여" />
+                            <Checkbox disabled={true} label="시험인증 혜택" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="시험인증 혜택" />
-                            <Checkbox label="지인 소개" />
-                            <Checkbox label="표준화 동향 파악" />
-                            <Checkbox label="특허 관련" />
-                            <Checkbox label="의장단 역할/포럼 사무국 간사역할 수행" />
+                            <Checkbox disabled={true} label="시험인증 혜택" />
+                            <Checkbox disabled={true} label="지인 소개" />
+                            <Checkbox disabled={true} label="표준화 동향 파악" />
+                            <Checkbox disabled={true} label="특허 관련" />
+                            <Checkbox disabled={true} label="의장단 역할/포럼 사무국 간사역할 수행" />
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <Checkbox label="기타" />
+                            <Checkbox disabled={true} label="기타" />
                         </div>
                     </div>
                 </div>
@@ -186,9 +179,9 @@ export default function PrintModal() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="국제협력프로그램" />
                     <div className="flex items-center gap-4 p-4">
-                        <Checkbox label="미참가" />
-                        <Checkbox label="oneM2M" />
-                        <Checkbox label="3GPP" />
+                        <Checkbox disabled={true} label="미참가" />
+                        <Checkbox disabled={true} label="oneM2M" />
+                        <Checkbox disabled={true} label="3GPP" />
                     </div>
                 </div>
 
@@ -325,7 +318,7 @@ export default function PrintModal() {
                     </div>
                 </div>
             </div>
-            <TableTitle title="업체 배정 부담금"></TableTitle>
+            <TableTitle title="업체 배정 부담금" />
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="업체 축약명" />

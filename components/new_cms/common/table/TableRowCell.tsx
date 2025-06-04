@@ -31,6 +31,10 @@ const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => 
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
 
+    const onMoveUrl = (url: string) => {
+        window.open(url, '_blank');
+    };
+
     const variantHandler = (key: string) => {
         switch (key) {
             case 'checkbox':
@@ -58,6 +62,12 @@ const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => 
                         <span className="text-[15px] font-semibold text-[#052561]">{data[key]?.unit}</span>
                     </p>
                 );
+            case 'url':
+                return (
+                    <p onClick={() => onMoveUrl(data[key])} className="w-full cursor-pointer overflow-hidden  text-ellipsis text-[15px] font-normal text-[#1e2124]">
+                        {data[key]}
+                    </p>
+                );
             case 'link':
                 return (
                     <Link href={data[key]?.link as string} className="w-[auto]">
@@ -72,7 +82,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, className }: Props) => 
                 );
             case 'event':
                 return (
-                    <p onClick={data[key]?.event} className="cursor-pointer">
+                    <p onClick={data[key]?.onClick} className="cursor-pointer">
                         <span className="text-center text-[15px] font-bold text-[#0b50d0] underline">{data[key]?.data}</span>
                         <span className="text-center text-[15px] text-[#1e2124]">{data[key]?.text}</span>
                     </p>

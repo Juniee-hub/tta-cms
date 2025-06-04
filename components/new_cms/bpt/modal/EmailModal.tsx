@@ -6,115 +6,92 @@ import { useState } from 'react';
 
 import TitleCell from '../table/tableB/TitleCell';
 import Input from '../../common/form/Input';
-import Label from '../../common/form/Label';
 import Button from '../../common/form/Button';
-import Checkbox from '../../common/form/Checkbox';
-import Dropdown from '../../common/form/Dropdown';
-import FileInput from '../../common/form/FileInput';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import ControlFileInput from '../../common/form/ControlFileInput';
 import DextEditor from '../../common/editor/DextEditor';
+import MailRecipientSection from './MailRecipientSection';
+import { MailRecipient } from './MailRecipientSection';
+import { FileItem } from '../../common/form/ControlFileInput';
 
-export default function EmailModal() {
-    const [isChecked, setIsChecked] = useState(false);
+interface Props {
+    onGoBack: () => void;
+}
 
-    interface Recipient {
-        name: string;
-        email: string;
-    }
+export interface FormData {
+    mailSender: string;
+    mailRecipient: { list: MailRecipient[]; confirmed: MailRecipient[]; isChecked: boolean };
+    titleCategory: string;
+    titleText: string;
+    content: string;
+    file: FileItem[] | null;
+}
 
-    const MailRecipientSection = () => {
-        const [name, setName] = useState('');
-        const [email, setEmail] = useState('');
-        const [recipients, setRecipients] = useState<Recipient[]>([]);
-        const [finalRecipients, setFinalRecipients] = useState<Recipient[]>([]);
-        const [isChecked, setIsChecked] = useState(false);
+export default function EmailModal({ onGoBack }: Props) {
+    const [formData, setFormData] = useState<FormData>({
+        mailSender: '',
+        mailRecipient: { list: [], confirmed: [], isChecked: false },
+        titleCategory: '직접 입력',
+        titleText: '',
+        content: '',
+        file: [{ id: 1, file: null }],
+    });
 
-        const handleAddRecipient = () => {
-            if (!name || !email) return;
-            setRecipients((prev) => [...prev, { name, email }]);
-            setName('');
-            setEmail('');
-        };
-
-        const handleConfirmRecipients = () => {
-            setFinalRecipients([...recipients]);
-        };
-
-        return (
-            <div className="grid grid-cols-[auto_auto_auto] items-center gap-2 p-2.5">
-                {/* 좌측 입력 영역 */}
-                <div className="flex w-[500px] flex-col justify-center gap-3 self-stretch bg-[#f4f5f6] p-3.5">
-                    {/* 입력된 수신자 리스트 */}
-                    <div className="h-[128px] rounded-md border bg-white p-3">
-                        {recipients.map((recipient, index) => (
-                            <div key={index} className="py-1 text-sm">
-                                {recipient.name} {recipient.email}
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* 입력 폼 */}
-                    <div className="flex items-center gap-2.5 self-stretch">
-                        <Label text="성명" className="whitespace-nowrap" />
-                        <Input placeholder="입력" className="h-9" width="w-[119px]" value={name} onChange={(e) => setName(e.target.value)} />
-                        <Label text="E-mail" className="whitespace-nowrap" />
-                        <Input placeholder="입력" className="h-9" width="w-[168px]" value={email} onChange={(e) => setEmail(e.target.value)} />
-                        <Button onClick={handleAddRecipient} text="추가" color="text-[#fff]" bg="bg-[#052561]" width="w-[74px]" height="h-[40px]" />
-                    </div>
-                </div>
-
-                {/* 중간 버튼 */}
-                <Button onClick={handleConfirmRecipients} text="추가" color="text-[#1e2124]" bg="bg-[#fff]" width="w-[70px]" height="h-[44px]" border=" border border-solid border-[#cdd1d0]" />
-
-                {/* 우측 렌더링 영역 */}
-                <div className="flex w-[500px] flex-col gap-2.5 self-stretch bg-[#ecf2fe] p-3.5">
-                    <div className="flex grow gap-2.5 self-stretch rounded-[5px] border border-solid border-[#cdd1d0] bg-white p-[20px]">
-                        {finalRecipients.map((recipient, index) => (
-                            <p className="text-[15px] font-medium leading-[10%] text-[#1e2124]" key={index}>
-                                {recipient.name} {recipient.email}
-                            </p>
-                        ))}
-                    </div>
-                    {/* 체크박스 */}
-                    <Checkbox label="개별 발송" isChecked={isChecked} setIsChecked={setIsChecked} />
-                </div>
-            </div>
-        );
+    const labelHandler = (label: string, currentValue: string) => {
+        return `${currentValue !== '전체' ? currentValue : label}`;
     };
+
+    const onReset = () => {
+        setFormData({
+            mailSender: '',
+            mailRecipient: { list: [], confirmed: [], isChecked: false },
+            titleCategory: '직접 입력',
+            titleText: '',
+            content: '',
+            file: [{ id: 1, file: null }],
+        });
+    };
+
+    const onChangeFormData = <T extends keyof FormData>(key: T, value: FormData[T]) => {
+        setFormData((prev) => ({
+            ...prev,
+            [key]: value,
+        }));
+    };
+
+    const onSendMail = () => {
+        const isConfirmed = window.confirm('메일을 발송하시겠습니까?');
+        if (isConfirmed) {
+            //TODO: 메일 발송 이벤트 추가
+        }
+    };
+
+    const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['직접 입력', '분담금 납입완료', '투표권상실 예고', '투표권상실 처리 완료', '반려', '회원사'];
 
     return (
         <div className=" border-t border-[#1e2124]">
             <div className="grid grid-cols-[114px_1fr] border-b">
                 <TitleCell title="발신인" />
                 <div className="grid grid-cols-[1fr] items-center gap-2 p-2.5">
-                    <Input placeholder="입력" className="h-9" />
+                    <Input placeholder="입력" className="h-9" value={formData.mailSender} onChange={(e) => onChangeFormData('mailSender', e.target.value)} />
                 </div>
             </div>
 
             <div className="grid grid-cols-[114px_1fr] border-b">
                 <TitleCell title="수신인" />
-
-                <MailRecipientSection />
+                <MailRecipientSection recipient={formData.mailRecipient} setRecipient={(val) => onChangeFormData('mailRecipient', val)} />
             </div>
 
             <div className="grid grid-cols-[114px_1fr] border-b">
                 <TitleCell title="제목" />
-                <div className="flex gap-2 p-2.5">
+                <div className="grid grid-cols-[234px_1fr] gap-2 p-2.5">
                     <Dropdown
-                        width="w-[234px]"
-                        height="h-[40px]"
-                        selectOptions={[
-                            { value: 'option0', label: '직접입력' },
-                            { value: 'option1', label: '분담금 납입완료' },
-                            { value: 'option2', label: '투표권상실 예고' },
-                            { value: 'option3', label: '투표권상실 처리 완료' },
-                            { value: 'option4', label: '반려' },
-                            { value: 'option5', label: '회원사' },
-                        ]}
-                        defaultSelectValue="direct"
-                        onSelectChange={(val) => console.log('Selected:', val)}
+                        label={labelHandler('직접 입력', formData.titleCategory)}
+                        items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
+                        currentValue={formData.titleCategory}
+                        onChangeValue={(val) => onChangeFormData('titleCategory', val)}
                     />
-
-                    <Input placeholder="입력" className="flex-1" />
+                    <Input placeholder="입력" className="flex-1" value={formData.titleText} onChange={(e) => onChangeFormData('titleText', e.target.value)} />
                 </div>
             </div>
 
@@ -130,15 +107,15 @@ export default function EmailModal() {
 
             <div className="grid grid-cols-[114px_1fr] border-b">
                 <TitleCell title="첨부파일" />
-                <div className="flex w-full items-center p-2.5">
-                    <FileInput />
+                <div className="flex items-center p-2.5">
+                    <ControlFileInput files={formData.file ?? []} setFiles={(newFiles) => onChangeFormData('file', newFiles)} />
                 </div>
             </div>
 
             <div className="flex justify-center gap-2 p-2.5">
-                <Button text="뒤로" color="text-[#1e2124]" bg="bg-[#fff]" width="w-[108px]" height="h-[44px]" border=" border border-solid border-[#cdd1d0]" />
-                <Button text="보내기" color="text-[#fff]" bg="bg-[#052561]" width="w-[108px]" height="h-[44px]" />
-                <Button text="다시쓰기" color="text-[#256ef4]" bg="bg-[#fff]" width="w-[108px]" height="h-[44px]" border=" border border-solid border-[#256ef4]" />
+                <Button onClick={onGoBack} text="뒤로" color="text-[#1e2124]" bg="bg-[#fff]" width="w-[108px]" height="h-[44px]" border=" border border-solid border-[#cdd1d0]" />
+                <Button onClick={onSendMail} text="보내기" color="text-[#fff]" bg="bg-[#052561]" width="w-[108px]" height="h-[44px]" />
+                <Button onClick={onReset} text="다시쓰기" color="text-[#256ef4]" bg="bg-[#fff]" width="w-[108px]" height="h-[44px]" border=" border border-solid border-[#256ef4]" />
             </div>
         </div>
     );

@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import TitleCell from '@/components/new_cms/bpt/table/tableB/TitleCell';
 import ContentCell from '@/components/new_cms/bpt/table/tableB/ContentCell';
@@ -6,12 +9,18 @@ import GeneralFileInput from '../../common/input/GeneralFileInput';
 import Content from '@/components/new_cms/bpt/table/tableC/Content';
 import Input from '@/components/new_cms/common/form/Input';
 import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
+import ControlDatePicker from '../../common/datepicker/ControlDatePicker';
+import { format, set } from 'date-fns';
 
 interface Props {
     onSendMail: () => void;
 }
 
 const PaymentCertificateModal = ({ onSendMail }: Props) => {
+    const [selectedDate, setSelectedDate] = useState<Date>();
+
+    const endOfYearDate = selectedDate ? format(set(selectedDate, { month: 11, date: 31 }), 'yyyy-MM-dd') : 'YYYY-12-31';
+
     return (
         <div>
             <div className="border-t border-[#1e2124]">
@@ -56,8 +65,8 @@ const PaymentCertificateModal = ({ onSendMail }: Props) => {
                     <TitleCell title="기간" />
                     <ContentCell>
                         <div className="flex items-center gap-[10px]">
-                            <DatePicker width={'w-[470px]'} />
-                            <p className="text-[15px] font-semibold text-[#131416]">YYYY-12-31</p>
+                            <ControlDatePicker width={'w-[470px]'} selected={selectedDate} onSelect={setSelectedDate} />
+                            <p className="text-[15px] font-semibold text-[#131416]">{endOfYearDate}</p>
                         </div>
                     </ContentCell>
                 </div>

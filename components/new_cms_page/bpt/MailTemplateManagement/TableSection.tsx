@@ -44,9 +44,9 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     {Array.from({ length: 10 }, () => ({ ...mockData })).map((data, idx) => (
                         <TableRowCell
                             key={data.id + idx}
-                            data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            data={{ ...data, id: idx }}
+                            isSelected={selectedRows.includes(idx.toString())}
+                            onSelect={(idx: string | number) => handleRowSelect(idx.toString())}
                             columns={columns}
                         />
                     ))}

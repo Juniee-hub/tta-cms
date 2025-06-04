@@ -5,15 +5,6 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Pagination from '@/components/new_cms/common/Pagination';
 
-//TODO: onClick 이벤트로 상위 페이지에 데이터 입력 이벤트 추가
-const mockData = {
-    event: { data: '김아름', text: '(웹회원)', onClick: () => {} },
-    code: '000000',
-    department: '기술전략',
-    position: '과장',
-    email: 'email@email.com',
-};
-
 const columns = [
     { key: 'event', label: '한글성명', width: 'w-[20%]', className: 'text-left' },
     { key: 'code', label: '인사코드', width: 'w-[20%]' },
@@ -29,9 +20,27 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
+    onClick?: (val: string) => void;
+    onClose?: () => void;
 }
 
-export default function MemberModal({ selectedRows, handleRowSelect, totalCount, currentPage, onPageChange, renderCount }: Props) {
+export default function MemberModal({ selectedRows, handleRowSelect, totalCount, currentPage, onPageChange, renderCount, onClick, onClose }: Props) {
+    //TODO: onClick 이벤트로 상위 페이지에 데이터 입력 이벤트 추가
+    const mockData = {
+        event: {
+            data: '김아름',
+            text: '(웹회원)',
+            onClick: () => {
+                onClick && onClick('김아름');
+                onClose && onClose();
+            },
+        },
+        code: '000000',
+        department: '기술전략',
+        position: '과장',
+        email: 'email@email.com',
+    };
+
     return (
         <div className=" border-t border-[#1e2124]">
             <table className="w-full table-fixed">

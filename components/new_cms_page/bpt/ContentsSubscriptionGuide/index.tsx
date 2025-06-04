@@ -6,8 +6,12 @@ import BottomSection from './BottomSection';
 import EditorSection from './EditorSection';
 
 const ContentsSubscriptionGuide = () => {
-    //TODO: 저장 기능 추가
-    const onSaveContents = () => {};
+    const onSaveContents = () => {
+        const isConfirmed = window.confirm('저장 하시겠습니까?');
+        if (isConfirmed) {
+            //TODO: 저장 기능 추가
+        }
+    };
 
     return (
         <>

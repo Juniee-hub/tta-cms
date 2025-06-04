@@ -1,6 +1,4 @@
-import Button from '@/components/ui/new-cms/Button';
 import Pagination from '@/components/new_cms/common/Pagination';
-import { PlusIcon } from '@radix-ui/react-icons';
 
 interface Props {
     totalCount: number;

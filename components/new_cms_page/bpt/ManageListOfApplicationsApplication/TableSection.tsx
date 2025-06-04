@@ -4,14 +4,13 @@ import { useState } from 'react';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
 import TableTitle from '@/components/new_cms/bpt/table/tableA/TableTitle';
 import TitleCell from '@/components/new_cms/bpt/table/tableC/TitleCell';
 import TitleCellD from '@/components/new_cms/bpt/table/tableD/TitleCellD';
 import Input from '@/components/new_cms/common/form/Input';
 import FileDownload from '@/components/new_cms/common/form/FileDownload';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
-import Dropdown from '@/components/new_cms/common/form/Dropdown';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import GrayLabel from '@/components/new_cms/common/form/GrayLabel';
 import Modal from '@/components/new_cms/bpt/modal';
 import EmailModal from '@/components/new_cms/bpt/modal/EmailModal';
@@ -26,21 +25,52 @@ export default function ParticipantForm() {
     const printRef = useRef<HTMLDivElement>(null);
     const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+    const [businessStatusClassification, setBusinessStatusClassification] = useState('선택');
 
     const onMoveList = () => {
         router.push('/manage/list-of-applications');
     };
+
     const onOpenRejectModal = () => {
         setIsRejectModalOpen(true);
     };
+
     const onPrintApplication = () => {
         setIsPrintModalOpen(true);
         //TODO: 프린트 이벤트 추가
     };
 
+    const onRejectApplication = () => {
+        const isConfirmed = window.confirm('반려 하시겠습니까?');
+        if (isConfirmed) {
+            onOpenRejectModal();
+        }
+    };
+
+    const onApprovalApplication = () => {
+        const isConfirmed = window.confirm('승인 하시겠습니까?');
+        if (isConfirmed) {
+            //TODO: 사업 참가 승인 이벤트 추가
+        }
+    };
+
+    const onDeleteApplication = () => {
+        const isConfirmed = window.confirm('삭제 하시겠습니까?');
+        if (isConfirmed) {
+            //TODO: 데이터 삭제 이벤트 추가
+        }
+    };
+
+    //TODO: 드롭 다운 리스트 및 명칭 확인 필요
+    const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['선택', '옵션1', '옵션2'];
+
+    const labelHandler = (label: string, currentValue: string) => {
+        return `${currentValue !== '선택' ? currentValue : label}`;
+    };
+
     return (
         <>
-            <TableTitle title="사업참가자신청서"></TableTitle>
+            <TableTitle title="사업참가자신청서" />
             <div className="border-t border-[#1e2124]">
                 {/* 회사 정보 섹션 */}
                 <div className="grid grid-cols-[210px_580px_1fr] border-b">
@@ -82,7 +112,6 @@ export default function ParticipantForm() {
                         <div className="flex items-center gap-2.5 self-stretch border-b border-[#e6e8ea] pb-2.5">
                             <div className="flex h-[44px] items-center gap-2.5">
                                 <Label text="우편번호" />
-
                                 <Content text="00000" />
                             </div>
                         </div>
@@ -162,28 +191,27 @@ export default function ParticipantForm() {
                     <TitleCell title={`가입동기\n(표준화 활동계획)`} />
                     <div className="flex grow flex-col justify-center gap-6 border-solid border-[#cdd1d0] bg-white px-2.5 py-5">
                         <div className="flex items-center gap-9">
-                            <Checkbox label="표준화자문/구현지원/멘토링" />
-                            <Checkbox label="정부사업 프로젝트" />
-                            <Checkbox label="위원회이슈 수동참여" />
+                            <Checkbox disabled={true} label="표준화자문/구현지원/멘토링" />
+                            <Checkbox disabled={true} label="정부사업 프로젝트" />
+                            <Checkbox disabled={true} label="위원회이슈 수동참여" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="당사 개발 표준제안(에디터)/포럼표준" />
-                            <Checkbox label="3GPP/oneM2M 참여" />
-                            <Checkbox label="시험인증 혜택" />
+                            <Checkbox disabled={true} label="당사 개발 표준제안(에디터)/포럼표준" />
+                            <Checkbox disabled={true} label="3GPP/oneM2M 참여" />
+                            <Checkbox disabled={true} label="시험인증 혜택" />
                         </div>
 
                         <div className="flex items-center gap-9">
-                            <Checkbox label="시험인증 혜택" />
-                            <Checkbox label="지인 소개" />
-                            <Checkbox label="표준화 동향 파악" />
-                            <Checkbox label="특허 관련" />
-                            <Checkbox label="의장단 역할/포럼 사무국 간사역할 수행" />
+                            <Checkbox disabled={true} label="시험인증 혜택" />
+                            <Checkbox disabled={true} label="지인 소개" />
+                            <Checkbox disabled={true} label="표준화 동향 파악" />
+                            <Checkbox disabled={true} label="특허 관련" />
+                            <Checkbox disabled={true} label="의장단 역할/포럼 사무국 간사역할 수행" />
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <Checkbox label="기타" />
-                            {/* <Input placeholder="000" width="max-w-[510px]" className="h-[44px]" /> */}
+                            <Checkbox disabled={true} label="기타" />
                         </div>
                     </div>
                 </div>
@@ -208,9 +236,9 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="국제협력프로그램" />
                     <div className="flex items-center gap-4 p-4">
-                        <Checkbox label="미참가" />
-                        <Checkbox label="oneM2M" />
-                        <Checkbox label="3GPP" />
+                        <Checkbox disabled={true} label="미참가" />
+                        <Checkbox disabled={true} label="oneM2M" />
+                        <Checkbox disabled={true} label="3GPP" />
                     </div>
                 </div>
 
@@ -348,7 +376,7 @@ export default function ParticipantForm() {
                     </div>
                 </div>
             </div>
-            <TableTitle title="업체 배정 부담금"></TableTitle>
+            <TableTitle title="업체 배정 부담금" />
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCellD title="업체 축약명" />
@@ -356,17 +384,12 @@ export default function ParticipantForm() {
                         <Input placeholder="010-1111-1111" value="010-1111-1111" className="h-[44px]" />
                     </div>
                     <TitleCellD title="업태구분" />
-                    <div className="p-2.5">
+                    <div className="grid h-[64px] grid-cols-[1fr] p-2.5">
                         <Dropdown
-                            width="w-full"
-                            height="h-[40px]"
-                            selectOptions={[
-                                { value: 'option1', label: '선택' },
-                                { value: 'option2', label: '옵션1' },
-                                { value: 'option3', label: '옵션2' },
-                            ]}
-                            defaultSelectValue="option1"
-                            onSelectChange={(val) => console.log('Selected:', val)}
+                            label={labelHandler('선택', businessStatusClassification)}
+                            items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
+                            currentValue={businessStatusClassification}
+                            onChangeValue={(val) => setBusinessStatusClassification(val)}
                         />
                     </div>
                 </div>
@@ -374,12 +397,12 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCellD title="분담금액" />
                     <div className="flex items-center p-2.5">
-                        <Input placeholder="0,000" className="flex-1" value="0,000" />
+                        <Input placeholder="0,000" className="flex-1" />
                         <span className="ml-2">천원</span>
                     </div>
                     <TitleCellD title="출연금액" />
                     <div className="flex items-center p-2.5">
-                        <Input placeholder="0,000" className="flex-1" value="0,000" />
+                        <Input placeholder="0,000" className="flex-1" />
                         <span className="ml-2">천원</span>
                     </div>
                 </div>
@@ -387,12 +410,12 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCellD title="납입액" />
                     <div className="flex items-center p-2.5">
-                        <Input placeholder="0,000" className="flex-1" value="0,000" />
+                        <Input placeholder="0,000" className="flex-1" />
                         <span className="ml-2">천원</span>
                     </div>
                     <TitleCellD title="구좌수" />
                     <div className="flex items-center p-2.5">
-                        <Input placeholder="0,000" className="flex-1" value="0,000" />
+                        <Input placeholder="0,000" className="flex-1" />
                         <span className="ml-2">구좌</span>
                     </div>
                 </div>
@@ -405,13 +428,13 @@ export default function ParticipantForm() {
                     <Button width="w-[140px]" fontWeight="bold" variant="default" onClick={onPrintApplication}>
                         인쇄
                     </Button>
-                    <Button width="w-[140px]" fontWeight="bold" variant="blue" onClick={onOpenRejectModal}>
+                    <Button width="w-[140px]" fontWeight="bold" variant="blue" onClick={onRejectApplication}>
                         반려
                     </Button>
-                    <Button width="w-[140px]" fontWeight="bold" variant="red">
+                    <Button width="w-[140px]" fontWeight="bold" variant="red" onClick={onDeleteApplication}>
                         삭제
                     </Button>
-                    <Button width="w-[140px]" fontWeight="bold" variant="navy">
+                    <Button width="w-[140px]" fontWeight="bold" variant="navy" onClick={onApprovalApplication}>
                         승인
                     </Button>
                 </div>
@@ -435,7 +458,11 @@ export default function ParticipantForm() {
                     }}
                     title={'메일발송'}
                 >
-                    <EmailModal />
+                    <EmailModal
+                        onGoBack={() => {
+                            setIsRejectModalOpen(false);
+                        }}
+                    />
                 </Modal>
             )}
         </>

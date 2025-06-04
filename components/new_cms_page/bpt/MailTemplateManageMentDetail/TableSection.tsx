@@ -1,14 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import TextInput from '@/components/new_cms/common/input/TextInput';
 import DextEditor from '@/components/new_cms/common/editor/DextEditor';
 import MultiFileInput from '@/components/new_cms/common/input/MultipleFileInput';
 
 const TableSection = () => {
-    const [title, setTitle] = useState(``);
-    const [writer, setWriter] = useState(``);
-
     return (
         <section className="mt-6 flex flex-col  self-stretch border-t border-[#1e2124]">
             <div className="flex border-b border-[#cdd1d0]">
@@ -16,7 +12,7 @@ const TableSection = () => {
                     <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">템플릿 제목</p>
                 </div>
                 <div className="flex w-[580px] grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                    <TextInput value={title} setValue={setTitle} />
+                    <TextInput />
                 </div>
             </div>
             <div className="flex border-b border-[#cdd1d0]">

@@ -4,22 +4,27 @@ interface Props {
     label: string;
     isChecked?: boolean;
     setIsChecked?: React.Dispatch<React.SetStateAction<boolean>>;
+    disabled?: boolean;
 }
 
-const Checkbox = ({ isChecked, setIsChecked, label }: Props) => {
+const Checkbox = ({ isChecked, setIsChecked, label, disabled }: Props) => {
     const [ischecked, setIschecked] = useState(false);
+
+    const handleToggle = () => {
+        if (disabled) return;
+        if (setIsChecked) {
+            setIsChecked(!isChecked);
+        } else {
+            setIschecked(!ischecked);
+        }
+    };
+
     return (
         <div className="flex items-center gap-3">
             <button
                 type="button"
-                onClick={() => {
-                    if (setIsChecked) {
-                        setIsChecked(!isChecked);
-                    } else {
-                        setIschecked(!ischecked);
-                    }
-                }}
-                className="flex h-5 w-5 items-center justify-center border-[0.8px] border-solid border-[#c3c8d1] bg-white"
+                onClick={handleToggle}
+                className={`flex h-5 w-5 items-center justify-center border-[0.8px] border-solid border-[#c3c8d1] bg-white ${disabled && 'cursor-default'}`}
                 aria-pressed={isChecked || ischecked}
             >
                 {isChecked && (
@@ -34,16 +39,7 @@ const Checkbox = ({ isChecked, setIsChecked, label }: Props) => {
                 )}
             </button>
 
-            <label
-                onClick={() => {
-                    if (setIsChecked) {
-                        setIsChecked(!isChecked);
-                    } else {
-                        setIschecked(!ischecked);
-                    }
-                }}
-                className="cursor-pointer text-[15px] font-medium leading-[10%] text-[#1e2124]"
-            >
+            <label onClick={handleToggle} className={` text-[15px] font-medium leading-[10%] text-[#1e2124] ${disabled ? 'cursor-default' : 'cursor-pointer'}`}>
                 {label}
             </label>
         </div>

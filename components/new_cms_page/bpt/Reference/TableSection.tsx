@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = [
     {
-        id: '000',
+        id: '001',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '회원사 동향',
         exhibitionStatus: '전시',
@@ -12,7 +12,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '002',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '파일',
         exhibitionStatus: '미전시',
@@ -21,7 +21,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '003',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '공지사항',
         exhibitionStatus: '전시',
@@ -30,7 +30,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '004',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: 'FAQ',
         exhibitionStatus: '미전시',
@@ -39,7 +39,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '005',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '회원사 동향',
         exhibitionStatus: '전시',
@@ -48,7 +48,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '006',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '파일',
         exhibitionStatus: '미전시',
@@ -57,7 +57,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '007',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '공지사항',
         exhibitionStatus: '전시',
@@ -66,7 +66,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '008',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: 'FAQ',
         exhibitionStatus: '미전시',
@@ -75,7 +75,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '009',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '회원사 동향',
         exhibitionStatus: '전시',
@@ -84,7 +84,7 @@ const mockData = [
         registrationDay: 'YYYY-MM-DD',
     },
     {
-        id: '000',
+        id: '010',
         linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
         cate: '파일',
         exhibitionStatus: '미전시',

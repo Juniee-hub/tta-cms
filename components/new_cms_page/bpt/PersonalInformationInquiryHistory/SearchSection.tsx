@@ -1,6 +1,5 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
-import DateRangePicker from '@/components/new_cms/common/datepicker/DataRangePicker';
 
 const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['전체', '등록', '수정'];
 const COUNT_DROPDOWN_ITEMS_CONDITION_2 = ['전체', '정보주체ID', '정보주체 이름'];
@@ -43,8 +42,6 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                             type="text"
                             placeholder="검색어를 입력하세요."
                             className="flex w-[509px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
-                            value={searchState.searchValue}
-                            onChange={(e) => onSearchChange('searchValue', e.target.value)}
                         />
 
                         <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>

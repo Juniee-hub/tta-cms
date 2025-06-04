@@ -1,9 +1,6 @@
 'use client';
 
 import React from 'react';
-import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
-import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import Pagination from '@/components/new_cms/common/Pagination';
 
 const mockData = [
     { title: 'No', content: '00' },

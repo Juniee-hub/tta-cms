@@ -1,5 +1,4 @@
 import { useRouter } from 'next/navigation';
-import Button from '@/components/ui/new-cms/Button';
 import Pagination from '@/components/new_cms/common/Pagination';
 
 interface Props {

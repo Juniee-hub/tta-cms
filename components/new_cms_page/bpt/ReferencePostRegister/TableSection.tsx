@@ -14,9 +14,10 @@ const TableSection = () => {
     const [selectedValue, setSelectedValue] = useState<string>('display');
     const [title, setTitle] = useState(``);
     const [writer, setWriter] = useState(``);
+    const [cate, setCate] = useState('');
 
     const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '전체' ? currentValue : label}`;
+        return `${currentValue === '' ? label : currentValue}`;
     };
     const onSelectChange = (value: string) => {
         setSelectedValue(value);
@@ -30,7 +31,14 @@ const TableSection = () => {
                     <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">종류</p>
                 </div>
                 <div className="flex w-[580px] grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                    <Dropdown label={labelHandler('전체 회원사', `선택`)} items={COUNT_DROPDOWN_ITEMS_CONDITION_1} currentValue={``} onChangeValue={(value) => {}} />
+                    <Dropdown
+                        label={labelHandler('선택', cate)}
+                        items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
+                        currentValue={cate}
+                        onChangeValue={(value) => {
+                            setCate(value);
+                        }}
+                    />
                 </div>
                 <div className="flex h-16 w-[210px] items-center border-solid border-[#cdd1d0] bg-[#f4f5f6] pl-6">
                     <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">전시 여부</p>
@@ -52,7 +60,7 @@ const TableSection = () => {
                     <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">제목</p>
                 </div>
                 <div className="flex w-[580px] grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                    <TextInput value={title} setValue={setTitle} />
+                    <TextInput />
                 </div>
             </div>
             <div className="flex border-b border-[#cdd1d0]">
@@ -60,7 +68,7 @@ const TableSection = () => {
                     <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">작성자</p>
                 </div>
                 <div className="flex w-[580px] grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                    <TextInput value={writer} setValue={setWriter} placeholder="txt" disabled={true} />
+                    <TextInput placeholder="txt" disabled={true} />
                 </div>
                 <div className="flex h-16 w-[210px] items-center border-solid border-[#cdd1d0] bg-[#f4f5f6] pl-6">
                     <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">등록일</p>

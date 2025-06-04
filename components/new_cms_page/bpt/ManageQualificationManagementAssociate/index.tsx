@@ -14,7 +14,7 @@ export interface SearchType {
 
 const ManageQualificationManagementAssociate = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        range: `유효회원`,
+        range: ``,
     });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import React from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
 import TableTitle from '@/components/new_cms/bpt/table/tableA/TableTitle';
 import TitleCell from '@/components/new_cms/bpt/table/tableB/TitleCell';
 import Input from '@/components/new_cms/common/form/Input';
@@ -10,9 +10,8 @@ import Label from '@/components/new_cms/common/form/Label';
 import Button from '@/components/new_cms/common/form/Button';
 import { SingleFileInput } from '@/components/new_cms/common/form/FileInput';
 import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
-// import DatePicker from '@/components/new_cms/common/form/Datepicker';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
-import Dropdown from '@/components/new_cms/common/form/Dropdown';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Textarea from '@/components/new_cms/common/form/Textarea';
 import BlueLabel from '@/components/new_cms/common/form/BlueLabel';
 import Modal from '@/components/new_cms/bpt/modal';
@@ -21,11 +20,13 @@ import CertificateModal from '@/components/new_cms/bpt/modal/CertificateModal';
 import MemberModal from '@/components/new_cms/bpt/modal/MemberModal';
 
 export default function ParticipantForm() {
+    const router = useRouter();
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
     const [isCertificateModalOpen, setIsCertificateModalOpen] = useState(false);
     const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
+    const [isLiaisonPractitionerModalOpen, setIsLiaisonPractitionerModalOpen] = useState(false);
 
-    const [participantData, setParticipantData] = useState({
+    const [formData, setFormData] = useState({
         companyName: '',
         businessNumber: '',
         representativeName: '',
@@ -47,52 +48,94 @@ export default function ParticipantForm() {
         expectedContract: '',
         promotionCount: '',
         companyInfo: '',
+        businessParticipationClassification: '',
+        memberGeneralAssemblyInformationCommunicationStandardsCate: '',
+        memberGeneralAssemblyInformationCommunicationStandardsName: '',
+        companyType: '',
+        businessStatusClassification: '',
+        liaisonPractitioner: '',
     });
 
-    const handleInputChange = (field: string, value: string) => {
-        setParticipantData((prev) => ({ ...prev, [field]: value }));
+    const DROPDOWN_ITEMS_CONDITION_businessParticipationClassification = ['선택', '정회원', '준회원', '협력회원'];
+
+    //TODO: 드롭 다운 리스트 및 명칭 확인 필요
+    const DROPDOWN_ITEMS_CONDITION_businessStatusClassification = ['선택', '정회원', '준회원', '협력회원'];
+
+    const DROPDOWN_ITEMS_CONDITION_memberGeneralAssemblyInformationCommunicationStandardsCate = ['선택', '정회원', '준회원', '협력회원'];
+    const DROPDOWN_ITEMS_CONDITION_companyType = ['선택', '통신사업자', '일반업체', '협회 및 조합', '연구소', '방송사', '기타'];
+
+    const onChangeFormData = (field: string, value: string) => {
+        setFormData((prev) => ({ ...prev, [field]: value }));
     };
 
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
-    const searchParams = useSearchParams();
-    const currentPage = Number(searchParams?.get('page')) || 1;
-    const router = useRouter();
+
+    const [historyCurrentPage, setHistoryCurrentPage] = useState(1);
+    const [memberCurrentPage, setMemberCurrentPage] = useState(1);
+    const [liaisonPractitionerCurrentPage, setLiaisonPractitionerCurrentPage] = useState(1);
 
     const handleRowSelect = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
     //TODO: 모달별 페이지네이션 이벤트 등록
-    const onPageChange = () => {};
+    const onHistoryModalPageChange = (num: number) => {
+        setHistoryCurrentPage(num);
+    };
+    const onMemberModalPageChange = (num: number) => {
+        setMemberCurrentPage(num);
+    };
+    const onLiaisonPractitionerModalPageChange = (num: number) => {
+        setLiaisonPractitionerCurrentPage(num);
+    };
+
+    const onSearchPostalCode = () => {
+        //TODO: - 클릭 시 우편번호 검색 팝업 표출
+        //TODO:- 주소 선택 시 우편번호 자동 기입
+        //TODO:- 상세 주소 한글/영문 텍스트 입력 필드
+    };
+
+    const labelHandler = (label: string, currentValue: string) => {
+        return `${currentValue !== '' ? currentValue : label}`;
+    };
+
+    const onModifyDetail = () => {
+        const isConfirmed = window.confirm('수정 하시겠습니까?');
+        if (isConfirmed) {
+            //TODO: 수정사항 저장 및 이력에 자동 추가
+        }
+    };
+
+    const onGoBack = () => {
+        router.back();
+    };
 
     return (
         <>
-            {/* <TableTitle title="사업참가자 현황"></TableTitle> */}
             <div className="mt-[21px] border-t border-[#1e2124]">
-                {/* 회사 정보 섹션 */}
                 <div className="grid grid-cols-[210px_1fr_1fr] border-b">
                     <TitleCell title="회사(단체명)" />
                     <div className="flex grow flex-col justify-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
                         <div className="flex items-center gap-[10px] self-stretch border-b border-[#e6e8ea] pb-2.5">
                             <Label text="한글" width="w-[52px] min-w-[52px]" />
-                            <Input placeholder="회사(단체)명" className="h-[44px]" value={participantData.companyName} onChange={(e) => handleInputChange('companyName', e.target.value)} />
+                            <Input placeholder="회사(단체)명" className="h-[44px]" />
                         </div>
                         <div className="flex items-center gap-[10px] self-stretch">
                             <Label text="영문" width="w-[52px] min-w-[52px]" />
-                            <Input placeholder="회사(단체)명" className="h-[44px]" value={participantData.companyName} onChange={(e) => handleInputChange('companyName', e.target.value)} />
+                            <Input placeholder="회사(단체)명" className="h-[44px]" />
                         </div>
                     </div>
                     <div>
                         <div className="grid grid-cols-[210px_1fr] border-b border-[#cdd1d0]">
                             <TitleCell title="사업자 번호" />
                             <div className="p-2.5 ">
-                                <Input className="h-[44px]" placeholder="사업자번호" value={participantData.businessNumber} onChange={(e) => handleInputChange('businessNumber', e.target.value)} />
+                                <Input className="h-[44px]" placeholder="사업자번호" />
                             </div>
                         </div>
                         <div className="grid grid-cols-[210px_1fr]">
                             <TitleCell title="법인번호" />
                             <div className="p-2.5 ">
-                                <Input className="h-[44px]" placeholder="법인번호" value={participantData.corporateNumber} onChange={(e) => handleInputChange('corporateNumber', e.target.value)} />
+                                <Input className="h-[44px]" placeholder="법인번호" />
                             </div>
                         </div>
                     </div>
@@ -104,22 +147,16 @@ export default function ParticipantForm() {
                     <div className="flex flex-col gap-2 p-2.5">
                         <div className="flex items-center gap-[10px]">
                             <Label text="우편번호" width="w-[52px] min-w-[52px]" />
-                            <Input
-                                className="h-[44px]"
-                                placeholder="00000"
-                                width="w-[458px] max-w-[458px]"
-                                value={participantData.postalCode}
-                                onChange={(e) => handleInputChange('postalCode', e.target.value)}
-                            />
-                            <Button text="우편번호 검색" color="text-[#fff]" bg="bg-[#052561]" width="w-[auto]" height="h-[40px]" />
+                            <Input className="h-[44px]" placeholder="00000" width="w-[458px] max-w-[458px]" />
+                            <Button text="우편번호 검색" color="text-[#fff]" bg="bg-[#052561]" width="w-[auto]" height="h-[40px]" onClick={onSearchPostalCode} />
                         </div>
                         <div className="flex items-center gap-[10px]">
                             <Label text="(한글)" width="w-[52px] min-w-[52px]" />
-                            <Input placeholder="한글 주소명" className="h-[44px]  flex-1" value={participantData.addressKorean} onChange={(e) => handleInputChange('addressKorean', e.target.value)} />
+                            <Input placeholder="한글 주소명" className="h-[44px]  flex-1" />
                         </div>
                         <div className="flex items-center gap-[10px]">
                             <Label text="(영문)" width="w-[52px] min-w-[52px]" />
-                            <Input placeholder="영문 주소명" className="h-[44px] flex-1" value={participantData.addressEnglish} onChange={(e) => handleInputChange('addressEnglish', e.target.value)} />
+                            <Input placeholder="영문 주소명" className="h-[44px] flex-1" />
                         </div>
                     </div>
                 </div>
@@ -128,22 +165,22 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="전화번호" />
                     <div className="p-2.5">
-                        <Input className="h-[44px]" placeholder="010-1111-1111" value={participantData.phoneNumber} onChange={(e) => handleInputChange('phoneNumber', e.target.value)} />
+                        <Input className="h-[44px]" placeholder="010-1111-1111" />
                     </div>
                     <TitleCell title="홈페이지" />
                     <div className="p-2.5">
-                        <Input className="h-[44px]" placeholder="URL" value={participantData.website} onChange={(e) => handleInputChange('website', e.target.value)} />
+                        <Input className="h-[44px]" placeholder="URL" />
                     </div>
                 </div>
 
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="대표자명" />
                     <div className="p-2.5">
-                        <Input className="h-[44px]" placeholder="010-1111-1111" value={participantData.representativeName} onChange={(e) => handleInputChange('representativeName', e.target.value)} />
+                        <Input className="h-[44px]" placeholder="010-1111-1111" />
                     </div>
                     <TitleCell title="직위" />
                     <div className="p-2.5">
-                        <Input className="h-[44px]" placeholder="직위" value={participantData.position} onChange={(e) => handleInputChange('position', e.target.value)} />
+                        <Input className="h-[44px]" placeholder="직위" />
                     </div>
                 </div>
 
@@ -158,7 +195,7 @@ export default function ParticipantForm() {
                     "
                     />
                     <div className="flex items-center p-2.5">
-                        <Input placeholder="0,000" className="h-[44px] flex-1" value={participantData.paymentAmount} onChange={(e) => handleInputChange('paymentAmount', e.target.value)} />
+                        <Input placeholder="0,000" className="h-[44px] flex-1" />
                         <span className="ml-2">백만원</span>
                     </div>
                 </div>
@@ -166,12 +203,12 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="연간매출액(전전년도)" />
                     <div className="flex items-center p-2.5">
-                        <Input placeholder="0,000" className="flex-1" value={participantData.exhibitionFee} onChange={(e) => handleInputChange('exhibitionFee', e.target.value)} />
+                        <Input placeholder="0,000" className="flex-1" />
                         <span className="ml-2">백만원</span>
                     </div>
                     <TitleCell title="예산액(금년도)" />
                     <div className="flex items-center p-2.5">
-                        <Input placeholder="0,000" className="h-[44px] flex-1" value={participantData.expectedContract} onChange={(e) => handleInputChange('expectedContract', e.target.value)} />
+                        <Input placeholder="0,000" className="h-[44px] flex-1" />
                         <span className="ml-2">백만원</span>
                     </div>
                 </div>
@@ -179,13 +216,7 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[210px_1fr] border-b">
                     <TitleCell title="종업원수" />
                     <div className="p-2.5">
-                        <Input
-                            placeholder="000"
-                            width="max-w-[520px] min-w-[520px]"
-                            className="h-[44px] flex-1"
-                            value={participantData.promotionCount}
-                            onChange={(e) => handleInputChange('promotionCount', e.target.value)}
-                        />
+                        <Input placeholder="000" width="max-w-[520px] min-w-[520px]" className="h-[44px] flex-1" />
                     </div>
                 </div>
 
@@ -253,18 +284,12 @@ export default function ParticipantForm() {
                     <div className="flex flex-col">
                         <div className="grid grid-cols-[210px_1fr] border-b">
                             <TitleCell title="사업참가구분" />
-                            <div className="p-2.5">
+                            <div className="grid h-[64px] grid-cols-[1fr] p-2.5">
                                 <Dropdown
-                                    width="w-full"
-                                    height="h-[40px]"
-                                    selectOptions={[
-                                        { value: 'option0', label: '선택' },
-                                        { value: 'option1', label: '정회원' },
-                                        { value: 'option2', label: '준회원' },
-                                        { value: 'option3', label: '협력회원' },
-                                    ]}
-                                    defaultSelectValue="option1"
-                                    onSelectChange={(val) => console.log('Selected:', val)}
+                                    label={labelHandler('선택', formData.businessParticipationClassification)}
+                                    items={DROPDOWN_ITEMS_CONDITION_businessParticipationClassification}
+                                    currentValue={formData.businessParticipationClassification}
+                                    onChangeValue={(val) => onChangeFormData('businessParticipationClassification', val)}
                                 />
                             </div>
                         </div>
@@ -280,21 +305,12 @@ export default function ParticipantForm() {
                     <div className="grid grid-cols-[210px_1fr] ">
                         <TitleCell title={`업체유형\n(비고)`} />
                         <div className="flex grow flex-col justify-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                            <div className="flex flex-col gap-2.5 self-stretch border-b border-[#cdd1d0] pb-2.5">
+                            <div className="grid  h-[54px]  w-full grid-cols-[1fr] flex-col gap-2.5 self-stretch border-b border-[#cdd1d0] pb-2.5">
                                 <Dropdown
-                                    width="w-full"
-                                    height="h-[40px]"
-                                    selectOptions={[
-                                        { value: 'option0', label: '선택' },
-                                        { value: 'option1', label: '통신사업자' },
-                                        { value: 'option2', label: '일반업체' },
-                                        { value: 'option3', label: '협회 및 조합' },
-                                        { value: 'option4', label: '연구소' },
-                                        { value: 'option5', label: '방송사' },
-                                        { value: 'option6', label: '기타' },
-                                    ]}
-                                    defaultSelectValue="option1"
-                                    onSelectChange={(val) => console.log('Selected:', val)}
+                                    label={labelHandler('선택', formData.companyType)}
+                                    items={DROPDOWN_ITEMS_CONDITION_companyType}
+                                    currentValue={formData.companyType}
+                                    onChangeValue={(val) => onChangeFormData('companyType', val)}
                                 />
                             </div>
                             <Input placeholder="비고" className="flex-1" />
@@ -305,24 +321,18 @@ export default function ParticipantForm() {
                 <div className="grid grid-cols-[1fr_1fr] border-b">
                     <div className="flex flex-col">
                         <div className="grid grid-cols-[210px_1fr] border-b">
-                            <TitleCell title={`정보통신표준총회\n위원`} />
-                            <div className="p-2.5">
+                            <TitleCell title={`정보통신표준총회\n위원`} className="h-[64px]" />
+                            <div className="grid h-[64px] grid-cols-[1fr] p-2.5">
                                 <Dropdown
-                                    width="w-full"
-                                    height="h-[40px]"
-                                    selectOptions={[
-                                        { value: 'option0', label: '선택' },
-                                        { value: 'option1', label: '정회원' },
-                                        { value: 'option2', label: '준회원' },
-                                        { value: 'option3', label: '협력회원' },
-                                    ]}
-                                    defaultSelectValue="option1"
-                                    onSelectChange={(val) => console.log('Selected:', val)}
+                                    label={labelHandler('선택', formData.memberGeneralAssemblyInformationCommunicationStandardsCate)}
+                                    items={DROPDOWN_ITEMS_CONDITION_memberGeneralAssemblyInformationCommunicationStandardsCate}
+                                    currentValue={formData.memberGeneralAssemblyInformationCommunicationStandardsCate}
+                                    onChangeValue={(val) => onChangeFormData('memberGeneralAssemblyInformationCommunicationStandardsCate', val)}
                                 />
                             </div>
                         </div>
                         <div className="grid grid-cols-[210px_1fr]">
-                            <TitleCell title="국제협력프로그램" />
+                            <TitleCell title="국제협력프로그램" className="h-[64px]" />
                             <div className="flex items-center gap-2.5 p-2.5">
                                 <Checkbox label="미참가" />
                                 <Checkbox label="oneM2M" />
@@ -333,21 +343,12 @@ export default function ParticipantForm() {
                     <div className="grid grid-cols-[210px_1fr] ">
                         <TitleCell title={`업체유형\n(비고)`} />
                         <div className="flex grow flex-col justify-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                            <div className="flex flex-col gap-2.5 self-stretch border-b border-[#cdd1d0] pb-2.5">
+                            <div className="flex h-[54px] flex-col gap-2.5 self-stretch border-b border-[#cdd1d0] pb-2.5">
                                 <Dropdown
-                                    width="w-full"
-                                    height="h-[40px]"
-                                    selectOptions={[
-                                        { value: 'option0', label: '선택' },
-                                        { value: 'option1', label: '통신사업자' },
-                                        { value: 'option2', label: '일반업체' },
-                                        { value: 'option3', label: '협회 및 조합' },
-                                        { value: 'option4', label: '연구소' },
-                                        { value: 'option5', label: '방송사' },
-                                        { value: 'option6', label: '기타' },
-                                    ]}
-                                    defaultSelectValue="option1"
-                                    onSelectChange={(val) => console.log('Selected:', val)}
+                                    label={labelHandler('선택', formData.companyType)}
+                                    items={DROPDOWN_ITEMS_CONDITION_companyType}
+                                    currentValue={formData.companyType}
+                                    onChangeValue={(val) => onChangeFormData('companyType', val)}
                                 />
                             </div>
                             <Input placeholder="비고" className="flex-1" />
@@ -355,15 +356,19 @@ export default function ParticipantForm() {
                     </div>
                 </div>
 
-                {/* 정보통신표준화위원 섹션 */}
                 <div className="grid grid-cols-[210px_1fr] border-b">
-                    <TitleCell title="정보통신표준화위원 위원" />
+                    <TitleCell title="정보통신표준총회 위원" />
                     <div className="p-2.5">
                         <div>
                             <div className="mb-2.5 grid grid-cols-[1fr_1fr_1fr] gap-[24px] border-b border-[#cdd1d0] pb-2.5">
                                 <div className="flex grow gap-2.5">
                                     <BlueLabel text="성명" />
-                                    <Input placeholder="txt" className="h-[44px]" />
+                                    <Input
+                                        placeholder="txt"
+                                        className="h-[44px]"
+                                        value={formData.memberGeneralAssemblyInformationCommunicationStandardsName}
+                                        onChange={(e) => onChangeFormData('memberGeneralAssemblyInformationCommunicationStandardsName', e.currentTarget.value)}
+                                    />
                                     <Button
                                         onClick={() => {
                                             setIsMemberModalOpen(true);
@@ -411,8 +416,22 @@ export default function ParticipantForm() {
                             <div className="mb-2.5 grid grid-cols-[1fr_1fr_1fr] gap-[24px] border-b border-[#cdd1d0] pb-2.5">
                                 <div className="flex grow gap-2.5">
                                     <BlueLabel text="성명" />
-                                    <Input placeholder="txt" className="h-[44px]" />
-                                    <Button text="찾기" color="text-[#fff]" bg="bg-[#052561]" width="w-[86px] min-w-[86px]" height="h-[44px]" />
+                                    <Input
+                                        placeholder="txt"
+                                        className="h-[44px]"
+                                        value={formData.liaisonPractitioner}
+                                        onChange={(e) => onChangeFormData('liaisonPractitioner', e.currentTarget.value)}
+                                    />
+                                    <Button
+                                        onClick={() => {
+                                            setIsLiaisonPractitionerModalOpen(true);
+                                        }}
+                                        text="찾기"
+                                        color="text-[#fff]"
+                                        bg="bg-[#052561]"
+                                        width="w-[86px] min-w-[86px]"
+                                        height="h-[44px]"
+                                    />
                                 </div>
                                 <div className="flex grow gap-2.5">
                                     <BlueLabel text="부서" />
@@ -503,7 +522,7 @@ export default function ParticipantForm() {
                     </div>
                 </div>
             </div>
-            <TableTitle title="업체 배정 부담금"></TableTitle>
+            <TableTitle title="업체 배정 부담금" />
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                     <TitleCell title="업체 축약명" />
@@ -511,17 +530,12 @@ export default function ParticipantForm() {
                         <Input placeholder="010-1111-1111" className="h-[44px]" />
                     </div>
                     <TitleCell title="업태구분" />
-                    <div className="p-2.5">
+                    <div className="grid h-[64px] w-full grid-cols-[1fr] p-2.5">
                         <Dropdown
-                            width="w-full"
-                            height="h-[40px]"
-                            selectOptions={[
-                                { value: 'option1', label: '선택' },
-                                { value: 'option2', label: '옵션1' },
-                                { value: 'option3', label: '옵션2' },
-                            ]}
-                            defaultSelectValue="option1"
-                            onSelectChange={(val) => console.log('Selected:', val)}
+                            label={labelHandler('선택', formData.businessStatusClassification)}
+                            items={DROPDOWN_ITEMS_CONDITION_businessStatusClassification}
+                            currentValue={formData.businessStatusClassification}
+                            onChangeValue={(val) => onChangeFormData('businessStatusClassification', val)}
                         />
                     </div>
                 </div>
@@ -552,7 +566,7 @@ export default function ParticipantForm() {
                     </div>
                 </div>
             </div>
-            <TableTitle title="비고"></TableTitle>
+            <TableTitle title="비고" />
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr] border-b">
                     <TitleCell title="특이사항" />
@@ -562,7 +576,7 @@ export default function ParticipantForm() {
                 </div>
             </div>
             <div className="mt-[34px] flex h-[44px] items-center justify-between self-stretch">
-                <Button text="이전화면" color="text-[#1e2124]" border="border border-solid border-[#cdd1d0]" bg="bg-[#fff]" width="w-[140px]" height="h-[44px]" />
+                <Button text="이전화면" color="text-[#1e2124]" border="border border-solid border-[#cdd1d0]" bg="bg-[#fff]" width="w-[140px]" height="h-[44px]" onClick={onGoBack} />
                 <div className="flex items-center gap-3">
                     <Button
                         text="이력 확인"
@@ -585,7 +599,7 @@ export default function ParticipantForm() {
                         width="w-[140px]"
                         height="h-[44px]"
                     />
-                    <Button text="수정" color="text-[#fff]" bg="bg-[#052561]" width="w-[140px]" height="h-[44px]" />
+                    <Button text="수정" color="text-[#fff]" bg="bg-[#052561]" width="w-[140px]" height="h-[44px]" onClick={onModifyDetail} />
                 </div>
             </div>
             {isHistoryModalOpen && (
@@ -596,7 +610,14 @@ export default function ParticipantForm() {
                     }}
                     title={'이력사항'}
                 >
-                    <HistoryModal selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} currentPage={currentPage} onPageChange={onPageChange} renderCount={10} />
+                    <HistoryModal
+                        selectedRows={selectedRows}
+                        handleRowSelect={handleRowSelect}
+                        totalCount={10}
+                        currentPage={historyCurrentPage}
+                        onPageChange={onHistoryModalPageChange}
+                        renderCount={10}
+                    />
                 </Modal>
             )}
             {isCertificateModalOpen && (
@@ -618,7 +639,40 @@ export default function ParticipantForm() {
                     }}
                     title={'정보통신표준총회 위원'}
                 >
-                    <MemberModal selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} currentPage={currentPage} onPageChange={onPageChange} renderCount={10} />
+                    <MemberModal
+                        onClick={(val) => onChangeFormData('memberGeneralAssemblyInformationCommunicationStandardsName', val)}
+                        onClose={() => {
+                            setIsMemberModalOpen(false);
+                        }}
+                        selectedRows={selectedRows}
+                        handleRowSelect={handleRowSelect}
+                        totalCount={10}
+                        currentPage={memberCurrentPage}
+                        onPageChange={onMemberModalPageChange}
+                        renderCount={10}
+                    />
+                </Modal>
+            )}
+            {isLiaisonPractitionerModalOpen && (
+                <Modal
+                    width="w-[1268px]"
+                    onClose={() => {
+                        setIsLiaisonPractitionerModalOpen(false);
+                    }}
+                    title={'정보통신표준총회 위원'}
+                >
+                    <MemberModal
+                        onClick={(val) => onChangeFormData('liaisonPractitioner', val)}
+                        onClose={() => {
+                            setIsLiaisonPractitionerModalOpen(false);
+                        }}
+                        selectedRows={selectedRows}
+                        handleRowSelect={handleRowSelect}
+                        totalCount={10}
+                        currentPage={liaisonPractitionerCurrentPage}
+                        onPageChange={onLiaisonPractitionerModalPageChange}
+                        renderCount={10}
+                    />
                 </Modal>
             )}
         </>

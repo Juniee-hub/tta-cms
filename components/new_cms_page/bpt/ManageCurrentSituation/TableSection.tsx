@@ -110,14 +110,15 @@ const TableSection = () => {
     const onMoveList = () => {
         router.push('/manage/current-situation/list');
     };
-
+    const onSaveExcel = () => {
+        /* TODO: 추후 엑셀 저장 기능 추가  */
+    };
     return (
         <>
             <div>
                 <div>
                     <TableTitle title="참가 구분별">
-                        {/* TODO: 추후 엑셀 저장 기능 추가  */}
-                        <ButtonA text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
+                        <ButtonA text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} onClick={onSaveExcel} />
                     </TableTitle>
                     <div className="flex items-center gap-3.5 self-stretch">
                         {mockDataParticipationData.map((row, idx) => (
@@ -219,7 +220,7 @@ const TableSection = () => {
             </div>
             {isModalOpen && (
                 <Modal width="w-[1268px]" onClose={onCloseModal} title={'메일발송'}>
-                    <EmailModal />
+                    <EmailModal onGoBack={onCloseModal} />
                 </Modal>
             )}
         </>

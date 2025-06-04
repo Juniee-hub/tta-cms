@@ -46,9 +46,16 @@ export default function ParticipantForm() {
     const onMoveList = () => {
         router.back();
     };
+
+    const onModifyStatus = () => {
+        const isConfirmed = window.confirm('‘수정 하시겠습니까?');
+        if (isConfirmed) {
+            //TODO: 수정사항 저장 및 이력에 자동 추가
+        }
+    };
     return (
         <>
-            <TableTitle title="상태 변화정보"></TableTitle>
+            <TableTitle title="상태 변화정보" />
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr] border-b">
                     <TitleCell title="회원명" />
@@ -106,7 +113,7 @@ export default function ParticipantForm() {
                     </div>
                 </div>
             </div>
-            <TableTitle title="비고"></TableTitle>
+            <TableTitle title="비고" />
             <div className="border-t border-[#1e2124]">
                 <div className="grid grid-cols-[210px_1fr] border-b">
                     <TitleCellD title="회사(단체명)" />
@@ -127,7 +134,7 @@ export default function ParticipantForm() {
                     <Button width="w-[140px]" fontWeight="bold" variant="bgBlue" onClick={() => setOpenModal('certificate')}>
                         사업참가증 확인
                     </Button>
-                    <Button width="w-[140px]" fontWeight="bold" variant="navy">
+                    <Button width="w-[140px]" fontWeight="bold" variant="navy" onClick={onModifyStatus}>
                         수정
                     </Button>
                 </div>
@@ -181,7 +188,11 @@ export default function ParticipantForm() {
                     }}
                     title={'메일발송'}
                 >
-                    <EmailModal />
+                    <EmailModal
+                        onGoBack={() => {
+                            setOpenModal(null);
+                        }}
+                    />
                 </Modal>
             )}
         </>
