@@ -6,6 +6,7 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { FFW } from '@/constants/routes';
 
 const mockData = [
     {
@@ -113,7 +114,7 @@ const ForumBoard = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/board?page=${pageNumber}`);
+        router.push(`${FFW.FORUM_BOARD}?page=${pageNumber}`);
     };
 
     //TODO: 정렬된 items api 저장 필요

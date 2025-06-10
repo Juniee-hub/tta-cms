@@ -12,42 +12,42 @@ const menuData: MenuItem[] = [
     {
         id: '1',
         label: '포럼소식',
-        href: '/forum/news',
+        href: '/ffw/forum/news',
     },
     {
         id: '2',
         label: '포럼관리',
-        href: '/forum/board',
+        href: '/ffw/forum/board',
     },
     {
         id: '3',
         label: '게시판 관리-공지사항',
-        href: '/board/notice',
+        href: '/ffw/board/notice',
     },
     {
         id: '4',
         label: '게시판 관리-자료실',
-        href: '/board/library',
+        href: '/ffw/board/library',
     },
     {
         id: '5',
         label: '게시판 관리-FAQ',
-        href: '/board/faq',
+        href: '/ffw/board/faq',
     },
     {
         id: '6',
         label: '회의일정(국내)',
-        href: '/meeting',
+        href: '/ffw/meeting',
     },
     {
         id: '7',
         label: '기술분야 관리',
-        href: '/tech-field',
+        href: '/ffw/tech-field',
     },
     {
         id: '8',
         label: '관리자 관리',
-        href: '/admin-management',
+        href: '/ffw/admin-management',
     },
 ];
 

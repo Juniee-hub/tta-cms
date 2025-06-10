@@ -4,6 +4,7 @@ import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
 import { useRouter } from 'next/navigation';
+import { FFW } from '@/constants/routes';
 
 const ALERT_MESSAGE = {
     create: '등록 하시겠습니까?',
@@ -22,7 +23,7 @@ const BottomSection = ({ state }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
-        router.push('/forum/news');
+        router.push(FFW.FORUM_NEWS);
     };
 
     const handleButtonClick = (action: string, e?: React.MouseEvent) => {
@@ -132,7 +133,7 @@ const BottomSection = ({ state }: Props) => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="flex gap-3">
-                <LinkButton width="w-[120px]" fontWeight="bold" href="/forum/news">
+                <LinkButton width="w-[120px]" fontWeight="bold" href={FFW.FORUM_NEWS}>
                     목록
                 </LinkButton>
             </div>

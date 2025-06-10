@@ -2,6 +2,7 @@ import Image from 'next/image';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import { FFW } from '@/constants/routes';
 
 const mockData = [
     {
@@ -123,7 +124,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     leftIcon={<Image src="/assets/newIcon/viewChart.svg" alt="viewChart" width={20} height={20} className="aspect-square" />}
                     width="w-[164px]"
                     fontWeight="bold"
-                    href="/forum/news/statistical"
+                    href={`${FFW.FORUM_NEWS}/statistical`}
                 >
                     조회수 통계 보기
                 </LinkButton>
@@ -146,7 +147,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`/forum/news/${data.id}?state=${data.state}&category=${data.category}`}
+                            redirectUrl={`${FFW.FORUM_NEWS}/${data.id}?state=${data.state}&category=${data.category}`}
                         />
                     ))}
                 </tbody>

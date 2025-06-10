@@ -6,6 +6,7 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { FFW } from '@/constants/routes';
 
 export interface SearchType {
     count: string;
@@ -39,7 +40,7 @@ const BoardFAQ = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/board/faq?page=${pageNumber}`);
+        router.push(`${FFW.BOARD_FAQ}?page=${pageNumber}`);
     };
 
     return (

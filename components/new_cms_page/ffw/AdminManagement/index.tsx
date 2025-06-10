@@ -6,6 +6,7 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { FFW } from '@/constants/routes';
 
 export interface SearchType {
     count: string;
@@ -39,7 +40,7 @@ const AdminMangement = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/admin-management?page=${pageNumber}`);
+        router.push(`${FFW.ADMIN_MANAGEMENT}?page=${pageNumber}`);
     };
 
     return (

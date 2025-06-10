@@ -2,6 +2,8 @@ import NewCmsIconCalendar from '@/components/icon/new_cms/icon-calendar';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
+import { FFW } from '@/constants/routes';
+
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
     { key: 'title', label: '회의명', width: 'w-full' },
@@ -46,7 +48,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, handleCalenda
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`/meeting/${data.id}`}
+                            redirectUrl={`${FFW.MEETING}/${data.id}`}
                         />
                     ))}
                 </tbody>

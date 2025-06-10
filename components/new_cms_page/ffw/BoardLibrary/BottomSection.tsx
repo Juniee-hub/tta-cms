@@ -2,6 +2,7 @@ import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import Pagination from '@/components/new_cms/common/Pagination';
 import { PlusIcon } from '@radix-ui/react-icons';
+import { FFW } from '@/constants/routes';
 interface Props {
     totalCount: number;
     currentPage: number;
@@ -19,7 +20,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
             <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
             <div className="flex gap-3">
                 <Button width="w-[120px]" className="border-none" />
-                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href="/board/library/create">
+                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${FFW.BOARD_LIBRARY}/create`}>
                     등록
                 </LinkButton>
             </div>

@@ -24,9 +24,10 @@ interface Props {
     onSelect?: (id: string | number) => void;
     columns: ColumnType[];
     redirectUrl?: string;
+    isUnClickable?: boolean;
 }
 
-const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) => {
+const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl, isUnClickable = false }: Props) => {
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: data.id });
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -92,7 +93,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl }: Props) =
                     <td
                         key={column.key}
                         className={`${column.width} ${isCenter(column.width)} ${
-                            column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
+                            isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
                         } h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
                     >
                         {variantHandler(column.key)}

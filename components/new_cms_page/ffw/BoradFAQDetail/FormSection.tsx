@@ -1,6 +1,5 @@
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import TextArea from '@/components/ui/new-cms/Textarea';
 import FormFile from '@/components/new_cms/common/form/FormFile';
 
@@ -11,7 +10,6 @@ interface Props {
 
 const FormSection = ({ children, state }: Props) => {
     const isUpdate = state === 'update';
-    const today = new Date().toISOString().split('T')[0];
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

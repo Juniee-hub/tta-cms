@@ -6,6 +6,7 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { FFW } from '@/constants/routes';
 
 export interface SearchType {
     scope: string;
@@ -49,7 +50,7 @@ const ForumNews = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        router.push(`${FFW.FORUM_NEWS}?page=${pageNumber}`);
     };
 
     return (

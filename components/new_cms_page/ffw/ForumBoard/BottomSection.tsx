@@ -2,6 +2,7 @@ import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import Pagination from '@/components/new_cms/common/Pagination';
 import { PlusIcon } from '@radix-ui/react-icons';
+import { FFW } from '@/constants/routes';
 
 interface Props {
     totalCount: number;
@@ -23,7 +24,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, onS
                 <Button width="w-[120px]" fontWeight="bold" onClick={onSortSave}>
                     정렬저장
                 </Button>
-                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href="/forum/board/create">
+                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${FFW.FORUM_BOARD}/create`}>
                     등록
                 </LinkButton>
             </div>

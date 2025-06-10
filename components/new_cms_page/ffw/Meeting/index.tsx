@@ -7,6 +7,7 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import CalendarSection from './CalendarSection';
+import { FFW } from '@/constants/routes';
 
 const mockData = [
     {
@@ -108,7 +109,7 @@ const Meeting = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/meeting?page=${pageNumber}`);
+        router.push(`${FFW.MEETING}?page=${pageNumber}`);
     };
 
     return (

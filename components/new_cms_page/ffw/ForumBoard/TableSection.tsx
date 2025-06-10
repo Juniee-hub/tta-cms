@@ -3,6 +3,7 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-ki
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import { FFW } from '@/constants/routes';
 
 const columns = [
     { key: 'dragId', label: '정렬순서', width: 'w-[200px]', imageIcon: '/assets/newIcon/arrowSort.svg', drag: true },
@@ -55,7 +56,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, items, change
                                     isSelected={selectedRows.includes(data.id)}
                                     onSelect={(id: string | number) => handleRowSelect(id.toString())}
                                     columns={columns}
-                                    redirectUrl={`/forum/board/${data.id}`}
+                                    redirectUrl={`${FFW.FORUM_BOARD}/${data.id}`}
                                 />
                             ))}
                         </tbody>

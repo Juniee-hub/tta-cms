@@ -1,5 +1,6 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import { FFW } from '@/constants/routes';
 
 const mockData = [
     {
@@ -114,7 +115,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`/tech-field/${data.id}`}
+                            redirectUrl={`${FFW.TECH_FIELD}/${data.id}`}
                         />
                     ))}
                 </tbody>

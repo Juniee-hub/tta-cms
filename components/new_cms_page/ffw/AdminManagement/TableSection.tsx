@@ -107,7 +107,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} isSelected={selectedRows.includes(data.id)} onSelect={(id: string | number) => handleRowSelect(id.toString())} columns={columns} />
+                        <TableRowCell
+                            key={data.id}
+                            data={data}
+                            isSelected={selectedRows.includes(data.id)}
+                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            columns={columns}
+                            isUnClickable
+                        />
                     ))}
                 </tbody>
             </table>
