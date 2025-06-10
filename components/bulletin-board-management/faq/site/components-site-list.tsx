@@ -169,13 +169,14 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                 // setFormData(boardDetails);
 
                 const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
-                console.log(1111, _faqClass);
-                console.log(1111, boardDetails);
+                // console.log(1111, _faqClass);
+                // console.log(1111, boardDetails);
 
                 setValue('title', boardDetails?.title || '');
                 setValue('faqClass', Number(_faqClass?.faqClassId));
                 setValue('question', boardDetails?.content || '');
                 setValue('answer', answersResponse[0]?.answer || '');
+                setValue('pinnedFlag', boardDetails?.pinnedFlag as 'Y' | 'N');
 
                 if (boardDetails && answersResponse.length > 0) {
                     setFormData({
@@ -309,6 +310,8 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                 setIsCreateModalOpen(true);
             }
         }
+    },(errors) => {
+        console.log('errors', errors);
     });
 
     const handleSearch = () => {
@@ -385,6 +388,17 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             width: 100,
             sortable: false,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum){
+                  return row.rowNum;
+                }else{
+                  return (
+                    <div className="flex items-center justify-center">
+                      <img src={"/cms/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                    </div>
+                  )
+                }
+              },
         },
         {
             accessor: 'faqClass',
@@ -539,7 +553,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             required={true}
                                         />
 
-                                        {/* <FormField.Radio
+                                        <FormField.Radio
                                             label="상단고정"
                                             name="pinnedFlag"
                                             value={formData.pinnedFlag || 'N'}
@@ -553,7 +567,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                             }}
                                             required={true}
 
-                                        /> */}
+                                        />
 
                                         <FormField.TextArea
                                             label="Q 질문"

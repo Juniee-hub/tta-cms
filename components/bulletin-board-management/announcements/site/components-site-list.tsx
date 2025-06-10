@@ -161,6 +161,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
             setValue('title', response.title);
             setValue('potShowFlag', response.potShowFlag as 'Y' | 'N');
+            setValue('pinnedFlag', response.pinnedFlag as 'Y' | 'N');
             // setValue('content', response.content);
             setIsEdit(true);
             setOpenModal(true);
@@ -295,6 +296,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             }
         }
     }, (errors) => {
+       
         console.log('errors', errors);
     });
 

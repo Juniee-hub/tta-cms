@@ -172,6 +172,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             setFiles(response.files);
 
             setValue('title', response.title);
+            setValue('pinnedFlag', response.pinnedFlag as 'Y' | 'N');
             // setValue('content', response.content);
             
             if (response.imageFiles && response.imageFiles.length > 0) {

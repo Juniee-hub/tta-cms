@@ -566,6 +566,7 @@ export interface GetBoardResponse {
     processStatusName: string;
     secretFlag: string;
     potShowFlag: string;
+    pinnedFlag: string;
     createdDate: string;
     updatedDate: string;
     creator: string;
