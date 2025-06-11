@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { FFW, THREE_GPP } from '@/constants/routes';
 
 interface MenuItem {
     id: string;
@@ -11,43 +12,43 @@ interface MenuItem {
 const menuData: MenuItem[] = [
     {
         id: '1',
-        label: '포럼소식',
-        href: '/ffw/forum/news',
+        label: '3GPP 회원관리',
+        href: THREE_GPP.MEMBER.OPERATOR,
     },
     {
         id: '2',
         label: '포럼관리',
-        href: '/ffw/forum/board',
+        href: FFW.FORUM_BOARD,
     },
     {
         id: '3',
         label: '게시판 관리-공지사항',
-        href: '/ffw/board/notice',
+        href: FFW.BOARD_NOTICE,
     },
     {
         id: '4',
         label: '게시판 관리-자료실',
-        href: '/ffw/board/library',
+        href: FFW.BOARD_LIBRARY,
     },
     {
         id: '5',
         label: '게시판 관리-FAQ',
-        href: '/ffw/board/faq',
+        href: FFW.BOARD_FAQ,
     },
     {
         id: '6',
         label: '회의일정(국내)',
-        href: '/ffw/meeting',
+        href: FFW.MEETING,
     },
     {
         id: '7',
         label: '기술분야 관리',
-        href: '/ffw/tech-field',
+        href: FFW.TECH_FIELD,
     },
     {
         id: '8',
         label: '관리자 관리',
-        href: '/ffw/admin-management',
+        href: FFW.ADMIN_MANAGEMENT,
     },
 ];
 

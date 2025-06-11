@@ -1,11 +1,26 @@
 // ICT 표준화 포럼
+const BASE_PATH = {
+    FFW: '/ffw',
+    THREE_GPP: '/3gpp',
+} as const;
+
 export const FFW = {
-    FORUM_NEWS: '/ffw/forum/news',
-    FORUM_BOARD: '/ffw/forum/board',
-    BOARD_NOTICE: '/ffw/board/notice',
-    BOARD_LIBRARY: '/ffw/board/library',
-    BOARD_FAQ: '/ffw/board/faq',
-    MEETING: '/ffw/meeting',
-    TECH_FIELD: '/ffw/tech-field',
-    ADMIN_MANAGEMENT: '/ffw/admin-management',
+    FORUM_NEWS: `${BASE_PATH.FFW}/forum/news`,
+    FORUM_BOARD: `${BASE_PATH.FFW}/forum/board`,
+    BOARD_NOTICE: `${BASE_PATH.FFW}/board/notice`,
+    BOARD_LIBRARY: `${BASE_PATH.FFW}/board/library`,
+    BOARD_FAQ: `${BASE_PATH.FFW}/board/faq`,
+    MEETING: `${BASE_PATH.FFW}/meeting`,
+    TECH_FIELD: `${BASE_PATH.FFW}/tech-field`,
+    ADMIN_MANAGEMENT: `${BASE_PATH.FFW}/admin-management`,
+} as const;
+
+export const THREE_GPP = {
+    MEMBER: {
+        OPERATOR: `${BASE_PATH.THREE_GPP}/member/operator`,
+        OPERATOR_CREATE: `${BASE_PATH.THREE_GPP}/member/operator/create`,
+        LIST: `${BASE_PATH.THREE_GPP}/member/list`,
+        APPROVAL: `${BASE_PATH.THREE_GPP}/member/approval`,
+        AFFILIATION_CHANGE: `${BASE_PATH.THREE_GPP}/member/affiliation-change`,
+    },
 } as const;

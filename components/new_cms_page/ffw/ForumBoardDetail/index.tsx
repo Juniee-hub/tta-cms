@@ -21,3 +21,4 @@ const ForumBoardDetail = () => {
 };
 
 export default ForumBoardDetail;
+
