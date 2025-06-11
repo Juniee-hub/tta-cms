@@ -22,8 +22,8 @@ const menuData: MenuItem[] = [
     },
     {
         id: '3',
-        label: '게시판 관리-공지사항',
-        href: FFW.BOARD_NOTICE,
+        label: '3GPP 회원승인 관리',
+        href: THREE_GPP.MEMBER.APPROVAL,
     },
     {
         id: '4',

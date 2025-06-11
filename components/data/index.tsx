@@ -1,3 +1,5 @@
+import { FFW, THREE_GPP } from '@/constants/routes';
+
 export const menuData = [
     {
         label: '홈 (대시보드)',
@@ -184,47 +186,36 @@ export const menuData = [
             },
         ],
     },
-    { label: '표준화위원회', href: '/error' },
-    { label: '사업참가자', href: '/error' },
     {
         label: 'ICT 표준화 포럼',
         submenu: [
+            { label: '포럼소식', href: FFW.FORUM_NEWS },
+            { label: '포럼관리', href: FFW.FORUM_BOARD },
+            { label: '게시판 관리-공지사항', href: FFW.BOARD_NOTICE },
+            { label: '게시판 관리-자료실', href: FFW.BOARD_LIBRARY },
+            { label: '게시판 관리-FAQ', href: FFW.BOARD_FAQ },
+            { label: '회의일정(국내)', href: FFW.MEETING },
+            { label: '기술분야 관리', href: FFW.TECH_FIELD },
+            { label: '관리자 관리', href: FFW.ADMIN_MANAGEMENT },
+        ],
+    },
+    { label: '사업참가자', href: '/error' },
+    {
+        label: '3GPP',
+        submenu: [
             {
-                label: '포럼소식',
-                href: '/ffw/forum/news',
-            },
-            {
-                label: '포럼관리',
-                href: '/ffw/forum/board',
-            },
-            {
-                label: '게시판 관리-공지사항',
-                href: '/ffw/board/notice',
-            },
-            {
-                label: '게시판 관리-자료실',
-                href: '/ffw/board/library',
-            },
-            {
-                label: '게시판 관리-FAQ',
-                href: '/ffw/board/faq',
-            },
-            {
-                label: '회의일정(국내)',
-                href: '/ffw/meeting',
-            },
-            {
-                label: '기술분야 관리',
-                href: '/ffw/tech-field',
-            },
-            {
-                label: '관리자 관리',
-                href: '/ffw/admin-management',
+                label: '3GPP 회원 관리',
+                sub2Submenu: [
+                    { label: '운영자 관리', href: THREE_GPP.MEMBER.OPERATOR },
+                    { label: '회원 관리', href: THREE_GPP.MEMBER.LIST },
+                    { label: '회원승인 관리', href: THREE_GPP.MEMBER.APPROVAL },
+                    { label: '소속기관변경 관리', href: THREE_GPP.MEMBER.AFFILIATION_CHANGE },
+                ],
             },
         ],
     },
+    { label: '표준화위원회', href: '/error' },
     { label: '국제표준전문가', href: '/error' },
     { label: 'ISO/IEC/JTC1', href: '/error' },
-    { label: '3GPP', href: '/error' },
     { label: '용어사전', href: '/error' },
 ];

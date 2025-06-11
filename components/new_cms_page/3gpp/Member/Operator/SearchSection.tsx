@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 import { MEMBER_TYPE_DROPDOWN_ITEMS } from '@/lib/data/3gpp/dropdown';
@@ -20,12 +19,7 @@ const SearchSection = ({ searchState, onSearchChange, onStartDateChange, onEndDa
         <section className="mt-5 flex flex-[1_0_0] items-center justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <div className="flex h-11 w-[236px] items-center gap-[10px]">
                 <h3 className="text-[15px] font-bold">유형</h3>
-                <Dropdown
-                    label={labelHandler('회원 유형', searchState.type)}
-                    items={MEMBER_TYPE_DROPDOWN_ITEMS}
-                    currentValue={searchState.type}
-                    onChangeValue={(value) => onSearchChange('type', value)}
-                />
+                <Dropdown label={labelHandler('선택', searchState.type)} items={MEMBER_TYPE_DROPDOWN_ITEMS} currentValue={searchState.type} onChangeValue={(value) => onSearchChange('type', value)} />
             </div>
             <div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">

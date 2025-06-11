@@ -145,11 +145,11 @@ const mockData = [
 ];
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'peCode', label: '관리자 코드', width: 'w-[100px]' },
+    { key: 'peCode', label: 'PE_CODE', width: 'w-[100px]' },
     { key: 'adminId', label: '아이디', width: 'w-[120px]' },
     { key: 'name', label: '이름', width: 'w-[90px]' },
     { key: 'email', label: '이메일', width: 'flex-[1_0_0]' },
-    { key: 'comCode', label: '회사코드', width: 'w-[100px]' },
+    { key: 'comCode', label: 'COM_CODE', width: 'w-[100px]' },
     { key: 'affiliation', label: '소속명', width: 'w-[120px]' },
     { key: 'department', label: '부서명', width: 'w-[120px]' },
     { key: 'position', label: '직위명', width: 'w-[100px]' },
