@@ -12,13 +12,13 @@ interface MenuItem {
 const menuData: MenuItem[] = [
     {
         id: '1',
-        label: '3GPP 회원관리',
+        label: '3GPP 운영자 관리',
         href: THREE_GPP.MEMBER.OPERATOR,
     },
     {
         id: '2',
-        label: '포럼관리',
-        href: FFW.FORUM_BOARD,
+        label: '3GPP 회원 관리',
+        href: THREE_GPP.MEMBER.LIST,
     },
     {
         id: '3',

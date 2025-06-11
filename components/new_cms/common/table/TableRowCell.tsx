@@ -84,7 +84,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl, isUnClicka
                 column.key === 'checkbox' ? (
                     <td
                         key={column.key}
-                        className={`${column.width} ${isCenter(column.width)} h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
+                        className={`${column.width} ${isCenter(column.width)} h-auto items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
                         onClick={(e) => e.stopPropagation()}
                     >
                         {variantHandler(column.key)}
@@ -94,7 +94,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, redirectUrl, isUnClicka
                         key={column.key}
                         className={`${column.width} ${isCenter(column.width)} ${
                             isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
-                        } h-12 items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
+                        } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
                     >
                         {variantHandler(column.key)}
                     </td>
