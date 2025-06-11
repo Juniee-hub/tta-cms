@@ -5,6 +5,7 @@ import {
   ResizableDraggableDialogTitle 
 } from "@/components/ui/ResizableDraggableDialog";
 import IconX from "@/components/icon/icon-x";
+import { initWebViewer } from "@/utils/webViewerUtils";
 
 declare const WebViewer: any; // 더 구체적인 타입을 사용할 수도 있습니다
 
@@ -73,23 +74,8 @@ export function PdfViewer({
 
   useEffect(() => {
     if(webViewerRef.current){
-      WebViewer({
-        path: '/lib', // path to the PDF.js Express'lib' folder on your server
-        licenseKey: 'DgwZr9ZFIbZYD2EnvV6e',
-        initialDoc: pdfBlobUrl,
-        // initialDoc: '/path/to/my/file.pdf',  // You can also use documents on your server
-      }, webViewerRef.current).then((instance: any) => {
-        // Hide specific buttons or elements from the toolbar
-        instance.UI.setLanguage('ko');
-        instance.UI.disableElements([
-          'downloadButton',
-          'printButton',
-          'saveButton',
-          'ribbons',
-          'toolbarGroup-Edit',
-          'toolbarGroup-Insert',
-          'toolbarGroup-Shapes'
-        ]);
+      initWebViewer(webViewerRef.current, pdfBlobUrl, (open) => {
+        onOpenChange(open);
       });
     }
     return () => {
@@ -119,15 +105,7 @@ export function PdfViewer({
         initialWidth={"50vw"}
         initialHeight="80vh"
       >
-        <ResizableDraggableDialogTitle className="flex items-center text-blue-400 text-xl font-semibold p-padding/6 h-[50px] ">
-          <button
-            onClick={() => onOpenChange(false)}
-            className="text-black hover:text-gray-300 ml-auto"
-            aria-label="Close"
-          >
-            <IconX />
-          </button>
-        </ResizableDraggableDialogTitle>
+        <ResizableDraggableDialogTitle className="flex items-center text-blue-400 text-xl font-semibold p-2"/>
         <div className="overflow-auto w-full flex-1">
           {error ? (
             <div className="flex flex-col items-center justify-center h-full p-4">

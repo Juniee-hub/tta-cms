@@ -7,9 +7,10 @@ interface Props {
     currentValue: string;
     onChangeValue: (value: string) => void;
     width?: string;
+    className?: string;
 }
 
-const Dropdown = ({ label, items, currentValue, onChangeValue, width }: Props) => {
+const Dropdown = ({ label, items, currentValue, onChangeValue, width, className }: Props) => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger

@@ -16,7 +16,7 @@ axiosInstance.interceptors.request.use(
     (config) => {
         // Retrieve the token from cookies
         const cookies = parseCookies();
-        const token = cookies.token;
+        const token = cookies.cms_token;
 
         if (token) {
             // Add the token to the Authorization header
@@ -41,7 +41,7 @@ axiosInstance.interceptors.response.use(
             const token = authHeader.split('Bearer ')[1];
             if (token) {
                 // Save the token in cookies
-                setCookie(null, 'token', token, {
+                setCookie(null, 'cms_token', token, {
                     maxAge: 60 * 60 * 24, // 1 day in seconds
                     path: '/', // Make cookie available application-wide
                 });
@@ -60,7 +60,7 @@ axiosInstance.interceptors.response.use(
 
             const bearer_token = response.headers['authorization']?.split('Bearer ')[1];
             if (bearer_token) {
-                setCookie(null, 'token', bearer_token, {
+                setCookie(null, 'cms_token', bearer_token, {
                     maxAge: 60 * 60 * 24,
                     path: '/',
                 });

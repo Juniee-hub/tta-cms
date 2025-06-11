@@ -386,7 +386,7 @@ const IPblockManagerListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <ModalCloseButton handleCloseModal={handleCloseModal} />
 
-                                    <ModalTitle title={isEdit ? 'IP 차단 수정' : 'IP 차단 등록'} />
+                                    <ModalTitle title={isEdit ? 'IP 허용/차단 수정' : 'IP 허용/차단 등록'} />
 
                                     <div className="pt-4">
                                         <form onSubmit={onSubmit}>

@@ -145,6 +145,8 @@ export const CreateCmsVideoSchema = z.object({
         .min(1, '동영상 URL은 필수 입력 항목입니다')
         .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
         .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),
+
+    pinnedFlag: z.string().regex(/^[YN]$/, '상단 고정은 Y 또는 N만 가능합니다'),
 });
 
 export const UpdateCmsVideoSchema = z.object({
@@ -174,6 +176,8 @@ export const UpdateCmsVideoSchema = z.object({
         .min(1, '동영상 URL은 필수 입력 항목입니다')
         .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
         .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),
+
+    pinnedFlag: z.string().regex(/^[YN]$/, '상단 고정은 Y 또는 N만 가능합니다'),
 });
 
 export type CreateCmsVideoType = z.infer<typeof CreateCmsVideoSchema>;

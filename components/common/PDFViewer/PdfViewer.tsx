@@ -5,6 +5,7 @@ import {
   ResizableDraggableDialogTitle 
 } from "@/components/ui/ResizableDraggableDialog";
 import IconX from "@/components/icon/icon-x";
+import { initWebViewer } from "@/utils/webViewerUtils";
 
 declare const WebViewer: any;
 
@@ -88,21 +89,8 @@ export function PdfViewer({
 
   useEffect(() => {
     if(webViewerRef.current){
-      WebViewer({
-        path: '/lib',
-        licenseKey: `${process.env.NEXT_PUBLIC_PDF_EXPRESS_VIEWER_KEYS}`,
-        initialDoc: pdfBlobUrl,
-      }, webViewerRef.current).then((instance: any) => {
-        instance.UI.setLanguage('ko');
-        instance.UI.disableElements([
-          'downloadButton',
-          'printButton',
-          'saveButton',
-          'ribbons',
-          'toolbarGroup-Edit',
-          'toolbarGroup-Insert',
-          'toolbarGroup-Shapes'
-        ]);
+      initWebViewer(webViewerRef.current, pdfBlobUrl, (open) => {
+        onOpenChange(open);
       });
     }
     return () => {
@@ -138,21 +126,7 @@ export function PdfViewer({
         initialWidth={"50vw"}
         initialHeight="80vh"
       >
-        <ResizableDraggableDialogTitle className="flex items-center text-blue-400 text-xl font-semibold p-padding/6 h-[50px] ">
-          <button
-            onClick={() => {
-              onOpenChange(false);
-              if (abortControllerRef.current) {
-                abortControllerRef.current.abort();
-                abortControllerRef.current = null;
-              }
-            }}
-            className="text-black hover:text-gray-300 ml-auto"
-            aria-label="Close"
-          >
-            <IconX />
-          </button>
-        </ResizableDraggableDialogTitle>
+        <ResizableDraggableDialogTitle className="flex items-center text-blue-400 text-xl font-semibold p-2"/>
         <div className="overflow-auto w-full flex-1">
           {error ? (
             <div className="flex flex-col items-center justify-center h-full p-4">

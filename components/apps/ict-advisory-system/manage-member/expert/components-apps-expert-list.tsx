@@ -20,6 +20,7 @@ import {
     GetExpertIdRequestDTO,
     GetExpertsRequestDTO,
     UpdateExpertAdditionalInfoRequestDTO,
+    UpdateExpertManagerStatusRequestDTO,
     UpdateExpertStatusRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { ExpertLog, Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
@@ -46,7 +47,8 @@ const defaultExpertsAdditionalInfo = {
     additionalInfo: '',
     recognizedExpert: '',
     others: '',
-};
+    additionalFlag: 300,
+} as UpdateExpertAdditionalInfoRequestDTO;
 
 const defaultSelectedExpert = {
     rowNum: 0,
@@ -81,6 +83,11 @@ const defaultExpertApp = {
     position: '',
     majorField: '',
     cnsutAreas: '',
+    majorProject: '',
+    techTransferRecord: '',
+    researchAchievements: '',
+    additionalNotes: '',
+    fileName: null,
     createdDate: '',
     approvalDate: null,
     statusNm: '',
@@ -94,11 +101,12 @@ const defaultExpertApp = {
     additionalInfo: null,
     recognizedExpert: null,
     others: null,
+    additionalFlagCd: 300,
     expertAppEduReqDTOList: [],
     expertAppCareerReqDTOList: [],
     expertAppTechMainCateReqDTOList: [],
     expertAppTechSubCateReqDTOList: [],
-};
+} as GetExpertAppResponse;
 
 const defaultAllMainCate = {
     codeId: 0,
@@ -133,9 +141,12 @@ const ExpertListTable = () => {
 
     const [isHistoryModal, setIsHistoryModal] = useState(false);
     const [isRejectModal, setIsRejectModal] = useState(false);
+    const [isSuspendedExpertModalOpen, setIsSuspendedExpertModalOpen] = useState(false);
+    const [isResumeExpertModalOpen, setIsResumeExpertModalOpen] = useState(false);
+    const [suspensionReason, setSuspensionReason] = useState('');
     // const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
 
-    const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel } = useApiAdvisorySystem();
+    const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel, postUpdateExpertManagerStatus } = useApiAdvisorySystem();
 
     // const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -148,6 +159,7 @@ const ExpertListTable = () => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [rerenderKey,setRerenderKey] = useState(0);
 
     const {
         handleSubmit,
@@ -238,6 +250,7 @@ const ExpertListTable = () => {
                 publicFlag: response?.publicFlagCd || 0,
                 recognizedExpert: response?.recognizedExpert || '',
                 type: response?.typeCd || 0,
+                additionalFlag: response.additionalFlagCd,
             });
             reset({
                 expertId: response?.expertId || '',
@@ -247,6 +260,7 @@ const ExpertListTable = () => {
                 publicFlag: response?.publicFlagCd || 0,
                 recognizedExpert: response?.recognizedExpert || '',
                 type: response?.typeCd || 0,
+                additionalFlag: response.additionalFlagCd||300,
             });
         } catch (error) {
             console.log('Error:', error);
@@ -327,6 +341,7 @@ const ExpertListTable = () => {
             additionalInfo: editorContent,
             recognizedExpert: expertsAdditionalInfo.recognizedExpert || null,
             others: expertsAdditionalInfo.others || null,
+            additionalFlag: expertsAdditionalInfo.additionalFlag,
         };
         console.log(reqDTO);
 
@@ -381,10 +396,6 @@ const ExpertListTable = () => {
         await fetchExpertsData();
 
         setIsLoading(false);
-
-        // setRejectReason('');
-        // setSelectedExpert(null);
-        // setShowDetails(false);
     };
 
     const handleRejectExpertStatus = async () => {
@@ -396,6 +407,45 @@ const ExpertListTable = () => {
         
         handelCloseRejectModal();
         setRejectReason('');
+        setIsLoading(false);
+    };
+
+    const expertManagerStatus = async (expertId: string, status: 358 | 359, notes: string = '') => {
+        let reqDTO: UpdateExpertManagerStatusRequestDTO = {
+            expertId: expertId,
+            status: status,
+            notes: notes,
+        };
+        try {
+            const response = await postUpdateExpertManagerStatus(reqDTO);
+        } catch (error) {
+            console.log('Error:', error);
+        }
+    }
+
+
+    const handleSuspendExpert = async () => {
+        setIsSuspendedExpertModalOpen(false);
+        setIsLoading(true);
+        
+        await expertManagerStatus(expertApp.expertId, 359, suspensionReason)
+        await fetchExpertsData()
+        await fetchExpertAppData(expertApp.expertId).then(()=>{
+            setRerenderKey(prev=>prev+1);
+        })
+        setSuspensionReason('');
+        setIsLoading(false);
+    };
+
+    const handleResumeExpert = async () => {
+        setIsResumeExpertModalOpen(false);
+        setIsLoading(true);
+        
+        await expertManagerStatus(expertApp.expertId, 358, '');
+        await fetchExpertsData()
+        await fetchExpertAppData(expertApp.expertId).then(()=>{
+            setRerenderKey(prev=>prev+1);
+        })
         setIsLoading(false);
     };
 
@@ -555,6 +605,12 @@ const ExpertListTable = () => {
             render: (row) => <div className="whitespace-pre-wrap break-words">{row.username}</div>,
         },
         {
+            accessor: 'expertStatusNm',
+            title: '활동 상태',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'currentWorkplace',
             title: '소속',
             width: 150,
@@ -603,12 +659,18 @@ const ExpertListTable = () => {
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.publicFlag}</div>,
         },
-        // {
-        //     accessor: 'expertType',
-        //     title: '전문가 구분',
-        //     width: 100,
-        //     textAlign: 'center',
-        // },
+        {
+            accessor: 'statusNm',
+            title: '승인 여부',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'additionalFlagNm',
+            title: '추가정보 여부',
+            width: 150,
+            textAlign: 'center',
+        },
         {
             accessor: 'typeNm',
             title: '구분',
@@ -652,10 +714,10 @@ const ExpertListTable = () => {
         },
         {
             accessor: 'cnsutDate',
-            title: '자문일',
+            title: '자문일시',
             width: 200,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutDate}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.cnsutDate.slice(0, -3)}</div>, //cnsutDate": "2025-04-24 00:00:00",
         },
         {
             accessor: 'cateNm',
@@ -761,7 +823,7 @@ const ExpertListTable = () => {
                 </Transition>
 
                 <Transition appear show={showDetails} as={Fragment}>
-                    <Dialog as="div" open={showDetails} onClose={handelCloseDetail}>
+                    <Dialog as="div" open={showDetails} onClose={handelCloseDetail} key={rerenderKey}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -813,12 +875,12 @@ const ExpertListTable = () => {
                                                         <table className="w-full table-fixed border">
                                                             <colgroup>
                                                                 <col style={{ width: 100, minWidth: 100 }} />
-                                                                <col style={{ width: 140, minWidth: 140 }} />
+                                                                <col style={{ width: 160, minWidth: 160 }} />
                                                                 <col style={{ width: 'auto', minWidth: 450 }} />
                                                             </colgroup>
                                                             <tbody>
                                                                 <tr>
-                                                                    <th rowSpan={9} className="border-r bg-gray-100 px-4 text-center font-medium">
+                                                                    <th rowSpan={14} className="border-r bg-gray-100 px-4 text-center font-medium">
                                                                         기본 정보
                                                                     </th>
                                                                     <th className="border-r bg-gray-100 px-4 text-left font-medium">유선전화</th>
@@ -911,6 +973,27 @@ const ExpertListTable = () => {
                                                                     <th className="border-r bg-gray-100 px-4 text-left font-medium">자문가능분야</th>
                                                                     <td className="whitespace-normal break-keep">{expertApp?.cnsutAreas || ''}</td>
                                                                 </tr>
+                                                                <tr>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">주요수행 프로젝트</th>
+                                                                    <td className="whitespace-normal break-keep">{expertApp?.majorProject || ''}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">기술이전실적</th>
+                                                                    <td className="whitespace-normal break-keep">{expertApp?.techTransferRecord || ''}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">논문, 특허 저서 등</th>
+                                                                    <td className="whitespace-normal break-keep">{expertApp?.researchAchievements || ''}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">기타참고사항</th>
+                                                                    <td className="whitespace-normal break-keep">{expertApp?.additionalNotes || ''}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th className="border-r bg-gray-100 px-4 text-left font-medium">첨부파일</th>
+                                                                    <td className="whitespace-normal break-keep">{expertApp?.fileName || ''}</td>
+                                                                </tr>
+                                                            
 
                                                                 <tr>
                                                                     <th rowSpan={3} className="border-r bg-gray-100 px-4 text-center font-medium">
@@ -952,6 +1035,34 @@ const ExpertListTable = () => {
                                                                 <UpdateFormButton type="button" text="승인" onClick={() => setIsApproveModalOpen(true)} />
                                                             </>
                                                         )}
+                                                        {expertApp.expertStatusCd === 358 && (
+                                                            <>
+                                                                <DeleteFormButton 
+                                                                    type="button" 
+                                                                    text="활동중지" 
+                                                                    onClick={() => setIsSuspendedExpertModalOpen(true)} 
+                                                                />
+                                                            </>
+                                                        )}
+                                                        {expertApp.expertStatusCd === 558 && (
+                                                            <>
+                                                                <DeleteFormButton 
+                                                                    type="button" 
+                                                                    text="활동중지" 
+                                                                    onClick={() => setIsSuspendedExpertModalOpen(true)} 
+                                                                />
+                                                            </>
+                                                        )}
+                                                        {
+                                                            expertApp.expertStatusCd === 359 && (
+                                                                <>
+                                                                     <UpdateFormButton
+                                                                        type="button"
+                                                                        text="활동재개"
+                                                                        onClick={() => setIsResumeExpertModalOpen(true)}
+                                                                    />
+                                                                </>
+                                                            )}
                                                     </div>
                                                 </TabPanel>
 
@@ -966,7 +1077,7 @@ const ExpertListTable = () => {
                                                                 <div className="mb-4 h-10 items-center gap-4 sm:flex" key={idx}>
                                                                     <label className="shrink-0 font-medium md:w-[6.25rem]">
                                                                         {item.label}
-                                                                        {item.name !== '' && <span className="ml-2 text-red-500">*</span>}
+                                                                        {item.name === 'publicFlag' && <span className="ml-2 text-red-500">*</span>}
                                                                     </label>
                                                                     <div className="flex flex-wrap gap-4">
                                                                         {item.options.map((option, index) => (
@@ -991,6 +1102,14 @@ const ExpertListTable = () => {
                                                                 </div>
                                                             ))}
                                                         </div>
+                                                        
+                                                        <FormField.Radio
+                                                            label="추가정보 여부"
+                                                            name="additionalFlag"
+                                                            options={[{ label: '공개', value: 'Y' }, { label: '비공개', value: 'N' }]}
+                                                            value={expertsAdditionalInfo.additionalFlag === 299 ? 'Y' : 'N'}
+                                                            onChange={(value) => setExpertsAdditionalInfo((prev) => ({ ...prev, additionalFlag: value === 'Y' ? 299 : 300 }))}
+                                                        />
 
                                                         <FormField.WebEditor
                                                             label="추가정보"
@@ -1004,6 +1123,8 @@ const ExpertListTable = () => {
                                                             // required={true}
                                                             error={errors.additionalInfo?.message}
                                                         />
+
+                                                       
 
                                                         <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
                                                             <FormField.Input
@@ -1120,6 +1241,67 @@ const ExpertListTable = () => {
                     message="전문가 신청을 반려하시겠습니까?"
                     buttonText2="확인"
                 />
+
+                {/* 활동재개 확인 모달 */}
+                <CheckModal
+                    isOpen={isResumeExpertModalOpen}
+                    onClose={() => setIsResumeExpertModalOpen(false)}
+                    onConfirm={handleResumeExpert}
+                    type="update"
+                    title="활동재개 확인"
+                    message="활동재개을 진행하시겠습니까?"
+                    buttonText2="활동재개"
+                />
+
+                {/* 활동중지 사유 입력 모달 */}
+                <Transition appear show={isSuspendedExpertModalOpen} as={Fragment}>
+                    <Dialog as="div" open={isSuspendedExpertModalOpen} onClose={() => setIsSuspendedExpertModalOpen(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={() => setIsSuspendedExpertModalOpen(false)} />
+                                        <ModalTitle title="활동중지" />
+                                        <FormField.RejectNote
+                                            value={suspensionReason}
+                                            placeholder="활동중지 사유를 입력하세요."
+                                            onChange={(value) => setSuspensionReason(value)}
+                                            maxLength={100}
+                                        />
+                                        <div className='text-end'>{"활동정지를 클릭하면 전문가 활동이 정지됩니다."}</div>
+                                        <div className="mt-4 flex justify-end gap-2">
+                                            <ListFormButton type="button" text="취소" onClick={() => setIsSuspendedExpertModalOpen(false)} />
+                                            <DeleteFormButton
+                                                type="button"
+                                                text="활동정지"
+                                                onClick={handleSuspendExpert}
+                                            />
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
                 
                 <LoadingDialog isLoading={isLoading} />
             </>

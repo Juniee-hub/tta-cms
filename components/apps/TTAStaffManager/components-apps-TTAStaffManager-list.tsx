@@ -10,7 +10,7 @@ import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-ti
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { UpdateUserInfoSchema, UpdateUserInfoType } from '@/types/apps/TTAStaffManager/schema';
-import { UserInfo } from '@/types/portals/types';
+import { UserInfo, UserNotTTAStaffInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
@@ -37,8 +37,7 @@ const cols = [
 
 const cols2 = [
     { accessor: 'name', title: '이름' },
-    { accessor: 'department', title: '부서' },
-    { accessor: 'position', title: '직위' },
+    { accessor: 'loginId', title: 'ID' },
 ];
 
 const defaultFilters = {
@@ -60,9 +59,9 @@ const TTAStaffManagerListTable = () => {
     const [UserDetailModal, setUserDetailModal] = useState(false);
 
     const { toast } = useToast();
-    const { postUserInfos, postUserInfosAll, postUserInfoDetail, postUserDelete, postUpdateUserInfo } = useApiPortals();
+    const { postUserInfos, postUserNotTTAStaffInfos, postUserInfoDetail, postUserCreate, postUserDelete, postUpdateUserInfo } = useApiPortals();
     const [users, setUsers] = useState<UserInfo[]>([]);
-    const [usersFlagN, setUsersFlagN] = useState<UserInfo[]>([]);
+    const [usersFlagN, setUsersFlagN] = useState<UserNotTTAStaffInfo[]>([]);
 
     const [loginId, setLoginId] = useState('');
     const [loginName, setLoginName] = useState('');
@@ -157,22 +156,15 @@ const TTAStaffManagerListTable = () => {
         const requestData = {
             searchType: fixedFilters2.searchType,
             keyword: fixedFilters2.keyword,
-            ttaStaffFlag: 'N',
         };
         
         try {
-            const response = await postUserInfosAll(requestData, currentPageFlagN - 1, pageSize);
+            const response = await postUserNotTTAStaffInfos(requestData, currentPageFlagN - 1, pageSize);
             setUsersFlagN(response.content);
             setTotalRecordsFlagN(response.totalElements);
-            // setCurrentPageFlagN(1);
-            // setRegisterModal(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    const openEditValidModal = () => {
-        setIsUpdateModalOpen(true);
     };
 
     const handleUpdateUser = async () => {
@@ -209,23 +201,18 @@ const TTAStaffManagerListTable = () => {
         setIsLoading(true);
 
         try {
-            for (let user of selectedUsers) {
-                const requestData = {
-                    targetLoginId: user.loginId,
-                    ttaStaffFlag: 'Y',
-                    department: user.department,
-                    position: user.position,
-                };
+            const requestData = selectedUsers.map(user => ({
+                loginId: user.loginId,
+                name: user.name
+            }));
 
-                await postUpdateUserInfo(requestData);
-                fetchUserData(page);
-            }
-
+            await postUserCreate(requestData);
+            fetchUserData(page);
             toast({
-                title: 'Users updated successfully',
+                title: 'Users created successfully',
             });
         } catch (error) {
-            console.log('Error updating users:', error);
+            console.log('Error creating users:', error);
         }
 
         setPage(1);
@@ -279,12 +266,12 @@ const TTAStaffManagerListTable = () => {
     };
 
     // 체크박스 클릭 이벤트
-    const [selectedUsers, setSelectedUsers] = useState<{ loginId: string; department: string; position: string }[]>([]);
-    const handleCheckboxChange = (user: UserInfo) => {
+    const [selectedUsers, setSelectedUsers] = useState<{ loginId: string; name: string }[]>([]);
+    const handleCheckboxChange = (user: UserNotTTAStaffInfo) => {
         setSelectedUsers((prevSelectedUsers) =>
             prevSelectedUsers.some((item) => item.loginId === user.loginId)
                 ? prevSelectedUsers.filter((item) => item.loginId !== user.loginId)
-                : [...prevSelectedUsers, { loginId: user.loginId, department: user.department, position: user.position }]
+                : [...prevSelectedUsers, { loginId: user.loginId, name: user.name }]
         );
     };
 
@@ -458,7 +445,7 @@ const TTAStaffManagerListTable = () => {
             title: '선택',
             width: 75,
             textAlign: 'center',
-            render: (record: UserInfo) => (
+            render: (record: UserNotTTAStaffInfo) => (
                 <div className="flex items-center justify-center">
                     <label className="tta-checkbox -mt-5 ml-2">
                         <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
@@ -485,19 +472,7 @@ const TTAStaffManagerListTable = () => {
             width: 150,
             textAlign: 'center',
         },
-        {
-            accessor: 'department',
-            title: '부서',
-            width: 150,
-            textAlign: 'center',
-        },
-        {
-            accessor: 'position',
-            title: '직위',
-            width: 150,
-            textAlign: 'center',
-        },
-    ] as DataTableColumn<UserInfo>[];
+    ] as DataTableColumn<UserNotTTAStaffInfo>[];
 
     useEffect(() => {
         reset(formData);

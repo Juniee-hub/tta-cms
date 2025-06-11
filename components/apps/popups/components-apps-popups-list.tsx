@@ -155,10 +155,10 @@ const PopUpsListTable = () => {
 
     const handleDateChange = (value: Date | string |null, field: string) => {
         if (!value) return;
-
+        
         const parsedDate = new Date(value);
         if (isNaN(parsedDate.getTime())) return;
-
+        
         const formattedDate = parsedDate.toISOString();
 
         if (field === 'startDate' && new Date(formattedDate) > new Date(formData.endDate)) {
@@ -215,7 +215,15 @@ const PopUpsListTable = () => {
         setIsCreateModalOpen(false);
         setIsLoading(true);
 
-        const reqDTO: PopupRequestDTO = formData;
+        const endDate = new Date(formData.endDate);
+        endDate.setDate(endDate.getDate() + 1);
+        endDate.setSeconds(endDate.getSeconds() - 1);
+        const formattedEndDate = endDate.toISOString();
+
+        const reqDTO: PopupRequestDTO = {
+            ...formData,
+            endDate: formattedEndDate,
+        };
 
         try {
             const response = await postCreatePopup(file, reqDTO);
@@ -234,11 +242,17 @@ const PopUpsListTable = () => {
         setIsUpdateModalOpen(false);
         setIsLoading(true);
 
+        const endDate = new Date(formData.endDate);
+        endDate.setDate(endDate.getDate() + 1);
+        endDate.setSeconds(endDate.getSeconds() - 1);
+        const formattedEndDate = endDate.toISOString();
+        
         const reqDTO: PopupRequestEditDTO = {
             ...formData,
             popupId: formData.popupId,
             activeFlag: formData.activeFlag,
             deleteFileIds: deleteFileIds,
+            endDate: formattedEndDate,
         };
 
         try {
@@ -309,6 +323,8 @@ const PopUpsListTable = () => {
         let startDateString = startDate.toISOString();
         
         let endDate = new Date(popupInfo.endDate);
+        endDate.setDate(endDate.getDate() - 1);
+        endDate.setSeconds(endDate.getSeconds() + 1);
         endDate.setHours(endDate.getHours() + 9, 0, 0, 0);
         let endDateString = endDate.toISOString();
 

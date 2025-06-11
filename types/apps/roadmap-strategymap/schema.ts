@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const UpdateCmsRoadmapSchema = z.object({
     masterId: z
         .number()
-        .min(1, '로드맵 ID 값은 1보다 작을 수 없습니다.')
+        .min(1, '로드맵 ID 값은 필수 입력 항목입니다.')
         .max(9223372036854775807, '로드맵 ID 값은 9223372036854775807보다 클 수 없습니다.')
         .refine((val) => val !== null, { message: '로드맵 ID 값은 필수 입력 항목입니다.' }),
 
@@ -11,7 +11,7 @@ export const UpdateCmsRoadmapSchema = z.object({
 
     mainCodeId: z
         .number()
-        .min(1, '정책 코드값은 1보다 작을 수 없습니다.')
+        .min(1, '정책 코드값은 필수 입력 항목입니다.')
         .max(9223372036854775807, '정책 코드값은 9223372036854775807보다 클 수 없습니다.')
         .refine((val) => val !== null, { message: '정책을 입력해주세요' }),
 
@@ -33,7 +33,7 @@ export const UpdateCmsRoadmapSchema = z.object({
 export const CreateCmsRoadmapSchema = z.object({
     masterCategory: z
         .number()
-        .min(1, '(로드맵/전략맵, 활용맵)구분값은 1보다 작을 수 없습니다.')
+        .min(1, '(로드맵/전략맵, 활용맵)구분값은 필수 입력 항목입니다.')
         .max(9223372036854775807, '(로드맵/전략맵, 활용맵)구분값은 9223372036854775807보다 클 수 없습니다.')
         .refine((val) => val !== null, { message: '(로드맵/전략맵, 활용맵)구분값은 필수 입력 항목입니다.' }),
 
@@ -46,7 +46,7 @@ export const CreateCmsRoadmapSchema = z.object({
 
     mainCodeId: z
         .number()
-        .min(1, '정책값은 1보다 작을 수 없습니다.')
+        .min(1, '정책은 필수 입력 항목입니다.')
         .max(9223372036854775807, '정책값은 9223372036854775807보다 클 수 없습니다.')
         .refine((val) => val !== null, { message: '정책은 필수 입력 항목입니다.' }),
 
@@ -54,6 +54,8 @@ export const CreateCmsRoadmapSchema = z.object({
         console.log('val', val);
         return (val !== null && val !== undefined && val !== '' && val instanceof File) || (val instanceof FileList && val.length > 0 && val[0] instanceof File);
     }, '이미지는 필수 입력 항목입니다'),
+
+    version: z.number().min(1, '버전은 필수 입력 항목입니다.'),
 });
 
 export type UpdateCmsRoadmapType = z.infer<typeof UpdateCmsRoadmapSchema>;

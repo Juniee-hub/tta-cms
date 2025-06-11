@@ -483,7 +483,14 @@ const ServeyManagerListTable = () => {
     };
 
     const updateSurvey = async () => {
-        let reqDTO: UpdateSurveyRequestDTO = updateSurveyRequest;
+        // let reqDTO: UpdateSurveyRequestDTO = updateSurveyRequest;
+        let reqDTO: UpdateSurveyRequestDTO = {
+            surveyId: updateSurveyRequest.surveyId,
+            title: updateSurveyRequest.title,
+            postingStartDate: updateSurveyRequest.postingStartDate.split("T")[0],
+            postingEndDate: updateSurveyRequest.postingEndDate.split("T")[0],
+            activeFlag: updateSurveyRequest.activeFlag,
+        };
 
         try {
             const response = await postUpdateSurvey(reqDTO);

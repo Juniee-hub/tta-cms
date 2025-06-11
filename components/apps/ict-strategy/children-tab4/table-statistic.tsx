@@ -18,6 +18,8 @@ interface ViewProps {
 
 const Tab4TableStatistic: React.FC = () => {
     const [today, setToday] = useState<Date>(new Date(new Date().toISOString()));
+    const [startDate, setStartDate] = useState<Date>(new Date(new Date().setDate(new Date().getDate() - 30)));
+    const [endDate, setEndDate] = useState<Date>(new Date(new Date().toISOString()));
 
     const [StatisticData, setStatisticData] = useState<PopularityEntrys[]>([]);
 
@@ -34,7 +36,8 @@ const Tab4TableStatistic: React.FC = () => {
     const fetchPopularityEntrysData = async () => {
         const request = {
             type: useType,
-            date: today.toISOString().split('T')[0].replace(/-/g, ''),
+            startDate: format(new Date(startDate), 'yyyy-MM-dd'),
+            endDate: format(new Date(endDate), 'yyyy-MM-dd'),
         };
 
         try {

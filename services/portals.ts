@@ -79,6 +79,8 @@ import {
     DeleteContentVersionRequest,
     UpdateBoardShowFlagRequest,
     PublicationCategoryRequest,
+    UserCreateRequest,
+    GetUserNotTTAStaffRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -147,6 +149,8 @@ import {
     BoardSiteShow,
     GetAllAuthMenusResponse,
     PublicationCategory,
+    UserNotTTAStaffInfo,
+    GetUserNotTTAStaffInfosResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -572,10 +576,10 @@ export const useApiPortals = () => {
         return postData<GetUserInfosResponse>(url, data);
     };
 
-    //postUserInfos
-    const postUserInfosAll = async (data: GetUserInfosRequest, page = 0, size = 20): Promise<GetUserInfosResponse> => {
-        const url = `/api/v1/portal/cms/users/get-user-infos?page=${page}&size=${size}`;
-        return postData<GetUserInfosResponse>(url, data);
+    //postUserNotTTAStaffInfos
+    const postUserNotTTAStaffInfos = async (data: GetUserNotTTAStaffRequest, page = 0, size = 20): Promise<GetUserNotTTAStaffInfosResponse> => {
+        const url = `/api/v1/portal/cms/users/get-tta-staffs?page=${page}&size=${size}`;
+        return postData<GetUserNotTTAStaffInfosResponse>(url, data);
     };
 
     //postUserInfoDetail
@@ -590,6 +594,11 @@ export const useApiPortals = () => {
 
     const postUserDelete = async (data: UserDeleteRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/users/delete-user', data);
+    };
+
+    const postUserCreate = async (data: UserCreateRequest[]): Promise<any> => {
+        const url = `/api/v1/portal/cms/users/create-tta-staffs`
+        return postData<any>(url, data);
     };
 
     const postUpdateUserInfo = async (data: UpdateUserInfoRequest): Promise<void> => {
@@ -910,11 +919,12 @@ export const useApiPortals = () => {
         postUpdatePrivacy,
         postDeletePrivacy,
         postUserInfos,
+        postUserNotTTAStaffInfos,
         postUserInfoDetail,
-        postUserInfosAll,
         postMaskedUserInfo,
         postUserInfoAuditLog,
         postUserDelete,
+        postUserCreate,
         postUpdateUserInfo,
         postGetStaffInfos,
         postGetPublications,

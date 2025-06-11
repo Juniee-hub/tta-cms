@@ -52,6 +52,9 @@ const ComponentsCorporateManager = () => {
     const [isResumeManagerModalOpen, setIsResumeManagerModalOpen] = useState(false);
     const [isRejectChangeManagerModalOpen, setIsRejectChangeManagerModalOpen] = useState(false);
     const [isSuspendedManagerModalOpen, setIsSuspendedManagerModalOpen] = useState(false);
+    const [isApproveManagerModalOpen, setIsApproveManagerModalOpen] = useState(false);
+    const [isRejectManagerModalOpen, setIsRejectManagerModalOpen] = useState(false);
+    const [rejectMessage, setRejectMessage] = useState('');
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -227,6 +230,8 @@ const ComponentsCorporateManager = () => {
         setIsChangeManagerModalOpen(false);
         setIsResumeManagerModalOpen(false);
         setIsSuspendedManagerModalOpen(false);
+        setIsApproveManagerModalOpen(false);
+        setIsRejectManagerModalOpen(false);
         setIsLoading(true);
 
         handleConfirmAction(status, message);
@@ -300,6 +305,24 @@ const ComponentsCorporateManager = () => {
             width: 200,
             textAlign: 'center',
             render: (row) => <UnderlineButton onClick={() => handleRowClick(row)} text={row.name} />,
+        },
+        {
+            accessor: 'compName',
+            title: '회사명',
+            width: 200,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'flag',
+            title: '대표',
+            width: 80,
+            textAlign: 'center',
+            render: (row) => {
+                if (row.flag === 'Y') {
+                    return <div className="">대표</div>;
+                } 
+                return null
+            }
         },
         {
             accessor: 'department',
@@ -476,7 +499,7 @@ const ComponentsCorporateManager = () => {
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left font-medium">연락처</th>
-                                                        <td>{`${compManager?.phoneHead}-${compManager?.phoneMid}-${compManager?.phoneTail}`}</td>
+                                                        <td>{`${compManager?.mobileHead}-${compManager?.mobileMid}-${compManager?.mobileTail}`}</td>
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left font-medium">이메일</th>
@@ -484,13 +507,21 @@ const ComponentsCorporateManager = () => {
                                                     </tr>
                                                     <tr>
                                                         <th className="border-r bg-gray-100 px-4 text-left font-medium">활동 상태</th>
-                                                        <td>{compManager?.activeStatusNm || '-'}</td>
+                                                        <td>{compManager?.statusNm || ''}</td>
                                                     </tr>
+                                                    {
+                                                        compManager?.statusNm === '반려' && (
+                                                            <tr>
+                                                                <th className="border-r bg-gray-100 px-4 text-left font-medium">반려 사유</th>
+                                                                <td>{compManager?.rejectReason || ''}</td>
+                                                            </tr>
+                                                        )
+                                                    }
                                                 </tbody>
                                             </table>
                                         </div>
 
-                                        {compManager?.activeStatusNm === '담당자변경신청' ? (
+                                        {compManager?.statusNm === '담당자변경신청' ? (
                                             <div className="mt-4 flex justify-end gap-2">
                                                 <ListFormButton type="button" onClick={handleCloseManagerInfoModal} />
                                                 <DeleteFormButton text="반려" type="button" onClick={() => setRegisterReasonModal(true)} />
@@ -501,6 +532,22 @@ const ComponentsCorporateManager = () => {
                                                         setIsChangeManagerModalOpen(true);
                                                     }}
                                                 />
+                                            </div>
+                                        ) : compManager?.statusNm === '미승인' ? (
+                                            <div className="mt-4 flex justify-end gap-2">
+                                                <ListFormButton type="button" onClick={handleCloseManagerInfoModal} />
+                                                <DeleteFormButton text="반려" type="button" onClick={() => setIsRejectManagerModalOpen(true)} />
+                                                <UpdateFormButton
+                                                    type="button"
+                                                    text="승인"
+                                                    onClick={() => {
+                                                        setIsApproveManagerModalOpen(true);
+                                                    }}
+                                                />
+                                            </div>
+                                        ) : compManager?.statusNm === '반려' ? (
+                                            <div className="mt-4 flex justify-end gap-2">
+                                                <ListFormButton type="button" onClick={handleCloseManagerInfoModal} />
                                             </div>
                                         ) : compManager?.statusNm === '활동정지' ? (
                                             <div className="mt-4 flex justify-end gap-2">
@@ -580,7 +627,7 @@ const ComponentsCorporateManager = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={handleCloseRegisterReasonModal} />
-                                        <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '반려 사유' : '활동중지 사유'} />
+                                        <ModalTitle title={(compManager?.activeStatusNm === '담당자변경신청' ) ? '반려 사유' : '활동중지 사유'} />
 
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (
                                             <>
@@ -632,6 +679,8 @@ const ComponentsCorporateManager = () => {
                     </Dialog>
                 </Transition>
 
+
+
                 {/* 담당자 변경 승인 확인 모달 */}
                 <CheckModal
                     isOpen={isChangeManagerModalOpen}
@@ -671,6 +720,69 @@ const ComponentsCorporateManager = () => {
                     type="delete"
                     title="활동 중지 확인"
                     message="활동 중지 작업을 진행하시겠습니까?"
+                    buttonText2="확인"
+                />
+
+                 <Transition appear show={isRejectManagerModalOpen} as={Fragment}>
+                    <Dialog as="div" open={isRejectManagerModalOpen} onClose={()=>setIsRejectManagerModalOpen(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={()=>setIsRejectManagerModalOpen(false)} />
+                                        <ModalTitle title="반려" />
+
+                                        <FormField.RejectNote
+                                            value={rejectMessage}
+                                            placeholder="반려 사유를 입력하세요."
+                                            onChange={(value) => setRejectMessage(value)}
+                                            maxLength={100}
+                                            error={errors?.notes}
+                                                />
+                                                <div className="mt-4 flex justify-end gap-2">
+                                                    <ListFormButton type="button" text="취소" onClick={()=>setIsRejectManagerModalOpen(false)} />
+                                                    <DeleteFormButton
+                                                        type="button"
+                                                        text="반려"
+                                                        onClick={() => {
+                                                            // setNumberStatus(850);
+                                                            handleUpdateCompManagerStatus(850, rejectMessage);
+                                                        }}
+                                                    />
+                                                </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+                 {/* 승인 확인 모달 */}
+                 <CheckModal
+                    isOpen={isApproveManagerModalOpen}
+                    onClose={() => setIsApproveManagerModalOpen(false)}
+                    onConfirm={() => handleUpdateCompManagerStatus(358, "")}
+                    type="update"
+                    title="승인 확인"
+                    message="승인을 진행하시겠습니까?"
                     buttonText2="확인"
                 />
 

@@ -469,6 +469,25 @@ export interface GetUserInfosResponse {
     empty: boolean; // Whether the content is empty
 }
 
+export interface GetUserNotTTAStaffInfosResponse {
+    content: UserInfo[]; // List of user information
+    pageable: Pageable; // Pagination details
+    totalElements: number; // Total number of elements
+    totalPages: number; // Total number of pages
+    last: boolean; // Whether it's the last page
+    numberOfElements: number; // Number of elements in the current page
+    first: boolean; // Whether it's the first page
+    size: number; // Size of the page
+    number: number; // Current page number
+    empty: boolean; // Whether the content is empty
+}
+
+export interface UserNotTTAStaffInfo {
+    rowNum: number;
+    loginId: string; // User's login ID
+    name: string; // User's name
+}
+
 export interface MaskedUserInfo {
     loginId: string;
     username: string;

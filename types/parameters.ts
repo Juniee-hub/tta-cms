@@ -210,6 +210,7 @@ export interface UpdateVideoRequest {
     title: string; // Title of the video
     activeFlag: string; // "Y" or "N"
     url: string; // Video URL
+    pinnedFlag: string; // "Y" or "N"
 }
 
 export interface PublicationCategoryRequest {
@@ -294,12 +295,22 @@ export interface GetUserInfosRequest {
     ttaStaffFlag: string; // Whether the user is a TTA staff member
 }
 
+export interface GetUserNotTTAStaffRequest {
+    searchType: string; // Type of search
+    keyword: string; // Search keyword (can be empty)
+}
+
 export interface GetUserInfoDetailRequest {
     loginId: string;
 }
 
 export interface UserDeleteRequest {
     targetLoginId: string;
+}
+
+export interface UserCreateRequest {
+    loginId : string;
+    name : string;
 }
 
 export interface AuditLogRequest {
@@ -777,6 +788,12 @@ export interface GetSurveyCategoryRequest {
     upCodeId: number;
 }
 
+export interface GetSurveyStatisticRequest {
+    surveyId: number;
+    startDate: string;
+    endDate: string;
+}
+
 export interface UpdateSurveyDetailRequest {
     updateList: UpdateSurveyDetails;
     deletedOptionIdList: number[];
@@ -964,27 +981,37 @@ export interface GetSystemErrorLogRequest {
 
 export interface GetStatisticsUserActivityRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetStatisticsDataReportRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetStatisticsVisitorAffiliationRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetStatisticsPurposeRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetPopularityEntrysRequest {
     type: string;
-    date: string;
+    // date: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface GetCodesRequest {

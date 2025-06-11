@@ -81,6 +81,7 @@ import {
     GetStatisticsMenusResponse,
     GetEventsResponse,
     GetEventResponse,
+    GetCompUsersResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -226,21 +227,38 @@ import {
     CreateEventRequestDTO,
     UpdateEventRequestDTO,
     DeleteEventRequestDTO,
+    UpdateExpertManagerStatusRequestDTO,
+    UpdateCnsutAppRequestDTO,
+    UpdateCompCnsutRsltRequestDTO,
+    UpdateExpertsCnsutRsltRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
+import { B } from '@fullcalendar/core/internal-common';
 
 interface BlobResponse {
     blob: Blob;
     fileName: string;
 }
 
+interface PDFResponse {
+    data: Blob;
+    headers: Headers | any;
+    filename: string;
+}
+
 export const useApiAdvisorySystem = () => {
-    const { postData, getImageFile, postBlobData, getCSVData, getBlobFile } = useApi();
+    const { postData, getImageFile, postBlobData, getCSVData, getBlobFile, getPdfFile, postPdfFile } = useApi();
 
     // 회원관리-기업
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comps?page=${page}&size=${size}`;
         return postData<GetCompsResponse>(url, request);
+    };
+
+    ///api/v1/cnsut/cms/companies/get-comp-users
+    const postGetCompUsers = async (request: {compId: number}, page = 0, size = 20): Promise<GetCompUsersResponse[]> => {
+        const url = `/api/v1/cnsut/cms/companies/get-comp-users?page=${page}&size=${size}`;
+        return postData<GetCompUsersResponse[]>(url, request);
     };
 
     const postCompDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<BlobResponse> => {
@@ -251,6 +269,11 @@ export const useApiAdvisorySystem = () => {
     const getCompDownloadBusinessRegistrationCertificate = async (compId: number): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/companies/${compId}`;
         return getBlobFile<BlobResponse>(url);
+    };
+
+    const getCompPDFViewerBusinessRegistrationCertificate = async (compId: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/${compId}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
     };
 
     const postGetCompLog = async (request: GetCompIdRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
@@ -281,6 +304,12 @@ export const useApiAdvisorySystem = () => {
 
     const postUpdateCompManagerStatus = async (request: UpdateCompManagerStatusRequestDTO) => {
         const url = `/api/v1/cnsut/cms/companies/update-manager-status`;
+        return postData<any>(url, request);
+    };
+
+    ///api/v1/cnsut/cms/experts/update-manager-status
+    const postUpdateExpertManagerStatus = async (request: UpdateExpertManagerStatusRequestDTO) => {
+        const url = `/api/v1/cnsut/cms/experts/update-manager-status`;
         return postData<any>(url, request);
     };
 
@@ -528,6 +557,11 @@ export const useApiAdvisorySystem = () => {
         return postData<any>('/api/v1/cnsut/cms/consultations/create-cnsut-mng', formData, 'multipart/form-data');
     };
 
+    const postUpdateCnsutApp = async (request: UpdateCnsutAppRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-cnsut-app`;
+        return postData<any>(url, request);
+    };
+
     const postUpdateCnsutMng = async (request: UpdateCnsutMngRequestDTO, file: File[] | File | null): Promise<any> => {
         const url = `/api/v1/cnsut/cms/consultations/update-cnsut-mng`;
         const formData = createFormData(file, request, "files");
@@ -539,6 +573,33 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/consultations/get-rslts?page=${page}&size=${size}`;
         return postData<GetCnsutResultRequestDTOResponse>(url, request);
     };
+
+    const postUpdateCompCnsutRslt = async (request: UpdateCompCnsutRsltRequestDTO, participantFiles?: File[], etcFiles?: File[]): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-comp-cnsut-rslt`;
+        const emptyFile = new Blob([], { type: 'application/octet-stream' });
+        const formData = createFormData(participantFiles ? participantFiles : null, request, "participantFiles");
+        if(etcFiles){
+            if(Array.isArray(etcFiles)) {
+                etcFiles.forEach(file => {
+                    formData.append('etcFiles', file);
+                });
+            } else {
+                formData.append('etcFiles', etcFiles);
+            }
+        }else{
+            formData.append('etcFiles', emptyFile, 'empty-file');
+        }
+        
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    // /api/v1/cnsut/cms/consultations/update-experts-cnsut-rslt
+
+    const postUpdateExpertsCnsutRslt = async (request: UpdateExpertsCnsutRsltRequestDTO, file?: File): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-experts-cnsut-rslt`;
+        const formData = createFormData(file ? file : null, request, "files");
+        return postData<any>(url, formData, 'multipart/form-data');
+    }
 
     const postDownloadCnsutResultExcel = async (request: GetCnsutResultRequestDTO): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/download-rslts-excel`;
@@ -565,20 +626,66 @@ export const useApiAdvisorySystem = () => {
         return getCSVData<BlobResponse>(url);
     };
 
+    const getPDFViewerCnsutExpertsRsltFile = async (fileid: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/download/${fileid}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
+    };
+
     const getDownloadCnsutExpertsCertificationFile = async (fileid: number): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/file/expert/download/${fileid}`;
         return getCSVData<BlobResponse>(url);
     };
 
+    const getPDFViewerCnsutExpertsCertificationFile = async (fileid: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/expert/download/${fileid}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
+    };
 
-    const getDownloadCnsutExpertsCompanyFile = async (fileid: number): Promise<BlobResponse> => {
-        const url = `/api/v1/cnsut/cms/consultations/file/company/download/${fileid}`;
+
+    const getDownloadCnsutExpertsFile = async (fileid: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/expert/download/${fileid}`;
         return getCSVData<BlobResponse>(url);
+    };
+
+    const getPDFViewerCnsutExpertsFile = async (fileid: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/expert/download/${fileid}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
     };
 
     const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<BlobResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download-certification`;
         return postBlobData<BlobResponse>(url, request);
+    };
+
+    //  /api/v1/cms/files/download/{type}/{id} : common 파일 다운로드
+    const getDownloadCommonFile = async (type: string, id: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${id}`;
+        return getBlobFile<BlobResponse>(url);
+    };
+
+    const getPDFViewerCommonFile = async (type: string, id: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${id}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
+    };
+
+    const getDownloadCnsutCompanyFile = async (fileid: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/company/download/${fileid}`;
+        return getCSVData<BlobResponse>(url);
+    };
+
+    const getPDFViewerCnsutCompanyFile = async (fileid: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/company/download/${fileid}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
+    };
+
+    const postDownloadCnsutCertification = async (request: CnsutIdRequestDTO): Promise<BlobResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/download-certification`;
+        return postBlobData<BlobResponse>(url, request);
+    };
+
+    const postPDFViewerCnsutExpertsCertification = async (request: CnsutIdRequestDTO, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/download-certification`;
+        return postPdfFile<PDFResponse>(url, request, undefined, onProgress, signal);
     };
 
     const postUpdateExpertsCnsutStatus = async (request: ExpertRsltIdRequestDTO): Promise<any[]> => {
@@ -645,6 +752,11 @@ export const useApiAdvisorySystem = () => {
     const postGetInterruptionCnsutDetail = async (request: CnsutIdRequestDTO): Promise<GetInterruptionCnsutDetailResponse[]> => {
         const url = `/api/v1/cnsut/cms/consultations/get-interruption-cnsutDetail`;
         return postData<GetInterruptionCnsutDetailResponse[]>(url, request);
+    };
+
+    const postRestoreInterruptionCnsut = async (request: CnsutIdRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/restore-interruption-cnsut`;
+        return postData<any>(url, request);
     };
 
 
@@ -1378,11 +1490,23 @@ export const useApiAdvisorySystem = () => {
         return getImageFile<Blob>(url);
     };
 
+    // 파일 다운로드 공통
+    const getCnsutFileDownload = async (type:string, fileId: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${fileId}`;
+        return getBlobFile<BlobResponse>(url);
+    };
+
+    const getCnsutFilePDFViewer = async (type:string, fileId: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${fileId}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
+    };
+
     return {
         getImageFile,
         postGetComps,
         postCompDownloadExcel,
         getCompDownloadBusinessRegistrationCertificate,
+        getCompPDFViewerBusinessRegistrationCertificate,
         postGetCompLog,
         postGetCompApp,
         postUpdateCompStatus,
@@ -1436,9 +1560,15 @@ export const useApiAdvisorySystem = () => {
         postDownloadExpertsResultExcel,
         postGetCnsutExpertsRslt,
         getDownloadCnsutExpertsRsltFile,
+        getPDFViewerCnsutExpertsRsltFile,
         getDownloadCnsutExpertsCertificationFile,
-        getDownloadCnsutExpertsCompanyFile,
+        getPDFViewerCnsutExpertsCertificationFile,
+        getDownloadCnsutExpertsFile,
+        getPDFViewerCnsutExpertsFile,
+        getDownloadCnsutCompanyFile,
+        getPDFViewerCnsutCompanyFile,
         postDownloadCnsutExpertsCertification,
+        postPDFViewerCnsutExpertsCertification,
         postUpdateExpertsCnsutStatus,
         postDownloadCompRsltExcel,
         postGetCnsutCompRslt,
@@ -1582,5 +1712,15 @@ export const useApiAdvisorySystem = () => {
         updateCodeDisplayOrder,
         getPreviewImage,
         postUpdateSchedule,
+        getCnsutFileDownload,
+        getCnsutFilePDFViewer,
+        postGetCompUsers,
+        postUpdateExpertManagerStatus,
+        postRestoreInterruptionCnsut,
+        postUpdateCnsutApp,
+        postUpdateCompCnsutRslt,
+        postUpdateExpertsCnsutRslt,
+        getDownloadCommonFile,
+        getPDFViewerCommonFile
     };
 };

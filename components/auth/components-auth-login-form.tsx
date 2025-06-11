@@ -35,7 +35,7 @@ const ComponentsAuthLoginForm = () => {
         resetSidebarState();
         if (response.isSuccess === 'Y') {
             setLoginError('');
-            setCookie(null, 'token', response.token, {
+            setCookie(null, 'cms_token', response.token, {
                 maxAge: 60 * 60 * 24, // 1 day in seconds
                 path: '/', // Available throughout the app
             });
@@ -50,7 +50,7 @@ const ComponentsAuthLoginForm = () => {
             });
             // window.location.reload();
         } else {
-            setLoginError('아이디 또는 비밀번호를 확인해주세요.');
+            setLoginError(response.message);
             toast({
                 title: 'Login failed.',
                 variant: 'destructive',

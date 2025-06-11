@@ -342,6 +342,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 let visibleItems: ClassificationLevelsResponseWithChildren[] = [];
 
                 items.forEach((item) => {
+                    if(item.isClassification === 'Y') {
+                        return;
+                    }
                     visibleItems.push(item);
                     if (expandedNodes.has(item.levelId) && item.children.length > 0) {
                         visibleItems = [...visibleItems, ...getVisibleItems(item.children)];
@@ -352,6 +355,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             };
 
             const visibleItems = getVisibleItems(classificationLevelsWithChildren);
+
 
             return visibleItems
                 .filter((item) => item.lv === previousLevel)

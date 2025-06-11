@@ -10,10 +10,10 @@ const ComponentsTab1: React.FC = () => {
                     <Tab1LineChart />
                 </div>
                 <div className="border border-gray-300 p-4 rounded-lg">
-                    <Tab1PieChart task="userActivity" />
+                    <Tab1PieChart task="userActivity" title="이용자 통계" />
                 </div>
                 <div className="border border-gray-300 p-4 rounded-lg">
-                    <Tab1PieChart task="purpose" />
+                    <Tab1PieChart task="purpose" title="데이터 활용 목적" />
                 </div>
                 <div className="border border-gray-300 p-4 rounded-lg">
                     <Tab1TableStatistic />

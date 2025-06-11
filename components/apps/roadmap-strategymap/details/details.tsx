@@ -24,6 +24,7 @@ import LoadingDialog from '@/components/common/form/Loading';
 import { PdfViewer } from '@/components/common/PDFViewer/PdfViewer';
 import { useDownloadController, DownloadManager } from '@/components/common/download/download-controller';
 import { useRouter } from 'next/navigation';
+import { format } from 'date-fns';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -512,7 +513,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             title: '발행일',
             width: 150,
             textAlign: 'center',
-            render: ({ publishedDate }) => new Date(publishedDate).toISOString().slice(0, 7), // 'YYYY-MM' 형식
+            render: ({ publishedDate }) => format(new Date(publishedDate), 'yyyy-MM-dd'),
         },
         {
             accessor: 'writer',
@@ -658,14 +659,14 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     count={false}
                                                 />
                                                 
-                                                <FormField.Input
+                                                {/* <FormField.Input
                                                     label="발행일"
                                                     id="publishedDate"
                                                     value={new Date(formDataDetails.publishedDate).toISOString().split('T')[0]}
                                                     required
                                                     readOnly
                                                     count={false}
-                                                />
+                                                /> */}
 
                                                 <FormField.Select
                                                     label="카테고리"

@@ -245,9 +245,12 @@ export const useApi = () => {
   // Handle API Errors
   const handleApiError = (error: any) => {
     if (error.response) {
+      const errorMessage = error.response.data.message || "API error occurred";
+      const errorStatus = error.response.status;
+      
       toast({
-        title: "Error",
-        description: error.response.data.message || "API error occurred",
+        title: errorStatus === 400 ? "Validation Error" : "Error",
+        description: errorMessage,
         variant: "destructive",
       });
       console.log("API Error Response:", error.response.data);

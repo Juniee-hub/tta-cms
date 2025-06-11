@@ -109,6 +109,10 @@ const EventListTable = () => {
         fetchGetEvents();
     }, []);
 
+    useEffect(() => {
+        fetchGetEvents();
+    }, [page]);
+
 
     const fechGetEvent = async (stdScheduleId: number) => {
 

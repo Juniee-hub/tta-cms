@@ -1,5 +1,5 @@
 'use client';
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -19,7 +19,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
-import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton, UnderlineButton, SecondaryButton } from '@/components/common/datatable/button';
 import LoadingDialog from '@/components/common/form/Loading';
 
 interface UtilizationmapsRequestDTO {
@@ -34,7 +34,7 @@ interface UtilizationmapsRequestDTO {
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    { accessor: 'version', title: '구분' },
+    { accessor: 'version', title: '버전' },
 ];
 
 const defaultFilters = {
@@ -241,6 +241,7 @@ const UtilizationMap = () => {
             title: formData.title,
             publishedDate: formData.publishedDate,
             activeFlag: formData.activeFlag,
+            version: formData.version,
         };
 
         try {
@@ -377,7 +378,7 @@ const UtilizationMap = () => {
         },
         {
             accessor: 'version',
-            title: '구분',
+            title: '버전',
             width: 100,
             textAlign: 'center',
         },
@@ -415,10 +416,13 @@ const UtilizationMap = () => {
             textAlign: 'center',
             render: (record: Utilizationmaps) => (
                 <div className="flex justify-center gap-2">
-                    <DeleteButton text="삭제" onClick={() => {
+                    {/* <DeleteButton text="삭제" onClick={() => {
                         setMasterIdDel(record.masterId);
                         setIsDeleteModalOpen(true);
-                    }} />
+                    }} /> */}
+                     <SecondaryButton text="하위 수정"                 
+                        onClick={() => handleTitleClick(record)}
+                    />
                     <EditButton text="수정" onClick={() => {
                             handleEditClick(record.masterId);
                         }}
@@ -483,20 +487,27 @@ const UtilizationMap = () => {
 
                                         <form onSubmit={onSubmit}>
 
-                                            <FormField.Input
-                                                label="구분"
-                                                id="version"
-                                                value={formData.version}
-                                                required
-                                                readOnly
-                                                count={false}
+                                            <FormField.YearPicker 
+                                                label="버전" 
+                                                value={formData.version ? formData.version.toString() : ''} 
+                                                required 
+                                                onChange={(value) => {
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        version: Number(value),
+                                                    }));
+                                                    setValue('version', Number(value));
+                                                }}
+                                                maxYear={new Date().getFullYear() + 5}
+                                                minYear={1988}
+                                                readOnly={isEdit}
                                             />
                                             
                                             <FormField.DatePicker
                                                 label="발행일"
                                                 value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''} 
                                                 required 
-                                                readOnly={isEdit}
+                                                // readOnly={isEdit}
                                                 onChange={(value) => {
                                                     setFormData((prev) => ({
                                                         ...prev,
@@ -539,11 +550,11 @@ const UtilizationMap = () => {
                                             />
 
                                             <FormField.Radio
-                                                label="발행 여부"
+                                                label="표출 여부"
                                                 name="activeFlag"
                                                 options={[
-                                                    { label: '발행', value: 'Y' },
-                                                    { label: '미발행', value: 'N' },
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
                                                 ]}
                                                 value={formData.activeFlag as 'Y' | 'N'}
                                                 onChange={(value) => {
@@ -553,10 +564,19 @@ const UtilizationMap = () => {
                                                 error={errors.activeFlag?.message}
                                                 required
                                             />
-
-                                            <div className="mt-4 flex justify-end gap-2">
-                                                <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />                                                    
-                                                {isEdit ? <UpdateFormButton type="submit"/> : <CreateFormButton type="submit"/>}
+                                            <div className="mt-4 flex justify-between">
+                                                <div className='h-full'>
+                                                    
+                                                </div>
+                                                <div className="flex justify-end gap-2">
+                                                    <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />       
+                                                    {isEdit && 
+                                                    (<DeleteFormButton  text="삭제" onClick={() => {
+                                                        setMasterIdDel(formData.masterId);
+                                                        setIsDeleteModalOpen(true);
+                                                    }} />)}                                             
+                                                    {isEdit ? <UpdateFormButton type="submit"/> : <CreateFormButton type="submit"/>}
+                                                </div>
                                             </div>
                                         </form>
                                     </Dialog.Panel>

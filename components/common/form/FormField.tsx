@@ -13,6 +13,8 @@ import { OptionSelectItem, selectStyles } from '@/utils/select';
 import { removeHtmlTags } from '@/lib/utils';
 import { FormColor } from '@/components/common/color/form-color';
 import { IconSelector } from '@/components/common/icon/icon-selector';
+import { PreviewModal } from '@/components/common/modal/PreviewModal';
+import PDFViewerCommon from '../PDFController/PDFControllerCommon';
 
 export const FormLabel = 'font-medium shrink-0 md:pt-2';
 
@@ -118,6 +120,7 @@ interface FileAttachmentFormProps {
     placeholder?: string;
     accept?: string;
     oneFile?: boolean;
+    _type?: string;
 }
 
 interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
@@ -196,6 +199,7 @@ export const FormField = {
                 // 숫자와 백스페이스, 화살표 키만 허용
                 if (charCode < 48 || charCode > 57) {
                     e.preventDefault();
+                    return;
                 }
             }
         };
@@ -284,27 +288,10 @@ export const FormField = {
                       Width: '100%',
                   };
 
-        // if you this func, "HTML" and "TEXT" not open in Editor
-        // useEffect(() => {
-        //     let previousContent = '';
-        //     // Function to capture value on changes
-        //     const handleValueChange = () => {
-        //         const content = (window as any).DEXT5?.getBodyValue(editorConfig.id);
-        //         if (content !== previousContent && setValue) {
-        //             previousContent = content;
-        //             setValue(editorConfig.id, removeHtmlTags(content));
-        //         }
-        //     };
-
-        //     // Add a periodic check to simulate `onChange`
-        //     const interval = setInterval(() => {
-        //         handleValueChange();
-        //     }, 500);
-
-        //     return () => clearInterval(interval); // Clean up on unmount
-        // }, []);
-
         const [isEditorReady, setIsEditorReady] = useState(false);
+        const [showPreview, setShowPreview] = useState(false);
+        const [previewContent, setPreviewContent] = useState('');
+        const [deviceType, setDeviceType] = useState('mobile');
 
         useEffect(() => {
             const checkEditor = setInterval(() => {
@@ -328,15 +315,36 @@ export const FormField = {
             }
         }, [isEditorReady, setValue]);
 
+        const handleOpenPreview = () => {
+            if (isEditorReady) {
+                try {
+                    const content = (window as any).DEXT5.getBodyValue(editorConfig.id) || '';
+                    setPreviewContent(content);
+                    setShowPreview(true);
+                } catch (error) {
+                    console.log('Error getting editor content:', error);
+                }
+            }
+        };
+
         return (
             <>
                 {!readOnly ? (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth} ${FormLabel}`} htmlFor={props.id}>
+                        <label className={`${minWidth} ${FormLabel}`}>
                             {label}
                             {required && <RequiredMark />}
                         </label>
                         <div className="flex grow flex-col">
+                            <div className='flex gap-2 mb-2'>
+                                <button 
+                                    type="button" 
+                                    className="btn btn-info shrink-0 rounded-md"
+                                    onClick={handleOpenPreview}
+                                >
+                                    미리보기
+                                </button>
+                            </div>
                             <DEXT5Editor id={editorConfig.id} initData={editorConfig.initData} config={config} readOnly={readOnly} />
                             <div className="mt-1 flex items-center justify-between">
                                 <ErrorMessage message={error} />
@@ -345,7 +353,7 @@ export const FormField = {
                     </div>
                 ) : (
                     <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
-                        <label className={`${minWidth} ${FormLabel}`} htmlFor={props.id}>
+                        <label className={`${minWidth} ${FormLabel}`}>
                             {label}
                             {required && <RequiredMark />}
                         </label>
@@ -359,6 +367,14 @@ export const FormField = {
                             />
                         </div>
                     </div>
+                )}
+
+                {showPreview && (
+                    <PreviewModal
+                        isOpen={showPreview}
+                        onClose={() => setShowPreview(false)}
+                        content={previewContent}
+                    />
                 )}
             </>
         );
@@ -515,6 +531,51 @@ export const FormField = {
         </div>
     ),
 
+    MultiRadio: ({
+        label,
+        options,
+        name,
+        value,
+        onChange,
+        error,
+        className = '',
+        required,
+        readOnly,
+        minWidth = 'min-w-[6.25rem]',
+        ...props
+    }: {
+        label: string;
+        options: { label: string; value: string }[];
+        name: string;
+        value?: string;
+        onChange?: (value: string) => void;
+        error?: string;
+        className?: string;
+        required?: boolean;
+        readOnly?: boolean;
+        minWidth?: string;
+        props?: any;
+    }) => (
+        <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+            <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
+                {label}
+                {required && <RequiredMark />}
+            </label>
+            <div className="mt-2 flex grow flex-col">
+                <div className="flex gap-4">
+                    {options.map((option) => (
+                        <label key={option.value} className={`tta-radio ${readOnly ? 'cursor-not-allowed' : ''}`}>
+                            {option.label}
+                            <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')} disabled={readOnly} />
+                            <span className={`tta-radio--checkmark ${readOnly ? 'cursor-not-allowed' : ''}  ${value !== option.value && readOnly ? 'bg-gray-200' : ''}`}></span>
+                        </label>
+                    ))}
+                </div>
+                <ErrorMessage message={error} />
+            </div>
+        </div>
+    ),
+
     Select: ({ label, options, value, name, onChange, error, className = 'relative z-10', required, placeholder, readOnly, disabled, minWidth = 'min-w-[6.25rem]', ...props }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 
@@ -625,7 +686,6 @@ export const FormField = {
     }: DatePickerFieldProps) => {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
-                {/* <label className={`${minWidth} shrink-0 md:pt-2`}> */}
                 <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
@@ -639,6 +699,64 @@ export const FormField = {
                         readOnly={readOnly}
                         dateFormat={format}
                     />
+                    <ErrorMessage message={error} />
+                </div>
+            </div>
+        );
+    },
+
+    YearPicker: ({
+        label,
+        error,
+        className = '',
+        required,
+        minWidth = 'min-w-[6.25rem]',
+        value,
+        onChange,
+        placeholder = '연도 선택',
+        minYear,
+        maxYear,
+        readOnly = false,
+        ...props
+    }: {
+        label: string;
+        error?: string;
+        className?: string;
+        required?: boolean;
+        minWidth?: string;
+        value: string;
+        onChange: (value: string) => void;
+        placeholder?: string;
+        minYear?: number;
+        maxYear?: number;
+        readOnly?: boolean;
+    }) => {
+        const currentYear = new Date().getFullYear();
+        const years = Array.from(
+            { length: (maxYear || currentYear) - (minYear || currentYear - 100) + 1 },
+            (_, i) => (minYear || currentYear - 100) + i
+        ).reverse();
+
+        return (
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
+                <label className={`${minWidth}  ${FormLabel}`} htmlFor={props.id}>
+                    {label}
+                    {required && <RequiredMark />}
+                </label>
+                <div className={`flex grow flex-col ${className}`}>
+                    <select
+                        className={`form-select ${error ? 'border-red-500' : ''} ${readOnly ? FormColor.readOnlyColor : ''}`}
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                        disabled={readOnly}
+                    >
+                        <option value="">{placeholder}</option>
+                        {years.map((year) => (
+                            <option key={year} value={year}>
+                                {year}
+                            </option>
+                        ))}
+                    </select>
                     <ErrorMessage message={error} />
                 </div>
             </div>
@@ -666,6 +784,7 @@ export const FormField = {
         placeholder = '선택된 파일이 없습니다.',
         accept = '*.*',
         oneFile = false,
+        _type,
         ...props
     }: FileAttachmentFormProps) => {
         const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -760,9 +879,12 @@ export const FormField = {
                                     <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                         {/* {getFileIcon(file.fileName || file.name || file.imageName)} */}
                                         <IconSelector filename={file.fileName || file.name || file.imageName} className="!mx-auto" height={16} width={16} />
-                                        <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
-                                            {file.fileName || file.name || file.imageName}
-                                        </span>
+                                        {_type&& (file.fileId || file.imageApi || file.mgnFileId) ? (
+                                            <PDFViewerCommon fileName={file.fileName || file.name || file.imageName} fileId={file.fileId || file.imageApi || file.mgnFileId} type={_type} />
+                                        ) : (
+                                            <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
+                                                {file.fileName || file.name || file.imageName}
+                                        </span>)}
                                         {!readOnly &&
                                             ((file.fileId || file.imageApi || file.mgnFileId) && handleSetFileDeleteIds ? (
                                                 <button

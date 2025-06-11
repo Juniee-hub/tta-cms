@@ -33,6 +33,7 @@ import { IconSelector } from '@/components/common/icon/icon-selector';
 import LoadingDialog from '@/components/common/form/Loading';
 import { PdfViewer } from '@/components/common/PDFViewer/PdfViewer';
 import { useDownloadController, DownloadManager } from '@/components/common/download/download-controller';
+import { format } from 'date-fns';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -516,7 +517,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             title: '발행일',
             width: 150,
             textAlign: 'center',
-            render: ({ publishedDate }) => <div className="text-center">{publishedDate.split('T')[0]}</div>,
+            render: ({ publishedDate }) => <div className="text-center">{format(new Date(publishedDate), 'yyyy-MM-dd')}</div>,
         },
         {
             accessor: 'writer',
@@ -662,14 +663,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                 count={false}
                                             />
 
-                                            <FormField.Input
+                                            {/* <FormField.Input
                                                 label="발행일"
                                                 id="publishedDate"
                                                 value={utilizationmapsData.publishedDate ? detailFormData.publishedDate.split('T')[0] : ''}
                                                 required
                                                 readOnly={true}
                                                 count={false}
-                                            />
+                                            /> */}
 
                                             <FormField.Select
                                                 label="카테고리"

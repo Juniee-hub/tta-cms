@@ -14,9 +14,10 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { CnsutIdRequestDTO, GetInterruptionCnsutRequestDTO } from '@/types/advisorySystem/parameters';
 import { GetInterruptionCnsutDetailResponse, InterruptionCnsuts } from '@/types/advisorySystem/types';
 import { ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
-import { UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import LoadingDialog from '@/components/common/form/Loading';
+import CheckModal from '@/components/common/modal/check-modal';
 
 interface TableRecord {
     no: number;
@@ -38,6 +39,7 @@ let fixedFilters = defaultFilters;
 
 const CompanyListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    const [isCheckModalOpen, setIsCheckModalOpen] = useState(false);
 
     // show/hide
     const [page, setPage] = useState(1);
@@ -69,7 +71,7 @@ const CompanyListTable = () => {
         }
     };
 
-    const { postDownloadInterruptionCnsutExcel, postGetInterruptionCnsut, postGetInterruptionCnsutDetail, postGetAllMainCate } = useApiAdvisorySystem();
+    const { postDownloadInterruptionCnsutExcel, postGetInterruptionCnsut, postGetInterruptionCnsutDetail, postGetAllMainCate,postRestoreInterruptionCnsut } = useApiAdvisorySystem();
 
     const yearCols: { accessor: string; title: string }[] = [];
     const currentYear = new Date().getFullYear();
@@ -84,6 +86,26 @@ const CompanyListTable = () => {
     ];
 
     const [cnsutSearch, setCnsutSearch] = useState<string>('');
+
+    const resetCheckModal = () => {
+        setIsCheckModalOpen(false);
+        setSelectedCnsut(null);
+    };
+
+    const handleRestoreClick = async (cnsutId: number) => {
+        if(cnsutId === 0) {
+            return;
+        }
+        
+        try {
+            await postRestoreInterruptionCnsut({ cnsutId }).then(() => {
+                fetchInterruptionCnsutData();
+                resetCheckModal();
+            });
+        } catch (error) {
+            console.log('Error:', error);
+        }
+    };
 
     const columns = [
         {
@@ -138,28 +160,18 @@ const CompanyListTable = () => {
             textAlign: 'center',
             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
-        // {
-        //     accessor: 'activate',
-        //     title: '선택',
-        //     width: 50,
-        //     textAlign: 'center',
-        //     render: (row) => (
-        //         <div className="flex items-center justify-center">
-        //             <input
-        //                 type="checkbox"
-        //                 className="h-4 w-4 cursor-pointer"
-        //                 checked={checkedCnsut.includes(row.cnsutId)}
-        //                 onChange={() => {
-        //                     if (checkedCnsut.includes(row.cnsutId)) {
-        //                         setCheckedCnsut(checkedCnsut.filter(cnsutId => cnsutId !== row.cnsutId));
-        //                     } else {
-        //                         setCheckedCnsut([...checkedCnsut, row.cnsutId]);
-        //                     }
-        //                 }}
-        //             />
-        //         </div>
-        //     ),
-        // },
+        {
+            accessor: 'restoreFlag',
+            title: '복구',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                row.restoreFlag === 'N'  && <EditButton text="복구" onClick={() => {
+                    setIsCheckModalOpen(true);
+                    setSelectedCnsut(row);
+                }} />
+            ),
+        },
     ] as DataTableColumn<InterruptionCnsuts>[];
 
     const fetchInterruptionCnsutData = async () => {
@@ -350,7 +362,7 @@ const CompanyListTable = () => {
                                             </button>
                                         </div> */}
                                         <div className="max-w-full overflow-x-auto">
-                                            <div className="w-[910px]">
+                                            <div className="min-w-[910px]">
                                                 <div className="border">
                                                     <div className="grid grid-cols-1 divide-y">
                                                         <div className="flex">
@@ -391,7 +403,7 @@ const CompanyListTable = () => {
                                                                     {[
                                                                         {
                                                                             label: '자문희망일',
-                                                                            value: `${cnsutDetail?.desiredDateFirst ? cnsutDetail.desiredDateFirst.split('T')[0] : ''}, ${
+                                                                            value: `${cnsutDetail?.desiredDateFirst ? cnsutDetail.desiredDateFirst.split('T')[0] : ''} ~ ${
                                                                                 cnsutDetail?.desiredDateSecond ? cnsutDetail.desiredDateSecond.split('T')[0] : ''
                                                                             }`,
                                                                         },
@@ -457,6 +469,15 @@ const CompanyListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+                <CheckModal
+                    isOpen={isCheckModalOpen}
+                    onClose={resetCheckModal}
+                    onConfirm={() => handleRestoreClick(selectedCnsut?.cnsutId || 0)}
+                    type="save"
+                    title="복구 확인"
+                    message="중단 자문을 복구하시겠습니까?"
+                    buttonText2='복구'
+                />
                 <LoadingDialog isLoading={isLoading} />
             </>
         </div>

@@ -168,12 +168,19 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setIsLoading(true);
         setIsCreateModalOpen(false);
 
+        const formatToISOString = (dateStr: string) => {
+            if (!dateStr.includes('T')) {
+                return new Date(dateStr + 'T00:00:00.000Z').toISOString();
+            }
+            return new Date(dateStr).toISOString();
+        };
+
         const requestData: PublicationRequestDTO = {
             mainSection: defaultParams.mainSection,
             subSection: defaultParams.subSection,
             category: params.category ? params.category : null,
             year: params.year,
-            publishedDate: params.publishedDate,
+            publishedDate: formatToISOString(params.publishedDate),
             title: params.title,
             writer: params.writer,
             department: params.department,

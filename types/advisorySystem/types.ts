@@ -44,6 +44,12 @@ export interface Comps {
 export interface GetCompsResponse extends PageableResponse {
     content: Comps[];
 }
+export interface GetCompUsersResponse {
+    memberId: string;
+    memberName: string;
+    isManagerChangeFlag: 'Y' | 'N';
+    isManager: 'Y' | 'N';
+}
 
 export interface CompLog {
     rowNum: number;
@@ -244,6 +250,12 @@ export interface GetExpertAppResponse {
     expertAppCareerReqDTOList: ExpertAppCareerReqDTOList[];
     expertAppTechMainCateReqDTOList: ExpertAppTechMainCateReqDTOList[];
     expertAppTechSubCateReqDTOList: ExpertAppTechSubCateReqDTOList[];
+    majorProject: string;
+    techTransferRecord: string;
+    researchAchievements: string;
+    additionalNotes: string;
+    fileName: string | null;
+    additionalFlagCd: 299 | 300;
 }
 
 export interface GetAllMainCateResponse {
@@ -305,6 +317,9 @@ export interface Schedules {
     expertName: string;
     progressStatus: number;
     progressStatusNm: string;
+    typeCd: number;
+    typeNm: string;
+    cnsutFee: number;
 }
 
 export interface GetSchedulesResponse extends PageableResponse {
@@ -328,6 +343,9 @@ export interface GetScheduleResponse {
     potShowFlag: string;
     progressStatus: number;
     progressStatusName: string;
+    typeCd: number;
+    typeNm: string;
+    cnsutFee: number;
 }
 
 export interface SchedulesDetails extends PageableResponse {
@@ -420,6 +438,7 @@ export interface mainCateList {
 export interface TotalExperts extends PageableResponse {
     expertId: string;
     expertName: string;
+    workPlace: string;
     mainCateList: mainCateList[];
     subCateList: subCateList[];
 }
@@ -431,6 +450,7 @@ export interface GetTotalExpertsListResponse extends PageableResponse {
 export interface RecognizedExperts extends PageableResponse {
     expertId: string;
     expertName: string;
+    workPlace: string;
     mainCateList: mainCateList[];
     subCateList: subCateList[];
 }
@@ -772,6 +792,7 @@ export interface InterruptionCnsuts {
         cate: number;
         cateNm: string;
     }[];
+    restoreFlag: 'Y' | 'N';
 }
 
 export interface GetInterruptionCnsutResponse extends PageableResponse {

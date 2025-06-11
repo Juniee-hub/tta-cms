@@ -9,7 +9,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import { Dialog, Transition } from '@headlessui/react';
 import dayjs from 'dayjs';
 import { DataTableColumn } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { CreateFormButton, ListFormButton, SecondaryFormButton, UpdateFormButton } from '@/components/common/button/form';
@@ -53,6 +53,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AdvisoryCount } from '../static-common/advisory-count/advisory-count';
+import { cnsutMethodOptions } from '@/utils/option';
 
 const currentYear = new Date().getFullYear();
 
@@ -84,6 +85,10 @@ const defaultCnsutSchedule: CreateScheduleRequestDTO & GetScheduleResponse = {
     potShowFlag: 'N',
     progressStatus: 0,
     progressStatusName: '',
+    type: 0,
+    cnsutFee: 0,
+    typeCd: 0,
+    typeNm: '',
 };
 
 const defaultFilters = {
@@ -536,6 +541,55 @@ const ConsultScheduleListTable = () => {
         setValue('cnsutId', compCnst.cnsutId);
     };
 
+    const calculateConsultTime = (startTime: string, endTime: string) => {
+        const [startHour, startMinute] = startTime.split(':').map(Number);
+        const [endHour, endMinute] = endTime.split(':').map(Number);
+        
+        const startTotalMinutes = startHour * 60 + startMinute;
+        const endTotalMinutes = endHour * 60 + endMinute;
+
+        const diffMinutes = endTotalMinutes - startTotalMinutes;
+
+        const hours = Math.floor(diffMinutes / 60);
+
+        return hours;
+    }
+
+    const calculateConsultFee = useCallback((startTime: string, endTime: string, type: number=cnsutSchedule.type) => {
+        // 시간 문자열을 분으로 변환
+        const hours = calculateConsultTime(startTime, endTime);
+
+        let fee = 0;
+        
+        if (type === 723) { // 대면자문
+            if (hours === 1) {
+                fee = 200000; // 1시간: 200,000원
+            } else if (hours >= 2 && hours <= 4) {
+                fee = 200000 + (hours - 1) * 150000; // 2~4시간: 첫 1시간 200,000원 + 추가 시간당 150,000원
+            } else if (hours > 4) {
+                fee = 200000 + (hours - 1) * 150000; // 4시간 초과시에도 4시간까지만 계산
+            }
+        } else if (type === 724) { // 서면자문
+            fee = 100000; // 서면자문: 1건당 100,000원
+        }
+
+        // 시간이 변경될 때마다 비용 업데이트
+        setCnsutSchedule((prev) => ({
+            ...prev,
+            cnsutFee: fee
+        }));
+        setValue('cnsutFee', fee);
+    }, [cnsutSchedule.type]);
+
+    const handleChangeType = useCallback((value: string) => {
+        setCnsutSchedule((prev) => ({
+            ...prev,
+            type: Number(value)
+        }));
+        setValue('type', Number(value));
+        calculateConsultFee(cnsutSchedule.startTime, cnsutSchedule.endTime, Number(value));
+    }, [cnsutSchedule.startTime, cnsutSchedule.endTime]);
+
     const handleCreateSchedule = async () => {
         setIsCreateModalOpen(false);
         setIsLoading(true);
@@ -558,6 +612,7 @@ const ConsultScheduleListTable = () => {
             } else {
                 await fetchSchedulesData();
             }
+            await fetchSchedulesDetailData(selectedDate?.toISOString().split('T')[0] || '');
 
             setSelectedCnsutComp(null);
             setSelectCompCnst(null);
@@ -565,13 +620,14 @@ const ConsultScheduleListTable = () => {
             // handleInitCnsutSchedule();
             setCnsutSchedule(defaultCnsutSchedule);
             setIsEdit(false);
-            reset();
+            reset(defaultCnsutSchedule);
         }, 100);
     };
 
     const handleUpdateSchedule = async () => {
         setIsUpdateModalOpen(false);
         setIsLoading(true);
+
 
         const reqDTO: UpdateCnsutSchedulesRequestDTO = {
             scheduleId: cnsutSchedule.scheduleId,
@@ -584,6 +640,8 @@ const ConsultScheduleListTable = () => {
             expertId: cnsutSchedule.expertId,
             potShowFlag: cnsutSchedule.potShowFlag,
             lunchFlag: cnsutSchedule.lunchFlag,
+            type: cnsutSchedule.type,
+            cnsutFee: cnsutSchedule.cnsutFee,
         };
 
         try {
@@ -658,8 +716,9 @@ const ConsultScheduleListTable = () => {
 
         try {
             const response = await postGetSchedule(request);
-            setCnsutSchedule({ ...response, launchFlag: response.lunchFlag === 'Y' ? 'Y' : 'N' });
-            reset(response);
+            const newResponse = { ...response, launchFlag: response.lunchFlag === 'Y' ? 'Y' : 'N', type: response.typeCd, cnsutFee: Number(response?.cnsutFee || 0) } as any;
+            setCnsutSchedule(newResponse);
+            reset(newResponse);
         } catch (error) {
             console.log('Error get schedule:', error);
         }
@@ -884,11 +943,18 @@ const ConsultScheduleListTable = () => {
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
+            accessor: 'workPlace',
+            title: '소속',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.workPlace}</div>,
+        },
+        {
             accessor: 'techMainCateList',
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep flex justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',
@@ -912,11 +978,18 @@ const ConsultScheduleListTable = () => {
             render: (row) => <div className="whitespace-pre-wrap break-keep">{row.expertName}</div>,
         },
         {
+            accessor: 'workPlace',
+            title: '소속',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => <div className="whitespace-pre-wrap break-keep">{row.workPlace}</div>,
+        },
+        {
             accessor: 'techMainCateList',
             title: '전문분야',
             width: 300,
             textAlign: 'center',
-            render: (row: any) => <div className="whitespace-pre-wrap break-keep flex justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
+            render: (row: any) => <div className="whitespace-pre-wrap break-keep justify-center">{row.mainCateList?.map((item, index) => <span key={index}>{item.mainCateNm}</span>) || '데이터 없음'}</div>,
         },
         {
             accessor: 'check',
@@ -1274,12 +1347,7 @@ const ConsultScheduleListTable = () => {
                 <Dialog
                     as="div"
                     open={modal}
-                    onClose={() => {
-                        setModal(false);
-                        setSelectedCnsutComp(null);
-                        setSelectCompCnst(null);
-                        setSelectedExpert(null);
-                    }}
+                    onClose={handleCloseScheduleModal}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -1389,6 +1457,8 @@ const ConsultScheduleListTable = () => {
                                                                 const selectedHour = e.target.value;
                                                                 const newStartTime = `${selectedHour}:${cnsutSchedule.startTime.split(':')[1]}`;
                                                                 handleChangeCnsutSchedule('startTime', newStartTime);
+                                                                calculateConsultFee(`${selectedHour}:${cnsutSchedule.startTime.split(':')[1]}`, cnsutSchedule.endTime);
+
                                                             }}
                                                             disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
@@ -1406,6 +1476,8 @@ const ConsultScheduleListTable = () => {
                                                                 const selectedMinute = e.target.value;
                                                                 const newStartTime = `${cnsutSchedule.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`;
                                                                 handleChangeCnsutSchedule('startTime', newStartTime);
+                                                                calculateConsultFee(`${cnsutSchedule.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, cnsutSchedule.endTime);
+
                                                             }}
                                                             disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
@@ -1425,6 +1497,8 @@ const ConsultScheduleListTable = () => {
                                                                 const selectedHour = e.target.value;
                                                                 const newEndTime = `${selectedHour}:${cnsutSchedule.endTime.split(':')[1]}`;
                                                                 handleChangeCnsutSchedule('endTime', newEndTime);
+                                                                calculateConsultFee(cnsutSchedule.startTime, `${selectedHour}:${cnsutSchedule.endTime.split(':')[1]}`);
+
                                                             }}
                                                             disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
@@ -1442,6 +1516,8 @@ const ConsultScheduleListTable = () => {
                                                                 const selectedMinute = e.target.value;
                                                                 const newEndTime = `${cnsutSchedule.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`;
                                                                 handleChangeCnsutSchedule('endTime', newEndTime);
+                                                                calculateConsultFee(cnsutSchedule.startTime, `${cnsutSchedule.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`);
+
                                                             }}
                                                             disabled={isEdit && cnsutSchedule.progressStatusName !== '자문진행중'}
                                                         >
@@ -1472,6 +1548,27 @@ const ConsultScheduleListTable = () => {
                                                         />
                                                     </label>
                                                 </div>
+
+                                                <FormField.MultiRadio
+                                                    label="자문방법"
+                                                    name="type"
+                                                    value={cnsutSchedule?.type?.toString() || ''}
+                                                    options={cnsutMethodOptions}
+                                                    onChange={(value) => {
+                                                        handleChangeType(value);
+                                                    }}
+                                                    required
+                                                    error={errors.type?.message}
+                                                    readOnly={isEdit && cnsutSchedule.progressStatusName !== "자문진행중"}
+                                                />
+                                                <FormField.Input
+                                                    label='자문비용'
+                                                    id='cnsutFee'
+                                                    value={(Number(cnsutSchedule?.cnsutFee||0) || 0).toLocaleString() + ' 원'}
+                                                    count={false}
+                                                    readOnly
+                                                
+                                                />
 
                                                 <FormField.Input
                                                     label="자문장소"
