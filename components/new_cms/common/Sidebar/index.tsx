@@ -27,8 +27,8 @@ const menuData: MenuItem[] = [
     },
     {
         id: '4',
-        label: '게시판 관리-자료실',
-        href: FFW.BOARD_LIBRARY,
+        label: '3GPP 소속기관변경 관리',
+        href: THREE_GPP.MEMBER.AFFILIATION_CHANGE,
     },
     {
         id: '5',

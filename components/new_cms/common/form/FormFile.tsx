@@ -9,9 +9,10 @@ interface Props {
     accept?: string;
     onChange?: (files: File[]) => void;
     hasDiscription?: boolean;
+    isDisabled?: boolean;
 }
 
-const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscription = true }: Props) => {
+const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscription = true, isDisabled = false }: Props) => {
     const [files, setFiles] = useState<File[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -40,8 +41,8 @@ const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscri
         <div className="flex flex-col gap-[10px]">
             <div className="flex w-full gap-3">
                 <label>
-                    <input ref={fileInputRef} type="file" name={name} accept={accept} multiple onChange={handleFileChange} className="hidden" />
-                    <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick}>
+                    <input ref={fileInputRef} type="file" name={name} accept={accept} multiple onChange={handleFileChange} className="hidden" disabled={isDisabled} />
+                    <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} className={isDisabled ? 'cursor-default' : 'cursor-pointer'}>
                         파일 선택
                     </Button>
                 </label>

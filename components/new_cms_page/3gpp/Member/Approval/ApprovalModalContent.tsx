@@ -40,7 +40,7 @@ const ApprovalModalContent = ({ data, onClose }: Props) => {
             <div className=" mt-5 border-t border-[#052561]" />
             <div className="flex border-b border-[#CDD1D0] text-[15px] *:px-6 *:py-[10px]">
                 <h3 className="w-[180px] place-content-center bg-[#F4F5F6] font-semibold">첨부파일</h3>
-                <FormFile name="file" hasDiscription={false} />
+                <FormFile name="file" hasDiscription={false} isDisabled />
             </div>
             <div className="flex justify-center pt-6">
                 <Button width="w-[108px]" fontWeight="bold" onClick={onClose}>
