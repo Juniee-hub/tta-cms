@@ -23,4 +23,10 @@ export const THREE_GPP = {
         APPROVAL: `${BASE_PATH.THREE_GPP}/member/approval`,
         AFFILIATION_CHANGE: `${BASE_PATH.THREE_GPP}/member/affiliation-change`,
     },
+    CONTENTS: {
+        MAIN_CONTENT: `${BASE_PATH.THREE_GPP}/contents/main-content`,
+        MAIN_CONTENT_CREATE: `${BASE_PATH.THREE_GPP}/contents/main-content/create`,
+        MAIN_BANNER: `${BASE_PATH.THREE_GPP}/contents/main-banner`,
+        MAIN_BANNER_CREATE: `${BASE_PATH.THREE_GPP}/contents/main-banner/create`,
+    },
 } as const;

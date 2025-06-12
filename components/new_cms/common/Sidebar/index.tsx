@@ -32,13 +32,13 @@ const menuData: MenuItem[] = [
     },
     {
         id: '5',
-        label: '게시판 관리-FAQ',
-        href: FFW.BOARD_FAQ,
+        label: '컨텐츠 관리',
+        href: THREE_GPP.CONTENTS.MAIN_CONTENT,
     },
     {
         id: '6',
-        label: '회의일정(국내)',
-        href: FFW.MEETING,
+        label: '메인 베너 관리',
+        href: THREE_GPP.CONTENTS.MAIN_BANNER,
     },
     {
         id: '7',

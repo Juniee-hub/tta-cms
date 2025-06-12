@@ -8,9 +8,13 @@ interface Props {
     name: string;
     accept?: string;
     onChange?: (file?: File) => void;
+    description?: string;
+    hasDiscription?: boolean;
+    isDisabled?: boolean;
+    isDownload?: boolean;
 }
 
-const FormImgFile = ({ name, accept = 'image/*', onChange }: Props) => {
+const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장사이즈 최소 000x000 이상', hasDiscription = true, isDisabled = false, isDownload = false }: Props) => {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -40,6 +44,16 @@ const FormImgFile = ({ name, accept = 'image/*', onChange }: Props) => {
         fileInputRef.current?.click();
     };
 
+    const handleDownload = () => {
+        if (!previewUrl || !imageFile) return;
+        const a = document.createElement('a');
+        a.href = previewUrl;
+        a.download = imageFile.name || 'downloaded-image';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    };
+
     return (
         <div className="flex flex-col gap-[10px]">
             <div className="flex w-full flex-col gap-3">
@@ -51,26 +65,46 @@ const FormImgFile = ({ name, accept = 'image/*', onChange }: Props) => {
                     )}
                 </div>
 
-                <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" />
-                <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick}>
-                    파일 선택
-                </Button>
-
-                {imageFile && (
-                    <Button
-                        width="w-fit"
-                        variant="bgGray"
-                        fontWeight="bold"
-                        className="cursor-default px-4"
-                        onClose={handleRemoveFile}
-                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} />}
-                    >
-                        {imageFile.name}
+                <div className="flex gap-3">
+                    <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" />
+                    <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} disabled={isDisabled}>
+                        파일 선택
                     </Button>
-                )}
+
+                    {imageFile ? (
+                        isDownload ? (
+                            <Button
+                                width="w-fit"
+                                variant="fileDownloadBlue"
+                                fontWeight="bold"
+                                className="cursor-default px-4"
+                                onClose={handleRemoveFile}
+                                leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124]" />}
+                            >
+                                <div className="flex items-center gap-2">
+                                    {imageFile.name}
+                                    <Image src="/assets/newIcon/download.svg" alt="download icon" width={12} height={13.5} className="ml-5 flex-shrink-0 cursor-pointer" onClick={handleDownload} />
+                                </div>
+                            </Button>
+                        ) : (
+                            <Button
+                                width="w-fit"
+                                variant="bgGray"
+                                fontWeight="bold"
+                                className="cursor-default px-4"
+                                onClose={handleRemoveFile}
+                                leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} />}
+                            >
+                                {imageFile.name}
+                            </Button>
+                        )
+                    ) : (
+                        <p className="place-content-center">선택된 파일 없음</p>
+                    )}
+                </div>
             </div>
 
-            <li className="ml-4 text-[#58616A]">권장사이즈 최소 000x000 이상</li>
+            {hasDiscription && <li className="ml-4 text-[#58616A]">{description}</li>}
         </div>
     );
 };

@@ -102,6 +102,13 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
                     </p>
                 );
             //TODO: 추후 파일 다운로드 로직 필요
+            case 'previewSrc': {
+                return (
+                    <div className="flex justify-center gap-3">
+                        <Image src={data[key] || '/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
+                    </div>
+                );
+            }
             case 'file':
                 return (
                     <div className="flex justify-center gap-3">
@@ -113,8 +120,8 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
             case 'dragId':
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
-                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="cursor-pointer place-self-center" />
-                        {data['id']}
+                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                        {data['order'] ? '' : data['id']}
                     </div>
                 );
             default:
