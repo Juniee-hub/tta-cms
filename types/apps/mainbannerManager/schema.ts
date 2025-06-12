@@ -110,8 +110,9 @@ export const MainBannerUpdateFormSchema = z.object({
     
     deleteContentIds: z.array(z.number()).optional(),
 
-    file: z.custom<File | string>((val) => {
-        return val !== null && val !== undefined;
+    file: z.custom<File>((val) => {
+        return val !== null && val !== undefined && val !== '' && val instanceof File || 
+        (val instanceof FileList && val.length > 0 && val[0] instanceof File);
     }, "이미지는 필수 입력 항목입니다"),
 });
 //#endregion

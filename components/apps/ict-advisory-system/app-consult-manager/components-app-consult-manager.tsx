@@ -216,6 +216,7 @@ const AppConsultManagerListTable = () => {
     const [isCreateScheduleModalOpen, setIsCreateScheduleModalOpen] = useState(false);
     const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
     const [isUpdateFinishScheduleModalOpen, setIsUpdateFinishScheduleModalOpen] = useState(false);
+    const [isUpdateFinishRollbackScheduleModalOpen, setIsUpdateFinishRollbackScheduleModalOpen] = useState(false);
     const [isDeleteScheduleModalOpen, setIsDeleteScheduleModalOpen] = useState(false);
     const [isSaveConsultModalOpen, setIsSaveConsultModalOpen] = useState(false);
     const [isSaveConsultResultModalOpen, setIsSaveConsultResultModalOpen] = useState(false);
@@ -363,14 +364,27 @@ const AppConsultManagerListTable = () => {
                         }}
                     />
 
-                    <EditButton
-                        text="자문완료"
-                        onClick={() => {
-                            setSelectedSchedule(row);
-                            setIsUpdateFinishScheduleModalOpen(true);
-                        }}
-                        disabled={row.progressStatusName !== '자문진행중'}
-                    />
+                    {row.progressStatus === 335 ? (
+                        <EditButton
+                            text="완료 취소"
+                            onClick={() => {
+                                setSelectedSchedule(row);
+                                setIsUpdateFinishRollbackScheduleModalOpen(true);
+                            }}
+                        />
+                    ) : (
+                        <EditButton
+                            text="자문완료"
+                            onClick={() => {
+                                setSelectedSchedule(row);
+                                setIsUpdateFinishScheduleModalOpen(true);
+                            }}
+                            disabled={row.progressStatusName !== '자문진행중'}
+                        />   
+                    )}
+                    
+
+                    
                 </div>
             ),
         },
@@ -2857,6 +2871,17 @@ const AppConsultManagerListTable = () => {
                 title="자문 일정 완료"
                 message="자문 일정을 완료하시겠습니까?"
                 buttonText2="완료"
+            />
+
+            {/* 자문일정 자문완료 취소 확인 */}
+            <CheckModal
+                isOpen={isUpdateFinishRollbackScheduleModalOpen}
+                onClose={() => setIsUpdateFinishRollbackScheduleModalOpen(false)}
+                onConfirm={() => UpdateSchedule(selectedSchedule, 334)}
+                type="update"
+                title="결과접수중으로 변경"
+                message="완료된 자문을 결과접수중으로 변경하시겠습니까?"
+                buttonText2="변경"
             />
 
             {/* 자문일정 수정 확인 */}

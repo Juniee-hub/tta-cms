@@ -713,7 +713,7 @@ export default function TreeMenu() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="flex w-[440px] flex-col border-r border-gray-300 pr-6">
+                    <div className="flex w-[440px] flex-col border-r border-gray-300 pr-6 h-full overflow-y-auto">
                         <div className="flex items-center justify-end pb-4 ">
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
@@ -721,13 +721,13 @@ export default function TreeMenu() {
                         <div className="h-full overflow-y-auto flex flex-col gap-2">
                             {/* CMS 메뉴 */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul> */}
-                            <ul className="list-none overflow-hidden text-sm">{renderCmsMenu()}</ul>
+                            <ul className="list-none  text-sm">{renderCmsMenu()}</ul>
 
                             {/* <h2 className="mb-2 mt-4 font-bold">사용자 메뉴</h2> */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderUserMenu(userMenuTreeData)}</ul> */}
-                            <ul className="list-none overflow-hidden text-sm">{renderUserMenu()}</ul>
+                            <ul className="list-none  text-sm">{renderUserMenu()}</ul>
 
-                            <ul className="list-none overflow-hidden text-sm">{renderFamilyMenu()}</ul>
+                            <ul className="list-none text-sm">{renderFamilyMenu()}</ul>
                         </div>
                     </div>
 
