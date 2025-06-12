@@ -25,13 +25,14 @@ interface Props {
     data: TableRowDataType;
     isSelected?: boolean;
     onSelect?: (id: string | number) => void;
+    onClick?: () => void;
     columns: ColumnType[];
     redirectUrl?: string;
     isUnClickable?: boolean;
     className?: string;
 }
 
-const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl, isUnClickable = false }: Props) => {
+const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -141,6 +142,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
                 ) : (
                     <td
                         key={column.key}
+                        onClick={onClick}
                         className={`${column.width} ${isCenter(column.width)} ${
                             isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
                         } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}

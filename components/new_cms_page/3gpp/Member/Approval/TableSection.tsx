@@ -1,7 +1,28 @@
+'use client';
+
+import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
+import ApprovalModalContent from './ApprovalModalContent';
 
-const mockData = [
+export interface TableRowDataType {
+    id: string;
+    peCode: string;
+    adminId: string;
+    name: string;
+    email: string;
+    comCode: string;
+    affiliation: string;
+    department: string;
+    position: string;
+    lastLoginDate: string;
+    historyCheck: string;
+    BusinessRegistrationNumber: string;
+    state: string;
+}
+
+const mockData: TableRowDataType[] = [
     {
         id: '000',
         peCode: '00000',
@@ -177,6 +198,14 @@ interface Props {
 }
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedRowData, setSelectedRowData] = useState<TableRowDataType | null>(null);
+
+    const handleSelectRowData = (data: TableRowDataType) => {
+        setSelectedRowData(data);
+        setIsModalOpen(true);
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -202,11 +231,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            isUnClickable
+                            onClick={() => handleSelectRowData(data)}
                         />
                     ))}
                 </tbody>
             </table>
+            <ModalLayout isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="회원승인 관리" width="w-[750px]">
+                {selectedRowData && <ApprovalModalContent data={selectedRowData} onClose={() => setIsModalOpen(false)} />}
+            </ModalLayout>
         </section>
     );
 };

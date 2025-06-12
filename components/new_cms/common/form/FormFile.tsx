@@ -8,9 +8,10 @@ interface Props {
     name: string;
     accept?: string;
     onChange?: (files: File[]) => void;
+    hasDiscription?: boolean;
 }
 
-const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange }: Props) => {
+const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscription = true }: Props) => {
     const [files, setFiles] = useState<File[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -44,6 +45,7 @@ const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange }: Props) 
                         파일 선택
                     </Button>
                 </label>
+                {files.length === 0 && <p className="place-content-center">선택된 파일 없음</p>}
 
                 {files.length > 0 && (
                     <>
@@ -63,8 +65,7 @@ const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange }: Props) 
                     </>
                 )}
             </div>
-
-            <li className="ml-4 text-[#58616A]">첨부파일은 gif, png, jpg, pdf 파일만 선택 가능합니다.</li>
+            {hasDiscription && <li className="ml-4 text-[#58616A]">첨부파일은 gif, png, jpg, pdf 파일만 선택 가능합니다.</li>}
         </div>
     );
 };
