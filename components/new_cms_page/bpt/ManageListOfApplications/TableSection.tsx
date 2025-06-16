@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = {
     id: '000',
-    link: { data: '㈜테스트컴퍼니', link: '/manage/list-of-applications/application' },
+    link: { data: '㈜테스트컴퍼니', link: '/bpt/manage/list-of-applications/application' },
     participationClassification: '정회원',
     dateApplication: 'YYYY-MM-DD',
 };

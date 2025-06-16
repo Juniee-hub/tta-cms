@@ -41,7 +41,7 @@ const Reference = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/reference?page=${pageNumber}`);
+        router.push(`/bpt/reference?page=${pageNumber}`);
     };
 
     return (

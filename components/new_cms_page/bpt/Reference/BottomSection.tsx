@@ -13,7 +13,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
     const router = useRouter();
     const onDeleteRow = () => {};
     const onRegisterNew = () => {
-        router.push('/reference/post-register');
+        router.push('/bpt/reference/post-register');
     };
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">

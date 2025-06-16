@@ -12,8 +12,6 @@ const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['회원사 동향', '파일', `공지�
 
 const TableSection = () => {
     const [selectedValue, setSelectedValue] = useState<string>('display');
-    const [title, setTitle] = useState(``);
-    const [writer, setWriter] = useState(``);
 
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== '전체' ? currentValue : label}`;

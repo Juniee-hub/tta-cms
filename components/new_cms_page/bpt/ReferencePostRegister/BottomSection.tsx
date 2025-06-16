@@ -4,7 +4,7 @@ import Button from '@/components/ui/new-cms/Button';
 const BottomSection = () => {
     const router = useRouter();
     const onCancledRegister = () => {
-        router.push('/reference');
+        router.push('/bpt/reference');
     };
     const onRegisterNew = () => {
         const isConfirmed = window.confirm('등록 하시겠습니까?');

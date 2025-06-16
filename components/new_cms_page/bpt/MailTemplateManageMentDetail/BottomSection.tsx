@@ -6,13 +6,13 @@ import Button from '@/components/ui/new-cms/Button';
 const BottomSection = () => {
     const router = useRouter();
     const onRegisterTemplate = () => {
-        const isConfirmed = window.confirm('수정정 하시겠습니까?');
+        const isConfirmed = window.confirm('수정 하시겠습니까?');
         if (isConfirmed) {
             //TODO: 게시글 수정,수정 후 목록 페이지 이동
         }
     };
     const onCancelRegister = () => {
-        router.push('/mail/template-management');
+        router.push('/bpt/mail/template-management');
     };
     const onDeleteTemplate = () => {
         const isConfirmed = window.confirm('삭제 하시겠습니까?');

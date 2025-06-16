@@ -17,7 +17,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
         //TODO: 삭제 이벤트 추가
     };
     const onMoveRegister = () => {
-        router.push('/mail/template-management/register');
+        router.push('/bpt/mail/template-management/register');
     };
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">

@@ -108,7 +108,7 @@ const TableSection = () => {
 
     const router = useRouter();
     const onMoveList = () => {
-        router.push('/manage/current-situation/list');
+        router.push('/bpt/manage/current-situation/list');
     };
     const onSaveExcel = () => {
         /* TODO: 추후 엑셀 저장 기능 추가  */

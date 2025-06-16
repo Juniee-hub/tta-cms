@@ -40,7 +40,7 @@ export default function ParticipantForm() {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/forum/news?page=${pageNumber}`);
+        //TODO: 이력 확인 모달 페이지 이벤트 추가
     };
 
     const onMoveList = () => {
