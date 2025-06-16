@@ -34,4 +34,9 @@ export const THREE_GPP = {
         SPECIFICATION: `${BASE_PATH.THREE_GPP}/about/specification`,
         WORKING_PROCEDURE: `${BASE_PATH.THREE_GPP}/about/working-procedure`,
     },
+    MEMBERS: {
+        IM_TTA: `${BASE_PATH.THREE_GPP}/members/im-tta`,
+        IM_TTA_CREATE: `${BASE_PATH.THREE_GPP}/members/im-tta/create`,
+        JOIN: `${BASE_PATH.THREE_GPP}/members/join`,
+    },
 } as const;

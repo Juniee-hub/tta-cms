@@ -65,6 +65,16 @@ const menuData: MenuItem[] = [
         label: 'Working Procedure',
         href: THREE_GPP.ABOUT.WORKING_PROCEDURE,
     },
+    {
+        id: '12',
+        label: 'IM of TTA',
+        href: THREE_GPP.MEMBERS.IM_TTA,
+    },
+    {
+        id: '13',
+        label: 'How to join',
+        href: THREE_GPP.MEMBERS.JOIN,
+    },
 ];
 
 const Sidebar = () => {

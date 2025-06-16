@@ -83,13 +83,17 @@ const FormSection = ({ children, state, visible, target, alignment }: Props) => 
                 </div>
             </FormField>
 
-            <FormField label="등록일">
-                <Input name="registerDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
-            </FormField>
+            {isUpdate && (
+                <>
+                    <FormField label="등록일">
+                        <Input name="registerDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                    </FormField>
 
-            <FormField label="수정일">
-                <Input name="updatedDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
-            </FormField>
+                    <FormField label="수정일">
+                        <Input name="updatedDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                    </FormField>
+                </>
+            )}
             {children}
         </form>
     );
