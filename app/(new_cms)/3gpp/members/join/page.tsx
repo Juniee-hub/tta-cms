@@ -1,7 +1,7 @@
-import EditorLayout from '@/components/new_cms/common/editor/EditorLayout';
+import Join from '@/components/new_cms_page/3gpp/Members/Join';
 
 const Page = () => {
-    return <EditorLayout />;
+    return <Join />;
 };
 
 export default Page;
