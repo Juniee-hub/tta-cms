@@ -37,7 +37,7 @@ const menuData: MenuItem[] = [
     },
     {
         id: '6',
-        label: '메인 베너 관리',
+        label: '메인 배너 관리',
         href: THREE_GPP.CONTENTS.MAIN_BANNER,
     },
     {
@@ -49,6 +49,21 @@ const menuData: MenuItem[] = [
         id: '8',
         label: '관리자 관리',
         href: FFW.ADMIN_MANAGEMENT,
+    },
+    {
+        id: '9',
+        label: 'Introduction',
+        href: THREE_GPP.ABOUT.INTRODUCTION,
+    },
+    {
+        id: '10',
+        label: 'Specification',
+        href: THREE_GPP.ABOUT.SPECIFICATION,
+    },
+    {
+        id: '11',
+        label: 'Working Procedure',
+        href: THREE_GPP.ABOUT.WORKING_PROCEDURE,
     },
 ];
 

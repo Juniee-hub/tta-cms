@@ -29,4 +29,9 @@ export const THREE_GPP = {
         MAIN_BANNER: `${BASE_PATH.THREE_GPP}/contents/main-banner`,
         MAIN_BANNER_CREATE: `${BASE_PATH.THREE_GPP}/contents/main-banner/create`,
     },
+    ABOUT: {
+        INTRODUCTION: `${BASE_PATH.THREE_GPP}/about/introduction`,
+        SPECIFICATION: `${BASE_PATH.THREE_GPP}/about/specification`,
+        WORKING_PROCEDURE: `${BASE_PATH.THREE_GPP}/about/working-procedure`,
+    },
 } as const;
