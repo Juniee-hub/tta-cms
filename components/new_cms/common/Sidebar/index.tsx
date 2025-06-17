@@ -10,70 +10,90 @@ interface MenuItem {
 }
 
 const menuData: MenuItem[] = [
-    {
-        id: '1',
-        label: '3GPP 운영자 관리',
-        href: THREE_GPP.MEMBER.OPERATOR,
-    },
-    {
-        id: '2',
-        label: '3GPP 회원 관리',
-        href: THREE_GPP.MEMBER.LIST,
-    },
-    {
-        id: '3',
-        label: '3GPP 회원승인 관리',
-        href: THREE_GPP.MEMBER.APPROVAL,
-    },
-    {
-        id: '4',
-        label: '3GPP 소속기관변경 관리',
-        href: THREE_GPP.MEMBER.AFFILIATION_CHANGE,
-    },
-    {
-        id: '5',
-        label: '컨텐츠 관리',
-        href: THREE_GPP.CONTENTS.MAIN_CONTENT,
-    },
-    {
-        id: '6',
-        label: '메인 배너 관리',
-        href: THREE_GPP.CONTENTS.MAIN_BANNER,
-    },
+    // {
+    //     id: '1',
+    //     label: '3GPP 운영자 관리',
+    //     href: THREE_GPP.MEMBER.OPERATOR,
+    // },
+    // {
+    //     id: '2',
+    //     label: '3GPP 회원 관리',
+    //     href: THREE_GPP.MEMBER.LIST,
+    // },
+    // {
+    //     id: '3',
+    //     label: '3GPP 회원승인 관리',
+    //     href: THREE_GPP.MEMBER.APPROVAL,
+    // },
+    // {
+    //     id: '4',
+    //     label: '3GPP 소속기관변경 관리',
+    //     href: THREE_GPP.MEMBER.AFFILIATION_CHANGE,
+    // },
+    // {
+    //     id: '5',
+    //     label: '컨텐츠 관리',
+    //     href: THREE_GPP.CONTENTS.MAIN_CONTENT,
+    // },
+    // {
+    //     id: '6',
+    //     label: '메인 배너 관리',
+    //     href: THREE_GPP.CONTENTS.MAIN_BANNER,
+    // },
     {
         id: '7',
-        label: '기술분야 관리',
-        href: FFW.TECH_FIELD,
-    },
-    {
-        id: '8',
-        label: '관리자 관리',
-        href: FFW.ADMIN_MANAGEMENT,
-    },
-    {
-        id: '9',
         label: 'Introduction',
         href: THREE_GPP.ABOUT.INTRODUCTION,
     },
     {
-        id: '10',
+        id: '8',
         label: 'Specification',
         href: THREE_GPP.ABOUT.SPECIFICATION,
     },
     {
-        id: '11',
+        id: '9',
         label: 'Working Procedure',
         href: THREE_GPP.ABOUT.WORKING_PROCEDURE,
     },
     {
-        id: '12',
+        id: '10',
         label: 'IM of TTA',
         href: THREE_GPP.MEMBERS.IM_TTA,
     },
     {
-        id: '13',
+        id: '11',
         label: 'How to join',
         href: THREE_GPP.MEMBERS.JOIN,
+    },
+    {
+        id: '12',
+        label: '위원 관리',
+        href: THREE_GPP.FFG.COMMITTEE_MEMBER_MANAGEMENT,
+    },
+    {
+        id: '13',
+        label: '재정분담특별회의',
+        href: THREE_GPP.FFG.SPECIAL_BUDGET_MEETING,
+    },
+    {
+        id: '14',
+        label: '분담금 운영관리',
+        href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT,
+    },
+    {
+        id: '15',
+        label: 'TTA FFG 위원명단',
+        href: THREE_GPP.FFG.COMMITTEE_MEMBERS,
+    },
+    {
+        id: '16',
+        label: 'TTA FFG 회의일정',
+        href: THREE_GPP.FFG.COMMITTEE_MEETING,
+    },
+    {
+        id: '17',
+        label: '메일전송',
+        href: THREE_GPP.FFG.SEND_EMAIL,
     },
 ];
 

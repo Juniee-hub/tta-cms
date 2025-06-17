@@ -39,4 +39,14 @@ export const THREE_GPP = {
         IM_TTA_CREATE: `${BASE_PATH.THREE_GPP}/members/im-tta/create`,
         JOIN: `${BASE_PATH.THREE_GPP}/members/join`,
     },
+    FFG: {
+        COMMITTEE_MEMBER_MANAGEMENT: `${BASE_PATH.THREE_GPP}/ffg/committee-member-management`,
+        SPECIAL_BUDGET_MEETING: `${BASE_PATH.THREE_GPP}/ffg/special-budget-meeting`,
+        CONTRIBUTION_MANAGEMENT: `${BASE_PATH.THREE_GPP}/ffg/contribution-management`,
+        COMMITTEE_MEMBERS: `${BASE_PATH.THREE_GPP}/ffg/committee-members`,
+        COMMITTEE_MEETING: `${BASE_PATH.THREE_GPP}/ffg/committee-meeting`,
+        COMMITTEE_MEETING_CREATE: `${BASE_PATH.THREE_GPP}/ffg/committee-meeting/create`,
+        SEND_EMAIL: `${BASE_PATH.THREE_GPP}/ffg/send-email`,
+        SEND_EMAIL_CREATE: `${BASE_PATH.THREE_GPP}/ffg/send-email/create`,
+    },
 } as const;
