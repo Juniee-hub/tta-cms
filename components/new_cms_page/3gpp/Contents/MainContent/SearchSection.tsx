@@ -1,6 +1,6 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
-import { CONTENT_CATEGORY_DROPDOWN_ITEMS, CONTENT_DISTINCTION_DROPDOWN_ITEMS } from '@/lib/data/3gpp/dropdown';
+import { CONTENT } from '@/lib/data/3gpp/dropdown';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 interface Props {
     searchState: SearchType;
@@ -21,7 +21,7 @@ const SearchSection = ({ searchState, onSearchChange, onStartDateChange, onEndDa
                 <h3 className="text-[15px] font-bold">분류</h3>
                 <Dropdown
                     label={labelHandler('선택', searchState.category)}
-                    items={CONTENT_CATEGORY_DROPDOWN_ITEMS}
+                    items={CONTENT.CATEGORY}
                     currentValue={searchState.category}
                     onChangeValue={(value) => onSearchChange('category', value)}
                     width="w-[200px]"
@@ -30,7 +30,7 @@ const SearchSection = ({ searchState, onSearchChange, onStartDateChange, onEndDa
                 <h3 className="text-[15px] font-bold">구분</h3>
                 <Dropdown
                     label={labelHandler('선택', searchState.distinction)}
-                    items={CONTENT_DISTINCTION_DROPDOWN_ITEMS}
+                    items={CONTENT.DISTINCTION}
                     currentValue={searchState.distinction}
                     onChangeValue={(value) => onSearchChange('distinction', value)}
                     width="w-[200px]"

@@ -58,7 +58,7 @@ const mockData = [
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
     { key: 'title', label: '메일 제목', width: 'w-full' },
-    { key: 'sendDate', label: '발송일', width: 'w-[400px]' },
+    { key: 'sendDate', label: '발신일', width: 'w-[400px]' },
 ];
 
 interface Props {

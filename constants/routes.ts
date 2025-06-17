@@ -49,4 +49,16 @@ export const THREE_GPP = {
         SEND_EMAIL: `${BASE_PATH.THREE_GPP}/ffg/send-email`,
         SEND_EMAIL_CREATE: `${BASE_PATH.THREE_GPP}/ffg/send-email/create`,
     },
+    // 기획 변경으로 인한 개발 후순위 추후 디자인 변경되면 technologies 구현 예정
+    TECHNOLOGIES: {
+        OVERVIEW: `${BASE_PATH.THREE_GPP}/technologies/overview`,
+        RELEASE_TIMELINE: `${BASE_PATH.THREE_GPP}/technologies/release-timeline`,
+        RELEASE_CATEGORY: `${BASE_PATH.THREE_GPP}/technologies/release-category`,
+        RELEASE_MANAGEMENT: `${BASE_PATH.THREE_GPP}/technologies/release-management`,
+        ONGOING_PROJECTS: `${BASE_PATH.THREE_GPP}/technologies/ongoing-project`,
+    },
+    NEWS_NOTICE: {
+        MEETINGS: `${BASE_PATH.THREE_GPP}/news-notice/meetings`,
+        NEWS: `${BASE_PATH.THREE_GPP}/news-notice/news`,
+    },
 } as const;

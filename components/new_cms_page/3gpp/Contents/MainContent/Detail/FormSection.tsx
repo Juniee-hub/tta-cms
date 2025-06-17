@@ -6,7 +6,7 @@ import RadioBox from '@/components/new_cms/common/RadioBox';
 import Input from '@/components/ui/new-cms/Input';
 import SearchDropdown from '@/components/new_cms/common/dropdown/SearchDropdown';
 import FormFile from '@/components/new_cms/common/form/FormFile';
-import { CONTENT_CATEGORY_DROPDOWN_ITEMS } from '@/lib/data/3gpp/dropdown';
+import { CONTENT } from '@/lib/data/3gpp/dropdown';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
 
@@ -60,7 +60,7 @@ const FormSection = ({ children, visible, state }: Props) => {
             <FormField label="컨텐츠 분류" isRequired>
                 <SearchDropdown
                     label={labelHandler('선택', dropdownState.category)}
-                    items={CONTENT_CATEGORY_DROPDOWN_ITEMS}
+                    items={CONTENT.CATEGORY}
                     currentValue={dropdownState.category}
                     onChangeValue={(value) => handleDropdownChange('category', value)}
                     width="w-1/2"

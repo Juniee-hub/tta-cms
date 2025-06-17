@@ -1,6 +1,6 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
-import { CONTENT_BANNER_ALIGNMENT_DROPDOWN_ITEMS } from '@/lib/data/3gpp/dropdown';
+import { CONTENT } from '@/lib/data/3gpp/dropdown';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
 interface Props {
@@ -22,7 +22,7 @@ const SearchSection = ({ searchState, onSearchChange, onStartDateChange, onEndDa
                 <h3 className="text-[15px] font-bold">정렬</h3>
                 <Dropdown
                     label={labelHandler('선택', searchState.alignment)}
-                    items={CONTENT_BANNER_ALIGNMENT_DROPDOWN_ITEMS}
+                    items={CONTENT.BANNER_ALIGNMENT}
                     currentValue={searchState.alignment}
                     onChangeValue={(value) => onSearchChange('alignment', value)}
                     width="w-[200px]"
