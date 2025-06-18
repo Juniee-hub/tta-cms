@@ -561,12 +561,71 @@ export interface GetPopularityEntryResponse {
     stdNum: string;
     stdName: string;
     stdDesc: string;
-    url: string;
-    acceptedYear: string;
-    keywords: string[];
-    ttaInfoDTO?: TtaInfoDTO;
-    studyInfoDTO?: any[];
+    url: string | null;
+    acceptedYear: number;
+    keywords: KeywordInfo[];
+    ttaInfoDTO: TtaInfo | null;
+    studyInfoDTO: StudyInfo[];
 }
+
+
+export interface StandardEntry {
+    entryId: number;
+    stdOrg: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    url: string | null;
+    acceptedYear: number;
+    keywords: KeywordInfo[];
+    ttaInfoDTO: TtaInfo | null;
+    studyInfoDTO: StudyInfo[];
+  }
+  
+  export interface KeywordInfo {
+    ictDetailId: number;
+    subName: string;
+    version: number;
+    targetTechName: string;
+    startPage: number | null;
+    endPage: number | null;
+    focusedItemName: string;
+    focusedStartPage: number;
+    focusedEndPage: number;
+  }
+  
+  export interface TtaRecord {
+    stdNum: string;
+    stdName: string;
+    updatedDate: string;
+    type: string;
+    validFlag: string;
+    iprFileApiPath: string;
+    stdFileApiPath: string;
+  }
+  
+  export interface TtaInfo {
+    stdNum: string;
+    updatedDate: string;
+    totalPage: number;
+    stdNameKr: string;
+    stdNameEng: string;
+    stdDescKr: string;
+    stdDescEng: string;
+    ipr: string;
+    iprFile: string;
+    records: TtaRecord[];
+  }
+  export interface StudyInfo {
+    bgprjnm: string;
+    sbjtnm: string;
+    tstart: string;
+    aprvldt: string;
+    stdgrp: string;
+    stdopat: string;
+    stdFileApiPath: string;
+    iprFileApiPath: string;
+  }
 
 export interface UserActivity {
     label: string;
