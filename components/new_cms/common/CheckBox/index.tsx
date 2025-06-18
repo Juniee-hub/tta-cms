@@ -8,9 +8,9 @@ interface Props {
     width?: string;
 }
 
-const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width }: Props) => {
+const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width, className }: Props) => {
     return (
-        <label className={`${width} flex cursor-pointer items-center gap-3`}>
+        <label className={`${width} flex cursor-pointer items-center gap-3 ${className}`}>
             <input
                 type={type}
                 checked={isSelected}

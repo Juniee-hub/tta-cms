@@ -5,7 +5,7 @@ import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import { FFG_MEETING_STATE_DROPDOWN_ITEMS } from '@/lib/data/3gpp/dropdown';
+import { FFG_MEETING } from '@/lib/data/3gpp/dropdown';
 
 interface Props {
     children: React.ReactNode;
@@ -23,7 +23,7 @@ const DATE_MINUTE_OPTIONS = ['00', '30'];
 
 const FormSection = ({ children }: Props) => {
     const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<string>('');
+    const [endDate, setEndDate] = useState<Date | null>(null);
     const [date, setDate] = useState<DateType>({
         startDateHour: '00',
         startDateMinute: '00',
@@ -50,13 +50,7 @@ const FormSection = ({ children }: Props) => {
             </FormField>
 
             <FormField label="회의상태" isRequired>
-                <Dropdown
-                    label={labelHandler('선택', meetingState)}
-                    items={FFG_MEETING_STATE_DROPDOWN_ITEMS}
-                    currentValue={meetingState}
-                    width="w-[520px]"
-                    onChangeValue={(value) => setMeetingState(value)}
-                />
+                <Dropdown label={labelHandler('선택', meetingState)} items={FFG_MEETING.STATE} currentValue={meetingState} width="w-[520px]" onChangeValue={(value) => setMeetingState(value)} />
             </FormField>
 
             <FormField label="회의기간" isRequired>
@@ -81,7 +75,7 @@ const FormSection = ({ children }: Props) => {
                         분
                     </FormSubField>
                     <FormSubField title="종료일시">
-                        <InputCalendar name="endDate" width="w-[340px]" defaultValue={endDate} />
+                        <InputCalendar name="endDate" width="w-[340px]" onChange={(value) => setEndDate(value)} />
                         <Dropdown
                             label={date.endDateHour}
                             items={DATE_HOUR_OPTIONS}

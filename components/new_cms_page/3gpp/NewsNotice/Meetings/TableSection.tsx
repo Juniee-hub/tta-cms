@@ -20,7 +20,7 @@ const mockData = [
         id: '01',
         state: '진행중',
         workingGroup: 'SA',
-        classification: 'Face to Face',
+        classification: 'Online',
         title: '일정명',
         date: 'YYYY-MM-DD HH:MM:SS ~ YYYY-MM-DD HH:MM:SS',
         place: '장소명',
@@ -42,7 +42,7 @@ const mockData = [
         id: '03',
         state: '취소',
         workingGroup: 'SA',
-        classification: 'Face to Face',
+        classification: 'Online',
         title: '일정명',
         date: 'YYYY-MM-DD HH:MM:SS ~ YYYY-MM-DD HH:MM:SS',
         place: '장소명',
@@ -64,7 +64,7 @@ const mockData = [
         id: '05',
         state: '진행중',
         workingGroup: 'SA',
-        classification: 'Face to Face',
+        classification: 'Online',
         title: '일정명',
         date: 'YYYY-MM-DD HH:MM:SS ~ YYYY-MM-DD HH:MM:SS',
         place: '장소명',
@@ -86,7 +86,7 @@ const mockData = [
         id: '07',
         state: '취소',
         workingGroup: 'SA',
-        classification: 'Face to Face',
+        classification: 'Online',
         title: '일정명',
         date: 'YYYY-MM-DD HH:MM:SS ~ YYYY-MM-DD HH:MM:SS',
         place: '장소명',
@@ -108,7 +108,7 @@ const mockData = [
         id: '09',
         state: '진행중',
         workingGroup: 'SA',
-        classification: 'Face to Face',
+        classification: 'Online',
         title: '일정명',
         date: 'YYYY-MM-DD HH:MM:SS ~ YYYY-MM-DD HH:MM:SS',
         place: '장소명',
@@ -165,7 +165,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, handleCalenda
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`${THREE_GPP.NEWS_NOTICE.MEETINGS}/${data.id}`}
+                            redirectUrl={`${THREE_GPP.NEWS_NOTICE.MEETINGS}/${data.id}?classification=${data.classification}`}
                         />
                     ))}
                 </tbody>
