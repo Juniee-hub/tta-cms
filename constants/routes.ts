@@ -60,5 +60,6 @@ export const THREE_GPP = {
     NEWS_NOTICE: {
         MEETINGS: `${BASE_PATH.THREE_GPP}/news-notice/meetings`,
         NEWS: `${BASE_PATH.THREE_GPP}/news-notice/news`,
+        NEWS_CREATE: `${BASE_PATH.THREE_GPP}/news-notice/news/create`,
     },
 } as const;
