@@ -5,7 +5,7 @@ import Title from '@/components/ui/new-cms/Title';
 import FormSection from './FormSection';
 import BottomSection from './BottomSection';
 
-const WhitePapersDetail = () => {
+const ArchiveWhitePapersDetail = () => {
     const pathname = usePathname();
     const createState = pathname?.split('/').pop() === 'create' ? 'create' : 'update';
 
@@ -20,4 +20,4 @@ const WhitePapersDetail = () => {
     );
 };
 
-export default WhitePapersDetail;
+export default ArchiveWhitePapersDetail;
