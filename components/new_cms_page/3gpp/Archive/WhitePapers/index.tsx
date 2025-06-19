@@ -27,14 +27,10 @@ const ArchiveWhitePapers = () => {
             [key]: value,
         }));
     };
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    const handleRowSelect = (id: string) => {
-        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
-    };
 
     // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = () => {
@@ -49,7 +45,7 @@ const ArchiveWhitePapers = () => {
         <>
             <Title>Archive</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onStartDateChange={setStartDate} onEndDateChange={setEndDate} onSubmit={onSubmit} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
+            <TableSection totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );

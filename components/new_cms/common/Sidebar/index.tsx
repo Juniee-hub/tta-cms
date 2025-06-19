@@ -75,51 +75,51 @@ const menuData: MenuItem[] = [
     //     label: '재정분담특별회의',
     //     href: THREE_GPP.FFG.SPECIAL_BUDGET_MEETING,
     // },
-    {
-        id: '14',
-        label: '분담금 운영관리',
-        href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT,
-    },
-    {
-        id: '15',
-        label: 'TTA FFG 위원명단',
-        href: THREE_GPP.FFG.COMMITTEE_MEMBERS,
-    },
-    {
-        id: '16',
-        label: 'TTA FFG 회의일정',
-        href: THREE_GPP.FFG.COMMITTEE_MEETING,
-    },
-    {
-        id: '17',
-        label: '메일전송',
-        href: THREE_GPP.FFG.SEND_EMAIL,
-    },
-    {
-        id: '18',
-        label: 'Overview',
-        href: THREE_GPP.TECHNOLOGIES.OVERVIEW,
-    },
-    {
-        id: '19',
-        label: 'Release Timeline',
-        href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE,
-    },
-    {
-        id: '20',
-        label: 'Release Category 관리',
-        href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY,
-    },
-    {
-        id: '21',
-        label: 'Release 관리',
-        href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT,
-    },
-    {
-        id: '22',
-        label: 'Ongoing Projects',
-        href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS,
-    },
+    // {
+    //     id: '14',
+    //     label: '분담금 운영관리',
+    //     href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT,
+    // },
+    // {
+    //     id: '15',
+    //     label: 'TTA FFG 위원명단',
+    //     href: THREE_GPP.FFG.COMMITTEE_MEMBERS,
+    // },
+    // {
+    //     id: '16',
+    //     label: 'TTA FFG 회의일정',
+    //     href: THREE_GPP.FFG.COMMITTEE_MEETING,
+    // },
+    // {
+    //     id: '17',
+    //     label: '메일전송',
+    //     href: THREE_GPP.FFG.SEND_EMAIL,
+    // },
+    // {
+    //     id: '18',
+    //     label: 'Overview',
+    //     href: THREE_GPP.TECHNOLOGIES.OVERVIEW,
+    // },
+    // {
+    //     id: '19',
+    //     label: 'Release Timeline',
+    //     href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE,
+    // },
+    // {
+    //     id: '20',
+    //     label: 'Release Category 관리',
+    //     href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY,
+    // },
+    // {
+    //     id: '21',
+    //     label: 'Release 관리',
+    //     href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT,
+    // },
+    // {
+    //     id: '22',
+    //     label: 'Ongoing Projects',
+    //     href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS,
+    // },
     {
         id: '23',
         label: '3GPP Meetings',
@@ -144,6 +144,21 @@ const menuData: MenuItem[] = [
         id: '27',
         label: '자료실',
         href: THREE_GPP.ARCHIVE.LIBRARY,
+    },
+    {
+        id: '28',
+        label: '3GPP 기술문서',
+        href: THREE_GPP.TECH_DOCUMENT.DOCUMENT,
+    },
+    {
+        id: '29',
+        label: '압축파일 등록',
+        href: THREE_GPP.TECH_DOCUMENT.UPLOAD_ZIP,
+    },
+    {
+        id: '30',
+        label: 'XML파일 등록',
+        href: THREE_GPP.TECH_DOCUMENT.UPLOAD_XML,
     },
 ];
 

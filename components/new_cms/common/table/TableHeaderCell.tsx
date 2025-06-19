@@ -7,8 +7,10 @@ interface Props {
 
 const TableHeaderCell = ({ children, width, imageIcon }: Props) => {
     return (
-        <th className={`${width} border-r border-[#E6E8EA] bg-[#ECF2FE] px-5 text-[15px] font-bold text-[#052561] last:border-r-0`}>
-            <div className="flex items-center justify-center gap-2">
+        <th
+            className={`${width} border-r border-[#E6E8EA] bg-[#ECF2FE] px-5 text-[15px] font-bold text-[#052561] last:border-r-0`}
+        >
+            <div className={`${children?.toString().includes('\n') ? 'whitespace-pre-line' : ''} flex items-center justify-center gap-2`}>
                 {children}
                 {imageIcon && <Image src={imageIcon} alt="icon" width={20} height={20} />}
             </div>

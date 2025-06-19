@@ -105,12 +105,10 @@ const columns = [
 ];
 
 interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
     totalCount: number;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ totalCount }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -130,14 +128,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            columns={columns}
-                            redirectUrl={`${THREE_GPP.ARCHIVE.WHITE_PAPERS}/${data.id}`}
-                        />
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.ARCHIVE.WHITE_PAPERS}/${data.id}`} />
                     ))}
                 </tbody>
             </table>

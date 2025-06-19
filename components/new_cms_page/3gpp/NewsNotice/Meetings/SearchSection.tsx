@@ -18,7 +18,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
 
     return (
         <>
-            <section className="justify- mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
+            <section className="mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
                 <h3 className="text-[15px] font-bold">상태</h3>
                 <Dropdown
                     label={labelHandler('전체', searchState.state)}

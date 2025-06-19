@@ -1,148 +1,26 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
-const mockData = [
-    {
-        id: '000',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '001',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '002',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '003',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '004',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '005',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '006',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '007',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '008',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-    {
-        id: '009',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-    },
-];
+const baseData = {
+    id: '000',
+    peCode: '00000',
+    adminId: '아이디명',
+    name: '이름',
+    email: '이메일',
+    comCode: '0000',
+    affiliation: '소속명',
+    department: '부서명',
+    position: '직위명',
+    lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
+    historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
+    BusinessRegistrationNumber: '000-00-00000',
+};
+
+const mockData = Array.from({ length: 10 }, (_, i) => ({
+    ...baseData,
+    id: '0' + i,
+}));
+
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
     { key: 'peCode', label: 'PE_CODE', width: 'w-[100px]' },
@@ -159,12 +37,10 @@ const columns = [
 ];
 
 interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
     totalCount: number;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ totalCount }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -184,14 +60,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            columns={columns}
-                            isUnClickable
-                        />
+                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
                     ))}
                 </tbody>
             </table>

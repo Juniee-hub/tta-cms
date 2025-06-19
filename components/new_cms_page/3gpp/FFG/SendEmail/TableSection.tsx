@@ -2,58 +2,16 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { THREE_GPP } from '@/constants/routes';
 
-const mockData = [
-    {
-        id: '00',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '01',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '02',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '03',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '04',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '05',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '06',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '07',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '08',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '09',
-        title: '메일 제목',
-        sendDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-];
+const baseData = {
+    id: '00',
+    title: '메일 제목',
+    sendDate: 'YYYY.MM.DD HH:MM:SS',
+};
+
+const mockData = Array.from({ length: 10 }, (_, i) => ({
+    ...baseData,
+    id: '0' + i,
+}));
 
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },

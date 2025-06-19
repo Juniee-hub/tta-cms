@@ -9,68 +9,17 @@ import BottomSection from './BottomSection';
 import CalendarSection from './CalendarSection';
 import { THREE_GPP } from '@/constants/routes';
 
-const mockData = [
-    {
-        id: '00',
-        title: '회의명',
-        date: '2025.05.23 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '01',
-        title: '회의명',
-        date: '2025.05.23 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '02',
-        title: '회의명',
-        date: '2025.05.23 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '03',
-        title: '회의명',
-        date: '2025.05.26 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '04',
-        title: '회의명',
-        date: '2025.05.27 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '05',
-        title: '회의명',
-        date: '2025.05.28 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '06',
-        title: '회의명',
-        date: '2025.06.02 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '07',
-        title: '회의명',
-        date: '2025.06.02 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '08',
-        title: '회의명',
-        date: '2025.06.02 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-    {
-        id: '09',
-        title: '회의명',
-        date: '2025.06.02 05:00 ~ 18:00',
-        place: '회의장소 명',
-    },
-];
+const baseData = {
+    id: '00',
+    title: '회의명',
+    date: '2025.05.23 05:00 ~ 18:00',
+    place: '회의장소 명',
+};
+
+const mockData = Array.from({ length: 10 }, (_, i) => ({
+    ...baseData,
+    id: '0' + i,
+}));
 
 export interface SearchType {
     state: string;
@@ -90,7 +39,6 @@ const Meetings = () => {
     });
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const [isCalendarView, setIsCalendarView] = useState(false);
@@ -101,10 +49,6 @@ const Meetings = () => {
             ...prev,
             [key]: value,
         }));
-    };
-
-    const handleRowSelect = (id: string) => {
-        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
     const handleCalendarView = () => {
@@ -131,7 +75,7 @@ const Meetings = () => {
                 </>
             ) : (
                 <>
-                    <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} handleCalendarView={handleCalendarView} />
+                    <TableSection totalCount={10} handleCalendarView={handleCalendarView} />
                     <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
                 </>
             )}

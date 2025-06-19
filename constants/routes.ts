@@ -69,4 +69,10 @@ export const THREE_GPP = {
         LIBRARY: `${BASE_PATH.THREE_GPP}/archive/library`,
         LIBRARY_CREATE: `${BASE_PATH.THREE_GPP}/archive/library/create`,
     },
+    TECH_DOCUMENT: {
+        DOCUMENT: `${BASE_PATH.THREE_GPP}/tech-document/document`,
+        DOCUMENT_CREATE: `${BASE_PATH.THREE_GPP}/tech-document/document/create`,
+        UPLOAD_ZIP: `${BASE_PATH.THREE_GPP}/tech-document/upload-zip`,
+        UPLOAD_XML: `${BASE_PATH.THREE_GPP}/tech-document/upload-xml`,
+    },
 } as const;

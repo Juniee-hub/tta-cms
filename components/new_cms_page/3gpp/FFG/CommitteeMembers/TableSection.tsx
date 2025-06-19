@@ -1,88 +1,20 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
-const mockData = [
-    {
-        id: '00',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '01',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '02',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '03',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '04',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '05',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '06',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '07',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '08',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-    {
-        id: '09',
-        name: '위원명',
-        affiliation: '소속명',
-        position: '직위명',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        remarks: '',
-    },
-];
+const baseData =    {
+    id: '00',
+    name: '위원명',
+    affiliation: '소속명',
+    position: '직위명',
+    registerDate: 'YYYY.MM.DD HH:MM:SS',
+    remarks: '',
+};
+
+const mockData = Array.from({ length: 10 }, (_, i) => ({
+    ...baseData,
+    id: '0' + i,
+}));
+
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
     { key: 'name', label: '위원명', width: 'flex-[1_0_0]' },
