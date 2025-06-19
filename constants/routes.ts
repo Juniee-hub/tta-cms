@@ -62,4 +62,11 @@ export const THREE_GPP = {
         NEWS: `${BASE_PATH.THREE_GPP}/news-notice/news`,
         NEWS_CREATE: `${BASE_PATH.THREE_GPP}/news-notice/news/create`,
     },
+    ARCHIVE: {
+        WHITE_PAPERS: `${BASE_PATH.THREE_GPP}/archive/white-papers`,
+        WHITE_PAPERS_CREATE: `${BASE_PATH.THREE_GPP}/archive/white-papers/create`,
+        SIMULATORS: `${BASE_PATH.THREE_GPP}/archive/simulators`,
+        LIBRARY: `${BASE_PATH.THREE_GPP}/archive/library`,
+        LIBRARY_CREATE: `${BASE_PATH.THREE_GPP}/archive/library/create`,
+    },
 } as const;

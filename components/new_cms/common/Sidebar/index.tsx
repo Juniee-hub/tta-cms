@@ -130,6 +130,21 @@ const menuData: MenuItem[] = [
         label: '3GPP News',
         href: THREE_GPP.NEWS_NOTICE.NEWS,
     },
+    {
+        id: '25',
+        label: 'White Papers',
+        href: THREE_GPP.ARCHIVE.WHITE_PAPERS,
+    },
+    {
+        id: '26',
+        label: '5G Simulators',
+        href: THREE_GPP.ARCHIVE.SIMULATORS,
+    },
+    {
+        id: '27',
+        label: '자료실',
+        href: THREE_GPP.ARCHIVE.LIBRARY,
+    },
 ];
 
 const Sidebar = () => {
