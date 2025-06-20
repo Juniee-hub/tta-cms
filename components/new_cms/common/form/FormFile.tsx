@@ -1,3 +1,5 @@
+// 다중 파일, formimgfile 단일 파일로 변경 예정
+
 'use client';
 
 import Image from 'next/image';
@@ -12,7 +14,7 @@ interface Props {
     isDisabled?: boolean;
 }
 
-const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscription = true, isDisabled = false }: Props) => {
+const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscription = true, isDisabled = false, isDownload = false }: Props) => {
     const [files, setFiles] = useState<File[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
 

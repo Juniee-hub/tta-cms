@@ -12,9 +12,10 @@ interface Props {
     hasDiscription?: boolean;
     isDisabled?: boolean;
     isDownload?: boolean;
+    isPreview?: boolean;
 }
 
-const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장사이즈 최소 000x000 이상', hasDiscription = true, isDisabled = false, isDownload = false }: Props) => {
+const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장사이즈 최소 000x000 이상', hasDiscription = true, isDisabled = false, isDownload = false, isPreview = true }: Props) => {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -57,13 +58,15 @@ const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장
     return (
         <div className="flex flex-col gap-[10px]">
             <div className="flex w-full flex-col gap-3">
-                <div className="flex size-[200px] items-center justify-center overflow-hidden rounded-lg bg-[#F6F9FA]">
-                    {previewUrl ? (
-                        <Image src={previewUrl} alt="previewa" width={200} height={200} className="object-cover" />
-                    ) : (
-                        <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
-                    )}
-                </div>
+                {isPreview && (
+                    <div className="flex size-[200px] items-center justify-center overflow-hidden rounded-lg bg-[#F6F9FA]">
+                        {previewUrl ? (
+                            <Image src={previewUrl} alt="previewa" width={200} height={200} className="object-cover" />
+                        ) : (
+                            <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
+                        )}
+                    </div>
+                )}
 
                 <div className="flex gap-3">
                     <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" />
