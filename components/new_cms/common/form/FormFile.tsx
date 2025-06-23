@@ -3,7 +3,7 @@
 'use client';
 
 import Image from 'next/image';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
@@ -12,10 +12,12 @@ interface Props {
     onChange?: (files: File[]) => void;
     hasDiscription?: boolean;
     isDisabled?: boolean;
+    selectedFile?: File[];
+    setSelectedFile?: (files: File[]) => void;
 }
 
-const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscription = true, isDisabled = false, isDownload = false }: Props) => {
-    const [files, setFiles] = useState<File[]>([]);
+const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscription = true, isDisabled = false, selectedFile, setSelectedFile }: Props) => {
+    const [files, setFiles] = useState<File[]>(selectedFile || []);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,12 +27,14 @@ const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscri
         const fileArray = Array.from(selectedFiles);
         const newFiles = [...files, ...fileArray].filter((file, index, self) => index === self.findIndex((f) => f.name === file.name && f.size === file.size));
 
+        setSelectedFile?.(newFiles);
         setFiles(newFiles);
         onChange?.(newFiles);
     };
 
     const handleRemoveFile = (fileName: string) => {
         const updatedFiles = files.filter((file) => file.name !== fileName);
+        setSelectedFile?.(updatedFiles);
         setFiles(updatedFiles);
         onChange?.(updatedFiles);
     };
@@ -38,6 +42,12 @@ const FormFile = ({ name, accept = '.gif, .png, .jpg, .pdf', onChange, hasDiscri
     const handleButtonClick = () => {
         fileInputRef.current?.click();
     };
+
+    useEffect(() => {
+        if (selectedFile) {
+            setFiles(selectedFile);
+        }
+    }, [selectedFile]);
 
     return (
         <div className="flex flex-col gap-[10px]">

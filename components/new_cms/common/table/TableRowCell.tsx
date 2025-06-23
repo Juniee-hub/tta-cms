@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-
+import Button from '@/components/ui/new-cms/Button';
 interface TableRowDataType {
     id: string | number;
     link?: { data: string; link: string };
@@ -25,7 +25,7 @@ interface Props {
     data: TableRowDataType;
     isSelected?: boolean;
     onSelect?: (id: string | number) => void;
-    onClick?: () => void;
+    onClick?: (id?: string | number, key?: string) => void;
     columns: ColumnType[];
     redirectUrl?: string;
     isUnClickable?: boolean;
@@ -124,6 +124,33 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
                         {data['order'] ? '' : data['id']}
                     </div>
                 );
+            case 'resultView':
+                return (
+                    <div
+                        className="cursor-pointer text-[#0b50d0] underline"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onClick?.(data.id, 'resultView');
+                        }}
+                    >
+                        결과확인
+                    </div>
+                );
+            case 'delete':
+                return (
+                    <Button
+                        variant="red"
+                        width="w-[66px]"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onClick?.(data.id, 'delete');
+                        }}
+                        className="cursor-pointer place-self-center p-0"
+                        fontWeight="bold"
+                    >
+                        삭제
+                    </Button>
+                );
             default:
                 return data[key];
         }
@@ -149,7 +176,10 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
                 ) : (
                     <td
                         key={column.key}
-                        onClick={onClick}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onClick?.(data.id, column.key);
+                        }}
                         className={`${column.width} ${isCenter(column.width)} ${
                             isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
                         } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
