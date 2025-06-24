@@ -1,4 +1,4 @@
-import BoardNoticeDetail from '@/components/new_cms_page/ffw/BoardNoticeDetail';
+import BoardNoticeDetail from '@/components/new_cms_page/ffw/Board/BoardNotice/Detail';
 
 const Page = () => {
     return <BoardNoticeDetail />;

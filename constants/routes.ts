@@ -5,13 +5,28 @@ const BASE_PATH = {
 } as const;
 
 export const FFW = {
-    FORUM_NEWS: `${BASE_PATH.FFW}/forum/news`,
-    FORUM_BOARD: `${BASE_PATH.FFW}/forum/board`,
-    BOARD_NOTICE: `${BASE_PATH.FFW}/board/notice`,
-    BOARD_LIBRARY: `${BASE_PATH.FFW}/board/library`,
-    BOARD_FAQ: `${BASE_PATH.FFW}/board/faq`,
-    MEETING: `${BASE_PATH.FFW}/meeting`,
-    TECH_FIELD: `${BASE_PATH.FFW}/tech-field`,
+    FORUM: {
+        NEWS: `${BASE_PATH.FFW}/forum/news`,
+        NEWS_CREATE: `${BASE_PATH.FFW}/forum/news/create`,
+        BOARD: `${BASE_PATH.FFW}/forum/board`,
+        BOARD_CREATE: `${BASE_PATH.FFW}/forum/board/create`,
+    },
+    BOARD: {
+        NOTICE: `${BASE_PATH.FFW}/board/notice`,
+        NOTICE_CREATE: `${BASE_PATH.FFW}/board/notice/create`,
+        LIBRARY: `${BASE_PATH.FFW}/board/library`,
+        LIBRARY_CREATE: `${BASE_PATH.FFW}/board/library/create`,
+        FAQ: `${BASE_PATH.FFW}/board/faq`,
+        FAQ_CREATE: `${BASE_PATH.FFW}/board/faq/create`,
+    },
+    MEETING: {
+        DEFAULT: `${BASE_PATH.FFW}/meeting`,
+        CREATE: `${BASE_PATH.FFW}/meeting/create`,
+    },
+    TECH_FIELD: {
+        DEFAULT: `${BASE_PATH.FFW}/tech-field`,
+        CREATE: `${BASE_PATH.FFW}/tech-field/create`,
+    },
     ADMIN_MANAGEMENT: `${BASE_PATH.FFW}/admin-management`,
 } as const;
 

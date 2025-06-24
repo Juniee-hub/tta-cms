@@ -40,7 +40,7 @@ const TechField = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${FFW.TECH_FIELD}?page=${pageNumber}`);
+        router.push(`${FFW.TECH_FIELD.DEFAULT}?page=${pageNumber}`);
     };
 
     return (

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { FFW, THREE_GPP } from '@/constants/routes';
+import { FFW } from '@/constants/routes';
 
 interface MenuItem {
     id: string;
@@ -10,116 +10,177 @@ interface MenuItem {
 }
 
 const menuData: MenuItem[] = [
-    // {
-    //     id: '1',
-    //     label: '3GPP 운영자 관리',
-    //     href: THREE_GPP.MEMBER.OPERATOR,
-    // },
-    // {
-    //     id: '2',
-    //     label: '3GPP 회원 관리',
-    //     href: THREE_GPP.MEMBER.LIST,
-    // },
-    // {
-    //     id: '3',
-    //     label: '3GPP 회원승인 관리',
-    //     href: THREE_GPP.MEMBER.APPROVAL,
-    // },
-    // {
-    //     id: '4',
-    //     label: '3GPP 소속기관변경 관리',
-    //     href: THREE_GPP.MEMBER.AFFILIATION_CHANGE,
-    // },
-    // {
-    //     id: '5',
-    //     label: '컨텐츠 관리',
-    //     href: THREE_GPP.CONTENTS.MAIN_CONTENT,
-    // },
-    // {
-    //     id: '6',
-    //     label: '메인 배너 관리',
-    //     href: THREE_GPP.CONTENTS.MAIN_BANNER,
-    // },
-    // {
-    //     id: '7',
-    //     label: 'Introduction',
-    //     href: THREE_GPP.ABOUT.INTRODUCTION,
-    // },
-    // {
-    //     id: '8',
-    //     label: 'Specification',
-    //     href: THREE_GPP.ABOUT.SPECIFICATION,
-    // },
-    // {
-    //     id: '9',
-    //     label: 'Working Procedure',
-    //     href: THREE_GPP.ABOUT.WORKING_PROCEDURE,
-    // },
-    // {
-    //     id: '10',
-    //     label: 'IM of TTA',
-    //     href: THREE_GPP.MEMBERS.IM_TTA,
-    // },
-    // {
-    //     id: '11',
-    //     label: 'How to join',
-    //     href: THREE_GPP.MEMBERS.JOIN,
-    // },
-    // {
-    //     id: '12',
-    //     label: '위원 관리',
-    //     href: THREE_GPP.FFG.COMMITTEE_MEMBER_MANAGEMENT,
-    // },
-    // {
-    //     id: '13',
-    //     label: '재정분담특별회의',
-    //     href: THREE_GPP.FFG.SPECIAL_BUDGET_MEETING,
-    // },
-    // {
-    //     id: '14',
-    //     label: '분담금 운영관리',
-    //     href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT,
-    // },
-    // {
-    //     id: '15',
-    //     label: 'TTA FFG 위원명단',
-    //     href: THREE_GPP.FFG.COMMITTEE_MEMBERS,
-    // },
-    // {
-    //     id: '16',
-    //     label: 'TTA FFG 회의일정',
-    //     href: THREE_GPP.FFG.COMMITTEE_MEETING,
-    // },
-    // {
-    //     id: '17',
-    //     label: '메일전송',
-    //     href: THREE_GPP.FFG.SEND_EMAIL,
-    // },
-    // {
-    //     id: '18',
-    //     label: 'Overview',
-    //     href: THREE_GPP.TECHNOLOGIES.OVERVIEW,
-    // },
-    // {
-    //     id: '19',
-    //     label: 'Release Timeline',
-    //     href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE,
-    // },
-    // {
-    //     id: '20',
-    //     label: 'Release Category 관리',
-    //     href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY,
-    // },
-    // {
-    //     id: '21',
-    //     label: 'Release 관리',
-    //     href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT,
-    // },
-    // {
-    //     id: '22',
-    //     label: 'Ongoing Projects',
-    //     href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS,
-    // },
+    {
+        id: '1',
+        label: '포럼소식',
+        href: FFW.FORUM.NEWS,
+    },
+    {
+        id: '2',
+        label: '포럼관리',
+        href: FFW.FORUM.BOARD,
+    },
+    {
+        id: '3',
+        label: '게시판 관리-공지사항',
+        href: FFW.BOARD.NOTICE,
+    },
+    {
+        id: '4',
+        label: '게시판 관리-자료실',
+        href: FFW.BOARD.LIBRARY,
+    },
+    {
+        id: '5',
+        label: '게시판 관리-FAQ',
+        href: FFW.BOARD.FAQ,
+    },
+    {
+        id: '6',
+        label: '회의일정(국내)',
+        href: FFW.MEETING.DEFAULT,
+    },
+    {
+        id: '7',
+        label: '기술분야 관리',
+        href: FFW.TECH_FIELD.DEFAULT,
+    },
+    {
+        id: '8',
+        label: '관리자 관리',
+        href: FFW.ADMIN_MANAGEMENT,
+    },
+];
+
+const Sidebar = () => {
+    return (
+        <aside className="flex h-screen w-[260px] flex-col gap-[34px] bg-[#052561] p-[24px_16px] text-white">
+            <section className="flex items-center gap-[3px]">
+                <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
+                <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
+            </section>
+            {menuData.map((menu) => (
+                <Link key={menu.id} href={menu.href} className="flex flex-col items-start gap-[14px] self-stretch">
+                    <span>{menu.label}</span>
+                </Link>
+            ))}
+        </aside>
+    );
+};
+
+export default Sidebar;
+
+/* 3gpp  
+    {
+        id: '1',
+        label: '3GPP 운영자 관리',
+        href: THREE_GPP.MEMBER.OPERATOR,
+    },
+    {
+        id: '2',
+        label: '3GPP 회원 관리',
+        href: THREE_GPP.MEMBER.LIST,
+    },
+    {
+        id: '3',
+        label: '3GPP 회원승인 관리',
+        href: THREE_GPP.MEMBER.APPROVAL,
+    },
+    {
+        id: '4',
+        label: '3GPP 소속기관변경 관리',
+        href: THREE_GPP.MEMBER.AFFILIATION_CHANGE,
+    },
+    {
+        id: '5',
+        label: '컨텐츠 관리',
+        href: THREE_GPP.CONTENTS.MAIN_CONTENT,
+    },
+    {
+        id: '6',
+        label: '메인 배너 관리',
+        href: THREE_GPP.CONTENTS.MAIN_BANNER,
+    },
+    {
+        id: '7',
+        label: 'Introduction',
+        href: THREE_GPP.ABOUT.INTRODUCTION,
+    },
+    {
+        id: '8',
+        label: 'Specification',
+        href: THREE_GPP.ABOUT.SPECIFICATION,
+    },
+    {
+        id: '9',
+        label: 'Working Procedure',
+        href: THREE_GPP.ABOUT.WORKING_PROCEDURE,
+    },
+    {
+        id: '10',
+        label: 'IM of TTA',
+        href: THREE_GPP.MEMBERS.IM_TTA,
+    },
+    {
+        id: '11',
+        label: 'How to join',
+        href: THREE_GPP.MEMBERS.JOIN,
+    },
+    {
+        id: '12',
+        label: '위원 관리',
+        href: THREE_GPP.FFG.COMMITTEE_MEMBER_MANAGEMENT,
+    },
+    {
+        id: '13',
+        label: '재정분담특별회의',
+        href: THREE_GPP.FFG.SPECIAL_BUDGET_MEETING,
+    },
+    {
+        id: '14',
+        label: '분담금 운영관리',
+        href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT,
+    },
+    {
+        id: '15',
+        label: 'TTA FFG 위원명단',
+        href: THREE_GPP.FFG.COMMITTEE_MEMBERS,
+    },
+    {
+        id: '16',
+        label: 'TTA FFG 회의일정',
+        href: THREE_GPP.FFG.COMMITTEE_MEETING,
+    },
+    {
+        id: '17',
+        label: '메일전송',
+        href: THREE_GPP.FFG.SEND_EMAIL,
+    },
+    {
+        id: '18',
+        label: 'Overview',
+        href: THREE_GPP.TECHNOLOGIES.OVERVIEW,
+    },
+    {
+        id: '19',
+        label: 'Release Timeline',
+        href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE,
+    },
+    {
+        id: '20',
+        label: 'Release Category 관리',
+        href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY,
+    },
+    {
+        id: '21',
+        label: 'Release 관리',
+        href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT,
+    },
+    {
+        id: '22',
+        label: 'Ongoing Projects',
+        href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS,
+    },
     {
         id: '23',
         label: '3GPP Meetings',
@@ -175,22 +236,4 @@ const menuData: MenuItem[] = [
         label: 'TDOC Search 키워드',
         href: THREE_GPP.TDOC_SEARCH_KEYWORD,
     },
-];
-
-const Sidebar = () => {
-    return (
-        <aside className="flex h-screen w-[260px] flex-col gap-[34px] bg-[#052561] p-[24px_16px] text-white">
-            <section className="flex items-center gap-[3px]">
-                <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
-                <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
-            </section>
-            {menuData.map((menu) => (
-                <Link key={menu.id} href={menu.href} className="flex flex-col items-start gap-[14px] self-stretch">
-                    <span>{menu.label}</span>
-                </Link>
-            ))}
-        </aside>
-    );
-};
-
-export default Sidebar;
+*/

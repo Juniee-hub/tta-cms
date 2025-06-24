@@ -189,14 +189,33 @@ export const menuData = [
     {
         label: 'ICT 표준화 포럼',
         submenu: [
-            { label: '포럼소식', href: FFW.FORUM_NEWS },
-            { label: '포럼관리', href: FFW.FORUM_BOARD },
-            { label: '게시판 관리-공지사항', href: FFW.BOARD_NOTICE },
-            { label: '게시판 관리-자료실', href: FFW.BOARD_LIBRARY },
-            { label: '게시판 관리-FAQ', href: FFW.BOARD_FAQ },
-            { label: '회의일정(국내)', href: FFW.MEETING },
-            { label: '기술분야 관리', href: FFW.TECH_FIELD },
-            { label: '관리자 관리', href: FFW.ADMIN_MANAGEMENT },
+            {
+                label: 'ICT 표준화 포럼 관리',
+                subSubmenu: [
+                    { label: '포럼소식', href: FFW.FORUM.NEWS },
+                    { label: '포럼관리', href: FFW.FORUM.BOARD },
+                ],
+            },
+            {
+                label: '게시판 관리',
+                subSubmenu: [
+                    { label: '공지사항', href: FFW.BOARD.NOTICE },
+                    { label: '자료실', href: FFW.BOARD.LIBRARY },
+                    { label: 'FAQ', href: FFW.BOARD.FAQ },
+                ],
+            },
+            {
+                label: '회의일정(국내)',
+                href: FFW.MEETING,
+            },
+            {
+                label: '기술분야 관리',
+                href: FFW.TECH_FIELD,
+            },
+            {
+                label: '관리자 관리',
+                href: FFW.ADMIN_MANAGEMENT,
+            },
         ],
     },
     { label: '사업참가자', href: '/error' },

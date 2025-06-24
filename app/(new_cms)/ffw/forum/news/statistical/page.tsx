@@ -1,4 +1,4 @@
-import ForumNewsStatistical from '@/components/new_cms_page/ffw/ForumNewsStatistical';
+import ForumNewsStatistical from '@/components/new_cms_page/ffw/Forum/ForumNewsStatistical';
 
 const Page = () => {
     return <ForumNewsStatistical />;

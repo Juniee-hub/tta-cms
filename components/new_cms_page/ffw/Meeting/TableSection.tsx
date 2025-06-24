@@ -48,7 +48,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, handleCalenda
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`${FFW.MEETING}/${data.id}`}
+                            redirectUrl={`${FFW.MEETING.DEFAULT}/${data.id}`}
                         />
                     ))}
                 </tbody>

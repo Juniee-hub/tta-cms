@@ -1,4 +1,4 @@
-import TechFieldDetail from '@/components/new_cms_page/ffw/TechFieldDetail';
+import TechFieldDetail from '@/components/new_cms_page/ffw/TechField/Detail';
 
 const Page = () => {
     return <TechFieldDetail />;

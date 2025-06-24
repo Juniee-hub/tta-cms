@@ -115,7 +115,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`${FFW.TECH_FIELD}/${data.id}`}
+                            redirectUrl={`${FFW.TECH_FIELD.DEFAULT}/${data.id}`}
                         />
                     ))}
                 </tbody>

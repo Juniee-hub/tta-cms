@@ -109,7 +109,7 @@ const Meeting = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${FFW.MEETING}?page=${pageNumber}`);
+        router.push(`${FFW.MEETING.DEFAULT}?page=${pageNumber}`);
     };
 
     return (

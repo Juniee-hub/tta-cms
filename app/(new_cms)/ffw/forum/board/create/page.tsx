@@ -1,4 +1,4 @@
-import ForumBoardDetail from '@/components/new_cms_page/ffw/ForumBoardDetail';
+import ForumBoardDetail from '@/components/new_cms_page/ffw/Forum/ForumBoard/Detail';
 
 const Page = () => {
     return <ForumBoardDetail />;
