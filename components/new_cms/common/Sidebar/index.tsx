@@ -160,6 +160,21 @@ const menuData: MenuItem[] = [
         label: 'XML파일 등록',
         href: THREE_GPP.TECH_DOCUMENT.UPLOAD_XML,
     },
+    {
+        id: '31',
+        label: '공지사항',
+        href: THREE_GPP.BOARD.NOTICE,
+    },
+    {
+        id: '32',
+        label: 'FAQ',
+        href: THREE_GPP.BOARD.FAQ,
+    },
+    {
+        id: '33',
+        label: 'TDOC Search 키워드',
+        href: THREE_GPP.TDOC_SEARCH_KEYWORD,
+    },
 ];
 
 const Sidebar = () => {

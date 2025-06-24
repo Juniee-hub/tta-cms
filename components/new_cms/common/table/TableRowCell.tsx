@@ -177,8 +177,10 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
                     <td
                         key={column.key}
                         onClick={(e) => {
-                            e.stopPropagation();
-                            onClick?.(data.id, column.key);
+                            if (onClick) {
+                                e.stopPropagation();
+                                onClick(data.id, column.key);
+                            }
                         }}
                         className={`${column.width} ${isCenter(column.width)} ${
                             isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'

@@ -75,4 +75,11 @@ export const THREE_GPP = {
         UPLOAD_ZIP: `${BASE_PATH.THREE_GPP}/tech-document/upload-zip`,
         UPLOAD_XML: `${BASE_PATH.THREE_GPP}/tech-document/upload-xml`,
     },
+    BOARD: {
+        NOTICE: `${BASE_PATH.THREE_GPP}/board/notice`,
+        NOTICE_CREATE: `${BASE_PATH.THREE_GPP}/board/notice/create`,
+        FAQ: `${BASE_PATH.THREE_GPP}/board/faq`,
+        FAQ_CREATE: `${BASE_PATH.THREE_GPP}/board/faq/create`,
+    },
+    TDOC_SEARCH_KEYWORD: `${BASE_PATH.THREE_GPP}/tdoc-search-keyword`,
 } as const;
