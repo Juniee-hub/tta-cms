@@ -151,6 +151,9 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
                         삭제
                     </Button>
                 );
+            //TODO: 저장 여부 cell 기능 추가 필요 ( 외부 onClick 주입 )
+            case 'isSave':
+                return <div className="cursor-pointer text-[15px] font-semibold text-[#0B50D0] underline">{data[key]}</div>;
             default:
                 return data[key];
         }
