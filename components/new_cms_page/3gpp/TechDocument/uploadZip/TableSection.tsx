@@ -12,7 +12,7 @@ const baseData = {
     createdAt: 'YYYY-MM-DD HH:MM:SS',
     state: 'DONE',
     totalCount: 131,
-    successCount: 10,
+    successCount: 1,
     failCount: 130,
 };
 
