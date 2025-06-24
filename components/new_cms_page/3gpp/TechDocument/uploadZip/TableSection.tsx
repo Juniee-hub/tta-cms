@@ -4,6 +4,7 @@ import NewCmsIconXml from '@/components/icon/new_cms/icon-xml';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
+import UploadResultModalContent from './UploadResultModalContent';
 
 const baseData = {
     id: '00',
@@ -38,10 +39,10 @@ interface Props {
 
 const TableSection = ({ totalCount }: Props) => {
     const defaultGroup = columns.slice(0, 4);
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isResultModalOpen, setIsResultModalOpen] = useState(false);
 
-    const handleModal = () => {
-        setIsModalOpen(true);
+    const handleResultModal = () => {
+        setIsResultModalOpen(true);
     };
     //TODO: 삭제 api 로직 추가
     const handleDelete = (id: string) => {
@@ -57,7 +58,7 @@ const TableSection = ({ totalCount }: Props) => {
             handleDelete(id);
         }
         if (key === 'resultView') {
-            handleModal();
+            handleResultModal();
         }
 
         return;
@@ -115,6 +116,7 @@ const TableSection = ({ totalCount }: Props) => {
                     ))}
                 </tbody>
             </table>
+            {isResultModalOpen && <UploadResultModalContent isOpen={isResultModalOpen} onClose={() => setIsResultModalOpen(false)} />}
         </section>
     );
 };
