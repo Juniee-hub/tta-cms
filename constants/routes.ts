@@ -2,6 +2,7 @@
 const BASE_PATH = {
     FFW: '/ffw',
     THREE_GPP: '/3gpp',
+    TDC: '/tdc',
 } as const;
 
 export const FFW = {
@@ -98,3 +99,12 @@ export const THREE_GPP = {
     },
     TDOC_SEARCH_KEYWORD: `${BASE_PATH.THREE_GPP}/tdoc-search-keyword`,
 } as const;
+
+export const TDC = {
+    TERM: {
+        LIST: `${BASE_PATH.TDC}/term/list`,
+        WRITE: `${BASE_PATH.TDC}/term/write`,
+        DISCOVER: `${BASE_PATH.TDC}/term/discover`,
+        EXTRACT: `${BASE_PATH.TDC}/term/extract`,
+    },
+};

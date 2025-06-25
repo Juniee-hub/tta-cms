@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { FFW } from '@/constants/routes';
+import { FFW, TDC } from '@/constants/routes';
 
 interface MenuItem {
     id: string;
@@ -10,6 +10,47 @@ interface MenuItem {
 }
 
 const menuData: MenuItem[] = [
+    {
+        id: '1',
+        label: '용어 목록',
+        href: TDC.TERM.LIST,
+    },
+    {
+        id: '2',
+        label: '용어 집필',
+        href: TDC.TERM.WRITE,
+    },
+    {
+        id: '3',
+        label: '용어 발굴',
+        href: TDC.TERM.DISCOVER,
+    },
+    {
+        id: '4',
+        label: '용어 추출',
+        href: TDC.TERM.EXTRACT,
+    },
+];
+
+const Sidebar = () => {
+    return (
+        <aside className="flex h-screen w-[260px] flex-col gap-[34px] bg-[#052561] p-[24px_16px] text-white">
+            <section className="flex items-center gap-[3px]">
+                <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
+                <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
+            </section>
+            {menuData.map((menu) => (
+                <Link key={menu.id} href={menu.href} className="flex flex-col items-start gap-[14px] self-stretch">
+                    <span>{menu.label}</span>
+                </Link>
+            ))}
+        </aside>
+    );
+};
+
+export default Sidebar;
+
+/* ffw
     {
         id: '1',
         label: '포럼소식',
@@ -50,25 +91,7 @@ const menuData: MenuItem[] = [
         label: '관리자 관리',
         href: FFW.ADMIN_MANAGEMENT,
     },
-];
-
-const Sidebar = () => {
-    return (
-        <aside className="flex h-screen w-[260px] flex-col gap-[34px] bg-[#052561] p-[24px_16px] text-white">
-            <section className="flex items-center gap-[3px]">
-                <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
-                <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
-            </section>
-            {menuData.map((menu) => (
-                <Link key={menu.id} href={menu.href} className="flex flex-col items-start gap-[14px] self-stretch">
-                    <span>{menu.label}</span>
-                </Link>
-            ))}
-        </aside>
-    );
-};
-
-export default Sidebar;
+ */
 
 /* 3gpp  
     {
