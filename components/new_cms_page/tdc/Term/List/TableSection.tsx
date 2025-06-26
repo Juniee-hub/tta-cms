@@ -5,6 +5,7 @@ import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
+import TermInfoModalContent from './TermInfoModalContent';
 
 const mockData = [
     {
@@ -119,19 +120,6 @@ const mockData = [
     },
 ];
 
-const columns = [
-    { key: 'checkbox', label: '', width: 'w-[50px]' },
-    { key: 'id', label: 'No', width: 'w-[60px]' },
-    { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
-    { key: 'koTitle', label: '국문 표제어', width: 'flex-[1_0_0]', className: 'text-[#0B50D0] underline cursor-pointer' },
-    { key: 'enTitle', label: '영문 표제어', width: 'flex-[1_0_0]' },
-    { key: 'abbreviation', label: '약어', width: 'flex-[1_0_0]' },
-    { key: 'mainCategory', label: '대분류', width: 'flex-[1_0_0]' },
-    { key: 'subCategory', label: '소분류', width: 'flex-[1_0_0]' },
-    { key: 'date', label: '날짜', width: 'flex-[1_0_0]' },
-    { key: 'committee', label: '위원', width: 'flex-[1_0_0]' },
-];
-
 interface Props {
     totalCount: number;
     selectedRows: string[];
@@ -140,7 +128,21 @@ interface Props {
 }
 
 const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+    const columns = [
+        { key: 'checkbox', label: '', width: 'w-[50px]' },
+        { key: 'id', label: 'No', width: 'w-[60px]' },
+        { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
+        { key: 'koTitle', label: '국문 표제어', width: 'flex-[1_0_0]', className: 'text-[#0B50D0] underline cursor-pointer', onClick: () => setIsTermInfoModal(true) },
+        { key: 'enTitle', label: '영문 표제어', width: 'flex-[1_0_0]' },
+        { key: 'abbreviation', label: '약어', width: 'flex-[1_0_0]' },
+        { key: 'mainCategory', label: '대분류', width: 'flex-[1_0_0]' },
+        { key: 'subCategory', label: '소분류', width: 'flex-[1_0_0]' },
+        { key: 'date', label: '날짜', width: 'flex-[1_0_0]' },
+        { key: 'committee', label: '위원', width: 'flex-[1_0_0]' },
+    ];
+
     const [isAllSelected, setIsAllSelected] = useState(false);
+    const [isTermInfoModal, setIsTermInfoModal] = useState(false);
     const allRowIds = mockData.map((data) => data.id);
 
     const handleSelectAll = () => {
@@ -206,6 +208,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     ))}
                 </tbody>
             </table>
+            {isTermInfoModal && <TermInfoModalContent isOpen={isTermInfoModal} onClose={() => setIsTermInfoModal(false)} />}
         </section>
     );
 };

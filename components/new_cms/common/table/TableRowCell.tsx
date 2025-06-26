@@ -22,6 +22,7 @@ interface ColumnType {
     label: string;
     width: string;
     className?: string;
+    onClick?: () => void;
 }
 interface Props {
     data: TableRowDataType;
@@ -175,6 +176,10 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                 <td
                     key={column.key}
                     onClick={(e) => {
+                        if (column.onClick) {
+                            column.onClick();
+                            return;
+                        }
                         if (onClick) {
                             e.stopPropagation();
                             onClick(data.id, column.key);
