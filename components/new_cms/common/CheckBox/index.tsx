@@ -18,7 +18,7 @@ const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width,
                     e.stopPropagation();
                     onChange(id);
                 }}
-                className="size-5 rounded-full"
+                className="size-5 cursor-pointer rounded-full"
             />
             <h3 className="text-[15px] font-normal text-[#131416]">{content}</h3>
         </label>

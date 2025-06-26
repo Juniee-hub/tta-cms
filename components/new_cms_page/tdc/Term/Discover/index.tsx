@@ -21,12 +21,19 @@ const TermDiscover = () => {
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
 
+    const [selectedRows, setSelectedRows] = useState<string[]>([]);
+
+    const handleRowSelect = (id: string) => {
+        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
+    };
+
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
         }));
     };
+
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
@@ -44,7 +51,7 @@ const TermDiscover = () => {
         <>
             <Title>용어관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onStartDateChange={setStartDate} onEndDateChange={setEndDate} onSubmit={onSubmit} />
-            <TableSection totalCount={10} />
+            <TableSection totalCount={10} selectedRows={selectedRows} handleRowSelect={handleRowSelect} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );

@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
+import CheckBox from '@/components/new_cms/common/CheckBox';
 
 const baseMockData = {
     title: '데이터복구 프로그램',
@@ -20,17 +22,28 @@ const columns = [
     { key: 'checkbox', label: '', width: 'w-[50px]' },
     { key: 'title', label: '용어', width: 'w-[300px]' },
     { key: 'content', label: '용례', width: 'flex-[1_0_0]' },
-    { key: 'discoverDate', label: '발견일', width: 'w-[180px]' },
-    { key: 'count', label: '조회수', width: 'w-[120px]' },
+    { key: 'discoverDate', label: '최초 발굴일', width: 'w-[180px]' },
+    { key: 'count', label: '빈도', width: 'w-[120px]' },
     { key: 'state', label: '상태', width: 'w-[120px]' },
     { key: 'tdcDiscover', label: '', width: 'w-[200px]' },
 ];
 
 interface Props {
     totalCount: number;
+    selectedRows: string[];
+    handleRowSelect: (id: string) => void;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, selectedRows, handleRowSelect }: Props) => {
+    const [isAllSelected, setIsAllSelected] = useState(false);
+    const allRowIds = mockData.map((data) => data.id);
+
+    const handleSelectAll = () => {
+        const allRowIdsString = allRowIds.map((id) => id.toString());
+        allRowIdsString.map((id) => handleRowSelect(id));
+        setIsAllSelected((prev) => !prev);
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -38,7 +51,7 @@ const TableSection = ({ totalCount }: Props) => {
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconDownload />} width="w-[148px]" fontWeight='bold'>
+                    <Button leftIcon={<NewCmsIconDownload />} width="w-[148px]" fontWeight="bold">
                         전체 다운로드
                     </Button>
                     <Button leftIcon={<NewCmsIconDownload isSelectDownload />} width="w-[148px]" fontWeight="bold">
@@ -49,16 +62,32 @@ const TableSection = ({ totalCount }: Props) => {
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                     <tr>
-                        {columns.map((column) => (
-                            <TableHeaderCell key={column.key} width={column.width}>
-                                {column.label}
-                            </TableHeaderCell>
-                        ))}
+                        {columns.map((column) => {
+                            if (column.key === 'checkbox') {
+                                return (
+                                    <TableHeaderCell key={column.key} width={column.width}>
+                                        <CheckBox isSelected={isAllSelected} id={0} content="" onChange={handleSelectAll} className="w-full" />
+                                    </TableHeaderCell>
+                                );
+                            }
+                            return (
+                                <TableHeaderCell key={column.key} width={column.width}>
+                                    {column.label}
+                                </TableHeaderCell>
+                            );
+                        })}
                     </tr>
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
+                        <TableRowCell
+                            key={data.id}
+                            data={data}
+                            columns={columns}
+                            isUnClickable
+                            isSelected={selectedRows.includes(data.id.toString())}
+                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                        />
                     ))}
                 </tbody>
             </table>

@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
+import CheckBox from '@/components/new_cms/common/CheckBox';
+
 interface TableRowDataType {
     id: string | number;
     link?: { data: string; link: string };
@@ -32,7 +34,7 @@ interface Props {
     className?: string;
 }
 
-const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick }: Props) => {
+const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -40,7 +42,6 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
     const onMoveUrl = (url: string) => {
         window.open(url, '_blank');
     };
-
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: data.id });
 
     const style = {
@@ -52,16 +53,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
     const variantHandler = (key: string) => {
         switch (key) {
             case 'checkbox':
-                return (
-                    <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={(e) => {
-                            e.stopPropagation();
-                            onSelect?.(data.id);
-                        }}
-                    />
-                );
+                return <CheckBox isSelected={isSelected} id={data.id} content="" onChange={() => onSelect?.(data.id)} type="checkbox" />;
             case 'payMoney':
                 return (
                     <p>
@@ -154,6 +146,7 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
             //TODO: 저장 여부 cell 기능 추가 필요 ( 외부 onClick 주입 )
             case 'isSave':
                 return <div className="cursor-pointer text-[15px] font-semibold text-[#0B50D0] underline">{data[key]}</div>;
+            // TDC Line
             case 'tdcDiscover':
                 return (
                     <div className="flex items-center justify-center gap-2">
@@ -178,34 +171,24 @@ const TableRow = ({ data, isSelected, onSelect, columns, className, redirectUrl,
 
     return (
         <tr onClick={handleRedirect} ref={setNodeRef} style={style}>
-            {columns.map((column) =>
-                column.key === 'checkbox' ? (
-                    <td
-                        key={column.key}
-                        className={`${column.width} ${isCenter(column.width)} h-auto items-center border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {variantHandler(column.key)}
-                    </td>
-                ) : (
-                    <td
-                        key={column.key}
-                        onClick={(e) => {
-                            if (onClick) {
-                                e.stopPropagation();
-                                onClick(data.id, column.key);
-                            }
-                        }}
-                        className={`${column.width} ${isCenter(column.width)} ${
-                            isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
-                        } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
-                    >
-                        {variantHandler(column.key)}
-                    </td>
-                )
-            )}
+            {columns.map((column) => (
+                <td
+                    key={column.key}
+                    onClick={(e) => {
+                        if (onClick) {
+                            e.stopPropagation();
+                            onClick(data.id, column.key);
+                        }
+                    }}
+                    className={`${column.width} ${isCenter(column.width)} ${
+                        isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
+                    } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0`}
+                >
+                    {variantHandler(column.key)}
+                </td>
+            ))}
         </tr>
     );
 };
 
-export default TableRow;
+export default TableRowCell;
