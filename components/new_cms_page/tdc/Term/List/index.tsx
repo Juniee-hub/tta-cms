@@ -76,7 +76,7 @@ const TermList = () => {
             </Button>
             {isDetailSearchOpen && <DetailSearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />}
             <ActionSection selectedRows={selectedRows} />
-            <TableSection totalCount={10} selectedRows={selectedRows} handleRowSelect={handleRowSelect} />
+            <TableSection totalCount={10} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );

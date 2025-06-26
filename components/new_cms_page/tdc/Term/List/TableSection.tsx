@@ -135,19 +135,27 @@ const columns = [
 interface Props {
     totalCount: number;
     selectedRows: string[];
+    setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
 }
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect }: Props) => {
+const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const allRowIds = mockData.map((data) => data.id);
 
     const handleSelectAll = () => {
         const allRowIdsString = allRowIds.map((id) => id.toString());
-        allRowIdsString.map((id) => handleRowSelect(id));
-        setIsAllSelected((prev) => !prev);
-    };
 
+        if (isAllSelected) {
+            setSelectedRows([]);
+            setIsAllSelected(false);
+            return;
+        }
+
+        setSelectedRows(allRowIdsString);
+        setIsAllSelected(true);
+        return;
+    };
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
