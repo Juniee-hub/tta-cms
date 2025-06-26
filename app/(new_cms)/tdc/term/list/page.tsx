@@ -1,5 +1,7 @@
+import TermList from '@/components/new_cms_page/tdc/Term/List';
+
 const Page = () => {
-    return <div>Term List</div>;
+    return <TermList />;
 };
 
 export default Page;

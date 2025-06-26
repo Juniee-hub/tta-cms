@@ -2,6 +2,7 @@ import { SearchType } from '.';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { TERM } from '@/lib/data/tdc/dropdown';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
     searchState: SearchType;
@@ -29,9 +30,9 @@ const SearchSection = ({ searchState, onSearchChange, onStartDateChange, onEndDa
                     value={searchState.searchValue}
                     onChange={(e) => onSearchChange('searchValue', e.target.value)}
                 />
-                <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
+                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                     검색
-                </button>
+                </Button>
             </div>
         </section>
     );
