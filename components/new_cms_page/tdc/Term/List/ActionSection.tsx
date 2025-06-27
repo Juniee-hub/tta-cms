@@ -3,9 +3,10 @@ import { ButtonVariantType } from '@/lib/buttonClass';
 
 interface Props {
     selectedRows: string[];
+    setIsComparisonModalOpen?: (isOpen: boolean) => void;
 }
 
-const ActionSection = ({ selectedRows }: Props) => {
+const ActionSection = ({ selectedRows, setIsComparisonModalOpen }: Props) => {
     const onConfirm = (message: string) => {
         const confirm = window.confirm(message);
 
@@ -23,8 +24,9 @@ const ActionSection = ({ selectedRows }: Props) => {
             variant: 'blue',
             onClick: () => {
                 if (selectedRows.length === 2) {
-                    // 비교 팝업 완료시 비교 기능 추가
+                    setIsComparisonModalOpen?.(true);
                 }
+                return;
             },
         },
         {
@@ -59,7 +61,7 @@ const ActionSection = ({ selectedRows }: Props) => {
     return (
         <section className="flex gap-3">
             {actions.map((action) => (
-                <Button width="w-[120px]" variant={action.variant as ButtonVariantType} fontWeight="bold" onClick={action.onClick}>
+                <Button key={action.label} width="w-[120px]" variant={action.variant as ButtonVariantType} fontWeight="bold" onClick={action.onClick}>
                     {action.label}
                 </Button>
             ))}
