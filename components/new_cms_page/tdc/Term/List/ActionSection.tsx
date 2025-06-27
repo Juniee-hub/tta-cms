@@ -41,7 +41,10 @@ const ActionSection = ({ selectedRows, setIsComparisonModalOpen, setIsHistoryMod
             label: '이력조회',
             variant: 'blue',
             onClick: () => {
-                setIsHistoryModalOpen?.(true);
+                if (selectedRows.length === 1) {
+                    setIsHistoryModalOpen?.(true);
+                }
+                return;
             },
         },
         {

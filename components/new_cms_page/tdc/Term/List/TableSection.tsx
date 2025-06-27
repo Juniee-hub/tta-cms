@@ -2,10 +2,12 @@ import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
 import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import TermInfoModalContent from './TermInfoModalContent';
+import { TDC } from '@/constants/routes';
 
 const mockData = [
     {
@@ -171,9 +173,9 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     <Button leftIcon={<NewCmsIconDownload isSelectDownload />} width="w-[148px]" fontWeight="bold">
                         선택 다운로드
                     </Button>
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold">
+                    <LinkButton leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold" href={TDC.TERM.LIST_FILE_UPLOAD}>
                         엑셀 업로드
-                    </Button>
+                    </LinkButton>
                 </div>
             </div>
             <table className="w-full table-fixed">
