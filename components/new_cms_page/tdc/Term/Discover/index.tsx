@@ -6,7 +6,7 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { THREE_GPP } from '@/constants/routes';
+import { TDC } from '@/constants/routes';
 
 export interface SearchType {
     state: string;
@@ -44,7 +44,7 @@ const TermDiscover = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.NEWS_NOTICE.NEWS}?page=${pageNumber}`);
+        router.push(`${TDC.TERM.DISCOVER}?page=${pageNumber}`);
     };
 
     return (

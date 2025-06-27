@@ -9,7 +9,7 @@ import ActionSection from './ActionSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import Button from '@/components/ui/new-cms/Button';
-import { THREE_GPP } from '@/constants/routes';
+import { TDC } from '@/constants/routes';
 import { ChevronDownIcon } from '@radix-ui/react-icons';
 import TermComparisonModalContent from './TermComparisonModalContent';
 import TermHistoryModalContent from './TermHistoryModalContent';
@@ -67,7 +67,7 @@ const TermList = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.NEWS_NOTICE.NEWS}?page=${pageNumber}`);
+        router.push(`${TDC.TERM.LIST}?page=${pageNumber}`);
     };
 
     return (
