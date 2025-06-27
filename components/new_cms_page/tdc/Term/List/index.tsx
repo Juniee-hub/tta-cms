@@ -12,6 +12,7 @@ import Button from '@/components/ui/new-cms/Button';
 import { THREE_GPP } from '@/constants/routes';
 import { ChevronDownIcon } from '@radix-ui/react-icons';
 import TermComparisonModalContent from './TermComparisonModalContent';
+import TermHistoryModalContent from './TermHistoryModalContent';
 
 export interface SearchType {
     sort: string;
@@ -37,6 +38,7 @@ const TermList = () => {
     const [endDate, setEndDate] = useState<Date | null>(null);
     const [isDetailSearchOpen, setIsDetailSearchOpen] = useState(false);
     const [isComparisonModal, setIsComparisonModal] = useState(false);
+    const [isHistoryModal, setIsHistoryModal] = useState(false);
 
     const handleDetailSearchClick = () => {
         setIsDetailSearchOpen((prev) => !prev); // 상태 토글
@@ -77,10 +79,11 @@ const TermList = () => {
                 <ChevronDownIcon className={`${isDetailSearchOpen ? 'rotate-180' : ''} ml-2 size-5 text-black transition-transform duration-150`} />
             </Button>
             {isDetailSearchOpen && <DetailSearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />}
-            <ActionSection selectedRows={selectedRows} setIsComparisonModalOpen={setIsComparisonModal} />
+            <ActionSection selectedRows={selectedRows} setIsComparisonModalOpen={setIsComparisonModal} setIsHistoryModalOpen={setIsHistoryModal} />
             <TableSection totalCount={10} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
             {isComparisonModal && <TermComparisonModalContent isOpen={isComparisonModal} onClose={() => setIsComparisonModal(false)} />}
+            {isHistoryModal && <TermHistoryModalContent isOpen={isHistoryModal} onClose={() => setIsHistoryModal(false)} />}
         </>
     );
 };

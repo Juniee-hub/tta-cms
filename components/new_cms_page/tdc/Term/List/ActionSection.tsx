@@ -4,9 +4,10 @@ import { ButtonVariantType } from '@/lib/buttonClass';
 interface Props {
     selectedRows: string[];
     setIsComparisonModalOpen?: (isOpen: boolean) => void;
+    setIsHistoryModalOpen?: (isOpen: boolean) => void;
 }
 
-const ActionSection = ({ selectedRows, setIsComparisonModalOpen }: Props) => {
+const ActionSection = ({ selectedRows, setIsComparisonModalOpen, setIsHistoryModalOpen }: Props) => {
     const onConfirm = (message: string) => {
         const confirm = window.confirm(message);
 
@@ -40,7 +41,7 @@ const ActionSection = ({ selectedRows, setIsComparisonModalOpen }: Props) => {
             label: '이력조회',
             variant: 'blue',
             onClick: () => {
-                // 이력조회 팝업 완료시 이력조회 기능 추가
+                setIsHistoryModalOpen?.(true);
             },
         },
         {
