@@ -53,6 +53,26 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
         return;
     };
 
+    const onConfirm = (message: string) => {
+        const confirm = window.confirm(message);
+
+        if (confirm) {
+            return;
+        }
+
+        return;
+    };
+
+    const onCellClick = (id?: string | number, key?: string) => {
+        if (key === 'discover') {
+            onConfirm('용어를 제안 상태로 변경하시겠습니까?');
+        }
+
+        if (key === 'delete') {
+            onConfirm('용어를 삭제 상태로 변경하시겠습니까?');
+        }
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -94,6 +114,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                             data={data}
                             columns={columns}
                             isUnClickable
+                            onClick={onCellClick}
                             isSelected={selectedRows.includes(data.id.toString())}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                         />

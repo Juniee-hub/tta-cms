@@ -151,10 +151,10 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             case 'tdcDiscover':
                 return (
                     <div className="flex items-center justify-center gap-2">
-                        <Button width="w-[66px]" fontWeight="bold" variant="navy">
+                        <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={() => onClick?.(data.id, 'discover')}>
                             발굴
                         </Button>
-                        <Button width="w-[66px]" fontWeight="bold" variant="red">
+                        <Button width="w-[66px]" fontWeight="bold" variant="red" onClick={() => onClick?.(data.id, 'delete')}>
                             삭제
                         </Button>
                     </div>
