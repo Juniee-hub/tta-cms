@@ -203,9 +203,9 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                             key={data.id}
                             data={data}
                             columns={columns}
-                            isUnClickable
                             isSelected={selectedRows.includes(data.id.toString())}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            redirectUrl={`${TDC.TERM.LIST}/${data.id}`}
                         />
                     ))}
                 </tbody>

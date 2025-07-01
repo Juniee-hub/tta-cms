@@ -176,7 +176,12 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                 <td
                     key={column.key}
                     onClick={(e) => {
+                        if (column.key === 'checkbox') {
+                            e.stopPropagation();
+                            return;
+                        }
                         if (column.onClick) {
+                            e.stopPropagation();
                             column.onClick();
                             return;
                         }

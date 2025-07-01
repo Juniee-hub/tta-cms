@@ -103,6 +103,7 @@ export const THREE_GPP = {
 export const TDC = {
     TERM: {
         LIST: `${BASE_PATH.TDC}/term/list`,
+        LIST_CREATE: `${BASE_PATH.TDC}/term/list/create`,
         LIST_FILE_UPLOAD: `${BASE_PATH.TDC}/term/list/file-upload`,
         WRITE: `${BASE_PATH.TDC}/term/write`,
         DISCOVER: `${BASE_PATH.TDC}/term/discover`,
