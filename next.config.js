@@ -30,10 +30,7 @@ const nextConfig = {
                 pathname: '/api/v1/portal/cms/banners/file/**',
             },
         ],
-        domains: [
-            '211.253.241.175',
-            'img.youtube.com'
-        ],
+        domains: ['211.253.241.175', 'img.youtube.com'],
     },
 };
 

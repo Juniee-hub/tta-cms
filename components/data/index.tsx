@@ -1,3 +1,5 @@
+import { FFW, THREE_GPP } from '@/constants/routes';
+
 export const menuData = [
     {
         label: '홈 (대시보드)',
@@ -184,11 +186,132 @@ export const menuData = [
             },
         ],
     },
-    { label: '표준화위원회', href: '/error' },
+    {
+        label: 'ICT 표준화 포럼',
+        submenu: [
+            {
+                label: 'ICT 표준화 포럼 관리',
+                subSubmenu: [
+                    { label: '포럼소식', href: FFW.FORUM.NEWS },
+                    { label: '포럼관리', href: FFW.FORUM.BOARD },
+                ],
+            },
+            {
+                label: '게시판 관리',
+                subSubmenu: [
+                    { label: '공지사항', href: FFW.BOARD.NOTICE },
+                    { label: '자료실', href: FFW.BOARD.LIBRARY },
+                    { label: 'FAQ', href: FFW.BOARD.FAQ },
+                ],
+            },
+            {
+                label: '회의일정(국내)',
+                href: FFW.MEETING,
+            },
+            {
+                label: '기술분야 관리',
+                href: FFW.TECH_FIELD,
+            },
+            {
+                label: '관리자 관리',
+                href: FFW.ADMIN_MANAGEMENT,
+            },
+        ],
+    },
     { label: '사업참가자', href: '/error' },
-    { label: 'ICT 표준화 포럼', href: '/error' },
-    { label: '국제표준전문가', href: '/error' },
-    { label: 'ISO/IEC/JTC1', href: '/error' },
-    { label: '3GPP', href: '/error' },
+    {
+        label: '3GPP',
+        submenu: [
+            {
+                label: '3GPP 회원 관리',
+                sub2Submenu: [
+                    { label: '운영자 관리', href: THREE_GPP.MEMBER.OPERATOR },
+                    { label: '회원 관리', href: THREE_GPP.MEMBER.LIST },
+                    { label: '회원승인 관리', href: THREE_GPP.MEMBER.APPROVAL },
+                    { label: '소속기관변경 관리', href: THREE_GPP.MEMBER.AFFILIATION_CHANGE },
+                ],
+            },
+            {
+                label: '컨텐츠 관리',
+                sub2Submenu: [
+                    { label: '메인 컨텐츠 관리', href: THREE_GPP.CONTENTS.MAIN_CONTENT },
+                    { label: '메인 배너 관리', href: THREE_GPP.CONTENTS.MAIN_BANNER },
+                ],
+            },
+            {
+                label: 'About 3GPP',
+                sub2Submenu: [
+                    { label: 'Introduction', href: THREE_GPP.ABOUT.INTRODUCTION },
+                    { label: 'Specification', href: THREE_GPP.ABOUT.SPECIFICATION },
+                    { label: 'Working Procedure', href: THREE_GPP.ABOUT.WORKING_PROCEDURE },
+                ],
+            },
+            {
+                label: '3GPP Members',
+                sub2Submenu: [
+                    { label: '3GPP IM of TTA', href: THREE_GPP.MEMBERS.IM_TTA },
+                    { label: 'How to join', href: THREE_GPP.MEMBERS.JOIN },
+                ],
+            },
+            {
+                label: 'TTA FFG',
+                sub2Submenu: [
+                    { label: '위원관리', href: THREE_GPP.FFG.COMMITTEE_MEMBER_MANAGEMENT },
+                    { label: '재정분담특별회의', href: THREE_GPP.FFG.SPECIAL_BUDGET_MEETING },
+                    { label: '분담금 운영관리', href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT },
+                    { label: 'TTA FFG 위원명단', href: THREE_GPP.FFG.COMMITTEE_MEMBERS },
+                    { label: 'TTA FFG 회의일정', href: THREE_GPP.FFG.COMMITTEE_MEETING },
+                    { label: '메일 전송', href: THREE_GPP.FFG.SEND_EMAIL },
+                ],
+            },
+            {
+                label: 'Technologies',
+                sub2Submenu: [
+                    { label: 'Overview', href: THREE_GPP.TECHNOLOGIES.OVERVIEW },
+                    { label: 'Release Timeline', href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE },
+                    { label: 'Release Category', href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY },
+                    { label: 'Release Management', href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT },
+                    { label: 'Ongoing Projects', href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS },
+                ],
+            },
+            {
+                label: 'News / Notice',
+                sub2Submenu: [
+                    { label: '3GPP Meetings', href: THREE_GPP.NEWS_NOTICE.MEETINGS },
+                    { label: '3GPP News', href: THREE_GPP.NEWS_NOTICE.NEWS },
+                ],
+            },
+            {
+                label: 'Archive',
+                sub2Submenu: [
+                    { label: 'White Papers', href: THREE_GPP.ARCHIVE.WHITE_PAPERS },
+                    { label: '5G Simulators', href: THREE_GPP.ARCHIVE.SIMULATORS },
+                    { label: '자료실', href: THREE_GPP.ARCHIVE.LIBRARY },
+                ],
+            },
+            {
+                label: '3GPP 기술문서',
+                sub2Submenu: [
+                    { label: '3GPP 기술문서', href: THREE_GPP.TECH_DOCUMENT.DOCUMENT },
+                    { label: '압축파일 등록', href: THREE_GPP.TECH_DOCUMENT.UPLOAD_ZIP },
+                    { label: 'XML파일 등록', href: THREE_GPP.TECH_DOCUMENT.UPLOAD_XML },
+                ],
+            },
+            {
+                label: '게시판 관리',
+                sub2Submenu: [
+                    { label: '공지사항', href: THREE_GPP.BOARD.NOTICE },
+                    { label: 'FAQ', href: THREE_GPP.BOARD.FAQ },
+                ],
+            },
+            {
+                label: 'TDOC Search 키워드',
+                href: THREE_GPP.TDOC_SEARCH_KEYWORD,
+            },
+        ],
+    },
     { label: '용어사전', href: '/error' },
+    { label: 'ISO/IEC/JTC1', href: '/error' },
+    { label: '국제표준전문가', href: '/error' },
+    { label: '표준화위원회', href: '/error' },
 ];

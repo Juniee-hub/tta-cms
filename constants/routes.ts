@@ -1,0 +1,112 @@
+// ICT 표준화 포럼
+const BASE_PATH = {
+    FFW: '/ffw',
+    THREE_GPP: '/3gpp',
+    TDC: '/tdc',
+} as const;
+
+export const FFW = {
+    FORUM: {
+        NEWS: `${BASE_PATH.FFW}/forum/news`,
+        NEWS_CREATE: `${BASE_PATH.FFW}/forum/news/create`,
+        BOARD: `${BASE_PATH.FFW}/forum/board`,
+        BOARD_CREATE: `${BASE_PATH.FFW}/forum/board/create`,
+    },
+    BOARD: {
+        NOTICE: `${BASE_PATH.FFW}/board/notice`,
+        NOTICE_CREATE: `${BASE_PATH.FFW}/board/notice/create`,
+        LIBRARY: `${BASE_PATH.FFW}/board/library`,
+        LIBRARY_CREATE: `${BASE_PATH.FFW}/board/library/create`,
+        FAQ: `${BASE_PATH.FFW}/board/faq`,
+        FAQ_CREATE: `${BASE_PATH.FFW}/board/faq/create`,
+    },
+    MEETING: {
+        DEFAULT: `${BASE_PATH.FFW}/meeting`,
+        CREATE: `${BASE_PATH.FFW}/meeting/create`,
+    },
+    TECH_FIELD: {
+        DEFAULT: `${BASE_PATH.FFW}/tech-field`,
+        CREATE: `${BASE_PATH.FFW}/tech-field/create`,
+    },
+    ADMIN_MANAGEMENT: `${BASE_PATH.FFW}/admin-management`,
+} as const;
+
+export const THREE_GPP = {
+    MEMBER: {
+        OPERATOR: `${BASE_PATH.THREE_GPP}/member/operator`,
+        OPERATOR_CREATE: `${BASE_PATH.THREE_GPP}/member/operator/create`,
+        LIST: `${BASE_PATH.THREE_GPP}/member/list`,
+        APPROVAL: `${BASE_PATH.THREE_GPP}/member/approval`,
+        AFFILIATION_CHANGE: `${BASE_PATH.THREE_GPP}/member/affiliation-change`,
+    },
+    CONTENTS: {
+        MAIN_CONTENT: `${BASE_PATH.THREE_GPP}/contents/main-content`,
+        MAIN_CONTENT_CREATE: `${BASE_PATH.THREE_GPP}/contents/main-content/create`,
+        MAIN_BANNER: `${BASE_PATH.THREE_GPP}/contents/main-banner`,
+        MAIN_BANNER_CREATE: `${BASE_PATH.THREE_GPP}/contents/main-banner/create`,
+    },
+    ABOUT: {
+        INTRODUCTION: `${BASE_PATH.THREE_GPP}/about/introduction`,
+        SPECIFICATION: `${BASE_PATH.THREE_GPP}/about/specification`,
+        WORKING_PROCEDURE: `${BASE_PATH.THREE_GPP}/about/working-procedure`,
+    },
+    MEMBERS: {
+        IM_TTA: `${BASE_PATH.THREE_GPP}/members/im-tta`,
+        IM_TTA_CREATE: `${BASE_PATH.THREE_GPP}/members/im-tta/create`,
+        JOIN: `${BASE_PATH.THREE_GPP}/members/join`,
+    },
+    FFG: {
+        COMMITTEE_MEMBER_MANAGEMENT: `${BASE_PATH.THREE_GPP}/ffg/committee-member-management`,
+        SPECIAL_BUDGET_MEETING: `${BASE_PATH.THREE_GPP}/ffg/special-budget-meeting`,
+        CONTRIBUTION_MANAGEMENT: `${BASE_PATH.THREE_GPP}/ffg/contribution-management`,
+        COMMITTEE_MEMBERS: `${BASE_PATH.THREE_GPP}/ffg/committee-members`,
+        COMMITTEE_MEETING: `${BASE_PATH.THREE_GPP}/ffg/committee-meeting`,
+        COMMITTEE_MEETING_CREATE: `${BASE_PATH.THREE_GPP}/ffg/committee-meeting/create`,
+        SEND_EMAIL: `${BASE_PATH.THREE_GPP}/ffg/send-email`,
+        SEND_EMAIL_CREATE: `${BASE_PATH.THREE_GPP}/ffg/send-email/create`,
+    },
+    // 기획 변경으로 인한 개발 후순위 추후 디자인 변경되면 technologies 구현 예정
+    TECHNOLOGIES: {
+        OVERVIEW: `${BASE_PATH.THREE_GPP}/technologies/overview`,
+        RELEASE_TIMELINE: `${BASE_PATH.THREE_GPP}/technologies/release-timeline`,
+        RELEASE_CATEGORY: `${BASE_PATH.THREE_GPP}/technologies/release-category`,
+        RELEASE_MANAGEMENT: `${BASE_PATH.THREE_GPP}/technologies/release-management`,
+        ONGOING_PROJECTS: `${BASE_PATH.THREE_GPP}/technologies/ongoing-project`,
+    },
+    NEWS_NOTICE: {
+        MEETINGS: `${BASE_PATH.THREE_GPP}/news-notice/meetings`,
+        NEWS: `${BASE_PATH.THREE_GPP}/news-notice/news`,
+        NEWS_CREATE: `${BASE_PATH.THREE_GPP}/news-notice/news/create`,
+    },
+    ARCHIVE: {
+        WHITE_PAPERS: `${BASE_PATH.THREE_GPP}/archive/white-papers`,
+        WHITE_PAPERS_CREATE: `${BASE_PATH.THREE_GPP}/archive/white-papers/create`,
+        SIMULATORS: `${BASE_PATH.THREE_GPP}/archive/simulators`,
+        LIBRARY: `${BASE_PATH.THREE_GPP}/archive/library`,
+        LIBRARY_CREATE: `${BASE_PATH.THREE_GPP}/archive/library/create`,
+    },
+    TECH_DOCUMENT: {
+        DOCUMENT: `${BASE_PATH.THREE_GPP}/tech-document/document`,
+        DOCUMENT_CREATE: `${BASE_PATH.THREE_GPP}/tech-document/document/create`,
+        UPLOAD_ZIP: `${BASE_PATH.THREE_GPP}/tech-document/upload-zip`,
+        UPLOAD_XML: `${BASE_PATH.THREE_GPP}/tech-document/upload-xml`,
+    },
+    BOARD: {
+        NOTICE: `${BASE_PATH.THREE_GPP}/board/notice`,
+        NOTICE_CREATE: `${BASE_PATH.THREE_GPP}/board/notice/create`,
+        FAQ: `${BASE_PATH.THREE_GPP}/board/faq`,
+        FAQ_CREATE: `${BASE_PATH.THREE_GPP}/board/faq/create`,
+    },
+    TDOC_SEARCH_KEYWORD: `${BASE_PATH.THREE_GPP}/tdoc-search-keyword`,
+} as const;
+
+export const TDC = {
+    TERM: {
+        LIST: `${BASE_PATH.TDC}/term/list`,
+        LIST_CREATE: `${BASE_PATH.TDC}/term/list/create`,
+        LIST_FILE_UPLOAD: `${BASE_PATH.TDC}/term/list/file-upload`,
+        WRITE: `${BASE_PATH.TDC}/term/write`,
+        DISCOVER: `${BASE_PATH.TDC}/term/discover`,
+        EXTRACT: `${BASE_PATH.TDC}/term/extract`,
+    },
+};

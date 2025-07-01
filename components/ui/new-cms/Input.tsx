@@ -1,0 +1,30 @@
+import { cn } from '@/lib/utils';
+
+interface Props {
+    name: string;
+    placeholder?: string;
+    value?: string;
+    className?: string;
+    disabled?: boolean;
+    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+const Input = ({ name, placeholder, value, className, disabled, onChange }: Props) => {
+    return (
+        <input
+            type="text"
+            name={name}
+            placeholder={placeholder}
+            className={cn(
+                'flex w-full items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 py-[10.5px] text-[15px] font-medium text-[#1E2124] focus:outline-none focus:ring-0',
+                disabled && 'bg-[#F4F5F6] text-[#6D7882]',
+                className
+            )}
+            value={value}
+            disabled={disabled}
+            onChange={onChange}
+        />
+    );
+};
+
+export default Input;

@@ -1,0 +1,79 @@
+import NewCmsIconZip from '@/components/icon/new_cms/icon-zip';
+import NewCmsIconXml from '@/components/icon/new_cms/icon-xml';
+import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
+import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import Button from '@/components/ui/new-cms/Button';
+import { THREE_GPP } from '@/constants/routes';
+
+const baseData = {
+    id: '00',
+    documentNumber: 'C1-241853',
+    techDocumentCode: 'Contribution',
+    techDocumentDetailCode: 'CR',
+    techDocumentNumber: '24.501',
+    techDocumentVersion: '18.5.0',
+    title: 'Clarifications on Network slice replacement',
+    author: 'ZTE',
+    publishDate: '2025.06.01',
+    registerDate: '2025.06.01',
+};
+
+const mockData = Array.from({ length: 10 }, (_, i) => ({
+    ...baseData,
+    id: '0' + i,
+}));
+
+const columns = [
+    { key: 'id', label: 'No.', width: 'w-[60px]' },
+    { key: 'documentNumber', label: '문헌번호', width: 'w-[140px]' },
+    { key: 'techDocumentCode', label: '기술문헌 종류코드', width: 'w-[120px]' },
+    { key: 'techDocumentDetailCode', label: '기술문헌\n하위 종류코드', width: 'w-[120px]' },
+    { key: 'techDocumentNumber', label: '기술문헌 번호', width: 'w-[140px]' },
+    { key: 'techDocumentVersion', label: '버전명', width: 'w-[120px]' },
+    { key: 'title', label: '문헌명', width: 'w-full' },
+    { key: 'author', label: '출처/저자', width: 'w-[120px]' },
+    { key: 'publishDate', label: '발행일', width: 'w-[140px]' },
+    { key: 'registerDate', label: '등록일', width: 'w-[140px]' },
+];
+
+interface Props {
+    totalCount: number;
+}
+
+const TableSection = ({ totalCount }: Props) => {
+    return (
+        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+            <div className="flex items-end justify-between self-stretch text-[15px]">
+                <h3 className="font-medium text-[#6D7882]">
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                </h3>
+                <div className="flex gap-[10px]">
+                    <Button leftIcon={<NewCmsIconZip />} width="w-[140px]" fontWeight="bold">
+                        압축파일 등록
+                    </Button>
+                    <Button leftIcon={<NewCmsIconXml />} width="w-[140px]" fontWeight="bold">
+                        XML 파일 등록
+                    </Button>
+                </div>
+            </div>
+            <table className="w-full table-fixed">
+                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <tr>
+                        {columns.map((column) => (
+                            <TableHeaderCell key={column.key} width={column.width}>
+                                {column.label}
+                            </TableHeaderCell>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {mockData.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.TECH_DOCUMENT.DOCUMENT}/${data.id}`} />
+                    ))}
+                </tbody>
+            </table>
+        </section>
+    );
+};
+
+export default TableSection;
