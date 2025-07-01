@@ -14,6 +14,11 @@ const fileOrImageSchema = z.union([fileInstanceSchema, imageApiSchema]);
 export const CreateNoticeRequestSchema = z.object({
     title: z.string().min(1, '제목은 필수입니다'),
     showFlag: z.string().min(1, '활성 플래그는 필수입니다'),
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
     content: z
         .string()
         .refine((val) => val.length > 0, {
@@ -28,6 +33,11 @@ export const UpdateNoticeRequestSchema = z.object({
     boardId: z.number().int().positive('팝업 ID는 양의 정수여야 합니다'),
     title: z.string().min(1, '제목은 필수입니다'),
     showFlag: z.string().min(1, '활성 플래그는 필수입니다'),
+    pinnedFlag: z
+        .enum(['Y', 'N'], {
+            required_error: '상단고정 여부를 선택해주세요',
+        })
+        .describe('상단고정 여부'),
     content: z
         .string()
         .refine((val) => val.length > 0, {

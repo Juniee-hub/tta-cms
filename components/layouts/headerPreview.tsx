@@ -20,7 +20,7 @@ const HeaderPreview = ({ menuItems, bgColor, className }: HeaderProps) => {
         <header>
             <div className="w-full border-b border-[#CDD1D5] bg-white py-[14px] text-black">
                 <div className="flex h-full items-center justify-between">
-                    <img src="/assets/images/header-logo.svg" alt="header logo" className="h-[48px] w-[99px]" />
+                    <img src="/cms/assets/images/header-logo.svg" alt="header logo" className="h-[48px] w-[99px]" />
                     <ul className="flex gap-5">
                         <li className="flex items-center gap-1">
                             <svg className="text-gray-600" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

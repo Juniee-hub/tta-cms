@@ -50,7 +50,10 @@ export const PreviewModal = ({ isOpen, onClose, content }: PreviewModalProps) =>
                   ? 'bg-blue-600 text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
               }`}
-              onClick={() => setSelectedDevice(device)}
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedDevice(device);
+              }}
             >
               {device.name} ({device.width}px)
             </button>

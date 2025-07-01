@@ -138,6 +138,8 @@ const MainBannerListTable = () => {
                 const blobFile = URL.createObjectURL(response);
                 setImagePreview(blobFile);
                 setFile(refine_response.imageUrl);
+                const file = new File([response], refine_response.imageUrl, { type: response.type });
+                setValue('file', file);
             }
     
         } catch (error) {

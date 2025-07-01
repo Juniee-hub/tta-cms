@@ -129,6 +129,15 @@ import {
 } from '@/types/parameters';
 
 import { useApi } from './apiService';
+interface BlobResponse {
+    blob: Blob;
+    fileName: string;
+}
+interface PDFResponse {
+    data: Blob;
+    headers: Headers | any;
+    filename: string;
+}
 
 interface CsvResponse {
     blob: Blob;
@@ -136,7 +145,16 @@ interface CsvResponse {
 }
 
 export const useApiPortals = () => {
-    const { postData, getData, getCSVData, getImageFile, getPdfFile } = useApi();
+    const { postData, getData, getCSVData, getImageFile, getPdfFile, getBlobFile } = useApi();
+
+    const getDownloadCommonFile = async (type: string, id: number): Promise<BlobResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${id}`;
+        return getBlobFile<BlobResponse>(url);
+    };
+    const getPDFViewerCommonFile = async (type: string, id: number, onProgress: (progress: number) => void, signal?: AbortSignal): Promise<PDFResponse> => {
+        const url = `/api/v1/cms/files/download/${type}/${id}`;
+        return getPdfFile<PDFResponse>(url, undefined, onProgress, signal);
+    };
 
     //get-roadmaps
     const postRoadmaps = async (request: RoadmapsRequest, page = 0, size = 20): Promise<RoadmapsResponse> => {
@@ -762,5 +780,7 @@ export const useApiPortals = () => {
         postUpdateCode,
         postUpdateCodeDisplayOrder,
         postDeleteCode,
+        getDownloadCommonFile,
+        getPDFViewerCommonFile
     };
 };

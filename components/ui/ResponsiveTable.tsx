@@ -44,8 +44,7 @@ export const ResponsiveTable: FC<ResponsiveTableProps> = ({ columns, data, horiz
     };
 
     return (
-        <>
-            <div className="min-x my-padding/6 hidden w-full lg:block">
+        <div className="min-x my-padding/6 hidden w-full lg:block overflow-x-auto">
                 <table className={`w-full ${horizontalClassName} !border-b !border-t  border-[#DDE7EE]`}>
                     <thead>
                         <tr className="">
@@ -69,6 +68,5 @@ export const ResponsiveTable: FC<ResponsiveTableProps> = ({ columns, data, horiz
                     </tbody>
                 </table>
             </div>
-        </>
     );
 };

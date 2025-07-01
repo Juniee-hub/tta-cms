@@ -1110,7 +1110,7 @@ const ComponentsTab2 = () => {
                                     <div className="flex flex-col items-center justify-center gap-2 border-r border-t p-4">
                                         {model.name}
                                         {/* <div className="mb-4">
-                                            <Image src="/assets/images/block1.png" alt="Block Model" width={24} height={24} />
+                                            <Image src="/cms/assets/images/block1.png" alt="Block Model" width={24} height={24} />
                                         </div> */}
                                     </div>
                                 ))}

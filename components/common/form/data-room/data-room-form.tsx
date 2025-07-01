@@ -171,6 +171,21 @@ const DataRoomForm = ({
                                         count={!readOnly}
                                     />
 
+                                    <FormField.Radio
+                                        label="상단고정"
+                                        name="pinnedFlag"
+                                        value={formData.pinnedFlag || 'N'}
+                                        options={[
+                                            { label: '고정', value: 'Y' },
+                                            { label: '미고정', value: 'N' },
+                                        ]}
+                                        onChange={(value) => {
+                                            setValue('pinnedFlag', value);
+                                            setFormData({ ...formData, pinnedFlag: value });
+                                        }}
+                                        required={true}
+                                    />
+
                                     {showPotShowFlag && (
                                         <FormField.Radio
                                             label="표출 여부"
@@ -212,6 +227,7 @@ const DataRoomForm = ({
                                         error={errors.files?.message}
                                         required={siteCodeId === 2 || !readOnly}
                                         readOnly={readOnly}
+                                        _type='board'
                                     />
 
                                     {siteCodeId === 4 && (
@@ -224,6 +240,7 @@ const DataRoomForm = ({
                                             setActiveDeleteFile={setActiveDeleteFile}
                                             handleSetFileDeleteIds={handleSetFileDeleteIds}
                                             // required={!ForOnlyPotShowFlag}
+                                            
                                         />
                                     )}
 

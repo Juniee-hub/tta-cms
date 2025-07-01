@@ -81,6 +81,7 @@ import {
     PublicationCategoryRequest,
     UserCreateRequest,
     GetUserNotTTAStaffRequest,
+    UpdateContent2Request,
 } from '@/types/parameters';
 import {
     Answer,
@@ -151,8 +152,11 @@ import {
     PublicationCategory,
     UserNotTTAStaffInfo,
     GetUserNotTTAStaffInfosResponse,
+    GetContentsRequest,
+    GetContentsResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
+import { GetContentResponse } from '@/types/advisorySystem/types';
 
 interface CSVResponse {
     blob: Blob;
@@ -329,6 +333,42 @@ export const useApiPortals = () => {
     const postContentDetail = async (data: GetContentRequest): Promise<ContentDetail> => {
         return postData<ContentDetail>('/api/v1/portal/cms/contents/get-content', data);
     };
+
+    /*
+    게시판 목록 조회 : /api/v1/portal/cms/contents/board/get-contents                       
+    게시판 상세 조회 : /api/v1/portal/cms/contents/board/get-content                        
+    게시판 신규 등록 : /api/v1/portal/cms/contents/board/create-content                     
+    게시판 수정 :      /api/v1/portal/cms/contents/board/update-content                    
+    게시판 삭제 :      /api/v1/portal/cms/contents/board/delete-content     
+    */
+   const postGetContents = async (data: GetContentsRequest): Promise<GetContentsResponse> => {
+    const url = `/api/v1/portal/cms/contents/board/get-contents?page=${data.page}&size=${data.size}`;
+    return postData<GetContentsResponse>(url, {contentType:data.contentType});
+   };
+
+   const getContent = async (data: {contentId:number}): Promise<GetContentResponse> => {
+    const url = `/api/v1/portal/cms/contents/board/get-content`;
+    return postData<GetContentResponse>(url, data);
+   };
+
+   const deleteContent = async (data: {contentId:number}): Promise<any> => {
+    const url = `/api/v1/portal/cms/contents/board/delete-content`;
+    return postData<any>(url, data);
+   };
+
+//    /api/v1/portal/cms/contents/board/update-content
+
+   const updateContent = async (data: UpdateContent2Request): Promise<any> => {
+    const url = `/api/v1/portal/cms/contents/board/update-content`;
+    return postData<any>(url, {
+        contentType: data.contentType,
+        content: data.content,
+        contentId: data.contentId,
+        contentName: data.contentTypeName
+    });
+   };
+
+
 
     //postGetContentCodes
     const postGetContentCodes = async (): Promise<ContentCode[]> => {
@@ -721,6 +761,11 @@ export const useApiPortals = () => {
         return postData<CMSMenuAuthItem[]>('/api/v1/cms/menus/auth/get-cms-menus', params);
     };
 
+    // /api/v1/cms/menus/auth/get-family-sites
+    const postGetFamilySites = async (params: {}): Promise<CMSMenuAuthItem[]> => {
+        return postData<CMSMenuAuthItem[]>('/api/v1/cms/menus/auth/get-family-sites', params);
+    };
+
     const postCreateMenuAuth = async (params: CreateMenuAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/create-menu', params);
     };
@@ -1008,5 +1053,10 @@ export const useApiPortals = () => {
         postDeleteCode,
         postUpdateCodeDisplayOrder,
         postRefreshToken,
+        postGetContents,
+        getContent,
+        deleteContent,
+        postGetFamilySites,
+        updateContent
     };
 };

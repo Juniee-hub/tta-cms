@@ -60,6 +60,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         processStatus: null,
         secretFlag: 'N' as 'Y' | 'N',
         potShowFlag: 'Y' as 'Y' | 'N',
+        pinnedFlag: 'N' as 'Y' | 'N',
         files: [],
         startDate: '',
         endDate: '',
@@ -160,6 +161,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
             setValue('title', response.title);
             setValue('potShowFlag', response.potShowFlag as 'Y' | 'N');
+            setValue('pinnedFlag', response.pinnedFlag as 'Y' | 'N');
             // setValue('content', response.content);
             setIsEdit(true);
             setOpenModal(true);
@@ -180,6 +182,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             content: formData.content,
             faqClass: null,
             processStatus: null,
+            pinnedFlag: formData.pinnedFlag,
             // activeFlag: 'Y',
         };
 
@@ -209,6 +212,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             processStatus: formData.processStatus,
             secretFlag: formData.secretFlag as 'Y' | 'N',
             deleteFileId: deleteFileIds,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -292,6 +296,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             }
         }
     }, (errors) => {
+       
         console.log('errors', errors);
     });
 
@@ -370,6 +375,17 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum){
+                  return row.rowNum;
+                }else{
+                  return (
+                    <div className="flex items-center justify-center">
+                      <img src={"/cms/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                    </div>
+                  )
+                }
+              },
         },
         {
             accessor: 'title',
@@ -569,6 +585,21 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 }}
                                                 required={true}
                                             />
+                                            
+                                            <FormField.Radio
+                                                label="상단고정"
+                                                name="pinnedFlag"
+                                                value={formData.pinnedFlag || 'N'}
+                                                options={[
+                                                    { label: '고정', value: 'Y' },
+                                                    { label: '미고정', value: 'N' },
+                                                ]}
+                                                onChange={(value) => {
+                                                    setValue('pinnedFlag', value);
+                                                    setFormData({ ...formData, pinnedFlag: value });
+                                                }}
+                                                required={true}
+                                            />
 
                                             <FormField.WebEditor
                                                 label="내용"
@@ -592,6 +623,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 setActiveDeleteFile={setActiveDeleteFile}
                                                 handleSetFileDeleteIds={handleSetFileDeleteIds}
                                                 readOnly={siteCodeId !== 2}
+                                                _type='board'
                                                 // error={errors.files?.message}
                                                 // required={true}
                                             />

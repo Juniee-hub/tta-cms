@@ -481,7 +481,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
             <nav className="sidebar fixed bottom-0 top-0 z-50 w-[260px] bg-blue-900 shadow-lg transition-all duration-300 dark:bg-black">
                 <div className="flex items-center justify-between p-4">
                     <Link href="/" className="main-logo flex items-center" onClick={handleHomeClick}>
-                        <img src="/assets/logo.svg.svg" alt="logo" className="w-full" />
+                        <img src="/cms/assets/logo.svg.svg" alt="logo" className="w-full" />
                     </Link>
                     <button
                         type="button"

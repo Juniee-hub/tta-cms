@@ -457,21 +457,21 @@ const AppConsultResultManagerListTable = () => {
             title: '자문구분',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.cateList?.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
         },
         {
             accessor: 'corpStatusNm',
             title: '결과작성 (기업)',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.corpStatusList?.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
         },
         {
             accessor: 'expertStatusNm',
             title: '결과작성 (전문가)',
             width: 150,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.expertStatusList?.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
         },
         // {
         //     accessor: 'activate',
@@ -2165,14 +2165,14 @@ const AppConsultResultManagerListTable = () => {
                                                                         <ModalTitle title="담당관리자 변경 이력" />
                                                                         <>
                                                                             <div className="pt-4">
-                                                                                <h1 className="mb-6 text-center text-2xl font-medium">담당관리자 변경 이력</h1>
-                                                                                <DataTableWrapper
-                                                                                    columns={columns}
+                                                                                {/* <h1 className="mb-6 text-center text-2xl font-medium">담당관리자 변경 이력</h1> */}
+                                                                                {/* <DataTableWrapper
+                                                                                    columns={columns2}
                                                                                     data={cnsutChangeManager}
                                                                                     totalRecords={totalRecords}
                                                                                     pageSize={pageSize}
                                                                                     page={page}
-                                                                                />
+                                                                                /> */}
 
                                                                                 <DataTable<GetCnsutChangeManagerResponse>
                                                                                     className="table-hover whitespace-nowrap"

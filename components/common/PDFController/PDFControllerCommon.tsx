@@ -3,6 +3,7 @@ import { PDFViewer_Download_Button } from '@/components/common/button/form';
 import { PdfViewer } from '@/components/common/PDFViewer/PdfViewer';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { toast } from '@/hooks/use-toast';
+import { useApiPortals } from '@/services/icts';
 
 interface PDFViewerDownloaderProps {
     fileName: string | null;
@@ -15,36 +16,74 @@ const PDFViewerCommon: React.FC<PDFViewerDownloaderProps> = ({ fileName, fileId,
     if (!fileName) {
         return <span>-</span>; // 파일이 없을 경우 표시할 텍스트
     }
-    const { getPDFViewerCommonFile, getDownloadCommonFile } = useApiAdvisorySystem();
+    const { getPDFViewerCommonFile, getDownloadCommonFile,getDownloadMainFile } = useApiAdvisorySystem();
+    const { getDownloadCommonFile: getDownloadCommonFilePortal, getPDFViewerCommonFile : getPDFViewerCommonFilePortal } = useApiPortals();
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const [selectedPdfId, setSelectedPdfId] = useState<number>(0);
 
+    const cnsutList = ['cnsut','compRslt','expertsRslt','comp','expert']
+    const cnsutMain = ['cnsutMain']
+    const portalList = ['pub','board']
+
     const handleDownload = async (fileId: number) => {
         try {
-            const response = await getDownloadCommonFile(type, fileId);
-
-            const blob = new Blob([response.blob], { type: 'application/octet-stream' });
-            let fileName = response.fileName;
-            console.log(response);
-            if (!fileName) {
-                toast({
-                    title: 'Download Failed',
-                    description: '파일 다운로드에 실패했습니다.',
-                    variant: "destructive",
-                });
-                return;
+            if(cnsutList.includes(type)){
+                const response = await getDownloadCommonFile(type, fileId);
+                const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+                let fileName = response.fileName;
+                console.log(response);
+                if (!fileName) {
+                    toast({
+                        title: 'Download Failed',
+                        description: '파일 다운로드에 실패했습니다.',
+                        variant: "destructive",
+                    });
+                    return;
+                }
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName; // 다운로드할 파일 이름
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }else if(portalList.includes(type)){
+                const response = await getDownloadCommonFilePortal(type, fileId);
+                const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+                let fileName = response.fileName;
+                console.log(response);
+                if (!fileName) {
+                    toast({
+                        title: 'Download Failed',
+                        description: '파일 다운로드에 실패했습니다.',
+                        variant: "destructive",
+                    });
+                    return;
+                }
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName; // 다운로드할 파일 이름
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }else if(cnsutMain.includes(type)){
+                const response = await getDownloadMainFile(fileId);
+                // const blob = new Blob([response.blob], { type: 'application/octet-stream' });
+                // let fileName = response.fileName;
+                console.log(response);
+                
             }
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName; // 다운로드할 파일 이름
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+
+
+            
         } catch (error) {
             console.log('다운로드 오류:', error);
         }
     };
+
+
+
 
 
     
@@ -63,7 +102,13 @@ const PDFViewerCommon: React.FC<PDFViewerDownloaderProps> = ({ fileName, fileId,
         progress: (progress: number) => void,
         signal?: AbortSignal
       ) => {
-        return getPDFViewerCommonFile(type, fileId, progress, signal);
+        if(cnsutList.includes(type)){
+            return getPDFViewerCommonFile(type, fileId, progress, signal);
+        }else if(cnsutMain.includes(type)){
+            // return getPDFViewerCommonFile(type, fileId, progress, signal);
+        }else if(portalList.includes(type)){
+            return getPDFViewerCommonFilePortal(type, fileId, progress, signal);
+        }
       };
 
 

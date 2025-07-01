@@ -457,6 +457,7 @@ export interface CreateNoticeRequestDTO {
     title: string;
     content: string;
     showFlag: string;
+    pinnedFlag: string;
 }
 
 export interface UpdateNoticeRequestDTO {
@@ -465,6 +466,7 @@ export interface UpdateNoticeRequestDTO {
     content: string;
     deleteFileIds: number[];
     potShowFlag: string;
+    pinnedFlag: string;
 }
 
 export interface DeleteNoticeRequestDTO {

@@ -57,6 +57,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
         startDate: '',
         endDate: '',
         potShowFlag: 'Y',
+        pinnedFlag: 'N' as 'Y' | 'N',
     };
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -168,13 +169,14 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                 // setFormData(boardDetails);
 
                 const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
-                console.log(1111, _faqClass);
-                console.log(1111, boardDetails);
+                // console.log(1111, _faqClass);
+                // console.log(1111, boardDetails);
 
                 setValue('title', boardDetails?.title || '');
                 setValue('faqClass', Number(_faqClass?.faqClassId));
                 setValue('question', boardDetails?.content || '');
                 setValue('answer', answersResponse[0]?.answer || '');
+                setValue('pinnedFlag', boardDetails?.pinnedFlag as 'Y' | 'N');
 
                 if (boardDetails && answersResponse.length > 0) {
                     setFormData({
@@ -216,6 +218,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             answer: formData.answer,
             faqClass: formData.faqClass,
             potShowFlag: formData.potShowFlag,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -241,6 +244,7 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             faqClass: formData.faqClass,
             answerId: formData.answerId,
             potShowFlag: formData.potShowFlag,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -306,6 +310,8 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                 setIsCreateModalOpen(true);
             }
         }
+    },(errors) => {
+        console.log('errors', errors);
     });
 
     const handleSearch = () => {
@@ -382,6 +388,17 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
             width: 100,
             sortable: false,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum){
+                  return row.rowNum;
+                }else{
+                  return (
+                    <div className="flex items-center justify-center">
+                      <img src={"/cms/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                    </div>
+                  )
+                }
+              },
         },
         {
             accessor: 'faqClass',
@@ -534,6 +551,22 @@ const ComponentsFaqList = ({ siteCodeId, title }: FaqListProps) => {
                                                 setFormData({ ...formData, potShowFlag: value });
                                             }}
                                             required={true}
+                                        />
+
+                                        <FormField.Radio
+                                            label="상단고정"
+                                            name="pinnedFlag"
+                                            value={formData.pinnedFlag || 'N'}
+                                            options={[
+                                                { label: '고정', value: 'Y' },
+                                                { label: '미고정', value: 'N' },
+                                            ]}
+                                            onChange={(value) => {
+                                                setValue('pinnedFlag', value);
+                                                setFormData({ ...formData, pinnedFlag: value });
+                                            }}
+                                            required={true}
+
                                         />
 
                                         <FormField.TextArea

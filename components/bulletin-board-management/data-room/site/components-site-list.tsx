@@ -74,6 +74,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         mainCate: '',
         subCate: '',
         downloadFlag: '',
+        pinnedFlag: 'N' as 'Y' | 'N',
     };
 
     // show/hide
@@ -171,6 +172,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             setFiles(response.files);
 
             setValue('title', response.title);
+            setValue('pinnedFlag', response.pinnedFlag as 'Y' | 'N');
             // setValue('content', response.content);
             
             if (response.imageFiles && response.imageFiles.length > 0) {
@@ -205,6 +207,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             faqClass: formData.faqClass,
             processStatus: formData.processStatus,
             potShowFlag: formData.potShowFlag,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -233,6 +236,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             secretFlag: 'N',
             potShowFlag: formData.potShowFlag,
             deleteFileId: deleteFileIds,
+            pinnedFlag: formData.pinnedFlag,
         };
 
         try {
@@ -305,6 +309,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const onSubmit = handleSubmit(async (data) => {
+        console.log(data, 'data');
         // updateWebEditorContent();
 
         if (isEdit) {
@@ -392,6 +397,17 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             title: '번호',
             width: 100,
             textAlign: 'center',
+            render: (row) => {
+                if(row.rowNum){
+                  return row.rowNum;
+                }else{
+                  return (
+                    <div className="flex items-center justify-center">
+                      <img src={"/cms/assets/pin.svg"} alt="loading" className="w-4 h-4" />
+                    </div>
+                  )
+                }
+              },
         },
         {
             accessor: 'title',

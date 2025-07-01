@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { AuthOptions } from 'next-auth';
+import { preFix } from '@/utils/preFix';
 
 const authOptions: AuthOptions = {
     providers: [
@@ -23,8 +24,8 @@ const authOptions: AuthOptions = {
         strategy: 'jwt', // Use JWT for session management
     },
     pages: {
-        signIn: '/auth/login', // Custom login page route
-        error: '/auth/login', // Redirect to login on errors
+        signIn: preFix+'/auth/login', // Custom login page route
+        error: preFix+'/auth/login', // Redirect to login on errors
     },
     callbacks: {
         async jwt({ token, user }: any) {

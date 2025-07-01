@@ -27,6 +27,8 @@ const defaultParams = {
     writer: '',
     department: '',
     summary: '',
+    pinnedFlag: 'N' as 'Y' | 'N',
+    htmlDirPath:''
 };
 
 const defaultFilters = {

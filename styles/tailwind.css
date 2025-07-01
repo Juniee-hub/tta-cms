@@ -888,6 +888,10 @@ img.dark-img {
     }
   }
 
+  .subpage-sub-title {
+  @apply text-heading-sm lg:text-heading-md font-semibold;
+}
+
   .notice-table {
     @apply border-t-2 border-t-[#0053a0];
     @apply border-b-2 border-b-[#0053a0];
@@ -947,6 +951,9 @@ img.dark-img {
   .modal-table {
     th {
       @apply !text-body-sm lg:!text-body-md !font-normal whitespace-break-spaces lg:whitespace-pre-line !text-white !bg-[#0053a0];
+    }
+       th:first-child {
+      @apply !w-[150px] max-w-[150px] min-w-[150px];
     }
     td {
       @apply !text-body-sm lg:!text-body-md !font-normal !px-[2rem];

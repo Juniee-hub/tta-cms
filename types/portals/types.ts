@@ -224,6 +224,39 @@ export interface ContentVersion {
     creator: string; // Name of the creator
 }
 
+export interface GetContentsRequest {
+    contentType: number;
+    page: number;
+    size: number;
+}
+
+export interface GetContent {
+    contentId: number;
+    contentName: string;
+    contentType: number;
+    contentTypeName: string;
+    createdDate: string;
+    creator: string;
+    creatorNm: string;
+    rowNum: number;
+    updatedDate: string;
+    updater: string;
+    updaterNm: string;
+}
+
+export interface GetContentsResponse {
+    content: GetContent[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
 export interface PrivacyPolicy {
     privacyPolicyId: number;
     siteCodeId: number;
@@ -267,6 +300,7 @@ export interface PublicationFile {
 }
 
 export interface Publication {
+    rowNum?: number;
     publicationId: number;
     mainSection: string;
     subSection: string;
@@ -280,6 +314,7 @@ export interface Publication {
     writer: string;
     summary: string;
     files: []; // Array of file IDs
+    htmlDirPath: string;
 }
 
 export interface PublicationsResponse {
@@ -403,6 +438,8 @@ export interface PublicationRequestDTO {
     writer: string;
     department: string;
     summary: string;
+    pinnedFlag: string;
+    htmlDirPath: string;
 }
 
 export interface PublicationUpdateRequestDTO {
@@ -415,6 +452,8 @@ export interface PublicationUpdateRequestDTO {
     department: string;
     summary: string;
     deleteFileIds: number[];
+    pinnedFlag: string;
+    htmlDirPath: string;
 }
 
 export interface PublicationDeleteRequestDTO {
@@ -527,6 +566,7 @@ export interface GetBoardResponse {
     processStatusName: string;
     secretFlag: string;
     potShowFlag: string;
+    pinnedFlag: string;
     createdDate: string;
     updatedDate: string;
     creator: string;
@@ -548,6 +588,7 @@ export interface GetBoardsResponse {
 }
 
 export interface GetBoardsItem {
+    rowNum?: number;
     boardId: number;
     title: string;
     viewCount: number;

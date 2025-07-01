@@ -1078,11 +1078,11 @@ const ConsultScheduleListTable = () => {
             textAlign: 'center',
         },
         {
-            accessor: 'summary',
-            title: '내용 요약',
+            accessor: 'title',
+            title: '자문 주제',
             width: 350,
             textAlign: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.summary}</div>,
+            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.title}</div>,
         },
         {
             accessor: 'startDate',

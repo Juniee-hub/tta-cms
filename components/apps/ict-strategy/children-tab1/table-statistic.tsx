@@ -12,9 +12,9 @@ import { format } from 'date-fns';
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable';
 import { SecondaryFormButton } from '@/components/common/button/form';
 import { TableCsvDownloader } from '../common/csv-downloader';
-interface ViewProps {
-    selectedEntry: GetPopularityEntryResponse;
-}
+import { InternationalView, TTAView } from './DetatilModal';
+
+
 
 const Tab1TableStatistic: React.FC = () => {
     const [startDate, setStartDate] = useState<Date>(new Date(new Date().setDate(new Date().getDate() - 30)));
@@ -79,6 +79,8 @@ const Tab1TableStatistic: React.FC = () => {
             });
         }
     }, [selectedEntryId]);
+
+    
 
     const columns = [
         {
@@ -215,8 +217,8 @@ const Tab1TableStatistic: React.FC = () => {
                                     <ModalTitle title="인기표준데이터 조회" />
 
                                     <div className="p-tta-krds-8 max-h-[80vh] max-w-full overflow-y-auto overflow-x-hidden">
-                                        {view === 'international' && selectedEntry && <InternationalView selectedEntry={selectedEntry} />}
-                                        {view === 'tta' && selectedEntry && <TTAView selectedEntry={selectedEntry} />}
+                                        {view === 'international' && selectedEntry && <InternationalView entryDetail={selectedEntry} />}
+                                        {view === 'tta' && selectedEntry && <TTAView entryDetail={selectedEntry} />}
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -228,275 +230,306 @@ const Tab1TableStatistic: React.FC = () => {
     );
 };
 
-const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
-    const columns = [
-        {
-            header: 'No',
-            key: 'index',
-            align: 'center',
-            type: 'index',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.index}</div>,
-        },
-        {
-            header: '사업명',
-            key: 'bgprjnm',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.bgprjnm}</div>,
-        },
-        {
-            header: '과제명',
-            key: 'sbjtnm',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.sbjtnm}</div>,
-        },
-        {
-            header: '기획연도',
-            key: 'tstart',
-            type: 'date',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.tstart ? format(new Date(row.tstart), 'yyyy-MM-dd') : '-'}</div>,
-        },
-        {
-            header: '성과유형',
-            key: 'stdgrp',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.stdgrp}</div>,
-        },
-        {
-            header: '성과채택연도',
-            key: 'aprvldt',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.aprvldt ? format(new Date(row.aprvldt), 'yyyy-MM-dd') : '-'}</div>,
-        },
-        {
-            header: '표준특허',
-            key: 'stdopat',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdopat}</div>,
-        },
-    ];
+// const InternationalView: FC<ViewProps> = ({ selectedEntry }) => {
+//     const columns = [
+//         {
+//             header: 'No',
+//             key: 'index',
+//             align: 'center',
+//             type: 'index',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.index}</div>,
+//         },
+//         {
+//             header: '사업명',
+//             key: 'bgprjnm',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.bgprjnm}</div>,
+//         },
+//         {
+//             header: '과제명',
+//             key: 'sbjtnm',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.sbjtnm}</div>,
+//         },
+//         {
+//             header: '기획연도',
+//             key: 'tstart',
+//             type: 'date',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.tstart ? format(new Date(row.tstart), 'yyyy-MM-dd') : '-'}</div>,
+//         },
+//         {
+//             header: '성과유형',
+//             key: 'stdgrp',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.stdgrp}</div>,
+//         },
+//         {
+//             header: '성과채택연도',
+//             key: 'aprvldt',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.aprvldt ? format(new Date(row.aprvldt), 'yyyy-MM-dd') : '-'}</div>,
+//         },
+//         {
+//             header: '표준특허',
+//             key: 'stdopat',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdopat}</div>,
+//         },
+//     ];
 
-    return (
-        <div className="gap-tta-krds-16 flex flex-col">
-            <div className="gap-tta-krds-8 flex flex-col">
-                {/* <h3 className="subpage-sub-title">표준 상세 정보</h3> */}
-                <table className="notice-table table-detail modal-table">
-                    <tbody>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>표준화기구</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry?.stdOrg}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>표준번호</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry?.stdNum}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>표준명</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry?.stdName}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>내용요약</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry?.stdDesc}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>표준 링크</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                <Link href={selectedEntry?.url || ''} target="_blank">
-                                    {selectedEntry?.url || '-'}
-                                </Link>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>제정연도</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry?.acceptedYear}
-                            </td>
-                        </tr>
-                        {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
-                            <tr>
-                                <th style={{ width: '200px', minWidth: '200px' }}>표준성과정보</th>
-                                <td className="max-w-[40rem]" style={{ width: 'calc(100% - 200px)', overflowX: 'auto' }}>
-                                    <ResponsiveTable
-                                        columns={columns}
-                                        data={selectedEntry.studyInfoDTO}
-                                        horizontalClassName="notice-table modal-table"
-                                        verticalClassName="notice-table table-detail modal-table"
-                                    />
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    );
-};
+//     const keywordColumns = [
+//         {header: "No", key: "index", align: "center", type: "index"},
+//         {header: "종류", key: "techDiv", align: "center"},
+//         {header: "분야", key: "modelName", align: "center"},
+//         {header: "버전", key: "version", align: "center"},
+//         {header: "표준화 대상 기술명", key: "targetTechName", align: "center"},
+//         {header: "중점 표준화 항목명", key: "focusedItemName", align: "center"},
+//       ]
 
-const TTAView: FC<ViewProps> = ({ selectedEntry }) => {
-    const columns = [
-        { header: 'No', key: 'index', align: 'center', type: 'index' },
-        { header: '사업명', key: 'bgprjnm', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.bgprjnm}</div> },
-        { header: '과제명', key: 'sbjtnm', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.sbjtnm}</div> },
-        {
-            header: '기획연도',
-            key: 'tstart',
-            type: 'date',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.tstart ? format(new Date(row.tstart), 'yyyy-MM-dd') : '-'}</div>,
-        },
-        { header: '성과유형', key: 'stdgrp', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdgrp}</div> },
-        {
-            header: '성과채택연도',
-            key: 'aprvldt',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.aprvldt ? format(new Date(row.aprvldt), 'yyyy-MM-dd') : '-'}</div>,
-        },
-        { header: '표준특허', key: 'stdopat', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdopat}</div> },
-    ];
+//     return (
+//         <div className="gap-tta-krds-16 flex flex-col">
+//             <div className="gap-tta-krds-8 flex flex-col">
+//                 {/* <h3 className="subpage-sub-title">표준 상세 정보</h3> */}
+//                 <table className="notice-table table-detail modal-table">
+//                     <tbody>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>표준화기구</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry?.stdOrg}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>표준번호</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry?.stdNum}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>표준명</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry?.stdName}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>내용요약</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry?.stdDesc}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>표준 링크</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 <Link href={selectedEntry?.url || ''} target="_blank">
+//                                     {selectedEntry?.url || '-'}
+//                                 </Link>
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>제정연도</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry?.acceptedYear}
+//                             </td>
+//                         </tr>
+//                         {selectedEntry?.keywords && selectedEntry.keywords.length > 0 && (
+//                             <tr>
+//                                 <th style={{ width: '200px', minWidth: '200px' }}>표준화 전략 정보</th>
+//                                 <td className="max-w-[40rem]" style={{ width: 'calc(100% - 200px)', overflowX: 'auto' }}>
+//                                     <ResponsiveTable
+//                                         columns={keywordColumns}
+//                                         data={selectedEntry.keywords}
+//                                         horizontalClassName="notice-table modal-table"
+//                                         verticalClassName="notice-table table-detail modal-table"
+//                                     />
+//                                 </td>
+//                             </tr>
+//                         )}
+//                         {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
+//                             <tr>
+//                                 <th style={{ width: '200px', minWidth: '200px' }}>표준성과정보</th>
+//                                 <td className="max-w-[40rem]" style={{ width: 'calc(100% - 200px)', overflowX: 'auto' }}>
+//                                     <ResponsiveTable
+//                                         columns={columns}
+//                                         data={selectedEntry.studyInfoDTO}
+//                                         horizontalClassName="notice-table modal-table"
+//                                         verticalClassName="notice-table table-detail modal-table"
+//                                     />
+//                                 </td>
+//                             </tr>
+//                         )}
+//                     </tbody>
+//                 </table>
+//             </div>
+//         </div>
+//     );
+// };
 
-    const studyColumns = [
-        {
-            header: '표준번호',
-            key: 'stdNum',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdNum}</div>,
-        },
-        {
-            header: '표준명',
-            key: 'stdName',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.stdName}</div>,
-        },
-        {
-            header: '제개정일',
-            key: 'updatedDate',
-            type: 'date',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.updatedDate ? format(new Date(row.updatedDate), 'yyyy-MM-dd') : '-'}</div>,
-        },
-        {
-            header: '구분',
-            key: 'type',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.type}</div>,
-        },
-        {
-            header: '유효여부',
-            key: 'validFlag',
-            align: 'center',
-            render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.validFlag}</div>,
-        },
-        {
-            header: 'IPR확약서',
-            key: 'iprFileApiPath',
-            type: 'link',
-            delimiter: '없음',
-            align: 'center',
-        },
-        {
-            header: '파일',
-            key: 'stdFileApiPath',
-            type: 'link',
-            delimiter: '없음',
-            align: 'center',
-        },
-    ];
+// const TTAView: FC<ViewProps> = ({ selectedEntry }) => {
+//     const columns = [
+//         { header: 'No', key: 'index', align: 'center', type: 'index' },
+//         { header: '사업명', key: 'bgprjnm', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.bgprjnm}</div> },
+//         { header: '과제명', key: 'sbjtnm', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.sbjtnm}</div> },
+//         {
+//             header: '기획연도',
+//             key: 'tstart',
+//             type: 'date',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.tstart ? format(new Date(row.tstart), 'yyyy-MM-dd') : '-'}</div>,
+//         },
+//         { header: '성과유형', key: 'stdgrp', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdgrp}</div> },
+//         {
+//             header: '성과채택연도',
+//             key: 'aprvldt',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.aprvldt ? format(new Date(row.aprvldt), 'yyyy-MM-dd') : '-'}</div>,
+//         },
+//         { header: '표준특허', key: 'stdopat', align: 'center', render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdopat}</div> },
+//     ];
 
-    return (
-        <div className="gap-tta-krds-16 flex flex-col">
-            <div className="gap-tta-krds-8 flex flex-col">
-                {/* <h3 className="subpage-sub-title">표준 상세 정보</h3> */}
-                <table className="notice-table table-detail modal-table">
-                    <tbody>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>표준번호</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.stdNum}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>제개정일</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.updatedDate ? format(new Date(selectedEntry.ttaInfoDTO?.updatedDate), 'yyyy-MM-dd') : '-'}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>총페이지</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.totalPage}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>{'한글\n 표준명'}</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.stdNameKr}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>{'영문\n 표준명'}</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.stdNameEng}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>{'한글\n 내용요약'}</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.stdDescKr}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>{'영문\n 내용요약'}</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.stdDescEng}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>{'관련 IPR\n확약서'}</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                {selectedEntry.ttaInfoDTO?.ipr}
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>관련파일</th>
-                            <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
-                                <Link href={selectedEntry.ttaInfoDTO?.iprFile || ''} target="_blank">
-                                    {selectedEntry.ttaInfoDTO?.iprFile?.split('/').pop() || '-'}
-                                </Link>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style={{ width: '200px', minWidth: '200px' }}>표준 이력</th>
-                            <td className="max-w-[40rem]" style={{ width: 'calc(100% - 200px)', overflowX: 'auto' }}>
-                                {selectedEntry.ttaInfoDTO?.records && selectedEntry.ttaInfoDTO.records.length > 0 && (
-                                    <ResponsiveTable
-                                        columns={studyColumns}
-                                        data={selectedEntry.ttaInfoDTO.records}
-                                        horizontalClassName="notice-table modal-table"
-                                        verticalClassName="notice-table table-detail modal-table"
-                                    />
-                                )}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+//     const studyColumns = [
+//         {
+//             header: '표준번호',
+//             key: 'stdNum',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.stdNum}</div>,
+//         },
+//         {
+//             header: '표준명',
+//             key: 'stdName',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-left">{row.stdName}</div>,
+//         },
+//         {
+//             header: '제개정일',
+//             key: 'updatedDate',
+//             type: 'date',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.updatedDate ? format(new Date(row.updatedDate), 'yyyy-MM-dd') : '-'}</div>,
+//         },
+//         {
+//             header: '구분',
+//             key: 'type',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.type}</div>,
+//         },
+//         {
+//             header: '유효여부',
+//             key: 'validFlag',
+//             align: 'center',
+//             render: (row) => <div className="whitespace-pre-wrap break-keep text-center">{row.validFlag}</div>,
+//         },
+//         {
+//             header: 'IPR확약서',
+//             key: 'iprFileApiPath',
+//             type: 'link',
+//             delimiter: '없음',
+//             align: 'center',
+//         },
+//         {
+//             header: '파일',
+//             key: 'stdFileApiPath',
+//             type: 'link',
+//             delimiter: '없음',
+//             align: 'center',
+//         },
+//     ];
 
-            {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
-                <div className="gap-tta-krds-8 flex flex-col">
-                    <h3 className="subpage-sub-title">표준성과정보</h3>
-                    <ResponsiveTable columns={columns} data={selectedEntry.studyInfoDTO} horizontalClassName="notice-table  modal-table" verticalClassName="notice-table table-detail modal-table" />
-                </div>
-            )}
-        </div>
-    );
-};
+//     const keywordColumns = [
+//         {header: "No", key: "index", align: "center", type: "index"},
+//         {header: "종류", key: "techDiv", align: "center"},
+//         {header: "분야", key: "modelName", align: "center"},
+//         {header: "버전", key: "version", align: "center"},
+//         {header: "표준화 대상 기술명", key: "targetTechName", align: "center"},
+//         {header: "중점 표준화 항목명", key: "focusedItemName", align: "center"},
+//       ]
+
+//     return (
+//         <div className="gap-tta-krds-16 flex flex-col">
+//             <div className="gap-tta-krds-8 flex flex-col">
+//                 {/* <h3 className="subpage-sub-title">표준 상세 정보</h3> */}
+//                 <table className="notice-table table-detail modal-table">
+//                     <tbody>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>표준번호</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.stdNum}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>제개정일</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.updatedDate ? format(new Date(selectedEntry.ttaInfoDTO?.updatedDate), 'yyyy-MM-dd') : '-'}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>총페이지</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.totalPage}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>{'한글\n 표준명'}</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.stdNameKr}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>{'영문\n 표준명'}</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.stdNameEng}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>{'한글\n 내용요약'}</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.stdDescKr}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>{'영문\n 내용요약'}</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.stdDescEng}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>{'관련 IPR\n확약서'}</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 {selectedEntry.ttaInfoDTO?.ipr}
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>관련파일</th>
+//                             <td className="whitespace-pre-wrap break-keep text-left" style={{ width: 'calc(100% - 200px)' }}>
+//                                 <Link href={selectedEntry.ttaInfoDTO?.iprFile || ''} target="_blank">
+//                                     {selectedEntry.ttaInfoDTO?.iprFile?.split('/').pop() || '-'}
+//                                 </Link>
+//                             </td>
+//                         </tr>
+//                         <tr>
+//                             <th style={{ width: '200px', minWidth: '200px' }}>표준 이력</th>
+//                             <td className="max-w-[40rem]" style={{ width: 'calc(100% - 200px)', overflowX: 'auto' }}>
+//                                 {selectedEntry.ttaInfoDTO?.records && selectedEntry.ttaInfoDTO.records.length > 0 && (
+//                                     <ResponsiveTable
+//                                         columns={studyColumns}
+//                                         data={selectedEntry.ttaInfoDTO.records}
+//                                         horizontalClassName="notice-table modal-table"
+//                                         verticalClassName="notice-table table-detail modal-table"
+//                                     />
+//                                 )}
+//                             </td>
+//                         </tr>
+//                     </tbody>
+//                 </table>
+//             </div>
+
+//             {selectedEntry?.studyInfoDTO && selectedEntry.studyInfoDTO.length > 0 && (
+//                 <div className="gap-tta-krds-8 flex flex-col">
+//                     <h3 className="subpage-sub-title">표준성과정보</h3>
+//                     <ResponsiveTable columns={columns} data={selectedEntry.studyInfoDTO} horizontalClassName="notice-table  modal-table" verticalClassName="notice-table table-detail modal-table" />
+//                 </div>
+//             )}
+//         </div>
+//     );
+// };
 
 export default Tab1TableStatistic;

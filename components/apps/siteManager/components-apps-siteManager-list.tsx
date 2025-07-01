@@ -1,6 +1,6 @@
 'use client';
 
-import { ListFormButton, UpdateFormButton, PreviewButton, DeleteFormButton } from '@/components/common/button/form';
+import { ListFormButton, UpdateFormButton, PreviewButton, DeleteFormButton, CreateFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
@@ -11,15 +11,16 @@ import HeaderPreview from '@/components/layouts/headerPreview';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { UpdateCmsContentSchema, UpdateCmsContentType } from '@/types/apps/siteManager/schema';
-import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/types';
+import { ContentCode, ContentDetail, ContentVersion, GetContent } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
 import { handleUpdateContent } from '@/components/common/validation/web-editor';
 import LoadingDialog from '@/components/common/form/Loading';
+import { format } from 'date-fns';
 
 const menuTabs = [
     {
@@ -76,16 +77,23 @@ const SiteManagerListTable = () => {
     const [selectedContentVersionId, setSelectedContentVersionId] = useState<number>(0);
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const [isLoadModalOpen, setIsLoadModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
-    const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail, postDeleteContent } = useApiPortals();
+    const [contentPage, setContentPage] = useState<number>(0);
+    const [contentPageTotal, setContentPageTotal] = useState<number>(0);
+    const [contentPageList, setContentPageList] = useState<GetContent[]>([]);
+    const [resetKey, setResetKey] = useState<number>(0);
+
+    const { postGetContentCodes, postGetContentCurrent, postUpdateContent,updateContent,
+         postContentVersions, postContentDetail, postDeleteContent, postGetContents,getContent ,deleteContent} = useApiPortals();
 
     const [contentType, setContentType] = useState<number>(0);
 
-    const { handleSubmit, setValue, formState: { errors } } = useForm<UpdateCmsContentType>({
+    const { handleSubmit, setValue, formState: { errors }, reset } = useForm<UpdateCmsContentType>({
         resolver: zodResolver(UpdateCmsContentSchema),
         defaultValues: defaultValue,
         mode: 'onSubmit',
@@ -105,6 +113,21 @@ const SiteManagerListTable = () => {
         fetchContentCodes();
     }, []);
 
+    useEffect(() => {
+        searchContentPage();
+    }, [contentPage]);
+
+    const searchContentPage = useCallback(async () => {
+        try {
+            const response = await postGetContents({ contentType:31, page: contentPage, size: 10 });
+            // console.log(response);
+            setContentPageList(response.content);
+            setContentPageTotal(response.totalElements);
+        } catch (error) {
+            console.log('Error GetContent:', error);
+        }
+    }, [contentPage]);
+
     const onOpenDetailContent = async (contentType: number) => {
         setContentType(contentType);
         try {
@@ -112,6 +135,10 @@ const SiteManagerListTable = () => {
             setFormData(response);
             setValue('contentType', response.contentType);
             setValue('content', response.content);
+            if(contentType === 31) {
+                searchContentPage();
+                setResetKey((prevKey) => prevKey + 1);
+            } 
         } catch (error) {
             console.log('Error GetContent:', error);
         }
@@ -127,15 +154,24 @@ const SiteManagerListTable = () => {
 
     };
 
-    const onOpenDetailContentVersion = async (contentId: number) => {
+    const onOpenDetailContentVersion = useCallback(async (contentId: number) => {
         try {
-            const response = await postContentDetail({ contentId });
-            setContentDetail(response);
+            if(contentType === 31) {
+                const response = await getContent({ contentId });
+                setFormData(response);
+                reset(response);
+                setResetKey((prevKey) => prevKey + 1);
+
+            } else {
+                const response = await postContentDetail({ contentId });
+                setContentDetail(response);
+                setPastVersionLoadModal(true);
+
+            }
         } catch (error) {
             console.log('Error GetContentDetail:', error);
         }
-        setPastVersionLoadModal(true);
-    };
+    }, [contentType]);
 
     const handleDeleteContentVersion = async () => {
         setIsDeleteModalOpen(false);
@@ -146,7 +182,16 @@ const SiteManagerListTable = () => {
         }
 
         try {
-            await postDeleteContent(request);
+            if(contentType === 31) {
+                await deleteContent(request).then(() => {
+                    toast({
+                        title: '개인정보 처리방침 컨텐츠를 삭제했습니다.',
+                    });
+                    onOpenDetailContent(31);
+                });
+            } else {
+                await postDeleteContent(request);
+            }
             const response = await postContentVersions({ contentType });
             setContentVersions(response);
         } catch (error) {
@@ -201,20 +246,60 @@ const SiteManagerListTable = () => {
         formData.content = editorContent;
 
         try {
-            await postUpdateContent({
-                contentType: formData.contentType,
-                content: formData.content,
-            });
+            if(formData.contentType === 31) {
+                await updateContent({
+                    contentType: formData.contentType,
+                    content: formData.content,
+                    contentId: formData.contentId,
+                    contentTypeName: formData.contentName
+                });
+            } else {
+                await postUpdateContent({
+                    contentType: formData.contentType,
+                    content: formData.content,
+                });
+                
+                onOpenDetailContent(formData.contentType);
+            }
             toast({
-                title: 'Update content Success',
+                title: '컨텐츠를 수정했습니다.',
             });
+            
         } catch (error) {
             console.log('Error UpdateContent:', error);
         }
-        handleCloseSiteManageModal();
-        fetchContentCodes();
+        // handleCloseSiteManageModal();
+        // fetchContentCodes();
         setIsLoading(false);
     };
+
+    const handleCreate = async () => {
+        setIsCreateModalOpen(false);
+        setIsLoading(true);
+
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
+        try {
+            if(formData.contentType === 31) {
+                await postUpdateContent({
+                    contentType: formData.contentType,
+                    content: formData.content,
+                });
+            }
+            toast({
+                title: '컨텐츠를 생성했습니다.',
+            });
+            onOpenDetailContent(formData.contentType);
+        } catch (error) {
+            console.log('Error UpdateContent:', error);
+        }
+        // handleCloseSiteManageModal();
+        // fetchContentCodes();
+        setIsLoading(false);
+    };
+
+    
 
     const handleCloseSiteManageModal = () => {
         setSiteManageModal(false);
@@ -283,7 +368,7 @@ const SiteManagerListTable = () => {
             render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
         },
         {
-            accessor: 'contentTypeName',
+            accessor: 'contentName',
             title: '컨텐츠명',
             width: 150,
             textAlign: 'center',
@@ -315,6 +400,55 @@ const SiteManagerListTable = () => {
         },
     ] as DataTableColumn<ContentVersion>[];
 
+
+    const content_columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'contentName',
+            title: '컨텐츠명',
+            width: 150,
+            textAlign: 'center',
+            
+        },
+        {
+            accessor: 'creatorNm',
+            title: '작성자명',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '생성일자',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => format(row.createdDate, 'yyyy-MM-dd')
+        },
+        {
+            accessor: 'select',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (record: ContentVersion) => (
+                <div className="flex h-full items-center justify-center gap-2">
+                    <DeleteFormButton 
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedContentVersionId(record.contentId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                        className="tta-btn tta-btn--sm tta-btn-delete" 
+                    />
+                    <EditButton text="불러오기" onClick={() => onOpenDetailContentVersion(record.contentId)} className="tta-btn tta-btn--sm tta-btn-secondary" />
+                </div>
+            ),
+        },
+
+    ] as DataTableColumn<GetContent>[];
     return (
         <>
             <div className="panel mt-0">
@@ -353,11 +487,20 @@ const SiteManagerListTable = () => {
                                         <ModalCloseButton handleCloseModal={handleCloseSiteManageModal} />
                                         <ModalTitle title={`${formData.contentTypeName} 컨텐츠 관리`}/>
 
-                                        <form onSubmit={onSubmit}>
+                                        <form onSubmit={onSubmit} key={resetKey}>
                                             {formData.contentType > 0 && (
                                                 <>
                                                     {/* <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} /> */}
-                                                    <FormField.Input label="컨텐츠명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
+                                                    <FormField.Input label="컨텐츠명" name="contentName" value={formData.contentName} 
+                                                    required={contentType === 31}
+                                                    readOnly={contentType !== 31} count={false}
+                                                    onChange={(e) => {
+                                                        if(contentType === 31) {
+                                                            setFormData({ ...formData, contentName: e.target.value });
+                                                            setValue('contentName', e.target.value);
+                                                        }
+                                                    }}
+                                                    />
 
                                                     <FormField.Input label="작성자명" name="creatorNm" value={formData.creatorNm} readOnly count={false} />
 
@@ -384,19 +527,47 @@ const SiteManagerListTable = () => {
                                                         setFormData(defaultValue);
                                                     }}
                                                     />
-                                                <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
-                                                <UpdateFormButton type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>
+
+                                                {/* <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} /> */}
+                                                {formData.contentType === 31 ? (
+                                                    <>
+                                                        <SecondaryFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>
+                                                        <CreateFormButton text="등록" type="button" onClick={() => setIsCreateModalOpen(true)}/>
+                                                    </>
+                                                ):(
+                                                    <>
+                                                        <UpdateFormButton text="수정" type="submit" onClick={() => handleUpdateContent({ setValue, setFormData, formData, parameterName: 'content' })}/>
+                                                    </>
+                                                )}
                                             </div>
                                         </form>
 
                                         <hr className="mb-4 my-4 border-t border-gray-300" />
 
-                                        <ModalTitle title='이전버전 불러오기'/>
-                                        <DataTableWrapper
-                                            data={contentVersions}
-                                            columns={version_columns}
-                                            paginationBool={false}
-                                        />
+                                        {contentType!==31 ? (
+                                            <>
+                                                <ModalTitle title='이전버전 불러오기'/>
+                                                <DataTableWrapper
+                                                    data={contentVersions}
+                                                    columns={version_columns}
+                                                    paginationBool={false}
+                                                />
+                                            </>
+                                        ):(
+                                            <>
+                                                <ModalTitle title='게시판 목록'/>
+                                                <DataTableWrapper
+                                                    data={contentPageList}
+                                                    columns={content_columns}
+                                                    onPageChange={(page) => {
+                                                        setContentPage(Math.max(page-1, 0));
+                                                    }}
+                                                    totalRecords={contentPageTotal}
+                                                    page={contentPage+1}
+                                                    pageSize={10}
+                                                />
+                                            </>
+                                        )}
 
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -441,7 +612,7 @@ const SiteManagerListTable = () => {
                                             {(formData.contentTypeName === '인사말' || formData.contentTypeName === '표준화현황') && (
                                                 <div>
                                                     <HeaderPreview menuItems={headerMenu} bgColor={'bg-[#0053a0]'} />
-                                                    <div className="flex h-[115px] w-full items-center bg-cover bg-center" style={{ backgroundImage: `url(/assets/images/sub-banner-01.png)` }}>
+                                                    <div className="flex h-[115px] w-full items-center bg-cover bg-center" style={{ backgroundImage: `url(/cms/assets/images/sub-banner-01.png)` }}>
                                                         <div className="pl-4 text-white">
                                                             <h1 className="w-ful text-left text-[44px] font-bold">ICT 표준화</h1>
                                                         </div>
@@ -532,7 +703,7 @@ const SiteManagerListTable = () => {
                                             <>
                                                 <div className="flex flex-col items-center text-center">
                                                     {/* <div>
-                                                        <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
+                                                        <img src="/cms/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                                     </div> */}
                                                     <div className="mt-4 border border-gray-400 px-40 py-8" dangerouslySetInnerHTML={{ __html: contentDetail.content }} />
                                                 </div>
@@ -562,7 +733,7 @@ const SiteManagerListTable = () => {
                 <CheckModal isOpen={isLoadModalOpen} onClose={() => setIsLoadModalOpen(false)} onConfirm={() => onUpdateDetailContentVersion(contentDetail?.contentId || 0)} type="etc" title="불러오기 요청 확인" typeText="불러오기 요청 확인"/>
                 
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
-
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteContentVersion} type="delete" />
                 
                 <LoadingDialog isLoading={isLoading} />

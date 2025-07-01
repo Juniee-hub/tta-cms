@@ -421,7 +421,7 @@ const TopManagerListTable = () => {
                                     <>
                                         <div className="flex flex-col items-center text-center">
                                             <div>
-                                                <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
+                                                <img src="/cms/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                             </div>
                                             <div className="mt-4 border border-gray-400 px-40 py-8">
                                                 {AfterMaster ? `최고 관리자를 "${BeforeMaster}"에서 "${AfterMaster}"로 변경하시겠습니까?` : '최고 관리자를 선택해주세요.'}

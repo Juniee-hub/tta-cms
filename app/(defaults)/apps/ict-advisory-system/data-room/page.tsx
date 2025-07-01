@@ -1,4 +1,4 @@
-import DataRoomListTable from '@/components/apps/ict-advisory-system/data-room/components-data-room';
+import AdvisoryComponentsList from '@/components/apps/ict-advisory-system/data-room/components-data-room';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 const DataRoomList = () => {
-    return <DataRoomListTable />;
+    return <AdvisoryComponentsList title="자료실" />;
 };
 
 export default DataRoomList;
