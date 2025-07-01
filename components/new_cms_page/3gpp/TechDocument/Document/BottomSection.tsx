@@ -16,13 +16,10 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
 
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
-            <div className="flex gap-3">
-                <Button width="w-[120px]" className="border-none" />
-                <Button width="w-[120px]" className="border-none" />
-            </div>
+            <div className="w-60" />
             {isPagination && <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />}
             <div className="flex gap-3">
-                <Button width="w-[120px]" className="border-none" />
+                <div className="w-[120px]" />
                 <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${THREE_GPP.TECH_DOCUMENT.DOCUMENT}/create`}>
                     등록
                 </LinkButton>

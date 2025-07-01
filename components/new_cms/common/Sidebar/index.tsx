@@ -30,6 +30,16 @@ const menuData: MenuItem[] = [
         label: '용어 추출',
         href: TDC.TERM.EXTRACT,
     },
+    {
+        id: '5',
+        label: '공지사항',
+        href: TDC.CONTENTS.NOTICE,
+    },
+    {
+        id: '6',
+        label: '팝업 관리',
+        href: TDC.CONTENTS.POPUP,
+    },
 ];
 
 const Sidebar = () => {
