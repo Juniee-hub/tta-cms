@@ -35,7 +35,7 @@ const ManagePaymentManagement = () => {
     const onSubmit = () => {};
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/manage/payment-management?page=${pageNumber}`);
+        router.push(`/bpt/manage/payment-management?page=${pageNumber}`);
     };
 
     return (

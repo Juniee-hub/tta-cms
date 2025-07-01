@@ -75,7 +75,7 @@ export default function TableSection() {
     };
 
     const onMoveList = () => {
-        router.push('/manage/payment-management');
+        router.push('/bpt/manage/payment-management');
     };
 
     const onSendMail = () => {

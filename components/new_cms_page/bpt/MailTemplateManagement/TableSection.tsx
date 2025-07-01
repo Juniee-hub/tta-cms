@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = {
     id: '00',
-    linkText: { link: '/mail/template-management/detail', data: '‘템플릿 제목’' },
+    linkText: { link: '/bpt/mail/template-management/detail', data: '‘템플릿 제목’' },
     writer: '한국정보통신기술협회',
     registerDay: 'YYYY-MM-DD',
 };

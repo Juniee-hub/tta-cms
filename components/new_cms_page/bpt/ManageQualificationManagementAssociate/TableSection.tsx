@@ -4,7 +4,7 @@ import ButtonA from '@/components/new_cms/bpt/button/ButtonA';
 
 const mockData = {
     id: '000',
-    link: { link: `/manage/qualification-management/member-company-management`, data: `㈜테스트컴퍼니` },
+    link: { link: `/bpt/manage/qualification-management/member-company-management`, data: `㈜테스트컴퍼니` },
     url: 'https:tta.or.kr/tta/index.do',
     participationClassification: '준회원',
     qualification: '유효회원(YYYY-MM-DD)',

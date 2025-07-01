@@ -39,7 +39,7 @@ const ManageQualificationManagementAssociate = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/manage/qualification-management/associate?page=${pageNumber}`);
+        router.push(`/bpt/manage/qualification-management/associate?page=${pageNumber}`);
     };
 
     return (

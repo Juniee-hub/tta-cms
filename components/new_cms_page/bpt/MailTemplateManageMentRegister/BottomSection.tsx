@@ -12,7 +12,7 @@ const BottomSection = () => {
         }
     };
     const onCancelRegister = () => {
-        router.push('/mail/template-management');
+        router.push('/bpt/mail/template-management');
     };
     return (
         <section className="mt-[34px] flex items-center justify-end gap-3 self-stretch">

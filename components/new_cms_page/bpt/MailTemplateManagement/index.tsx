@@ -22,7 +22,7 @@ const MailTemplateManagement = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/mail/template-management?page=${pageNumber}`);
+        router.push(`/btp/mail/template-management?page=${pageNumber}`);
     };
 
     return (

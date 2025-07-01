@@ -40,7 +40,7 @@ const ManageCurrentSituationList = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/manage/current-situation/list?page=${pageNumber}`);
+        router.push(`/bpt/manage/current-situation/list?page=${pageNumber}`);
     };
 
     return (

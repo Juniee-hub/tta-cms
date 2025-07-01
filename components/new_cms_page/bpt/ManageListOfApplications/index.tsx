@@ -35,7 +35,7 @@ const ManageListOfApplications = () => {
     const onSubmit = () => {};
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/manage/list-of-applications?page=${pageNumber}`);
+        router.push(`/bpt/manage/list-of-applications?page=${pageNumber}`);
     };
 
     return (

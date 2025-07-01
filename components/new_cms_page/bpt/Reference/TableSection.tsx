@@ -4,7 +4,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 const mockData = [
     {
         id: '001',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '회원사 동향',
         exhibitionStatus: '전시',
         view: '0,000',
@@ -13,7 +13,7 @@ const mockData = [
     },
     {
         id: '002',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '파일',
         exhibitionStatus: '미전시',
         view: '0,000',
@@ -22,7 +22,7 @@ const mockData = [
     },
     {
         id: '003',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '공지사항',
         exhibitionStatus: '전시',
         view: '0,000',
@@ -31,7 +31,7 @@ const mockData = [
     },
     {
         id: '004',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: 'FAQ',
         exhibitionStatus: '미전시',
         view: '0,000',
@@ -40,7 +40,7 @@ const mockData = [
     },
     {
         id: '005',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '회원사 동향',
         exhibitionStatus: '전시',
         view: '0,000',
@@ -49,7 +49,7 @@ const mockData = [
     },
     {
         id: '006',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '파일',
         exhibitionStatus: '미전시',
         view: '0,000',
@@ -58,7 +58,7 @@ const mockData = [
     },
     {
         id: '007',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '공지사항',
         exhibitionStatus: '전시',
         view: '0,000',
@@ -67,7 +67,7 @@ const mockData = [
     },
     {
         id: '008',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: 'FAQ',
         exhibitionStatus: '미전시',
         view: '0,000',
@@ -76,7 +76,7 @@ const mockData = [
     },
     {
         id: '009',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '회원사 동향',
         exhibitionStatus: '전시',
         view: '0,000',
@@ -85,7 +85,7 @@ const mockData = [
     },
     {
         id: '010',
-        linkText: { link: '/reference/post-detail', data: '‘게시글 제목’' },
+        linkText: { link: '/bpt/reference/post-detail', data: '‘게시글 제목’' },
         cate: '파일',
         exhibitionStatus: '미전시',
         view: '0,000',

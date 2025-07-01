@@ -3,7 +3,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const mockData = {
     id: '00',
-    linkText: { data: '(주)삼성전자', link: '/manage/current-situation/detail' },
+    linkText: { data: '(주)삼성전자', link: '/bpt/manage/current-situation/detail' },
     url: 'https:tta.or.kr/tta/index.do',
     representative: '홍길동',
     liaisonPractitioner: '고길동',

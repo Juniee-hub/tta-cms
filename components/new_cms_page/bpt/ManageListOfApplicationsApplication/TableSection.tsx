@@ -28,7 +28,7 @@ export default function ParticipantForm() {
     const [businessStatusClassification, setBusinessStatusClassification] = useState('선택');
 
     const onMoveList = () => {
-        router.push('/manage/list-of-applications');
+        router.push('/bpt/manage/list-of-applications');
     };
 
     const onOpenRejectModal = () => {
