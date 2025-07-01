@@ -14,6 +14,7 @@ import BottomSection from './BottomSection';
 import FormulaCreateModalContent from './FormulaCreateModalContent';
 import RelatedTermModalContent from './RelatedTermModalContent';
 import CommitteeSearchModalContent from './CommitteeSearchModalContent';
+import PreviewModalContent from './PreviewModalContent';
 
 interface Props {
     state: string;
@@ -46,6 +47,7 @@ const FormSection = ({ state }: Props) => {
     const [isCommitteeSearchModalOpen, setIsCommitteeSearchModalOpen] = useState(false);
     const [isFormulaCreateModalOpen, setIsFormulaCreateModalOpen] = useState(false);
     const [isRelatedTermModalOpen, setIsRelatedTermModalOpen] = useState(false);
+    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
 
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -195,11 +197,12 @@ const FormSection = ({ state }: Props) => {
                 <RadioBox name="changeType" datas={RADIO_ITEMS.changeType} checkedValue={radioItems.changeType} onChange={(e) => setRadioItems({ ...radioItems, changeType: e.target.value })} />
             </FormField>
 
-            <BottomSection state={state} />
+            <BottomSection state={state} setIsPreviewModalOpen={setIsPreviewModalOpen} />
 
             <CommitteeSearchModalContent isOpen={isCommitteeSearchModalOpen} onClose={() => setIsCommitteeSearchModalOpen(false)} setCommittee={setCommittee} />
             <FormulaCreateModalContent isOpen={isFormulaCreateModalOpen} onClose={() => setIsFormulaCreateModalOpen(false)} setFormula={setFormula} />
             <RelatedTermModalContent isOpen={isRelatedTermModalOpen} onClose={() => setIsRelatedTermModalOpen(false)} setRelatedTerms={setRelatedTerms} />
+            <PreviewModalContent isOpen={isPreviewModalOpen} onClose={() => setIsPreviewModalOpen(false)} />
         </form>
     );
 };
