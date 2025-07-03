@@ -115,4 +115,10 @@ export const TDC = {
         POPUP: `${BASE_PATH.TDC}/contents/popup`,
         POPUP_CREATE: `${BASE_PATH.TDC}/contents/popup/create`,
     },
+    INQUIRY: {
+        SERVICE: `${BASE_PATH.TDC}/inquiry/service`,
+        TERM_SUGGESTIONS: `${BASE_PATH.TDC}/inquiry/term-suggestions`,
+        EDIT: `${BASE_PATH.TDC}/inquiry/edit`,
+        NOTICE: `${BASE_PATH.TDC}/inquiry/notice`,
+    },
 };

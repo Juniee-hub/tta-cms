@@ -5,6 +5,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
 import CheckBox from '@/components/new_cms/common/CheckBox';
+import NewCmsIconCertified from '@/components/icon/new_cms/icon-certified';
 
 interface TableRowDataType {
     id: string | number;
@@ -158,6 +159,13 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                             삭제
                         </Button>
                     </div>
+                );
+            case 'certifiedTitle':
+                return (
+                    <h3 className="flex items-center gap-2 pl-2">
+                        <NewCmsIconCertified />
+                        <span>{data[key]}</span>
+                    </h3>
                 );
             default:
                 return data[key];

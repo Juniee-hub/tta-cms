@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import FormFile from '@/components/new_cms/common/form/FormFile';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import Button from '@/components/ui/new-cms/Button';
 import NoticePreviewModalContent from './PopupPreviewModalContent';
