@@ -12,10 +12,6 @@ import { JSEncrypt } from 'jsencrypt';
  */
 export const encryptWithRSA = async (data: string): Promise<string | false> => {
     try {
-        if (process.env.NODE_ENV === 'development') {
-            return false;
-        }
-
 
         // Fetch the server's public key
     const response = await fetch("/cms/assets/public.pem");

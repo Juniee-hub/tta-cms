@@ -3,11 +3,9 @@ import IconLockDots from '@/components/icon/icon-lock-dots';
 import IconMail from '@/components/icon/icon-mail';
 import { useToast } from '@/hooks/use-toast';
 import { useApiAuth } from '@/services/auth';
-import { encryptWithRSA } from '@/utils/encryption';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { setCookie } from 'nookies';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const ComponentsAuthLoginForm = () => {
     const router = useRouter();
@@ -32,7 +30,7 @@ const ComponentsAuthLoginForm = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const response = await postLogin({ loginId: await encryptWithRSA(credentials.username), password: await encryptWithRSA(credentials.password) });
+        const response = await postLogin({ loginId: credentials.username, password: credentials.password });
         resetSidebarState();
         if (response.isSuccess === 'Y') {
             setLoginError('');
@@ -116,7 +114,7 @@ const ComponentsAuthLoginForm = () => {
                     </span>
                 </div>
             </div>
-            {isCapsLockOn && <p className="text-red-600 text-center">Caps Lock이 켜져 있습니다.</p>}
+            {isCapsLockOn && <p className="text-center text-red-600">Caps Lock이 켜져 있습니다.</p>}
             {loginError && <p className="mb-0 mt-0 text-center text-red-600">{loginError}</p>}
             <button type="submit" className="btn btn-gradient !mt-6 w-full border-0 text-body-sm uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)] md:text-body-md">
                 로그인

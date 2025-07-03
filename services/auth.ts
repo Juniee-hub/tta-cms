@@ -1,6 +1,4 @@
 import { LoginRequest } from '@/types/parameters';
-import axiosInstance from './axiosInstance';
-import { setCookie } from 'nookies';
 import { useApi } from './apiService';
 
 interface LoginResponse {
@@ -28,8 +26,7 @@ export const useApiAuth = () => {
     // };
 
     return {
-        postLogin,
-        // postPrivacys,
+        postLogin, // postPrivacys,
         // postAddInfo,
         // postBizInfo,
     };
