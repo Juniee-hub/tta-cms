@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require('tailwindcss/plugin');
-const rotateX = plugin(function({ addUtilities }) {
+const rotateX = plugin(function ({ addUtilities }) {
     addUtilities({
         '.rotate-y-180': {
             transform: 'rotateY(180deg)',
@@ -16,6 +16,7 @@ module.exports = {
         './src/**/*.{js,ts,jsx,tsx}',
         './lib/**/*.{js,ts,jsx,tsx}',
         './components/new_cms/**/*.{js,ts,jsx,tsx}',
+        './components/new_cms_page/**/*.{js,ts,jsx,tsx}',
     ],
     darkMode: 'class',
     theme: {

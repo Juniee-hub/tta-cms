@@ -109,4 +109,16 @@ export const TDC = {
         DISCOVER: `${BASE_PATH.TDC}/term/discover`,
         EXTRACT: `${BASE_PATH.TDC}/term/extract`,
     },
+    CONTENTS: {
+        NOTICE: `${BASE_PATH.TDC}/contents/notice`,
+        NOTICE_CREATE: `${BASE_PATH.TDC}/contents/notice/create`,
+        POPUP: `${BASE_PATH.TDC}/contents/popup`,
+        POPUP_CREATE: `${BASE_PATH.TDC}/contents/popup/create`,
+    },
+    INQUIRY: {
+        SERVICE: `${BASE_PATH.TDC}/inquiry/service`,
+        TERM_SUGGESTIONS: `${BASE_PATH.TDC}/inquiry/term-suggestions`,
+        EDIT: `${BASE_PATH.TDC}/inquiry/edit`,
+        NOTICE: `${BASE_PATH.TDC}/inquiry/notice`,
+    },
 };

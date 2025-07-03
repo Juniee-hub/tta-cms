@@ -30,6 +30,36 @@ const menuData: MenuItem[] = [
         label: '용어 추출',
         href: TDC.TERM.EXTRACT,
     },
+    {
+        id: '5',
+        label: '공지사항',
+        href: TDC.CONTENTS.NOTICE,
+    },
+    {
+        id: '6',
+        label: '팝업 관리',
+        href: TDC.CONTENTS.POPUP,
+    },
+    {
+        id: '7',
+        label: '서비스 사용법 문의',
+        href: TDC.INQUIRY.SERVICE,
+    },
+    {
+        id: '8',
+        label: '용어 제안',
+        href: TDC.INQUIRY.TERM_SUGGESTIONS,
+    },
+    {
+        id: '9',
+        label: '수정 문의',
+        href: TDC.INQUIRY.EDIT,
+    },
+    {
+        id: '10',
+        label: '공지사항 문의',
+        href: TDC.INQUIRY.NOTICE,
+    },
 ];
 
 const Sidebar = () => {

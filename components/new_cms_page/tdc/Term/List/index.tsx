@@ -82,8 +82,8 @@ const TermList = () => {
             <ActionSection selectedRows={selectedRows} setIsComparisonModalOpen={setIsComparisonModal} setIsHistoryModalOpen={setIsHistoryModal} />
             <TableSection totalCount={10} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
-            {isComparisonModal && <TermComparisonModalContent isOpen={isComparisonModal} onClose={() => setIsComparisonModal(false)} />}
-            {isHistoryModal && <TermHistoryModalContent isOpen={isHistoryModal} onClose={() => setIsHistoryModal(false)} />}
+            <TermComparisonModalContent isOpen={isComparisonModal} onClose={() => setIsComparisonModal(false)} />
+            <TermHistoryModalContent isOpen={isHistoryModal} onClose={() => setIsHistoryModal(false)} />
         </>
     );
 };

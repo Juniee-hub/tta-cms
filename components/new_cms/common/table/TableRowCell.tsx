@@ -5,6 +5,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
 import CheckBox from '@/components/new_cms/common/CheckBox';
+import NewCmsIconCertified from '@/components/icon/new_cms/icon-certified';
 
 interface TableRowDataType {
     id: string | number;
@@ -151,13 +152,20 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             case 'tdcDiscover':
                 return (
                     <div className="flex items-center justify-center gap-2">
-                        <Button width="w-[66px]" fontWeight="bold" variant="navy">
+                        <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={() => onClick?.(data.id, 'discover')}>
                             발굴
                         </Button>
-                        <Button width="w-[66px]" fontWeight="bold" variant="red">
+                        <Button width="w-[66px]" fontWeight="bold" variant="red" onClick={() => onClick?.(data.id, 'delete')}>
                             삭제
                         </Button>
                     </div>
+                );
+            case 'certifiedTitle':
+                return (
+                    <h3 className="flex items-center gap-2 pl-2">
+                        <NewCmsIconCertified />
+                        <span>{data[key]}</span>
+                    </h3>
                 );
             default:
                 return data[key];

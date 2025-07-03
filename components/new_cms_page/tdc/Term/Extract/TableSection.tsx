@@ -5,12 +5,13 @@ import Button from '@/components/ui/new-cms/Button';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import NewCmsIconFileUpload from '@/components/icon/new_cms/icon-file-upload';
 import FileUploadModalContent from './FileUploadModalContent';
+import ExtractedTermsListModalContent from './ExtractedTermsListModalContent';
 
 const mockData = [
     {
         id: 1,
         date: '2023-09-15',
-        fileNmae: '[KISTEP+브리프]+’데이터+보안’_시대의_10대_미래유망기술-복사.pdf',
+        fileName: '[KISTEP+브리프]+’데이터+보안’_시대의_10대_미래유망기술-복사.pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -18,7 +19,7 @@ const mockData = [
     {
         id: 2,
         date: '2023-09-21',
-        fileNmae: '이슈보고서 2(메타버스 이슈보고서).pdf',
+        fileName: '이슈보고서 2(메타버스 이슈보고서).pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -26,7 +27,7 @@ const mockData = [
     {
         id: 3,
         date: '2023-09-14',
-        fileNmae: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
+        fileName: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -34,7 +35,7 @@ const mockData = [
     {
         id: 4,
         date: '2023-09-15',
-        fileNmae: '[KISTEP+브리프]+’데이터+보안’_시대의_10대_미래유망기술-복사.pdf',
+        fileName: '[KISTEP+브리프]+’데이터+보안’_시대의_10대_미래유망기술-복사.pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -42,7 +43,7 @@ const mockData = [
     {
         id: 5,
         date: '2023-09-21',
-        fileNmae: '이슈보고서 2(메타버스 이슈보고서).pdf',
+        fileName: '이슈보고서 2(메타버스 이슈보고서).pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -50,7 +51,7 @@ const mockData = [
     {
         id: 6,
         date: '2023-09-14',
-        fileNmae: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
+        fileName: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -58,7 +59,7 @@ const mockData = [
     {
         id: 7,
         date: '2023-09-15',
-        fileNmae: '[KISTEP+브리프]+’데이터+보안’_시대의_10대_미래유망기술-복사.pdf',
+        fileName: '[KISTEP+브리프]+’데이터+보안’_시대의_10대_미래유망기술-복사.pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -66,7 +67,7 @@ const mockData = [
     {
         id: 8,
         date: '2023-09-21',
-        fileNmae: '이슈보고서 2(메타버스 이슈보고서).pdf',
+        fileName: '이슈보고서 2(메타버스 이슈보고서).pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -74,7 +75,7 @@ const mockData = [
     {
         id: 9,
         date: '2023-09-14',
-        fileNmae: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
+        fileName: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -82,7 +83,7 @@ const mockData = [
     {
         id: 10,
         date: '2023-09-14',
-        fileNmae: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
+        fileName: '최신 ICT 시사상식 2021 관심분야 조사.pdf',
         fileSize: '841.5K',
         manager: '관리자',
         state: '추출완료',
@@ -100,7 +101,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]' },
         { key: 'date', label: '업로드 일자', width: 'w-[300px]' },
-        { key: 'fileNmae', label: '파일명', width: 'w-full', className: 'text-[#0B50D0] cursor-pointer underline' },
+        { key: 'fileName', label: '파일명', width: 'w-full', className: 'text-[#0B50D0] cursor-pointer underline' },
         { key: 'fileSize', label: '파일크기', width: 'w-[200px]' },
         { key: 'manager', label: '담당자', width: 'w-[200px]' },
         { key: 'state', label: '상태', width: 'w-[200px]' },
@@ -108,6 +109,8 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
 
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isFileUploadModalOpen, setIsFileUploadModalOpen] = useState(false);
+    const [isExtractedTermsListModalOpen, setIsExtractedTermsListModalOpen] = useState(false);
+    const [selectedCellData, setSelectedCellData] = useState<any>(null);
     const allRowIds = mockData.map((data) => data.id);
 
     const handleSelectAll = () => {
@@ -122,6 +125,13 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
         setSelectedRows(allRowIdsString);
         setIsAllSelected(true);
         return;
+    };
+
+    const onCellClick = (id?: string | number, key?: string) => {
+        if (key === 'fileName') {
+            setIsExtractedTermsListModalOpen(true);
+            setSelectedCellData(mockData.find((data) => data.id === id));
+        }
     };
 
     return (
@@ -164,11 +174,13 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                             isUnClickable
                             isSelected={selectedRows.includes(data.id.toString())}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            onClick={onCellClick}
                         />
                     ))}
                 </tbody>
             </table>
-            {isFileUploadModalOpen && <FileUploadModalContent isOpen={isFileUploadModalOpen} onClose={() => setIsFileUploadModalOpen(false)} />}
+            <FileUploadModalContent isOpen={isFileUploadModalOpen} onClose={() => setIsFileUploadModalOpen(false)} />
+            <ExtractedTermsListModalContent isOpen={isExtractedTermsListModalOpen} onClose={() => setIsExtractedTermsListModalOpen(false)} selectedData={selectedCellData} />
         </section>
     );
 };

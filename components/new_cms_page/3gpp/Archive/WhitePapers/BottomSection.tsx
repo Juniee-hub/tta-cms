@@ -13,7 +13,7 @@ interface Props {
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
-            <div className="w-60 gap-3" />
+            <div className="w-60" />
             <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
             <div className="flex gap-3">
                 <div className="w-[120px]" />
