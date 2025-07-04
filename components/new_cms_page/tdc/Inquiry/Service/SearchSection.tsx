@@ -14,7 +14,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     return (
         <section className="mt-5 bg-[#ECF2FE] p-[16px_20px]">
             <div className="flex h-11 w-[776px] items-center gap-[10px]">
-                <Dropdown label={searchState.type} items={INQUIRY.SERVICE.TYPE} currentValue={searchState.type} onChangeValue={(value) => onSearchChange('type', value)} />
+                <Dropdown label={searchState.type} items={INQUIRY.TYPE} currentValue={searchState.type} onChangeValue={(value) => onSearchChange('type', value)} />
                 <Input
                     name="searchValue"
                     placeholder="검색어를 입력하세요."
