@@ -121,4 +121,5 @@ export const TDC = {
         EDIT: `${BASE_PATH.TDC}/inquiry/edit`,
         NOTICE: `${BASE_PATH.TDC}/inquiry/notice`,
     },
+    OPENAPI_APPLICATIONS: `${BASE_PATH.TDC}/openapi-applications`,
 };

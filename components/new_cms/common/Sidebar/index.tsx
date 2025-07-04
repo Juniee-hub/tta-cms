@@ -60,6 +60,11 @@ const menuData: MenuItem[] = [
         label: '공지사항 문의',
         href: TDC.INQUIRY.NOTICE,
     },
+    {
+        id: '11',
+        label: 'Open API 신청 목록',
+        href: TDC.OPENAPI_APPLICATIONS,
+    },
 ];
 
 const Sidebar = () => {

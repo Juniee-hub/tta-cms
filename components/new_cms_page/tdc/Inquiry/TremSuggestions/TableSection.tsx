@@ -15,7 +15,7 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 }));
 
 const columns = [
-    { key: 'id', label: 'No.', width: 'w-[100px]' },
+    { key: 'id', label: 'No', width: 'w-[100px]' },
     { key: 'title', label: '제목', width: 'w-full' },
     { key: 'writer', label: '작성자', width: 'w-[200px]' },
     { key: 'registerDate', label: '등록일', width: 'w-[300px]' },
