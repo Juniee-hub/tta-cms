@@ -48,4 +48,4 @@ const InquiryService = () => {
     );
 };
 
-export default InquiryService;
+export default InquiryService; 

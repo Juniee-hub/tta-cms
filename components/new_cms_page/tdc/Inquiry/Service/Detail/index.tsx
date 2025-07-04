@@ -7,9 +7,8 @@ const InquiryServiceDetail = () => {
     return (
         <>
             <Title>문의 관리</Title>
-            <FormSection>
-                <BottomSection />
-            </FormSection>
+            <FormSection />
+            <BottomSection />
         </>
     );
 };

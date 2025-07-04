@@ -1,7 +1,3 @@
-interface Props {
-    children: React.ReactNode;
-}
-
 const mockData = {
     title: '작성된 제목이 노출됩니다.',
     name: '작성된 이름이 노출됩니다.',
@@ -25,7 +21,7 @@ const rows: Record<keyof typeof mockData, RowType> = {
     content: { label: '문의 내용', height: 'h-[120px]' },
 };
 
-const FormSection = ({ children }: Props) => {
+const FormSection = () => {
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]">
             <section className="flex w-full flex-col">
@@ -36,7 +32,6 @@ const FormSection = ({ children }: Props) => {
                     </div>
                 ))}
             </section>
-            {children}
         </form>
     );
 };
