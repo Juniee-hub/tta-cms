@@ -131,7 +131,7 @@ export const TDC = {
         TERM_SUB_CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/term-sub-category/create`,
         USER_CATEGORY_CODE: `${BASE_PATH.TDC}/settings/user-category-code`,
         USER_CATEGORY_CODE_CREATE: `${BASE_PATH.TDC}/settings/user-category-code/create`,
-        CATEGORY: `${BASE_PATH.TDC}/settings/category-code`,
-        CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/category-code/create`,
+        CATEGORY: `${BASE_PATH.TDC}/settings/category`,
+        CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/category/create`,
     },
 };
