@@ -31,7 +31,7 @@ const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows }: Props)
         { key: 'id', label: 'No', width: 'w-[120px]' },
         { key: 'title', label: '코드명', width: 'flex-[1_0_0]' },
         { key: 'useType', label: '사용여부', width: 'flex-[1_0_0]' },
-        { key: 'usageCount', label: '사용횟수', width: 'flex-[1_0_0]' },
+        { key: 'usageCount', label: '빈도수', width: 'flex-[1_0_0]' },
         { key: 'dragId', label: '순서', width: 'w-[120px]' },
     ];
 
