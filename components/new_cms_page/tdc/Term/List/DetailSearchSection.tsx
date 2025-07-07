@@ -3,7 +3,7 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 import Input from '@/components/ui/new-cms/Input';
-import { TECH_DOCUMENT } from '@/lib/data/3gpp/dropdown';
+import { TERM } from '@/lib/data/tdc/dropdown';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 
@@ -33,7 +33,7 @@ const DetailSearchSection = ({ searchState, onSearchChange, onSubmit }: Props) =
                     <Label title="대분류" />
                     <Dropdown
                         label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
+                        items={TERM.MAIN_CATEGORY.slice(1)}
                         currentValue={searchState.mainCategory}
                         onChangeValue={(value) => onSearchChange('mainCategory', value)}
                         width="w-[258px]"
@@ -41,21 +41,15 @@ const DetailSearchSection = ({ searchState, onSearchChange, onSubmit }: Props) =
                     <Divider />
                     <Label title="소분류" />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={searchState.subCategory}
+                        items={TERM.SUB_CATEGORY[searchState.mainCategory.replace(/\s/g, '')] || ['선택']}
+                        currentValue={searchState.subCategory}
+                        onChangeValue={(value) => onSearchChange('subCategory', value)}
                         width="w-[258px]"
                     />
                     <Divider />
                     <Label title="정렬" />
-                    <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
-                        width="w-[258px]"
-                    />
+                    <Dropdown label={searchState.count} items={TERM.LIST_COUNT} currentValue={searchState.count} onChangeValue={(value) => onSearchChange('count', value)} width="w-[258px]" />
                 </div>
 
                 <div className="flex flex-[1_0_0] items-center">
@@ -67,10 +61,10 @@ const DetailSearchSection = ({ searchState, onSearchChange, onSubmit }: Props) =
                     <Divider />
                     <Label title="위원" />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={searchState.committee}
+                        items={TERM.COMMITTEE}
+                        currentValue={searchState.committee}
+                        onChangeValue={(value) => onSearchChange('committee', value)}
                         width="w-[258px]"
                     />
                     <Input name="searchValue" className="w-[400px]" placeholder="검색어를 입력하세요." />
@@ -79,10 +73,10 @@ const DetailSearchSection = ({ searchState, onSearchChange, onSubmit }: Props) =
                 <div className="flex flex-[1_0_0] items-center gap-3">
                     <Label title="이미지" />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={searchState.imageOption}
+                        items={TERM.IMAGE_OPTION}
+                        currentValue={searchState.imageOption}
+                        onChangeValue={(value) => onSearchChange('imageOption', value)}
                         width="w-[258px]"
                     />
                     <Divider />

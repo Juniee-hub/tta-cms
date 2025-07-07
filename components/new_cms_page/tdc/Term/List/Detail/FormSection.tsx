@@ -70,7 +70,12 @@ const FormSection = ({ state }: Props) => {
                 <Input name="termNumber" placeholder="용어번호를 입력해주세요." />
             </FormField>
             <FormField label="상태" isFullWidth={false}>
-                <Dropdown label={dropdownItems.state} items={TERM.DETAIL_STATE} currentValue={dropdownItems.state} onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })} />
+                <Dropdown
+                    label={dropdownItems.state}
+                    items={TERM.DETAIL_STATE.slice(1)}
+                    currentValue={dropdownItems.state}
+                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })}
+                />
             </FormField>
 
             <FormField label="대표 표제어">

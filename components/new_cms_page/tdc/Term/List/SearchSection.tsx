@@ -2,7 +2,7 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { SearchType } from '.';
 import Input from '@/components/ui/new-cms/Input';
-import { TECH_DOCUMENT } from '@/lib/data/3gpp/dropdown';
+import { TERM } from '@/lib/data/tdc/dropdown';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 
@@ -34,10 +34,10 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                     <Label title="표제어" />
                     <Input name="title" className="w-[400px]" placeholder="표제어를 입력하세요." />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={labelHandler('선택', searchState.match)}
+                        items={TERM.MATCH_TYPES}
+                        currentValue={searchState.match}
+                        onChangeValue={(value) => onSearchChange('match', value)}
                         width="w-[258px]"
                     />
                     <Divider />
@@ -65,19 +65,19 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                     <Divider />
                     <Label title="색인" />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={labelHandler('선택', searchState.sort)}
+                        items={TERM.SORT}
+                        currentValue={searchState.sort}
+                        onChangeValue={(value) => onSearchChange('sort', value)}
                         width="w-[258px]"
                     />
                     <Divider />
                     <Label title="상태" />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={labelHandler('전체', searchState.state)}
+                        items={TERM.DETAIL_STATE}
+                        currentValue={searchState.state}
+                        onChangeValue={(value) => onSearchChange('state', value)}
                         width="w-[258px]"
                     />
                     <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
