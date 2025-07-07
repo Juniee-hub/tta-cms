@@ -122,4 +122,16 @@ export const TDC = {
         NOTICE: `${BASE_PATH.TDC}/inquiry/notice`,
     },
     OPENAPI_APPLICATIONS: `${BASE_PATH.TDC}/openapi-applications`,
+    SETTINGS: {
+        TERM_STATE: `${BASE_PATH.TDC}/settings/term-state`,
+        TERM_STATE_CREATE: `${BASE_PATH.TDC}/settings/term-state/create`,
+        TERM_MAIN_CATEGORY: `${BASE_PATH.TDC}/settings/term-main-category`,
+        TERM_MAIN_CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/term-main-category/create`,
+        TERM_SUB_CATEGORY: `${BASE_PATH.TDC}/settings/term-sub-category`,
+        TERM_SUB_CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/term-sub-category/create`,
+        USER_CATEGORY_CODE: `${BASE_PATH.TDC}/settings/user-category-code`,
+        USER_CATEGORY_CODE_CREATE: `${BASE_PATH.TDC}/settings/user-category-code/create`,
+        CATEGORY: `${BASE_PATH.TDC}/settings/category-code`,
+        CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/category-code/create`,
+    },
 };

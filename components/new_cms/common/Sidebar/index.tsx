@@ -65,6 +65,31 @@ const menuData: MenuItem[] = [
         label: 'Open API 신청 목록',
         href: TDC.OPENAPI_APPLICATIONS,
     },
+    {
+        id: '12',
+        label: '용어 상태',
+        href: TDC.SETTINGS.TERM_STATE,
+    },
+    {
+        id: '13',
+        label: '용어 대분류',
+        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
+    },
+    {
+        id: '14',
+        label: '용어 소분류',
+        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
+    },
+    {
+        id: '15',
+        label: '사용자 분류코드',
+        href: TDC.SETTINGS.USER_CATEGORY_CODE,
+    },
+    {
+        id: '16',
+        label: '카테고리 관리',
+        href: TDC.SETTINGS.CATEGORY,
+    },
 ];
 
 const Sidebar = () => {
