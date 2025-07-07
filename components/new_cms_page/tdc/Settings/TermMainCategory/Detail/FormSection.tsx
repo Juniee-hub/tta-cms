@@ -25,7 +25,7 @@ const FormSection = ({ children }: Props) => {
                 <Input name="title" placeholder="코드명 입력란입니다." className="w-[520px]" />
             </FormField>
 
-            <FormField label="사용어부">
+            <FormField label="사용여부">
                 <RadioBox name="use_yn" datas={['사용', '미사용']} checkedValue={useYn} onChange={(e) => setUseYn(e.target.value)} />
             </FormField>
 
