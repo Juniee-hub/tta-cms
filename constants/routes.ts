@@ -134,4 +134,9 @@ export const TDC = {
         CATEGORY: `${BASE_PATH.TDC}/settings/category`,
         CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/category/create`,
     },
+    AUTHORS_USAGE: {
+        AUTHORS: `${BASE_PATH.TDC}/authors-usage/authors`,
+        AUTHORS_CREATE: `${BASE_PATH.TDC}/authors-usage/authors/create`,
+        USAGE: `${BASE_PATH.TDC}/authors-usage/usage`,
+    },
 };
