@@ -168,7 +168,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                     </h3>
                 );
             default:
-                return data[key];
+                return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
         }
     };
 

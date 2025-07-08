@@ -1,11 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import RadioBox from '@/components/new_cms/common/RadioBox';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import { TERM } from '@/lib/data/tdc/dropdown';
 
 interface Props {
     children: React.ReactNode;
