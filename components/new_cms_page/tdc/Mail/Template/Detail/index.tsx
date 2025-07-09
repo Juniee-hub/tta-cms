@@ -6,9 +6,9 @@ const MailTemplateDetail = () => {
     //TODO: id에 따른 데이터 불러온 후 데이터 전달
     return (
         <>
-            <Title>메일관리</Title>
+            <Title>메일 관리</Title>
             <FormSection>
-            <BottomSection />
+                <BottomSection />
             </FormSection>
         </>
     );

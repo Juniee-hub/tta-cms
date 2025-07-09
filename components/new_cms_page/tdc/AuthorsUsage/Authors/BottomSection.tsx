@@ -7,7 +7,6 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
-    selectedRows: string[];
 }
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {

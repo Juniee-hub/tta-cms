@@ -13,7 +13,6 @@ export interface SearchType {
 }
 
 const Authors = () => {
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
@@ -23,10 +22,6 @@ const Authors = () => {
             ...prev,
             [key]: value,
         }));
-    };
-
-    const handleRowSelect = (id: string) => {
-        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
     const searchParams = useSearchParams();
@@ -46,8 +41,8 @@ const Authors = () => {
         <>
             <Title>집필위원 및 사용현황</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} selectedRows={selectedRows} />
+            <TableSection totalCount={10} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );
 };

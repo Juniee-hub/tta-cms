@@ -22,7 +22,7 @@ const MailTemplate = () => {
 
     return (
         <>
-            <Title>메일관리</Title>
+            <Title>메일 관리</Title>
             <TableSection />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
