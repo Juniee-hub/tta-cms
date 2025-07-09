@@ -55,6 +55,21 @@ const menuData: MenuItem[] = [
         label: '사용현황',
         href: TDC.AUTHORS_USAGE.USAGE,
     },
+    {
+        id: '19',
+        label: '템플릿 관리',
+        href: TDC.MAIL.TEMPLATE,
+    },
+    {
+        id: '20',
+        label: '관리자 메일 수신 관리',
+        href: TDC.MAIL.ADMIN_MAIL_RECEIVE,
+    },
+    {
+        id: '21',
+        label: '발신 이력',
+        href: TDC.MAIL.SENDING_HISTORY,
+    },
 ];
 
 const Sidebar = () => {

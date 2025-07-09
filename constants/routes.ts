@@ -139,4 +139,10 @@ export const TDC = {
         AUTHORS_CREATE: `${BASE_PATH.TDC}/authors-usage/authors/create`,
         USAGE: `${BASE_PATH.TDC}/authors-usage/usage`,
     },
+    MAIL: {
+        TEMPLATE: `${BASE_PATH.TDC}/mail/template`,
+        ADMIN_MAIL_RECEIVE: `${BASE_PATH.TDC}/mail/admin-mail-receive`,
+        ADMIN_MAIL_RECEIVE_CREATE: `${BASE_PATH.TDC}/mail/admin-mail-receive/create`,
+        SENDING_HISTORY: `${BASE_PATH.TDC}/mail/sending-history`,
+    },
 };
