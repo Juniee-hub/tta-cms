@@ -23,8 +23,12 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
         return <h3 className="h-11 w-[60px] content-center">{title}</h3>;
     };
 
-    const Divider = () => {
+    const ColumnDivider = () => {
         return <div className="mx-[10px] h-10 w-[1px] bg-[#D9D9D9]" />;
+    };
+
+    const RowDivider = () => {
+        return <div className="w-full border-t bg-[#CDD1D0]" />;
     };
 
     return (
@@ -40,7 +44,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                         onChangeValue={(value) => onSearchChange('match', value)}
                         width="w-[258px]"
                     />
-                    <Divider />
+                    <ColumnDivider />
                     <div className="flex items-center gap-[10px]">
                         <Label title="등록일" />
                         <InputCalendar name="startDate" width="w-[200px]" onChange={(value) => onStartDateChange(value)} />
@@ -49,20 +53,24 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                     </div>
                 </div>
 
+                <RowDivider />
+
                 <div className="flex flex-[1_0_0] items-center">
                     <Label title="내용" />
                     <Input name="content" className="w-[400px]" placeholder="내용을 입력하세요." />
-                    <Divider />
+                    <ColumnDivider />
                     <Label title="용어번호" />
                     <Input name="termNumberFront" className="w-[200px]" />
                     ~
                     <Input name="termNumberBack" className="w-[200px]" />
                 </div>
 
+                <RowDivider />
+
                 <div className="flex flex-[1_0_0] items-center gap-3">
                     <Label title="이력조회" />
                     <CheckBox id="history" onChange={() => {}} content="" />
-                    <Divider />
+                    <ColumnDivider />
                     <Label title="색인" />
                     <Dropdown
                         label={labelHandler('선택', searchState.sort)}
@@ -71,7 +79,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                         onChangeValue={(value) => onSearchChange('sort', value)}
                         width="w-[258px]"
                     />
-                    <Divider />
+                    <ColumnDivider />
                     <Label title="상태" />
                     <Dropdown
                         label={labelHandler('전체', searchState.state)}

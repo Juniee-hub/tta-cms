@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
@@ -13,10 +13,23 @@ interface Props {
     isDisabled?: boolean;
     isDownload?: boolean;
     isPreview?: boolean;
+    selectedFile?: File;
+    onlyDownload?: boolean;
 }
 
-const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장사이즈 최소 000x000 이상', hasDiscription = true, isDisabled = false, isDownload = false, isPreview = true }: Props) => {
-    const [imageFile, setImageFile] = useState<File | null>(null);
+const FormImgFile = ({
+    name,
+    accept = 'image/*',
+    onChange,
+    description = '권장사이즈 최소 000x000 이상',
+    hasDiscription = true,
+    isDisabled = false,
+    isDownload = false,
+    isPreview = true,
+    selectedFile,
+    onlyDownload = false,
+}: Props) => {
+    const [imageFile, setImageFile] = useState<File | null>(selectedFile || null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -55,6 +68,16 @@ const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장
         document.body.removeChild(a);
     };
 
+    useEffect(() => {
+        if (!selectedFile) return;
+        const url = URL.createObjectURL(selectedFile);
+        setPreviewUrl(url);
+
+        return () => {
+            URL.revokeObjectURL(url);
+        };
+    }, [selectedFile]);
+
     return (
         <div className="flex flex-col gap-[10px]">
             <div className="flex w-full flex-col gap-3">
@@ -70,9 +93,11 @@ const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장
 
                 <div className="flex gap-3">
                     <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" />
-                    <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} disabled={isDisabled}>
-                        파일 선택
-                    </Button>
+                    {!onlyDownload && (
+                        <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} disabled={isDisabled}>
+                            파일 선택
+                        </Button>
+                    )}
 
                     {imageFile ? (
                         isDownload ? (
@@ -81,7 +106,7 @@ const FormImgFile = ({ name, accept = 'image/*', onChange, description = '권장
                                 variant="fileDownloadBlue"
                                 fontWeight="bold"
                                 className="cursor-default px-4"
-                                onClose={handleRemoveFile}
+                                onClose={onlyDownload ? undefined : handleRemoveFile}
                                 leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124]" />}
                             >
                                 <div className="flex items-center gap-2">
