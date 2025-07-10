@@ -11,6 +11,86 @@ interface MenuItem {
 
 const menuData: MenuItem[] = [
     {
+        id: '1',
+        label: '용어 목록',
+        href: TDC.TERM.LIST,
+    },
+    {
+        id: '2',
+        label: '용어 집필',
+        href: TDC.TERM.WRITE,
+    },
+    {
+        id: '3',
+        label: '용어 발굴',
+        href: TDC.TERM.DISCOVER,
+    },
+    {
+        id: '4',
+        label: '용어 추출',
+        href: TDC.TERM.EXTRACT,
+    },
+    {
+        id: '5',
+        label: '공지사항',
+        href: TDC.CONTENTS.NOTICE,
+    },
+    {
+        id: '6',
+        label: '팝업 관리',
+        href: TDC.CONTENTS.POPUP,
+    },
+    {
+        id: '7',
+        label: '서비스 사용법 문의',
+        href: TDC.INQUIRY.SERVICE,
+    },
+    {
+        id: '8',
+        label: '용어 제안',
+        href: TDC.INQUIRY.TERM_SUGGESTIONS,
+    },
+    {
+        id: '9',
+        label: '수정 문의',
+        href: TDC.INQUIRY.EDIT,
+    },
+    {
+        id: '10',
+        label: '공지사항 문의',
+        href: TDC.INQUIRY.NOTICE,
+    },
+    {
+        id: '11',
+        label: 'Open API 신청 목록',
+        href: TDC.OPENAPI_APPLICATIONS,
+    },
+    {
+        id: '12',
+        label: '용어 상태',
+        href: TDC.SETTINGS.TERM_STATE,
+    },
+    {
+        id: '13',
+        label: '용어 대분류',
+        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
+    },
+    {
+        id: '14',
+        label: '용어 소분류',
+        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
+    },
+    {
+        id: '15',
+        label: '사용자 분류코드',
+        href: TDC.SETTINGS.USER_CATEGORY_CODE,
+    },
+    {
+        id: '16',
+        label: '카테고리 관리',
+        href: TDC.SETTINGS.CATEGORY,
+    },
+    {
         id: '10',
         label: '공지사항 문의',
         href: TDC.INQUIRY.NOTICE,
@@ -74,7 +154,7 @@ const menuData: MenuItem[] = [
 
 const Sidebar = () => {
     return (
-        <aside className="flex h-screen w-[260px] flex-col gap-[34px] bg-[#052561] p-[24px_16px] text-white">
+        <aside className="flex h-screen w-[260px] flex-col gap-[34px] overflow-y-auto bg-[#052561] p-[24px_16px] text-white">
             <section className="flex items-center gap-[3px]">
                 <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
                 <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
