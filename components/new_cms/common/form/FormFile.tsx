@@ -1,5 +1,3 @@
-// 다중 파일, formimgfile 단일 파일로 변경 예정
-// 현재는 둘다 이미지 프리뷰 처리가 되어있으니 전체적으로 보면서 파일만 변경 필요 싱글, 멀티 둘다 받는건 필요할테니 ? 
 'use client';
 
 import Image from 'next/image';

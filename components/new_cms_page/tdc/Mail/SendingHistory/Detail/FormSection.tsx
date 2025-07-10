@@ -1,6 +1,6 @@
 'use client';
 
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import { useState } from 'react';
 
 const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
@@ -37,18 +37,15 @@ const FormSection = () => {
             <section className="flex w-full flex-col">
                 {Object.entries(rows).map(([key, { label, height }]) => (
                     <div key={key} className={`flex items-center border-b border-[#CDD1D0] *:pl-6`}>
-                        <h3 className={`${height ?? 'h-16'} w-[210px] content-center bg-[#ECF2FE] font-semibold`}>{label}</h3>
+                        <h3 className={`${height ?? 'h-full min-h-16'} w-[210px] content-center bg-[#ECF2FE] font-semibold`}>{label}</h3>
                         {key == 'file' ? (
-                            <FormImgFile
+                            <FilePicker
                                 name="file"
-                                hasDiscription={false}
-                                isPreview={false}
-                                selectedFile={file}
+                                selectedFiles={[file]}
+                                hasPickerButton={false}
                                 isDownload
-                                onlyDownload
-                                onChange={(file) => {
-                                    setFile(file as File);
-                                    console.log(file);
+                                onChange={(files) => {
+                                    setFile(files[0] as File);
                                 }}
                             />
                         ) : (

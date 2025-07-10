@@ -1,5 +1,5 @@
 import FormField from '@/components/new_cms/common/form/FormField';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
@@ -18,7 +18,7 @@ const FormSection = ({ children }: Props) => {
             </FormField>
 
             <FormField label="첨부파일">
-                <FormImgFile name="file" hasDiscription={false} isPreview={false} isDownload />
+                <FilePicker name="file" isDownload />
             </FormField>
 
             {children}
