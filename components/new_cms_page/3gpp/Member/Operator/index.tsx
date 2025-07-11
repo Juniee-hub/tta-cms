@@ -6,7 +6,7 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { FFW } from '@/constants/routes';
+import { THREE_GPP } from '@/constants/routes';
 
 export interface SearchType {
     type: string;
@@ -37,7 +37,7 @@ const MemberOperator = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${FFW.FORUM_NEWS}?page=${pageNumber}`);
+        router.push(`${THREE_GPP.MEMBER.OPERATOR}?page=${pageNumber}`);
     };
 
     return (

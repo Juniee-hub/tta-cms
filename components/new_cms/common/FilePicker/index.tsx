@@ -16,6 +16,7 @@ interface Props {
     isDownload?: boolean;
     isDownloadOnly?: boolean;
     description?: string;
+    className?: string;
 }
 
 const FilePicker = ({
@@ -30,6 +31,7 @@ const FilePicker = ({
     isDownload = false,
     isDownloadOnly = false,
     description,
+    className,
 }: Props) => {
     const [files, setFiles] = useState<File[]>(selectedFiles || []);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -101,7 +103,7 @@ const FilePicker = ({
                     </div>
                 )}
 
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                     <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" disabled={isDisabled} />
                     {hasPickerButton && (
                         <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} className={isDisabled ? 'cursor-default' : 'cursor-pointer'}>
@@ -117,7 +119,7 @@ const FilePicker = ({
                                         width="w-fit"
                                         variant="fileDownloadBlue"
                                         fontWeight="bold"
-                                        className="cursor-default px-4"
+                                        className={`${className} cursor-default px-4`}
                                         onClose={isDownloadOnly ? undefined : () => handleRemoveFile(file.name)}
                                         leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124]" />}
                                     >

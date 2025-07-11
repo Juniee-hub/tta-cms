@@ -1,4 +1,6 @@
 import { SearchType } from '.';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import { MEMBER } from '@/lib/data/3gpp/dropdown';
 
 interface Props {
     searchState: SearchType;
@@ -7,10 +9,17 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+    const labelHandler = (label: string, currentValue: string) => {
+        return `${currentValue !== '전체' ? currentValue : label}`;
+    };
 
     return (
         <section className="mt-5 flex flex-[1_0_0] items-center justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
-            <h3 className="text-[15px] font-bold">검색조건</h3>
+            <div className="flex h-11 w-[236px] items-center gap-[10px]">
+                <h3 className="text-[15px] font-bold">상태</h3>
+                <Dropdown label={labelHandler('선택', searchState.state)} items={MEMBER.CATEGORY_STATE} currentValue={searchState.state} onChangeValue={(value) => onSearchChange('state', value)} />
+            </div>
+            <div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
                 <input
                     type="text"

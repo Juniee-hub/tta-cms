@@ -5,7 +5,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import Input from '@/components/ui/new-cms/Input';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 interface Props {
     children: React.ReactNode;
@@ -79,7 +79,7 @@ const FormSection = ({ children, state, visible, target, alignment }: Props) => 
 
             <FormField label="이미지">
                 <div className="pl-[10px]">
-                    <FormImgFile name="image" description="권장 사이즈 450x300 (jpg, jpeg, png, gif 10MB 이하)" isDownload={isUpdate} />
+                    <FilePicker name="image" description="권장 사이즈 450x300 (jpg, jpeg, png, gif 10MB 이하)" isDownload={isUpdate} hasPreview />
                 </div>
             </FormField>
 

@@ -1,5 +1,5 @@
 import { TableRowDataType } from './TableSection';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
@@ -13,7 +13,11 @@ const keyMappingData = {
     phone: '연락처',
     email: '이메일',
     note: '비고',
+    file: '첨부파일',
 };
+
+const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
+const files = [mockFile, mockFile, mockFile];
 
 // TODO: 현재는 대시보드와 데이터가 달라 임시로 데이터를 추가해놨지만 추후 데이터 조회 api 연결 후 데이터 변경 필요  ex ) 라벨, 변경 전, 변경 후 등
 const AffiliationChangeModalContent = ({ data, onClose }: Props) => {
@@ -24,10 +28,11 @@ const AffiliationChangeModalContent = ({ data, onClose }: Props) => {
         email: email,
         phone: '010-1234-5678',
         note: '작성된 비고 내용이 노출됩니다.',
+        file: files,
     };
     const modalData = Object.entries(addNoteData).map(([key, value]) => ({
         label: keyMappingData[key as keyof typeof keyMappingData],
-        value: String(value),
+        value: key === 'file' ? '' : String(value),
     }));
     return (
         <>
@@ -42,16 +47,16 @@ const AffiliationChangeModalContent = ({ data, onClose }: Props) => {
             {modalData.map(({ label, value }) => (
                 <div className="flex border-b border-[#CDD1D0] text-[15px] *:px-6 *:py-[10px]" key={label}>
                     <h3 className="w-[180px] bg-[#D8E5FD] font-semibold text-[#052561]">{label}</h3>
-                    <p className="flex-[1_0_0] font-medium">{String(value)}</p>
-                    {label !== '비고' && <p className="flex-[1_0_0] font-medium">{String(value)}</p>}
+                    {label !== '첨부파일' ? (
+                        <p className="flex-[1_0_0] font-medium">{String(value)}</p>
+                    ) : (
+                        <div className="w-[520px]">
+                            <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload className="*:w-fullll w-[230px]" />
+                        </div>
+                    )}
+                    {label !== '비고' && label !== '첨부파일' && <p className="flex-[1_0_0] font-medium">{String(value)}</p>}
                 </div>
             ))}
-            <div className=" mt-5 border-t border-[#052561]" />
-            {/* TODO: 첨부파일을 데이터로 받을시 map을 이용하여 첨부파일 공란, 노출 처리 필요  */}
-            <div className="flex border-b border-[#CDD1D0] text-[15px] *:px-6 *:py-[10px]">
-                <h3 className="w-[180px] place-content-center bg-[#F4F5F6] font-semibold">첨부파일</h3>
-                <FormFile name="file" hasDiscription={false} isDisabled />
-            </div>
             <div className="flex justify-center pt-6">
                 <Button width="w-[108px]" fontWeight="bold" onClick={onClose}>
                     닫기

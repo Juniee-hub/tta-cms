@@ -34,9 +34,10 @@ interface Props {
     redirectUrl?: string;
     isUnClickable?: boolean;
     className?: string;
+    children?: React.ReactNode;
 }
 
-const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick }: Props) => {
+const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -148,6 +149,8 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             //TODO: 저장 여부 cell 기능 추가 필요 ( 외부 onClick 주입 )
             case 'isSave':
                 return <div className="cursor-pointer text-[15px] font-semibold text-[#0B50D0] underline">{data[key]}</div>;
+            case 'stateChange':
+                return children;
             // TDC Line
             case 'tdcDiscover':
                 return (

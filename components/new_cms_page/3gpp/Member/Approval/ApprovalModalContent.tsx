@@ -1,5 +1,5 @@
 import { TableRowDataType } from './TableSection';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
@@ -8,10 +8,8 @@ interface Props {
 }
 
 const keyMappingData = {
-    peCode: 'POE CODE',
     adminId: '아이디',
     name: '이름',
-    comCode: 'COM CODE',
     email: '이메일',
     affiliation: '소속',
     department: '부서',
@@ -40,7 +38,7 @@ const ApprovalModalContent = ({ data, onClose }: Props) => {
             <div className=" mt-5 border-t border-[#052561]" />
             <div className="flex border-b border-[#CDD1D0] text-[15px] *:px-6 *:py-[10px]">
                 <h3 className="w-[180px] place-content-center bg-[#F4F5F6] font-semibold">첨부파일</h3>
-                <FormFile name="file" hasDiscription={false} isDisabled />
+                <FilePicker name="file" isDisabled />
             </div>
             <div className="flex justify-center pt-6">
                 <Button width="w-[108px]" fontWeight="bold" onClick={onClose}>
