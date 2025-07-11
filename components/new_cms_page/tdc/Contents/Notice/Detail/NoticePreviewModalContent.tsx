@@ -1,6 +1,6 @@
-import FormFile from '@/components/new_cms/common/form/FormFile';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import Button from '@/components/ui/new-cms/Button';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 interface Props {
     isOpen: boolean;
@@ -12,21 +12,13 @@ const mockData = {
     title: "‘용어로 알아보는 Metaverse' 발간 및 배포 안내(PDF 파일 포함)",
     registerDate: '2024-12-02',
     content: '상세 내용 노출',
-    file: {
-        name: '첨부파일.pdf',
-        size: 1048576,
-        type: 'application/pdf',
-        lastModified: 1688300000000,
-        webkitRelativePath: '',
-        arrayBuffer: () => new ArrayBuffer(0),
-        bytes: () => new Uint8Array(),
-    },
+    file: new File([new ArrayBuffer(0)], '첨부파일.pdf', { type: 'application/pdf', lastModified: 1688300000000 }),
 };
 
 const NoticePreviewModalContent = ({ isOpen, onClose }: Props) => {
     return (
         <ModalLayout isOpen={isOpen} onClose={onClose} title="미리보기">
-            <section className="w-[1440px] border border-[#E6E8EA] p-6 pt-8">
+            <section className="max-h-[calc(100vh-200px)] w-[1440px] overflow-y-auto border border-[#E6E8EA] p-6 pt-8">
                 <li className="border-b border-[#1E2124] pb-5 text-2xl font-semibold marker:text-[#256EF4]">공지사항</li>
 
                 <div className="flex flex-col gap-5 py-8 text-[17px]">
@@ -42,7 +34,7 @@ const NoticePreviewModalContent = ({ isOpen, onClose }: Props) => {
 
                 <div className="flex items-center border-b border-[#CDD1D0] py-[10px] text-[17px]">
                     <h3 className="w-[210px] pl-6 font-bold">첨부파일</h3>
-                    <FormFile name="file" hasDiscription={false} isDownload isPreview selectedFile={[mockData.file as unknown as File]} />
+                    <FilePicker name="files" multiple isDownload hasPickerButton={false} selectedFiles={[mockData.file]} />
                 </div>
             </section>
 

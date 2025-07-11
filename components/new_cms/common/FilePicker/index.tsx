@@ -14,10 +14,23 @@ interface Props {
     hasPreview?: boolean;
     isDisabled?: boolean;
     isDownload?: boolean;
+    isDownloadOnly?: boolean;
     description?: string;
 }
 
-const FilePicker = ({ name, multiple = false, accept = '*', selectedFiles, onChange, hasPickerButton = true, hasPreview = false, isDisabled = false, isDownload = false, description }: Props) => {
+const FilePicker = ({
+    name,
+    multiple = false,
+    accept = '*',
+    selectedFiles,
+    onChange,
+    hasPickerButton = true,
+    hasPreview = false,
+    isDisabled = false,
+    isDownload = false,
+    isDownloadOnly = false,
+    description,
+}: Props) => {
     const [files, setFiles] = useState<File[]>(selectedFiles || []);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,9 +102,9 @@ const FilePicker = ({ name, multiple = false, accept = '*', selectedFiles, onCha
                 )}
 
                 <div className="flex gap-3">
-                    <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" />
+                    <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" disabled={isDisabled} />
                     {hasPickerButton && (
-                        <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} disabled={isDisabled}>
+                        <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} className={isDisabled ? 'cursor-default' : 'cursor-pointer'}>
                             파일 선택
                         </Button>
                     )}
@@ -105,7 +118,7 @@ const FilePicker = ({ name, multiple = false, accept = '*', selectedFiles, onCha
                                         variant="fileDownloadBlue"
                                         fontWeight="bold"
                                         className="cursor-default px-4"
-                                        onClose={hasPickerButton ? () => handleRemoveFile(file.name) : undefined}
+                                        onClose={isDownloadOnly ? undefined : () => handleRemoveFile(file.name)}
                                         leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124]" />}
                                     >
                                         <div className="flex items-center gap-2">

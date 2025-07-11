@@ -39,15 +39,7 @@ const FormSection = () => {
                     <div key={key} className={`flex items-center border-b border-[#CDD1D0] *:pl-6`}>
                         <h3 className={`${height ?? 'h-full min-h-16'} w-[210px] content-center bg-[#ECF2FE] font-semibold`}>{label}</h3>
                         {key == 'file' ? (
-                            <FilePicker
-                                name="file"
-                                selectedFiles={[file]}
-                                hasPickerButton={false}
-                                isDownload
-                                onChange={(files) => {
-                                    setFile(files[0] as File);
-                                }}
-                            />
+                            <FilePicker name="files" multiple selectedFiles={[file]} hasPickerButton={false} isDownload isDownloadOnly />
                         ) : (
                             <p className="flex flex-1">{mockData[key as keyof typeof mockData] as string}</p>
                         )}

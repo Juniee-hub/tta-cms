@@ -4,7 +4,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import Input from '@/components/ui/new-cms/Input';
 import TextArea from '@/components/ui/new-cms/Textarea';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 
@@ -59,7 +59,7 @@ const EmailSendingModalContent = ({ isOpen, onClose }: Props) => {
                 </FormField>
 
                 <FormField label="첨부파일">
-                    <FormImgFile name="files" hasDiscription={false} isPreview={false} accept="" />
+                    <FilePicker name="files" />
                 </FormField>
 
                 <section className="mt-6 flex w-full justify-center gap-[10px]">

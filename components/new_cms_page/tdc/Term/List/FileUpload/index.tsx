@@ -1,6 +1,6 @@
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 //TODO: 양식, 코드파일 다운로드 로직 추가 필요
 const FileUpload = () => {
@@ -10,7 +10,7 @@ const FileUpload = () => {
             <section className="mt-6 flex items-center border-b border-t border-b-[#CDD1D0] border-t-[#1E2124] text-[15px]">
                 <h3 className="h-16 w-[210px] place-content-center bg-[#F4F5F6] pl-6 font-semibold">첨부파일</h3>
                 <div className="flex items-center px-[10px]">
-                    <FormImgFile name="file" isPreview={false} hasDiscription={false} />
+                    <FilePicker name="file" />
                 </div>
             </section>
 

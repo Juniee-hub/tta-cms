@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import Button from '@/components/ui/new-cms/Button';
 import NoticePreviewModalContent from './NoticePreviewModalContent';
@@ -40,7 +40,7 @@ const FormSection = ({ children, state }: Props) => {
             </FormField>
 
             <FormField label="첨부파일">
-                <FormFile name="file" hasDiscription={false} />
+                <FilePicker name="files" multiple />
             </FormField>
 
             {isUpdate && (
