@@ -20,7 +20,7 @@ const BottomSection = ({ state }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
-        router.push(THREE_GPP.BOARD.FAQ);
+        router.push(THREE_GPP.CUSTOMER_SERVICE.FAQ);
     };
 
     const handleButtonClick = (action: string, e?: React.MouseEvent) => {
@@ -90,7 +90,7 @@ const BottomSection = ({ state }: Props) => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="flex gap-3">
-                <LinkButton width="w-[120px]" fontWeight="bold" href={THREE_GPP.BOARD.FAQ}>
+                <LinkButton width="w-[120px]" fontWeight="bold" href={THREE_GPP.CUSTOMER_SERVICE.FAQ}>
                     목록
                 </LinkButton>
             </div>

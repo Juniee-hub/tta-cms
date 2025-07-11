@@ -298,10 +298,10 @@ export const menuData = [
                 ],
             },
             {
-                label: '게시판 관리',
+                label: '고객센터',
                 subSubmenu: [
-                    { label: '공지사항', href: THREE_GPP.BOARD.NOTICE },
-                    { label: 'FAQ', href: THREE_GPP.BOARD.FAQ },
+                    { label: '공지사항', href: THREE_GPP.CUSTOMER_SERVICE.NOTICE },
+                    { label: 'FAQ', href: THREE_GPP.CUSTOMER_SERVICE.FAQ },
                 ],
             },
             {

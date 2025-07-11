@@ -5,7 +5,7 @@ import Title from '@/components/ui/new-cms/Title';
 import FormSection from './FormSection';
 import BottomSection from './BottomSection';
 
-const BoardNoticeDetail = () => {
+const CustomerServiceFAQDetail = () => {
     const pathname = usePathname();
     const createState = pathname?.split('/').pop() === 'create' ? 'create' : 'update';
 
@@ -20,4 +20,4 @@ const BoardNoticeDetail = () => {
     );
 };
 
-export default BoardNoticeDetail;
+export default CustomerServiceFAQDetail;

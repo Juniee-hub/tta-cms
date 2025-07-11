@@ -31,7 +31,7 @@ const mockData = Array.from({ length: 10 }, (_, i) => {
 });
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'title', label: '제목', width: 'flex-[1_0_0]' },
+    { key: 'title', label: '제목', width: 'w-full' },
     { key: 'visible', label: '노출여부', width: 'w-[140px]' },
     { key: 'viewCount', label: '조회수', width: 'w-[140px]' },
     { key: 'reservationDate', label: '등록일(예약)', width: 'w-[200px]' },
@@ -82,7 +82,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                                     isSelected={selectedRows?.includes(data.id)}
                                     onSelect={(id: string | number) => handleRowSelect?.(id.toString())}
                                     columns={columns}
-                                    redirectUrl={`${THREE_GPP.BOARD.FAQ}/${data.id}`}
+                                    redirectUrl={`${THREE_GPP.CUSTOMER_SERVICE.FAQ}/${data.id}`}
                                 />
                             ))}
                         </tbody>

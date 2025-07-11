@@ -12,7 +12,7 @@ export interface SearchType {
     searchValue: string;
 }
 
-const BoardFAQ = () => {
+const CustomerServiceNotice = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
@@ -35,12 +35,12 @@ const BoardFAQ = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.BOARD.FAQ}?page=${pageNumber}`);
+        router.push(`${THREE_GPP.CUSTOMER_SERVICE.NOTICE}?page=${pageNumber}`);
     };
 
     return (
         <>
-            <Title>게시판 관리</Title>
+            <Title>고객센터</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onStartDateChange={setStartDate} onEndDateChange={setEndDate} onSubmit={onSubmit} />
             <TableSection totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
@@ -48,4 +48,4 @@ const BoardFAQ = () => {
     );
 };
 
-export default BoardFAQ;
+export default CustomerServiceNotice;

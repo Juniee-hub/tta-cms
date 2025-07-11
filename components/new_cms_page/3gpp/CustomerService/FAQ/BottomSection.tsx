@@ -17,7 +17,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
             <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
             <div className="flex gap-3">
                 <div className="w-[120px]" />
-                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${THREE_GPP.BOARD.NOTICE_CREATE}`}>
+                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${THREE_GPP.CUSTOMER_SERVICE.FAQ_CREATE}`}>
                     등록
                 </LinkButton>
             </div>

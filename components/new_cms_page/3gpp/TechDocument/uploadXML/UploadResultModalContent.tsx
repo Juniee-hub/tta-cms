@@ -105,7 +105,7 @@ const UploadResultModalContent = ({ isOpen, onClose }: Props) => {
                 </div>
                 <div className="flex flex-col">
                     {isFilterData.map((data) => (
-                        <div className="flex border-b text-center *:h-12 *:place-content-center *:border-r">
+                        <div key={data.id} className="flex border-b text-center *:h-12 *:place-content-center *:border-r">
                             <div className={`${keyOfSize.id}`}>{data.id}</div>
                             <div className={`${keyOfSize.docFileName} px-5 text-start`}>{data.docFileName}</div>
                             <div className={`${keyOfSize.state} flex items-center gap-2`}>

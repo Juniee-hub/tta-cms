@@ -163,12 +163,12 @@ const menuData: MenuItem[] = [
     {
         id: '31',
         label: '공지사항',
-        href: THREE_GPP.BOARD.NOTICE,
+        href: THREE_GPP.CUSTOMER_SERVICE.NOTICE,
     },
     {
         id: '32',
         label: 'FAQ',
-        href: THREE_GPP.BOARD.FAQ,
+        href: THREE_GPP.CUSTOMER_SERVICE.FAQ,
     },
     {
         id: '33',

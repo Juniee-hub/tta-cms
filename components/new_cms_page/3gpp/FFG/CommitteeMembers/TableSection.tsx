@@ -1,11 +1,11 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
-const baseData =    {
+const baseData = {
     id: '00',
     name: '위원명',
     affiliation: '소속명',
-    position: '직위명',
+    position: '직책명',
     registerDate: 'YYYY.MM.DD HH:MM:SS',
     remarks: '',
 };
@@ -18,8 +18,8 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
     { key: 'name', label: '위원명', width: 'flex-[1_0_0]' },
-    { key: 'affiliation', label: '소속명', width: 'flex-[1_0_0]' },
-    { key: 'position', label: '직위명', width: 'flex-[1_0_0]' },
+    { key: 'affiliation', label: '소속', width: 'flex-[1_0_0]' },
+    { key: 'position', label: '직책', width: 'flex-[1_0_0]' },
     { key: 'registerDate', label: '등록일', width: 'flex-[1_0_0]' },
     { key: 'remarks', label: '비고', width: 'flex-[1_0_0]' },
 ];

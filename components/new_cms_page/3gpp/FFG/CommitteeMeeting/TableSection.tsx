@@ -96,10 +96,10 @@ const mockData = [
 ];
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'count', label: '회차', width: 'w-[100px]' },
-    { key: 'agenda', label: '회의안건명', width: 'flex-[1_0_0]' },
-    { key: 'meetingDate', label: '회의기간', width: 'flex-[1_0_0]' },
-    { key: 'place', label: '회의장소명', width: 'w-[260px]' },
+    { key: 'count', label: '회차수', width: 'w-[100px]' },
+    { key: 'agenda', label: '회의안건', width: 'w-full' },
+    { key: 'meetingDate', label: '회의기간', width: 'w-[380px]' },
+    { key: 'place', label: '회의장소', width: 'w-[260px]' },
     { key: 'state', label: '상태', width: 'w-[100px]' },
     { key: 'registerDate', label: '등록일', width: 'w-[220px]' },
 ];
