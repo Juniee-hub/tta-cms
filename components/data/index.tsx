@@ -249,6 +249,7 @@ export const menuData = [
             {
                 label: '3GPP Members',
                 subSubmenu: [
+                    { label: 'Introduction', href: THREE_GPP.MEMBERS.INTRODUCTION },
                     { label: '3GPP IM of TTA', href: THREE_GPP.MEMBERS.IM_TTA },
                     { label: 'How to join', href: THREE_GPP.MEMBERS.JOIN },
                 ],

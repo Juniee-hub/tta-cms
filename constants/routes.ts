@@ -51,6 +51,7 @@ export const THREE_GPP = {
         WORKING_PROCEDURE: `${BASE_PATH.THREE_GPP}/about/working-procedure`,
     },
     MEMBERS: {
+        INTRODUCTION: `${BASE_PATH.THREE_GPP}/members/introduction`,
         IM_TTA: `${BASE_PATH.THREE_GPP}/members/im-tta`,
         IM_TTA_CREATE: `${BASE_PATH.THREE_GPP}/members/im-tta/create`,
         JOIN: `${BASE_PATH.THREE_GPP}/members/join`,
