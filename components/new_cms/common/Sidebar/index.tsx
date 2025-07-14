@@ -118,7 +118,7 @@ const menuData: MenuItem[] = [
     {
         id: '22',
         label: 'Release 관리',
-        href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT,
+        href: THREE_GPP.TECHNOLOGIES.RELEASE,
     },
     {
         id: '23',
@@ -127,56 +127,61 @@ const menuData: MenuItem[] = [
     },
     {
         id: '24',
+        label: 'Task Progress',
+        href: THREE_GPP.TECHNOLOGIES.TASK_PROGRESS,
+    },
+    {
+        id: '25',
         label: '3GPP Meetings',
         href: THREE_GPP.NEWS_NOTICE.MEETINGS,
     },
     {
-        id: '25',
+        id: '26',
         label: '3GPP News',
         href: THREE_GPP.NEWS_NOTICE.NEWS,
     },
     {
-        id: '26',
+        id: '27',
         label: 'White Papers',
         href: THREE_GPP.ARCHIVE.WHITE_PAPERS,
     },
     {
-        id: '27',
+        id: '28',
         label: '5G Simulators',
         href: THREE_GPP.ARCHIVE.SIMULATORS,
     },
     {
-        id: '28',
+        id: '29',
         label: '자료실',
         href: THREE_GPP.ARCHIVE.LIBRARY,
     },
     {
-        id: '29',
+        id: '30',
         label: '3GPP 기술문서',
         href: THREE_GPP.TECH_DOCUMENT.DOCUMENT,
     },
     {
-        id: '30',
+        id: '31',
         label: '압축파일 등록',
         href: THREE_GPP.TECH_DOCUMENT.UPLOAD_ZIP,
     },
     {
-        id: '31',
+        id: '32',
         label: 'XML파일 등록',
         href: THREE_GPP.TECH_DOCUMENT.UPLOAD_XML,
     },
     {
-        id: '32',
+        id: '33',
         label: '공지사항',
         href: THREE_GPP.CUSTOMER_SERVICE.NOTICE,
     },
     {
-        id: '33',
+        id: '34',
         label: 'FAQ',
         href: THREE_GPP.CUSTOMER_SERVICE.FAQ,
     },
     {
-        id: '34',
+        id: '35',
         label: 'TDOC Search 키워드',
         href: THREE_GPP.TDOC_SEARCH_KEYWORD,
     },
