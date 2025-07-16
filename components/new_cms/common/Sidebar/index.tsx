@@ -12,8 +12,43 @@ interface MenuItem {
 const menuData: MenuItem[] = [
     {
         id: '1',
-        label: '회원 관리',
-        href: ISO.MEMBER.LIST,
+        label: '포럼소식',
+        href: FFW.FORUM.NEWS,
+    },
+    {
+        id: '2',
+        label: '포럼관리',
+        href: FFW.FORUM.BOARD,
+    },
+    {
+        id: '3',
+        label: '게시판 관리-공지사항',
+        href: FFW.BOARD.NOTICE,
+    },
+    {
+        id: '4',
+        label: '게시판 관리-자료실',
+        href: FFW.BOARD.LIBRARY,
+    },
+    {
+        id: '5',
+        label: '게시판 관리-FAQ',
+        href: FFW.BOARD.FAQ,
+    },
+    {
+        id: '6',
+        label: '회의일정(국내)',
+        href: FFW.MEETING.DEFAULT,
+    },
+    {
+        id: '7',
+        label: '기술분야 관리',
+        href: FFW.TECH_FIELD.DEFAULT,
+    },
+    {
+        id: '8',
+        label: '관리자 관리',
+        href: FFW.ADMIN_MANAGEMENT,
     },
 ];
 
@@ -483,3 +518,11 @@ export default Sidebar;
         href: TDC.MAIL.SENDING_HISTORY,
     },
     */
+
+/* ISO
+    {
+        id: '1',
+        label: '회원 관리',
+        href: ISO.MEMBER.LIST,
+    },
+*/

@@ -9,9 +9,9 @@ import Input from '@/components/ui/new-cms/Input';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import TranslateButton from '@/components/new_cms/common/TranslateButton';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
-import FormFile from '@/components/new_cms/common/form/FormFile';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import { ORG_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 interface DropdwonType {
     tech: string;
@@ -91,23 +91,12 @@ const EventFormSection = () => {
                 <Input placeholder="작성자를 입력하세요." name="author" />
             </FormField>
 
-            <FormField label="영어 Summary" labelChildren={<TranslateButton title="한국어로 번역" />}>
-                <Textarea placeholder="웹 에디터 영역 노출" name="koreanSummary" />
-            </FormField>
-
-            <FormField label="한글 Summary">
-                <Textarea placeholder="웹 에디터 영역 노출" name="koreanSummary" />
+            <FormField label="Summary">
+                <Textarea placeholder="웹 에디터 영역 노출" name="summary" />
             </FormField>
 
             <FormField label="행사기간" isRequired>
-                <div className="flex w-full flex-col gap-[10px]">
-                    <FormSubField title="시작일" hasBorder>
-                        <FormInputCalendar width="w-[496px]" name="startDate" />
-                    </FormSubField>
-                    <FormSubField title="종료일">
-                        <FormInputCalendar width="w-[496px]" name="endDate" />
-                    </FormSubField>
-                </div>
+                <Input placeholder="행사기간을 입력하세요." name="eventPeriod" />
             </FormField>
 
             <FormField label="장소">
@@ -127,20 +116,16 @@ const EventFormSection = () => {
                 <Input name="host" />
             </FormField>
 
-            <FormField label="영어 본문" labelChildren={<TranslateButton title="한국어로 번역" />}>
-                <Textarea value="txt" name="englishContent" />
-            </FormField>
-
-            <FormField label="한글 본문">
-                <Textarea value="txt" name="koreanContent" />
+            <FormField label="본문" isRequired>
+                <Textarea placeholder="웹 에디터 영역 노출" name="content" />
             </FormField>
 
             <FormField label="첨부파일">
-                <FormFile name="files" />
+                <FilePicker name="files" multiple description="첨부파일은 gif, png, jpg, pdf 파일만 선택 가능합니다." accept="image/gif, image/png, image/jpeg, application/pdf" />
             </FormField>
 
             <FormField label="원문 URL">
-                <Input placeholder="원문 URL을 입력하세요." name="url" value="Http://" />
+                <Input name="url" placeholder="Http://" />
             </FormField>
         </>
     );

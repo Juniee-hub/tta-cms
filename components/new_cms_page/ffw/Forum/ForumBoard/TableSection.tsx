@@ -7,9 +7,9 @@ import { FFW } from '@/constants/routes';
 
 const columns = [
     { key: 'dragId', label: '정렬순서', width: 'w-[200px]', imageIcon: '/assets/newIcon/arrowSort.svg', drag: true },
-    { key: 'field', label: '분야', width: 'flex-[1_0_0]' },
-    { key: 'title', label: '포럼명', width: 'flex-[1_0_0]' },
-    { key: 'representativeRole', label: '대표역할', width: 'flex-[1_0_0]' },
+    { key: 'field', label: '분야', width: 'w-[200px]' },
+    { key: 'title', label: '포럼명', width: 'w-full' },
+    { key: 'representativeRole', label: '대표 역할', width: 'w-[200px]' },
 ];
 
 interface Props {
