@@ -88,7 +88,9 @@ const DefaultView = ({ columns, datas, descriptions, label }: Props) => {
             {descriptions && (
                 <div className="flex flex-col gap-1">
                     {descriptions.map((description) => (
-                        <p className="font-medium text-[#1E2124]">{description}</p>
+                        <p key={description} className="font-medium text-[#1E2124]">
+                            {description}
+                        </p>
                     ))}
                 </div>
             )}

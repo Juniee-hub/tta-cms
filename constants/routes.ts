@@ -3,6 +3,7 @@ const BASE_PATH = {
     FFW: '/ffw',
     THREE_GPP: '/3gpp',
     TDC: '/tdc',
+    ISO: '/iso',
 } as const;
 
 export const FFW = {
@@ -149,5 +150,12 @@ export const TDC = {
         ADMIN_MAIL_RECEIVE: `${BASE_PATH.TDC}/mail/admin-mail-receive`,
         ADMIN_MAIL_RECEIVE_CREATE: `${BASE_PATH.TDC}/mail/admin-mail-receive/create`,
         SENDING_HISTORY: `${BASE_PATH.TDC}/mail/sending-history`,
+    },
+};
+
+export const ISO = {
+    MEMBER: {
+        BASE: `${BASE_PATH.ISO}/member`,
+        LIST: `${BASE_PATH.ISO}/member/list`,
     },
 };
