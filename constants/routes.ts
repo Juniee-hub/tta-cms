@@ -73,8 +73,10 @@ export const THREE_GPP = {
         RELEASE_CATEGORY_CREATE: `${BASE_PATH.THREE_GPP}/technologies/release-category/create`,
         RELEASE: `${BASE_PATH.THREE_GPP}/technologies/release`,
         RELEASE_CREATE: `${BASE_PATH.THREE_GPP}/technologies/release/create`,
-        ONGOING_PROJECTS: `${BASE_PATH.THREE_GPP}/technologies/ongoing-project`,
+        ONGOING_PROJECTS: `${BASE_PATH.THREE_GPP}/technologies/ongoing-projects`,
+        ONGOING_PROJECTS_CREATE: `${BASE_PATH.THREE_GPP}/technologies/ongoing-projects/create`,
         TASK_PROGRESS: `${BASE_PATH.THREE_GPP}/technologies/task-progress`,
+        TASK_PROGRESS_CREATE: `${BASE_PATH.THREE_GPP}/technologies/task-progress/create`,
     },
     NEWS_NOTICE: {
         MEETINGS: `${BASE_PATH.THREE_GPP}/news-notice/meetings`,

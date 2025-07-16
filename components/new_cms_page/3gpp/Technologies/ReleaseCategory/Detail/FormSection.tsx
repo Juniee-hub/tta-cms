@@ -12,8 +12,8 @@ interface Props {
 const mockReleases = ['Release15', 'Release16', 'Release17', 'Release18', 'Release50'];
 
 const FormSection = ({ children }: Props) => {
-    const radioBoxData = ['사용', '미사용'];
-    const [use, setUse] = useState<string>('');
+    const radioBoxData = ['노출', '미노출'];
+    const [visibility, setVisibility] = useState<string>('');
     const [releases, setReleases] = useState<string[]>(['선택']);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -34,7 +34,7 @@ const FormSection = ({ children }: Props) => {
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
             <FormField label="사용 여부">
-                <RadioBox name="use" datas={radioBoxData} checkedValue={use} onChange={(e) => setUse(e.target.value)} />
+                <RadioBox name="visibility" datas={radioBoxData} checkedValue={visibility} onChange={(e) => setVisibility(e.target.value)} />
             </FormField>
 
             <FormField label="카테고리명">
