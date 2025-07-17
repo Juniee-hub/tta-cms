@@ -106,8 +106,9 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             }
             case 'file':
                 return (
-                    <div className="flex justify-center gap-3">
+                    <div className="flex justify-center gap-2">
                         <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                        {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
                     </div>
                 );
             case 'color':
@@ -169,6 +170,8 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                         <span>{data[key]}</span>
                     </h3>
                 );
+            case 'action':
+                return children;
             default:
                 return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
         }

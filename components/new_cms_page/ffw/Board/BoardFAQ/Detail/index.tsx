@@ -13,7 +13,7 @@ const BoardFAQDetail = () => {
     return (
         <>
             <Title>{createState === 'create' ? 'FAQ 등록' : 'FAQ'}</Title>
-            <FormSection state={createState}>
+            <FormSection>
                 <BottomSection state={createState} />
             </FormSection>
         </>

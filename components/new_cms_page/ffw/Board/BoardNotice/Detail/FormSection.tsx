@@ -1,8 +1,11 @@
+'use client';
+
+import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import TextArea from '@/components/ui/new-cms/Textarea';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import RadioBox from '@/components/new_cms/common/RadioBox';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 interface Props {
     children: React.ReactNode;
@@ -11,6 +14,10 @@ interface Props {
 
 const FormSection = ({ children, state }: Props) => {
     const isUpdate = state === 'update';
+    const [radioItems, setRadioItems] = useState({
+        isVisible: '',
+        isHeaderFixed: '',
+    });
     const today = new Date().toISOString().split('T')[0];
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -24,16 +31,24 @@ const FormSection = ({ children, state }: Props) => {
             {isUpdate && (
                 <>
                     <FormField label="작성자">
-                        <Input name="writer" disabled={isUpdate} className="w-[520px]" value="홍길동" />
+                        <p className="place-content-center">홍길동</p>
                     </FormField>
                 </>
             )}
             <FormField label="등록일">
-                <InputCalendar name="registerDate" disabled width="w-[520px]" defaultValue={today} />
+                <p className="place-content-center">{today}</p>
             </FormField>
 
             <FormField label="제목" isRequired>
-                <Input name="title" />
+                <Input name="title" placeholder="제목 입력란입니다." />
+            </FormField>
+
+            <FormField label="표출 여부" isRequired>
+                <RadioBox name="isVisible" datas={['표출', '미표출']} checkedValue={radioItems.isVisible} onChange={(e) => setRadioItems({ ...radioItems, isVisible: e.target.value })} />
+            </FormField>
+
+            <FormField label="상단 고정" isRequired>
+                <RadioBox name="isHeaderFixed" datas={['고정', '미고정']} checkedValue={radioItems.isHeaderFixed} onChange={(e) => setRadioItems({ ...radioItems, isHeaderFixed: e.target.value })} />
             </FormField>
 
             <FormField label="내용" isRequired>
@@ -41,7 +56,7 @@ const FormSection = ({ children, state }: Props) => {
             </FormField>
 
             <FormField label="첨부파일">
-                <FormFile name="files" />
+                <FilePicker name="files" />
             </FormField>
 
             {children}
