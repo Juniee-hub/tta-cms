@@ -2,8 +2,8 @@ import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
 import ColorPicker from '@/components/new_cms/common/ColorPicker';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 interface Props {
     children: React.ReactNode;
@@ -38,11 +38,11 @@ const FormSection = ({ children }: Props) => {
             </FormField>
 
             <FormField label="대표 이미지 등록">
-                <FormImgFile name="mainImage" />
+                <FilePicker name="mainImage" hasPreview accept="image/*" />
             </FormField>
 
             <FormField label="썸네일 등록">
-                <FormImgFile name="thumbnail" />
+                <FilePicker name="thumbnail" hasPreview accept="image/*" />
             </FormField>
 
             {children}

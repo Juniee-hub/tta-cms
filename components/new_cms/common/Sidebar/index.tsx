@@ -47,6 +47,11 @@ const menuData: MenuItem[] = [
     },
     {
         id: '8',
+        label: '기구명 관리',
+        href: FFW.ORGANIZATION.DEFAULT,
+    },
+    {
+        id: '9',
         label: '관리자 관리',
         href: FFW.ADMIN_MANAGEMENT,
     },

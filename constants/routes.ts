@@ -29,6 +29,10 @@ export const FFW = {
         DEFAULT: `${BASE_PATH.FFW}/tech-field`,
         CREATE: `${BASE_PATH.FFW}/tech-field/create`,
     },
+    ORGANIZATION: {
+        DEFAULT: `${BASE_PATH.FFW}/organization`,
+        CREATE: `${BASE_PATH.FFW}/organization/create`,
+    },
     ADMIN_MANAGEMENT: `${BASE_PATH.FFW}/admin-management`,
 } as const;
 
