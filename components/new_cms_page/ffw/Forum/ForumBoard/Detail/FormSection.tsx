@@ -142,7 +142,7 @@ const FormSection = ({ children }: Props) => {
             </FormField>
 
             <FormField label="로고 이미지">
-                <FilePicker name="logoImage" />
+                <FilePicker name="logoImage" accept="image/*" />
             </FormField>
 
             <FormField label="첨부파일">

@@ -116,7 +116,6 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
                         <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
-                        {data['order'] ? '' : data['id']}
                     </div>
                 );
             case 'resultView':
