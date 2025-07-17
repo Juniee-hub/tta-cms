@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <dext5>
   <license>
-    <product_key>20OC-YG7F-T1E3-47YO</product_key>
-    <license_key>BaRxLuWqmvjqjpjZnDTZp0d4RHtUIg0WIg07QV0VQTGZQjeUPjM7QV0VIferQTE7PfeUJg08JS0UJfQrQjcVPfMUQS0VITQrQjLUPjM9JjxtQfeZQjeUPjM7QV0VIferQjE2ITctQitVQTerQjxWPjM6QS0VIWo7Qfc1PHI6wg16FberD9MrC9MZDz5jvS16FberD9MrC9MZE9RkPnR6vS1sEi1YEi5jDuI4QjcVIS6tIV6UQuttBfMtT6QqzxE9Ri7xQxxWPTL9zx54QfctRSttIjeUPfd4</license_key>
+    <product_key>428Z-221Z-4584-02F2</product_key>
+    <license_key>BaRxLuWqmvjqjpjZnDTZp0d4RHtUIg0WIg07QV0VQTGZQjeUPjM7QV0VIferQTE7PfeUJg08JS0UJfQrQjcVPfMUQS0VITQrQjLUPjM9JjxtQfeZQjeUPjM7QV0VIferQjE2ITctQitVQTerQjxWPjM6QS0VIWo7Qfc1PHI6wg16FberD9MrC9MZDz5jvS16FberD9MrC9MZE9RkPnR6vS1sEi1YEi5jDuI4QjcVIS6tJg6UI9ttBfLVJaoqQjMUzi66ITG6PTcVRjN4QfctRSttIWe9Pfd4</license_key>
     <mime_use mimeCharset="utf-8">0</mime_use>
     <print_preview></print_preview>
     <print_header>Header</print_header>
@@ -65,7 +65,7 @@
     <tool>separator</tool>
     <tool>accessibility_validation</tool>
     <tool>setting</tool>
-    <tool>full_screen</tool>    
+    <tool>full_screen</tool>
   </tool_bar_1>
   <tool_bar_2>
     <tool>formatting</tool>
@@ -83,7 +83,7 @@
     <tool>remove_css</tool>
     <tool>separator</tool>
     <tool>font_color</tool>
-    <tool>font_bg_color</tool>    
+    <tool>font_bg_color</tool>
     <tool>separator</tool>
     <tool>list_number</tool>
     <tool>list_bullets</tool>
@@ -200,7 +200,7 @@
     <wrap_ptag_to_source desc="1: setValue 할 때 block 태그를 제외한 태그는 ptag로 감싸줌, 2: 내용이 없는 textNode는 제외">2</wrap_ptag_to_source>
     <user_css_url always_set="0" desc="http:// 를 포함하는 전체 url, always_set - 설정된 User CSS를 항상 포함할지 여부, 0:최초 로드시에만 포함 1: 항상 포함"></user_css_url>
     <xhtml_value desc="0: 사용하지 않음, 1: xhtml 형식">0</xhtml_value>
-    <view_mode>      
+    <view_mode>
       <auto_height desc="0: 사용하지 않음, 1: 내용에 따라 height가 늘어남">0</auto_height>
       <context_menu desc="0: View모드에서 우클릭 메뉴 비활성화, 1: View모드에서 에디터 우클릭 메뉴 활성화(allow_shortcut 기준), 2: View모드에서 브라우저 우클릭 메뉴 활성화">2</context_menu>
       <allow_shortcut desc="copy: ctrl + c, select_all: ctrl + a">copy,select_all</allow_shortcut>
