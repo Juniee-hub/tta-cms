@@ -65,7 +65,13 @@ const ActionSection = ({ selectedRows, setIsComparisonModalOpen, setIsHistoryMod
     return (
         <section className="flex gap-3">
             {actions.map((action) => (
-                <Button key={action.label} width="w-[120px]" variant={action.variant as ButtonVariantType} fontWeight="bold" onClick={action.onClick}>
+                <Button
+                    key={action.label}
+                    width={action.label === '조회내역 전체삭제' ? 'w-[155px]' : 'w-[120px]'}
+                    variant={action.variant as ButtonVariantType}
+                    fontWeight="bold"
+                    onClick={action.onClick}
+                >
                     {action.label}
                 </Button>
             ))}

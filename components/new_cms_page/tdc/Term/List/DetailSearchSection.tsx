@@ -52,7 +52,7 @@ const DetailSearchSection = ({ searchState, onSearchChange, onSubmit }: Props) =
                         width="w-[258px]"
                     />
                     <ColumnDivider />
-                    <Label title="정렬" />
+                    <Label title="목록수" />
                     <Dropdown label={searchState.count} items={TERM.LIST_COUNT} currentValue={searchState.count} onChangeValue={(value) => onSearchChange('count', value)} width="w-[258px]" />
                 </div>
 

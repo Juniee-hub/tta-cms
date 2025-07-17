@@ -47,7 +47,7 @@ const keyMappingData = {
     mainCategory: '대분류(*)',
     subCategory: '소분류',
     remarks: '비고',
-    date: '등록일',
+    date: '날짜',
     committee: '위원',
     source: '출처(*)',
     termDeliberation: '용어심의',
