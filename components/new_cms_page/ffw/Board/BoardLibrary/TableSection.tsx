@@ -31,12 +31,10 @@ const columns = [
 ];
 
 interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
     totalCount: number;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ totalCount }: Props) => {
     const router = useRouter();
     const actions = {
         update: (id: string) => {
@@ -78,8 +76,6 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                         <TableRowCell
                             key={data.id}
                             data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
                             redirectUrl={`${FFW.BOARD.LIBRARY}/${data.id}`}
                         >
@@ -89,8 +85,8 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                                     fontWeight="bold"
                                     variant="red"
                                     onClick={(e) => {
-                                        e.preventDefault();
-                                        onConfirm('삭제하시겠습니까?');
+                                        e.stopPropagation();
+                                        actions.delete();
                                     }}
                                 >
                                     삭제

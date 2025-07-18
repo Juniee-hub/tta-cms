@@ -31,12 +31,10 @@ const columns = [
 ];
 
 interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
     totalCount: number;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ totalCount }: Props) => {
     const router = useRouter();
     const actions = {
         update: (id: string) => {
@@ -75,22 +73,15 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            columns={columns}
-                            redirectUrl={`${FFW.BOARD.FAQ}/${data.id}`}
-                        >
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${FFW.BOARD.FAQ}/${data.id}`}>
                             <div className="flex items-center justify-center gap-2">
                                 <Button
                                     width="w-[66px]"
                                     fontWeight="bold"
                                     variant="red"
                                     onClick={(e) => {
-                                        e.preventDefault();
-                                        onConfirm('삭제하시겠습니까?');
+                                        e.stopPropagation();
+                                        actions.delete();
                                     }}
                                 >
                                     삭제

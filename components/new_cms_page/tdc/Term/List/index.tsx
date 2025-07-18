@@ -76,7 +76,7 @@ const TermList = () => {
 
     return (
         <>
-            <Title>용어관리</Title>
+            <Title>용어 목록</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onStartDateChange={setStartDate} onEndDateChange={setEndDate} onSubmit={onSubmit} />
             <Button width="w-[100px]" fontWeight="bold" onClick={handleDetailSearchClick} className="justify-start border-none">
                 상세검색

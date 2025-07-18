@@ -119,19 +119,6 @@ export const TDC = {
         DISCOVER: `${BASE_PATH.TDC}/term/discover`,
         EXTRACT: `${BASE_PATH.TDC}/term/extract`,
     },
-    CONTENTS: {
-        NOTICE: `${BASE_PATH.TDC}/contents/notice`,
-        NOTICE_CREATE: `${BASE_PATH.TDC}/contents/notice/create`,
-        POPUP: `${BASE_PATH.TDC}/contents/popup`,
-        POPUP_CREATE: `${BASE_PATH.TDC}/contents/popup/create`,
-    },
-    INQUIRY: {
-        SERVICE: `${BASE_PATH.TDC}/inquiry/service`,
-        TERM_SUGGESTIONS: `${BASE_PATH.TDC}/inquiry/term-suggestions`,
-        EDIT: `${BASE_PATH.TDC}/inquiry/edit`,
-        NOTICE: `${BASE_PATH.TDC}/inquiry/notice`,
-    },
-    OPENAPI_APPLICATIONS: `${BASE_PATH.TDC}/openapi-applications`,
     SETTINGS: {
         TERM_STATE: `${BASE_PATH.TDC}/settings/term-state`,
         TERM_STATE_CREATE: `${BASE_PATH.TDC}/settings/term-state/create`,
@@ -143,18 +130,29 @@ export const TDC = {
         USER_CATEGORY_CODE_CREATE: `${BASE_PATH.TDC}/settings/user-category-code/create`,
         CATEGORY: `${BASE_PATH.TDC}/settings/category`,
         CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/category/create`,
+        AUTHORS: `${BASE_PATH.TDC}/settings/authors`,
+        AUTHORS_CREATE: `${BASE_PATH.TDC}/settings/authors/create`,
+        USAGE_STATISTICS: `${BASE_PATH.TDC}/settings/usage-statistics`,
     },
-    AUTHORS_USAGE: {
-        AUTHORS: `${BASE_PATH.TDC}/authors-usage/authors`,
-        AUTHORS_CREATE: `${BASE_PATH.TDC}/authors-usage/authors/create`,
-        USAGE: `${BASE_PATH.TDC}/authors-usage/usage`,
+    MANAGEMENT: {
+        BOARD: {
+            NOTICE: `${BASE_PATH.TDC}/management/board/notice`,
+            NOTICE_CREATE: `${BASE_PATH.TDC}/management/board/notice/create`,
+            POPUP: `${BASE_PATH.TDC}/management/board/popup`,
+            POPUP_CREATE: `${BASE_PATH.TDC}/management/board/popup/create`,
+        },
+        INQUIRY: {
+            TEMPLATE: `${BASE_PATH.TDC}/management/inquiry/template`,
+            RECEIVE: {
+                SERVICE: `${BASE_PATH.TDC}/management/inquiry/receive/service`,
+                TERM_SUGGESTIONS: `${BASE_PATH.TDC}/management/inquiry/receive/term-suggestions`,
+                EDIT: `${BASE_PATH.TDC}/management/inquiry/receive/edit`,
+                NOTICE: `${BASE_PATH.TDC}/management/inquiry/receive/notice`,
+            },
+            SEND: `${BASE_PATH.TDC}/management/inquiry/send`,
+        },
     },
-    MAIL: {
-        TEMPLATE: `${BASE_PATH.TDC}/mail/template`,
-        ADMIN_MAIL_RECEIVE: `${BASE_PATH.TDC}/mail/admin-mail-receive`,
-        ADMIN_MAIL_RECEIVE_CREATE: `${BASE_PATH.TDC}/mail/admin-mail-receive/create`,
-        SENDING_HISTORY: `${BASE_PATH.TDC}/mail/sending-history`,
-    },
+    OPENAPI_APPLICATIONS: `${BASE_PATH.TDC}/openapi-applications`,
 };
 
 export const ISO = {

@@ -11,14 +11,12 @@ import { TDC } from '@/constants/routes';
 
 export interface SearchType {
     category: string;
-    searchValue: string;
 }
 
 const SettingsTermSubCategory = () => {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const [searchState, setSearchState] = useState<SearchType>({
         category: '전체',
-        searchValue: '',
     });
     const [isListAllModalOpen, setIsListAllModalOpen] = useState(false);
 
@@ -48,7 +46,7 @@ const SettingsTermSubCategory = () => {
 
     return (
         <>
-            <Title>분류 및 설정 관리</Title>
+            <Title>용어 소분류</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} selectedRows={selectedRows} setIsListAllModalOpen={setIsListAllModalOpen} />

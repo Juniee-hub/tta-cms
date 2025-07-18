@@ -29,7 +29,7 @@ const SettingsUserCategoryCode = () => {
 
     return (
         <>
-            <Title>분류 및 설정 관리</Title>
+            <Title>사용자 분류코드</Title>
             <TableSection selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} selectedRows={selectedRows} />
         </>

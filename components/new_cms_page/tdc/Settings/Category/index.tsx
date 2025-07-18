@@ -29,7 +29,7 @@ const SettingsCategory = () => {
 
     return (
         <>
-            <Title>분류 및 설정 관리</Title>
+            <Title>카테고리 관리</Title>
             <section className="my-5 ml-2 text-[15px]">
                 <li>용어사전 웹 화면 통합검색결과 “시사상식“ 탭에서 “제목별 보기“에 표시되는 카테고리.</li>
                 <li>용어사전 관리도구 용어집필화면에서 대분류 “시사용어집“ 선택, 출처 카테고리에서 선택, 소분류 “용어 소분류＂에서 별도관리.</li>

@@ -6,6 +6,7 @@ import Input from '@/components/ui/new-cms/Input';
 import TextArea from '@/components/ui/new-cms/Textarea';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import FilePicker from '@/components/new_cms/common/FilePicker';
+import { IS_VISIBLE, IS_HEADER_FIXED } from '@/lib/data/common/dropdown';
 
 interface Props {
     children: React.ReactNode;
@@ -44,11 +45,11 @@ const FormSection = ({ children, state }: Props) => {
             </FormField>
 
             <FormField label="표출 여부" isRequired>
-                <RadioBox name="isVisible" datas={['표출', '미표출']} checkedValue={radioItems.isVisible} onChange={(e) => setRadioItems({ ...radioItems, isVisible: e.target.value })} />
+                <RadioBox name="isVisible" datas={IS_VISIBLE} checkedValue={radioItems.isVisible} onChange={(e) => setRadioItems({ ...radioItems, isVisible: e.target.value })} />
             </FormField>
 
             <FormField label="상단 고정" isRequired>
-                <RadioBox name="isHeaderFixed" datas={['고정', '미고정']} checkedValue={radioItems.isHeaderFixed} onChange={(e) => setRadioItems({ ...radioItems, isHeaderFixed: e.target.value })} />
+                <RadioBox name="isHeaderFixed" datas={IS_HEADER_FIXED} checkedValue={radioItems.isHeaderFixed} onChange={(e) => setRadioItems({ ...radioItems, isHeaderFixed: e.target.value })} />
             </FormField>
 
             <FormField label="내용" isRequired>

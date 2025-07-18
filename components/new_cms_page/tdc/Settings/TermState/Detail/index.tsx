@@ -12,7 +12,7 @@ const SettingsTermStateDetail = () => {
     //TODO: id에 따른 데이터 불러온 후 데이터 전달
     return (
         <>
-            <Title>분류 및 설정 관리</Title>
+            <Title>용어상태</Title>
             <FormSection state={createState}>
                 <BottomSection state={createState} />
             </FormSection>

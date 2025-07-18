@@ -1,0 +1,104 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
+import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import { TDC } from '@/constants/routes';
+import Button from '@/components/ui/new-cms/Button';
+
+const baseMockData = {
+    id: '00',
+    title: '게시글 제목',
+    user_id: 'ID',
+    user_name: '작성자명',
+    registerDate: 'YYYY-MM-DD',
+    file: 'File.zip',
+    downloadCount: '0,000',
+    isVisible: 'Y',
+};
+
+const mockData = Array.from({ length: 10 }, (_, index) => ({
+    ...baseMockData,
+    id: index.toString().padStart(2, '0'),
+    isVisible: index === 1 ? 'N' : 'Y',
+}));
+
+const columns = [
+    { key: 'id', label: 'No.', width: 'w-[60px]' },
+    { key: 'title', label: '제목', width: 'w-full' },
+    { key: 'user_id', label: '작성자 ID', width: 'w-[160px]' },
+    { key: 'user_name', label: '작성자명', width: 'w-[140px]' },
+    { key: 'registerDate', label: '등록일', width: 'w-[160px]' },
+    { key: 'file', label: '첨부파일', width: 'w-[140px]' },
+    { key: 'downloadCount', label: '다운로드 수', width: 'w-[140px]' },
+    { key: 'isVisible', label: '표출 여부', width: 'w-[100px]' },
+    { key: 'action', label: '관리', width: 'w-[180px]' },
+];
+interface Props {
+    totalCount: number;
+}
+
+const TableSection = ({ totalCount }: Props) => {
+    const router = useRouter();
+    const actions = {
+        update: (id: string) => {
+            router.push(`${TDC.MANAGEMENT.BOARD.NOTICE}/${id}`);
+        },
+        delete: () => {
+            onConfirm('삭제하시겠습니까?');
+        },
+    };
+
+    const onConfirm = (message: string) => {
+        const confirm = window.confirm(message);
+
+        if (!confirm) {
+            return false;
+        }
+        return true;
+    };
+    return (
+        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+            <div className="flex items-end justify-between self-stretch text-[15px]">
+                <h3 className="font-medium text-[#6D7882]">
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                </h3>
+            </div>
+            <table className="w-full table-fixed">
+                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <tr>
+                        {columns.map((column) => (
+                            <TableHeaderCell key={column.key} width={column.width}>
+                                {column.label}
+                            </TableHeaderCell>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {mockData.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${TDC.MANAGEMENT.BOARD.NOTICE}/${data.id}`}>
+                            <div className="flex items-center justify-center gap-2">
+                                <Button
+                                    width="w-[66px]"
+                                    fontWeight="bold"
+                                    variant="red"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        actions.delete();
+                                    }}
+                                >
+                                    삭제
+                                </Button>
+                                <Button width="w-[66px]" fontWeight="bold" onClick={() => actions.update(data.id)}>
+                                    수정
+                                </Button>
+                            </div>
+                        </TableRowCell>
+                    ))}
+                </tbody>
+            </table>
+        </section>
+    );
+};
+
+export default TableSection;

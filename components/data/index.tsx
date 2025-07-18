@@ -271,7 +271,7 @@ export const menuData = [
                     { label: 'Overview', href: THREE_GPP.TECHNOLOGIES.OVERVIEW },
                     { label: 'Release Timeline', href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE },
                     { label: 'Release Category', href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY },
-                    { label: 'Release Management', href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT },
+                    { label: 'Release Management', href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE },
                     { label: 'Ongoing Projects', href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS },
                 ],
             },
