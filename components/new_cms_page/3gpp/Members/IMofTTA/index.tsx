@@ -1,18 +1,20 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
+import dayjs from 'dayjs';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
-import BottomSection from './BottomSection';
-import { THREE_GPP } from '@/constants/routes';
 
 export interface SearchType {
     searchValue: string;
 }
 
 const IMofTTA = () => {
+    const urlPath = usePathname();
+
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
@@ -31,11 +33,16 @@ const IMofTTA = () => {
 
     // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = () => {
-        // console.log(searchState);
+        const submitData = {
+            startDate: dayjs(startDate).format('YYYY-MM-DD') || '',
+            endDate: dayjs(endDate).format('YYYY-MM-DD') || '',
+            ...searchState,
+        };
+        console.log('submitData', submitData);
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.MEMBERS.IM_TTA}?page=${pageNumber}`);
+        router.push(`${urlPath}?page=${pageNumber}`);
     };
 
     return (

@@ -3,9 +3,10 @@ import 'react-perfect-scrollbar/dist/css/styles.css';
 import '@mantine/core/styles.layer.css';
 import 'mantine-datatable/styles.layer.css';
 import '../styles/tailwind.css';
-import { Metadata } from 'next';
 // import { Nunito } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
+import { AntdRegistry } from '@ant-design/nextjs-registry';
+import { Metadata } from 'next';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
         default: '',
     },
 };
+
 // const nunito = Nunito({
 //     weight: ['400', '500', '600', '700', '800'],
 //     subsets: ['latin'],
@@ -31,7 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* <Script src="/cms/dext5editor/plugin/nexacro/21/dext5editor.nexacro21.js" /> */}
             </head>
             <body>
-                <ProviderComponent>{children}</ProviderComponent>
+                <ProviderComponent>
+                    <AntdRegistry>{children}</AntdRegistry>
+                </ProviderComponent>
+
                 <Toaster />
             </body>
         </html>
