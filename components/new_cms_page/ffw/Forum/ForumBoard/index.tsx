@@ -8,68 +8,17 @@ import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { FFW } from '@/constants/routes';
 
-const mockData = [
-    {
-        id: '00',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '01',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '02',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '03',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '04',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '05',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '06',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '07',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '08',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-    {
-        id: '09',
-        field: '분야',
-        title: '포럼명',
-        representativeRole: '대표역할',
-    },
-];
+const baseMockData = {
+    id: '00',
+    field: '분야',
+    title: '포럼명',
+    representativeRole: '대표 역할',
+};
+
+const mockData = Array.from({ length: 10 }, (_, index) => ({
+    ...baseMockData,
+    id: (index + 1).toString().padStart(2, '0'),
+}));
 
 export interface SearchType {
     scope: string;

@@ -17,7 +17,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
             onClick: () => {
                 onConfirm('선택한 용어를 제안 상태로 변경하시겠습니까?');
             },
-            variant: 'blue',
+            variant: 'default',
         },
         delete: {
             label: '선택 삭제',

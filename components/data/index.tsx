@@ -1,4 +1,4 @@
-import { FFW, THREE_GPP } from '@/constants/routes';
+import { FFW, THREE_GPP, TDC } from '@/constants/routes';
 
 export const menuData = [
     {
@@ -224,7 +224,7 @@ export const menuData = [
         submenu: [
             {
                 label: '3GPP 회원 관리',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: '운영자 관리', href: THREE_GPP.MEMBER.OPERATOR },
                     { label: '회원 관리', href: THREE_GPP.MEMBER.LIST },
                     { label: '회원승인 관리', href: THREE_GPP.MEMBER.APPROVAL },
@@ -233,14 +233,14 @@ export const menuData = [
             },
             {
                 label: '컨텐츠 관리',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: '메인 컨텐츠 관리', href: THREE_GPP.CONTENTS.MAIN_CONTENT },
                     { label: '메인 배너 관리', href: THREE_GPP.CONTENTS.MAIN_BANNER },
                 ],
             },
             {
                 label: 'About 3GPP',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: 'Introduction', href: THREE_GPP.ABOUT.INTRODUCTION },
                     { label: 'Specification', href: THREE_GPP.ABOUT.SPECIFICATION },
                     { label: 'Working Procedure', href: THREE_GPP.ABOUT.WORKING_PROCEDURE },
@@ -248,14 +248,15 @@ export const menuData = [
             },
             {
                 label: '3GPP Members',
-                sub2Submenu: [
+                subSubmenu: [
+                    { label: 'Introduction', href: THREE_GPP.MEMBERS.INTRODUCTION },
                     { label: '3GPP IM of TTA', href: THREE_GPP.MEMBERS.IM_TTA },
                     { label: 'How to join', href: THREE_GPP.MEMBERS.JOIN },
                 ],
             },
             {
                 label: 'TTA FFG',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: '위원관리', href: THREE_GPP.FFG.COMMITTEE_MEMBER_MANAGEMENT },
                     { label: '재정분담특별회의', href: THREE_GPP.FFG.SPECIAL_BUDGET_MEETING },
                     { label: '분담금 운영관리', href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT },
@@ -266,24 +267,24 @@ export const menuData = [
             },
             {
                 label: 'Technologies',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: 'Overview', href: THREE_GPP.TECHNOLOGIES.OVERVIEW },
                     { label: 'Release Timeline', href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE },
                     { label: 'Release Category', href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY },
-                    { label: 'Release Management', href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT },
+                    { label: 'Release Management', href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE },
                     { label: 'Ongoing Projects', href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS },
                 ],
             },
             {
                 label: 'News / Notice',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: '3GPP Meetings', href: THREE_GPP.NEWS_NOTICE.MEETINGS },
                     { label: '3GPP News', href: THREE_GPP.NEWS_NOTICE.NEWS },
                 ],
             },
             {
                 label: 'Archive',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: 'White Papers', href: THREE_GPP.ARCHIVE.WHITE_PAPERS },
                     { label: '5G Simulators', href: THREE_GPP.ARCHIVE.SIMULATORS },
                     { label: '자료실', href: THREE_GPP.ARCHIVE.LIBRARY },
@@ -291,17 +292,17 @@ export const menuData = [
             },
             {
                 label: '3GPP 기술문서',
-                sub2Submenu: [
+                subSubmenu: [
                     { label: '3GPP 기술문서', href: THREE_GPP.TECH_DOCUMENT.DOCUMENT },
                     { label: '압축파일 등록', href: THREE_GPP.TECH_DOCUMENT.UPLOAD_ZIP },
                     { label: 'XML파일 등록', href: THREE_GPP.TECH_DOCUMENT.UPLOAD_XML },
                 ],
             },
             {
-                label: '게시판 관리',
-                sub2Submenu: [
-                    { label: '공지사항', href: THREE_GPP.BOARD.NOTICE },
-                    { label: 'FAQ', href: THREE_GPP.BOARD.FAQ },
+                label: '고객센터',
+                subSubmenu: [
+                    { label: '공지사항', href: THREE_GPP.CUSTOMER_SERVICE.NOTICE },
+                    { label: 'FAQ', href: THREE_GPP.CUSTOMER_SERVICE.FAQ },
                 ],
             },
             {
@@ -310,7 +311,65 @@ export const menuData = [
             },
         ],
     },
-    { label: '용어사전', href: '/error' },
+    {
+        label: '용어사전',
+        submenu: [
+            {
+                label: '용어 관리',
+                subSubmenu: [
+                    { label: '용어 목록', href: TDC.TERM.LIST },
+                    { label: '용어 집필', href: TDC.TERM.WRITE },
+                    { label: '용어 발굴', href: TDC.TERM.DISCOVER },
+                    { label: '용어 추출', href: TDC.TERM.EXTRACT },
+                ],
+            },
+            {
+                label: '콘텐츠 관리',
+                subSubmenu: [
+                    { label: '공지사항', href: TDC.CONTENTS.NOTICE },
+                    { label: '팝업 관리', href: TDC.CONTENTS.POPUP },
+                ],
+            },
+            {
+                label: '문의 관리',
+                subSubmenu: [
+                    { label: '서비스 사용법 문의', href: TDC.INQUIRY.SERVICE },
+                    { label: '용어 제안', href: TDC.INQUIRY.TERM_SUGGESTIONS },
+                    { label: '수정 문의', href: TDC.INQUIRY.EDIT },
+                    { label: '공지사항 문의', href: TDC.INQUIRY.NOTICE },
+                ],
+            },
+            {
+                label: 'Open API 관리',
+                subSubmenu: [{ label: 'Open API 신청 목록', href: TDC.OPENAPI_APPLICATIONS }],
+            },
+            {
+                label: '분류 및 설정 관리',
+                subSubmenu: [
+                    { label: '용어 상태', href: TDC.SETTINGS.TERM_STATE },
+                    { label: '용어 대분류', href: TDC.SETTINGS.TERM_MAIN_CATEGORY },
+                    { label: '용어 소분류', href: TDC.SETTINGS.TERM_SUB_CATEGORY },
+                    { label: '사용자 분류코드', href: TDC.SETTINGS.USER_CATEGORY_CODE },
+                    { label: '카테고리 관리', href: TDC.SETTINGS.CATEGORY },
+                ],
+            },
+            {
+                label: '집필위원 및 사용현황',
+                subSubmenu: [
+                    { label: '집필위원', href: TDC.AUTHORS_USAGE.AUTHORS },
+                    { label: '사용현황', href: TDC.AUTHORS_USAGE.USAGE },
+                ],
+            },
+            {
+                label: '메일 관리',
+                subSubmenu: [
+                    { label: '템플릿 관리', href: TDC.MAIL.TEMPLATE },
+                    { label: '관리자 메일 수신 관리', href: TDC.MAIL.ADMIN_MAIL_RECEIVE },
+                    { label: '발신 이력', href: TDC.MAIL.SENDING_HISTORY },
+                ],
+            },
+        ],
+    },
     { label: 'ISO/IEC/JTC1', href: '/error' },
     { label: '국제표준전문가', href: '/error' },
     { label: '표준화위원회', href: '/error' },

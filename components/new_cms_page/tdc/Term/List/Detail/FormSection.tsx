@@ -8,7 +8,7 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import { TERM } from '@/lib/data/tdc/dropdown';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Button from '@/components/ui/new-cms/Button';
 import BottomSection from './BottomSection';
 import FormulaCreateModalContent from './FormulaCreateModalContent';
@@ -70,7 +70,12 @@ const FormSection = ({ state }: Props) => {
                 <Input name="termNumber" placeholder="용어번호를 입력해주세요." />
             </FormField>
             <FormField label="상태" isFullWidth={false}>
-                <Dropdown label={dropdownItems.state} items={TERM.DETAIL_STATE} currentValue={dropdownItems.state} onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })} />
+                <Dropdown
+                    label={dropdownItems.state}
+                    items={TERM.DETAIL_STATE.slice(1)}
+                    currentValue={dropdownItems.state}
+                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })}
+                />
             </FormField>
 
             <FormField label="대표 표제어">
@@ -119,7 +124,7 @@ const FormSection = ({ state }: Props) => {
             </FormField>
 
             <FormField label="첨부파일">
-                <FormFile name="file" hasDiscription={false} />
+                <FilePicker name="files" multiple />
             </FormField>
 
             <FormField label="비고">

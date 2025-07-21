@@ -1,5 +1,5 @@
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 interface Props {
     isOpen: boolean;
@@ -62,10 +62,10 @@ const TermComparisonModalContent = ({ isOpen, onClose }: Props) => {
                                 <div className="flex w-[1580px] border-b border-[#CDD1D0] *:whitespace-pre-line *:px-6 *:py-[10px]" key={key}>
                                     <h3 className="w-[180px] place-content-center bg-[#ECF2FE] font-semibold text-[#052561]">{keyMappingData[key as keyof typeof keyMappingData]}</h3>
                                     <div className="flex-[1_1_0]">
-                                        <FormFile name="file" hasDiscription={false} isDisabled />
+                                        <FilePicker name="file" isDisabled isDownload isDownloadOnly />
                                     </div>
                                     <div className="flex-[1_1_0]">
-                                        <FormFile name="file" hasDiscription={false} isDisabled />
+                                        <FilePicker name="file" isDisabled isDownload isDownloadOnly />
                                     </div>
                                 </div>
                             );

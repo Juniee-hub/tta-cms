@@ -5,7 +5,6 @@ import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import { FFG_MEETING } from '@/lib/data/3gpp/dropdown';
 
 interface Props {
     children: React.ReactNode;
@@ -19,7 +18,7 @@ type DateType = {
 };
 
 const DATE_HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
-const DATE_MINUTE_OPTIONS = ['00', '30'];
+const DATE_MINUTE_OPTIONS = ['00', '10', '20', '30', '40', '50'];
 
 const FormSection = ({ children }: Props) => {
     const [startDate, setStartDate] = useState<Date | null>(null);
@@ -30,7 +29,6 @@ const FormSection = ({ children }: Props) => {
         endDateHour: '00',
         endDateMinute: '00',
     });
-    const [meetingState, setMeetingState] = useState<string>('전체');
 
     //TODO: 폼 제출 시 드랍다운 상태값 , 체크값을 포함한 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -39,18 +37,10 @@ const FormSection = ({ children }: Props) => {
         console.log('FormData:', Object.fromEntries(formData));
     };
 
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '전체' ? currentValue : label}`;
-    };
-
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
             <FormField label="회차수" isRequired>
                 <Input name="title" className="w-[520px]" placeholder="회차수를 입력해주세요." />
-            </FormField>
-
-            <FormField label="회의상태" isRequired>
-                <Dropdown label={labelHandler('선택', meetingState)} items={FFG_MEETING.STATE} currentValue={meetingState} width="w-[520px]" onChangeValue={(value) => setMeetingState(value)} />
             </FormField>
 
             <FormField label="회의기간" isRequired>

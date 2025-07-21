@@ -9,8 +9,8 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import TextArea from '@/components/ui/new-cms/Textarea';
 import SubField from '@/components/new_cms/common/form/FormSubField';
-import FormFile from '@/components/new_cms/common/form/FormFile';
 import { ORG_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS, SCOPE_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 
 type DropdwonType = {
     org: string;
@@ -30,9 +30,9 @@ const VISIBLE = {
 const FormSection = ({ children }: Props) => {
     const [isVisible, setIsVisible] = useState<string>('');
     const [dropdownState, setDropdownState] = useState<DropdwonType>({
-        org: '전체',
-        tech: '전체',
-        scope: '전체',
+        org: '선택',
+        tech: '선택',
+        scope: '선택',
     });
 
     const handleDropdownChange = (key: keyof DropdwonType, value: string) => {
@@ -40,10 +40,6 @@ const FormSection = ({ children }: Props) => {
             ...prev,
             [key]: value,
         }));
-    };
-
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '전체' ? currentValue : label}`;
     };
 
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
@@ -60,39 +56,25 @@ const FormSection = ({ children }: Props) => {
             </FormField>
 
             <FormField label="기구명" isFullWidth={false} isRequired>
-                <SearchDropdown
-                    label={labelHandler('기구명', dropdownState.org)}
-                    items={ORG_DROPDOWN_ITEMS}
-                    currentValue={dropdownState.org}
-                    onChangeValue={(value) => handleDropdownChange('org', value)}
-                />
+                <SearchDropdown label={dropdownState.org} items={ORG_DROPDOWN_ITEMS.slice(1)} currentValue={dropdownState.org} onChangeValue={(value) => handleDropdownChange('org', value)} />
             </FormField>
             <FormField label="정식명칭" isFullWidth={false}>
                 <Input name="forumName" />
             </FormField>
 
             <FormField label="기술분야" isFullWidth={false} isRequired>
-                <Dropdown
-                    label={labelHandler('기술분야', dropdownState.tech)}
-                    items={TECH_DROPDOWN_ITEMS}
-                    currentValue={dropdownState.tech}
-                    onChangeValue={(value) => handleDropdownChange('tech', value)}
-                />
+                <div className="mr-[10px] size-3 self-center rounded-full bg-[#0B50D0]" />
+                <Dropdown label={dropdownState.tech} items={TECH_DROPDOWN_ITEMS.slice(1)} currentValue={dropdownState.tech} onChangeValue={(value) => handleDropdownChange('tech', value)} />
             </FormField>
             <FormField label="국내/외 구분" isFullWidth={false} isRequired>
-                <Dropdown
-                    label={labelHandler('전체', dropdownState.scope)}
-                    items={SCOPE_DROPDOWN_ITEMS}
-                    currentValue={dropdownState.scope}
-                    onChangeValue={(value) => handleDropdownChange('scope', value)}
-                />
+                <Dropdown label={dropdownState.scope} items={SCOPE_DROPDOWN_ITEMS.slice(1)} currentValue={dropdownState.scope} onChangeValue={(value) => handleDropdownChange('scope', value)} />
             </FormField>
 
-            <FormField label="설립 목적">
+            <FormField label="설립 목적" isRequired>
                 <Input name="purpose" />
             </FormField>
 
-            <FormField label="설립일">
+            <FormField label="설립일" isRequired>
                 <FormInputCalendar name="foundationDate" width="w-[560px]" />
             </FormField>
 
@@ -105,7 +87,7 @@ const FormSection = ({ children }: Props) => {
             </FormField>
 
             <FormField label="주요역할" isRequired>
-                <Input name="mainRole" />
+                <TextArea name="mainRole" />
             </FormField>
 
             <FormField label="표준화절차 및 작업결과물">
@@ -160,11 +142,11 @@ const FormSection = ({ children }: Props) => {
             </FormField>
 
             <FormField label="로고 이미지">
-                <FormFile name="logoImage" />
+                <FilePicker name="logoImage" accept="image/*" />
             </FormField>
 
             <FormField label="첨부파일">
-                <FormFile name="files" />
+                <FilePicker name="files" />
             </FormField>
 
             {children}

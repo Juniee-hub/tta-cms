@@ -5,7 +5,7 @@ import FormSection from './FormSection';
 const TermWrite = () => {
     return (
         <>
-            <Title>용어관리</Title>
+            <Title>용어 집필</Title>
             <FormSection />
         </>
     );

@@ -5,8 +5,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import Input from '@/components/ui/new-cms/Input';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Textarea from '@/components/ui/new-cms/Textarea';
 
@@ -62,7 +61,7 @@ const FormSection = ({ children, state }: Props) => {
                 <div className="flex w-full flex-col gap-[10px] pl-[10px] *:flex *:items-center *:gap-[60px]">
                     <div>
                         <CheckBox id="file" content="File" onChange={() => setSelectedId('file')} isSelected={selectedId === 'file'} type="radio" width="w-[80px]" />
-                        <FormFile name="file" hasDiscription={false} />
+                        <FilePicker name="files" multiple />
                     </div>
                     <div>
                         <CheckBox id="link" content="Link" onChange={() => setSelectedId('link')} isSelected={selectedId === 'link'} type="radio" width="w-[90px]" />
@@ -82,7 +81,7 @@ const FormSection = ({ children, state }: Props) => {
 
             <FormField label="이미지">
                 <div className="pl-[10px]">
-                    <FormImgFile name="image" description="권장 사이즈 500x707 (jpg, jpeg, png, gif 10MB 이하)" isDownload={isUpdate} />
+                    <FilePicker name="imageFile" description="권장 사이즈 450x300 (jpg, jpeg, png, gif 10MB 이하)" accept="image/*" isDownload={isUpdate} hasPreview />
                 </div>
             </FormField>
 

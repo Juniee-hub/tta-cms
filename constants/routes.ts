@@ -3,6 +3,7 @@ const BASE_PATH = {
     FFW: '/ffw',
     THREE_GPP: '/3gpp',
     TDC: '/tdc',
+    ISO: '/iso',
 } as const;
 
 export const FFW = {
@@ -28,6 +29,10 @@ export const FFW = {
         DEFAULT: `${BASE_PATH.FFW}/tech-field`,
         CREATE: `${BASE_PATH.FFW}/tech-field/create`,
     },
+    ORGANIZATION: {
+        DEFAULT: `${BASE_PATH.FFW}/organization`,
+        CREATE: `${BASE_PATH.FFW}/organization/create`,
+    },
     ADMIN_MANAGEMENT: `${BASE_PATH.FFW}/admin-management`,
 } as const;
 
@@ -51,6 +56,7 @@ export const THREE_GPP = {
         WORKING_PROCEDURE: `${BASE_PATH.THREE_GPP}/about/working-procedure`,
     },
     MEMBERS: {
+        INTRODUCTION: `${BASE_PATH.THREE_GPP}/members/introduction`,
         IM_TTA: `${BASE_PATH.THREE_GPP}/members/im-tta`,
         IM_TTA_CREATE: `${BASE_PATH.THREE_GPP}/members/im-tta/create`,
         JOIN: `${BASE_PATH.THREE_GPP}/members/join`,
@@ -65,13 +71,17 @@ export const THREE_GPP = {
         SEND_EMAIL: `${BASE_PATH.THREE_GPP}/ffg/send-email`,
         SEND_EMAIL_CREATE: `${BASE_PATH.THREE_GPP}/ffg/send-email/create`,
     },
-    // 기획 변경으로 인한 개발 후순위 추후 디자인 변경되면 technologies 구현 예정
     TECHNOLOGIES: {
         OVERVIEW: `${BASE_PATH.THREE_GPP}/technologies/overview`,
         RELEASE_TIMELINE: `${BASE_PATH.THREE_GPP}/technologies/release-timeline`,
         RELEASE_CATEGORY: `${BASE_PATH.THREE_GPP}/technologies/release-category`,
-        RELEASE_MANAGEMENT: `${BASE_PATH.THREE_GPP}/technologies/release-management`,
-        ONGOING_PROJECTS: `${BASE_PATH.THREE_GPP}/technologies/ongoing-project`,
+        RELEASE_CATEGORY_CREATE: `${BASE_PATH.THREE_GPP}/technologies/release-category/create`,
+        RELEASE: `${BASE_PATH.THREE_GPP}/technologies/release`,
+        RELEASE_CREATE: `${BASE_PATH.THREE_GPP}/technologies/release/create`,
+        ONGOING_PROJECTS: `${BASE_PATH.THREE_GPP}/technologies/ongoing-projects`,
+        ONGOING_PROJECTS_CREATE: `${BASE_PATH.THREE_GPP}/technologies/ongoing-projects/create`,
+        TASK_PROGRESS: `${BASE_PATH.THREE_GPP}/technologies/task-progress`,
+        TASK_PROGRESS_CREATE: `${BASE_PATH.THREE_GPP}/technologies/task-progress/create`,
     },
     NEWS_NOTICE: {
         MEETINGS: `${BASE_PATH.THREE_GPP}/news-notice/meetings`,
@@ -91,11 +101,11 @@ export const THREE_GPP = {
         UPLOAD_ZIP: `${BASE_PATH.THREE_GPP}/tech-document/upload-zip`,
         UPLOAD_XML: `${BASE_PATH.THREE_GPP}/tech-document/upload-xml`,
     },
-    BOARD: {
-        NOTICE: `${BASE_PATH.THREE_GPP}/board/notice`,
-        NOTICE_CREATE: `${BASE_PATH.THREE_GPP}/board/notice/create`,
-        FAQ: `${BASE_PATH.THREE_GPP}/board/faq`,
-        FAQ_CREATE: `${BASE_PATH.THREE_GPP}/board/faq/create`,
+    CUSTOMER_SERVICE: {
+        NOTICE: `${BASE_PATH.THREE_GPP}/customer-service/notice`,
+        NOTICE_CREATE: `${BASE_PATH.THREE_GPP}/customer-service/notice/create`,
+        FAQ: `${BASE_PATH.THREE_GPP}/customer-service/faq`,
+        FAQ_CREATE: `${BASE_PATH.THREE_GPP}/customer-service/faq/create`,
     },
     TDOC_SEARCH_KEYWORD: `${BASE_PATH.THREE_GPP}/tdoc-search-keyword`,
 } as const;
@@ -109,16 +119,45 @@ export const TDC = {
         DISCOVER: `${BASE_PATH.TDC}/term/discover`,
         EXTRACT: `${BASE_PATH.TDC}/term/extract`,
     },
-    CONTENTS: {
-        NOTICE: `${BASE_PATH.TDC}/contents/notice`,
-        NOTICE_CREATE: `${BASE_PATH.TDC}/contents/notice/create`,
-        POPUP: `${BASE_PATH.TDC}/contents/popup`,
-        POPUP_CREATE: `${BASE_PATH.TDC}/contents/popup/create`,
+    SETTINGS: {
+        TERM_STATE: `${BASE_PATH.TDC}/settings/term-state`,
+        TERM_STATE_CREATE: `${BASE_PATH.TDC}/settings/term-state/create`,
+        TERM_MAIN_CATEGORY: `${BASE_PATH.TDC}/settings/term-main-category`,
+        TERM_MAIN_CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/term-main-category/create`,
+        TERM_SUB_CATEGORY: `${BASE_PATH.TDC}/settings/term-sub-category`,
+        TERM_SUB_CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/term-sub-category/create`,
+        USER_CATEGORY_CODE: `${BASE_PATH.TDC}/settings/user-category-code`,
+        USER_CATEGORY_CODE_CREATE: `${BASE_PATH.TDC}/settings/user-category-code/create`,
+        CATEGORY: `${BASE_PATH.TDC}/settings/category`,
+        CATEGORY_CREATE: `${BASE_PATH.TDC}/settings/category/create`,
+        AUTHORS: `${BASE_PATH.TDC}/settings/authors`,
+        AUTHORS_CREATE: `${BASE_PATH.TDC}/settings/authors/create`,
+        USAGE_STATISTICS: `${BASE_PATH.TDC}/settings/usage-statistics`,
     },
-    INQUIRY: {
-        SERVICE: `${BASE_PATH.TDC}/inquiry/service`,
-        TERM_SUGGESTIONS: `${BASE_PATH.TDC}/inquiry/term-suggestions`,
-        EDIT: `${BASE_PATH.TDC}/inquiry/edit`,
-        NOTICE: `${BASE_PATH.TDC}/inquiry/notice`,
+    MANAGEMENT: {
+        BOARD: {
+            NOTICE: `${BASE_PATH.TDC}/management/board/notice`,
+            NOTICE_CREATE: `${BASE_PATH.TDC}/management/board/notice/create`,
+            POPUP: `${BASE_PATH.TDC}/management/board/popup`,
+            POPUP_CREATE: `${BASE_PATH.TDC}/management/board/popup/create`,
+        },
+        INQUIRY: {
+            TEMPLATE: `${BASE_PATH.TDC}/management/inquiry/template`,
+            RECEIVE: {
+                SERVICE: `${BASE_PATH.TDC}/management/inquiry/receive/service`,
+                TERM_SUGGESTIONS: `${BASE_PATH.TDC}/management/inquiry/receive/term-suggestions`,
+                EDIT: `${BASE_PATH.TDC}/management/inquiry/receive/edit`,
+                NOTICE: `${BASE_PATH.TDC}/management/inquiry/receive/notice`,
+            },
+            SEND: `${BASE_PATH.TDC}/management/inquiry/send`,
+        },
+    },
+    OPENAPI_APPLICATIONS: `${BASE_PATH.TDC}/openapi-applications`,
+};
+
+export const ISO = {
+    MEMBER: {
+        BASE: `${BASE_PATH.ISO}/member`,
+        LIST: `${BASE_PATH.ISO}/member/list`,
     },
 };

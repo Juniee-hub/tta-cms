@@ -5,7 +5,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import NewCmsIconPdf from '@/components/icon/new_cms/icon-pdf';
 import NewCmsIconWord from '@/components/icon/new_cms/icon-word';
@@ -101,12 +101,12 @@ const FormSection = ({ children, state }: Props) => {
                 <div className="flex w-full flex-col gap-2">
                     <div className="flex items-center gap-2">
                         <FormSubField title="PDF" hasBorder LeftIcon={NewCmsIconPdf}>
-                            <FormImgFile name="pdf" hasDiscription={false} isPreview={false} isDownload={isUpdate} accept=".pdf" />
+                            <FilePicker name="pdf" isDownload={isUpdate} accept=".pdf" />
                         </FormSubField>
                     </div>
                     <div className="flex items-center gap-2">
                         <FormSubField title="WORD" LeftIcon={NewCmsIconWord}>
-                            <FormImgFile name="word" hasDiscription={false} isPreview={false} isDownload={isUpdate} accept=".doc,.docx" />
+                            <FilePicker name="word" isDownload={isUpdate} accept=".doc,.docx" />
                         </FormSubField>
                     </div>
                 </div>

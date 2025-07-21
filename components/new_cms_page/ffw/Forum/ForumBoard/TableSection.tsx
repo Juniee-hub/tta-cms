@@ -6,10 +6,11 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { FFW } from '@/constants/routes';
 
 const columns = [
-    { key: 'dragId', label: '정렬순서', width: 'w-[200px]', imageIcon: '/assets/newIcon/arrowSort.svg', drag: true },
-    { key: 'field', label: '분야', width: 'flex-[1_0_0]' },
-    { key: 'title', label: '포럼명', width: 'flex-[1_0_0]' },
-    { key: 'representativeRole', label: '대표역할', width: 'flex-[1_0_0]' },
+    { key: 'dragId', label: '', width: 'w-[60px]' },
+    { key: 'id', label: 'No', width: 'w-[80px]' },
+    { key: 'field', label: '분야', width: 'w-[200px]' },
+    { key: 'title', label: '포럼명', width: 'w-full' },
+    { key: 'representativeRole', label: '대표 역할', width: 'w-[200px]' },
 ];
 
 interface Props {
@@ -42,7 +43,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, items, change
                         <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                             <tr>
                                 {columns.map((column) => (
-                                    <TableHeaderCell key={column.key} width={column.width} imageIcon={column.imageIcon}>
+                                    <TableHeaderCell key={column.key} width={column.width}>
                                         {column.label}
                                     </TableHeaderCell>
                                 ))}

@@ -9,12 +9,14 @@ import BottomSection from './BottomSection';
 import { FFW } from '@/constants/routes';
 
 export interface SearchType {
+    type: string;
     count: string;
     searchValue: string;
 }
 
 const AdminMangement = () => {
     const [searchState, setSearchState] = useState<SearchType>({
+        type: '이름',
         count: '10',
         searchValue: '',
     });

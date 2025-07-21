@@ -15,10 +15,12 @@ import TermComparisonModalContent from './TermComparisonModalContent';
 import TermHistoryModalContent from './TermHistoryModalContent';
 
 export interface SearchType {
+    match: string;
     sort: string;
     state: string;
     mainCategory: string;
     subCategory: string;
+    count: string;
     committee: string;
     imageOption: string;
     searchValue: string;
@@ -26,10 +28,12 @@ export interface SearchType {
 
 const TermList = () => {
     const [searchState, setSearchState] = useState<SearchType>({
+        match: '선택',
         sort: '선택',
-        state: '신규',
-        mainCategory: '전체',
+        state: '전체',
+        mainCategory: '선택',
         subCategory: '전체',
+        count: '전체',
         committee: '전체',
         imageOption: '전체',
         searchValue: '',
@@ -72,7 +76,7 @@ const TermList = () => {
 
     return (
         <>
-            <Title>용어관리</Title>
+            <Title>용어 목록</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onStartDateChange={setStartDate} onEndDateChange={setEndDate} onSubmit={onSubmit} />
             <Button width="w-[100px]" fontWeight="bold" onClick={handleDetailSearchClick} className="justify-start border-none">
                 상세검색

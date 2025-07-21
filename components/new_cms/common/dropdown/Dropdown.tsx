@@ -3,7 +3,7 @@ import { ChevronDownIcon } from '@radix-ui/react-icons';
 
 interface Props {
     label: string;
-    items: string[];
+    items: string[] | number[];
     currentValue: string;
     onChangeValue: (value: string) => void;
     width?: string;

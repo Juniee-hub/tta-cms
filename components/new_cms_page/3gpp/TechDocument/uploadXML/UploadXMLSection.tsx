@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import NewCmsIconUploadZip from '@/components/icon/new_cms/icon-upload-zip';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Button from '@/components/ui/new-cms/Button';
 
 const UploadXMLSection = () => {
@@ -42,7 +42,7 @@ const UploadXMLSection = () => {
                         </p>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                        <FormFile name="file" accept=".zip" hasDiscription={false} setSelectedFile={setFiles} selectedFile={files} />
+                        <FilePicker name="file" multiple accept=".zip" onChange={setFiles} selectedFiles={files} />
                         <Button variant="navy" fontWeight="bold" width="w-[87px]">
                             업로드
                         </Button>

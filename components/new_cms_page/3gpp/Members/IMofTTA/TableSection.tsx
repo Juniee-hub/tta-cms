@@ -108,19 +108,14 @@ const columns = [
     { key: 'registerDate', label: '등록일', width: 'flex-[1_0_0]' },
     { key: 'dragId', label: '순서', width: 'w-[100px]' },
 ];
-
 interface Props {
     totalCount: number;
     selectedRows?: string[];
     handleRowSelect?: (id: string) => void;
-    listData?: Array<{
-        id: string;
-        [key: string]: string | string[] | undefined | null | [];
-    }>;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
-    const [items, setItems] = useState(listData);
+const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+    const [items, setItems] = useState(mockData);
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
