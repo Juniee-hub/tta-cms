@@ -44,7 +44,7 @@ const OpenapiApplicationList = () => {
 
     return (
         <>
-            <Title>Open API 관리</Title>
+            <Title>신청 목록</Title>
             <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection totalCount={10} currentTap={currentTap} />
