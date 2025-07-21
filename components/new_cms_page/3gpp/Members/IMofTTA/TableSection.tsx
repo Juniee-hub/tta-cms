@@ -1,10 +1,9 @@
-import { useState } from 'react';
-import { DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { DndContext, closestCenter } from '@dnd-kit/core';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { THREE_GPP } from '@/constants/routes';
+import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { useState } from 'react';
 
 //TODO: 추후 허용된 도메인의 이미지 주소로 변경, 데이터 적용 필요
 const mockData = [
@@ -109,14 +108,19 @@ const columns = [
     { key: 'registerDate', label: '등록일', width: 'flex-[1_0_0]' },
     { key: 'dragId', label: '순서', width: 'w-[100px]' },
 ];
+
 interface Props {
     totalCount: number;
     selectedRows?: string[];
     handleRowSelect?: (id: string) => void;
+    listData?: Array<{
+        id: string;
+        [key: string]: string | string[] | undefined | null | [];
+    }>;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
-    const [items, setItems] = useState(mockData);
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
+    const [items, setItems] = useState(listData);
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
