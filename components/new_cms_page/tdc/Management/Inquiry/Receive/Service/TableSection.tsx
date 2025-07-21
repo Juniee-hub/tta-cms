@@ -4,33 +4,19 @@ import { TDC } from '@/constants/routes';
 
 const baseMockData = {
     id: '00',
-    certifiedTitle: '',
+    title: '제목 (비밀글)',
     writer: '작성자명',
     registerDate: '2025-03-25',
 };
 
-const mockDataTitles = [
-    '가격 견적 요청서 용어제안',
-    '가공 폐쇄 시스템 용어제안',
-    '인공지능 반도체 용어제안',
-    '데이터 주권 용어제안',
-    '가격 견적 요청서 용어제안',
-    '가공 폐쇄 시스템 용어제안',
-    '인공지능 반도체 용어제안',
-    '데이터 주권 용어제안',
-    '인공지능 반도체 용어제안',
-    '데이터 주권 용어제안',
-];
-
 const mockData = Array.from({ length: 10 }, (_, i) => ({
     ...baseMockData,
-    certifiedTitle: mockDataTitles[i],
     id: `0${i}`,
 }));
 
 const columns = [
     { key: 'id', label: 'No', width: 'w-[100px]' },
-    { key: 'certifiedTitle', label: '제목', width: 'w-full' },
+    { key: 'title', label: '제목', width: 'w-full' },
     { key: 'writer', label: '작성자', width: 'w-[200px]' },
     { key: 'registerDate', label: '등록일', width: 'w-[300px]' },
 ];

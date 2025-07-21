@@ -163,13 +163,6 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                         </Button>
                     </div>
                 );
-            case 'certifiedTitle':
-                return (
-                    <h3 className="flex items-center gap-2 pl-2">
-                        <NewCmsIconCertified />
-                        <span>{data[key]}</span>
-                    </h3>
-                );
             case 'action':
                 return children;
             default:
