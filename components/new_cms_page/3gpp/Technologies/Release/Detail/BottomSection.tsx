@@ -3,8 +3,7 @@
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
-import { useRouter } from 'next/navigation';
-import { THREE_GPP } from '@/constants/routes';
+import { usePathname, useRouter } from 'next/navigation';
 
 const ALERT_MESSAGE = {
     create: '등록 하시겠습니까?',
@@ -19,8 +18,10 @@ interface Props {
 const BottomSection = ({ state }: Props) => {
     const router = useRouter();
 
+    const path = usePathname()?.split('/').slice(0, -1).join('/');
+
     const onRedirect = () => {
-        router.push(THREE_GPP.TECHNOLOGIES.RELEASE);
+        router.back();
     };
 
     const handleButtonClick = (action: string, e?: React.MouseEvent) => {
@@ -62,7 +63,7 @@ const BottomSection = ({ state }: Props) => {
                 <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={(e) => handleButtonClick('delete', e)}>
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit" onClick={(e) => handleButtonClick('update', e)}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit">
                     수정
                 </Button>
             </>
@@ -90,7 +91,7 @@ const BottomSection = ({ state }: Props) => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="flex gap-3">
-                <LinkButton width="w-[120px]" fontWeight="bold" href={THREE_GPP.TECHNOLOGIES.RELEASE}>
+                <LinkButton width="w-[120px]" fontWeight="bold" href={path}>
                     목록
                 </LinkButton>
             </div>
