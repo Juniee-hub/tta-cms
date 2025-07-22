@@ -4,7 +4,7 @@ import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import Input from '@/components/ui/new-cms/Input';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -62,7 +62,7 @@ const FormSection = ({ children, defaultClassification }: Props) => {
 
             <FormField label="첨부파일">
                 <div className="pl-[10px]">
-                    <FormFile name="file" />
+                    <FilePicker name="files" multiple description="첨부파일은 gif, png, jpg, pdf, zip 파일만 선택 가능합니다." accept=".gif, .png, .jpg, .pdf, .zip" />
                 </div>
             </FormField>
 

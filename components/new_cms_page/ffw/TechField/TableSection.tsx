@@ -2,78 +2,24 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { FFW } from '@/constants/routes';
 
-const mockData = [
-    {
-        id: '00',
-        category: '카테고리',
-        content: '내용',
-        color: '#020F27',
-        active: '활성',
-    },
-    {
-        id: '01',
-        category: '카테고리',
-        content: '내용',
-        color: '#052561',
-        active: '비활성',
-    },
-    {
-        id: '02',
-        category: '카테고리',
-        content: '내용',
-        color: '#083891',
-        active: '비활성',
-    },
-    {
-        id: '03',
-        category: '카테고리',
-        content: '내용',
-        color: '#0B50D0',
-        active: '비활성',
-    },
-    {
-        id: '04',
-        category: '카테고리',
-        content: '내용',
-        color: '#256EF4',
-        active: '비활성',
-    },
-    {
-        id: '05',
-        category: '카테고리',
-        content: '내용',
-        color: '#4C87F6',
-        active: '비활성',
-    },
-    {
-        id: '06',
-        category: '카테고리',
-        content: '내용',
-        color: '#86AFF9',
-        active: '비활성',
-    },
-    {
-        id: '07',
-        category: '카테고리',
-        content: '내용',
-        color: '#B1CEFB',
-        active: '비활성',
-    },
-    {
-        id: '08',
-        category: '카테고리',
-        content: '내용',
-        color: '#D8E5FD',
-        active: '비활성',
-    },
-    {
-        id: '09',
-        category: '카테고리',
-        content: '내용',
-        color: '#EEF2F7',
-        active: '비활성',
-    },
-];
+const baseMockData = {
+    id: '00',
+    category: '카테고리',
+    content: '내용',
+    file: '첨부파일.pdf',
+    color: '#020F27',
+    active: '활성',
+};
+
+const mockColor = ['#020F27', '#052561', '#083891', '#0B50D0', '#4C87F6', '#86AFF9', '#B1CEFB', '#D8E5FD', '#EEF2F7'];
+
+const mockData = Array.from({ length: 10 }, (_, index) => ({
+    ...baseMockData,
+    id: index.toString().padStart(2, '0'),
+    color: mockColor[index],
+    active: index === 1 ? '비활성' : '활성',
+}));
+
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
     { key: 'category', label: '카테고리', width: 'w-[260px]' },

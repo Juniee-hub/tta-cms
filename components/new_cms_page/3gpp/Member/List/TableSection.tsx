@@ -1,13 +1,12 @@
+import Button from '@/components/ui/new-cms/Button';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
 const baseData = {
     id: '000',
-    peCode: '00000',
     adminId: '아이디명',
     name: '이름',
     email: '이메일',
-    comCode: '0000',
     affiliation: '소속명',
     department: '부서명',
     position: '직위명',
@@ -23,17 +22,16 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'peCode', label: 'PE_CODE', width: 'w-[100px]' },
-    { key: 'adminId', label: '아이디', width: 'w-[120px]' },
-    { key: 'name', label: '이름', width: 'w-[90px]' },
+    { key: 'adminId', label: '아이디', width: 'flex-[1_0_0]' },
+    { key: 'name', label: '이름', width: 'flex-[1_0_0]' },
     { key: 'email', label: '이메일', width: 'flex-[1_0_0]' },
-    { key: 'comCode', label: 'COM_CODE', width: 'w-[100px]' },
-    { key: 'affiliation', label: '소속명', width: 'w-[120px]' },
-    { key: 'department', label: '부서명', width: 'w-[120px]' },
-    { key: 'position', label: '직위명', width: 'w-[100px]' },
+    { key: 'affiliation', label: '소속명', width: 'flex-[1_0_0]' },
+    { key: 'department', label: '부서명', width: 'flex-[1_0_0]' },
+    { key: 'position', label: '직위명', width: 'flex-[1_0_0]' },
     { key: 'lastLoginDate', label: '최근 접속일', width: 'flex-[1_0_0]' },
     { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
     { key: 'BusinessRegistrationNumber', label: '사업자등록번호', width: 'flex-[1_0_0]' },
+    { key: 'stateChange', label: '상태변경', width: 'w-[132px]' },
 ];
 
 interface Props {
@@ -41,6 +39,16 @@ interface Props {
 }
 
 const TableSection = ({ totalCount }: Props) => {
+    // TODO: 실제 사용 중지시 데이터 변경 로직 필요
+    const handleStateChange = (id: string) => {
+        const confirm = window.confirm('사용중지 하시겠습니까?');
+        if (confirm) {
+            return;
+        }
+
+        return;
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -60,7 +68,11 @@ const TableSection = ({ totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
+                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
+                            <Button width="w-[92px]" fontWeight="bold" variant="red" onClick={() => handleStateChange(data.id)}>
+                                사용중지
+                            </Button>
+                        </TableRowCell>
                     ))}
                 </tbody>
             </table>

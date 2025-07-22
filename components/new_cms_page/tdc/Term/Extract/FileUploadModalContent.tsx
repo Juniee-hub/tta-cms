@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
-import FormImgFile from '@/components/new_cms/common/form/FormImgFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Button from '@/components/ui/new-cms/Button';
 import { ButtonVariantType } from '@/lib/buttonClass';
 
@@ -57,7 +57,7 @@ const FileUploadModalContent = ({ isOpen, onClose }: Props) => {
                 <section className="flex min-w-[710px] border-b">
                     <h3 className="w-[180px] place-content-center bg-[#F4F5F6] p-[10px_24px] font-bold">첨부파일</h3>
                     <div className="flex-[1_1_0] p-[10px]">
-                        <FormImgFile name="file" isPreview={false} hasDiscription={false} accept=".txt,.doc,.docx,.pdf" />
+                        <FilePicker name="file" accept=".txt,.doc,.docx,.pdf" />
                     </div>
                 </section>
 

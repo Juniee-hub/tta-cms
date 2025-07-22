@@ -5,6 +5,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
 import CheckBox from '@/components/new_cms/common/CheckBox';
+import NewCmsIconCertified from '@/components/icon/new_cms/icon-certified';
 
 interface TableRowDataType {
     id: string | number;
@@ -33,9 +34,10 @@ interface Props {
     redirectUrl?: string;
     isUnClickable?: boolean;
     className?: string;
+    children?: React.ReactNode;
 }
 
-const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick }: Props) => {
+const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -104,8 +106,9 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             }
             case 'file':
                 return (
-                    <div className="flex justify-center gap-3">
+                    <div className="flex justify-center gap-2">
                         <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                        {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
                     </div>
                 );
             case 'color':
@@ -114,7 +117,6 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
                         <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
-                        {data['order'] ? '' : data['id']}
                     </div>
                 );
             case 'resultView':
@@ -147,20 +149,24 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             //TODO: 저장 여부 cell 기능 추가 필요 ( 외부 onClick 주입 )
             case 'isSave':
                 return <div className="cursor-pointer text-[15px] font-semibold text-[#0B50D0] underline">{data[key]}</div>;
+            case 'stateChange':
+                return children;
             // TDC Line
             case 'tdcDiscover':
                 return (
                     <div className="flex items-center justify-center gap-2">
-                        <Button width="w-[66px]" fontWeight="bold" variant="navy">
+                        <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={() => onClick?.(data.id, 'discover')}>
                             발굴
                         </Button>
-                        <Button width="w-[66px]" fontWeight="bold" variant="red">
+                        <Button width="w-[66px]" fontWeight="bold" variant="red" onClick={() => onClick?.(data.id, 'delete')}>
                             삭제
                         </Button>
                     </div>
                 );
+            case 'action':
+                return children;
             default:
-                return data[key];
+                return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
         }
     };
 

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { FFW, TDC } from '@/constants/routes';
+import { FFW, ISO, TDC, THREE_GPP } from '@/constants/routes';
 
 interface MenuItem {
     id: string;
@@ -30,11 +30,91 @@ const menuData: MenuItem[] = [
         label: '용어 추출',
         href: TDC.TERM.EXTRACT,
     },
+    {
+        id: '5',
+        label: '용어 상태',
+        href: TDC.SETTINGS.TERM_STATE,
+    },
+    {
+        id: '6',
+        label: '용어 대분류',
+        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
+    },
+    {
+        id: '7',
+        label: '용어 소분류',
+        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
+    },
+    {
+        id: '8',
+        label: '사용자 분류코드',
+        href: TDC.SETTINGS.USER_CATEGORY_CODE,
+    },
+    {
+        id: '9',
+        label: '카테고리 관리',
+        href: TDC.SETTINGS.CATEGORY,
+    },
+    {
+        id: '10',
+        label: '집필위원',
+        href: TDC.SETTINGS.AUTHORS,
+    },
+    {
+        id: '11',
+        label: '통계현황',
+        href: TDC.SETTINGS.USAGE_STATISTICS,
+    },
+    {
+        id: '12',
+        label: '공지사항',
+        href: TDC.MANAGEMENT.BOARD.NOTICE,
+    },
+    {
+        id: '13',
+        label: '팝업 관리',
+        href: TDC.MANAGEMENT.BOARD.POPUP,
+    },
+    {
+        id: '14',
+        label: '템플릿',
+        href: TDC.MANAGEMENT.INQUIRY.TEMPLATE,
+    },
+    {
+        id: '15',
+        label: '서비스 사용법 문의',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.SERVICE,
+    },
+    {
+        id: '16',
+        label: '용어 제안',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.TERM_SUGGESTIONS,
+    },
+    {
+        id: '17',
+        label: '수정 문의',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.EDIT,
+    },
+    {
+        id: '18',
+        label: '공지사항 문의',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.NOTICE,
+    },
+    {
+        id: '19',
+        label: '발신',
+        href: TDC.MANAGEMENT.INQUIRY.SEND,
+    },
+    {
+        id: '20',
+        label: '신청 목록',
+        href: TDC.OPENAPI_APPLICATIONS,
+    },
 ];
 
 const Sidebar = () => {
     return (
-        <aside className="flex h-screen w-[260px] flex-col gap-[34px] bg-[#052561] p-[24px_16px] text-white">
+        <aside className="flex h-screen w-[260px] flex-col gap-[34px] overflow-y-auto bg-[#052561] p-[24px_16px] text-white">
             <section className="flex items-center gap-[3px]">
                 <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
                 <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
@@ -51,7 +131,7 @@ const Sidebar = () => {
 export default Sidebar;
 
 /* ffw
-    {
+  {
         id: '1',
         label: '포럼소식',
         href: FFW.FORUM.NEWS,
@@ -88,13 +168,18 @@ export default Sidebar;
     },
     {
         id: '8',
+        label: '기구명 관리',
+        href: FFW.ORGANIZATION.DEFAULT,
+    },
+    {
+        id: '9',
         label: '관리자 관리',
         href: FFW.ADMIN_MANAGEMENT,
     },
  */
 
 /* 3gpp  
-    {
+     {
         id: '1',
         label: '3GPP 운영자 관리',
         href: THREE_GPP.MEMBER.OPERATOR,
@@ -141,122 +226,284 @@ export default Sidebar;
     },
     {
         id: '10',
+        label: 'Introduction',
+        href: THREE_GPP.MEMBERS.INTRODUCTION,
+    },
+    {
+        id: '11',
         label: 'IM of TTA',
         href: THREE_GPP.MEMBERS.IM_TTA,
     },
     {
-        id: '11',
+        id: '12',
         label: 'How to join',
         href: THREE_GPP.MEMBERS.JOIN,
     },
     {
-        id: '12',
+        id: '13',
         label: '위원 관리',
         href: THREE_GPP.FFG.COMMITTEE_MEMBER_MANAGEMENT,
     },
     {
-        id: '13',
+        id: '14',
         label: '재정분담특별회의',
         href: THREE_GPP.FFG.SPECIAL_BUDGET_MEETING,
     },
     {
-        id: '14',
+        id: '15',
         label: '분담금 운영관리',
         href: THREE_GPP.FFG.CONTRIBUTION_MANAGEMENT,
     },
     {
-        id: '15',
+        id: '16',
         label: 'TTA FFG 위원명단',
         href: THREE_GPP.FFG.COMMITTEE_MEMBERS,
     },
     {
-        id: '16',
+        id: '17',
         label: 'TTA FFG 회의일정',
         href: THREE_GPP.FFG.COMMITTEE_MEETING,
     },
     {
-        id: '17',
+        id: '18',
         label: '메일전송',
         href: THREE_GPP.FFG.SEND_EMAIL,
     },
     {
-        id: '18',
+        id: '19',
         label: 'Overview',
         href: THREE_GPP.TECHNOLOGIES.OVERVIEW,
     },
     {
-        id: '19',
+        id: '20',
         label: 'Release Timeline',
         href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE,
     },
     {
-        id: '20',
+        id: '21',
         label: 'Release Category 관리',
         href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY,
     },
     {
-        id: '21',
+        id: '22',
         label: 'Release 관리',
-        href: THREE_GPP.TECHNOLOGIES.RELEASE_MANAGEMENT,
+        href: THREE_GPP.TECHNOLOGIES.RELEASE,
     },
     {
-        id: '22',
+        id: '23',
         label: 'Ongoing Projects',
         href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS,
     },
     {
-        id: '23',
+        id: '24',
+        label: 'Task Progress',
+        href: THREE_GPP.TECHNOLOGIES.TASK_PROGRESS,
+    },
+    {
+        id: '25',
         label: '3GPP Meetings',
         href: THREE_GPP.NEWS_NOTICE.MEETINGS,
     },
     {
-        id: '24',
+        id: '26',
         label: '3GPP News',
         href: THREE_GPP.NEWS_NOTICE.NEWS,
     },
     {
-        id: '25',
+        id: '27',
         label: 'White Papers',
         href: THREE_GPP.ARCHIVE.WHITE_PAPERS,
     },
     {
-        id: '26',
+        id: '28',
         label: '5G Simulators',
         href: THREE_GPP.ARCHIVE.SIMULATORS,
     },
     {
-        id: '27',
+        id: '29',
         label: '자료실',
         href: THREE_GPP.ARCHIVE.LIBRARY,
     },
     {
-        id: '28',
+        id: '30',
         label: '3GPP 기술문서',
         href: THREE_GPP.TECH_DOCUMENT.DOCUMENT,
     },
     {
-        id: '29',
+        id: '31',
         label: '압축파일 등록',
         href: THREE_GPP.TECH_DOCUMENT.UPLOAD_ZIP,
     },
     {
-        id: '30',
+        id: '32',
         label: 'XML파일 등록',
         href: THREE_GPP.TECH_DOCUMENT.UPLOAD_XML,
     },
     {
-        id: '31',
-        label: '공지사항',
-        href: THREE_GPP.BOARD.NOTICE,
-    },
-    {
-        id: '32',
-        label: 'FAQ',
-        href: THREE_GPP.BOARD.FAQ,
-    },
-    {
         id: '33',
+        label: '공지사항',
+        href: THREE_GPP.CUSTOMER_SERVICE.NOTICE,
+    },
+    {
+        id: '34',
+        label: 'FAQ',
+        href: THREE_GPP.CUSTOMER_SERVICE.FAQ,
+    },
+    {
+        id: '35',
         label: 'TDOC Search 키워드',
         href: THREE_GPP.TDOC_SEARCH_KEYWORD,
+    },
+*/
+
+/* TDC
+
+    {
+        id: '1',
+        label: '용어 목록',
+        href: TDC.TERM.LIST,
+    },
+    {
+        id: '2',
+        label: '용어 집필',
+        href: TDC.TERM.WRITE,
+    },
+    {
+        id: '3',
+        label: '용어 발굴',
+        href: TDC.TERM.DISCOVER,
+    },
+    {
+        id: '4',
+        label: '용어 추출',
+        href: TDC.TERM.EXTRACT,
+    },
+    {
+        id: '5',
+        label: '공지사항',
+        href: TDC.CONTENTS.NOTICE,
+    },
+    {
+        id: '6',
+        label: '팝업 관리',
+        href: TDC.CONTENTS.POPUP,
+    },
+    {
+        id: '7',
+        label: '서비스 사용법 문의',
+        href: TDC.INQUIRY.SERVICE,
+    },
+    {
+        id: '8',
+        label: '용어 제안',
+        href: TDC.INQUIRY.TERM_SUGGESTIONS,
+    },
+    {
+        id: '9',
+        label: '수정 문의',
+        href: TDC.INQUIRY.EDIT,
+    },
+    {
+        id: '10',
+        label: '공지사항 문의',
+        href: TDC.INQUIRY.NOTICE,
+    },
+    {
+        id: '11',
+        label: 'Open API 신청 목록',
+        href: TDC.OPENAPI_APPLICATIONS,
+    },
+    {
+        id: '12',
+        label: '용어 상태',
+        href: TDC.SETTINGS.TERM_STATE,
+    },
+    {
+        id: '13',
+        label: '용어 대분류',
+        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
+    },
+    {
+        id: '14',
+        label: '용어 소분류',
+        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
+    },
+    {
+        id: '15',
+        label: '사용자 분류코드',
+        href: TDC.SETTINGS.USER_CATEGORY_CODE,
+    },
+    {
+        id: '16',
+        label: '카테고리 관리',
+        href: TDC.SETTINGS.CATEGORY,
+    },
+    {
+        id: '10',
+        label: '공지사항 문의',
+        href: TDC.INQUIRY.NOTICE,
+    },
+    {
+        id: '11',
+        label: 'Open API 신청 목록',
+        href: TDC.OPENAPI_APPLICATIONS,
+    },
+    {
+        id: '12',
+        label: '용어 상태',
+        href: TDC.SETTINGS.TERM_STATE,
+    },
+    {
+        id: '13',
+        label: '용어 대분류',
+        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
+    },
+    {
+        id: '14',
+        label: '용어 소분류',
+        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
+    },
+    {
+        id: '15',
+        label: '사용자 분류코드',
+        href: TDC.SETTINGS.USER_CATEGORY_CODE,
+    },
+    {
+        id: '16',
+        label: '카테고리 관리',
+        href: TDC.SETTINGS.CATEGORY,
+    },
+    {
+        id: '17',
+        label: '집필위원',
+        href: TDC.AUTHORS_USAGE.AUTHORS,
+    },
+    {
+        id: '18',
+        label: '사용현황',
+        href: TDC.AUTHORS_USAGE.USAGE,
+    },
+    {
+        id: '19',
+        label: '템플릿 관리',
+        href: TDC.MAIL.TEMPLATE,
+    },
+    {
+        id: '20',
+        label: '관리자 메일 수신 관리',
+        href: TDC.MAIL.ADMIN_MAIL_RECEIVE,
+    },
+    {
+        id: '21',
+        label: '발신 이력',
+        href: TDC.MAIL.SENDING_HISTORY,
+    },
+    */
+
+/* ISO
+    {
+        id: '1',
+        label: '회원 관리',
+        href: ISO.MEMBER.LIST,
     },
 */

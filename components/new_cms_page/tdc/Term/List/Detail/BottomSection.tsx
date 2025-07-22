@@ -12,9 +12,10 @@ const ALERT_MESSAGE = {
 
 interface Props {
     state?: string;
+    setIsPreviewModalOpen: (isOpen: boolean) => void;
 }
 
-const BottomSection = ({ state }: Props) => {
+const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
@@ -60,8 +61,8 @@ const BottomSection = ({ state }: Props) => {
                 <Button width="w-[120px]" fontWeight="bold" variant="bgBlue" type="submit" onClick={(e) => handleButtonClick('update', e)}>
                     번호유지 저장
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit" onClick={(e) => handleButtonClick('update', e)}>
-                    저장
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit" onClick={(e) => handleButtonClick('create', e)}>
+                    개정
                 </Button>
             </>
         );
@@ -90,7 +91,7 @@ const BottomSection = ({ state }: Props) => {
             <LinkButton width="w-[120px]" fontWeight="bold" href={TDC.TERM.LIST}>
                 취소
             </LinkButton>
-            <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={() => {}}>
+            <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={() => setIsPreviewModalOpen(true)}>
                 미리보기
             </Button>
             <div className="flex gap-3">{renderActionButton()}</div>

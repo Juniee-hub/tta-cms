@@ -19,6 +19,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '자동발굴',
     },
     {
@@ -30,6 +31,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '자동발굴',
     },
     {
@@ -41,6 +43,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '정보보호/개인정보보호',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '위원회',
     },
     {
@@ -52,6 +55,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '통신/전파지원',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '최수한/단국대',
     },
     {
@@ -63,6 +67,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '통신/전파지원',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '최수한/단국대',
     },
     {
@@ -74,6 +79,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '통신/전파지원',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '최수한/단국대',
     },
     {
@@ -85,6 +91,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '통신/전파지원',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '최수한/단국대',
     },
     {
@@ -96,6 +103,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '통신/전파지원',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '최수한/단국대',
     },
     {
@@ -107,6 +115,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '이동통신/IMT',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '',
     },
     {
@@ -118,6 +127,7 @@ const mockData = [
         mainCategory: '제안용어',
         subCategory: '',
         date: 'YYYY-MM-DD',
+        acceptDate: 'YYYY-MM-DD',
         committee: '',
     },
 ];
@@ -140,6 +150,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
         { key: 'mainCategory', label: '대분류', width: 'flex-[1_0_0]' },
         { key: 'subCategory', label: '소분류', width: 'flex-[1_0_0]' },
         { key: 'date', label: '날짜', width: 'flex-[1_0_0]' },
+        { key: 'acceptDate', label: '채택일', width: 'flex-[1_0_0]' },
         { key: 'committee', label: '위원', width: 'flex-[1_0_0]' },
     ];
 

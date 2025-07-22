@@ -107,8 +107,8 @@ const FormSection = ({ children }: Props) => {
                         />
                         분
                         <div className="flex gap-6 pl-8">
-                            <CheckBox id={'sameDayMeeting'} content="당일 회의" isSelected={sameDayMeetingCheck === 'sameDayMeeting'} onChange={() => handleSameDayMeetingCheck('sameDayMeeting')} />
-                            <CheckBox id={'timeUndecided'} content="시간 미정" isSelected={timeUndecidedCheck === 'timeUndecided'} onChange={() => handleTimeUndecidedCheck('timeUndecided')} />
+                            <CheckBox id={'sameDayMeeting'} content="당일회의" isSelected={sameDayMeetingCheck === 'sameDayMeeting'} onChange={() => handleSameDayMeetingCheck('sameDayMeeting')} />
+                            <CheckBox id={'timeUndecided'} content="시간미정" isSelected={timeUndecidedCheck === 'timeUndecided'} onChange={() => handleTimeUndecidedCheck('timeUndecided')} />
                         </div>
                     </FormSubField>
                     <FormSubField title="종료일시">

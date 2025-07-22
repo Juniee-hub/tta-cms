@@ -8,12 +8,13 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import { TERM } from '@/lib/data/tdc/dropdown';
-import FormFile from '@/components/new_cms/common/form/FormFile';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import Button from '@/components/ui/new-cms/Button';
 import BottomSection from './BottomSection';
 import FormulaCreateModalContent from './FormulaCreateModalContent';
 import RelatedTermModalContent from './RelatedTermModalContent';
 import CommitteeSearchModalContent from './CommitteeSearchModalContent';
+import PreviewModalContent from './PreviewModalContent';
 
 interface Props {
     state: string;
@@ -46,6 +47,7 @@ const FormSection = ({ state }: Props) => {
     const [isCommitteeSearchModalOpen, setIsCommitteeSearchModalOpen] = useState(false);
     const [isFormulaCreateModalOpen, setIsFormulaCreateModalOpen] = useState(false);
     const [isRelatedTermModalOpen, setIsRelatedTermModalOpen] = useState(false);
+    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
 
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -68,7 +70,12 @@ const FormSection = ({ state }: Props) => {
                 <Input name="termNumber" placeholder="용어번호를 입력해주세요." />
             </FormField>
             <FormField label="상태" isFullWidth={false}>
-                <Dropdown label={dropdownItems.state} items={TERM.DETAIL_STATE} currentValue={dropdownItems.state} onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })} />
+                <Dropdown
+                    label={dropdownItems.state}
+                    items={TERM.DETAIL_STATE.slice(1)}
+                    currentValue={dropdownItems.state}
+                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })}
+                />
             </FormField>
 
             <FormField label="대표 표제어">
@@ -117,7 +124,7 @@ const FormSection = ({ state }: Props) => {
             </FormField>
 
             <FormField label="첨부파일">
-                <FormFile name="file" hasDiscription={false} />
+                <FilePicker name="files" multiple />
             </FormField>
 
             <FormField label="비고">
@@ -195,11 +202,12 @@ const FormSection = ({ state }: Props) => {
                 <RadioBox name="changeType" datas={RADIO_ITEMS.changeType} checkedValue={radioItems.changeType} onChange={(e) => setRadioItems({ ...radioItems, changeType: e.target.value })} />
             </FormField>
 
-            <BottomSection state={state} />
+            <BottomSection state={state} setIsPreviewModalOpen={setIsPreviewModalOpen} />
 
             <CommitteeSearchModalContent isOpen={isCommitteeSearchModalOpen} onClose={() => setIsCommitteeSearchModalOpen(false)} setCommittee={setCommittee} />
             <FormulaCreateModalContent isOpen={isFormulaCreateModalOpen} onClose={() => setIsFormulaCreateModalOpen(false)} setFormula={setFormula} />
             <RelatedTermModalContent isOpen={isRelatedTermModalOpen} onClose={() => setIsRelatedTermModalOpen(false)} setRelatedTerms={setRelatedTerms} />
+            <PreviewModalContent isOpen={isPreviewModalOpen} onClose={() => setIsPreviewModalOpen(false)} />
         </form>
     );
 };

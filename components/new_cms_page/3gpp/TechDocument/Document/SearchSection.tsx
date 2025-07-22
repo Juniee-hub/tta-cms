@@ -11,6 +11,14 @@ interface Props {
     onEndDateChange: (value: Date) => void;
 }
 
+const RowLineBar = () => {
+    return (
+        <div className="flex flex-[1_0_0] bg-[#ECF2FE]">
+            <div className="mx-5 w-full border-t border-[#CDD1D0]" />
+        </div>
+    );
+};
+
 const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChange, onEndDateChange }: Props) => {
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== '전체' ? currentValue : label}`;
@@ -49,6 +57,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                 />
             </section>
 
+            <RowLineBar />
+
             <section className="flex flex-[1_0_0] items-center gap-5 bg-[#ECF2FE] p-[16px_20px] text-[15px] font-bold ">
                 <h3>문서 번호</h3>
                 <Input name="documentNumber" className="w-[300px]" />
@@ -59,6 +69,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                 <h3>규격 버전</h3>
                 <Input name="standardVersion" className="w-[300px]" />
             </section>
+
+            <RowLineBar />
 
             <section className="flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
                 <div className="flex items-center gap-[10px]">

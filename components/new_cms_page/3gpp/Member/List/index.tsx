@@ -9,11 +9,13 @@ import BottomSection from './BottomSection';
 import { THREE_GPP } from '@/constants/routes';
 
 export interface SearchType {
+    state: string;
     searchValue: string;
 }
 
 const MemberList = () => {
     const [searchState, setSearchState] = useState<SearchType>({
+        state: '전체',
         searchValue: '',
     });
 

@@ -46,6 +46,10 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                 </div>
             </section>
 
+            <div className="flex flex-[1_0_0] bg-[#ECF2FE]">
+                <div className="mx-5 w-full border-t border-[#CDD1D0]" />
+            </div>
+
             <section className="flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
                 <h3 className="text-[15px] font-bold">구분</h3>
                 <Dropdown

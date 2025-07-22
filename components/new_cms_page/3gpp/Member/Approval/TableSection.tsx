@@ -8,11 +8,9 @@ import ApprovalModalContent from './ApprovalModalContent';
 
 export interface TableRowDataType {
     id: string;
-    peCode: string;
     adminId: string;
     name: string;
     email: string;
-    comCode: string;
     affiliation: string;
     department: string;
     position: string;
@@ -22,180 +20,45 @@ export interface TableRowDataType {
     state: string;
 }
 
-const mockData: TableRowDataType[] = [
-    {
-        id: '000',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '대기',
-    },
-    {
-        id: '001',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인완료',
-    },
-    {
-        id: '002',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인반려',
-    },
-    {
-        id: '003',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인완료',
-    },
-    {
-        id: '004',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '대기',
-    },
-    {
-        id: '005',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인완료',
-    },
-    {
-        id: '006',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인반려',
-    },
-    {
-        id: '007',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인완료',
-    },
-    {
-        id: '008',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인반려',
-    },
-    {
-        id: '009',
-        peCode: '00000',
-        adminId: '아이디명',
-        name: '이름',
-        email: '이메일',
-        comCode: '0000',
-        affiliation: '소속명',
-        department: '부서명',
-        position: '직위명',
-        lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-        historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-        BusinessRegistrationNumber: '000-00-00000',
-        state: '승인완료',
-    },
-];
-const columns = [
-    { key: 'checkbox', label: '', width: 'w-[50px]' },
-    { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'peCode', label: 'PE_CODE', width: 'w-[100px]' },
-    { key: 'adminId', label: '아이디', width: 'w-[120px]' },
-    { key: 'name', label: '이름', width: 'w-[90px]' },
-    { key: 'email', label: '이메일', width: 'flex-[1_0_0]' },
-    { key: 'comCode', label: 'COM_CODE', width: 'w-[100px]' },
-    { key: 'affiliation', label: '소속명', width: 'w-[120px]' },
-    { key: 'department', label: '부서명', width: 'w-[120px]' },
-    { key: 'position', label: '직위명', width: 'w-[100px]' },
-    { key: 'lastLoginDate', label: '최근 접속일', width: 'flex-[1_0_0]' },
-    { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
-    { key: 'BusinessRegistrationNumber', label: '사업자등록번호', width: 'flex-[1_0_0]' },
-    { key: 'state', label: '처리상태', width: 'w-[100px]' },
-];
-
 interface Props {
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
     totalCount: number;
 }
+
+const baseMockData = {
+    id: '000',
+    adminId: '아이디명',
+    name: '이름',
+    email: '이메일',
+    affiliation: '소속명',
+    department: '부서명',
+    position: '직위명',
+    lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
+    historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
+    BusinessRegistrationNumber: '000-00-00000',
+    state: '대기',
+};
+
+const columns = [
+    { key: 'checkbox', label: '', width: 'w-[50px]' },
+    { key: 'id', label: 'No.', width: 'w-[60px]' },
+    { key: 'adminId', label: '아이디', width: 'flex-[1_0_0]' },
+    { key: 'name', label: '이름', width: 'flex-[1_0_0]' },
+    { key: 'email', label: '이메일', width: 'flex-[1_0_0]' },
+    { key: 'affiliation', label: '소속', width: 'flex-[1_0_0]' },
+    { key: 'department', label: '부서', width: 'flex-[1_0_0]' },
+    { key: 'position', label: '직위', width: 'flex-[1_0_0]' },
+    { key: 'lastLoginDate', label: '최근 접속일', width: 'flex-[1_0_0]' },
+    { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
+    { key: 'BusinessRegistrationNumber', label: '사업자 등록번호', width: 'flex-[1_0_0]' },
+    { key: 'state', label: '처리상태', width: 'w-[100px]' },
+];
+
+const mockData: TableRowDataType[] = Array.from({ length: 10 }, (_, i) => ({
+    ...baseMockData,
+    id: '0' + i,
+}));
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);

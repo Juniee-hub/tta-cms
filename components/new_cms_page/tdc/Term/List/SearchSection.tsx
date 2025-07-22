@@ -2,7 +2,7 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { SearchType } from '.';
 import Input from '@/components/ui/new-cms/Input';
-import { TECH_DOCUMENT } from '@/lib/data/3gpp/dropdown';
+import { TERM } from '@/lib/data/tdc/dropdown';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 
@@ -23,8 +23,12 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
         return <h3 className="h-11 w-[60px] content-center">{title}</h3>;
     };
 
-    const Divider = () => {
+    const ColumnDivider = () => {
         return <div className="mx-[10px] h-10 w-[1px] bg-[#D9D9D9]" />;
+    };
+
+    const RowDivider = () => {
+        return <div className="w-full border-t bg-[#CDD1D0]" />;
     };
 
     return (
@@ -34,13 +38,13 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                     <Label title="표제어" />
                     <Input name="title" className="w-[400px]" placeholder="표제어를 입력하세요." />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={labelHandler('선택', searchState.match)}
+                        items={TERM.MATCH_TYPES}
+                        currentValue={searchState.match}
+                        onChangeValue={(value) => onSearchChange('match', value)}
                         width="w-[258px]"
                     />
-                    <Divider />
+                    <ColumnDivider />
                     <div className="flex items-center gap-[10px]">
                         <Label title="등록일" />
                         <InputCalendar name="startDate" width="w-[200px]" onChange={(value) => onStartDateChange(value)} />
@@ -49,35 +53,39 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChang
                     </div>
                 </div>
 
+                <RowDivider />
+
                 <div className="flex flex-[1_0_0] items-center">
                     <Label title="내용" />
                     <Input name="content" className="w-[400px]" placeholder="내용을 입력하세요." />
-                    <Divider />
+                    <ColumnDivider />
                     <Label title="용어번호" />
                     <Input name="termNumberFront" className="w-[200px]" />
                     ~
                     <Input name="termNumberBack" className="w-[200px]" />
                 </div>
 
+                <RowDivider />
+
                 <div className="flex flex-[1_0_0] items-center gap-3">
                     <Label title="이력조회" />
                     <CheckBox id="history" onChange={() => {}} content="" />
-                    <Divider />
+                    <ColumnDivider />
                     <Label title="색인" />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={labelHandler('선택', searchState.sort)}
+                        items={TERM.SORT}
+                        currentValue={searchState.sort}
+                        onChangeValue={(value) => onSearchChange('sort', value)}
                         width="w-[258px]"
                     />
-                    <Divider />
+                    <ColumnDivider />
                     <Label title="상태" />
                     <Dropdown
-                        label={labelHandler('선택', searchState.mainCategory)}
-                        items={TECH_DOCUMENT.WORKING}
-                        currentValue={searchState.mainCategory}
-                        onChangeValue={(value) => onSearchChange('mainCategory', value)}
+                        label={labelHandler('전체', searchState.state)}
+                        items={TERM.DETAIL_STATE}
+                        currentValue={searchState.state}
+                        onChangeValue={(value) => onSearchChange('state', value)}
                         width="w-[258px]"
                     />
                     <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>

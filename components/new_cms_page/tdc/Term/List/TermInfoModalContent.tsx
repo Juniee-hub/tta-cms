@@ -47,7 +47,7 @@ const keyMappingData = {
     mainCategory: '대분류(*)',
     subCategory: '소분류',
     remarks: '비고',
-    date: '등록일',
+    date: '날짜',
     committee: '위원',
     source: '출처(*)',
     termDeliberation: '용어심의',
@@ -61,7 +61,7 @@ const TermInfoModalContent = ({ isOpen, onClose }: Props) => {
 
     return (
         <ModalLayout title="용어 조회" isOpen={isOpen} onClose={onClose}>
-            <div className="text-[15px]">
+            <div className="max-h-[calc(100vh-200px)] overflow-y-auto text-[15px]">
                 <h3 className="font-semibold text-[#052561]">(*) 서비스 화면에 표시하는 항목</h3>
 
                 <div className=" mt-4 border-t border-[#052561]" />

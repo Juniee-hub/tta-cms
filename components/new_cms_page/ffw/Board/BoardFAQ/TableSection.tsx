@@ -1,106 +1,59 @@
+'use client';
+
+import Button from '@/components/ui/new-cms/Button';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { FFW } from '@/constants/routes';
+import { useRouter } from 'next/navigation';
 
-const mockData = [
-    {
-        id: '00',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '01',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '02',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '03',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '04',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '05',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '06',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '07',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '08',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-    {
-        id: '09',
-        title: '제목이 노출되는 부분입니다.',
-        user: '회원구분',
-        file: '파일',
-        registerDate: '2025-03-01',
-        viewCount: '0,000',
-    },
-];
+const baseMockData = {
+    id: '00',
+    title: '질문',
+    user_id: 'ID',
+    user_name: '작성자명',
+    registerDate: 'YYYY-MM-DD',
+    isVisible: 'Y',
+};
+
+const mockData = Array.from({ length: 10 }, (_, index) => ({
+    ...baseMockData,
+    id: index.toString().padStart(2, '0'),
+}));
+
 const columns = [
-    { key: 'checkbox', label: '', width: 'w-[60px]' },
-    { key: 'id', label: 'No.', width: 'w-[100px]' },
-    { key: 'title', label: '제목', width: 'w-full' },
-    { key: 'user', label: '회원구분', width: 'w-[160px]' },
-    { key: 'file', label: '첨부파일', width: 'w-[100px]' },
-    { key: 'registerDate', label: '등록일', width: 'w-[200px]' },
-    { key: 'viewCount', label: '조회수', width: 'w-[160px]' },
+    { key: 'id', label: 'No.', width: 'w-[60px]' },
+    { key: 'title', label: '질문', width: 'w-full' },
+    { key: 'user_id', label: '작성자 ID', width: 'w-[200px]' },
+    { key: 'user_name', label: '작성자명', width: 'w-[140px]' },
+    { key: 'registerDate', label: '등록일', width: 'w-[140px]' },
+    { key: 'isVisible', label: '표출 여부', width: 'w-[140px]' },
+    { key: 'action', label: '관리', width: 'w-[180px]' },
 ];
 
 interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
     totalCount: number;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ totalCount }: Props) => {
+    const router = useRouter();
+    const actions = {
+        update: (id: string) => {
+            router.push(`${FFW.BOARD.FAQ}/${id}`);
+        },
+        delete: () => {
+            onConfirm('삭제하시겠습니까?');
+        },
+    };
+
+    const onConfirm = (message: string) => {
+        const confirm = window.confirm(message);
+
+        if (!confirm) {
+            return false;
+        }
+        return true;
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -120,14 +73,24 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            columns={columns}
-                            redirectUrl={`${FFW.BOARD.FAQ}/${data.id}`}
-                        />
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${FFW.BOARD.FAQ}/${data.id}`}>
+                            <div className="flex items-center justify-center gap-2">
+                                <Button
+                                    width="w-[66px]"
+                                    fontWeight="bold"
+                                    variant="red"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        actions.delete();
+                                    }}
+                                >
+                                    삭제
+                                </Button>
+                                <Button width="w-[66px]" fontWeight="bold" onClick={() => actions.update(data.id)}>
+                                    수정
+                                </Button>
+                            </div>
+                        </TableRowCell>
                     ))}
                 </tbody>
             </table>

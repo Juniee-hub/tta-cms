@@ -44,7 +44,7 @@ const CommitteeSearchModalContent = ({ isOpen, onClose, setCommittee }: Props) =
                 {mockData.map((data, index) =>
                     Object.entries(data).map(([key, value]) => (
                         <div className="flex h-12 border-b border-[#CDD1D0] *:px-6 *:py-[10px]" key={index}>
-                            <h3 className="w-[180px] bg-[#ECF2FE] text-center font-semibold text-[#484848]">{keyMappingData[key as keyof typeof keyMappingData]}</h3>
+                            <h3 className="w-[180px] bg-[#ECF2FE] text-center font-semibold text-[#052561]">{keyMappingData[key as keyof typeof keyMappingData]}</h3>
                             {key === 'name' ? (
                                 <p className="w-full cursor-pointer text-ellipsis font-medium" onClick={() => onNameClick(String(value))}>
                                     {String(value)}
