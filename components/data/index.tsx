@@ -213,6 +213,10 @@ export const menuData = [
                 href: FFW.TECH_FIELD,
             },
             {
+                label: '기구명 관리',
+                href: FFW.ORGANIZATION,
+            },
+            {
                 label: '관리자 관리',
                 href: FFW.ADMIN_MANAGEMENT,
             },
@@ -273,6 +277,7 @@ export const menuData = [
                     { label: 'Release Category', href: THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY },
                     { label: 'Release Management', href: THREE_GPP.TECHNOLOGIES.RELEASE_TIMELINE },
                     { label: 'Ongoing Projects', href: THREE_GPP.TECHNOLOGIES.ONGOING_PROJECTS },
+                    { label: '주요 작업항목 진행 현황', hred: THREE_GPP.TECHNOLOGIES.TASK_PROGRESS },
                 ],
             },
             {
@@ -315,7 +320,7 @@ export const menuData = [
         label: '용어사전',
         submenu: [
             {
-                label: '용어 관리',
+                label: '용어',
                 subSubmenu: [
                     { label: '용어 목록', href: TDC.TERM.LIST },
                     { label: '용어 집필', href: TDC.TERM.WRITE },
@@ -324,48 +329,46 @@ export const menuData = [
                 ],
             },
             {
-                label: '콘텐츠 관리',
-                subSubmenu: [
-                    { label: '공지사항', href: TDC.CONTENTS.NOTICE },
-                    { label: '팝업 관리', href: TDC.CONTENTS.POPUP },
-                ],
-            },
-            {
-                label: '문의 관리',
-                subSubmenu: [
-                    { label: '서비스 사용법 문의', href: TDC.INQUIRY.SERVICE },
-                    { label: '용어 제안', href: TDC.INQUIRY.TERM_SUGGESTIONS },
-                    { label: '수정 문의', href: TDC.INQUIRY.EDIT },
-                    { label: '공지사항 문의', href: TDC.INQUIRY.NOTICE },
-                ],
-            },
-            {
-                label: 'Open API 관리',
-                subSubmenu: [{ label: 'Open API 신청 목록', href: TDC.OPENAPI_APPLICATIONS }],
-            },
-            {
-                label: '분류 및 설정 관리',
+                label: '설정',
                 subSubmenu: [
                     { label: '용어 상태', href: TDC.SETTINGS.TERM_STATE },
                     { label: '용어 대분류', href: TDC.SETTINGS.TERM_MAIN_CATEGORY },
                     { label: '용어 소분류', href: TDC.SETTINGS.TERM_SUB_CATEGORY },
                     { label: '사용자 분류코드', href: TDC.SETTINGS.USER_CATEGORY_CODE },
                     { label: '카테고리 관리', href: TDC.SETTINGS.CATEGORY },
+                    { label: '집필위원', href: TDC.SETTINGS.AUTHORS },
+                    { label: '통계현황', href: TDC.SETTINGS.USAGE_STATISTICS },
                 ],
             },
             {
-                label: '집필위원 및 사용현황',
+                label: '관리',
                 subSubmenu: [
-                    { label: '집필위원', href: TDC.AUTHORS_USAGE.AUTHORS },
-                    { label: '사용현황', href: TDC.AUTHORS_USAGE.USAGE },
-                ],
-            },
-            {
-                label: '메일 관리',
-                subSubmenu: [
-                    { label: '템플릿 관리', href: TDC.MAIL.TEMPLATE },
-                    { label: '관리자 메일 수신 관리', href: TDC.MAIL.ADMIN_MAIL_RECEIVE },
-                    { label: '발신 이력', href: TDC.MAIL.SENDING_HISTORY },
+                    {
+                        label: '게시판 관리',
+                        sub2Submenu: [
+                            { label: '공지사항', href: TDC.MANAGEMENT.BOARD.NOTICE },
+                            { label: '자료실', href: TDC.MANAGEMENT.BOARD.POPUP },
+                        ],
+                    },
+                    {
+                        label: '문의 관리',
+                        sub2Submenu: [
+                            { label: '템플릿 관리', href: TDC.MANAGEMENT.INQUIRY.TEMPLATE },
+                            {
+                                label: '수신',
+                                sub3Submenu: [
+                                    { label: '서비스 사용법 문의', href: TDC.MANAGEMENT.INQUIRY.RECEIVE.SERVICE },
+                                    { label: '용어 제안', href: TDC.MANAGEMENT.INQUIRY.RECEIVE.TERM_SUGGESTIONS },
+                                    { label: '수정 문의', href: TDC.MANAGEMENT.INQUIRY.RECEIVE.EDIT },
+                                ],
+                            },
+                            { label: '발신', href: TDC.MANAGEMENT.INQUIRY.SEND },
+                        ],
+                    },
+                    {
+                        label: 'Open API 관리',
+                        sub2Submenu: [{ label: '신청 목록', href: TDC.OPENAPI_APPLICATIONS }],
+                    },
                 ],
             },
         ],
