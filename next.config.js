@@ -18,13 +18,14 @@ const nextConfig = {
         ignoreBuildErrors: true, // Ignores TypeScript errors during build
     },
     images: {
-        remotePatterns: [{
+        remotePatterns: [
+            {
                 protocol: 'https', // YouTube 이미지 URL은 HTTPS만 사용
                 hostname: 'img.youtube.com',
                 pathname: '/vi/**', // YouTube 썸네일 경로
             },
             {
-                protocol: url.protocol.replace(":", ""), // 'http' or 'https'
+                protocol: url.protocol.replace(':', ''), // 'http' or 'https'
                 hostname: url.hostname, // e.g., '211.253.241.175'
                 port: url.port, // e.g., '8090'
                 pathname: '/api/v1/portal/cms/banners/file/**',

@@ -32,9 +32,7 @@ const TechnologiesRelease = () => {
     const { data: rawData, isLoading } = useQuery({
         queryKey: ['technologies', 'release', searchParams?.get('page')],
         queryFn: async () => {
-            //TODO: API 서버로 주소 변경
-            // const apiUrl = ${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases;
-            const apiUrl = `/api/v1/cms/releases`;
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases`;
             const returnData = await axios.get(apiUrl, {
                 params: {
                     page: currentPage ? currentPage - 1 : 0,
