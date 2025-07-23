@@ -31,6 +31,7 @@ const FormSection = ({ children }: Props) => {
         },
     });
 
+    // create,update 확인하여 react-query enable 처리
     const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
 
     const { data: rawData, isLoading } = useQuery({
@@ -58,11 +59,14 @@ const FormSection = ({ children }: Props) => {
     const editorIdRef = useRef(`dext5-editor_${uniqId()}`);
 
     useEffect(() => {
+        //DEXT5Editor Content 내용 추가하기
         if (editorLoad && rawData?.content && !isContentSet) {
+            // DEXT5Editor Load 여부 지속적으로 체크
             const interval = setInterval(() => {
                 const DEXT5 = (window as any).DEXT5;
 
                 if (DEXT5?.SetBodyValue) {
+                    // DEXT5Editor Load 되었으면 값 세팅
                     DEXT5.SetBodyValue(rawData.content, editorIdRef.current);
                     setIsContentSet(true);
                     clearInterval(interval);
@@ -133,8 +137,8 @@ const FormSection = ({ children }: Props) => {
                 key: 'msg',
             });
 
-            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/delete`,{
-                deleteReleaseIdList:[releaseId]
+            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/delete`, {
+                deleteReleaseIdList: [releaseId],
             });
 
             messageApi.open({

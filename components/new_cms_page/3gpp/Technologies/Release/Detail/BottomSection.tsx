@@ -4,62 +4,17 @@ import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
 import { Button as ButtonAnt, Modal } from 'antd';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-
-const ALERT_MESSAGE = {
-    create: '등록 하시겠습니까?',
-    update: '수정 하시겠습니까?',
-    delete: '삭제하시겠습니까?',
-};
 
 interface Props {
     state?: string;
-    onDelete: () => void;
+    onDelete?: () => void;
 }
 
 const BottomSection = ({ state, onDelete }: Props) => {
-    const router = useRouter();
-
     const usePath = usePathname();
     const path = usePath?.split('/').slice(0, -1).join('/');
-
-    const onRedirect = () => {
-        router.back();
-    };
-
-    const handleButtonClick = (action: string, e?: React.MouseEvent) => {
-        const message = ALERT_MESSAGE[action];
-        const SubmitActions = ['create', 'update'];
-
-        if (SubmitActions.includes(action) && e) {
-            return submitAction(message, e);
-        }
-
-        return eventAction(message);
-    };
-
-    const submitAction = (message: string, e: React.MouseEvent) => {
-        const confirmed = window.confirm(message);
-
-        if (!confirmed) {
-            e.preventDefault();
-            return;
-        }
-        // TODO: 추후 redirect 제거 후 submit 처리는 상위 컴포넌트에서 처리
-        onRedirect();
-    };
-
-    const eventAction = (message: string) => {
-        const confirmed = window.confirm(message);
-
-        if (!confirmed) {
-            return;
-        }
-
-        // TODO: 삭제 등 submit 이 아닌 이벤트 처리 ( api 연동 )
-        onRedirect();
-    };
 
     const UpdateActionButton = () => {
         const [isModalOpen, setIsModalOpen] = useState(false);
@@ -88,12 +43,7 @@ const BottomSection = ({ state, onDelete }: Props) => {
                 >
                     <p>정말로 삭제하시겠습니까?</p>
                 </Modal>
-                <Button
-                    width="w-[120px]"
-                    fontWeight="bold"
-                    variant="red"
-                    onClick={() => setIsModalOpen(true)}
-                >
+                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={() => setIsModalOpen(true)}>
                     삭제
                 </Button>
                 <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit">
