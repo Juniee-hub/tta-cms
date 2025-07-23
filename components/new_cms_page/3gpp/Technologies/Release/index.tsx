@@ -29,9 +29,10 @@ const TechnologiesRelease = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
+    const [submittedKeyword, setSubmittedKeyword] = useState('');
 
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['technologies', 'release', searchParams?.get('page'), searchState],
+        queryKey: ['technologies', 'release', searchParams?.get('page'), submittedKeyword],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases`;
             const returnData = await axios.get(apiUrl, {
@@ -65,9 +66,9 @@ const TechnologiesRelease = () => {
         }));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
+    // 검색 기능 추가
     const onSubmit = () => {
-        // console.log(searchState);
+        setSubmittedKeyword(searchState.searchValue);
     };
 
     const onPageChange = (pageNumber: number) => {
