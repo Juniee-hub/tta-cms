@@ -20,6 +20,7 @@ const TechnologiesRelease = () => {
     const path = usePathname();
 
     const pageSize = 10;
+    const blockSize = 10;
 
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -30,13 +31,13 @@ const TechnologiesRelease = () => {
     });
 
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['technologies', 'release', searchParams?.get('page')],
+        queryKey: ['technologies', 'release', searchParams?.get('page'), searchState],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases`;
             const returnData = await axios.get(apiUrl, {
                 params: {
                     page: currentPage ? currentPage - 1 : 0,
-                    size: 10,
+                    size: pageSize,
                     sort: 'releaseDate,desc',
                     keyword: searchState.searchValue,
                 },
@@ -51,11 +52,11 @@ const TechnologiesRelease = () => {
 
         return rawData.content.map((item: any, index: number) => ({
             ...item,
-            id: rawData.totalElements - index,
+            id: rawData.totalElements - ((currentPage-1)*pageSize) - index,
             title: item.releaseName,
             registerDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
         }));
-    }, [rawData]);
+    }, [currentPage, rawData]);
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -85,7 +86,7 @@ const TechnologiesRelease = () => {
             <Title>Technologies</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection totalCount={rawData.totalElements} listData={transformedData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={pageSize} totalCount={ceil(rawData.totalElements / pageSize)} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData.totalElements / pageSize)} />
         </>
     );
 };
