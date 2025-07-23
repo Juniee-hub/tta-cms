@@ -1,9 +1,14 @@
 'use client';
+import LoadingDialog from '@/components/common/form/Loading';
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
+import axios from '@/lib/axios';
 import { uniqId } from '@/lib/functions';
-import { DEXT5Editor } from 'dext5editor-react';
-import { useRef } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { message } from 'antd';
+import { usePathname, useRouter } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 interface Props {
@@ -11,25 +16,146 @@ interface Props {
 }
 
 const FormSection = ({ children }: Props) => {
-    const { handleSubmit, control, register, setValue, getValues } = useForm({
+    const [messageApi, contextHolder] = message.useMessage();
+    const usePath = usePathname();
+    const releaseId = usePath?.split('/').slice(-1)[0];
+    const router = useRouter();
+    const queryClient = useQueryClient();
+    const [editorLoad, setEditorLoad] = useState(false);
+    const [isContentSet, setIsContentSet] = useState(false);
+
+    const { handleSubmit, control, register, setValue, getValues, reset } = useForm({
         defaultValues: {
             title: '',
             content: '',
         },
     });
 
+    const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
+
+    const { data: rawData, isLoading } = useQuery({
+        queryKey: ['release', 'detail', releaseId],
+        queryFn: async () => {
+            try {
+                const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/${releaseId}`);
+                return await response.data.data;
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
+        },
+        enabled: dataFetchEnable,
+    });
+
+    useEffect(() => {
+        if (!isLoading && rawData) {
+            reset({
+                title: rawData.releaseName,
+            });
+        }
+    }, [isLoading, rawData, reset]);
+
     const editorIdRef = useRef(`dext5-editor_${uniqId()}`);
 
-    const onSubmit = (data: any) => {
+    useEffect(() => {
+        if (editorLoad && rawData?.content && !isContentSet) {
+            const interval = setInterval(() => {
+                const DEXT5 = (window as any).DEXT5;
+
+                if (DEXT5?.SetBodyValue) {
+                    DEXT5.SetBodyValue(rawData.content, editorIdRef.current);
+                    setIsContentSet(true);
+                    clearInterval(interval);
+                }
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 5000);
+
+            return () => clearInterval(interval);
+        }
+    }, [editorLoad, rawData, isContentSet]);
+
+    const onSubmit = async (data: any) => {
         // 1. DEXT5Editor의 값 수동으로 가져오기
         const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
 
-        // 2. 수동으로 값 반영
-        data.content = editorValue;
-        const submitData = { ...data, content: editorValue };
-        console.log('제출할 데이터:', submitData);
+        const submitData =
+            releaseId && !isNaN(Number(releaseId))
+                ? {
+                      ...{ content: editorValue, releaseName: data.title },
+                      releaseId: parseInt(releaseId),
+                  }
+                : { content: editorValue, releaseName: data.title };
 
-        //TODO: data Submit
+        //data Submit
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/${dataFetchEnable ? 'update' : 'create'}`;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                duration: 0,
+                key: 'msg',
+            });
+            await axios.post(apiUrl, { ...submitData });
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    // @ts-ignore
+                    queryClient.invalidateQueries(['technologies']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw error;
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!releaseId) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다...',
+                duration: 0,
+                key: 'msg',
+            });
+
+            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/delete`,{
+                deleteReleaseIdList:[releaseId]
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['technologies']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
     };
 
     const config = {
@@ -39,8 +165,11 @@ const FormSection = ({ children }: Props) => {
         Height: '500px',
     };
 
+    if (dataFetchEnable && (isLoading || !rawData)) return <LoadingDialog isLoading={isLoading} />;
+
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id={'release-form'} onSubmit={handleSubmit(onSubmit)}>
+            {contextHolder}
             <FormField label="제목">
                 <Controller name="title" control={control} render={({ field }) => <Input {...field} name="title" placeholder="제목 입력란입니다." />} />
             </FormField>
@@ -53,12 +182,10 @@ const FormSection = ({ children }: Props) => {
                         render={({ field }) => (
                             <DEXT5Editor
                                 id={editorIdRef.current}
-                                className="w-full"
-                                initData={field.value}
                                 config={config}
                                 readOnly={false}
-                                onChange={(value: string) => {
-                                    field.onChange(value);
+                                onLoaded={() => {
+                                    setEditorLoad(true);
                                 }}
                             />
                         )}
@@ -66,7 +193,13 @@ const FormSection = ({ children }: Props) => {
                 </div>
             </FormField>
 
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                      //@ts-ignore
+                      onDelete: handleDelete, // 여기서 props 주입
+                      state: dataFetchEnable ? 'update' : 'create',
+                  })
+                : children}
         </form>
     );
 };

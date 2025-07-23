@@ -2,8 +2,8 @@
 
 import LoadingDialog from '@/components/common/form/Loading';
 import Title from '@/components/ui/new-cms/Title';
+import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import dayjs from 'dayjs';
 import { ceil } from 'lodash';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';

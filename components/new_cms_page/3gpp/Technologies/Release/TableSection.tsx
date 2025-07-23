@@ -50,7 +50,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                 </thead>
                 <tbody>
                     {listData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.id}`} />
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.releaseId}`} />
                     ))}
                 </tbody>
             </table>

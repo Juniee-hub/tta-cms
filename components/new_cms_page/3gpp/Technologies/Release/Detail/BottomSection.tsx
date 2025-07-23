@@ -3,7 +3,9 @@
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
+import { Button as ButtonAnt, Modal } from 'antd';
 import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 const ALERT_MESSAGE = {
     create: '등록 하시겠습니까?',
@@ -13,12 +15,14 @@ const ALERT_MESSAGE = {
 
 interface Props {
     state?: string;
+    onDelete: () => void;
 }
 
-const BottomSection = ({ state }: Props) => {
+const BottomSection = ({ state, onDelete }: Props) => {
     const router = useRouter();
 
-    const path = usePathname()?.split('/').slice(0, -1).join('/');
+    const usePath = usePathname();
+    const path = usePath?.split('/').slice(0, -1).join('/');
 
     const onRedirect = () => {
         router.back();
@@ -58,9 +62,38 @@ const BottomSection = ({ state }: Props) => {
     };
 
     const UpdateActionButton = () => {
+        const [isModalOpen, setIsModalOpen] = useState(false);
         return (
             <>
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={(e) => handleButtonClick('delete', e)}>
+                <Modal
+                    title="삭제 확인"
+                    open={isModalOpen}
+                    onCancel={() => setIsModalOpen(false)}
+                    footer={[
+                        <ButtonAnt key="cancel" onClick={() => setIsModalOpen(false)}>
+                            취소
+                        </ButtonAnt>,
+                        <ButtonAnt
+                            key="confirm"
+                            danger
+                            type="primary"
+                            onClick={() => {
+                                setIsModalOpen(false);
+                                onDelete?.(); // 부모에서 전달된 삭제 함수 실행
+                            }}
+                        >
+                            삭제
+                        </ButtonAnt>,
+                    ]}
+                >
+                    <p>정말로 삭제하시겠습니까?</p>
+                </Modal>
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="red"
+                    onClick={() => setIsModalOpen(true)}
+                >
                     삭제
                 </Button>
                 <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit">
@@ -71,9 +104,38 @@ const BottomSection = ({ state }: Props) => {
     };
 
     const DefaultActionButton = () => {
+        const [isModalOpen, setIsModalOpen] = useState(false);
+
         return (
             <>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} type="submit" onClick={(e) => handleButtonClick('create', e)}>
+                <Modal
+                    title="등록확인"
+                    closable={{ 'aria-label': 'Custom Close Button' }}
+                    open={isModalOpen}
+                    footer={[
+                        <ButtonAnt key="cancel" onClick={() => setIsModalOpen(false)} className="ant-btn">
+                            취소
+                        </ButtonAnt>,
+                        <ButtonAnt
+                            type={'primary'}
+                            key="submit"
+                            htmlType={'submit'}
+                            form="release-form" // 이게 핵심입니다
+                            className="ant-btn ant-btn-primary"
+                            onClick={() => setIsModalOpen(false)}
+                        >
+                            등록
+                        </ButtonAnt>,
+                    ]}
+                    onCancel={() => {
+                        setIsModalOpen(false);
+                    }}
+                    okText={'등록'}
+                    cancelText={'취소'}
+                >
+                    <p>정말로 등록하시겠습니까?</p>
+                </Modal>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} onClick={() => setIsModalOpen(true)}>
                     등록
                 </Button>
             </>
