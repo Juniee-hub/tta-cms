@@ -1,6 +1,7 @@
+'use client';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { THREE_GPP } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 
 const baseMockData = {
     id: '00',
@@ -32,6 +33,7 @@ interface Props {
 }
 
 const TableSection = ({ totalCount, listData = mockData }: Props) => {
+    const path = usePathname();
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -51,7 +53,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                 </thead>
                 <tbody>
                     {listData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY}/${data.id}`} />
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.categoryId}`} />
                     ))}
                 </tbody>
             </table>

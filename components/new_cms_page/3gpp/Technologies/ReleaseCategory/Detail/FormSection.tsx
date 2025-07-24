@@ -1,22 +1,28 @@
 'use client';
 import LoadingDialog from '@/components/common/form/Loading';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
-import RadioBox from '@/components/new_cms/common/RadioBox';
 import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
 import axios from '@/lib/axios';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { message } from 'antd';
+import { message, Radio, Select } from 'antd';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 
 interface Props {
     children: React.ReactNode;
 }
 
+// 타입 정의
+type FormValues = {
+    isUsed: string;
+    categoryName: string;
+    content: string;
+    releases: { release: string }[];
+};
+const { Option } = Select;
 const mockReleases = ['Release15', 'Release16', 'Release17', 'Release18', 'Release50'];
 
 const FormSection = ({ children }: Props) => {
@@ -25,16 +31,35 @@ const FormSection = ({ children }: Props) => {
     const releaseId = usePath?.split('/').slice(-1)[0];
     const router = useRouter();
     const queryClient = useQueryClient();
-    const [editorLoad, setEditorLoad] = useState(false);
-    const [isContentSet, setIsContentSet] = useState(false);
-    const radioBoxData = ['노출', '미노출'];
-    const [visibility, setVisibility] = useState<string>('');
-    const [releases, setReleases] = useState<string[]>(['선택']);
+    const previousValuesRef = React.useRef<string[]>([]);
+    const [isDropdownValid, setIsDropdownValid] = useState(false);
+    const [deletedReleases, setDeletedReleases] = useState<string[]>([]);
 
     const { handleSubmit, control, register, setValue, getValues, reset } = useForm({
         defaultValues: {
-            title: '',
+            isUsed: '',
+            categoryName: '',
             content: '',
+            releases: [{ release: '선택' }],
+        },
+    });
+
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: 'releases',
+    });
+
+    //dropdown 조회
+    const { data: dropDownData, isLoading: dropDownIsLoading } = useQuery({
+        queryKey: ['releaseCategory', 'dropdown'],
+        queryFn: async () => {
+            try {
+                const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/dropdown`);
+                return await response.data.data.releaseList;
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
         },
     });
 
@@ -45,7 +70,7 @@ const FormSection = ({ children }: Props) => {
         queryKey: ['releaseCategory', 'detail', releaseId],
         queryFn: async () => {
             try {
-                const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/${releaseId}`);
+                const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/categories/${releaseId}`);
                 return await response.data.data;
             } catch (error) {
                 console.error(error);
@@ -57,17 +82,40 @@ const FormSection = ({ children }: Props) => {
 
     useEffect(() => {
         if (!isLoading && rawData) {
+            const transformedReleases = rawData.releaseList.map((item: any) => ({
+                release: item.releaseId,
+            }));
+
             reset({
-                title: rawData.releaseName,
+                categoryName: rawData.categoryName,
+                isUsed: rawData.isUsed,
+                releases: rawData.releaseList.length>0 ? transformedReleases : [{ release: '선택' }],
             });
         }
-    }, [isLoading, rawData, reset]);
+    }, [dropDownData, isLoading, rawData, reset]);
 
     const onSubmit = async (data: any) => {
-        const submitData = { ...data }
+        const submitData = {
+            ...data,
+            addedReleaseIdList: data.releases.map((item: any) => item.release),
+            ...(dataFetchEnable && { categoryId: Number(releaseId) }),
+            ...(deletedReleases.length > 0 && { deletedReleaseIdList: deletedReleases }),
+            ...(deletedReleases.length <= 0 && { deletedReleaseIdList: [] })
+        };
 
         //data Submit
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/categories/${dataFetchEnable ? 'update' : 'create'}`;
+        console.log('submitData:', { ...submitData });
+        // return false;
+
+        if (!isDropdownValid) {
+            messageApi.open({
+                type: 'error',
+                content: 'Release 유효성 검증실패. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            return false;
+        }
 
         try {
             messageApi.open({
@@ -110,8 +158,8 @@ const FormSection = ({ children }: Props) => {
                 key: 'msg',
             });
 
-            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/delete`, {
-                deleteReleaseIdList: [releaseId],
+            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/categories/delete`, {
+                deletedCategoryIdList: [releaseId],
             });
 
             messageApi.open({
@@ -134,48 +182,100 @@ const FormSection = ({ children }: Props) => {
             });
         }
     };
-    const actions = {
-        addRelease: () => {
-            setReleases([...releases, '선택']);
-        },
-        deleteRelease: (index: number) => {
-            setReleases(releases.filter((_, i) => i !== index));
-        },
-    };
+
+    const dropDownList = useMemo(() => {
+        return [
+            ...(dropDownData?.map((item: any) => {
+                return {
+                    value: item.releaseId,
+                    label: item.releaseName,
+                };
+            }) || []),
+        ];
+    }, [dropDownData]);
+
     if (dataFetchEnable && (isLoading || !rawData)) return <LoadingDialog isLoading={isLoading} />;
 
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id={'release-form'} onSubmit={handleSubmit(onSubmit)}>
+            {contextHolder}
             <FormField label="사용 여부">
-                <RadioBox name="visibility" datas={radioBoxData} checkedValue={visibility} onChange={(e) => setVisibility(e.target.value)} />
+                <Controller
+                    control={control}
+                    name={'isUsed'}
+                    render={({ field }) => (
+                        <div className={`flex gap-20 p-[10px]`}>
+                            <Radio.Group
+                                {...field}
+                                defaultValue={'Y'}
+                                options={[
+                                    { value: 'Y', label: '노출' },
+                                    { value: 'N', label: '미노출' },
+                                ]}
+                            />
+                        </div>
+                    )}
+                />
             </FormField>
 
             <FormField label="카테고리명">
-                <Input name="categoryName" placeholder="카테고리 입력란입니다." />
+                <Controller name={'categoryName'} control={control} render={({ field }) => <Input {...field} placeholder="카테고리 입력란입니다." />} />
             </FormField>
 
             <FormField label="Release 선택">
                 <div className="flex w-full flex-col gap-3">
-                    {releases.map((release, index) => (
-                        <FormSubField hasBorder={index !== releases.length - 1} key={index}>
-                            <Dropdown
-                                width="w-[520px]"
-                                label={release}
-                                items={mockReleases}
-                                currentValue={release}
-                                onChangeValue={(e) => setReleases(releases.map((release, dropdownIndex) => (index === dropdownIndex ? e : release)))}
-                            />
-                            {index === 0 ? (
-                                <Button width="w-[86px]" variant="navy" onClick={actions.addRelease}>
-                                    추가
-                                </Button>
-                            ) : (
-                                <Button width="w-[86px]" variant="red" onClick={() => actions.deleteRelease(index)}>
-                                    삭제
-                                </Button>
-                            )}
-                        </FormSubField>
-                    ))}
+                    {fields.map((field, index) => {
+                        return (
+                            <FormSubField hasBorder={index !== fields.length - 1} key={field.id}>
+                                <Controller
+                                    control={control}
+                                    name={`releases.${index}.release`}
+                                    render={({ field }) => (
+                                        <Select
+                                            {...field}
+                                            value={field.value}
+                                            onFocus={() => {
+                                                previousValuesRef.current[index] = field.value;
+                                            }}
+                                            onChange={async (val) => {
+                                                try {
+                                                    const res = await axios.get(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/${val}/check-category`);
+                                                    if (res.data?.data.message === '사용 가능한 Release 입니다.') {
+                                                        field.onChange(val); // react-hook-form 에 반영
+                                                        setIsDropdownValid(true);
+                                                    } else {
+                                                        message.warning('해당 Release는 사용할 수 없습니다.');
+                                                        setIsDropdownValid(false);
+                                                        setValue(`releases.${index}.release`, previousValuesRef.current[index]);
+                                                    }
+                                                } catch (err) {
+                                                    console.error(err);
+                                                    message.error('유효성 검사 중 오류가 발생했습니다.');
+                                                    setValue(`releases.${index}.release`, previousValuesRef.current[index]);
+                                                }
+                                            }}
+                                            className="w-[520px]"
+                                            placeholder="선택해주세요"
+                                            options={dropDownList}
+                                        />
+                                    )}
+                                />
+                                {index === 0 ? (
+                                    <Button width="w-[86px]" variant="navy" onClick={() => append({ release: '선택' })}>
+                                        추가
+                                    </Button>
+                                ) : (
+                                    <Button width="w-[86px]" variant="red"  onClick={() => {
+                                        const removedItem = getValues(`releases.${index}.release`);
+                                        setDeletedReleases((prev) => [...prev, removedItem]);
+                                        remove(index);
+                                    }}>
+                                        삭제
+                                    </Button>
+                                )}
+                            </FormSubField>
+                        );
+                    })}
                 </div>
             </FormField>
 

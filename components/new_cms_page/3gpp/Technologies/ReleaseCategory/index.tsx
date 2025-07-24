@@ -68,7 +68,7 @@ const TechnologiesReleaseCategory = () => {
         }));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
+    // 검색 기능 추가
     const onSubmit = () => {
         setSubmittedKeyword(searchState.searchValue);
     };
