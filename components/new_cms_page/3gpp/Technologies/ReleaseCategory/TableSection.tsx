@@ -25,9 +25,13 @@ const columns = [
 
 interface Props {
     totalCount: number;
+    listData?: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData = mockData }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -46,7 +50,7 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData.map((data) => (
                         <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.TECHNOLOGIES.RELEASE_CATEGORY}/${data.id}`} />
                     ))}
                 </tbody>
