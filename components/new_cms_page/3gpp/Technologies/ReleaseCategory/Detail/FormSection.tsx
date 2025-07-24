@@ -35,7 +35,15 @@ const FormSection = ({ children }: Props) => {
     const [isDropdownValid, setIsDropdownValid] = useState(false);
     const [deletedReleases, setDeletedReleases] = useState<string[]>([]);
 
-    const { handleSubmit, control, register, setValue, getValues, reset } = useForm({
+    const {
+        handleSubmit,
+        control,
+        register,
+        setValue,
+        getValues,
+        reset,
+        formState: { errors },
+    } = useForm({
         defaultValues: {
             isUsed: '',
             categoryName: '',
@@ -89,8 +97,9 @@ const FormSection = ({ children }: Props) => {
             reset({
                 categoryName: rawData.categoryName,
                 isUsed: rawData.isUsed,
-                releases: rawData.releaseList.length>0 ? transformedReleases : [{ release: '선택' }],
+                releases: rawData.releaseList.length > 0 ? transformedReleases : [{ release: '선택' }],
             });
+            rawData.releaseList.length > 0 && setIsDropdownValid(true);
         }
     }, [dropDownData, isLoading, rawData, reset]);
 
@@ -100,7 +109,7 @@ const FormSection = ({ children }: Props) => {
             addedReleaseIdList: data.releases.map((item: any) => item.release),
             ...(dataFetchEnable && { categoryId: Number(releaseId) }),
             ...(deletedReleases.length > 0 && { deletedReleaseIdList: deletedReleases }),
-            ...(deletedReleases.length <= 0 && { deletedReleaseIdList: [] })
+            ...(deletedReleases.length <= 0 && { deletedReleaseIdList: [] }),
         };
 
         //data Submit
@@ -203,6 +212,7 @@ const FormSection = ({ children }: Props) => {
                 <Controller
                     control={control}
                     name={'isUsed'}
+                    rules={{ required: '필수값 입니다' }}
                     render={({ field }) => (
                         <div className={`flex gap-20 p-[10px]`}>
                             <Radio.Group
@@ -216,10 +226,17 @@ const FormSection = ({ children }: Props) => {
                         </div>
                     )}
                 />
+                {errors.isUsed?.message && <span className={'flex items-center p-[10px] text-sm text-red-500'}>{errors.isUsed.message}</span>}
             </FormField>
 
             <FormField label="카테고리명">
-                <Controller name={'categoryName'} control={control} render={({ field }) => <Input {...field} placeholder="카테고리 입력란입니다." />} />
+                <Controller
+                    name={'categoryName'}
+                    control={control}
+                    rules={{ required: '필수값 입니다.' }}
+                    render={({ field }) => <Input {...field} className={'w-2/3'} placeholder="카테고리 입력란입니다." />}
+                />
+                {errors.categoryName?.message && <span className={'flex items-center p-[10px] text-sm text-red-500'}>{errors.categoryName.message}</span>}
             </FormField>
 
             <FormField label="Release 선택">
@@ -265,11 +282,15 @@ const FormSection = ({ children }: Props) => {
                                         추가
                                     </Button>
                                 ) : (
-                                    <Button width="w-[86px]" variant="red"  onClick={() => {
-                                        const removedItem = getValues(`releases.${index}.release`);
-                                        setDeletedReleases((prev) => [...prev, removedItem]);
-                                        remove(index);
-                                    }}>
+                                    <Button
+                                        width="w-[86px]"
+                                        variant="red"
+                                        onClick={() => {
+                                            const removedItem = getValues(`releases.${index}.release`);
+                                            setDeletedReleases((prev) => [...prev, removedItem]);
+                                            remove(index);
+                                        }}
+                                    >
                                         삭제
                                     </Button>
                                 )}
