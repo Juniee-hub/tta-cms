@@ -12,7 +12,7 @@ export interface SearchType {
     searchValue: string;
 }
 
-const MemberList = () => {
+const Member = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
@@ -29,7 +29,7 @@ const MemberList = () => {
     const router = useRouter();
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISO.MEMBER.LIST}?page=${pageNumber}`);
+        router.push(`${ISO.MEMBER}?page=${pageNumber}`);
     };
 
     // TODO: 추후 검색 기능 추가 시 사용
@@ -47,4 +47,4 @@ const MemberList = () => {
     );
 };
 
-export default MemberList;
+export default Member;

@@ -19,12 +19,14 @@ const baseMockData = {
     position: '직위명',
     specialized_committee_type: '전문위원회명',
     affiliated_committee_type: '소속위원회명',
-    state: '대기',
 };
+
+const stateList = ['미승인', '반려', '승인', '탈퇴', '정지', '승인', '승인', '승인 ', '승인', '승인'];
 
 const mockData = Array.from({ length: 10 }, (_, i) => ({
     ...baseMockData,
     id: `0${i}`,
+    state: stateList[i],
 }));
 
 const columns = [
@@ -36,8 +38,8 @@ const columns = [
     { key: 'email', label: '이메일', width: 'flex-[1_0_0]' },
     { key: 'affiliation', label: '소속', width: 'flex-[1_0_0]' },
     { key: 'position', label: '직위', width: 'flex-[1_0_0]' },
-    { key: 'specialized_committee_type', label: '구분(전문위원회)', width: 'flex-[1_0_0]' },
-    { key: 'affiliated_committee_type', label: '구분(소속위원회)', width: 'flex-[1_0_0]' },
+    { key: 'specialized_committee_type', label: '위원회구분', width: 'flex-[1_0_0]' },
+    { key: 'affiliated_committee_type', label: '소속위원회', width: 'flex-[1_0_0]' },
     { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
 ];
 
@@ -64,7 +66,7 @@ const TableSection = ({ totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.MEMBER.BASE}/${data.id}`} />
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.MEMBER}/${data.id}`} />
                     ))}
                 </tbody>
             </table>

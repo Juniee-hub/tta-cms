@@ -156,8 +156,5 @@ export const TDC = {
 };
 
 export const ISO = {
-    MEMBER: {
-        BASE: `${BASE_PATH.ISO}/member`,
-        LIST: `${BASE_PATH.ISO}/member/list`,
-    },
+    MEMBER: `${BASE_PATH.ISO}/member`,
 };

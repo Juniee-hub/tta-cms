@@ -12,103 +12,8 @@ interface MenuItem {
 const menuData: MenuItem[] = [
     {
         id: '1',
-        label: '용어 목록',
-        href: TDC.TERM.LIST,
-    },
-    {
-        id: '2',
-        label: '용어 집필',
-        href: TDC.TERM.WRITE,
-    },
-    {
-        id: '3',
-        label: '용어 발굴',
-        href: TDC.TERM.DISCOVER,
-    },
-    {
-        id: '4',
-        label: '용어 추출',
-        href: TDC.TERM.EXTRACT,
-    },
-    {
-        id: '5',
-        label: '용어 상태',
-        href: TDC.SETTINGS.TERM_STATE,
-    },
-    {
-        id: '6',
-        label: '용어 대분류',
-        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
-    },
-    {
-        id: '7',
-        label: '용어 소분류',
-        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
-    },
-    {
-        id: '8',
-        label: '사용자 분류코드',
-        href: TDC.SETTINGS.USER_CATEGORY_CODE,
-    },
-    {
-        id: '9',
-        label: '카테고리 관리',
-        href: TDC.SETTINGS.CATEGORY,
-    },
-    {
-        id: '10',
-        label: '집필위원',
-        href: TDC.SETTINGS.AUTHORS,
-    },
-    {
-        id: '11',
-        label: '통계현황',
-        href: TDC.SETTINGS.USAGE_STATISTICS,
-    },
-    {
-        id: '12',
-        label: '공지사항',
-        href: TDC.MANAGEMENT.BOARD.NOTICE,
-    },
-    {
-        id: '13',
-        label: '팝업 관리',
-        href: TDC.MANAGEMENT.BOARD.POPUP,
-    },
-    {
-        id: '14',
-        label: '템플릿',
-        href: TDC.MANAGEMENT.INQUIRY.TEMPLATE,
-    },
-    {
-        id: '15',
-        label: '서비스 사용법 문의',
-        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.SERVICE,
-    },
-    {
-        id: '16',
-        label: '용어 제안',
-        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.TERM_SUGGESTIONS,
-    },
-    {
-        id: '17',
-        label: '수정 문의',
-        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.EDIT,
-    },
-    {
-        id: '18',
-        label: '공지사항 문의',
-        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.NOTICE,
-    },
-    {
-        id: '19',
-        label: '발신',
-        href: TDC.MANAGEMENT.INQUIRY.SEND,
-    },
-    {
-        id: '20',
-        label: '신청 목록',
-        href: TDC.OPENAPI_APPLICATIONS,
+        label: '회원 관리',
+        href: ISO.MEMBER,
     },
 ];
 
@@ -380,124 +285,85 @@ export default Sidebar;
     },
     {
         id: '5',
-        label: '공지사항',
-        href: TDC.CONTENTS.NOTICE,
+        label: '용어 상태',
+        href: TDC.SETTINGS.TERM_STATE,
     },
     {
         id: '6',
-        label: '팝업 관리',
-        href: TDC.CONTENTS.POPUP,
+        label: '용어 대분류',
+        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
     },
     {
         id: '7',
-        label: '서비스 사용법 문의',
-        href: TDC.INQUIRY.SERVICE,
+        label: '용어 소분류',
+        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
     },
     {
         id: '8',
-        label: '용어 제안',
-        href: TDC.INQUIRY.TERM_SUGGESTIONS,
+        label: '사용자 분류코드',
+        href: TDC.SETTINGS.USER_CATEGORY_CODE,
     },
     {
         id: '9',
-        label: '수정 문의',
-        href: TDC.INQUIRY.EDIT,
-    },
-    {
-        id: '10',
-        label: '공지사항 문의',
-        href: TDC.INQUIRY.NOTICE,
-    },
-    {
-        id: '11',
-        label: 'Open API 신청 목록',
-        href: TDC.OPENAPI_APPLICATIONS,
-    },
-    {
-        id: '12',
-        label: '용어 상태',
-        href: TDC.SETTINGS.TERM_STATE,
-    },
-    {
-        id: '13',
-        label: '용어 대분류',
-        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
-    },
-    {
-        id: '14',
-        label: '용어 소분류',
-        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
-    },
-    {
-        id: '15',
-        label: '사용자 분류코드',
-        href: TDC.SETTINGS.USER_CATEGORY_CODE,
-    },
-    {
-        id: '16',
         label: '카테고리 관리',
         href: TDC.SETTINGS.CATEGORY,
     },
     {
         id: '10',
-        label: '공지사항 문의',
-        href: TDC.INQUIRY.NOTICE,
+        label: '집필위원',
+        href: TDC.SETTINGS.AUTHORS,
     },
     {
         id: '11',
-        label: 'Open API 신청 목록',
-        href: TDC.OPENAPI_APPLICATIONS,
+        label: '통계현황',
+        href: TDC.SETTINGS.USAGE_STATISTICS,
     },
     {
         id: '12',
-        label: '용어 상태',
-        href: TDC.SETTINGS.TERM_STATE,
+        label: '공지사항',
+        href: TDC.MANAGEMENT.BOARD.NOTICE,
     },
     {
         id: '13',
-        label: '용어 대분류',
-        href: TDC.SETTINGS.TERM_MAIN_CATEGORY,
+        label: '팝업 관리',
+        href: TDC.MANAGEMENT.BOARD.POPUP,
     },
     {
         id: '14',
-        label: '용어 소분류',
-        href: TDC.SETTINGS.TERM_SUB_CATEGORY,
+        label: '템플릿',
+        href: TDC.MANAGEMENT.INQUIRY.TEMPLATE,
     },
     {
         id: '15',
-        label: '사용자 분류코드',
-        href: TDC.SETTINGS.USER_CATEGORY_CODE,
+        label: '서비스 사용법 문의',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.SERVICE,
     },
     {
         id: '16',
-        label: '카테고리 관리',
-        href: TDC.SETTINGS.CATEGORY,
+        label: '용어 제안',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.TERM_SUGGESTIONS,
     },
     {
         id: '17',
-        label: '집필위원',
-        href: TDC.AUTHORS_USAGE.AUTHORS,
+        label: '수정 문의',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.EDIT,
     },
     {
         id: '18',
-        label: '사용현황',
-        href: TDC.AUTHORS_USAGE.USAGE,
+        label: '공지사항 문의',
+        href: TDC.MANAGEMENT.INQUIRY.RECEIVE.NOTICE,
     },
     {
         id: '19',
-        label: '템플릿 관리',
-        href: TDC.MAIL.TEMPLATE,
+        label: '발신',
+        href: TDC.MANAGEMENT.INQUIRY.SEND,
     },
     {
         id: '20',
-        label: '관리자 메일 수신 관리',
-        href: TDC.MAIL.ADMIN_MAIL_RECEIVE,
+        label: '신청 목록',
+        href: TDC.OPENAPI_APPLICATIONS,
     },
-    {
-        id: '21',
-        label: '발신 이력',
-        href: TDC.MAIL.SENDING_HISTORY,
-    },
+
     */
 
 /* ISO
