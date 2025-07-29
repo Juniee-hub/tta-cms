@@ -1,16 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import FormField from '@/components/new_cms/common/form/FormField';
-import Input from '@/components/ui/new-cms/Input';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import FilePicker from '@/components/new_cms/common/FilePicker';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import NewCmsIconPdf from '@/components/icon/new_cms/icon-pdf';
 import NewCmsIconWord from '@/components/icon/new_cms/icon-word';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import FilePicker from '@/components/new_cms/common/FilePicker';
+import FormField from '@/components/new_cms/common/form/FormField';
+import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
+import Input from '@/components/ui/new-cms/Input';
+import Textarea from '@/components/ui/new-cms/Textarea';
 import { TECH_DOCUMENT } from '@/lib/data/3gpp/dropdown';
+import { useState } from 'react';
 
 interface Props {
     children: React.ReactNode;
@@ -33,7 +33,7 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
+        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id={'release-form'} onSubmit={handleSubmit}>
             <FormField label="기술문헌 종류" isRequired isFullWidth={false}>
                 <div className="flex w-full gap-3">
                     <Dropdown
