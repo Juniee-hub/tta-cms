@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISO } from '@/constants/routes';
+import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 
 interface Props {
     totalCount: number;
@@ -44,13 +46,23 @@ const columns = [
 ];
 
 const TableSection = ({ totalCount }: Props) => {
+    const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
+
+    const onDownload = () => {
+        const confirmed = window.confirm('제출 하시겠습니까?');
+
+        if (!confirmed) return;
+
+        return setIsDownloadModalOpen(false);
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
-                <Button width="w-[120px]" fontWeight="bold" leftIcon={<NewCmsIconExcel />}>
+                <Button width="w-[120px]" fontWeight="bold" leftIcon={<NewCmsIconExcel />} onClick={() => setIsDownloadModalOpen(true)}>
                     엑셀 저장
                 </Button>
             </div>
@@ -66,10 +78,12 @@ const TableSection = ({ totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.MEMBER}/${data.id}`} />
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.MEMBER}/${data.id}?state=${data.state}`} />
                     ))}
                 </tbody>
             </table>
+
+            <ReasonInputModal type="download" isOpen={isDownloadModalOpen} onClose={() => setIsDownloadModalOpen(false)} onSave={onDownload} />
         </section>
     );
 };

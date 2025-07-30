@@ -41,9 +41,9 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색조건</h3>
                 <Dropdown label="상태" width="w-[160px]" items={MEMBER.STATE} currentValue={dropdownItems.state} onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })} />
                 <Dropdown
-                    label={labelHandler('member_type', '구분(회원)')}
+                    label={labelHandler('member_type', '위원회 구분')}
                     width="w-[160px]"
-                    items={MEMBER.MEMBER_TYPE}
+                    items={MEMBER.AFFILIATED_COMMITTEE_TYPE}
                     currentValue={dropdownItems.member_type}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, member_type: value })}
                 />
@@ -55,9 +55,9 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, specialized_committee_type: value })}
                 />
                 <Dropdown
-                    label={labelHandler('affiliated_committee_type', '구분(소속)')}
+                    label={labelHandler('affiliated_committee_type', '회원구분')}
                     width="w-[160px]"
-                    items={MEMBER.AFFILIATED_COMMITTEE_TYPE}
+                    items={MEMBER.MEMBER_TYPE}
                     currentValue={dropdownItems.affiliated_committee_type}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, affiliated_committee_type: value })}
                 />
