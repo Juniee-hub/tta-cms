@@ -14,9 +14,10 @@ const ALERT_MESSAGE = {
 
 interface Props {
     state?: string;
+    onDelete?: () => void;
 }
 
-const BottomSection = ({ state }: Props) => {
+const BottomSection = ({ state, onDelete }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
