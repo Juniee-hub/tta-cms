@@ -13,7 +13,7 @@ const MemberDetail = () => {
     return (
         <>
             <Title>회원관리</Title>
-            <FormSection>
+            <FormSection state={state}>
                 <BottomSection state={state} />
             </FormSection>
         </>

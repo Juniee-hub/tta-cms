@@ -8,6 +8,7 @@ import ExpertCommitteeHistory from './ExpertCommitteeHistory';
 
 interface Props {
     children: React.ReactNode;
+    state: string;
 }
 
 const mockData = {
@@ -38,7 +39,8 @@ const keyMapping = {
     file: '이력사항',
 };
 
-const FormSection = ({ children }: Props) => {
+const FormSection = ({ children, state }: Props) => {
+    const [isApproved, isUnApproved, isReject] = [state === '승인', state === '미승인', state === '반려'];
     const [committeeAuthorizationItems, setCommitteeAuthorizationItems] = useState([
         {
             id: 1,
@@ -48,8 +50,10 @@ const FormSection = ({ children }: Props) => {
                 wg: 'WG1',
                 position: '직책1',
             },
+            checked: false,
         },
     ]);
+
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
@@ -69,8 +73,14 @@ const FormSection = ({ children }: Props) => {
                     </FormField>
                 )
             )}
-            <CommitteeAuthorization committeeAuthorizationItems={committeeAuthorizationItems} setCommitteeAuthorizationItems={setCommitteeAuthorizationItems} />
-            <ExpertCommitteeHistory />
+            {isReject && (
+                <FormField label="반려 사유" labelColor="bg-[#ECF2FE]" className="h-48">
+                    반려 사유
+                </FormField>
+            )}
+            {(isApproved || isUnApproved) && <CommitteeAuthorization committeeAuthorizationItems={committeeAuthorizationItems} setCommitteeAuthorizationItems={setCommitteeAuthorizationItems} />}
+            {isApproved && <ExpertCommitteeHistory />}
+
             {children}
         </form>
     );

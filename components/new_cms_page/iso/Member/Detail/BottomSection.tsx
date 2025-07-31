@@ -12,6 +12,7 @@ interface Props {
 }
 
 const BottomSection = ({ state }: Props) => {
+    const [isApproved, isUnApproved] = [state === '승인', state === '미승인'];
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const router = useRouter();
 
@@ -46,7 +47,7 @@ const BottomSection = ({ state }: Props) => {
     };
 
     const randerComponents = () => {
-        if (state === '승인') {
+        if (isApproved) {
             return (
                 <div className="flex gap-3">
                     <Button width="w-[120px]" fontWeight="bold" onClick={actions.onStop}>
@@ -59,7 +60,7 @@ const BottomSection = ({ state }: Props) => {
             );
         }
 
-        if (state === '미승인') {
+        if (isUnApproved) {
             return (
                 <div className="flex gap-3">
                     <Button width="w-[120px]" fontWeight="bold" onClick={() => setIsRejectModalOpen(true)}>
