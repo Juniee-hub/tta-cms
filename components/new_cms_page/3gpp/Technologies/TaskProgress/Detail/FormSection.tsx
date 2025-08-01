@@ -47,6 +47,32 @@ type FormValues = {
 
 type DateField = 'firstYear' | 'firstQuarter' | 'secondYear' | 'secondQuarter';
 
+const isValidDateRange = (firstYear: string | null, firstQuarter: string | null, secondYear: string | null, secondQuarter: string | null) => {
+    if (!firstYear || !firstQuarter || !secondYear || !secondQuarter) return true;
+    const start = dayjs()
+        .year(Number(firstYear))
+        .month(quarterToMonth(firstQuarter) - 1);
+    const end = dayjs()
+        .year(Number(secondYear))
+        .month(quarterToMonth(secondQuarter) - 1);
+    return start <= end;
+};
+
+const quarterToMonth = (q: string) => {
+    switch (q) {
+        case 'Q1':
+            return 1;
+        case 'Q2':
+            return 4;
+        case 'Q3':
+            return 7;
+        case 'Q4':
+            return 10;
+        default:
+            return 0;
+    }
+};
+
 const FormSection = ({ children }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const usePath = usePathname();
@@ -86,13 +112,13 @@ const FormSection = ({ children }: Props) => {
 
     const validateDateRange = (index: number) => {
         const values = getValues(`datas.${index}`);
-        const valid = isValidDateRange(values.firstYear, values.firstQuarter, values.secondYear, values.secondQuarter);
+        const valid = isValidDateRange(String(values.firstYear), values.firstQuarter, values.secondYear, values.secondQuarter);
         console.log('values:', values);
         console.log('valid:', valid);
         if (!valid) {
             setError(`datas.${index}.secondQuarter`, {
                 type: 'manual',
-                message: '시작일은 종료일보다 빠르거나 같아야합니다.',
+                message: '시작일은 종료일보다 빠르거나 같아야 합니다.',
             });
         } else {
             clearErrors(`datas.${index}.secondQuarter`);
@@ -137,30 +163,6 @@ const FormSection = ({ children }: Props) => {
         }
     }, [rawData, isLoading, reset]);
 
-    const isValidDateRange = (firstYear: string | null, firstQuarter: string | null, secondYear: string | null, secondQuarter: string | null) => {
-        if (!firstYear || !firstQuarter || !secondYear || !secondQuarter) return true;
-
-        const start = dayjs(firstYear).set('month', quarterToMonth(firstQuarter) - 1);
-        const end = dayjs(secondYear).set('month', quarterToMonth(secondQuarter) - 1);
-
-        return start <= end;
-    };
-
-    const quarterToMonth = (q: string) => {
-        switch (q) {
-            case 'Q1':
-                return 1;
-            case 'Q2':
-                return 4;
-            case 'Q3':
-                return 7;
-            case 'Q4':
-                return 10;
-            default:
-                return 0;
-        }
-    };
-
     const onSubmit = async (data: FormValues) => {
         let isValid = true;
 
@@ -201,7 +203,6 @@ const FormSection = ({ children }: Props) => {
                 };
             }),
         };
-
         console.log('제출된 데이터: ', submitData);
 
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/ongoing-projects/${dataFetchEnable ? 'update' : 'create'}`;
@@ -274,7 +275,8 @@ const FormSection = ({ children }: Props) => {
     if (dataFetchEnable && (isLoading || !rawData)) return <LoadingDialog isLoading={isLoading} />;
 
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id={'release-form'} onSubmit={handleSubmit(onSubmit)}>
+            {contextHolder}
             <FormField label="사용 여부">
                 <Controller
                     name={'isUsed'}
