@@ -15,6 +15,11 @@ const menuData: MenuItem[] = [
         label: '회원 관리',
         href: ISO.MEMBER,
     },
+    {
+        id: '2',
+        label: '소속기관변경신청 관리',
+        href: ISO.AFFILIATION_CHANGE_REQUEST,
+    },
 ];
 
 const Sidebar = () => {

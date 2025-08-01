@@ -157,4 +157,5 @@ export const TDC = {
 
 export const ISO = {
     MEMBER: `${BASE_PATH.ISO}/member`,
+    AFFILIATION_CHANGE_REQUEST: `${BASE_PATH.ISO}/affiliation-change-request`,
 };
