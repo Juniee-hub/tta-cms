@@ -109,7 +109,7 @@ const FormSection = ({ children, state }: Props) => {
                         <div className="flex w-[700px] gap-[10px] p-[10px]">
                             <Input name="afterEmailFront" className="w-[212px]" />
                             <span className="items-center self-center">@</span>
-                            <Input name="afterEmailBack" className="w-[212px]" />
+                            <Input name="afterEmailBack" className="w-[212px]" disabled={emailDropdown !== '직접입력'} defaultValue={emailDropdown === '직접입력' ? '' : emailDropdown} />
                             <Dropdown
                                 label={emailDropdown === '' ? '직접입력' : emailDropdown}
                                 width="w-[212px]"
