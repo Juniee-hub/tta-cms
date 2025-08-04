@@ -62,8 +62,12 @@ const quarterToMonth = (q: string) => {
 const isValidDateRange = (firstYear: string | null, firstQuarter: string | null, secondYear: string | null, secondQuarter: string | null) => {
     if (!firstYear || !firstQuarter || !secondYear || !secondQuarter) return true;
 
-    const start = dayjs(firstYear).set('month', quarterToMonth(firstQuarter) - 1);
-    const end = dayjs(secondYear).set('month', quarterToMonth(secondQuarter) - 1);
+    const start = dayjs()
+        .year(Number(firstYear))
+        .month(quarterToMonth(firstQuarter) - 1);
+    const end = dayjs()
+        .year(Number(secondYear))
+        .month(quarterToMonth(secondQuarter) - 1);
 
     return start <= end;
 };
