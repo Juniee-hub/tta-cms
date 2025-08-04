@@ -62,7 +62,7 @@ const TableSection = ({ totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.SPECIALIZED_COMMITTEE}/${data.id}?state=${data.state}`} />
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.SPECIALIZED_COMMITTEE}/${data.id}`} />
                     ))}
                 </tbody>
             </table>

@@ -159,4 +159,5 @@ export const ISO = {
     MEMBER: `${BASE_PATH.ISO}/member`,
     AFFILIATION_CHANGE_REQUEST: `${BASE_PATH.ISO}/affiliation-change-request`,
     SPECIALIZED_COMMITTEE: `${BASE_PATH.ISO}/specialized-committee`,
+    SPECIALIZED_COMMITTEE_CREATE: `${BASE_PATH.ISO}/specialized-committee/create`,
 };

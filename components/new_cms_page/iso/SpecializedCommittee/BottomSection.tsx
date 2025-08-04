@@ -1,12 +1,15 @@
 import Pagination from '@/components/new_cms/common/Pagination';
 import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
+import { ISO } from '@/constants/routes';
 
 interface Props {
     totalCount: number;
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
+    id?: number;
 }
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
@@ -21,9 +24,9 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
                 <Button width="w-[130px]" fontWeight="bold" variant="deepBlue">
                     국제 표준화 위원회
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />}>
+                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${ISO.SPECIALIZED_COMMITTEE_CREATE}`}>
                     신규 등록
-                </Button>
+                </LinkButton>
             </div>
         </section>
     );
