@@ -20,6 +20,11 @@ const menuData: MenuItem[] = [
         label: '소속기관변경신청 관리',
         href: ISO.AFFILIATION_CHANGE_REQUEST,
     },
+    {
+        id: '3',
+        label: '전문위원회 관리',
+        href: ISO.SPECIALIZED_COMMITTEE,
+    },
 ];
 
 const Sidebar = () => {
