@@ -51,11 +51,13 @@ const SearchSection = ({ onSubmit, documentNumber, standardNumber, standardVersi
                     control={control}
                     render={({ field }) => (
                         <Select {...field} className="h-10 w-[300px]" placeholder="선택">
-                            {TECH_DOCUMENT.CATEGORY.map((item) => (
-                                <Option key={item} value={item}>
-                                    {item}
-                                </Option>
-                            ))}
+                            {TECH_DOCUMENT.CATEGORY.map((item) => {
+                                return (
+                                    <Option key={item} value={item === '전체' ? null : item}>
+                                        {item}
+                                    </Option>
+                                );
+                            })}
                         </Select>
                     )}
                 />
@@ -68,7 +70,7 @@ const SearchSection = ({ onSubmit, documentNumber, standardNumber, standardVersi
                     render={({ field }) => (
                         <Select {...field} className="h-10 w-[300px]" placeholder="선택">
                             {TECH_DOCUMENT.WORKING.map((item) => (
-                                <Option key={item} value={item}>
+                                <Option key={item} value={item === '전체' ? null : item}>
                                     {item}
                                 </Option>
                             ))}
@@ -84,7 +86,7 @@ const SearchSection = ({ onSubmit, documentNumber, standardNumber, standardVersi
                     render={({ field }) => (
                         <Select {...field} className="h-10 w-[300px]" placeholder="선택">
                             {TECH_DOCUMENT.CLASSIFICATION.map((item) => (
-                                <Option key={item} value={item}>
+                                <Option key={item} value={item === '전체' ? null : item}>
                                     {item}
                                 </Option>
                             ))}

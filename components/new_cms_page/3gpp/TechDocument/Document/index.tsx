@@ -35,9 +35,9 @@ export type FormData = {
 };
 const TechDocument = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        category: '전체',
-        workingGroup: '전체',
-        classification: '전체',
+        category: '',
+        workingGroup: '',
+        classification: '',
         searchValue: '',
     });
     const path = usePathname();
@@ -73,14 +73,15 @@ const TechDocument = () => {
                     // 규격버전
                     ...(submittedKeyword.current.standardVersion && { version: submittedKeyword.current.standardVersion }),
                     // 문헌유형
-                    ...(submittedKeyword.current.category && { specNum: submittedKeyword.current.category }),
+                    ...(submittedKeyword.current.category && { title: submittedKeyword.current.category }),
                     // 담당그룹
                     ...(submittedKeyword.current.workingGroup && { workItem: submittedKeyword.current.workingGroup }),
                     // 파일형태
                     ...(submittedKeyword.current.classification && { classification: submittedKeyword.current.classification }),
                     // 등록일
-                    ...(submittedKeyword.current.startDate && { startPublishedAt: submittedKeyword.current.startDate }),
-                    ...(submittedKeyword.current.endDate && { endPublishedAt: submittedKeyword.current.endDate }),
+                    ...(submittedKeyword.current.startDate && dayjs(submittedKeyword.current.startDate).isValid() && { startPublishedAt: submittedKeyword.current.startDate }),
+                    ...(submittedKeyword.current.endDate && dayjs(submittedKeyword.current.endDate).isValid() && { endPublishedAt: submittedKeyword.current.endDate }),
+
                     // 검색어
                     ...(submittedKeyword.current.searchValue && { title: submittedKeyword.current.searchValue }),
                 },
