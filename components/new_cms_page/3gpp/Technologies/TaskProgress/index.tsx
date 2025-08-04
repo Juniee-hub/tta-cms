@@ -18,7 +18,6 @@ export interface SearchType {
 
 const TechnologiesTaskProgress = () => {
     const path = usePathname();
-    // console.log('path: ',path); // path: /apps/3GPP/technologies/task-progress
 
     const pageSize = 10;
     const blockSize = 10; // page 최대 표시 개수
@@ -73,7 +72,6 @@ const TechnologiesTaskProgress = () => {
 
     // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = () => {
-        console.log(searchState);
         setSubmittedKeyword(searchState.searchValue);
     };
 
