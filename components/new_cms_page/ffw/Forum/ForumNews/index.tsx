@@ -1,12 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import LoadingDialog from '@/components/common/form/Loading';
 import Title from '@/components/ui/new-cms/Title';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import { ceil } from 'lodash';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
-import BottomSection from './BottomSection';
-import { FFW } from '@/constants/routes';
 
 export interface SearchType {
     scope: string;
@@ -19,6 +22,44 @@ export interface SearchType {
 }
 
 const ForumNews = () => {
+    const path = usePathname();
+
+    const pageSize = 10;
+    const blockSize = 10;
+
+    const searchParams = useSearchParams();
+    const currentPage = Number(searchParams?.get('page')) || 1;
+    const router = useRouter();
+
+    const { data: rawData, isLoading } = useQuery({
+        queryKey: ['forum-news', searchParams?.get('page')],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_PORTAL_API_URL}/newss`;
+            const returnData = await axios.get(apiUrl, {
+                params: {
+                    page: currentPage ? currentPage - 1 : 0,
+                    size: pageSize,
+                    sort: 'releaseDate,desc',
+                    ...(searchState.searchValue && { keyword: searchState.searchValue }),
+                },
+            });
+            return returnData.data.data.newsList;
+        },
+        select: (data) => {
+            const newDataArray = data.content.map((item) => ({
+                ...item,
+                id: item.rowNum,
+                category: item.category,
+                organization: item.forumName,
+                title: item.forumTitle,
+                state: item.status,
+                registerDate: item.regDate,
+                publishDate: item.pubDate,
+            }));
+            return { ...data, content: newDataArray };
+        },
+    });
+
     const [searchState, setSearchState] = useState<SearchType>({
         scope: '전체',
         tech: '전체',
@@ -36,9 +77,6 @@ const ForumNews = () => {
         }));
     };
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
-    const searchParams = useSearchParams();
-    const currentPage = Number(searchParams?.get('page')) || 1;
-    const router = useRouter();
 
     const handleRowSelect = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
@@ -50,15 +88,21 @@ const ForumNews = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${FFW.FORUM.NEWS}?page=${pageNumber}`);
+        router.push(`${path}?page=${pageNumber}`);
     };
+    if (isLoading)
+        return (
+            <>
+                <LoadingDialog isLoading={true} />
+            </>
+        );
 
     return (
         <>
             <Title>포럼 소식</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} listData={rawData.content} totalCount={rawData.totalElements} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData.totalElements / pageSize)} />
         </>
     );
 };
