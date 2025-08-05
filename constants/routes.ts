@@ -160,4 +160,5 @@ export const ISO = {
     AFFILIATION_CHANGE_REQUEST: `${BASE_PATH.ISO}/affiliation-change-request`,
     SPECIALIZED_COMMITTEE: `${BASE_PATH.ISO}/specialized-committee`,
     SPECIALIZED_COMMITTEE_CREATE: `${BASE_PATH.ISO}/specialized-committee/create`,
+    SPECIALIZED_COMMITTEE_CREATE_WG: `${BASE_PATH.ISO}/specialized-committee/create/wg`,
 };

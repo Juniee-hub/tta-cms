@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Title from '@/components/ui/new-cms/Title';
 import TabSection from './TabSection';
 import BasicInfoFormSection from './BasicInfoFormSection';
-import WGSettingSection from './WGSettingSection';
+import WGSettingSection from './WG/WGSettingSection';
 import BottomSection from './BottomSection';
 import { usePathname } from 'next/navigation';
 
@@ -24,7 +24,7 @@ const SpecializedCommitteeDetail = () => {
                     <BottomSection isCreate={isCreate} />
                 </BasicInfoFormSection>
             ) : (
-                <WGSettingSection />
+                <WGSettingSection totalCount={10} />
             )}
         </>
     );
