@@ -1,7 +1,9 @@
+'use client';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import SearchDropdown from '@/components/new_cms/common/dropdown/SearchDropdown';
+import { COUNT_DROPDOWN_ITEMS, ORG_DROPDOWN_ITEMS, SCOPE_DROPDOWN_ITEMS, STATE_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS, TYPE_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
+import { useEffect, useRef, useState } from 'react';
 import { SearchType } from '.';
-import { SCOPE_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS, TYPE_DROPDOWN_ITEMS, ORG_DROPDOWN_ITEMS, STATE_DROPDOWN_ITEMS, COUNT_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 
 interface Props {
     searchState: SearchType;
@@ -9,7 +11,19 @@ interface Props {
     onSubmit: () => void;
 }
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+export const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        inputRef.current?.focus();
+    }, []);
+
+    const [localValue, setLocalValue] = useState(searchState.searchValue);
+
+    const handleSearchClick = () => {
+        onSearchChange('searchValue', localValue);
+        onSubmit();
+    };
+
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== '전체' ? currentValue : label}`;
     };
@@ -26,19 +40,23 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="h-10 w-[1px] bg-[#D9D9D9]" />
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
                 <input
+                    ref={inputRef}
                     type="text"
                     placeholder="검색어를 입력하세요."
                     className="flex w-[509px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
-                    value={searchState.searchValue}
-                    onChange={(e) => onSearchChange('searchValue', e.target.value)}
+                    value={localValue}
+                    onChange={(e) => setLocalValue(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            handleSearchClick();
+                        }
+                    }}
                 />
                 <Dropdown label={labelHandler('10', searchState.count)} items={COUNT_DROPDOWN_ITEMS} currentValue={searchState.count} onChangeValue={(value) => onSearchChange('count', value)} />
-                <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
+                <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={handleSearchClick}>
                     검색
                 </button>
             </div>
         </section>
     );
 };
-
-export default SearchSection;

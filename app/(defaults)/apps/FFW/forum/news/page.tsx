@@ -1,4 +1,4 @@
-import ForumNews from '@/components/new_cms_page/ffw/Forum/ForumNews';
+import { ForumNews } from '@/components/new_cms_page/ffw/Forum/ForumNews';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

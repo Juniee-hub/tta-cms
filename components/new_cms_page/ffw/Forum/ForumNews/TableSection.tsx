@@ -2,7 +2,6 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { FFW } from '@/constants/routes';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
@@ -128,7 +127,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                     leftIcon={<Image src="/assets/newIcon/viewChart.svg" alt="viewChart" width={20} height={20} className="aspect-square" />}
                     width="w-[164px]"
                     fontWeight="bold"
-                    href={`${FFW.FORUM.NEWS}/statistical`}
+                    href={`${usePath}/statistical`}
                 >
                     조회수 통계 보기
                 </LinkButton>
@@ -146,10 +145,12 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                 <tbody>
                     {listData.map((data) => (
                         <TableRowCell
-                            key={data.id}
+                            key={data.forumNewsNo}
                             data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            isSelected={selectedRows.includes(data.id.toString())}
+                            onSelect={(id: string | number) => {
+                                handleRowSelect(id.toString());
+                            }}
                             columns={columns}
                             redirectUrl={`${usePath}/${data.forumNewsNo}?state=${data.state}&category=${data.category}`}
                         />
