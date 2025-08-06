@@ -1,10 +1,10 @@
 'use client';
 
+import NewCmsIconCalendar from '@/components/icon/new_cms/icon-calendar';
+import { Korean } from 'flatpickr/dist/l10n/ko';
 import React from 'react';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/themes/light.css';
-import NewCmsIconCalendar from '@/components/icon/new_cms/icon-calendar';
-import { Korean } from 'flatpickr/dist/l10n/ko';
 
 interface Props {
     name: string;
@@ -12,13 +12,14 @@ interface Props {
     disabled?: boolean;
     width?: string;
     onChange?: (value: Date) => void;
+    value?: string;
 }
 
-const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name, onChange }: Props) => {
+const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name, onChange, value }: Props) => {
     return (
         <div className={`${width} relative cursor-pointer`}>
             <Flatpickr
-                value={defaultValue}
+                value={defaultValue || value}
                 name={name}
                 options={{
                     dateFormat: 'Y.m.d',

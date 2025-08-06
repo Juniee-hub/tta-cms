@@ -37,9 +37,9 @@ const ServerDataSchema = z.object({
 
 type ServerData = z.infer<typeof ServerDataSchema>;
 
-export type CheckboxType = 'hide' | 'complete';
+export type CheckboxType = 'hide' | 'complete' | 'wait';
 
-const techTextToNumber = (tech: string) => {
+export const techTextToNumber = (tech: string) => {
     return TECH_DROPDOWN_ITEMS.findIndex((item) => item === tech);
 };
 

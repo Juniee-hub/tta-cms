@@ -1,9 +1,9 @@
 'use client';
 
 import Title from '@/components/ui/new-cms/Title';
-import FormSection from './FormSection';
+import { usePathname, useSearchParams } from 'next/navigation';
 import BottomSection from './BottomSection';
-import { useSearchParams, usePathname } from 'next/navigation';
+import { FormSection } from './FormSection';
 
 const ForumNewsDetail = () => {
     const searchParams = useSearchParams();
@@ -16,7 +16,7 @@ const ForumNewsDetail = () => {
     return (
         <>
             <Title>{createState === 'create' ? '포럼 소식 등록' : '포럼 소식'}</Title>
-            <FormSection defaultCategory={category ?? ''} defaultLocation="국내">
+            <FormSection defaultCategory={category ?? '뉴스'} defaultLocation="국내">
                 <BottomSection state={state ?? ''} />
             </FormSection>
         </>
