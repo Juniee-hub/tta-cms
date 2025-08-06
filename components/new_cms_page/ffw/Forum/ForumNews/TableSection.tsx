@@ -1,8 +1,9 @@
-import Image from 'next/image';
-import LinkButton from '@/components/ui/new-cms/LinkButton';
+'use client';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { FFW } from '@/constants/routes';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 const mockData = [
     {
@@ -98,7 +99,7 @@ const mockData = [
 ];
 const columns = [
     { key: 'checkbox', label: '', width: 'w-[60px]' },
-    { key: 'id', label: 'No.', width: 'w-[60px]' },
+    { key: 'id', label: 'No.', width: 'w-[120px]' },
     { key: 'category', label: '카테고리', width: 'w-[180px]' },
     { key: 'organization', label: '기구명', width: 'w-[180px]' },
     { key: 'title', label: '제목', width: 'w-full' },
@@ -111,20 +112,22 @@ interface Props {
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
     totalCount: number;
+    listData?: any[];
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
+    const usePath = usePathname();
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <LinkButton
                     leftIcon={<Image src="/assets/newIcon/viewChart.svg" alt="viewChart" width={20} height={20} className="aspect-square" />}
                     width="w-[164px]"
                     fontWeight="bold"
-                    href={`${FFW.FORUM.NEWS}/statistical`}
+                    href={`${usePath}/statistical`}
                 >
                     조회수 통계 보기
                 </LinkButton>
@@ -140,14 +143,16 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData.map((data) => (
                         <TableRowCell
-                            key={data.id}
+                            key={data.forumNewsNo}
                             data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            isSelected={selectedRows.includes(data.id.toString())}
+                            onSelect={(id: string | number) => {
+                                handleRowSelect(id.toString());
+                            }}
                             columns={columns}
-                            redirectUrl={`${FFW.FORUM.NEWS}/${data.id}?state=${data.state}&category=${data.category}`}
+                            redirectUrl={`${usePath}/${data.forumNewsNo}?state=${data.state}&category=${data.category}`}
                         />
                     ))}
                 </tbody>

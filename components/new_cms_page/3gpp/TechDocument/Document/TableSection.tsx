@@ -1,9 +1,10 @@
-import NewCmsIconZip from '@/components/icon/new_cms/icon-zip';
+'use client';
 import NewCmsIconXml from '@/components/icon/new_cms/icon-xml';
+import NewCmsIconZip from '@/components/icon/new_cms/icon-zip';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
-import { THREE_GPP } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 
 const baseData = {
     id: '00',
@@ -24,28 +25,33 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 }));
 
 const columns = [
-    { key: 'id', label: 'No.', width: 'w-[60px]' },
+    { key: 'id', label: 'No.', width: 'w-[120px]' },
     { key: 'documentNumber', label: '문헌번호', width: 'w-[140px]' },
     { key: 'techDocumentCode', label: '기술문헌 종류코드', width: 'w-[120px]' },
     { key: 'techDocumentDetailCode', label: '기술문헌\n하위 종류코드', width: 'w-[120px]' },
     { key: 'techDocumentNumber', label: '기술문헌 번호', width: 'w-[140px]' },
     { key: 'techDocumentVersion', label: '버전명', width: 'w-[120px]' },
     { key: 'title', label: '문헌명', width: 'w-full' },
-    { key: 'author', label: '출처/저자', width: 'w-[120px]' },
-    { key: 'publishDate', label: '발행일', width: 'w-[140px]' },
-    { key: 'registerDate', label: '등록일', width: 'w-[140px]' },
+    { key: 'author', label: '출처/저자', width: 'w-[200px]' },
+    { key: 'publishDate', label: '발행일', width: 'w-[160px]' },
+    { key: 'registerDate', label: '등록일', width: 'w-[160px]' },
 ];
 
 interface Props {
     totalCount: number;
+    listData?: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData = mockData }: Props) => {
+    const path = usePathname();
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <div className="flex gap-[10px]">
                     <Button leftIcon={<NewCmsIconZip />} width="w-[140px]" fontWeight="bold">
@@ -67,8 +73,8 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.TECH_DOCUMENT.DOCUMENT}/${data.id}`} />
+                    {listData.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.docSeq}`} />
                     ))}
                 </tbody>
             </table>
