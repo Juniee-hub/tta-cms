@@ -161,4 +161,6 @@ export const ISO = {
     SPECIALIZED_COMMITTEE: `${BASE_PATH.ISO}/specialized-committee`,
     SPECIALIZED_COMMITTEE_CREATE: `${BASE_PATH.ISO}/specialized-committee/create`,
     SPECIALIZED_COMMITTEE_CREATE_WG: `${BASE_PATH.ISO}/specialized-committee/create/wg`,
+    GD: `${BASE_PATH.ISO}/gd`,
+    GD_CREATE: `${BASE_PATH.ISO}/gd/create`,
 };

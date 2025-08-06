@@ -51,8 +51,6 @@ const BasicInfoFormSection = ({ children, isCreate }: Props) => {
         },
     ]);
 
-    console.log(defaultInfoDatas);
-
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

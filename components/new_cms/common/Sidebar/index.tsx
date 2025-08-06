@@ -25,6 +25,11 @@ const menuData: MenuItem[] = [
         label: '전문위원회 관리',
         href: ISO.SPECIALIZED_COMMITTEE,
     },
+    {
+        id: '4',
+        label: 'GD 관리',
+        href: ISO.GD,
+    },
 ];
 
 const Sidebar = () => {
