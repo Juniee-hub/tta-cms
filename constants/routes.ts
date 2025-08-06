@@ -163,4 +163,5 @@ export const ISO = {
     SPECIALIZED_COMMITTEE_CREATE_WG: `${BASE_PATH.ISO}/specialized-committee/create/wg`,
     GD: `${BASE_PATH.ISO}/gd`,
     GD_CREATE: `${BASE_PATH.ISO}/gd/create`,
+    OUTLINE: `${BASE_PATH.ISO}/outline`,
 };

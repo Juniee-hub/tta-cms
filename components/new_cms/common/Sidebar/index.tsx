@@ -30,6 +30,11 @@ const menuData: MenuItem[] = [
         label: 'GD 관리',
         href: ISO.GD,
     },
+    {
+        id: '5',
+        label: '개요 관리',
+        href: ISO.OUTLINE,
+    },
 ];
 
 const Sidebar = () => {
