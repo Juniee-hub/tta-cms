@@ -2,16 +2,13 @@
 
 import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import SearchDropdown from '@/components/new_cms/common/dropdown/SearchDropdown';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import TranslateButton from '@/components/new_cms/common/TranslateButton';
 import Input from '@/components/ui/new-cms/Input';
-
-import { ORG_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
+import { Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { Control, Controller } from 'react-hook-form';
 
@@ -20,15 +17,24 @@ interface Props {
     rawData: any;
     editorSummaryRef: React.MutableRefObject<string>;
     editorIdRef: React.MutableRefObject<string>;
+    filterData?: {
+        [key: string]: [
+            {
+                codeId: number;
+                codeName: string;
+            }
+        ];
+    };
 }
 
-export const EventFormSection = ({ control, rawData, editorSummaryRef, editorIdRef }: Props) => {
+export const EventFormSection = ({ control, rawData, editorSummaryRef, editorIdRef, filterData }: Props) => {
     const [editorLoaded, setEditorLoaded] = useState({
         summary: false,
         content: false,
     });
     const [isContentSet, setIsContentSet] = useState(false);
 
+    // 에디터 초기화
     const setEditorContent = (editorRef: React.MutableRefObject<string>, bodyData: string | undefined) => {
         if (!bodyData || isContentSet) return;
 
@@ -74,10 +80,14 @@ export const EventFormSection = ({ control, rawData, editorSummaryRef, editorIdR
         ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
         Width: '100%',
         Height: '500px',
+        FocusInitObjId: 'editor-focus-guard',
     };
 
     return (
         <>
+            {/* 에디터 포커싱 방지 최상단 근처에 배치 */}
+            <div id="editor-focus-guard" tabIndex={-1} style={{ position: 'fixed', top: 0, left: 0, width: 1, height: 1, outline: 'none' }} />
+
             <FormField label="상태" isFullWidth={false}>
                 <Controller name="state" control={control} render={({ field }) => <Input {...field} readOnly={true} />} />
             </FormField>
@@ -94,7 +104,18 @@ export const EventFormSection = ({ control, rawData, editorSummaryRef, editorIdR
                 <Controller
                     name="org"
                     control={control}
-                    render={({ field }) => <SearchDropdown label={field.value || '기구명'} items={ORG_DROPDOWN_ITEMS} currentValue={field.value} onChangeValue={field.onChange} />}
+                    render={({ field }) => (
+                        <Select
+                            placeholder="기구명"
+                            value={field.value || undefined}
+                            onChange={field.onChange}
+                            className={'h-10 w-2/3'}
+                            showSearch
+                            allowClear
+                            optionFilterProp="label"
+                            options={filterData?.orgTypes.map((item) => ({ value: item.codeName, label: item.codeName }))}
+                        />
+                    )}
                 />
             </FormField>
 
@@ -102,7 +123,18 @@ export const EventFormSection = ({ control, rawData, editorSummaryRef, editorIdR
                 <Controller
                     name="tech"
                     control={control}
-                    render={({ field }) => <Dropdown label={field.value || '기술분야'} items={TECH_DROPDOWN_ITEMS} currentValue={field.value} onChangeValue={field.onChange} />}
+                    render={({ field }) => (
+                        <Select
+                            placeholder="기술분야"
+                            value={field.value || undefined}
+                            onChange={field.onChange}
+                            className={'h-10 w-2/3'}
+                            showSearch
+                            allowClear
+                            optionFilterProp="label"
+                            options={filterData?.forumAreaTypes.map((item) => ({ value: item.codeId, label: item.codeName }))}
+                        />
+                    )}
                 />
             </FormField>
 

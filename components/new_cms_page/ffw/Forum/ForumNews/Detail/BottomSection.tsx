@@ -114,7 +114,7 @@ const BottomSection = ({ state, onDelete, onCategoryChange, onClearForm }: Props
                 <Button width="w-[140px]" fontWeight="bold" variant="blue" onClick={() => onClearForm && onClearForm()}>
                     전체 초기화
                 </Button>
-                <Button width="w-[140px]" fontWeight="bold" variant="navy" onClick={() => handleButtonClick('complete')}>
+                <Button width="w-[140px]" fontWeight="bold" variant="navy" type={'submit'}>
                     완료
                 </Button>
             </>
@@ -173,7 +173,6 @@ const BottomSection = ({ state, onDelete, onCategoryChange, onClearForm }: Props
                     variant="red"
                     onClick={() => {
                         setIsModalOpen(true);
-                        onDelete?.();
                     }}
                 >
                     삭제

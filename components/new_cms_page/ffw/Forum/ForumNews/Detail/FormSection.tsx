@@ -9,11 +9,12 @@ import { TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 import { uniqId } from '@/lib/functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
+import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { EventFormSection } from './EventFormSection';
-import NewsFormSection from './NewsFormSection';
+import { NewsFormSection } from './NewsFormSection';
 
 interface Props {
     children: React.ReactNode;
@@ -33,6 +34,7 @@ const CATEGORY = {
 
 type FormValues = {
     // 공통 필드
+    countryType: string;
     country: string;
     category: string;
     state: string;
@@ -56,7 +58,16 @@ type FormValues = {
     place?: string;
     host?: string;
 };
-
+type FilterData =
+    | {
+          [key: string]: [
+              {
+                  codeId: number;
+                  codeName: string;
+              }
+          ];
+      }
+    | undefined;
 export const FormSection = ({ children, defaultCategory, defaultLocation }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
@@ -108,22 +119,34 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
         enabled: dataFetchEnable,
     });
 
-    useEffect(() => {
-        if (!rawData) return;
+    const { data: filterData, isLoading: filterIsLoading } = useQuery({
+        queryKey: ['forum-news', 'filter'],
+        queryFn: async () => {
+            const response = await axios(`${process.env.NEXT_PUBLIC_PORTAL_API_URL}/newss/form-filters`);
+            return await response.data.data;
+        },
+        staleTime: 1000 * 60 * 60 * 24, // 24시간
+        gcTime: 1000 * 60 * 60 * 24 * 7, // 7일
+    });
 
+    // 데이터 초기하
+    useEffect(() => {
+        if (!rawData || !filterData) return;
         // 🟡 rawData의 data만 추출
         const data = rawData;
 
-        setValue('country', data.natType === '국외' ? '해외' : '국내');
+        const org = filterData?.orgTypes.find((item) => item.codeId.toString() === data.forumName);
+
+        setValue('countryType', data.natType === '국외' ? '해외' : '국내');
         setValue('category', data.category || '');
         setValue('state', data.status || '');
         setValue('publishDate', data.pubDate || '');
         setValue('registerDate', data.regDate || '');
-        setValue('org', data.forumName || '');
+        setValue('org', org?.codeName || '');
         setValue('tech', data.forumAreaNo ? TECH_DROPDOWN_ITEMS[data.forumAreaNo] : '');
 
-        setValue('title', data.forumRegTitle || data.forumRegTitle || '');
-        setValue('titleTranslation', data.forumTitle || '');
+        setValue('title', data.forumTitle || '');
+        setValue('titleTranslation', data.forumRegTitle || '');
         setValue('author', data.pubName || ''); // 데이터에 없음, 필요시 백엔드 반영
         setValue('summary', data.forumRegSummary || data.forumSummary || '');
         setValue('eventPeriod', data.forumConfDate || '');
@@ -139,7 +162,7 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
         } else if (data.forumConfVirtual === 'Y') {
             setValue('country', 'Virtual');
         }
-    }, [rawData, setValue]);
+    }, [rawData, setValue, filterData]);
 
     const [category, setCategory] = useState(defaultCategory); // 렌더링을 트리거할 상태
     useEffect(() => {
@@ -157,7 +180,7 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
         return () => clearTimeout(timeout);
     }, [defaultCategory, setValue]);
 
-    const onSubmit = (data: FormValues) => {
+    const onSubmit = async (data: FormValues) => {
         console.log('data:', data);
         // 1. DEXT5Editor의 값 수동으로 가져오기
         const editorConferenceValue = (window as any).DEXT5?.getBodyValue(editorIdRefConference.current);
@@ -166,24 +189,97 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
         const editorSummaryNewsValue = (window as any).DEXT5?.getBodyValue(editorSummaryRefNews.current);
 
         const submitData = {
-            ...data,
+            // ...data,
+            //TODO: 확인필요
+            natType: data.countryType,
+
+            category: data.category,
+            pubDate: dayjs(data.publishDate).format('YYYY.MM.DD'),
+            forumName: data.org,
+            forumAreaNo: data.tech,
+            forumRegTitle: data.title,
+            pubName: data.author,
+            forumConfDate: data.eventPeriod,
+            forumConfPlace: data.place,
+            forumConfCountry: data.country,
+            forumConfOnline: data.country === 'Online' ? 'Y' : 'N',
+            forumConfVirtual: data.country === 'Virtual' ? 'Y' : 'N',
+
+            host: data.host,
+            forumSourceLink: data.url,
             forumRegSummary: watch('category') === '뉴스' ? editorSummaryNewsValue : editorSummaryConferenceValue,
             forumRegContents: watch('category') === '뉴스' ? editorNewsValue : editorConferenceValue,
+            ...(forumId && { forumNewsNo: Number(forumId) }),
         };
         console.log('submit data:', submitData);
 
         const formData = new FormData();
-        for (const key in data) {
+        for (const key in submitData) {
             //@ts-ignore
-            formData.append(key, data[key as keyof FormValues] ?? '');
+            formData.append(key, submitData[key as keyof FormValues] ?? '');
+        }
+        // console.log('FormData entries:', Object.fromEntries(formData));
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_PORTAL_API_URL}/newss/${dataFetchEnable ? 'update-news' : 'create-news'}`;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                duration: 0,
+                key: 'msg',
+            });
+            //MEMO: 첨부파일 없으면 json 으로.
+            await axios.post(apiUrl, submitData);
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    // @ts-ignore
+                    queryClient.invalidateQueries(['forum-news']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
         }
 
-        console.log('FormData entries:', Object.fromEntries(formData));
         return false;
     };
 
     const handleDelete = async () => {
-        console.log('삭제하자자자자');
+        const apiUrl = `${process.env.NEXT_PUBLIC_PORTAL_API_URL}/newss/delete-news/${forumId}`;
+        try {
+            await axios.post(apiUrl, {
+                forumNewsNo: Number(forumId),
+            });
+            messageApi.open({
+                type: 'success',
+                content: '삭제되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['forum-news']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+        }
     };
 
     const handleCategoryChange = async (type: CheckboxType) => {
@@ -235,13 +331,14 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id="forum-form" onSubmit={handleSubmit(onSubmit)}>
             {contextHolder}
+            {!renderer && <div className="h-dvh w-full bg-white" />}
 
             {/* 국내/해외 */}
             <FormField label={LOCATION.title} isRequired>
                 <Controller
-                    name="country"
+                    name="countryType"
                     control={control}
-                    render={({ field }) => <RadioBox datas={LOCATION.data} name="country" onChange={(e) => field.onChange(e.target.value)} checkedValue={field.value} />}
+                    render={({ field }) => <RadioBox datas={LOCATION.data} name="countryType" onChange={(e) => field.onChange(e.target.value)} checkedValue={field.value} />}
                 />
             </FormField>
 
@@ -266,9 +363,9 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
 
             {/* 내부 폼 섹션 */}
             {category === '행사' ? (
-                <EventFormSection control={control} rawData={rawData} editorIdRef={editorIdRefConference} editorSummaryRef={editorSummaryRefConference} />
+                <EventFormSection control={control} rawData={rawData} editorIdRef={editorIdRefConference} editorSummaryRef={editorSummaryRefConference} filterData={filterData} />
             ) : (
-                <NewsFormSection control={control} rawData={rawData} editorIdRef={editorIdRefNews} editorSummaryRef={editorSummaryRefNews} />
+                <NewsFormSection control={control} rawData={rawData} editorIdRef={editorIdRefNews} editorSummaryRef={editorSummaryRefNews} filterData={filterData} />
             )}
 
             {/* 자식에 이벤트 주입 */}
@@ -285,6 +382,12 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
                               duration: 1,
                               onClose: () => {
                                   reset();
+
+                                  // DEXT5Editor의 값 설정
+                                  (window as any).DEXT5.SetBodyValue('', editorSummaryRefConference.current);
+                                  (window as any).DEXT5.SetBodyValue('', editorIdRefNews.current);
+                                  (window as any).DEXT5.SetBodyValue('', editorIdRefConference.current);
+                                  (window as any).DEXT5.SetBodyValue('', editorSummaryRefNews.current);
                               },
                           });
                       },
