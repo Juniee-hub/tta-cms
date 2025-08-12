@@ -1,16 +1,16 @@
-import { DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { DndContext, closestCenter } from '@dnd-kit/core';
+'use client';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { FFW } from '@/constants/routes';
+import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { usePathname } from 'next/navigation';
 
 const columns = [
     { key: 'dragId', label: '', width: 'w-[60px]' },
     { key: 'id', label: 'No', width: 'w-[80px]' },
     { key: 'field', label: '분야', width: 'w-[200px]' },
     { key: 'title', label: '포럼명', width: 'w-full' },
-    { key: 'representativeRole', label: '대표 역할', width: 'w-[200px]' },
+    { key: 'representativeRole', label: '대표 역할', width: 'w-[550px]' },
 ];
 
 interface Props {
@@ -22,6 +22,7 @@ interface Props {
 }
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, items, changeItems }: Props) => {
+    const path = usePathname();
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
         if (active.id !== over?.id) {
@@ -34,7 +35,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, items, change
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
             </div>
             <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -57,7 +58,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, items, change
                                     isSelected={selectedRows.includes(data.id)}
                                     onSelect={(id: string | number) => handleRowSelect(id.toString())}
                                     columns={columns}
-                                    redirectUrl={`${FFW.FORUM.BOARD}/${data.id}`}
+                                    redirectUrl={`${path}/${data.forumInfoNo}`}
                                 />
                             ))}
                         </tbody>
