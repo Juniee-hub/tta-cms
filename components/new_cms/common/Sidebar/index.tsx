@@ -55,6 +55,11 @@ const menuData: MenuItem[] = [
         label: '통계 관리',
         href: ISO.STATISTICS,
     },
+    {
+        id: '10',
+        label: '사이트 관리',
+        href: ISO.SITE_MANAGEMENT.CAROUSEL_TEXT,
+    },
 ];
 
 const Sidebar = () => {

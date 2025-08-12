@@ -171,4 +171,12 @@ export const ISO = {
     DOMESTIC_STANDARD: `${BASE_PATH.ISO}/domestic-standard`,
     DOMESTIC_STANDARD_EXCEL_UPLOAD: `${BASE_PATH.ISO}/domestic-standard/excel-upload`,
     STATISTICS: `${BASE_PATH.ISO}/statistics`,
+    SITE_MANAGEMENT: {
+        CAROUSEL_TEXT: `${BASE_PATH.ISO}/site-management/carousel-text`,
+        CAROUSEL_TEXT_CREATE: `${BASE_PATH.ISO}/site-management/carousel-text/create`,
+        TOP_BANNER: `${BASE_PATH.ISO}/site-management/top-banner`,
+        TOP_BANNER_CREATE: `${BASE_PATH.ISO}/site-management/top-banner/create`,
+        POPUP: `${BASE_PATH.ISO}/site-management/popup`,
+        POPUP_CREATE: `${BASE_PATH.ISO}/site-management/popup/create`,
+    },
 };
