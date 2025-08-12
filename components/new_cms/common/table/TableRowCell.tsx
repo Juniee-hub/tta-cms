@@ -146,6 +146,12 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                         삭제
                     </Button>
                 );
+            case 'select':
+                return (
+                    <Button width="w-[66px]" fontWeight="bold" onClick={() => onClick?.(data.id, 'select')} className="cursor-pointer place-self-center p-0">
+                        선택
+                    </Button>
+                );
             //TODO: 저장 여부 cell 기능 추가 필요 ( 외부 onClick 주입 )
             case 'isSave':
                 return <div className="cursor-pointer text-[15px] font-semibold text-[#0B50D0] underline">{data[key]}</div>;
