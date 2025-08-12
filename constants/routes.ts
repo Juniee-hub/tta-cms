@@ -166,4 +166,6 @@ export const ISO = {
     OUTLINE: `${BASE_PATH.ISO}/outline`,
     DOMESTIC_CONFERENCE: `${BASE_PATH.ISO}/domestic-conference`,
     DOMESTIC_CONFERENCE_CREATE: `${BASE_PATH.ISO}/domestic-conference/create`,
+    INTERNATIONAL_CONFERENCE: `${BASE_PATH.ISO}/international-conference`,
+    INTERNATIONAL_CONFERENCE_CREATE: `${BASE_PATH.ISO}/international-conference/create`,
 };

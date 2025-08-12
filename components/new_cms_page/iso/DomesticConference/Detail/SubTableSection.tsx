@@ -29,7 +29,7 @@ type ContributionRegistrantRowType = {
 };
 
 interface Props {
-    type: 'contributionFile' | 'contributionRegistrant' | 'agenda';
+    type: 'contributionFile' | 'contributionRegistrant' | 'agenda' | 'outcome';
     title: string;
 }
 
@@ -60,6 +60,7 @@ const SubTableSection = ({ type, title }: Props) => {
         contributionFile: contributionFileColumns,
         agenda: contributionFileColumns,
         contributionRegistrant: contributionRegistrantColumns,
+        outcome: contributionFileColumns,
     };
 
     const contributionFileRowData = [
@@ -88,15 +89,14 @@ const SubTableSection = ({ type, title }: Props) => {
         },
     ];
 
-    const [rows, setRows] = useState<ContributionFileRowType[] | ContributionRegistrantRowType[]>(
-        type === 'contributionFile' || type === 'agenda' ? contributionFileRowData : contributionRegistrantRowData
-    );
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const [currentRowIndex, setCurrentRowIndex] = useState(0);
+    const isFileType = type !== 'contributionRegistrant';
+    const [rows, setRows] = useState<ContributionFileRowType[] | ContributionRegistrantRowType[]>(isFileType ? contributionFileRowData : contributionRegistrantRowData);
     const actions = {
         add: () => {
             setRows((prev) => {
-                if (type === 'contributionFile' || type === 'agenda') {
+                if (isFileType) {
                     return [...(prev as ContributionFileRowType[]), ...contributionFileRowData];
                 }
                 // TODO: 첨부파일 등록은 다운로드 수, 다운로드 등 파일 등록만으로는 찾기 어려운 데이터 추후 서버에서 조율 후 추가 필요
@@ -105,7 +105,7 @@ const SubTableSection = ({ type, title }: Props) => {
         },
         delete: (id: number) => {
             setRows((prev) => {
-                if (type === 'contributionFile' || type === 'agenda') {
+                if (isFileType) {
                     return (prev as ContributionFileRowType[]).filter((_, index) => index !== id);
                 }
                 return (prev as ContributionRegistrantRowType[]).filter((_, index) => index !== id);
@@ -127,7 +127,7 @@ const SubTableSection = ({ type, title }: Props) => {
     };
 
     const TitleSection = () => {
-        if (type === 'contributionFile' || type === 'agenda') {
+        if (isFileType) {
             return (
                 <section className="flex w-full flex-col">
                     <SubTitle>{title}</SubTitle>
@@ -182,10 +182,12 @@ const SubTableSection = ({ type, title }: Props) => {
                     <MemberSearchModalContent isOpen={isSearchModalOpen} onClose={() => setIsSearchModalOpen(false)} setRows={getRows} />
                 </table>
             </section>
-            <div className="mt-[10px] flex size-[140px] items-center justify-center overflow-hidden rounded-lg bg-[#F6F9FA]">
-                {/* TODO: 파일 미리보기 추가 필요 */}
-                <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
-            </div>
+            {type === 'outcome' && (
+                <div className="mt-[10px] flex size-[140px] items-center justify-center overflow-hidden rounded-lg bg-[#F6F9FA]">
+                    {/* TODO: 파일 미리보기 추가 필요 */}
+                    <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
+                </div>
+            )}
         </>
     );
 };

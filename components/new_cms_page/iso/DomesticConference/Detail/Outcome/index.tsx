@@ -4,7 +4,7 @@ import BottomSection from './BottomSection';
 const DomesticConferenceDetailOutcome = () => {
     return (
         <>
-            <SubTableSection type="agenda" title="회의 안건 첨부파일" />
+            <SubTableSection type="outcome" title="회의 안건 첨부파일" />
             <BottomSection />
         </>
     );

@@ -40,6 +40,11 @@ const menuData: MenuItem[] = [
         label: '전체 국내회의',
         href: ISO.DOMESTIC_CONFERENCE,
     },
+    {
+        id: '7',
+        label: '전체 국제회의',
+        href: ISO.INTERNATIONAL_CONFERENCE,
+    },
 ];
 
 const Sidebar = () => {
