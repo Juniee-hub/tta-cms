@@ -6,12 +6,15 @@ interface Props {
     type?: 'checkbox' | 'radio';
     className?: string;
     width?: string;
+    name?: string;
+    disabled?: boolean;
 }
 
-const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width, className }: Props) => {
+const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width, className, name }: Props) => {
     return (
         <label className={`${width} flex cursor-pointer items-center gap-3 ${className}`}>
             <input
+                name={name}
                 type={type}
                 checked={isSelected}
                 onChange={(e) => {

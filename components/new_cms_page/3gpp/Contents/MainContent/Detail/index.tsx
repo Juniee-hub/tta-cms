@@ -15,7 +15,7 @@ const MainContentDetail = () => {
     return (
         <>
             <Title>{createState === 'create' ? '컨텐츠 관리 등록' : '컨텐츠 관리'}</Title>
-            <FormSection visible={visible} state={createState}>
+            <FormSection state={createState}>
                 <BottomSection state={createState} />
             </FormSection>
         </>
