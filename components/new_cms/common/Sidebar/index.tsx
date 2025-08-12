@@ -50,6 +50,11 @@ const menuData: MenuItem[] = [
         label: '국내표준관리',
         href: ISO.DOMESTIC_STANDARD,
     },
+    {
+        id: '9',
+        label: '통계 관리',
+        href: ISO.STATISTICS,
+    },
 ];
 
 const Sidebar = () => {
