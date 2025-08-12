@@ -168,4 +168,6 @@ export const ISO = {
     DOMESTIC_CONFERENCE_CREATE: `${BASE_PATH.ISO}/domestic-conference/create`,
     INTERNATIONAL_CONFERENCE: `${BASE_PATH.ISO}/international-conference`,
     INTERNATIONAL_CONFERENCE_CREATE: `${BASE_PATH.ISO}/international-conference/create`,
+    DOMESTIC_STANDARD: `${BASE_PATH.ISO}/domestic-standard`,
+    DOMESTIC_STANDARD_EXCEL_UPLOAD: `${BASE_PATH.ISO}/domestic-standard/excel-upload`,
 };

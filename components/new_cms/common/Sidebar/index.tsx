@@ -45,6 +45,11 @@ const menuData: MenuItem[] = [
         label: '전체 국제회의',
         href: ISO.INTERNATIONAL_CONFERENCE,
     },
+    {
+        id: '8',
+        label: '국내표준관리',
+        href: ISO.DOMESTIC_STANDARD,
+    },
 ];
 
 const Sidebar = () => {
