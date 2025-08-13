@@ -8,9 +8,9 @@ import { useState } from 'react';
 import { Button as ButtonAnt, Modal } from 'antd';
 
 const ALERT_MESSAGE = {
-    create: '등록 하시겠습니까?',
+    create: '정말로 등록하시겠습니까?',
     update: '수정 하시겠습니까?',
-    delete: '삭제하시겠습니까?',
+    delete: '정말로 삭제하시겠습니까?',
 };
 
 interface Props {
@@ -40,7 +40,7 @@ const BottomSection = ({ state, onDelete }: Props) => {
                             type={'primary'}
                             key="submit"
                             htmlType={'submit'}
-                            form="release-form" // 이게 핵심입니다
+                            form="contents-form" // TODO : 이게 핵심입니다
                             className="ant-btn ant-btn-primary"
                             onClick={() => setIsModalOpen(false)}
                         >
@@ -48,9 +48,9 @@ const BottomSection = ({ state, onDelete }: Props) => {
                         </ButtonAnt>,
                     ]}
                 >
-                    <p>정말로 등록하겠습니다?</p>
+                    <p>{ALERT_MESSAGE.create}</p>
                 </Modal>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} type="submit" onClick={() => setIsModalOpen(true)}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} onClick={() => setIsModalOpen(true)}>
                     등록
                 </Button>
             </>

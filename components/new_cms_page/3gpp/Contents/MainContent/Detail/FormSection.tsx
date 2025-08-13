@@ -20,7 +20,7 @@ type FormData = {
     attachmentFiles: UploadFile[] | null;
     linkUrl: string;
     youtubeLinkUrl: string;
-    imageFile: UploadFile | null;
+    imageFile: UploadFile[] | null;
     createdDate: string;
     updatedDate: string;
 };
@@ -52,7 +52,7 @@ const FormSection = ({ children, state }: Props) => {
             categorySeq: null,
             isUsed: 'Y',
             contentsType: 'FILE',
-            attachmentFiles: null,
+            attachmentFiles: [],
             linkUrl: '',
             youtubeLinkUrl: '',
             imageFile: null,
@@ -99,6 +99,24 @@ const FormSection = ({ children, state }: Props) => {
     // 3. Detail Mapping
     useEffect(() => {
         if (isContentLoading || !dataFetchEnable) return;
+        let imageFile: UploadFile[] = [];
+        const attachmentFiles: UploadFile[] = [];
+        if (contentRawData?.fileList && contentRawData?.fileList.length > 0) {
+            contentRawData.fileList.forEach((fileInfo: any) => {
+                const antdFile: UploadFile = {
+                    uid: fileInfo.fileSeq.toString(), // 파일 고유 ID (문자열로 변환)
+                    name: fileInfo.originalName, // 파일 이름
+                    status: 'done', // 업로드 완료 상태
+                    url: `${process.env.NEXT_PUBLIC_3GPP_FILE_URL}${fileInfo.imageUrl}`, // 파일 다운로드 경로
+                };
+
+                if (fileInfo.useType === 'THUMB') {
+                    imageFile.push(antdFile);
+                } else if (fileInfo.useType === 'ATTACH') {
+                    attachmentFiles.push(antdFile);
+                }
+            });
+        }
 
         reset({
             title: contentRawData?.title,
@@ -107,12 +125,16 @@ const FormSection = ({ children, state }: Props) => {
             contentsType: contentRawData?.contentsType,
             linkUrl: 'LINK' === contentRawData.contentsType ? contentRawData?.linkUrl : '',
             youtubeLinkUrl: 'YOUTUBE' === contentRawData.contentsType ? contentRawData?.linkUrl : '',
-            imageFile: null,
+            imageFile: imageFile,
+            attachmentFiles: attachmentFiles,
             createdDate: dayjs(contentRawData?.createdDate).format('YYYY-MM-DD HH:mm:ss').toString(),
             updatedDate: dayjs(contentRawData?.updatedDate).format('YYYY-MM-DD HH:mm:ss').toString(),
         });
     }, [isContentLoading, contentRawData, reset, dataFetchEnable]);
 
+    const handleDelete = () => {
+        console.log('RUN delete method');
+    };
     const onSubmit = async (data: any) => {
         console.log('data: ', data);
         const reqDTO = {
@@ -134,9 +156,14 @@ const FormSection = ({ children, state }: Props) => {
         }
         const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         const formData = new FormData();
-        if (data.imageFile?.originFileObj) {
-            formData.append('imageFile', data.imageFile.originFileObj);
-        }
+
+        data.imageFile?.forEach((file: any) => {
+            if (file.originFileObj) {
+                console.log('이미지 파일 업로드');
+
+                formData.append('imageFile', file.originFileObj);
+            }
+        });
         if (data.contentsType === 'FILE' && data.attachmentFiles && data.attachmentFiles.length > 0) {
             data.attachmentFiles.forEach((file: any) => {
                 if (file.originFileObj) {
@@ -186,6 +213,8 @@ const FormSection = ({ children, state }: Props) => {
                     router.back();
                 },
             });
+
+            console.log('정상 동작 완료');
         } catch (error) {
             console.error(error);
             messageApi.open({
@@ -198,7 +227,8 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'contents-form'}>
+            {contextHolder}
             <FormField label="제목" isRequired>
                 <Controller
                     name={'title'}
@@ -332,33 +362,24 @@ const FormSection = ({ children, state }: Props) => {
                         control={control}
                         render={({ field }) => (
                             <Upload
-                                // listType="picture-card" // 미리보기 UI를 위해 picture-card 타입 사용
                                 maxCount={1} // 단일 파일 업로드
-                                // accept=".jpg,.jpeg,.png,.gif" // 허용 파일 확장자
                                 beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
                                 onChange={({ fileList }) => {
-                                    // 파일 목록이 변경될 때마다 react-hook-form 상태 업데이트
-                                    field.onChange(fileList[0] || null);
+                                    field.onChange(fileList);
                                 }}
-                                fileList={field.value ? [field.value] : []} // react-hook-form의 값으로 파일 목록을 설정
+                                fileList={field.value || []}
                             >
                                 {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
-                                {field.value ? null : (
-                                    <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
-                                        파일 선택
-                                    </Button>
-                                )}
+                                {/*{field.value ? null : (*/}
+                                <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                                    파일 선택
+                                </Button>
+                                {/*)}*/}
                             </Upload>
                         )}
                     />
                 </div>
             </FormField>
-
-            {/*<FormField label="이미지">*/}
-            {/*    <div className="pl-[10px]">*/}
-            {/*        <FilePicker name="image" description="권장 사이즈 450x300 (jpg, jpeg, png, gif 10MB 이하)" isDownload={isUpdate} />*/}
-            {/*    </div>*/}
-            {/*</FormField>*/}
             {state === 'update' && (
                 <>
                     <FormField label="등록일">
@@ -369,7 +390,13 @@ const FormSection = ({ children, state }: Props) => {
                     </FormField>
                 </>
             )}
-
+            {/*{children && React.isValidElement(children)*/}
+            {/*    ? React.cloneElement(children, {*/}
+            {/*          //@ts-ignore*/}
+            {/*          onDelete: handleDelete,*/}
+            {/*          state: dataFetchEnable ? 'update' : 'create',*/}
+            {/*      })*/}
+            {/*    : children}*/}
             {children}
         </form>
     );
