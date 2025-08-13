@@ -1,99 +1,205 @@
 'use client';
 
-import { useState } from 'react';
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
+import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import SearchDropdown from '@/components/new_cms/common/dropdown/SearchDropdown';
-import Input from '@/components/ui/new-cms/Input';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import TranslateButton from '@/components/new_cms/common/TranslateButton';
-import { ORG_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
-import FilePicker from '@/components/new_cms/common/FilePicker';
+import Input from '@/components/ui/new-cms/Input';
+import { Select } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Control, Controller } from 'react-hook-form';
 
-interface DropdwonType {
-    tech: string;
-    org: string;
+interface Props {
+    control: Control<any>;
+    rawData: any;
+    editorSummaryRef: React.MutableRefObject<string>;
+    editorIdRef: React.MutableRefObject<string>;
+    filterData?: {
+        [key: string]: [
+            {
+                codeId: number;
+                codeName: string;
+            }
+        ];
+    };
 }
 
-const FormSection = () => {
-    const [dropdownState, setDropdownState] = useState<DropdwonType>({
-        tech: '전체',
-        org: '전체',
+export const NewsFormSection = ({ control, rawData, editorIdRef, editorSummaryRef, filterData }: Props) => {
+    const [editorLoaded, setEditorLoaded] = useState({
+        summary: false,
+        content: false,
     });
-    const today = new Date().toISOString().split('T')[0];
+    const [isContentSet, setIsContentSet] = useState(false);
 
-    const handleDropdownChange = (key: keyof DropdwonType, value: string) => {
-        setDropdownState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
+    // 에디터 초기화
+    const setEditorContent = (editorRef: React.MutableRefObject<string>, bodyData: string | undefined) => {
+        if (!bodyData || isContentSet) return;
+
+        const trySetBodyValue = () => {
+            const DEXT5 = (window as any).DEXT5;
+
+            // 에디터가 존재하고 준비되었는지 확인
+            const isReady = DEXT5?.SetBodyValue && typeof DEXT5.SetBodyValue === 'function' && document.getElementById(editorRef.current); // DOM 존재 확인도 추가
+
+            if (isReady) {
+                try {
+                    DEXT5.SetBodyValue(bodyData, editorRef.current);
+                    setIsContentSet(true);
+                    return true;
+                } catch (e) {
+                    console.warn('SetBodyValue 실패:', e);
+                }
+            }
+
+            return false;
+        };
+
+        let attempts = 0;
+        const maxAttempts = 20; // 6초 정도
+        const interval = setInterval(() => {
+            if (attempts > maxAttempts || trySetBodyValue()) {
+                clearInterval(interval);
+            }
+            attempts++;
+        }, 300);
     };
 
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '전체' ? currentValue : label}`;
+    useEffect(() => {
+        setEditorContent(editorIdRef, rawData?.forumRegContents);
+    }, [rawData?.forumRegContents, isContentSet]);
+
+    useEffect(() => {
+        setEditorContent(editorSummaryRef, rawData?.forumRegSummary);
+    }, [rawData?.forumRegSummary, isContentSet]);
+
+    const config = {
+        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
+        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        Width: '100%',
+        Height: '500px',
+        FocusInitObjId: 'editor-focus-guard',
     };
 
     return (
         <>
+            {/* 에디터 포커싱 방지 최상단 근처에 배치 */}
+            <div id="editor-focus-guard" tabIndex={-1} style={{ position: 'fixed', top: 0, left: 0, width: 1, height: 1, outline: 'none' }} />
+
             <FormField label="상태" isFullWidth={false}>
-                <Input name="state" />
+                <Controller name="state" control={control} render={({ field }) => <Input {...field} readOnly={true} />} />
             </FormField>
 
             <FormField label="발행일" isFullWidth={false}>
-                <FormInputCalendar name="publishDate" />
+                <Controller name="publishDate" control={control} render={({ field }) => <FormInputCalendar {...field} />} />
             </FormField>
+
             <FormField label="등록일" isFullWidth={false}>
-                <FormInputCalendar defaultValue={today} disabled name="registerDate" />
+                <Controller name="registerDate" control={control} render={({ field }) => <FormInputCalendar {...field} disabled />} />
             </FormField>
 
             <FormField label="기구명" isRequired isFullWidth={false}>
-                <SearchDropdown
-                    label={labelHandler('기구명', dropdownState.org)}
-                    items={ORG_DROPDOWN_ITEMS}
-                    currentValue={dropdownState.org}
-                    onChangeValue={(value) => handleDropdownChange('org', value)}
+                <Controller
+                    name="org"
+                    control={control}
+                    render={({ field }) => (
+                        <Select
+                            placeholder="기구명"
+                            value={field.value || undefined}
+                            onChange={field.onChange}
+                            className={'h-10 w-2/3'}
+                            showSearch
+                            allowClear
+                            optionFilterProp="label"
+                            options={filterData?.orgTypes.map((item) => ({ value: item.codeName, label: item.codeName }))}
+                        />
+                    )}
                 />
             </FormField>
+
             <FormField label="기술분야" isRequired isFullWidth={false}>
-                <Dropdown
-                    label={labelHandler('기술분야', dropdownState.tech)}
-                    items={TECH_DROPDOWN_ITEMS}
-                    currentValue={dropdownState.tech}
-                    onChangeValue={(value) => handleDropdownChange('tech', value)}
+                <Controller
+                    name="tech"
+                    control={control}
+                    render={({ field }) => (
+                        <Select
+                            placeholder="기술분야"
+                            value={field.value || undefined}
+                            onChange={field.onChange}
+                            className={'h-10 w-2/3'}
+                            showSearch
+                            allowClear
+                            optionFilterProp="label"
+                            options={filterData?.forumAreaTypes.map((item) => ({ value: item.codeId, label: item.codeName }))}
+                        />
+                    )}
                 />
             </FormField>
 
             <FormField label="원문 제목" isRequired gap="gap-[10px]">
-                <Input placeholder="원문 제목을 입력해주세요." name="title" />
+                <Controller name="title" control={control} render={({ field }) => <Input placeholder="원문 제목을 입력해주세요." {...field} />} />
                 <TranslateButton title="한국어로 번역" />
             </FormField>
 
             <FormField label="제목 번역">
-                <Input placeholder="번역된 한글 제목을 입력하세요. (국외 포럼만 해당)" name="titleTranslation" />
+                <Controller name="titleTranslation" control={control} render={({ field }) => <Input placeholder="번역된 한글 제목을 입력하세요. (국외 포럼만 해당)" {...field} />} />
             </FormField>
 
             <FormField label="작성자">
-                <Input placeholder="작성자를 입력하세요." name="author" />
+                <Controller name="author" control={control} render={({ field }) => <Input placeholder="작성자를 입력하세요." {...field} />} />
             </FormField>
 
             <FormField label="Summary">
-                <Textarea placeholder="웹 에디터 영역 노출" name="koreanSummary" />
+                <div className={'w-full'}>
+                    <Controller
+                        name="koreanSummary"
+                        control={control}
+                        render={({ field }) => (
+                            <DEXT5Editor
+                                id={editorSummaryRef.current}
+                                config={config}
+                                readOnly={false}
+                                onLoaded={() => {
+                                    setEditorLoaded((prev) => ({ ...prev, summary: true }));
+                                }}
+                            />
+                        )}
+                    />
+                </div>
             </FormField>
 
             <FormField label="본문" isRequired>
-                <Textarea placeholder="웹 에디터 영역 노출" name="content" />
+                <div className={'w-full'}>
+                    <Controller
+                        name="content"
+                        control={control}
+                        render={({ field }) => (
+                            <DEXT5Editor
+                                id={editorIdRef.current}
+                                config={config}
+                                readOnly={false}
+                                onLoaded={() => {
+                                    setEditorLoaded((prev) => ({ ...prev, content: true }));
+                                }}
+                            />
+                        )}
+                    />
+                </div>
             </FormField>
 
             <FormField label="첨부파일">
-                <FilePicker name="files" multiple description="첨부파일은 gif, png, jpg, pdf 파일만 선택 가능합니다." accept="image/gif, image/png, image/jpeg, application/pdf" />
+                <Controller
+                    name="files"
+                    control={control}
+                    render={({ field }) => (
+                        <FilePicker {...field} name="files" multiple description="첨부파일은 gif, png, jpg, pdf 파일만 선택 가능합니다." accept="image/gif, image/png, image/jpeg, application/pdf" />
+                    )}
+                />
             </FormField>
 
             <FormField label="원문 URL">
-                <Input name="url" placeholder="Http://" />
+                <Controller name="url" control={control} render={({ field }) => <Input placeholder="Http://" {...field} />} />
             </FormField>
         </>
     );
 };
-
-export default FormSection;

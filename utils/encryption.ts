@@ -12,34 +12,34 @@ import { JSEncrypt } from 'jsencrypt';
  */
 export const encryptWithRSA = async (data: string): Promise<string | false> => {
     try {
-
         // Fetch the server's public key
-    const response = await fetch("/cms/assets/public.pem");
-    const publicKey = await response.text();
+        // const response = await fetch("/cms/assets/public.pem");
+        const response = await fetch('/assets/public.pem');
+        const publicKey = await response.text();
 
-    // Create a new JSEncrypt instance
-    const encrypt = new JSEncrypt();
-    // Set the public key
-    encrypt.setPublicKey(publicKey);
+        // Create a new JSEncrypt instance
+        const encrypt = new JSEncrypt();
+        // Set the public key
+        encrypt.setPublicKey(publicKey);
 
-    // JSEncrypt uses PKCS#1 v2.0 by default
-    // To use OAEP with SHA-256, we need to set the appropriate options
-    // Note: JSEncrypt may not directly support setting the padding mode to OAEPWithSHA-256AndMGF1Padding
-    // as it's primarily designed for browser compatibility
+        // JSEncrypt uses PKCS#1 v2.0 by default
+        // To use OAEP with SHA-256, we need to set the appropriate options
+        // Note: JSEncrypt may not directly support setting the padding mode to OAEPWithSHA-256AndMGF1Padding
+        // as it's primarily designed for browser compatibility
 
-    // For RSA/ECB/OAEPWithSHA-256AndMGF1Padding, we're using the default JSEncrypt implementation
-    // which uses PKCS#1 v2.0 padding (close to OAEP)
+        // For RSA/ECB/OAEPWithSHA-256AndMGF1Padding, we're using the default JSEncrypt implementation
+        // which uses PKCS#1 v2.0 padding (close to OAEP)
 
-    // Encrypt the data
-    const encryptedData = encrypt.encrypt(data);
+        // Encrypt the data
+        const encryptedData = encrypt.encrypt(data);
 
-    if (!encryptedData) {
-      throw new Error("Encryption failed");
+        if (!encryptedData) {
+            throw new Error('Encryption failed');
+        }
+
+        return encryptedData;
+    } catch (error) {
+        console.log('Encryption error:', error);
+        throw error;
     }
-
-    return encryptedData;
-  } catch (error) {
-    console.log("Encryption error:", error);
-    throw error;
-  }
 };
