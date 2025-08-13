@@ -1,5 +1,6 @@
 'use client';
 
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormField from '@/components/new_cms/common/form/FormField';
@@ -10,11 +11,12 @@ import Input from '@/components/ui/new-cms/Input';
 import TextArea from '@/components/ui/new-cms/Textarea';
 import axios from '@/lib/axios';
 import { SCOPE_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
+import { uniqId } from '@/lib/functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message, Select } from 'antd';
 import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 
 type FormValues = {
@@ -60,6 +62,9 @@ const FormSection = ({ children, defaultValues }: Props) => {
     const forumId = usePath?.split('/').slice(-1)[0];
     const router = useRouter();
     const queryClient = useQueryClient();
+
+    const editorOrganizationRef = useRef(`dext5-editor_organization${uniqId()}`);
+    const editorStandardizationProcedureRef = useRef(`dext5-editor_standardizationProcedure${uniqId()}`);
 
     const {
         control,
@@ -153,6 +158,48 @@ const FormSection = ({ children, defaultValues }: Props) => {
         }
     }, [rawData, reset]);
 
+    // 에디터 초기화
+    const [isContentSet, setIsContentSet] = useState(false);
+    const setEditorContent = (editorRef: React.MutableRefObject<string>, bodyData: string | undefined) => {
+        if (!bodyData || isContentSet) return;
+
+        const trySetBodyValue = () => {
+            const DEXT5 = (window as any).DEXT5;
+
+            // 에디터가 존재하고 준비되었는지 확인
+            const isReady = DEXT5?.SetBodyValue && typeof DEXT5.SetBodyValue === 'function' && document.getElementById(editorRef.current); // DOM 존재 확인도 추가
+
+            if (isReady) {
+                try {
+                    DEXT5.SetBodyValue(bodyData, editorRef.current);
+                    setIsContentSet(true);
+                    return true;
+                } catch (e) {
+                    console.warn('SetBodyValue 실패:', e);
+                }
+            }
+
+            return false;
+        };
+
+        let attempts = 0;
+        const maxAttempts = 20; // 6초 정도
+        const interval = setInterval(() => {
+            if (attempts > maxAttempts || trySetBodyValue()) {
+                clearInterval(interval);
+            }
+            attempts++;
+        }, 300);
+    };
+
+    useEffect(() => {
+        setEditorContent(editorOrganizationRef, rawData?.forumOrganizationChart);
+    }, [rawData?.forumOrganizationChart, isContentSet]);
+
+    useEffect(() => {
+        setEditorContent(editorStandardizationProcedureRef, rawData?.forumStandardContents);
+    }, [rawData?.forumStandardContents, isContentSet]);
+
     // label 표시는 현재 값이 '선택'이면 라벨 그대로, 아니면 값 표시
     const labelText = (fallback: string, value?: string) => (value && value !== '선택' ? value : fallback);
 
@@ -169,26 +216,29 @@ const FormSection = ({ children, defaultValues }: Props) => {
                 logoImage = logoFile;
             }
             const files = fd.getAll('files').filter((f): f is File => f instanceof File && !!f.name);
-            attachments = files;
+            attachments = files[0] ? [files[0]] : [];
         }
 
         console.log('RHF Values:', values);
         console.log('Files:', { logoImage, attachments });
 
+        const editorStandardizationProcedureValue = (window as any).DEXT5?.getBodyValue(editorStandardizationProcedureRef.current);
+        const editorOrganizationValue = (window as any).DEXT5?.getBodyValue(editorOrganizationRef.current);
+
         const formData = new FormData();
         const reqDto = {
             dispYn: values.visible === '노출' ? 'Y' : 'N',
-            ...(forumId && { forumInfoNo: forumId }),
+            ...(forumId && { forumInfoNo: Number(forumId) }),
             forumName: values.org,
             forumFormalName: values.forumName,
             forumAreaNo: TECH_DROPDOWN_ITEMS.findIndex((item) => item === values.tech),
             forumRegion: values.scope,
             forumEstablishGoal: values.purpose,
             forumEstablishYear: values.foundationDate ? dayjs(values.foundationDate).format('YYYY.MM.DD') : dayjs().format('YYYY.MM.DD'),
-            forumOrganizationChart: values.organizationChart,
+            forumOrganizationChart: editorOrganizationValue || '',
             forumRole: values.representativeRole,
             forumKeyRole: values.mainRole,
-            forumStandardContents: values.standardizationProcedure,
+            forumStandardContents: editorStandardizationProcedureValue || '',
             forumPrimeStandard: values.mainStandard,
             forumConference: values.meetingEntity,
             forumConferenceEnter: values.participationQualification,
@@ -210,12 +260,18 @@ const FormSection = ({ children, defaultValues }: Props) => {
         formData.append('reqDTO', new Blob([JSON.stringify(reqDto)], { type: 'application/json' }));
 
         // Add dummy logo image file
-        const dummyLogoBlob = new Blob(['dummy logo content'], { type: 'image/png' });
+        let dummyLogoBlob = new Blob([], { type: 'image/png' });
+        if (logoImage) {
+            dummyLogoBlob = new Blob([logoImage], { type: 'image/png' });
+        }
         const dummyLogoFile = new File([dummyLogoBlob], 'dummy-logo.png', { type: 'image/png' });
         formData.append('logoImageFile', dummyLogoFile);
 
         // Add dummy attachment file
-        const dummyAttachmentBlob = new Blob(['dummy attachment content'], { type: 'application/pdf' });
+        let dummyAttachmentBlob = new Blob([], { type: 'application/pdf' });
+        if (attachments[0]) {
+            dummyAttachmentBlob = new Blob([attachments[0]], { type: 'application/pdf' });
+        }
         const dummyAttachmentFile = new File([dummyAttachmentBlob], 'dummy-attachment.pdf', { type: 'application/pdf' });
         formData.append('attaFile', dummyAttachmentFile);
 
@@ -294,6 +350,14 @@ const FormSection = ({ children, defaultValues }: Props) => {
                 key: 'msg',
             });
         }
+    };
+
+    const config = {
+        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
+        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        Width: '100%',
+        Height: '500px',
+        FocusInitObjId: 'editor-focus-guard',
     };
 
     return (
@@ -377,7 +441,7 @@ const FormSection = ({ children, defaultValues }: Props) => {
                             name="foundationDate"
                             width="w-[560px]"
                             // FormInputCalendar는 값 제어 prop이 없어 최초 로드만 defaultValue 사용
-                            defaultValue={value ? (value as Date).toISOString().slice(0, 10).replace(/-/g, '.') : undefined}
+                            defaultValue={value && dayjs(value).isValid() ? dayjs(value).format('YYYY.MM.DD') : undefined}
                             onChange={(date: Date) => onChange(date)}
                         />
                     )}
@@ -387,7 +451,22 @@ const FormSection = ({ children, defaultValues }: Props) => {
 
             {/* 조직도 */}
             <FormField label="조직도">
-                <Controller name="organizationChart" control={control} render={({ field }) => <TextArea {...field} name="organizationChart" placeholder="웹 에디터 영역노출" />} />
+                <div className={'w-full'}>
+                    <Controller
+                        name="organizationChart"
+                        control={control}
+                        render={({ field }) => (
+                            <DEXT5Editor
+                                id={editorOrganizationRef.current}
+                                config={config}
+                                readOnly={false}
+                                onLoaded={() => {
+                                    // setEditorLoaded((prev) => ({ ...prev, content: true }));
+                                }}
+                            />
+                        )}
+                    />
+                </div>
             </FormField>
 
             {/* 대표역할 */}
@@ -404,7 +483,22 @@ const FormSection = ({ children, defaultValues }: Props) => {
 
             {/* 표준화절차 및 작업결과물 */}
             <FormField label="표준화절차 및 작업결과물">
-                <Controller name="standardizationProcedure" control={control} render={({ field }) => <TextArea {...field} name="standardizationProcedure" placeholder="웹 에디터 영역노출" />} />
+                <div className={'w-full'}>
+                    <Controller
+                        name="standardizationProcedure"
+                        control={control}
+                        render={({ field }) => (
+                            <DEXT5Editor
+                                id={editorStandardizationProcedureRef.current}
+                                config={config}
+                                readOnly={false}
+                                onLoaded={() => {
+                                    // setEditorLoaded((prev) => ({ ...prev, content: true }));
+                                }}
+                            />
+                        )}
+                    />
+                </div>
             </FormField>
 
             {/* 주요표준 */}
