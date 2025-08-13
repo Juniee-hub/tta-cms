@@ -44,7 +44,7 @@ const ForumBoard = () => {
     const blockSize = 10;
 
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['forum-news', currentPage, submitted],
+        queryKey: ['forum-board', currentPage, submitted],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_PORTAL_API_URL}/infos`;
             const params: any = {
