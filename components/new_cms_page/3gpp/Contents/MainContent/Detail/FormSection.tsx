@@ -139,8 +139,41 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [isContentLoading, contentRawData, reset, dataFetchEnable]);
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         console.log('RUN delete method');
+        if (!mainContentsSeq) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/delete`;
+            await axios.post(apiUrl, {
+                mainContentsSeqList: [mainContentsSeq],
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['main-contents']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
     };
 
     const handleDeleteAtta = (file: UploadFile) => {
@@ -149,8 +182,6 @@ const FormSection = ({ children, state }: Props) => {
             deleteAttachmentFileSeqs: [...watch().deleteAttachmentFileSeqs, Number(file.uid)],
             attachmentFiles: watch('attachmentFiles')?.filter((f) => f.uid !== file.uid) || [], // 파일 목록에서 제거
         });
-
-        console.log('deleteAttachmentFileSeqs : ', [watch().deleteAttachmentFileSeqs]);
     };
 
     const handleNewImageFile = (file: UploadFile) => {
@@ -159,8 +190,6 @@ const FormSection = ({ children, state }: Props) => {
             imageFileDeleteYn: 'Y',
             imageFile: watch('imageFile')?.filter((f) => f.uid === file.uid) || [],
         });
-        console.log('imageFileDeleteYn : ', [watch().imageFileDeleteYn]);
-        console.log('imageFile : ', [watch().imageFile]);
     };
     const handleDeleteImageFile = (file: UploadFile) => {
         reset({
@@ -168,12 +197,9 @@ const FormSection = ({ children, state }: Props) => {
             imageFileDeleteYn: 'Y',
             imageFile: watch('imageFile')?.filter((f) => f.uid !== file.uid) || [],
         });
-        console.log('imageFileDeleteYn : ', [watch().imageFileDeleteYn]);
-        console.log('imageFile : ', [watch().imageFile]);
     };
 
     const onSubmit = async (data: any) => {
-        console.log('data: ', data);
         const reqDTO = {
             mainContentsSeq: mainContentsSeq !== 'create' ? mainContentsSeq : null,
             title: data.title,
@@ -190,18 +216,14 @@ const FormSection = ({ children, state }: Props) => {
         } else if (data.contentsType === 'YOUTUBE') {
             reqDTO.linkUrl = data.youtubeLinkUrl;
         }
-        console.log('reqDTO: ', JSON.stringify(reqDTO));
         const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         const formData = new FormData();
 
         data.imageFile?.forEach((file: any) => {
-            console.log('CHECK POINT 1 ');
             if (watch().imageFileDeleteYn === 'N') {
-                console.log('CHECK POINT 2 ');
                 formData.append('imageFile', new File([], ''));
             }
             if (file.originFileObj) {
-                console.log('이미지 파일 업로드');
                 formData.append('imageFile', file.originFileObj);
             }
         });
@@ -258,8 +280,6 @@ const FormSection = ({ children, state }: Props) => {
                     router.back();
                 },
             });
-
-            console.log('정상 동작 완료');
         } catch (error) {
             console.error(error);
             messageApi.open({
@@ -286,7 +306,6 @@ const FormSection = ({ children, state }: Props) => {
                             placeholder={'제목을 입력해주세요'}
                             onChange={(e) => {
                                 field.onChange(e.target.value);
-                                console.log('title: ', e.target.value);
                             }}
                         />
                     )}
@@ -442,14 +461,13 @@ const FormSection = ({ children, state }: Props) => {
                     </FormField>
                 </>
             )}
-            {/*{children && React.isValidElement(children)*/}
-            {/*    ? React.cloneElement(children, {*/}
-            {/*          //@ts-ignore*/}
-            {/*          onDelete: handleDelete,*/}
-            {/*          state: dataFetchEnable ? 'update' : 'create',*/}
-            {/*      })*/}
-            {/*    : children}*/}
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                      //@ts-ignore
+                      onDelete: handleDelete,
+                      state: dataFetchEnable ? 'update' : 'create',
+                  })
+                : children}
         </form>
     );
 };
