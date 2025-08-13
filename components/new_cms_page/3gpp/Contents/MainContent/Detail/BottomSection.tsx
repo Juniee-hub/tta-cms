@@ -83,81 +83,18 @@ const BottomSection = ({ state, onDelete }: Props) => {
                         </ButtonAnt>,
                     ]}
                 >
-                    <p>정말로 삭제 하시겠습니까?</p>
+                    <p>{ALERT_MESSAGE.delete}</p>
                 </Modal>
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={() => setIsModalOpen(true)}>
+                <Button width={'w-[120px]'} fontWeight={'bold'} variant={'red'} onClick={() => setIsModalOpen(true)}>
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit">
+                <Button width={'w-[120px]'} fontWeight={'bold'} variant={'navy'} type={'submit'}>
                     수정
                 </Button>
             </>
         );
     };
 
-    // Original code
-    // const router = useRouter();
-    //
-    // const onRedirect = () => {
-    //     router.push(THREE_GPP.CONTENTS.MAIN_CONTENT);
-    // };
-    //
-    // const handleButtonClick = (action: string, e?: React.MouseEvent) => {
-    //     const message = ALERT_MESSAGE[action];
-    //     const SubmitActions = ['create', 'update'];
-    //
-    //     if (SubmitActions.includes(action) && e) {
-    //         return submitAction(message, e);
-    //     }
-    //
-    //     return eventAction(message);
-    // };
-    //
-    // const submitAction = (message: string, e: React.MouseEvent) => {
-    //     const confirmed = window.confirm(message);
-    //
-    //     if (!confirmed) {
-    //         e.preventDefault();
-    //         return;
-    //     }
-    //     // TODO: 추후 redirect 제거 후 submit 처리는 상위 컴포넌트에서 처리
-    //     onRedirect();
-    // };
-    //
-    // const eventAction = (message: string) => {
-    //     const confirmed = window.confirm(message);
-    //
-    //     if (!confirmed) {
-    //         return;
-    //     }
-    //
-    //     // TODO: 삭제 등 submit 이 아닌 이벤트 처리 ( api 연동 )
-    //     onRedirect();
-    // };
-    //
-    // const UpdateActionButton = () => {
-    //     return (
-    //         <>
-    //             <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={(e) => handleButtonClick('delete', e)}>
-    //                 삭제
-    //             </Button>
-    //             <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit" onClick={(e) => handleButtonClick('update', e)}>
-    //                 수정
-    //             </Button>
-    //         </Modal>
-    //     );
-    // };
-    //
-    // const DefaultActionButton = () => {
-    //     return (
-    //         <>
-    //             <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} type="submit" onClick={(e) => handleButtonClick('create', e)}>
-    //                 등록
-    //             </Button>
-    //         </>
-    //     );
-    // };
-    //
     const renderActionButton = () => {
         if (state === 'update') {
             return <UpdateActionButton />;

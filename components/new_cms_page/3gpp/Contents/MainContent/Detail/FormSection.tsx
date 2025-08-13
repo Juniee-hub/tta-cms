@@ -13,6 +13,7 @@ import Button from '@/components/ui/new-cms/Button';
 import dayjs from 'dayjs';
 
 type FormData = {
+    mainContentsSeq: number | null;
     title: string;
     categorySeq: number | null;
     isUsed: string;
@@ -23,6 +24,8 @@ type FormData = {
     imageFile: UploadFile[] | null;
     createdDate: string;
     updatedDate: string;
+    imageFileDeleteYn: string;
+    deleteAttachmentFileSeqs: number[];
 };
 
 interface Props {
@@ -33,8 +36,7 @@ interface Props {
 const FormSection = ({ children, state }: Props) => {
     // 조회
     const usePath = usePathname();
-    const mainContentSeq = usePath?.split('/').slice(-1)[0];
-    console.log('mainContentSeq: ', mainContentSeq);
+    const mainContentsSeq = usePath?.split('/').slice(-1)[0];
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const queryClient = useQueryClient();
@@ -48,6 +50,7 @@ const FormSection = ({ children, state }: Props) => {
         formState: { errors },
     } = useForm<FormData>({
         defaultValues: {
+            mainContentsSeq: mainContentsSeq === 'create' ? null : Number(mainContentsSeq),
             title: '',
             categorySeq: null,
             isUsed: 'Y',
@@ -55,9 +58,11 @@ const FormSection = ({ children, state }: Props) => {
             attachmentFiles: [],
             linkUrl: '',
             youtubeLinkUrl: '',
-            imageFile: null,
+            imageFile: [],
             createdDate: '',
             updatedDate: '',
+            imageFileDeleteYn: 'N',
+            deleteAttachmentFileSeqs: [],
         },
     });
 
@@ -69,7 +74,6 @@ const FormSection = ({ children, state }: Props) => {
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/filters`;
             const returnData = await axios.get(apiUrl);
-            console.log(returnData.data.data.categoryList);
             return returnData.data.data.categoryList;
         },
     });
@@ -79,14 +83,13 @@ const FormSection = ({ children, state }: Props) => {
     }));
 
     // 2. Main Content Detail
-    const dataFetchEnable = !!mainContentSeq && !isNaN(Number(mainContentSeq));
+    const dataFetchEnable = !!mainContentsSeq && !isNaN(Number(mainContentsSeq));
     const { data: contentRawData, isLoading: isContentLoading } = useQuery({
-        queryKey: ['main-contents', 'detail', mainContentSeq],
+        queryKey: ['main-contents', 'detail', mainContentsSeq],
         queryFn: async () => {
             try {
-                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/${mainContentSeq}`;
+                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/${mainContentsSeq}`;
                 const response = await axios.get(apiUrl);
-                console.log('data: ', response.data.data);
                 return response.data.data;
             } catch (error) {
                 console.error(error);
@@ -99,6 +102,7 @@ const FormSection = ({ children, state }: Props) => {
     // 3. Detail Mapping
     useEffect(() => {
         if (isContentLoading || !dataFetchEnable) return;
+
         let imageFile: UploadFile[] = [];
         const attachmentFiles: UploadFile[] = [];
         if (contentRawData?.fileList && contentRawData?.fileList.length > 0) {
@@ -119,6 +123,7 @@ const FormSection = ({ children, state }: Props) => {
         }
 
         reset({
+            mainContentsSeq: contentRawData?.mainContentSeq,
             title: contentRawData?.title,
             categorySeq: contentRawData?.categorySeq,
             isUsed: contentRawData?.isUsed,
@@ -129,21 +134,55 @@ const FormSection = ({ children, state }: Props) => {
             attachmentFiles: attachmentFiles,
             createdDate: dayjs(contentRawData?.createdDate).format('YYYY-MM-DD HH:mm:ss').toString(),
             updatedDate: dayjs(contentRawData?.updatedDate).format('YYYY-MM-DD HH:mm:ss').toString(),
+            imageFileDeleteYn: 'N',
+            deleteAttachmentFileSeqs: [],
         });
     }, [isContentLoading, contentRawData, reset, dataFetchEnable]);
 
     const handleDelete = () => {
         console.log('RUN delete method');
     };
+
+    const handleDeleteAtta = (file: UploadFile) => {
+        reset({
+            ...watch(),
+            deleteAttachmentFileSeqs: [...watch().deleteAttachmentFileSeqs, Number(file.uid)],
+            attachmentFiles: watch('attachmentFiles')?.filter((f) => f.uid !== file.uid) || [], // 파일 목록에서 제거
+        });
+
+        console.log('deleteAttachmentFileSeqs : ', [watch().deleteAttachmentFileSeqs]);
+    };
+
+    const handleNewImageFile = (file: UploadFile) => {
+        reset({
+            ...watch(),
+            imageFileDeleteYn: 'Y',
+            imageFile: watch('imageFile')?.filter((f) => f.uid === file.uid) || [],
+        });
+        console.log('imageFileDeleteYn : ', [watch().imageFileDeleteYn]);
+        console.log('imageFile : ', [watch().imageFile]);
+    };
+    const handleDeleteImageFile = (file: UploadFile) => {
+        reset({
+            ...watch(),
+            imageFileDeleteYn: 'Y',
+            imageFile: watch('imageFile')?.filter((f) => f.uid !== file.uid) || [],
+        });
+        console.log('imageFileDeleteYn : ', [watch().imageFileDeleteYn]);
+        console.log('imageFile : ', [watch().imageFile]);
+    };
+
     const onSubmit = async (data: any) => {
         console.log('data: ', data);
         const reqDTO = {
-            mainContentSeq: mainContentSeq !== 'create' ? mainContentSeq : null,
+            mainContentsSeq: mainContentsSeq !== 'create' ? mainContentsSeq : null,
             title: data.title,
             categorySeq: data.categorySeq,
             isUsed: data.isUsed,
             contentsType: data.contentsType,
             linkUrl: '',
+            imageFileDeleteYn: data.imageFileDeleteYn,
+            deleteAttachmentFileSeqs: data.deleteAttachmentFileSeqs,
         };
 
         if (data.contentsType === 'LINK') {
@@ -151,30 +190,36 @@ const FormSection = ({ children, state }: Props) => {
         } else if (data.contentsType === 'YOUTUBE') {
             reqDTO.linkUrl = data.youtubeLinkUrl;
         }
-        if (mainContentSeq !== 'create') {
-            reqDTO.mainContentSeq = mainContentSeq;
-        }
+        console.log('reqDTO: ', JSON.stringify(reqDTO));
         const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         const formData = new FormData();
 
         data.imageFile?.forEach((file: any) => {
+            console.log('CHECK POINT 1 ');
+            if (watch().imageFileDeleteYn === 'N') {
+                console.log('CHECK POINT 2 ');
+                formData.append('imageFile', new File([], ''));
+            }
             if (file.originFileObj) {
                 console.log('이미지 파일 업로드');
-
                 formData.append('imageFile', file.originFileObj);
             }
         });
+
         if (data.contentsType === 'FILE' && data.attachmentFiles && data.attachmentFiles.length > 0) {
             data.attachmentFiles.forEach((file: any) => {
                 if (file.originFileObj) {
                     formData.append('attachmentFiles', file.originFileObj);
+                } else {
+                    formData.append('attachmentFiles', new File([], ''));
                 }
             });
         } else {
             formData.append('attachmentFiles', new File([], ''));
         }
         formData.append('reqDTO', reqDTOBlob);
-        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/${mainContentSeq !== 'create' ? mainContentSeq : 'create'}`;
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/${mainContentsSeq !== 'create' ? 'update' : 'create'}`;
 
         try {
             messageApi.open({
@@ -305,6 +350,9 @@ const FormSection = ({ children, state }: Props) => {
                                                 field.onChange(fileList);
                                             }}
                                             fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
+                                            onRemove={(file) => {
+                                                handleDeleteAtta(file);
+                                            }}
                                         >
                                             {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
                                             <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
@@ -364,10 +412,14 @@ const FormSection = ({ children, state }: Props) => {
                             <Upload
                                 maxCount={1} // 단일 파일 업로드
                                 beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
-                                onChange={({ fileList }) => {
+                                onChange={({ file, fileList }) => {
                                     field.onChange(fileList);
+                                    handleNewImageFile(file);
                                 }}
                                 fileList={field.value || []}
+                                onRemove={(file) => {
+                                    handleDeleteImageFile(file);
+                                }}
                             >
                                 {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
                                 {/*{field.value ? null : (*/}
