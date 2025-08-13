@@ -2,11 +2,11 @@
 
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import { usePathname } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { usePathname, useRouter } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import { Controller, useForm } from 'react-hook-form';
-import { Radio, Select, Upload, UploadFile } from 'antd';
+import { message, Radio, Select, Upload, UploadFile } from 'antd';
 import React, { useEffect } from 'react';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
@@ -35,7 +35,9 @@ const FormSection = ({ children, state }: Props) => {
     const usePath = usePathname();
     const mainContentSeq = usePath?.split('/').slice(-1)[0];
     console.log('mainContentSeq: ', mainContentSeq);
-    // const queryClient = useQueryClient();
+    const [messageApi, contextHolder] = message.useMessage();
+    const router = useRouter();
+    const queryClient = useQueryClient();
 
     // React Hook Form
     const {
@@ -111,9 +113,10 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [isContentLoading, contentRawData, reset, dataFetchEnable]);
 
-    const onSubmit = (data: any) => {
+    const onSubmit = async (data: any) => {
         console.log('data: ', data);
         const reqDTO = {
+            mainContentSeq: mainContentSeq !== 'create' ? mainContentSeq : null,
             title: data.title,
             categorySeq: data.categorySeq,
             isUsed: data.isUsed,
@@ -126,13 +129,72 @@ const FormSection = ({ children, state }: Props) => {
         } else if (data.contentsType === 'YOUTUBE') {
             reqDTO.linkUrl = data.youtubeLinkUrl;
         }
-
+        if (mainContentSeq !== 'create') {
+            reqDTO.mainContentSeq = mainContentSeq;
+        }
+        const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         const formData = new FormData();
-        formData.append('imageFile', data.imageFile);
-        formData.append('attachmentFiles', data.attachmentFiles);
-        formData.append('reqDTO', JSON.stringify(reqDTO));
+        if (data.imageFile?.originFileObj) {
+            formData.append('imageFile', data.imageFile.originFileObj);
+        }
+        if (data.contentsType === 'FILE' && data.attachmentFiles && data.attachmentFiles.length > 0) {
+            data.attachmentFiles.forEach((file: any) => {
+                if (file.originFileObj) {
+                    formData.append('attachmentFiles', file.originFileObj);
+                }
+            });
+        } else {
+            formData.append('attachmentFiles', new File([], ''));
+        }
+        formData.append('reqDTO', reqDTOBlob);
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/${mainContentSeq !== 'create' ? mainContentSeq : 'create'}`;
 
-        // const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents/${}`
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            // console.log('--- FormData Content ---');
+            // @ts-ignore
+            // FormData log formula
+            // for (let [key, value] of formData.entries()) {
+            //     if (value instanceof File) {
+            //         console.log(`${key}: File Name -> ${value.name}, Size -> ${value.size} bytes, Type -> ${value.type}`);
+            //     } else {
+            //         console.log(`${key}: ${value}`);
+            //     }
+            // }
+            // console.log('----------------------');
+
+            await axios.post(apiUrl, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['main-contents']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw error;
+        }
     };
 
     return (
