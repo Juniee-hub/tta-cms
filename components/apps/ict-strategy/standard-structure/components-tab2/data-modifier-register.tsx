@@ -112,6 +112,11 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             levelId5: formData.levelId5 ? formData.levelId5 : null,
             levelId6: formData.levelId6 ? formData.levelId6 : null,
             levelId7: formData.levelId7 ? formData.levelId7 : null,
+            acceptedYear: formData.acceptedYear ? formData.acceptedYear : null,
+            fusionService: formData.fusionService ? formData.fusionService : null,
+            url: formData.url ? formData.url : null,
+            stdOrg2: formData.stdOrg2 ? formData.stdOrg2 : null,
+            stdOrg3: formData.stdOrg3 ? formData.stdOrg3 : null,
         };
 
         try {
