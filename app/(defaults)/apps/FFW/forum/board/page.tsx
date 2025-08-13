@@ -1,4 +1,4 @@
-import ForumBoard from '@/components/new_cms_page/ffw/Forum/ForumBoard';
+import { ForumBoard } from '@/components/new_cms_page/ffw/Forum/ForumBoard';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
