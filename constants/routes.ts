@@ -180,4 +180,16 @@ export const ISO = {
         POPUP_CREATE: `${BASE_PATH.ISO}/site-management/popup/create`,
     },
     COMMITTEE_INTRODUCTION: `${BASE_PATH.ISO}/committee-introduction`,
+    NOTIFICATION_CENTER: {
+        NOTICE: `${BASE_PATH.ISO}/notification-center/notice`,
+        NOTICE_CREATE: `${BASE_PATH.ISO}/notification-center/notice/create`,
+        PRESS_RELEASE: `${BASE_PATH.ISO}/notification-center/press-release`,
+        PRESS_RELEASE_CREATE: `${BASE_PATH.ISO}/notification-center/press-release/create`,
+        LIBRARY: `${BASE_PATH.ISO}/notification-center/library`,
+        LIBRARY_CREATE: `${BASE_PATH.ISO}/notification-center/library/create`,
+        FAQ: `${BASE_PATH.ISO}/notification-center/faq`,
+        FAQ_CREATE: `${BASE_PATH.ISO}/notification-center/faq/create`,
+        QNA: `${BASE_PATH.ISO}/notification-center/qna`,
+        QNA_CREATE: `${BASE_PATH.ISO}/notification-center/qna/create`,
+    },
 };

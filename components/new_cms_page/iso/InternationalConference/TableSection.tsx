@@ -1,7 +1,5 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import Button from '@/components/ui/new-cms/Button';
-import ExcelIcon from '@/components/icon/new_cms/icon-excel';
 import { ISO } from '@/constants/routes';
 
 interface Props {

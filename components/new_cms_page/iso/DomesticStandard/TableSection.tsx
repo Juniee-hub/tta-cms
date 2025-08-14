@@ -70,7 +70,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
-                <div className="flex h-11 items-center gap-3">
+                <div className="flex items-center gap-3">
                     <h3 className="font-medium text-[#6D7882]">
                         총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                     </h3>

@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import Button from '@/components/ui/new-cms/Button';
-import LinkButton from '@/components/ui/new-cms/LinkButton';
-import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
-import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { ISO } from '@/constants/routes';
-import { DOMESTIC_STANDARD } from '@/lib/data/iso/dropdown';
 
 const baseMockData = {
     id: '0',
@@ -60,7 +54,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
-                <div className="flex h-11 items-center gap-3">
+                <div className="flex items-center gap-3">
                     <h3 className="font-medium text-[#6D7882]">
                         총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                     </h3>
