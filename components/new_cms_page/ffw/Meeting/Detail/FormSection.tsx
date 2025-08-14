@@ -1,5 +1,6 @@
 'use client';
 
+import LoadingDialog from '@/components/common/form/Loading';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FormField from '@/components/new_cms/common/form/FormField';
@@ -16,30 +17,37 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 interface Props {
     children: React.ReactNode;
 }
 
-type FormValues = {
+const FormValuesSchema = z.object({
     // 기본
-    title: string;
-    place: string;
-    content: string;
+    title: z.string(),
+    place: z.string(),
+    content: z.string(),
 
     // 날짜/시간
-    startDate: Date | null;
-    endDate: Date | null;
-    startDateHour: string;
-    startDateMinute: string;
-    endDateHour: string;
-    endDateMinute: string;
-    sameDayMeeting: boolean;
-    timeUndecided: boolean;
+    startDate: z.date().nullable(),
+    endDate: z.date().nullable(),
+    startDateHour: z.string(),
+    startDateMinute: z.string(),
+    endDateHour: z.string(),
+    endDateMinute: z.string(),
+    sameDayMeeting: z.boolean(),
+    timeUndecided: z.boolean(),
 
     // 포럼 목록
-    forums: { name: string }[]; // 동적 목록
-};
+    forums: z.array(
+        z.object({
+            name: z.string(),
+        })
+    ),
+});
+
+type FormValues = z.infer<typeof FormValuesSchema>;
 
 const DATE_HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
 const DATE_MINUTE_OPTIONS = ['00', '30'];
@@ -296,6 +304,13 @@ const FormSection = ({ children }: Props) => {
             messageApi.open({ type: 'error', content: '에러. 다시 시도해주세요.', key: 'msg' });
         }
     };
+
+    if (filterIsLoading || !filterData)
+        return (
+            <>
+                <LoadingDialog isLoading={true} />
+            </>
+        );
 
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id="release-form" onSubmit={handleSubmit(onSubmit)}>
