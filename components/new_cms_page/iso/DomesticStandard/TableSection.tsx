@@ -71,7 +71,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <div className="flex items-center gap-3">
-                    <h3 className="font-medium text-[#6D7882]">
+                    <h3 className="h-11 content-center font-medium text-[#6D7882]">
                         총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                     </h3>
                     <Dropdown label={versionDropdown} items={DOMESTIC_STANDARD.VERSION} currentValue={versionDropdown} onChangeValue={(value) => setVersionDropdown(value)} width="w-[250px]" />

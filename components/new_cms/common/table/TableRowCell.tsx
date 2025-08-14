@@ -5,7 +5,6 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import NewCmsIconCertified from '@/components/icon/new_cms/icon-certified';
 
 interface TableRowDataType {
     id: string | number;

@@ -1,5 +1,4 @@
 import Pagination from '@/components/new_cms/common/Pagination';
-import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
 import { ISO } from '@/constants/routes';

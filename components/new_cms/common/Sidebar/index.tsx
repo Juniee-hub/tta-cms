@@ -95,6 +95,11 @@ const menuData: MenuItem[] = [
         label: '관리자 관리',
         href: ISO.ADMIN_MANAGEMENT,
     },
+    {
+        id: '18',
+        label: '코드 관리',
+        href: ISO.CODE_MANAGEMENT.CODE_GROUP,
+    },
 ];
 
 const Sidebar = () => {
