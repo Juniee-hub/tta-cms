@@ -60,6 +60,11 @@ const menuData: MenuItem[] = [
         label: '사이트 관리',
         href: ISO.SITE_MANAGEMENT.CAROUSEL_TEXT,
     },
+    {
+        id: '11',
+        label: '위원회 소개 관리',
+        href: ISO.COMMITTEE_INTRODUCTION,
+    },
 ];
 
 const Sidebar = () => {

@@ -179,4 +179,5 @@ export const ISO = {
         POPUP: `${BASE_PATH.ISO}/site-management/popup`,
         POPUP_CREATE: `${BASE_PATH.ISO}/site-management/popup/create`,
     },
+    COMMITTEE_INTRODUCTION: `${BASE_PATH.ISO}/committee-introduction`,
 };
