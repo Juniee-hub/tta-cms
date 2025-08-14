@@ -34,7 +34,8 @@ const TabCell = ({ label, onClick, currentTap, tabKey }: TabCellProps) => {
 
 const TabSection = () => {
     const pathname = usePathname();
-    const currentTap = pathname?.split('/').pop() as TapType;
+    const currentTap = pathname?.split('/').find((item) => tabList.some((tab) => tab.key === item)) as TapType;
+
     const router = useRouter();
 
     const onTapChange = (tap: TapType) => {

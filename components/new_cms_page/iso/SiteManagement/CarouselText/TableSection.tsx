@@ -35,7 +35,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]' },
         { key: 'id', label: 'No', width: 'w-[100px]' },
-        { key: 'title', label: '제목명', width: 'flex-[1_0_0]' },
+        { key: 'title', label: '제목', width: 'flex-[1_0_0]' },
         { key: 'state', label: '사용여부', width: 'w-[180px]' },
         { key: 'registerDate', label: '등록일', width: 'w-[500px]' },
         { key: 'order', label: '순서', width: 'w-[180px]' },
