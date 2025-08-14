@@ -52,6 +52,7 @@ const FormSection = ({ children }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
     const [deleteForum, setDeleteForum] = useState<any>([]);
+    const [endCalKey, setEndCalKey] = useState(0);
 
     // RHF
     const {
@@ -175,9 +176,24 @@ const FormSection = ({ children }: Props) => {
         }
     }, [rawData, reset, setValue]);
 
+    // 날짜 + 시분을 합쳐 dayjs로 만들기
+    const toDateTime = (date?: Date | null, hh?: string, mm?: string) => {
+        if (!date) return null;
+        const H = hh ?? '00';
+        const M = mm ?? '00';
+        return dayjs(date).hour(Number(H)).minute(Number(M)).second(0).millisecond(0);
+    };
+
     const sameDay = watch('sameDayMeeting');
     const timeUndecided = watch('timeUndecided');
     const startDate = watch('startDate');
+    const startDateW = watch('startDate');
+    const startHourW = watch('startDateHour');
+    const startMinW = watch('startDateMinute');
+
+    const endDateW = watch('endDate');
+    const endHourW = watch('endDateHour');
+    const endMinW = watch('endDateMinute');
 
     // 당일회의 체크 시: endDate = startDate, 해제 시 그대로 둠
     useEffect(() => {
@@ -193,6 +209,18 @@ const FormSection = ({ children }: Props) => {
             setValue('startDateMinute', '00', { shouldDirty: true });
         }
     }, [timeUndecided, setValue]);
+
+    // 종료일이 시작일보다 작지않게
+    useEffect(() => {
+        const startDT = toDateTime(startDateW, startHourW, startMinW);
+        const endDT = toDateTime(endDateW, endHourW, endMinW);
+        if (startDT && endDT && endDT.isBefore(startDT)) {
+            setValue('endDate', startDateW, { shouldDirty: true });
+            setValue('endDateHour', startHourW, { shouldDirty: true });
+            setValue('endDateMinute', startMinW, { shouldDirty: true });
+            setEndCalKey((k) => k + 1); // 종료 캘린더 표시 복구
+        }
+    }, [startDateW, startHourW, startMinW, endDateW, endHourW, endMinW, setValue]);
 
     const { data: filterData, isLoading: filterIsLoading } = useQuery({
         queryKey: ['meeting', 'filter'],
@@ -236,8 +264,8 @@ const FormSection = ({ children }: Props) => {
             title: values.title,
             meetingPlace: values.place,
             summary: values.content,
-            startDate: values.startDate ? `${dayjs(values.startDate).format('YYYY-MM-DD')} ${values.startDateHour}:${values.startDateMinute}` : null,
-            endDate: values.endDate ? `${dayjs(values.endDate).format('YYYY-MM-DD')} ${values.endDateHour}:${values.endDateMinute}` : null,
+            startDate: values.startDate ? `${dayjs(values.startDate).format('YYYY-MM-DD')}T${values.startDateHour}:${values.startDateMinute}` : null,
+            endDate: values.endDate ? `${dayjs(values.endDate).format('YYYY-MM-DD')}T${values.endDateHour}:${values.endDateMinute}` : null,
             sameDayMeeting: values.sameDayMeeting ? 'Y' : 'N',
             timeUndecided: values.timeUndecided ? 'Y' : 'N',
             forumList: values.forums.map((f) => f.name),
@@ -276,6 +304,7 @@ const FormSection = ({ children }: Props) => {
             {/* 회의명 */}
             <FormField label="회의명" isRequired>
                 <Controller name="title" control={control} rules={{ required: '필수 값 입니다.' }} render={({ field }) => <Input {...field} name="title" />} />
+                {errors.title && <span className="flex w-52 items-center px-4 text-sm text-red-500">{errors.title.message}</span>}
             </FormField>
 
             {/* 회의기간 */}
@@ -286,7 +315,7 @@ const FormSection = ({ children }: Props) => {
                         <Controller
                             name="startDate"
                             control={control}
-                            rules={{ required: '필수 값 입니다.' }}
+                            rules={{ required: '회의 시작일은 필수 값 입니다.' }}
                             render={({ field: { value, onChange } }) => (
                                 <InputCalendar name="startDate" width="w-[340px]" defaultValue={value ? dayjs(value).format('YYYY.MM.DD') : undefined} onChange={(date: Date) => onChange(date)} />
                             )}
@@ -315,6 +344,7 @@ const FormSection = ({ children }: Props) => {
                                 render={({ field: { value, onChange } }) => <CheckBox id="timeUndecided" content="시간미정" isSelected={!!value} onChange={() => onChange(!value)} />}
                             />
                         </div>
+                        {errors.startDate && <span className="flex w-52 items-center px-4 text-sm text-red-500">{errors.startDate.message}</span>}
                     </FormSubField>
 
                     {/* 종료일시 */}
@@ -323,19 +353,68 @@ const FormSection = ({ children }: Props) => {
                             name="endDate"
                             control={control}
                             render={({ field: { value, onChange } }) => (
-                                <InputCalendar name="endDate" width="w-[340px]" defaultValue={value ? dayjs(value).format('YYYY.MM.DD') : undefined} onChange={(date: Date) => onChange(date)} />
+                                <InputCalendar
+                                    key={endCalKey}
+                                    name="endDate"
+                                    width="w-[340px]"
+                                    defaultValue={value ? dayjs(value).format('YYYY.MM.DD') : undefined}
+                                    onChange={(pickedDate: Date) => {
+                                        // 후보 종료 시각(선택된 종료 시/분과 합침)
+                                        const nextEndDT = toDateTime(pickedDate, endHourW, endMinW);
+                                        const startDT = toDateTime(startDateW, startHourW, startMinW);
+
+                                        if (startDT && nextEndDT && nextEndDT.isBefore(startDT)) {
+                                            messageApi.open({ type: 'warning', content: '종료일시는 시작일시와 같거나 이후여야 합니다.' });
+                                            setEndCalKey((k) => k + 1); // 표시 복구
+                                            return;
+                                        }
+                                        onChange(pickedDate);
+                                    }}
+                                />
                             )}
                         />
                         <Controller
                             name="endDateHour"
                             control={control}
-                            render={({ field: { value, onChange } }) => <Dropdown label={value} items={DATE_HOUR_OPTIONS} currentValue={value} width="w-[200px]" onChangeValue={onChange} />}
+                            render={({ field: { value, onChange } }) => (
+                                <Dropdown
+                                    label={value}
+                                    items={DATE_HOUR_OPTIONS}
+                                    currentValue={value}
+                                    width="w-[200px]"
+                                    onChangeValue={(nextHour) => {
+                                        const nextEndDT = toDateTime(endDateW, nextHour, endMinW);
+                                        const startDT = toDateTime(startDateW, startHourW, startMinW);
+                                        if (startDT && nextEndDT && nextEndDT.isBefore(startDT)) {
+                                            messageApi.open({ type: 'warning', content: '종료일시는 시작일시와 같거나 이후여야 합니다.' });
+                                            return; // 차단
+                                        }
+                                        onChange(nextHour);
+                                    }}
+                                />
+                            )}
                         />
                         시
                         <Controller
                             name="endDateMinute"
                             control={control}
-                            render={({ field: { value, onChange } }) => <Dropdown label={value} items={DATE_MINUTE_OPTIONS} currentValue={value} width="w-[200px]" onChangeValue={onChange} />}
+                            render={({ field: { value, onChange } }) => (
+                                <Dropdown
+                                    label={value}
+                                    items={DATE_MINUTE_OPTIONS}
+                                    currentValue={value}
+                                    width="w-[200px]"
+                                    onChangeValue={(nextMin) => {
+                                        const nextEndDT = toDateTime(endDateW, endHourW, nextMin);
+                                        const startDT = toDateTime(startDateW, startHourW, startMinW);
+                                        if (startDT && nextEndDT && nextEndDT.isBefore(startDT)) {
+                                            messageApi.open({ type: 'warning', content: '종료일시는 시작일시와 같거나 이후여야 합니다.' });
+                                            return; // 차단
+                                        }
+                                        onChange(nextMin);
+                                    }}
+                                />
+                            )}
                         />
                         분
                     </FormSubField>
