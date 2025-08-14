@@ -90,6 +90,11 @@ const menuData: MenuItem[] = [
         label: '알림마당-Q&A',
         href: ISO.NOTIFICATION_CENTER.QNA,
     },
+    {
+        id: '17',
+        label: '관리자 관리',
+        href: ISO.ADMIN_MANAGEMENT,
+    },
 ];
 
 const Sidebar = () => {

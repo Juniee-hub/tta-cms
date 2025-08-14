@@ -192,4 +192,5 @@ export const ISO = {
         QNA: `${BASE_PATH.ISO}/notification-center/qna`,
         QNA_CREATE: `${BASE_PATH.ISO}/notification-center/qna/create`,
     },
+    ADMIN_MANAGEMENT: `${BASE_PATH.ISO}/admin-management`,
 };
