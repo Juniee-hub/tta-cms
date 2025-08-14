@@ -9,6 +9,7 @@ import RadioBox from '@/components/new_cms/common/RadioBox';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import SubTitle from '@/components/ui/new-cms/SubTitle';
 import { NOTIFICATION_CENTER } from '@/lib/data/iso/dropdown';
 
 const NotificationPressReleaseDetail = () => {
@@ -30,10 +31,9 @@ const NotificationPressReleaseDetail = () => {
         console.log('FormData:', Object.fromEntries(formData));
     };
 
-    console.log(isCreate);
-
     return (
         <>
+            <SubTitle className="text-[15px]">보도자료/행사</SubTitle>
             <form className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
                 {!isCreate && <FormField label="작성자">홍길동</FormField>}
                 <FormField label="등록일">YYYY-MM-DD</FormField>

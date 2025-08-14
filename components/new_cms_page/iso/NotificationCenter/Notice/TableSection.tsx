@@ -1,6 +1,7 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { ISO } from '@/constants/routes';
 
 const baseMockData = {
@@ -50,9 +51,6 @@ const TableSection = ({ totalCount }: Props) => {
         delete: (id: string) => {
             onConfirm('삭제 하시겠습니까?', () => {});
         },
-        update: (id: string) => {
-            onConfirm('수정 하시겠습니까?', () => {});
-        },
     };
 
     return (
@@ -78,7 +76,7 @@ const TableSection = ({ totalCount }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.NOTIFICATION_CENTER.NOTICE}/${data.id}`}>
+                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
                             <div className="flex items-center justify-center gap-2 *:h-10">
                                 <Button
                                     width="w-[66px]"
@@ -91,16 +89,9 @@ const TableSection = ({ totalCount }: Props) => {
                                 >
                                     삭제
                                 </Button>
-                                <Button
-                                    width="w-[66px]"
-                                    fontWeight="bold"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        actions.update(data.id);
-                                    }}
-                                >
+                                <LinkButton width="w-[66px]" fontWeight="bold" href={`${ISO.NOTIFICATION_CENTER.NOTICE}/${data.id}`}>
                                     수정
-                                </Button>
+                                </LinkButton>
                             </div>
                         </TableRowCell>
                     ))}

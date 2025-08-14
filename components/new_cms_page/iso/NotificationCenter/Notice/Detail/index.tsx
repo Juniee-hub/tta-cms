@@ -8,6 +8,7 @@ import BottomSection from './BottomSection';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import FilePicker from '@/components/new_cms/common/FilePicker';
+import SubTitle from '@/components/ui/new-cms/SubTitle';
 
 const NotificationNoticeDetail = () => {
     const pathname = usePathname();
@@ -29,6 +30,7 @@ const NotificationNoticeDetail = () => {
 
     return (
         <>
+            <SubTitle className="text-[15px]">공지사항</SubTitle>
             <form className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
                 {!isCreate && <FormField label="작성자">홍길동</FormField>}
                 <FormField label="등록일">YYYY-MM-DD</FormField>
