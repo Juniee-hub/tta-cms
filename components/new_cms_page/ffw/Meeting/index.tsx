@@ -1,13 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import LoadingDialog from '@/components/common/form/Loading';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
-import TableSection from './TableSection';
+import { FFW } from '@/constants/routes';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import BottomSection from './BottomSection';
 import CalendarSection from './CalendarSection';
-import { FFW } from '@/constants/routes';
+import SearchSection from './SearchSection';
+import TableSection from './TableSection';
 
 const mockData = [
     {
@@ -82,6 +86,25 @@ const Meeting = () => {
         count: '10',
         searchValue: '',
     });
+    const [isCalendarView, setIsCalendarView] = useState(false);
+
+    const { data: rawData, isLoading } = useQuery({
+        queryKey: ['meeting', isCalendarView],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_PORTAL_API_URL}/meetings${isCalendarView ? '/calendar' : ''}`;
+            const response = await axios.get(apiUrl);
+            return response.data.data.meetingList;
+        },
+        select: (data: any) => {
+            return data.content.map((meeting: any) => ({
+                ...meeting,
+                id: meeting.rowNum,
+                title: meeting.title,
+                date: dayjs(meeting.startDate).format('YYYY.MM.DD HH:mm') + ' ~ ' + dayjs(meeting.endDate).format('HH:mm'),
+                place: meeting.meetingPlace,
+            }));
+        },
+    });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -92,7 +115,7 @@ const Meeting = () => {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
-    const [isCalendarView, setIsCalendarView] = useState(false);
+
     const router = useRouter();
 
     const handleRowSelect = (id: string) => {
@@ -112,18 +135,25 @@ const Meeting = () => {
         router.push(`${FFW.MEETING.DEFAULT}?page=${pageNumber}`);
     };
 
+    if (isLoading || !rawData)
+        return (
+            <>
+                <LoadingDialog isLoading={true} />
+            </>
+        );
+
     return (
         <>
             <Title>회의일정(국내)</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             {isCalendarView ? (
                 <>
-                    <CalendarSection totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} />
+                    <CalendarSection totalCount={10} handleCalendarView={handleCalendarView} mockData={rawData} />
                     <BottomSection />
                 </>
             ) : (
                 <>
-                    <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} />
+                    <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} handleCalendarView={handleCalendarView} mockData={rawData} />
                     <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
                 </>
             )}
