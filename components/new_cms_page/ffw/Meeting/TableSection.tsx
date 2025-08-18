@@ -2,7 +2,7 @@ import NewCmsIconCalendar from '@/components/icon/new_cms/icon-calendar';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
-import { FFW } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
@@ -20,6 +20,7 @@ interface Props {
 }
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, handleCalendarView, mockData }: Props) => {
+    const path = usePathname();
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -48,7 +49,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, handleCalenda
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`${FFW.MEETING.DEFAULT}/${data.id}`}
+                            redirectUrl={`${path}/${data.stdScheduleId}`}
                         />
                     ))}
                 </tbody>
