@@ -131,18 +131,6 @@ interface Props {
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
     const path = usePathname();
 
-    //Original Code
-    // const [items, setItems] = useState(mockData);
-
-    // const handleDragEnd = (event: DragEndEvent) => {
-    //     const { active, over } = event;
-    //     if (active.id !== over?.id) {
-    //         const oldIndex = items.findIndex((item) => item.id === active.id);
-    //         const newIndex = items.findIndex((item) => item.id === over?.id);
-    //         setItems(arrayMove(items, oldIndex, newIndex));
-    //     }
-    // };
-
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -166,33 +154,6 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                     ))}
                 </tbody>
             </table>
-            {/*<DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>*/}
-            {/*    <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>*/}
-            {/*        <table className="w-full table-fixed">*/}
-            {/*            <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">*/}
-            {/*                <tr>*/}
-            {/*                    {columns.map((column) => (*/}
-            {/*                        <TableHeaderCell key={column.key} width={column.width}>*/}
-            {/*                            {column.label}*/}
-            {/*                        </TableHeaderCell>*/}
-            {/*                    ))}*/}
-            {/*                </tr>*/}
-            {/*            </thead>*/}
-            {/*            <tbody>*/}
-            {/*                {items.map((data) => (*/}
-            {/*                    <TableRowCell*/}
-            {/*                        key={data.id}*/}
-            {/*                        data={data}*/}
-            {/*                        isSelected={selectedRows?.includes(data.id)}*/}
-            {/*                        onSelect={(id: string | number) => handleRowSelect?.(id.toString())}*/}
-            {/*                        columns={columns}*/}
-            {/*                        redirectUrl={`${path}/${data.id}?visible=${data.state}`}*/}
-            {/*                    />*/}
-            {/*                ))}*/}
-            {/*            </tbody>*/}
-            {/*        </table>*/}
-            {/*    </SortableContext>*/}
-            {/*</DndContext>*/}
         </section>
     );
 };

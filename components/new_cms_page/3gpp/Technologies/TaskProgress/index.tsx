@@ -53,8 +53,8 @@ const TechnologiesTaskProgress = () => {
         if (!rawData || !rawData.content) return [];
 
         return rawData.content.map((item: any) => ({
-            ...item, // TODO : Question 왜 ... 연산자를 사용하는지?
-            id: item.rowNum, // 테이블에서 PK가 projectSeq인데 rowNum을 id로 쓰는 이유가 있는지?
+            ...item,
+            id: item.rowNum,
             projectSeq: item.projectSeq,
             title: item.projectName,
             order: item.exposureSeq,
