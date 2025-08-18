@@ -2,18 +2,19 @@
 
 import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import SubField from '@/components/new_cms/common/form/FormSubField';
 import RadioBox from '@/components/new_cms/common/RadioBox';
+import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
 import TextArea from '@/components/ui/new-cms/Textarea';
 import axios from '@/lib/axios';
 import { SCOPE_DROPDOWN_ITEMS, TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 import { uniqId } from '@/lib/functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { message, Select } from 'antd';
+import { message, Modal, Select, Upload, UploadFile, UploadProps } from 'antd';
+import { RcFile } from 'antd/es/upload';
 import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
@@ -54,6 +55,44 @@ const VISIBLE = {
     title: '포럼관리 노출 여부',
     data: ['노출', '비노출'],
 } as const;
+
+// 서버 파일 메타 확장
+type ServerFile = UploadFile & {
+    isServer?: boolean; // 서버에 이미 존재하는 파일 여부
+    serverId?: number; // 서버 파일 PK
+};
+
+const MAX_FILE_MB_LOGO = 5; // 로고는 5MB 권장
+const MAX_FILE_MB_ATTA = 10; // 첨부 1개 최대 10MB
+const MAX_TOTAL_MB_ATTA = 50; // 첨부 전체 합 50MB
+const IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'];
+const IMAGE_ACCEPT = IMAGE_EXTS.join(',');
+
+const ATTA_EXTS = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg', '.gif'];
+const ATTA_ACCEPT = ATTA_EXTS.join(',');
+
+// MIME은 브라우저별로 비어있을 수 있으므로 보조로 사용
+const ACCEPT_MIME = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'image/png',
+    'image/jpeg',
+    'image/gif',
+];
+
+function extOf(name: string) {
+    const i = name.lastIndexOf('.');
+    return i >= 0 ? name.slice(i).toLowerCase() : '';
+}
+
+function mb(bytes?: number) {
+    return bytes ? bytes / (1024 * 1024) : 0;
+}
 
 const FormSection = ({ children, defaultValues }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
@@ -204,23 +243,8 @@ const FormSection = ({ children, defaultValues }: Props) => {
     const labelText = (fallback: string, value?: string) => (value && value !== '선택' ? value : fallback);
 
     const onSubmit: SubmitHandler<FormValues> = async (values, event) => {
-        // FilePicker는 비제어(name 기반)라서 FormData로만 취득
-        const target = event?.target as HTMLFormElement | undefined;
-        let logoImage: File | null | undefined;
-        let attachments: File[] = [];
-
-        if (target) {
-            const fd = new FormData(target);
-            const logoFile = fd.get('logoImage');
-            if (logoFile instanceof File && logoFile.name) {
-                logoImage = logoFile;
-            }
-            const files = fd.getAll('files').filter((f): f is File => f instanceof File && !!f.name);
-            attachments = files[0] ? [files[0]] : [];
-        }
-
         console.log('RHF Values:', values);
-        console.log('Files:', { logoImage, attachments });
+        console.log('Files:', { logoFiles, attaFiles });
 
         const editorStandardizationProcedureValue = (window as any).DEXT5?.getBodyValue(editorStandardizationProcedureRef.current);
         const editorOrganizationValue = (window as any).DEXT5?.getBodyValue(editorOrganizationRef.current);
@@ -253,24 +277,26 @@ const FormSection = ({ children, defaultValues }: Props) => {
             forumEmail: values.officeEmail,
         };
 
-        // Object.entries(reqDto).forEach(([key, value]) => {
-        //     formData.append(key, value);
-        // });
         //@ts-ignore
         formData.append('reqDTO', new Blob([JSON.stringify(reqDto)], { type: 'application/json' }));
 
         // Add dummy logo image file
         let dummyLogoBlob = new Blob([], { type: 'image/png' });
-        if (logoImage) {
-            dummyLogoBlob = new Blob([logoImage], { type: 'image/png' });
+        if (logoFiles.length > 0) {
+            //@ts-ignore
+            dummyLogoBlob = new Blob([logoFiles[0]], { type: logoFiles[0]?.type || 'image/png' });
         }
         const dummyLogoFile = new File([dummyLogoBlob], 'dummy-logo.png', { type: 'image/png' });
         formData.append('logoImageFile', dummyLogoFile);
 
         // Add dummy attachment file
         let dummyAttachmentBlob = new Blob([], { type: 'application/pdf' });
-        if (attachments[0]) {
-            dummyAttachmentBlob = new Blob([attachments[0]], { type: 'application/pdf' });
+        if (attaFiles.length > 0) {
+            dummyAttachmentBlob = new Blob(
+                //@ts-ignore
+                attaFiles?.map((file) => file?.originFileObj),
+                { type: attaFiles[0]?.type || 'application/pdf' }
+            );
         }
         const dummyAttachmentFile = new File([dummyAttachmentBlob], 'dummy-attachment.pdf', { type: 'application/pdf' });
         formData.append('attaFile', dummyAttachmentFile);
@@ -358,6 +384,164 @@ const FormSection = ({ children, defaultValues }: Props) => {
         Width: '100%',
         Height: '500px',
         FocusInitObjId: 'editor-focus-guard',
+    };
+
+    //@Memo : 첨부파일 관련
+    // ✅ 파일 상태 분리
+    const [logoFiles, setLogoFiles] = useState<ServerFile[]>([]);
+    const [attaFiles, setAttaFiles] = useState<ServerFile[]>([]);
+
+    const [preview, setPreview] = useState<{ open: boolean; url?: string; name?: string }>({
+        open: false,
+    });
+
+    // ✅ 예시: 초기 로드 시 서버 첨부 불러오기 (rawData 등에서 받아왔다고 가정)
+    useEffect(() => {
+        // 예시: rawData.logoFile, rawData.attachments 를 받았다고 가정
+        if (rawData?.logoFile) {
+            setLogoFiles([
+                {
+                    uid: `logo-${rawData.logoFile.id}`,
+                    name: rawData.logoFile.name,
+                    status: 'done',
+                    url: rawData.logoFile.url,
+                    size: rawData.logoFile.size,
+                    type: rawData.logoFile.contentType as any,
+                    isServer: true,
+                    serverId: rawData.logoFile.id,
+                },
+            ]);
+        }
+        if (rawData?.attachments?.length) {
+            setAttaFiles(
+                rawData.attachments.map((f: any) => ({
+                    uid: `atta-${f.id}`,
+                    name: f.name,
+                    status: 'done',
+                    url: f.url,
+                    size: f.size,
+                    type: f.contentType as any,
+                    isServer: true,
+                    serverId: f.id,
+                }))
+            );
+        }
+    }, [rawData]);
+
+    // ✅ 파일 검증
+    const validateLogo = (file: RcFile, current: UploadFile[]): string | null => {
+        const ext = extOf(file.name);
+        if (!IMAGE_EXTS.includes(ext)) return '로고는 이미지 파일만 업로드 가능합니다.';
+        if (current.length >= 1) return '로고는 1개만 업로드 가능합니다.';
+        if (mb(file.size) > MAX_FILE_MB_LOGO) return `로고 파일은 최대 ${MAX_FILE_MB_LOGO}MB 입니다.`;
+        return null;
+    };
+
+    const validateAtta = (file: RcFile, current: UploadFile[]): string | null => {
+        const ext = extOf(file.name);
+        if (!ATTA_EXTS.includes(ext)) return `허용되지 않는 확장자: ${ext}`;
+        if (mb(file.size) > MAX_FILE_MB_ATTA) return `첨부 1개 최대 ${MAX_FILE_MB_ATTA}MB 입니다.`;
+
+        const nextTotal = current.reduce((s, f) => s + (f.size ?? 0), 0) + file.size;
+        if (mb(nextTotal) > MAX_TOTAL_MB_ATTA) return `첨부 총 용량은 ${MAX_TOTAL_MB_ATTA}MB 를 초과할 수 없습니다.`;
+        return null;
+    };
+
+    // ✅ antd Upload 핸들러
+    const logoUploadProps: UploadProps = {
+        accept: IMAGE_ACCEPT,
+        multiple: false,
+        maxCount: 1, // UI 차원의 제한
+        fileList: logoFiles,
+        beforeUpload: (file) => {
+            const error = validateLogo(file as RcFile, logoFiles);
+            if (error) {
+                messageApi.error(error);
+                return Upload.LIST_IGNORE;
+            }
+            return false; // 자동 업로드 방지(목록만 추가)
+        },
+        onChange: ({ fileList }) => setLogoFiles(fileList as ServerFile[]),
+        onRemove: async (file) => {
+            // 서버 로고 삭제 API (엔드포인트 분리 권장)
+            const f = file as any;
+            if (f.isServer && f.serverId) {
+                try {
+                    await axios.delete(`/api/v1/logo/${f.serverId}`);
+                    messageApi.success('서버 로고가 삭제되었습니다.');
+                } catch {
+                    messageApi.error('서버 로고 삭제 실패');
+                    return false;
+                }
+            }
+            return true;
+        },
+        onPreview: async (file) => {
+            // 로고는 이미지 전용 → 모달 프리뷰
+            const url = file.url || (file.originFileObj ? URL.createObjectURL(file.originFileObj) : '');
+            if (url) {
+                Modal.info({
+                    title: file.name,
+                    content: <img alt={file.name} src={url} style={{ width: '100%' }} />,
+                    icon: null,
+                    width: 700,
+                    onOk: () => {
+                        if (file.originFileObj) URL.revokeObjectURL(url);
+                    },
+                    okText: '확인',
+                });
+            }
+        },
+        showUploadList: { showPreviewIcon: true, showRemoveIcon: true, showDownloadIcon: false },
+    };
+
+    const attaUploadProps: UploadProps = {
+        accept: ATTA_ACCEPT,
+        multiple: true,
+        fileList: attaFiles,
+        beforeUpload: (file) => {
+            const error = validateAtta(file as RcFile, attaFiles);
+            if (error) {
+                messageApi.error(error);
+                return Upload.LIST_IGNORE;
+            }
+            return false;
+        },
+        onChange: ({ fileList }) => setAttaFiles(fileList as ServerFile[]),
+        onRemove: async (file) => {
+            const f = file as any;
+            if (f.isServer && f.serverId) {
+                try {
+                    await axios.delete(`/api/v1/attachments/${f.serverId}`); // 첨부 전용 엔드포인트
+                    messageApi.success('서버 첨부가 삭제되었습니다.');
+                } catch {
+                    messageApi.error('서버 첨부 삭제 실패');
+                    return false;
+                }
+            }
+            return true;
+        },
+        onPreview: async (file) => {
+            const isImage = /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name);
+            if (file.url) {
+                if (isImage) {
+                    Modal.info({ title: file.name, content: <img alt={file.name} src={file.url} style={{ width: '100%' }} />, icon: null, width: 800 });
+                } else {
+                    window.open(file.url, '_blank', 'noopener,noreferrer');
+                }
+            } else if (file.originFileObj && isImage) {
+                const url = URL.createObjectURL(file.originFileObj);
+                Modal.info({
+                    title: file.name,
+                    content: <img alt={file.name} src={url} style={{ width: '100%' }} />,
+                    icon: null,
+                    width: 800,
+                    onOk: () => URL.revokeObjectURL(url),
+                    okText: '확인',
+                });
+            }
+        },
+        showUploadList: { showPreviewIcon: true, showRemoveIcon: true, showDownloadIcon: false },
     };
 
     return (
@@ -558,11 +742,19 @@ const FormSection = ({ children, defaultValues }: Props) => {
 
             {/* 파일 업로드 (비제어: name 기반으로 FormData 수집) */}
             <FormField label="로고 이미지">
-                <FilePicker name="logoImage" accept="image/*" />
+                <Upload {...logoUploadProps}>
+                    <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                        파일 선택
+                    </Button>
+                </Upload>
             </FormField>
 
             <FormField label="첨부파일">
-                <FilePicker name="files" />
+                <Upload {...attaUploadProps}>
+                    <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                        파일 선택
+                    </Button>
+                </Upload>
             </FormField>
 
             {children && React.isValidElement(children)
