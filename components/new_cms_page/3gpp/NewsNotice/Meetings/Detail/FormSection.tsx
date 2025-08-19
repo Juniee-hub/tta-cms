@@ -21,7 +21,9 @@ interface Props {
     state?: string;
     defaultClassification?: string | null;
 }
-
+enum ERROR_MESSAGE {
+    REQUIRED = '필수값입니다.',
+}
 const MEETING_STATE = {
     title: '일정 상태',
     data: ['예정', '진행', '종료', '취소'],
@@ -74,6 +76,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         reset,
         watch,
         handleSubmit,
+        setError,
         formState: { errors },
     } = useForm<FormData>({
         defaultValues: {
@@ -107,7 +110,6 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/filters`;
             const response = await axios.get(apiUrl);
-            console.log('wgApiResponse: ', response.data.data.techGroupList);
             return response.data.data.techGroupList;
         },
     });
@@ -124,7 +126,6 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
             try {
                 const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/${stdScheduleId}`;
                 const response = await axios.get(apiUrl);
-                console.log('response:', response.data.data);
 
                 return response.data.data;
             } catch (error) {
@@ -166,8 +167,6 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
     const isUpdate = state === 'update';
 
     const handleDelete = async () => {
-        console.log('TODO : DELETE API CALL NEEDS TO BE IMPLEMENTED!');
-        console.log('stdScheduleId : ', stdScheduleId);
         if (!stdScheduleId) return;
 
         try {
@@ -203,12 +202,19 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         }
     };
 
-    const validateDateRange = (startDate: Date, endDate: Date) => {};
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const onSubmit = async (data: any) => {
-        console.log('TODO : UPDATE OR CREATE API CALL NEEDS TO BE IMPLEMENTED!');
-        console.log('data : ', data);
+    const validateDateRange = (startDate: Date, endDate: Date) => {
+        const isValid = dayjs(startDate).isBefore(dayjs(endDate));
+        if (!isValid) {
+            setError('startDate', {
+                type: 'manual',
+                message: '시작일시는 종료일시보다 빠르거나 같아야 합니다.',
+            });
+        }
 
+        return isValid;
+    };
+
+    const onSubmit = async (data: any) => {
         const reqDTO = {
             stdScheduleId: isUpdate ? Number(stdScheduleId) : null,
             isCanceled: data.state === '취소' ? 'Y' : 'N',
@@ -222,7 +228,14 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
             url: data.url,
             summary: data.content,
         };
-
+        if (!validateDateRange(reqDTO.startDate.toDate(), reqDTO.endDate.toDate())) {
+            messageApi.open({
+                type: 'error',
+                content: '에러. 날짜를 확인해주세요.',
+                key: 'msg',
+            });
+            return;
+        }
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/meeting/${isUpdate ? 'update' : 'create'}`;
         try {
             messageApi.open({
@@ -260,7 +273,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'schedule-form'}>
             {contextHolder}
-            <FormField label="상태" isRequired>
+            <FormField label="상태">
                 <Controller
                     render={({ field }) => (
                         <Select
@@ -297,7 +310,9 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                     )}
                     name={'workingGroup'}
                     control={control}
+                    rules={{ required: ERROR_MESSAGE.REQUIRED }}
                 />
+                {errors.workingGroup?.message && <span className="p-[10px] text-sm text-red-500">{errors.workingGroup.message}</span>}
                 <Controller
                     render={({ field }) => (
                         <CheckBox
@@ -330,7 +345,9 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                     )}
                     name={'title'}
                     control={control}
+                    rules={{ required: ERROR_MESSAGE.REQUIRED }}
                 />
+                {errors.title?.message && <span className="p-[10px] text-sm text-red-500">{errors.title.message}</span>}
             </FormField>
 
             <FormField label={CLASSIFICATION.title} isRequired>
@@ -347,7 +364,9 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                     )}
                     name={'classification'}
                     control={control}
+                    rules={{ required: ERROR_MESSAGE.REQUIRED }}
                 />
+                {errors.classification?.message && <span className="p-[10px] text-sm text-red-500">{errors.classification.message}</span>}
             </FormField>
 
             <FormField label="회의기간" isRequired>
@@ -358,7 +377,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                                 <InputCalendar
                                     name="startDate"
                                     defaultValue={field.value}
-                                    width="w-[340px]"
+                                    width={'w-[340px]'}
                                     onChange={(value) => {
                                         field.onChange(dayjs(value).format('YYYY-MM-DD'));
                                     }}
@@ -366,12 +385,13 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                             )}
                             name={'startDate'}
                             control={control}
+                            rules={{ required: ERROR_MESSAGE.REQUIRED }}
                         />
                         <Controller
                             render={({ field }) => (
                                 <Select
                                     {...field}
-                                    className={'h-[44px] w-[200px]'}
+                                    className={`h-[44px] w-[200px] ${errors.startDateHour?.message ? 'rounded-md border-[1px] border-red-500' : ''}`}
                                     placeholder={'선택'}
                                     options={DATE_HOUR_OPTIONS.map((item) => ({
                                         value: String(item),
@@ -384,13 +404,14 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                             )}
                             name={'startDateHour'}
                             control={control}
+                            rules={{ required: ERROR_MESSAGE.REQUIRED }}
                         />
                         시
                         <Controller
                             render={({ field }) => (
                                 <Select
                                     {...field}
-                                    className={'h-[44px] w-[200px]'}
+                                    className={`h-[44px] w-[200px] ${errors.startDateMinute?.message ? 'rounded-md border-[1px] border-red-500' : ''}`}
                                     placeholder={'선택'}
                                     options={DATE_MINUTE_OPTIONS.map((item) => ({
                                         value: String(item),
@@ -403,8 +424,9 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                             )}
                             name={'startDateMinute'}
                             control={control}
+                            rules={{ required: ERROR_MESSAGE.REQUIRED }}
                         />
-                        분
+                        분{errors.startDate?.message && <span className="p-[10px] text-sm text-red-500">{errors.startDate.message}</span>}
                     </FormSubField>
                     <FormSubField title="종료일시">
                         <Controller
@@ -420,12 +442,13 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                             )}
                             name={'endDate'}
                             control={control}
+                            rules={{ required: ERROR_MESSAGE.REQUIRED }}
                         />
                         <Controller
                             render={({ field }) => (
                                 <Select
                                     {...field}
-                                    className={'h-[44px] w-[200px]'}
+                                    className={`h-[44px] w-[200px] ${errors.endDateHour?.message ? 'rounded-md border-[1px] border-red-500' : ''}`}
                                     placeholder={'선택'}
                                     options={DATE_HOUR_OPTIONS.map((item) => ({
                                         value: String(item),
@@ -438,13 +461,14 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                             )}
                             name={'endDateHour'}
                             control={control}
+                            rules={{ required: ERROR_MESSAGE.REQUIRED }}
                         />
                         시
                         <Controller
                             render={({ field }) => (
                                 <Select
                                     {...field}
-                                    className={'h-[44px] w-[200px]'}
+                                    className={`h-[44px] w-[200px] ${errors.endDateMinute?.message ? 'rounded-md border-[1px] border-red-500' : ''}`}
                                     placeholder={'선택'}
                                     options={DATE_MINUTE_OPTIONS.map((item) => ({
                                         value: String(item),
@@ -457,8 +481,9 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                             )}
                             name={'endDateMinute'}
                             control={control}
+                            rules={{ required: ERROR_MESSAGE.REQUIRED }}
                         />
-                        분
+                        분{errors.endDate?.message && <span className="p-[10px] text-sm text-red-500">{errors.endDate.message}</span>}
                     </FormSubField>
                 </div>
             </FormField>
