@@ -1,5 +1,7 @@
+import MailSenderTemplateManagement from '@/components/new_cms_page/iso/MailSender/TemplateManagement';
+
 const Page = () => {
-    return;
+    return <MailSenderTemplateManagement />;
 };
 
 export default Page;
