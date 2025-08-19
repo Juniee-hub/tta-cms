@@ -80,7 +80,7 @@ const Meetings = () => {
             const response = await axios.get(apiUrl, {
                 params: {
                     page: currentPage - 1,
-                    size: 10,
+                    size: pageSize,
                     //search conditions
                     mfType: 'M',
                 },
@@ -147,7 +147,7 @@ const Meetings = () => {
             {isCalendarView ? (
                 <>
                     <CalendarSection totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} />
-                    <BottomSection />
+                    <BottomSection isCalendarView={true} />
                 </>
             ) : (
                 <>
