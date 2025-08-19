@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
@@ -14,6 +14,7 @@ import axios from '@/lib/axios';
 import { Controller, useForm } from 'react-hook-form';
 import dayjs from 'dayjs';
 import RadioBox from '@/components/new_cms/common/RadioBox';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
     children: React.ReactNode;
@@ -34,11 +35,10 @@ const CLASSIFICATION = {
 const DATE_HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
 const DATE_MINUTE_OPTIONS = ['00', '30'];
 
-// NHS
 type FormData = {
     stdScheduleId: number | null;
     state: string;
-    workingGroup: string;
+    workingGroup: number | null;
     isHost: boolean;
     title: string;
     classification: string;
@@ -79,7 +79,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         defaultValues: {
             stdScheduleId: stdScheduleId === 'create' ? null : Number(stdScheduleId),
             state: '',
-            workingGroup: '',
+            workingGroup: null,
             isHost: false,
             title: '',
             classification: '',
@@ -107,7 +107,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/filters`;
             const response = await axios.get(apiUrl);
-
+            console.log('wgApiResponse: ', response.data.data.techGroupList);
             return response.data.data.techGroupList;
         },
     });
@@ -135,14 +135,13 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         enabled: dataFetchEnable,
     });
 
-    //data trim
     //Data Mapping
     useEffect(() => {
         if (!dataFetchEnable || isScheduleLoading) return;
 
         reset({
             state: scheduleApiResponse?.state,
-            workingGroup: scheduleApiResponse.relatedOrg,
+            workingGroup: scheduleApiResponse.groupSeq,
             isHost: scheduleApiResponse.isHostedByTta === 'Y',
             title: scheduleApiResponse.title,
             classification: scheduleApiResponse.type,
@@ -164,18 +163,103 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         });
     }, [isScheduleLoading, scheduleApiResponse, reset, dataFetchEnable]);
 
-    // OG Code
     const isUpdate = state === 'update';
 
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const onSubmit = async (data: any) => {
-        console.log('data : ', data);
+    const handleDelete = async () => {
+        console.log('TODO : DELETE API CALL NEEDS TO BE IMPLEMENTED!');
+        console.log('stdScheduleId : ', stdScheduleId);
+        if (!stdScheduleId) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/delete`;
+            await axios.post(apiUrl, {
+                stdScheduleIdList: [stdScheduleId],
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['schedules']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
     };
 
+    const validateDateRange = (startDate: Date, endDate: Date) => {};
+    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
+    const onSubmit = async (data: any) => {
+        console.log('TODO : UPDATE OR CREATE API CALL NEEDS TO BE IMPLEMENTED!');
+        console.log('data : ', data);
+
+        const reqDTO = {
+            stdScheduleId: isUpdate ? Number(stdScheduleId) : null,
+            isCanceled: data.state === '취소' ? 'Y' : 'N',
+            isHostedByTta: data.isHost ? 'Y' : 'N',
+            groupSeq: data.workingGroup,
+            title: data.title,
+            type: data.classification,
+            startDate: dayjs(`${data.startDate} ${data.startDateHour}:${data.startDateMinute}`), // TODO :  타임존 문제 해결필요, 현재 19시로 입력이 들어오면 백엔드에서 처리를 10시로 처리함 : 9시간 차이 -> UTC 차이
+            endDate: dayjs(`${data.endDate} ${data.endDateHour}:${data.endDateMinute}`),
+            location: data.place,
+            url: data.url,
+            summary: data.content,
+        };
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/meeting/${isUpdate ? 'update' : 'create'}`;
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            await axios.post(apiUrl, reqDTO);
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['schedules']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw error;
+        }
+    };
+
+    if (isScheduleLoading || isWgLoading) return <LoadingDialog isLoading={true} />;
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'schedule-form'}>
             {contextHolder}
-            {/*// TODO : schedule-form 을 BottomSection의 버튼과 매핑 필요!*/}
             <FormField label="상태" isRequired>
                 <Controller
                     render={({ field }) => (
@@ -232,12 +316,35 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
             </FormField>
 
             <FormField label="일정명" isRequired>
-                <Controller render={({ field }) => <Input name="title" value={field.value} placeholder="일정명을 입력해주세요." className="w-[520px]" />} name={'title'} control={control} />
+                <Controller
+                    render={({ field }) => (
+                        <Input
+                            name="title"
+                            value={field.value}
+                            placeholder="일정명을 입력해주세요."
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'title'}
+                    control={control}
+                />
             </FormField>
 
             <FormField label={CLASSIFICATION.title} isRequired>
                 <Controller
-                    render={({ field }) => <RadioBox datas={CLASSIFICATION.data} name="classification" onChange={(e) => field.onChange(e.target.value)} checkedValue={field.value} />}
+                    render={({ field }) => (
+                        <RadioBox
+                            datas={CLASSIFICATION.data}
+                            name="classification"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                            checkedValue={field.value}
+                        />
+                    )}
                     name={'classification'}
                     control={control}
                 />
@@ -253,8 +360,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                                     defaultValue={field.value}
                                     width="w-[340px]"
                                     onChange={(value) => {
-                                        console.log('value: ', value);
-                                        field.onChange(value);
+                                        field.onChange(dayjs(value).format('YYYY-MM-DD'));
                                     }}
                                 />
                             )}
@@ -308,8 +414,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                                     defaultValue={field.value}
                                     width="w-[340px]"
                                     onChange={(value) => {
-                                        console.log('value: ', value);
-                                        field.onChange(value);
+                                        field.onChange(dayjs(value).format('YYYY-MM-DD'));
                                     }}
                                 />
                             )}
@@ -359,15 +464,57 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
             </FormField>
 
             <FormField label="회의장소">
-                <Controller render={({ field }) => <Input name="place" value={field.value} placeholder="회의장소를 입력해주세요." className="w-[520px]" />} name={'place'} control={control} />
+                <Controller
+                    render={({ field }) => (
+                        <Input
+                            name="place"
+                            value={field.value}
+                            placeholder="회의장소를 입력해주세요."
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'place'}
+                    control={control}
+                />
             </FormField>
 
             <FormField label="3GPP Meeting URL">
-                <Controller render={({ field }) => <Input name="url" value={field.value} placeholder="URL을 입력해주세요." className="w-[520px]" />} name={'url'} control={control} />
+                <Controller
+                    render={({ field }) => (
+                        <Input
+                            name="url"
+                            value={field.value}
+                            placeholder="URL을 입력해주세요."
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'url'}
+                    control={control}
+                />
             </FormField>
 
             <FormField label="회의 내용/설명">
-                <Controller render={({ field }) => <Textarea name="content" value={field.value} placeholder="웹 에디터 영역" className="w-[520px]" />} name={'content'} control={control} />
+                <Controller
+                    render={({ field }) => (
+                        <Textarea
+                            name="content"
+                            value={field.value}
+                            placeholder="웹 에디터 영역"
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'content'}
+                    control={control}
+                />
             </FormField>
 
             {isUpdate && (
@@ -381,7 +528,13 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                     </FormField>
                 </>
             )}
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                      //@ts-ignore
+                      onDelete: handleDelete,
+                      state: state,
+                  })
+                : children}
         </form>
     );
 };

@@ -40,7 +40,7 @@ const BottomSection = ({ state, onDelete }: Props) => {
                             type={'primary'}
                             key="submit"
                             htmlType={'submit'}
-                            form="contents-form" // TODO : 이게 핵심입니다
+                            form="contents-form" // Form 에서의 form id
                             className="ant-btn ant-btn-primary"
                             onClick={() => setIsModalOpen(false)}
                         >
