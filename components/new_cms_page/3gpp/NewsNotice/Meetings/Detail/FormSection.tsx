@@ -266,7 +266,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                         <Select
                             {...field}
                             className={'h-[44px] w-[200px]'}
-                            placeholder={'선택'}
+                            placeholder={'취소를 원하는 경우 선택'}
                             options={MEETING_STATE.data.map((item) => ({
                                 label: item,
                                 value: item,
@@ -505,7 +505,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                         <Textarea
                             name="content"
                             value={field.value}
-                            placeholder="웹 에디터 영역"
+                            placeholder="회의 내용/설명을 입력해주세요."
                             className="w-[520px]"
                             onChange={(e) => {
                                 field.onChange(e.target.value);
