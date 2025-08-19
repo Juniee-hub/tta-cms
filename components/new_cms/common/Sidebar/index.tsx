@@ -105,6 +105,11 @@ const menuData: MenuItem[] = [
         label: '메일 발송',
         href: ISO.MAIL_SENDER.SENT_HISTORY,
     },
+    {
+        id: '20',
+        label: '개인정보조회 이력',
+        href: ISO.PRIVACY_HISTORY,
+    },
 ];
 
 const Sidebar = () => {

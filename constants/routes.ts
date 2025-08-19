@@ -205,4 +205,5 @@ export const ISO = {
         TEMPLATE_MANAGEMENT: `${BASE_PATH.ISO}/mail-sender/template-management`,
         TEMPLATE_MANAGEMENT_CREATE: `${BASE_PATH.ISO}/mail-sender/template-management/create`,
     },
+    PRIVACY_HISTORY: `${BASE_PATH.ISO}/privacy-history`,
 };
