@@ -199,4 +199,9 @@ export const ISO = {
         CODE_DETAIL: `${BASE_PATH.ISO}/code-management/code-detail`,
         CODE_DETAIL_CREATE: `${BASE_PATH.ISO}/code-management/code-detail/create`,
     },
+    MAIL_SENDER: {
+        SEND: `${BASE_PATH.ISO}/mail-sender/send`,
+        SENT_HISTORY: `${BASE_PATH.ISO}/mail-sender/sent-history`,
+        TEMPLATE_MANAGEMENT: `${BASE_PATH.ISO}/mail-sender/template-management`,
+    },
 };

@@ -100,6 +100,11 @@ const menuData: MenuItem[] = [
         label: '코드 관리',
         href: ISO.CODE_MANAGEMENT.CODE_GROUP,
     },
+    {
+        id: '19',
+        label: '메일 발송',
+        href: ISO.MAIL_SENDER.SENT_HISTORY,
+    },
 ];
 
 const Sidebar = () => {
