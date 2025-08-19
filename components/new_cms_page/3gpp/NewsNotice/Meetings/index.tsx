@@ -32,21 +32,23 @@ export interface SearchType {
     isHost: string;
     searchValue: string;
 }
-enum MeetingType {
-    FACE = 'Face to Face',
+enum Classification {
+    FACE = 'Face To Face',
     ONLINE = 'Online',
 }
+
 enum MeetingState {
     SCHEDULED = '예정',
     IN_PROGRESS = '진행',
     COMPLETED = '종료',
     CANCELED = '취소',
 }
+
 export type SearchCondition = {
     mfType: 'M' | 'F';
     state: MeetingState;
     groupSeq: number;
-    type: MeetingType;
+    type: Classification;
     isHostedByTta: 'Y' | 'N';
     title: string;
     keyword: string;
@@ -85,7 +87,6 @@ const Meetings = () => {
                     mfType: 'M',
                 },
             });
-            console.log('response.data.data.scheduleList: ', response.data.data.scheduleList);
             return response.data.data.scheduleList;
         },
     });
