@@ -49,7 +49,7 @@ const TechField = () => {
                     ...area,
                     id: area.rowNum,
                     category: area.category,
-                    content: area.contents,
+                    content: <div dangerouslySetInnerHTML={{ __html: area.contents }} />,
                     file: area.forumAreaThumbImageNm,
                     color: area.color,
                     active: area.activeYn === 'Y' ? '활성' : '비활성',

@@ -70,7 +70,7 @@ const BottomSection = ({ state, onDelete }: Props) => {
                             type={'primary'}
                             key="submit"
                             htmlType={'submit'}
-                            form="release-form" // 이게 핵심입니다
+                            form="techfield-form" // 이게 핵심입니다
                             className="ant-btn ant-btn-primary"
                             onClick={() => setIsModalOpen(false)}
                         >
