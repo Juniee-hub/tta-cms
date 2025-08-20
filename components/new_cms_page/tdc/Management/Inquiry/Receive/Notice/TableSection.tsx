@@ -4,7 +4,7 @@ import { TDC } from '@/constants/routes';
 
 const baseMockData = {
     id: '00',
-    certifiedTitle: '제목',
+    certifiedTitle: '제목 (비밀글)',
     writer: '작성자명',
     registerDate: '2025-03-25',
 };

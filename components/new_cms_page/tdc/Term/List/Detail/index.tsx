@@ -1,11 +1,10 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import FormSection from './FormSection';
 
 const TermListDetail = () => {
-    const searchParams = useSearchParams();
     const pathname = usePathname();
     const createState = pathname?.split('/').pop() === 'create' ? 'create' : 'update';
 

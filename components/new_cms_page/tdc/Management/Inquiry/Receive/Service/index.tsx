@@ -7,6 +7,7 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { TDC } from '@/constants/routes';
+import TabSection from '../TabSection';
 
 export interface SearchType {
     type: string;
@@ -40,7 +41,8 @@ const InquiryService = () => {
 
     return (
         <>
-            <Title>문의 관리</Title>
+            <Title>수신</Title>
+            <TabSection currentTap="서비스 사용법 문의" />
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
@@ -48,4 +50,4 @@ const InquiryService = () => {
     );
 };
 
-export default InquiryService; 
+export default InquiryService;

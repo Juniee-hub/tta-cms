@@ -8,7 +8,7 @@ const baseMockData = {
     state: '',
     name: '이름',
     user_id: '아이디',
-    register_date: '신청일',
+    register_date: 'YYYY-MM-DD',
 };
 
 const states = ['대기', '승인', '반려', '대기', '승인', '반려', '대기', ' 승인', '반려', '대기'];
@@ -21,7 +21,7 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 
 const columns = [
     { key: 'id', label: 'No', width: 'w-[120px]' },
-    { key: 'state', label: '신청상태', width: 'flex-[1_0_0]' },
+    { key: 'state', label: '신청 상태', width: 'flex-[1_0_0]' },
     { key: 'name', label: '이름', width: 'flex-[1_0_0]' },
     { key: 'user_id', label: '아이디', width: 'flex-[1_0_0]' },
     { key: 'register_date', label: '신청일', width: 'flex-[1_0_0]' },
