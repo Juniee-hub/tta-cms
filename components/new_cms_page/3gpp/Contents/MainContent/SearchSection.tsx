@@ -9,12 +9,7 @@ import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
-    // searchState: SearchType;
-    // onSearchChange: (key: keyof SearchType, value: string) => void;
-    // onStartDateChange: (value: Date) => void;
-    // onEndDateChange: (value: Date) => void;
     onSubmit: (data: FormData) => Promise<void>;
-
     [key: string]: any;
 }
 
