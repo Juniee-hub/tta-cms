@@ -1,6 +1,10 @@
-import { SearchType } from '.';
-import Input from '@/components/ui/new-cms/Input';
+'use client';
+
 import Button from '@/components/ui/new-cms/Button';
+import Input from '@/components/ui/new-cms/Input';
+
+import { SearchType } from '.';
+import { useEffect } from 'react';
 
 interface Props {
     searchState: SearchType;
@@ -9,6 +13,19 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+    useEffect(() => {
+        const handleKeyPress = (e: KeyboardEvent) => {
+            if (e.key === 'Enter') {
+                onSubmit();
+            }
+        };
+
+        document.addEventListener('keypress', handleKeyPress);
+        return () => {
+            document.removeEventListener('keypress', handleKeyPress);
+        };
+    }, [onSubmit]);
+
     return (
         <section className="mt-5 flex w-full items-center justify-start gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <h3 className="text-[15px] font-bold">검색</h3>
