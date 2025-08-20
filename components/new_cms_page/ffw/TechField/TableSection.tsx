@@ -1,6 +1,6 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { FFW } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 
 const baseMockData = {
     id: '00',
@@ -33,9 +33,11 @@ interface Props {
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
     totalCount: number;
+    apiData: any[];
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, apiData = mockData }: Props) => {
+    const path = usePathname();
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -54,14 +56,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {apiData.map((data) => (
                         <TableRowCell
                             key={data.id}
                             data={data}
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            redirectUrl={`${FFW.TECH_FIELD.DEFAULT}/${data.id}`}
+                            redirectUrl={`${path}/${data.forumAreaNo}`}
                         />
                     ))}
                 </tbody>
