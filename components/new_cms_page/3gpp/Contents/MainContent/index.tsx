@@ -16,8 +16,8 @@ export type FormData = {
     category: number;
     contentsType: string;
     // state: string;
-    startDate: Date | null;
-    endDate: Date | null;
+    startDate: string | null;
+    endDate: string | null;
     searchValue: string;
 };
 
