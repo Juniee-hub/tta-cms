@@ -248,11 +248,7 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
                             name={'keyword'}
                             control={control}
                         />
-                        <button
-                            className="flex w-1/6 items-center justify-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white"
-                            //@ts-ignore
-                            onSubmit={onSubmit}
-                        >
+                        <button type={'submit'} className="flex w-1/6 items-center justify-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white">
                             검색
                         </button>
                     </div>
