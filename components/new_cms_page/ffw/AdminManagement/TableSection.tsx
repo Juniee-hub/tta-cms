@@ -85,9 +85,10 @@ interface Props {
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
     totalCount: number;
+    listData: any[];
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -106,7 +107,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData.map((data) => (
                         <TableRowCell
                             key={data.id}
                             data={data}
