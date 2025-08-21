@@ -35,12 +35,34 @@ const FormSection = ({ children }: Props) => {
             forumName: '',
         },
     });
+    const dataFetchEnable = !!organizationId && !isNaN(Number(organizationId));
 
     const onSubmit: SubmitHandler<FormValues> = async (values) => {
-        console.log(values);
+        const submitData = { ...values, ...(organizationId && { orgId: organizationId }) };
+
+        messageApi.open({ type: 'loading', content: '처리중입니다...', duration: 0, key: 'tech-msg' });
+
+        try {
+            await axios.post(`${process.env.NEXT_PUBLIC_PORTAL_API_URL}/organizations/${dataFetchEnable ? 'update-org' : 'create-org'}`, submitData);
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'tech-msg',
+                duration: 1,
+                onClose: () => {
+                    // @ts-ignore
+                    queryClient.invalidateQueries(['organization']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({ type: 'error', content: '에러가 발생했습니다. 다시 시도해주세요.', key: 'tech-msg' });
+            throw error;
+        }
     };
 
-    const dataFetchEnable = !!organizationId && !isNaN(Number(organizationId));
     const { data: rawData, isLoading } = useQuery({
         queryKey: ['organization', 'detail', organizationId],
         queryFn: async () => {
@@ -64,7 +86,7 @@ const FormSection = ({ children }: Props) => {
 
         try {
             messageApi.open({ type: 'loading', content: '삭제중입니다...', duration: 0, key: 'msg' });
-            await axios.post(`${process.env.NEXT_PUBLIC_PORTAL_API_URL}/areas/delete-area/${organizationId}`);
+            await axios.post(`${process.env.NEXT_PUBLIC_PORTAL_API_URL}/organizations/delete-org/${organizationId}`);
 
             messageApi.open({
                 type: 'success',
@@ -85,6 +107,7 @@ const FormSection = ({ children }: Props) => {
 
     return (
         <form id={'organization-form'} className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+            {contextHolder}
             <FormField label="기구명" isRequired>
                 <Controller name={'forumName'} control={control} render={({ field }) => <Input {...field} placeholder="기구명을 입력하세요." />} />
             </FormField>
