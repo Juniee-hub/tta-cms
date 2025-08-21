@@ -12,7 +12,7 @@ import { Select } from 'antd';
 import dayjs from 'dayjs';
 
 interface Props {
-    onSubmit: (data: any) => Promise<void>;
+    onSubmit: (data: SearchCondition) => Promise<void>;
     [key: string]: any;
 }
 
@@ -39,7 +39,7 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
     const meetingStates = [
         { label: '전체', value: '' },
         { label: '예정', value: '예정' },
-        { label: '진행', value: '진행' },
+        { label: '진행중', value: '진행중' },
         { label: '종료', value: '종료' },
         { label: '취소', value: '취소' },
     ];
@@ -81,6 +81,7 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
     // const watchedStartDate = watch('startDate');
     // const watchedEndDate = watch('endDate');
 
+    // @ts-ignore
     return (
         <form id={'meeting-search-form'} onSubmit={handleSubmit(onSubmit)}>
             <section className="mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
@@ -247,7 +248,11 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
                             name={'keyword'}
                             control={control}
                         />
-                        <button className="flex w-1/6 items-center justify-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
+                        <button
+                            className="flex w-1/6 items-center justify-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white"
+                            //@ts-ignore
+                            onSubmit={onSubmit}
+                        >
                             검색
                         </button>
                     </div>

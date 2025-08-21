@@ -64,7 +64,18 @@ const Meetings = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['schedules', currentPage, submittedCondition.current],
+        queryKey: [
+            'schedules',
+            currentPage,
+            // useRef 객체 대신, 그 안의 값들을 직접 분해해서 사용 -> submittedCondition.current 를 그대로 넣으면 순환참조 문제 발생했었음
+            submittedCondition.current.state,
+            submittedCondition.current.groupSeq,
+            submittedCondition.current.type,
+            submittedCondition.current.isHostedByTta,
+            submittedCondition.current.keyword,
+            submittedCondition.current.startDate,
+            submittedCondition.current.endDate,
+        ],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules`;
             const response = await axios.get(apiUrl, {
@@ -111,7 +122,7 @@ const Meetings = () => {
     };
 
     const onSubmit = async (data: SearchCondition) => {
-        console.log('data: ', data);
+        // console.log('버튼 클릭으로 넘어온 data: ', data);
         const formattedData = {
             ...data,
             startDate: data.startDate ? dayjs(data.startDate).format('YYYY-MM-DD') : null,
@@ -119,7 +130,7 @@ const Meetings = () => {
         };
         // @ts-ignore
         submittedCondition.current = { ...formattedData };
-        console.log('submittedCondition.current :', submittedCondition.current);
+        // console.log('submittedCondition.current :', submittedCondition.current);
         await refetch();
     };
 
