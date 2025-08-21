@@ -6,8 +6,8 @@ import TabSection from './TabSection';
 import { TapType } from '..';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import FormField from '@/components/new_cms/common/form/FormField';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import BottomSection from './BottomSection';
+import { FormField as ExistingFormField } from '@/components/common/form/FormField';
 
 const mockData = {
     secretary: {
@@ -61,7 +61,9 @@ const columns = {
 
 const OutlineDetail = () => {
     const [currentTap, setCurrentTap] = useState<TapType>('JTC1');
-    const [content, setContent] = useState<string>('');
+    const editFormData = {
+        content: '',
+    };
 
     const ExtraInfoSection = ({ type, title }: { type: string; title: string }) => {
         return (
@@ -118,7 +120,20 @@ const OutlineDetail = () => {
 
             <section>
                 <SubTitle>개요내용</SubTitle>
-                <Textarea name="content" placeholder="웹 에디터 영역" className="my-[10px] h-[708px]" value={content} onChange={(e) => setContent(e.target.value)} />
+                <ExistingFormField.WebEditor
+                    label=""
+                    site="newCms"
+                    minWidth=""
+                    value={editFormData.content || ''}
+                    editorConfig={{
+                        id: 'OutlineDetailContent',
+                        initData: editFormData.content || '',
+                    }}
+                    newCmsConfig={{
+                        Height: '700px',
+                    }}
+                    className="mt-5 w-full"
+                />
             </section>
 
             <ExtraInfoSection type="secretary" title="간사" />

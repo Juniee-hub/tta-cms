@@ -6,20 +6,22 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import BottomSection from './BottomSection';
 import RadioBox from '@/components/new_cms/common/RadioBox';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
+import { FormField as ExistingFormField } from '@/components/common/form/FormField';
 
 const NotificationNoticeDetail = () => {
     const pathname = usePathname();
     const isCreate = pathname?.split('/').pop() === 'create';
-
+    const visibleRadioItems = ['표출', '미표출'];
+    const topFixedRadioItems = ['고정', '미고정'];
+    const editFormData = {
+        content: '',
+    };
     const [radioItems, setRadioItems] = useState({
         visible: '',
         topFixed: '',
     });
-    const visibleRadioItems = ['표출', '미표출'];
-    const topFixedRadioItems = ['고정', '미고정'];
 
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -44,7 +46,20 @@ const NotificationNoticeDetail = () => {
                     <RadioBox name="topFixed" datas={topFixedRadioItems} checkedValue={radioItems.topFixed} onChange={(e) => setRadioItems({ ...radioItems, topFixed: e.target.value })} />
                 </FormField>
                 <FormField label="내용" isRequired>
-                    <Textarea name="content" placeholder="웹 에디터 적용구역" height="h-[200px]" />
+                    <ExistingFormField.WebEditor
+                        label=""
+                        site="newCms"
+                        minWidth=""
+                        value={editFormData.content || ''}
+                        editorConfig={{
+                            id: 'NotificationNoticeDetailContent',
+                            initData: editFormData.content || '',
+                        }}
+                        newCmsConfig={{
+                            Height: '250px',
+                        }}
+                        className="w-full"
+                    />
                 </FormField>
                 <FormField label="첨부파일">
                     <FilePicker name="file" />

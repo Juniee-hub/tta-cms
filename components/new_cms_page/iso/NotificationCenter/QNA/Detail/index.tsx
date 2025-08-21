@@ -6,11 +6,14 @@ import BottomSection from './BottomSection';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
+import { FormField as ExistingFormField } from '@/components/common/form/FormField';
 
 const NotificationQNADetail = () => {
     const pathname = usePathname();
     const isCreate = pathname?.split('/').pop() === 'create';
-
+    const editFormData = {
+        content: '',
+    };
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -34,7 +37,20 @@ const NotificationQNADetail = () => {
                     <h3 className="h-[130px]">사용자 질문 내용</h3>
                 </FormField>
                 <FormField label="답변" isRequired>
-                    <Textarea name="answer" placeholder="웹 에디터 적용구역" height="h-[180px]" />
+                    <ExistingFormField.WebEditor
+                        label=""
+                        site="newCms"
+                        minWidth=""
+                        value={editFormData.content || ''}
+                        editorConfig={{
+                            id: 'NotificationQNADetailContent',
+                            initData: editFormData.content || '',
+                        }}
+                        newCmsConfig={{
+                            Height: '250px',
+                        }}
+                        className="w-full"
+                    />
                 </FormField>
                 <FormField label="첨부파일">
                     <FilePicker name="file" />

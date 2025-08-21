@@ -66,6 +66,10 @@ interface WebEditorFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
     site?: string;
     setValue?: UseFormSetValue<any>;
     readOnly?: boolean;
+    newCmsConfig?: {
+        Height: string;
+        Width?: string;
+    };
 }
 
 interface SelectFieldProps extends BaseFieldProps {
@@ -274,9 +278,14 @@ export const FormField = {
         );
     },
 
-    WebEditor: ({ label, error, className = '', setValue, required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', readOnly = false, ...props }: WebEditorFieldProps) => {
+    WebEditor: ({ label, error, className = '', setValue, required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', readOnly = false, newCmsConfig, ...props }: WebEditorFieldProps) => {
         const config =
-            site == 'portal'
+            site === 'newCms'
+                ? {
+                      Height: newCmsConfig?.Height || '100%',
+                      Width: newCmsConfig?.Width || '100%',
+                  }
+                : site == 'portal'
                 ? {
                       HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
                       ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
@@ -337,12 +346,8 @@ export const FormField = {
                             {required && <RequiredMark />}
                         </label>
                         <div className="flex grow flex-col">
-                            <div className='flex gap-2 mb-2'>
-                                <button 
-                                    type="button" 
-                                    className="btn btn-info shrink-0 rounded-md"
-                                    onClick={handleOpenPreview}
-                                >
+                            <div className="mb-2 flex gap-2">
+                                <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleOpenPreview}>
                                     미리보기
                                 </button>
                             </div>
@@ -370,13 +375,7 @@ export const FormField = {
                     </div>
                 )}
 
-                {showPreview && (
-                    <PreviewModal
-                        isOpen={showPreview}
-                        onClose={() => setShowPreview(false)}
-                        content={previewContent}
-                    />
-                )}
+                {showPreview && <PreviewModal isOpen={showPreview} onClose={() => setShowPreview(false)} content={previewContent} />}
             </>
         );
     },
@@ -733,10 +732,7 @@ export const FormField = {
         readOnly?: boolean;
     }) => {
         const currentYear = new Date().getFullYear();
-        const years = Array.from(
-            { length: (maxYear || currentYear) - (minYear || currentYear - 100) + 1 },
-            (_, i) => (minYear || currentYear - 100) + i
-        ).reverse();
+        const years = Array.from({ length: (maxYear || currentYear) - (minYear || currentYear - 100) + 1 }, (_, i) => (minYear || currentYear - 100) + i).reverse();
 
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
@@ -880,12 +876,13 @@ export const FormField = {
                                     <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                         {/* {getFileIcon(file.fileName || file.name || file.imageName)} */}
                                         <IconSelector filename={file.fileName || file.name || file.imageName} className="!mx-auto" height={16} width={16} />
-                                        {_type&& (file.fileId || file.imageApi || file.mgnFileId) ? (
+                                        {_type && (file.fileId || file.imageApi || file.mgnFileId) ? (
                                             <PDFViewerCommon fileName={file.fileName || file.name || file.imageName} fileId={file.fileId || file.imageApi || file.mgnFileId} type={_type} />
                                         ) : (
                                             <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
                                                 {file.fileName || file.name || file.imageName}
-                                        </span>)}
+                                            </span>
+                                        )}
                                         {!readOnly &&
                                             ((file.fileId || file.imageApi || file.mgnFileId) && handleSetFileDeleteIds ? (
                                                 <button

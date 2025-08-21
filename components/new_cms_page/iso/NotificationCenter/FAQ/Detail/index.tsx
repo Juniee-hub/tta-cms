@@ -7,11 +7,14 @@ import BottomSection from './BottomSection';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
+import { FormField as ExistingFormField } from '@/components/common/form/FormField';
 
 const NotificationFAQDetail = () => {
     const pathname = usePathname();
     const isCreate = pathname?.split('/').pop() === 'create';
-
+    const editFormData = {
+        content: '',
+    };
     const [radioItems, setRadioItems] = useState({
         visible: '',
         topFixed: '',
@@ -40,7 +43,20 @@ const NotificationFAQDetail = () => {
                     <Textarea name="question" placeholder="질문 입력란입니다." />
                 </FormField>
                 <FormField label="내용" isRequired>
-                    <Textarea name="content" placeholder="웹 에디터 적용구역" height="h-[200px]" />
+                    <ExistingFormField.WebEditor
+                        label=""
+                        site="newCms"
+                        minWidth=""
+                        value={editFormData.content || ''}
+                        editorConfig={{
+                            id: 'NotificationFAQDetailContent',
+                            initData: editFormData.content || '',
+                        }}
+                        newCmsConfig={{
+                            Height: '250px',
+                        }}
+                        className="w-full"
+                    />
                 </FormField>
             </form>
 
