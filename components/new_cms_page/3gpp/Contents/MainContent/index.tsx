@@ -12,18 +12,12 @@ import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
 import { ceil } from 'lodash';
 
-export interface SearchType {
-    category: string;
-    distinction: string;
-    searchValue: string;
-}
-
 export type FormData = {
     category: number;
     contentsType: string;
     // state: string;
-    startDate: Date | null;
-    endDate: Date | null;
+    startDate: string | null;
+    endDate: string | null;
     searchValue: string;
 };
 
@@ -47,7 +41,7 @@ const MainContent = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['main-contents', currentPage, submittedCondition.current], // TODO : 검색 조건 추가
+        queryKey: ['main-contents', currentPage, submittedCondition.current],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/main-contents`;
             const response = await axios.get(apiUrl, {
@@ -56,10 +50,10 @@ const MainContent = () => {
                     size: pageSize,
                     //search condition
                     ...(submittedCondition.current.category && { category: submittedCondition.current.category }),
-                    ...(submittedCondition.current.contentsType && { contentsType: submittedCondition.current.contentsType }), // TODO : 대문자 로 넘어가는지 확인
+                    ...(submittedCondition.current.contentsType && { contentsType: submittedCondition.current.contentsType }),
                     // ...(submittedCondition.current.state && { state: submittedCondition.current.state } ),
-                    ...(submittedCondition.current.startDate && { startDate: submittedCondition.current.startDate }), // TODO : 날짜 양식 확인
-                    ...(submittedCondition.current.endDate && { endDate: submittedCondition.current.endDate }), // TODO : 날짜 양식 확인
+                    ...(submittedCondition.current.startDate && { startDate: submittedCondition.current.startDate }),
+                    ...(submittedCondition.current.endDate && { endDate: submittedCondition.current.endDate }),
                     ...(submittedCondition.current.searchValue && { keyword: submittedCondition.current.searchValue }),
                 },
             });

@@ -26,7 +26,7 @@ enum ERROR_MESSAGE {
 }
 const MEETING_STATE = {
     title: '일정 상태',
-    data: ['예정', '진행', '종료', '취소'],
+    data: ['예정', '진행중', '종료', '취소'],
 };
 
 const CLASSIFICATION = {

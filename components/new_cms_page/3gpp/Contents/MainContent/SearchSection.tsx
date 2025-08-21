@@ -7,14 +7,11 @@ import { Select } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
+import dayjs from 'dayjs';
+import React from 'react';
 
 interface Props {
-    // searchState: SearchType;
-    // onSearchChange: (key: keyof SearchType, value: string) => void;
-    // onStartDateChange: (value: Date) => void;
-    // onEndDateChange: (value: Date) => void;
     onSubmit: (data: FormData) => Promise<void>;
-
     [key: string]: any;
 }
 
@@ -24,12 +21,14 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
         control,
         formState: { errors },
         reset,
+        getValues,
+        trigger,
     } = useForm<FormData>({
         defaultValues: {
             category,
             contentsType,
-            startDate: startDate ? new Date(startDate) : null,
-            endDate: endDate ? new Date(endDate) : null,
+            startDate,
+            endDate,
             searchValue,
         },
         mode: 'onChange',
@@ -45,12 +44,19 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
         },
     });
 
-    const categoryDropdown = categoryApiResponse?.map((item) => ({
-        value: item.categorySeq,
-        label: item.categoryNm,
-    }));
+    const trimmedCategoryDropdown =
+        categoryApiResponse?.map((item) => ({
+            value: item.categorySeq,
+            label: item.categoryNm,
+        })) || [];
+
+    const categoryDropdown = [{ label: '전체', value: '' }, ...trimmedCategoryDropdown];
 
     const contentsTypeDropdown = [
+        {
+            label: '전체',
+            value: '',
+        },
         {
             label: 'File',
             value: 'FILE',
@@ -79,7 +85,7 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
-            <section className="mt-5 flex w-full items-center justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
+            <section className="mt-5 flex w-full items-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
                 <div className="flex h-11 items-center gap-[10px]">
                     <h3 className="text-[15px] font-bold">분류</h3>
                     <Controller
@@ -115,14 +121,39 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
                             />
                         )}
                     />
-                    <h3 className="text-[15px] font-bold">기간</h3>
+                    <h3 className="text-[15px] font-bold">등록일</h3>
                     <Controller
                         name={'startDate'}
                         control={control}
                         render={
                             // @ts-ignore
-                            ({ field }) => <InputCalendar name="startDate" width="w-[200px]" defaultValue={field.value} onChange={field.onChange} />
+                            ({ field }) => (
+                                <InputCalendar
+                                    name="startDate"
+                                    width="w-[200px]"
+                                    defaultValue={field.value || ''}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사
+                                        trigger('startDate');
+                                        trigger('endDate');
+                                    }}
+                                />
+                            )
                         }
+                        rules={{
+                            validate: (value) => {
+                                const endDateValue = getValues('endDate');
+                                if ((!value || !endDateValue) && (value || endDateValue)) {
+                                    return '시작일시와 종료일시를 모두 입력해야 합니다.';
+                                }
+                                if (value && endDateValue) {
+                                    const isValid = dayjs(value).isBefore(dayjs(endDateValue)) || dayjs(value).isSame(dayjs(endDateValue), 'day');
+                                    return isValid || '시작일시는 종료일시보다 빠르거나 같아야 합니다.';
+                                }
+                                return true;
+                            },
+                        }}
                     />
                     ~
                     <Controller
@@ -130,59 +161,57 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
                         control={control}
                         render={
                             // @ts-ignore
-                            ({ field }) => <InputCalendar name="endDate" width="w-[200px]" defaultValue={field.value} onChange={field.onChange} />
+                            ({ field }) => (
+                                <InputCalendar
+                                    name="endDate"
+                                    width="w-[200px]"
+                                    defaultValue={field.value || ''}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사
+                                        trigger('startDate');
+                                        trigger('endDate');
+                                    }}
+                                />
+                            )
                         }
+                        rules={{
+                            validate: (value) => {
+                                const startDateValue = getValues('startDate');
+                                if ((!value || !startDateValue) && (value || startDateValue)) {
+                                    return '시작일시와 종료일시를 모두 입력해야 합니다.';
+                                }
+                                if (value && startDateValue) {
+                                    const isValid = dayjs(value).isAfter(dayjs(startDateValue)) || dayjs(value).isSame(dayjs(startDateValue), 'day');
+                                    return isValid || '종료일시는 시작일시보다 빠르거나 같아야 합니다.';
+                                }
+                                return true;
+                            },
+                        }}
                     />
-                    <Controller
-                        name={'searchValue'}
-                        control={control}
-                        render={({ field }) => (
-                            <input
-                                type="text"
-                                placeholder="검색어를 입력하세요."
-                                className="flex w-[345px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
-                                {...field}
-                            />
-                        )}
-                    />
-                    <button type="submit" className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white">
-                        검색
-                    </button>
-                    {/*    <Dropdown*/}
-                    {/*        label={labelHandler('선택', searchState.category)}*/}
-                    {/*        items={CONTENT.CATEGORY}*/}
-                    {/*        currentValue={searchState.category}*/}
-                    {/*        onChangeValue={(value) => onSearchChange('category', value)}*/}
-                    {/*        width="w-[200px]"*/}
-                    {/*    />*/}
-                    {/*    <div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />*/}
-                    {/*    <h3 className="text-[15px] font-bold">구분</h3>*/}
-                    {/*    <Dropdown*/}
-                    {/*        label={labelHandler('선택', searchState.distinction)}*/}
-                    {/*        items={CONTENT.DISTINCTION}*/}
-                    {/*        currentValue={searchState.distinction}*/}
-                    {/*        onChangeValue={(value) => onSearchChange('distinction', value)}*/}
-                    {/*        width="w-[200px]"*/}
-                    {/*    />*/}
-                    {/*</div>*/}
-                    {/*<div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />*/}
-                    {/*<div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">*/}
-                    {/*    <h3 className="text-[15px] font-bold">기간</h3>*/}
-                    {/*    <InputCalendar name="startDate" width="w-[200px]" onChange={(value) => onStartDateChange(value)} />*/}
-                    {/*    ~*/}
-                    {/*    <InputCalendar name="endDate" width="w-[200px]" onChange={(value) => onEndDateChange(value)} />*/}
-                    {/*    <div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />*/}
-                    {/*    <input*/}
-                    {/*        type="text"*/}
-                    {/*        placeholder="검색어를 입력하세요."*/}
-                    {/*        className="flex flex-[1_0_0] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"*/}
-                    {/*        value={searchState.searchValue}*/}
-                    {/*        onChange={(e) => onSearchChange('searchValue', e.target.value)}*/}
-                    {/*    />*/}
-                    {/*    <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>*/}
-                    {/*        검색*/}
-                    {/*    </button>*/}
+                    {errors.startDate?.message && <span className="p-[10px] text-sm text-red-500">{errors.startDate.message}</span>}
                 </div>
+            </section>
+            <div className="flex flex-[1_0_0] bg-[#ECF2FE]">
+                <div className="mx-5 w-full border-t border-[#CDD1D0]" />
+            </div>
+            <section className="flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
+                <h3 className="text-[15px] font-bold">제목</h3>
+                <Controller
+                    name={'searchValue'}
+                    control={control}
+                    render={({ field }) => (
+                        <input
+                            type="text"
+                            placeholder="검색어를 입력하세요."
+                            className="flex w-[820px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium focus:outline-none focus:ring-0"
+                            {...field}
+                        />
+                    )}
+                />
+                <button type={'submit'} className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white">
+                    검색
+                </button>
             </section>
         </form>
     );

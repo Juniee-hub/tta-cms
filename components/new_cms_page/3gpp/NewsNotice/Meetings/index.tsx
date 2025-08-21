@@ -32,28 +32,15 @@ export interface SearchType {
     isHost: string;
     searchValue: string;
 }
-enum Classification {
-    FACE = 'Face To Face',
-    ONLINE = 'Online',
-}
-
-enum MeetingState {
-    SCHEDULED = '예정',
-    IN_PROGRESS = '진행',
-    COMPLETED = '종료',
-    CANCELED = '취소',
-}
 
 export type SearchCondition = {
-    mfType: 'M' | 'F';
-    state: MeetingState;
-    groupSeq: number;
-    type: Classification;
-    isHostedByTta: 'Y' | 'N';
-    title: string;
-    keyword: string;
-    startDate: string;
-    endDate: string;
+    state: string | null; // 예정 진행 종료 취소
+    groupSeq: number | null;
+    type: string | null; // Face To Face, Online
+    isHostedByTta: string | null; // Y / N
+    keyword: string; // search keyword
+    startDate: string | null;
+    endDate: string | null;
 };
 
 const Meetings = () => {
@@ -68,6 +55,7 @@ const Meetings = () => {
 
     const router = useRouter();
 
+    //Search Condition
     const submittedCondition = useRef<Partial<SearchCondition>>({});
 
     //Data fetching
@@ -76,7 +64,18 @@ const Meetings = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['schedules', currentPage, submittedCondition.current],
+        queryKey: [
+            'schedules',
+            currentPage,
+            // useRef 객체 대신, 그 안의 값들을 직접 분해해서 사용 -> submittedCondition.current 를 그대로 넣으면 순환참조 문제 발생했었음
+            submittedCondition.current.state,
+            submittedCondition.current.groupSeq,
+            submittedCondition.current.type,
+            submittedCondition.current.isHostedByTta,
+            submittedCondition.current.keyword,
+            submittedCondition.current.startDate,
+            submittedCondition.current.endDate,
+        ],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules`;
             const response = await axios.get(apiUrl, {
@@ -85,11 +84,19 @@ const Meetings = () => {
                     size: pageSize,
                     //search conditions
                     mfType: 'M',
+                    ...(submittedCondition.current.state && { state: submittedCondition.current.state }),
+                    ...(submittedCondition.current.groupSeq && { groupSeq: submittedCondition.current.groupSeq }),
+                    ...(submittedCondition.current.type && { type: submittedCondition.current.type }),
+                    ...(submittedCondition.current.isHostedByTta && { isHostedByTta: submittedCondition.current.isHostedByTta }),
+                    ...(submittedCondition.current.keyword && { keyword: submittedCondition.current.keyword }),
+                    ...(submittedCondition.current.startDate && { startDate: submittedCondition.current.startDate }),
+                    ...(submittedCondition.current.endDate && { endDate: submittedCondition.current.endDate }),
                 },
             });
             return response.data.data.scheduleList;
         },
     });
+
     const scheduleContent = scheduleApiResponse?.content.map((item) => ({
         id: item.rowNum,
         stdScheduleId: item.stdScheduleId,
@@ -108,32 +115,23 @@ const Meetings = () => {
         updatedDate: dayjs(item.updatedDate).format('YYYY-MM-DD HH:mm:ss'),
     }));
 
-    //OG code
-    const [searchState, setSearchState] = useState<SearchType>({
-        state: '전체',
-        workingGroup: '전체',
-        classification: '전체',
-        isHost: '전체',
-        searchValue: '',
-    });
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
     const [isCalendarView, setIsCalendarView] = useState(false);
-
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
 
     const handleCalendarView = () => {
         setIsCalendarView((prev) => !prev);
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        //console.log(searchState);
+    const onSubmit = async (data: SearchCondition) => {
+        // console.log('버튼 클릭으로 넘어온 data: ', data);
+        const formattedData = {
+            ...data,
+            startDate: data.startDate ? dayjs(data.startDate).format('YYYY-MM-DD') : null,
+            endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : null,
+        };
+        // @ts-ignore
+        submittedCondition.current = { ...formattedData };
+        // console.log('submittedCondition.current :', submittedCondition.current);
+        await refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -144,7 +142,7 @@ const Meetings = () => {
     return (
         <>
             <Title>News/Notice</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             {isCalendarView ? (
                 <>
                     <CalendarSection totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} />
@@ -152,7 +150,7 @@ const Meetings = () => {
                 </>
             ) : (
                 <>
-                    <TableSection totalCount={10} handleCalendarView={handleCalendarView} listData={scheduleContent} />
+                    <TableSection totalCount={scheduleApiResponse.totalElements} handleCalendarView={handleCalendarView} listData={scheduleContent} />
                     <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(scheduleApiResponse.totalElements / pageSize)} />
                 </>
             )}
