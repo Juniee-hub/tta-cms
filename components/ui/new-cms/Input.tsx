@@ -4,6 +4,7 @@ interface Props {
     name: string;
     placeholder?: string;
     value?: string;
+    defaultValue?: string;
     className?: string;
     disabled?: boolean;
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -11,7 +12,7 @@ interface Props {
     readOnly?: boolean;
 }
 
-const Input = ({ name, placeholder, value, className, disabled, onChange, onClick, readOnly = false }: Props) => {
+const Input = ({ name, placeholder, value, defaultValue, className, disabled, onChange, onClick, readOnly = false }: Props) => {
     return (
         <input
             type="text"
@@ -23,6 +24,7 @@ const Input = ({ name, placeholder, value, className, disabled, onChange, onClic
                 className
             )}
             value={value}
+            defaultValue={defaultValue}
             disabled={disabled}
             onChange={onChange}
             autoComplete={onClick ? 'off' : 'on'}

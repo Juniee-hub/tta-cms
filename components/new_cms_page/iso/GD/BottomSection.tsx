@@ -1,0 +1,46 @@
+'use client';
+
+import { useState } from 'react';
+import Pagination from '@/components/new_cms/common/Pagination';
+import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
+import { ISO } from '@/constants/routes';
+import { PlusIcon } from '@radix-ui/react-icons';
+import GDAuthorityReleaseModalContent from './GDAuthorityReleaseModalContent';
+
+interface Props {
+    totalCount: number;
+    currentPage: number;
+    onPageChange: (page: number) => void;
+    renderCount: number;
+    selectedRows: string[];
+}
+
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows }: Props) => {
+    const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
+
+    const handleRelease = () => {
+        if (selectedRows.length === 0) {
+            return;
+        }
+        setIsReleaseModalOpen(true);
+    };
+
+    return (
+        <section className="mt-[34px] flex items-center justify-between self-stretch">
+            <div className="w-64" />
+            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            <div className="flex w-64 gap-3">
+                <Button width="w-[120px]" variant="red" fontWeight="bold" onClick={handleRelease}>
+                    GD 해제
+                </Button>
+                <LinkButton width="w-[120px]" variant="navy" fontWeight="bold" href={`${ISO.GD}/create`} leftIcon={<PlusIcon className="size-5" />}>
+                    GD 등록
+                </LinkButton>
+            </div>
+            <GDAuthorityReleaseModalContent isOpen={isReleaseModalOpen} onClose={() => setIsReleaseModalOpen(false)} />
+        </section>
+    );
+};
+
+export default BottomSection;

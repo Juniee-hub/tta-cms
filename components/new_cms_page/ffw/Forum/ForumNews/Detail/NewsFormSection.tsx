@@ -5,8 +5,9 @@ import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import TranslateButton from '@/components/new_cms/common/TranslateButton';
+import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
-import { Select } from 'antd';
+import { Select, Upload, UploadProps } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { Control, Controller } from 'react-hook-form';
 
@@ -23,9 +24,10 @@ interface Props {
             }
         ];
     };
+    uploadProps: UploadProps;
 }
 
-export const NewsFormSection = ({ control, rawData, editorIdRef, editorSummaryRef, filterData }: Props) => {
+export const NewsFormSection = ({ control, rawData, editorIdRef, editorSummaryRef, filterData,uploadProps }: Props) => {
     const [editorLoaded, setEditorLoaded] = useState({
         summary: false,
         content: false,
@@ -192,7 +194,11 @@ export const NewsFormSection = ({ control, rawData, editorIdRef, editorSummaryRe
                     name="files"
                     control={control}
                     render={({ field }) => (
-                        <FilePicker {...field} name="files" multiple description="첨부파일은 gif, png, jpg, pdf 파일만 선택 가능합니다." accept="image/gif, image/png, image/jpeg, application/pdf" />
+                        <Upload {...uploadProps}>
+                            <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                                파일 선택
+                            </Button>
+                        </Upload>
                     )}
                 />
             </FormField>

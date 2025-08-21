@@ -12,7 +12,7 @@ interface Props {
 
 const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width, className, name }: Props) => {
     return (
-        <label className={`${width} flex cursor-pointer items-center gap-3 ${className}`}>
+        <label className={`${width} flex w-full cursor-pointer items-center gap-3 ${className}`}>
             <input
                 name={name}
                 type={type}
@@ -21,7 +21,7 @@ const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width,
                     e.stopPropagation();
                     onChange(id);
                 }}
-                className="size-5 cursor-pointer rounded-full"
+                className="relative left-1 size-5 cursor-pointer rounded-full"
             />
             <h3 className="text-[15px] font-normal text-[#131416]">{content}</h3>
         </label>

@@ -11,7 +11,7 @@ const OpenapiApplicationDetail = () => {
     //TODO: id에 따른 데이터 불러온 후 데이터 전달
     return (
         <>
-            <Title>Open API 관리</Title>
+            <Title>신청 목록</Title>
             <FormSection currentState={currentState} />
             <BottomSection currentState={currentState} />
         </>

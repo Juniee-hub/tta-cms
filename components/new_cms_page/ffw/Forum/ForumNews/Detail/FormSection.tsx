@@ -8,10 +8,11 @@ import axios from '@/lib/axios';
 import { TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 import { uniqId } from '@/lib/functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { message } from 'antd';
+import { message, Modal, Upload, UploadFile, UploadProps } from 'antd';
+import { RcFile } from 'antd/es/upload';
 import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { EventFormSection } from './EventFormSection';
 import { NewsFormSection } from './NewsFormSection';
@@ -68,6 +69,41 @@ type FilterData =
           ];
       }
     | undefined;
+
+// 서버 파일 메타 확장
+type ServerFile = UploadFile & {
+    isServer?: boolean; // 서버에 이미 존재하는 파일 여부
+    serverId?: number; // 서버 파일 PK
+};
+
+const MAX_FILE_MB = 10; // 파일 1개 최대 10MB
+const MAX_TOTAL_MB = 50; // 전체 합계 50MB
+const ACCEPT_EXTS = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg', '.gif'];
+const ACCEPT_ATTR = ACCEPT_EXTS.join(',');
+
+// MIME은 브라우저별로 비어있을 수 있으므로 보조로 사용
+const ACCEPT_MIME = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'image/png',
+    'image/jpeg',
+    'image/gif',
+];
+
+function extOf(name: string) {
+    const i = name.lastIndexOf('.');
+    return i >= 0 ? name.slice(i).toLowerCase() : '';
+}
+
+function mb(bytes?: number) {
+    return bytes ? bytes / (1024 * 1024) : 0;
+}
+
 export const FormSection = ({ children, defaultCategory, defaultLocation }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
@@ -180,8 +216,108 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
         return () => clearTimeout(timeout);
     }, [defaultCategory, setValue]);
 
+    //@Memo : 첨부파일 관련
+    // ✅ 파일 상태 (서버+로컬 혼합)
+    const [files, setFiles] = useState<ServerFile[]>([]);
+    const [preview, setPreview] = useState<{ open: boolean; url?: string; name?: string }>({
+        open: false,
+    });
+
+    // ✅ 예시: 초기 로드 시 서버 첨부 불러오기 (rawData 등에서 받아왔다고 가정)
+    useEffect(() => {
+        // 예시 데이터. 실제로는 API 호출 or props(rawData.attachments)
+        const initialFromServer = [
+            { id: 101, name: 'spec.pdf', url: '/files/101', size: 1024 * 500, contentType: 'application/pdf' },
+            { id: 102, name: 'diagram.png', url: '/files/102', size: 1024 * 1000, contentType: 'image/png' },
+        ];
+
+        const mapped: ServerFile[] = initialFromServer.map((f) => ({
+            uid: `server-${f.id}`,
+            name: f.name,
+            status: 'done',
+            url: f.url,
+            size: f.size,
+            type: f.contentType as any,
+            isServer: true,
+            serverId: f.id,
+        }));
+
+        setFiles(mapped);
+    }, []);
+
+    // ✅ 현재 총 용량
+    const totalMB = useMemo(() => mb(files.reduce((sum, f) => sum + (f.size ?? 0), 0)), [files]);
+
+    // ✅ 파일 검증
+    const validateFile = (file: RcFile, currentList: UploadFile[]): string | null => {
+        const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+        if (!ACCEPT_EXTS.includes(ext)) return `허용되지 않는 형식: ${file.name}`;
+        if (mb(file.size) > MAX_FILE_MB) return `파일 용량 초과(${MAX_FILE_MB}MB): ${file.name}`;
+        if (currentList.some((f) => f.name === file.name)) return `이미 추가된 파일: ${file.name}`;
+
+        const nextTotal = currentList.reduce((s, f) => s + (f.size ?? 0), 0) + file.size;
+        if (mb(nextTotal) > MAX_TOTAL_MB) return `총 용량 ${MAX_TOTAL_MB}MB 초과`;
+
+        return null; // 통과
+    };
+
+    // ✅ antd Upload 핸들러 (자식으로 내려줄 것)
+    const uploadProps: UploadProps = {
+        accept: ACCEPT_ATTR,
+        multiple: true,
+        fileList: files,
+        beforeUpload: (file) => {
+            const error = validateFile(file as RcFile, files);
+            if (error) {
+                messageApi.error(error); // ✅ 문자열만 전달
+                return Upload.LIST_IGNORE; // 목록 추가 자체를 막음
+            }
+            return false; // 자동 업로드 방지(목록엔 추가)
+        },
+        onChange: ({ fileList }) => setFiles(fileList),
+        // onRemove: async (file) => {
+        //     // 서버 파일이면 삭제 API 호출 (서버 메타는 any로 접근)
+        //     const f = file as any;
+        //     if (f.isServer && f.serverId) {
+        //         try {
+        //             await axios.delete(`/api/v1/attachments/${f.serverId}`);
+        //             messageApi.success('서버 첨부 삭제 완료');
+        //         } catch {
+        //             messageApi.error('서버 첨부 삭제 실패');
+        //             return false; // 제거 중단
+        //         }
+        //     }
+        //     return true; // 제거 허용
+        // },
+        onPreview: async (file) => {
+            const isImage = /\.(png|jpe?g|gif)$/i.test(file.name);
+            if (file.url) {
+                if (isImage) {
+                    Modal.info({
+                        title: file.name,
+                        content: <img alt={file.name} src={file.url} style={{ width: '100%' }} />,
+                        icon: null,
+                        width: 800,
+                    });
+                } else {
+                    window.open(file.url, '_blank', 'noopener,noreferrer');
+                }
+            } else if (file.originFileObj && isImage) {
+                const blobUrl = URL.createObjectURL(file.originFileObj);
+                Modal.info({
+                    title: file.name,
+                    content: <img alt={file.name} src={blobUrl} style={{ width: '100%' }} />,
+                    icon: null,
+                    width: 800,
+                    onOk: () => URL.revokeObjectURL(blobUrl),
+                });
+            }
+        },
+        showUploadList: { showPreviewIcon: true, showRemoveIcon: true, showDownloadIcon: false },
+    };
+
     const onSubmit = async (data: FormValues) => {
-        console.log('data:', data);
+        console.log('data:', { ...data, files });
         // 1. DEXT5Editor의 값 수동으로 가져오기
         const editorConferenceValue = (window as any).DEXT5?.getBodyValue(editorIdRefConference.current);
         const editorSummaryConferenceValue = (window as any).DEXT5?.getBodyValue(editorSummaryRefConference.current);
@@ -218,7 +354,32 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
             //@ts-ignore
             formData.append(key, submitData[key as keyof FormValues] ?? '');
         }
+        //@ts-ignore
+        formData.append('reqDTO', new Blob([JSON.stringify(submitData)], { type: 'application/json' }));
         // console.log('FormData entries:', Object.fromEntries(formData));
+
+        /*
+            let dummyLogoBlob = new Blob([], { type: 'image/png' });
+            if (logoImage) {
+                dummyLogoBlob = new Blob([logoImage], { type: 'image/png' });
+            }
+            const dummyLogoFile = new File([dummyLogoBlob], 'dummy-logo.png', { type: 'image/png' });
+            formData.append('logoImageFile', dummyLogoFile);
+        */
+        // 2) 파일들 - 서버 파라미터 이름(예: 'files')은 백엔드와 통일
+        files.forEach((f) => {
+            const fileObj = f.originFileObj as File | undefined;
+            if (fileObj) {
+                formData.append('attaFile', fileObj, fileObj.name);
+            }
+        });
+        console.log('submitData:', submitData);
+
+        // Log all FormData entries
+        //@ts-ignore
+        for (const pair of formData.entries()) {
+            console.log(`${pair[0]}: ${pair[1]}`);
+        }
 
         const apiUrl = `${process.env.NEXT_PUBLIC_PORTAL_API_URL}/newss/${dataFetchEnable ? 'update-news' : 'create-news'}`;
 
@@ -230,7 +391,15 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
                 key: 'msg',
             });
             //MEMO: 첨부파일 없으면 json 으로.
-            await axios.post(apiUrl, submitData);
+            if (files.length === 0) {
+                await axios.post(apiUrl, submitData);
+            } else {
+                await axios.post(apiUrl, formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                });
+            }
 
             messageApi.open({
                 type: 'success',
@@ -238,9 +407,10 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
                 key: 'msg',
                 duration: 1,
                 onClose: () => {
+                    setFiles((prev) => prev.filter((f) => f.isServer));
                     // @ts-ignore
                     queryClient.invalidateQueries(['forum-news']);
-                    router.back();
+                    // router.back();
                 },
             });
         } catch (error) {
@@ -363,9 +533,25 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
 
             {/* 내부 폼 섹션 */}
             {category === '행사' ? (
-                <EventFormSection control={control} rawData={rawData} editorIdRef={editorIdRefConference} editorSummaryRef={editorSummaryRefConference} filterData={filterData} />
+                <EventFormSection
+                    control={control}
+                    rawData={rawData}
+                    editorIdRef={editorIdRefConference}
+                    editorSummaryRef={editorSummaryRefConference}
+                    filterData={filterData}
+                    // ✅ 업로드 제어 prop
+                    uploadProps={uploadProps}
+                />
             ) : (
-                <NewsFormSection control={control} rawData={rawData} editorIdRef={editorIdRefNews} editorSummaryRef={editorSummaryRefNews} filterData={filterData} />
+                <NewsFormSection
+                    control={control}
+                    rawData={rawData}
+                    editorIdRef={editorIdRefNews}
+                    editorSummaryRef={editorSummaryRefNews}
+                    filterData={filterData}
+                    // ✅ 업로드 제어 prop
+                    uploadProps={uploadProps}
+                />
             )}
 
             {/* 자식에 이벤트 주입 */}

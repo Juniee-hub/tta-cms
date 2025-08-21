@@ -5,7 +5,6 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import NewCmsIconCertified from '@/components/icon/new_cms/icon-certified';
 
 interface TableRowDataType {
     id: string | number;
@@ -146,6 +145,12 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                         삭제
                     </Button>
                 );
+            case 'select':
+                return (
+                    <Button width="w-[66px]" fontWeight="bold" onClick={() => onClick?.(data.id, 'select')} className="cursor-pointer place-self-center p-0">
+                        선택
+                    </Button>
+                );
             //TODO: 저장 여부 cell 기능 추가 필요 ( 외부 onClick 주입 )
             case 'isSave':
                 return <div className="cursor-pointer text-[15px] font-semibold text-[#0B50D0] underline">{data[key]}</div>;
@@ -162,13 +167,6 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                             삭제
                         </Button>
                     </div>
-                );
-            case 'certifiedTitle':
-                return (
-                    <h3 className="flex items-center gap-2 pl-2">
-                        <NewCmsIconCertified />
-                        <span>{data[key]}</span>
-                    </h3>
                 );
             case 'action':
                 return children;

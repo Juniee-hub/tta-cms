@@ -95,7 +95,7 @@ const MemberAffiliationChange = () => {
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} onReject={handleReject} onApprove={handleApprove} />
-            {isRejectModalOpen && <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} title="반려 사유" onSave={onReject} />}
+            {isRejectModalOpen && <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} />}
         </>
     );
 };

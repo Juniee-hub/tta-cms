@@ -54,8 +54,12 @@ const EmailSendingModalContent = ({ isOpen, onClose }: Props) => {
                     <p className="place-self-center">수신인 자동 표출 (수정불가)</p>
                 </FormField>
 
+                <FormField label="문의 내용">
+                    <p className="h-40 content-center">사용자 문의 내용 (수정불가)</p>
+                </FormField>
+
                 <FormField label="내용">
-                    <TextArea name="content" />
+                    <TextArea name="content" height="h-44" placeholder="웹 에디터 영역입니다." />
                 </FormField>
 
                 <FormField label="첨부파일">
