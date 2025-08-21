@@ -1,4 +1,4 @@
-import { FFW, THREE_GPP, TDC } from '@/constants/routes';
+import { FFW, THREE_GPP, TDC, ISO } from '@/constants/routes';
 
 export const menuData = [
     {
@@ -373,7 +373,36 @@ export const menuData = [
             },
         ],
     },
-    { label: 'ISO/IEC/JTC1', href: '/error' },
+    {
+        label: 'ISO/IEC/JTC1',
+        submenu: [
+            { label: '회원 관리', href: ISO.MEMBER },
+            { label: '소속기관변경신청 관리', href: ISO.AFFILIATION_CHANGE_REQUEST },
+            { label: '전문위원회 관리', href: ISO.SPECIALIZED_COMMITTEE },
+            { label: 'GD 관리', href: ISO.GD },
+            { label: '개요 관리', href: ISO.OUTLINE },
+            { label: '전체 국내회의', href: ISO.DOMESTIC_CONFERENCE },
+            { label: '전체 국제회의', href: ISO.INTERNATIONAL_CONFERENCE },
+            { label: '국가표준관리', href: ISO.DOMESTIC_STANDARD },
+            { label: '통계 관리', href: ISO.STATISTICS },
+            { label: '사이트 관리', href: ISO.SITE_MANAGEMENT.CAROUSEL_TEXT },
+            { label: '위원회 소개 관리', href: ISO.COMMITTEE_INTRODUCTION },
+            {
+                label: '알림마당',
+                subSubmenu: [
+                    { label: '공지사항', href: ISO.NOTIFICATION_CENTER.NOTICE },
+                    { label: '보도자료/행사', href: ISO.NOTIFICATION_CENTER.PRESS_RELEASE },
+                    { label: '자료실', href: ISO.NOTIFICATION_CENTER.LIBRARY },
+                    { label: 'FAQ', href: ISO.NOTIFICATION_CENTER.FAQ },
+                    { label: 'Q&A', href: ISO.NOTIFICATION_CENTER.QNA },
+                ],
+            },
+            { label: '관리자 관리', href: ISO.ADMIN_MANAGEMENT },
+            { label: '코드 관리', href: ISO.CODE_MANAGEMENT.CODE_GROUP },
+            { label: '메일 발송', href: ISO.MAIL_SENDER.SEND },
+            { label: '개인정보조회 이력', href: ISO.PRIVACY_HISTORY },
+        ],
+    },
     { label: '국제표준전문가', href: '/error' },
     { label: '표준화위원회', href: '/error' },
 ];
