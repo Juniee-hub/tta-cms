@@ -150,7 +150,7 @@ const Meetings = () => {
                 </>
             ) : (
                 <>
-                    <TableSection totalCount={10} handleCalendarView={handleCalendarView} listData={scheduleContent} />
+                    <TableSection totalCount={scheduleApiResponse.totalElements} handleCalendarView={handleCalendarView} listData={scheduleContent} />
                     <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(scheduleApiResponse.totalElements / pageSize)} />
                 </>
             )}
