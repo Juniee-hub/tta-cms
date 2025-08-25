@@ -1,10 +1,12 @@
+'use client';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import dayjs from 'dayjs';
 import { SearchType } from '.';
 
 const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['전체 회원사', '현재 활동중인 회원사', '삭제', '탈퇴', '제명된 회원사'];
 const onMakeCountDropdonwItemsCondition2 = () => {
     let arr: string[] = [];
-    for (let i = 2008; i <= 2025; i++) {
+    for (let i = 2008; i <= dayjs().year(); i++) {
         let item = i.toString();
         arr.push(item);
     }
