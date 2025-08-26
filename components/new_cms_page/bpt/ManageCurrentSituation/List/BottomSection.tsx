@@ -1,5 +1,7 @@
-import Button from '@/components/ui/new-cms/Button';
+'use client';
 import Pagination from '@/components/new_cms/common/Pagination';
+import Button from '@/components/ui/new-cms/Button';
+import { useRouter } from 'next/navigation';
 
 interface Props {
     totalCount: number;
@@ -9,10 +11,11 @@ interface Props {
 }
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
+    const router = useRouter();
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
             <div className="flex gap-3">
-                <Button width="w-[120px]" variant="default" fontWeight="bold">
+                <Button width="w-[120px]" variant="default" fontWeight="bold" onClick={() => router.back()}>
                     목록
                 </Button>
                 <Button width="w-[120px]" className="border-none" />

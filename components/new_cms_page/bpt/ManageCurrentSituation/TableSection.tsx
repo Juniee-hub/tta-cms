@@ -10,7 +10,7 @@ import { FormValues } from '@/components/new_cms_page/bpt/ManageCurrentSituation
 import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
 import { message } from 'antd';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 
 const mockDataParticipationData = [
@@ -110,6 +110,7 @@ type Props = {
 const TableSection = ({ searchValue }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [messageApi, contextHolder] = message.useMessage();
+    const usePath = usePathname();
     const mergeRows = useCallback((mockRows: Row[], realRows: Row[] = []): Row[] => {
         // 1) 실데이터 인덱싱 (title -> (label -> value))
         const idx: Record<string, Record<string, number>> = {};
@@ -245,7 +246,7 @@ const TableSection = ({ searchValue }: Props) => {
 
     const router = useRouter();
     const onMoveList = () => {
-        router.push('/bpt/manage/current-situation/list');
+        router.push(`${usePath}/list`);
     };
     const onSaveExcel = async () => {
         try {
