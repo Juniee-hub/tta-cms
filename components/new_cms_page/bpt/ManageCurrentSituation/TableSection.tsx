@@ -6,6 +6,7 @@ import EmailModal from '@/components/new_cms/bpt/modal/EmailModal';
 import TableHeaderCell from '@/components/new_cms/bpt/table/tableA/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/bpt/table/tableA/TableRowCell';
 import TableTitle from '@/components/new_cms/bpt/table/tableA/TableTitle';
+import { FormValues } from '@/components/new_cms_page/bpt/ManageCurrentSituation/SearchSection';
 import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
 import { message } from 'antd';
@@ -102,7 +103,11 @@ const mockDataActivityStatus = [
 type RowValue = { label: string; value: number };
 type Row = { title: string; values: RowValue[] };
 
-const TableSection = () => {
+type Props = {
+    searchValue: Partial<FormValues> | null;
+};
+
+const TableSection = ({ searchValue }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [messageApi, contextHolder] = message.useMessage();
     const mergeRows = useCallback((mockRows: Row[], realRows: Row[] = []): Row[] => {
@@ -171,10 +176,18 @@ const TableSection = () => {
     }, []);
 
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['participationData'],
+        queryKey: ['participationData', { ...searchValue }],
         queryFn: async () => {
             try {
-                const { data } = await axios.get(`${process.env.NEXT_PUBLIC_BPT_API_URL}/participant/statistics`);
+                const { data } = await axios.get(`${process.env.NEXT_PUBLIC_BPT_API_URL}/participant/statistics`, {
+                    params: {
+                        ...searchValue,
+                    },
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    withCredentials: true,
+                });
                 return data.result;
             } catch (error) {
                 console.error(error);
@@ -239,6 +252,13 @@ const TableSection = () => {
             messageApi.open({ type: 'loading', content: '다운로드 중입니다...', duration: 0, key: 'msg' });
             const response = await axios.get(`${process.env.NEXT_PUBLIC_BPT_API_URL}/participant/statistics/excel`, {
                 responseType: 'blob',
+                params: {
+                    ...searchValue,
+                },
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                withCredentials: true,
             });
 
             const url = window.URL.createObjectURL(new Blob([response.data]));
