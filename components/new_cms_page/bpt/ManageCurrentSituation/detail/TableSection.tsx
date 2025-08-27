@@ -61,7 +61,8 @@ type FormValues = {
         STANDARDIZATION_TRENDS: boolean;
         PATENT_RELATED: boolean;
         LEADERSHIP_ROLE: boolean;
-        ETC: boolean;
+        ETC?: boolean;
+        OTHER: boolean;
         etcText: string;
     };
 
@@ -310,7 +311,7 @@ export default function ParticipantForm() {
             STANDARDIZATION_TRENDS: false,
             PATENT_RELATED: false,
             LEADERSHIP_ROLE: false,
-            ETC: false,
+            OTHER: false,
             etcText: rawData.joinMotivationDetail || '',
         };
 
@@ -382,9 +383,6 @@ export default function ParticipantForm() {
 
         const participationType = OPT_BIZ_STATUS.find((option) => option.label === values.businessParticipationClassification)?.value ?? '';
 
-        console.log('values.businessParticipationClassification--->', values.businessParticipationClassification);
-        console.log('participationType--->', participationType);
-
         const submitData = {
             // ...values,
             korName: values.companyNameKo,
@@ -444,8 +442,8 @@ export default function ParticipantForm() {
             numberOfShares: values.accountCount,
         };
 
-        console.log('SUBMIT:', values);
-        console.log('submitData:', submitData);
+        // console.log('SUBMIT:', values);
+        // console.log('submitData:', submitData);
 
         const formData = new FormData();
         if (values.taxBizRegFileList[0]?.originFileObj) {
@@ -507,7 +505,6 @@ export default function ParticipantForm() {
         formData.append('numberOfShares', values.accountCount);
 
         const apiUrl = `${process.env.NEXT_PUBLIC_BPT_API_URL}/participant/${participantId}`;
-        console.log('apiUrl--->', apiUrl);
 
         messageApi.open({ type: 'loading', content: '처리중입니다...', duration: 0, key: 'msg' });
 
@@ -761,7 +758,7 @@ export default function ParticipantForm() {
 
                         <div className="flex items-center gap-3">
                             <Controller
-                                name="motives.ETC"
+                                name="motives.OTHER"
                                 control={control}
                                 render={({ field }) => (
                                     <Checkbox checked={field.value} onChange={(e) => field.onChange(e.target.checked)}>
@@ -858,7 +855,7 @@ export default function ParticipantForm() {
                                         control={control}
                                         render={({ field }) => <Input placeholder="txt" className="h-[44px]" {...field} />}
                                     />
-                                    <Button onClick={() => setIsMemberModalOpen(true)} text="찾기" color="text-[#fff]" bg="bg-[#052561]" width="w-[86px] min-w-[86px]" height="h-[44px]" />
+                                    {/*<Button onClick={() => setIsMemberModalOpen(true)} text="찾기" color="text-[#fff]" bg="bg-[#052561]" width="w-[86px] min-w-[86px]" height="h-[44px]" />*/}
                                 </div>
                                 <div className="flex grow gap-2.5">
                                     <BlueLabel text="부서" />
@@ -898,7 +895,7 @@ export default function ParticipantForm() {
                                 <div className="flex grow gap-2.5">
                                     <BlueLabel text="성명" />
                                     <Controller name="liaisonPractitioner" control={control} render={({ field }) => <Input placeholder="txt" className="h-[44px]" {...field} />} />
-                                    <Button onClick={() => setIsLiaisonPractitionerModalOpen(true)} text="찾기" color="text-[#fff]" bg="bg-[#052561]" width="w-[86px] min-w-[86px]" height="h-[44px]" />
+                                    {/*<Button onClick={() => setIsLiaisonPractitionerModalOpen(true)} text="찾기" color="text-[#fff]" bg="bg-[#052561]" width="w-[86px] min-w-[86px]" height="h-[44px]" />*/}
                                 </div>
                                 <div className="flex grow gap-2.5">
                                     <BlueLabel text="부서" />
@@ -939,7 +936,7 @@ export default function ParticipantForm() {
                             <div className="flex grow gap-2.5">
                                 <BlueLabel text="성명" />
                                 <Controller name="taxName" control={control} render={({ field }) => <Input placeholder="txt" className="h-[44px]" {...field} />} />
-                                <Button text="찾기" color="text-[#fff]" bg="bg-[#052561]" width="w-[86px] min-w-[86px]" height="h-[44px]" />
+                                {/*<Button text="찾기" color="text-[#fff]" bg="bg-[#052561]" width="w-[86px] min-w-[86px]" height="h-[44px]" />*/}
                             </div>
                             <div className="flex grow gap-2.5">
                                 <BlueLabel text="사업자등록증" width="w-[126px]" />
@@ -1068,6 +1065,7 @@ export default function ParticipantForm() {
                         currentPage={historyCurrentPage}
                         onPageChange={setHistoryCurrentPage}
                         renderCount={10}
+                        participantId={participantId}
                     />
                 </Modal>
             )}
@@ -1092,7 +1090,6 @@ export default function ParticipantForm() {
             )}
             {isLiaisonPractitionerModalOpen && (
                 <Modal width="w-[1268px]" onClose={() => setIsLiaisonPractitionerModalOpen(false)} title={'정보통신표준총회 위원'}>
-                    {/* 같은 MemberModal을 재사용 중이신 것 같아 일단 동일하게 유지했습니다 */}
                     <MemberModal
                         onClick={(val) => setValue('liaisonPractitioner', val)}
                         onClose={() => setIsLiaisonPractitionerModalOpen(false)}

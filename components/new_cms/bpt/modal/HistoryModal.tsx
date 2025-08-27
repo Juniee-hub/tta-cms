@@ -1,20 +1,28 @@
 'use client';
 
-import React from 'react';
+import LoadingDialog from '@/components/common/form/Loading';
+import Pagination from '@/components/new_cms/common/Pagination';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import Pagination from '@/components/new_cms/common/Pagination';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import { Empty } from 'antd';
+import dayjs from 'dayjs';
+import { useSearchParams } from 'next/navigation';
+import React from 'react';
 
-const mockData = {
-    id: '000',
-    company: '‘회사명’',
-    accountNumber: '0',
-    representative: '홍길동',
-    charge: '고길동',
-    phone: '01012345678',
-    participationClassification: '정회원',
-    historyAdditionDate: '2024.03.21 18:24:29',
-};
+const mockData = [
+    {
+        id: '000',
+        company: '‘회사명’',
+        accountNumber: '0',
+        representative: '홍길동',
+        charge: '고길동',
+        phone: '01012345678',
+        participationClassification: '정회원',
+        historyAdditionDate: '2024.03.21 18:24:29',
+    },
+];
 
 const columns = [
     { key: 'id', label: '이력번호', width: 'w-[100px]' },
@@ -34,9 +42,43 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
+    participantId: string | number;
 }
 
-export default function HistoryModal({ selectedRows, handleRowSelect, totalCount, currentPage, onPageChange, renderCount }: Props) {
+export default function HistoryModal({ selectedRows, handleRowSelect, totalCount, currentPage, onPageChange, renderCount, participantId }: Props) {
+    const searchParams = useSearchParams();
+    const nowPage = Number(searchParams?.get('page')) || 1;
+    const pageSize = 10;
+    const blockSize = 10;
+
+    const { data, isLoading } = useQuery({
+        queryKey: ['history', participantId],
+        queryFn: async () => {
+            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_BPT_API_URL}/participant/${participantId}/history`);
+            return data.result;
+        },
+        refetchOnWindowFocus: false,
+        refetchOnMount: true,
+        refetchOnReconnect: false,
+        refetchInterval: false,
+        select: (data) => {
+            return data.histories.map((history) => {
+                return {
+                    id: history.id,
+                    company: history.korName,
+                    accountNumber: history.numOfShare,
+                    representative: history.repName,
+                    charge: history.contactName,
+                    phone: history.contactTel,
+                    participationClassification: history.participationType,
+                    historyAdditionDate: dayjs(history.createdAt).format('YYYY.MM.DD HH:mm:ss'),
+                };
+            });
+        },
+    });
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
     return (
         <div className=" border-t border-[#1e2124]">
             <table className="w-full table-fixed">
@@ -50,13 +92,20 @@ export default function HistoryModal({ selectedRows, handleRowSelect, totalCount
                     </tr>
                 </thead>
                 <tbody>
-                    {Array.from({ length: 10 }, () => ({ ...mockData })).map((data) => (
+                    {(!data?.histories || data?.histories?.length === 0) && (
+                        <tr>
+                            <td colSpan={20}>
+                                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                            </td>
+                        </tr>
+                    )}
+                    {data?.histories?.map((data) => (
                         <TableRowCell key={data.id} data={data} isSelected={selectedRows.includes(data.id)} onSelect={(id: string | number) => handleRowSelect(id.toString())} columns={columns} />
                     ))}
                 </tbody>
             </table>
             <div className="mt-[34px] flex items-center justify-center self-stretch">
-                <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+                <Pagination totalPage={data?.totalCount} currentPage={nowPage} onPageChange={onPageChange} renderCount={blockSize} />
             </div>
         </div>
     );

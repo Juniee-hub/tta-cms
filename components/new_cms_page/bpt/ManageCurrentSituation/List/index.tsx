@@ -78,8 +78,6 @@ const ManageCurrentSituationList = () => {
         router.push(`${usePath}?page=${pageNumber}`);
     };
 
-    console.log('listData--->', listData);
-
     if (isLoading || !rawData)
         return (
             <>
