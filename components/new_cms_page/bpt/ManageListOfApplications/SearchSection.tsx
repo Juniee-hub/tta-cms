@@ -1,7 +1,14 @@
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import { Select } from 'antd';
 import { SearchType } from '.';
 
 const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['전체', '신청', '반려', '거절'];
+const COUNT_DROPDOWN_ITEMS_CONDITION = [
+    { value: '', label: '전체' },
+    { value: 'APPLY', label: '신청' },
+    { value: 'APPROVE', label: '반려' },
+    { value: 'REJECT', label: '거절' },
+    { value: 'REMOVE', label: '삭제' },
+];
 
 interface Props {
     searchState: SearchType;
@@ -23,11 +30,13 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     </label>
 
                     <div className="flex h-[44px] w-[346px] items-center gap-2.5">
-                        <Dropdown
-                            label={labelHandler('전체 회원사', searchState.range)}
-                            items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
-                            currentValue={searchState.range}
-                            onChangeValue={(value) => onSearchChange('range', value)}
+                        <Select
+                            defaultValue={searchState.range}
+                            value={searchState.range}
+                            onChange={(value) => onSearchChange('range', value)}
+                            options={COUNT_DROPDOWN_ITEMS_CONDITION}
+                            className="h-[44px] flex-1"
+                            showSearch={true}
                         />
 
                         <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>

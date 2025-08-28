@@ -1,0 +1,69 @@
+/* 화면에서는 보기 편하게 */
+@media screen {
+    #print {
+        width: min(1000px, 92vw);
+        margin: 0 auto;
+        background: #fff;
+    }
+}
+
+/* 인쇄 전용: #print 한 페이지만 출력 */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+
+    .print-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    html, body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body > * {
+        display: none !important;
+    }
+
+    body > #print {
+        display: block !important;
+    }
+
+    /* ✅ zoom 역보정: 폭/높이/패딩을 1/zoom으로 보정 */
+    #print {
+        position: static !important;
+        width: calc(210mm / var(--zoom, 1)) !important;
+        min-height: calc(297mm / var(--zoom, 1)) !important;
+        padding: calc(8mm / var(--zoom, 1)) !important; /* 원래 8mm를 유지하려면 역보정 */
+        box-sizing: border-box;
+        background: #fff !important;
+        overflow: visible !important;
+        transform: none !important; /* transform은 쓰지 않으니 유지 */
+        box-shadow: none !important;
+    }
+
+    #print .h-16 {
+        height: auto !important;
+    }
+
+    #print .py-2\.5 {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+    }
+
+    #print .p-4 {
+        padding: 8px !important;
+    }
+
+    #print .gap-\[24px\] {
+        gap: 12px !important;
+    }
+
+    .print-hidden {
+        display: none !important;
+    }
+}
+
