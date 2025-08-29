@@ -118,7 +118,7 @@ type FormValues = {
 };
 
 // === Select 옵션 ===
-const OPT_PARTICIPATION = [
+export const OPT_PARTICIPATION = [
     { value: '', label: '선택' },
     { value: 'FULL_MEMBER', label: '정회원' },
     { value: 'ASSOCIATE_MEMBER ', label: '준회원' },
