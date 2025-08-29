@@ -1,17 +1,19 @@
+import ButtonA from '@/components/new_cms/bpt/button/ButtonA';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import ButtonA from '@/components/new_cms/bpt/button/ButtonA';
 
-const mockData = {
-    id: '000',
-    link: { link: `/bpt/manage/qualification-management/member-company-management`, data: `㈜테스트컴퍼니` },
-    url: 'https:tta.or.kr/tta/index.do',
-    participationClassification: '정회원',
-    qualification: '유효회원(YYYY-MM-DD)',
-    datePaymentMembershipFee: 'YYYY-MM-DD',
-    termOfValidity: 'YYYY-MM-DD',
-    subscriptionClassification: '-',
-};
+const mockData = [
+    {
+        id: '000',
+        link: { link: `/bpt/manage/qualification-management/member-company-management`, data: `㈜테스트컴퍼니` },
+        url: 'https:tta.or.kr/tta/index.do',
+        participationClassification: '정회원',
+        qualification: '유효회원(YYYY-MM-DD)',
+        datePaymentMembershipFee: 'YYYY-MM-DD',
+        // termOfValidity: 'YYYY-MM-DD',
+        subscriptionClassification: '-',
+    },
+];
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
     { key: 'link', label: '업체명', width: 'w-[180px]', className: `text-left` },
@@ -19,7 +21,7 @@ const columns = [
     { key: 'participationClassification', label: '참가구분', width: 'w-[100px]' },
     { key: 'qualification', label: '자격', width: 'w-full', className: `text-center` },
     { key: 'datePaymentMembershipFee', label: '회비납입일', width: 'w-[180px]' },
-    { key: 'termOfValidity', label: '유효기간', width: 'w-[180px]' },
+    // { key: 'termOfValidity', label: '유효기간', width: 'w-[180px]' },
     { key: 'subscriptionClassification', label: '가입구분', width: 'w-[140px]' },
 ];
 
@@ -27,9 +29,10 @@ interface Props {
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
     totalCount: number;
+    listData?: any[];
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
     const onSaveExcel = () => {
         //TODO: 엑셀 저장 이벤트 추가
     };
@@ -53,11 +56,11 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {Array.from({ length: 10 }, () => ({ ...mockData })).map((data, idx) => {
+                    {listData.map((data, idx) => {
                         return (
                             <TableRowCell
                                 key={data.id + idx}
-                                data={{ ...data, id: idx }}
+                                data={{ ...data }}
                                 isSelected={selectedRows.includes(idx.toString())}
                                 onSelect={(idx: string | number) => handleRowSelect(idx.toString())}
                                 columns={columns}

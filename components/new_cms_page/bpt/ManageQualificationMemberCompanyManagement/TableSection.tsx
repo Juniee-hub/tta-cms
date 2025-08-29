@@ -1,21 +1,20 @@
 'use client';
 
-import { useState } from 'react';
-import React from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import Modal from '@/components/new_cms/bpt/modal';
+import CertificateModal from '@/components/new_cms/bpt/modal/CertificateModal';
+import EditModal from '@/components/new_cms/bpt/modal/EditModal';
+import EmailModal from '@/components/new_cms/bpt/modal/EmailModal';
+import HistoryModal from '@/components/new_cms/bpt/modal/HistoryModal';
 import TableTitle from '@/components/new_cms/bpt/table/tableA/TableTitle';
+import Content from '@/components/new_cms/bpt/table/tableC/Content';
 import TitleCell from '@/components/new_cms/bpt/table/tableC/TitleCell';
 import TitleCellD from '@/components/new_cms/bpt/table/tableD/TitleCellD';
-import Textarea from '@/components/new_cms/common/form/Textarea';
-import Modal from '@/components/new_cms/bpt/modal';
-import EditModal from '@/components/new_cms/bpt/modal/EditModal';
-import HistoryModal from '@/components/new_cms/bpt/modal/HistoryModal';
-import CertificateModal from '@/components/new_cms/bpt/modal/CertificateModal';
-import EmailModal from '@/components/new_cms/bpt/modal/EmailModal';
-import Content from '@/components/new_cms/bpt/table/tableC/Content';
-import Button from '@/components/ui/new-cms/Button';
 import TableEHeaderCell from '@/components/new_cms/bpt/table/tableE/TableEHeaderCell';
 import TableErowCell from '@/components/new_cms/bpt/table/tableE/TableErowCell';
+import Textarea from '@/components/new_cms/common/form/Textarea';
+import Button from '@/components/ui/new-cms/Button';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import React, { useState } from 'react';
 
 const mockData = [
     { title: `종류`, content: [`자격`, `투표권`, `납입`] },
@@ -28,6 +27,8 @@ const mockData = [
 export default function ParticipantForm() {
     const router = useRouter();
     type ModalType = 'edit' | 'history' | 'certificate' | 'mail' | null;
+    const usePath = usePathname();
+    const participantId = usePath?.split('/').slice(-1)[0];
 
     const [openModal, setOpenModal] = useState<ModalType>(null);
 
@@ -166,7 +167,15 @@ export default function ParticipantForm() {
                     }}
                     title={'이력사항'}
                 >
-                    <HistoryModal selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} currentPage={currentPage} onPageChange={onPageChange} renderCount={10} />
+                    <HistoryModal
+                        selectedRows={selectedRows}
+                        handleRowSelect={handleRowSelect}
+                        totalCount={10}
+                        currentPage={currentPage}
+                        onPageChange={onPageChange}
+                        renderCount={10}
+                        participantId={participantId}
+                    />
                 </Modal>
             )}
             {openModal === 'certificate' && (
