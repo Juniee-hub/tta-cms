@@ -94,13 +94,13 @@ const mockData = [
     },
 ];
 const columns = [
-    { key: 'checkbox', label: '', width: 'w-[60px]' },
+    // { key: 'checkbox', label: '', width: 'w-[60px]' },
     { key: 'id', label: 'No.', width: 'w-[60px]' },
     { key: 'linkText', label: '제목', width: 'w-full', className: `text-left` },
-    { key: 'cate', label: '종류', width: 'w-[200px]' },
-    { key: 'exhibitionStatus', label: '전시여부', width: 'w-[140px]' },
+    { key: 'author', label: '작성자명', width: 'w-[200px]' },
+    { key: 'exhibitionStatus', label: '표출여부', width: 'w-[140px]' },
     { key: 'view', label: '조회수', width: 'w-[140px]' },
-    { key: 'exhibitionDay', label: '전시일', width: 'w-[180px]' },
+    // { key: 'exhibitionDay', label: '전시일', width: 'w-[180px]' },
     { key: 'registrationDay', label: '등록일', width: 'w-[180px]' },
 ];
 
@@ -108,14 +108,15 @@ interface Props {
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
     totalCount: number;
+    listData?: any[];
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
             </div>
             <table className="w-full table-fixed">
@@ -129,7 +130,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data, idx) => {
+                    {listData.map((data, idx) => {
                         return (
                             <TableRowCell
                                 key={data.id + idx}

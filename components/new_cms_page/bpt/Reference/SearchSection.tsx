@@ -1,18 +1,25 @@
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import { Select } from 'antd';
+import { useEffect, useState } from 'react';
 import { SearchType } from '.';
-import DateRangePicker from '@/components/new_cms/common/datepicker/DataRangePicker';
-
-const COUNT_DROPDOWN_ITEMS_CONDITION_1 = ['전체', '회원사 동향', '파일', '공지사항', 'FAQ'];
 
 interface Props {
-    searchState: SearchType;
-    onSearchChange: (key: keyof SearchType, value: string) => void;
-    onSubmit: () => void;
+    searchState: SearchType; // 현재 적용된 검색 상태 (부모에서 내려옴)
+    onSubmit: (next: SearchType) => void; // 제출 시 부모에 전달
 }
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '전체' ? currentValue : label}`;
+const SearchSection = ({ searchState, onSubmit }: Props) => {
+    // ✅ 입력 전용 로컬 상태 (버튼 클릭 시에만 부모로 반영)
+    const [q, setQ] = useState(searchState.searchValue);
+    const [limit, setLimit] = useState<number>(searchState.limit ?? 10);
+
+    // 부모가 바뀌면 로컬 상태 동기화
+    useEffect(() => {
+        setQ(searchState.searchValue ?? '');
+        setLimit(searchState.limit ?? 10);
+    }, [searchState.searchValue, searchState.limit]);
+
+    const handleSubmit = () => {
+        onSubmit({ searchValue: q.trim(), limit });
     };
 
     return (
@@ -24,21 +31,37 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     </label>
 
                     <div className="flex h-[44px] items-center gap-2.5">
-                        <DateRangePicker />
-                        <Dropdown
-                            label={labelHandler('전체 회원사', searchState.range)}
-                            items={COUNT_DROPDOWN_ITEMS_CONDITION_1}
-                            currentValue={searchState.range}
-                            onChangeValue={(value) => onSearchChange('range', value)}
-                            className="min-w-[250px]"
-                        />
                         <input
+                            id="search-condition"
                             type="text"
+                            value={q}
+                            onChange={(e) => setQ(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') handleSubmit();
+                            }}
                             placeholder="검색어를 입력하세요."
                             className="flex w-[509px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
                         />
 
-                        <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
+                        <Select
+                            value={limit}
+                            onChange={(v) => setLimit(Number(v))}
+                            // allowClear 시 undefined가 들어올 수 있어 방어
+                            onClear={() => setLimit(10)}
+                            options={[
+                                { label: 2, value: 2 },
+                                { label: 10, value: 10 },
+                                { label: 20, value: 20 },
+                                { label: 30, value: 30 },
+                                { label: 50, value: 50 },
+                                { label: 100, value: 100 },
+                            ]}
+                            showSearch={false}
+                            placeholder={'표기 갯수'}
+                            className="h-[44px] w-[150px]"
+                        />
+
+                        <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={handleSubmit}>
                             검색
                         </button>
                     </div>
