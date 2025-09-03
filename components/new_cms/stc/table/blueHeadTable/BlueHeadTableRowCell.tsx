@@ -1,0 +1,291 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import Button from '@/components/ui/new-cms/Button';
+import { cn } from '@/lib/utils';
+
+interface TableRowDataType {
+    id?: string | number;
+    link?: { data: string; link: string };
+    category?: string;
+    organization?: string;
+    title?: string;
+    state?: string;
+    registerDate?: string;
+    publishDate?: string;
+}
+
+interface ColumnType {
+    key: string;
+    label: string;
+    width: string;
+    className?: string;
+    onClick?: () => void;
+}
+interface Props {
+    data: TableRowDataType;
+    isSelected?: boolean;
+    onSelect?: (id: string | number) => void;
+    onClick?: (id?: string | number, key?: string) => void;
+    columns: ColumnType[];
+    redirectUrl?: string;
+    isUnClickable?: boolean;
+    className?: string;
+    children?: React.ReactNode;
+}
+
+const BlueHeadTableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children }: Props) => {
+    const router = useRouter();
+    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: data.id as string });
+
+    const isCenter = (width: string) => {
+        return width === 'w-full' ? 'text-left' : 'text-center';
+    };
+
+    const onMoveUrl = (url: string) => {
+        window.open(url, '_blank');
+    };
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    const variantHandler = (key: string) => {
+        switch (key) {
+            case 'review':
+                const styles = {
+                    ctn: `w-full flex justify-center`,
+                    active: `bg-[#052561] text-white`,
+                    innerCtn: `max-w-[109px] group h-9 flex justify-center items-center gap-1.5 bg-white px-2.5 rounded-[5px] border border-solid border-[#e6e8ea] transition-all duration-2`,
+                    text: `font-medium text-[15px] leading-[10%] text-center text-[#1e2124] transition-all duration-2`,
+                };
+                if (data[key] !== '') {
+                    return (
+                        <div className={cn(styles.ctn)}>
+                            <Link href={{ pathname: data[key].url, query: { propel: data[key]?.propel } }} className={cn(styles.innerCtn, styles.active)}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="18" viewBox="0 0 19 18" fill="none">
+                                    <path d="M14.5 8.25H10V3.75H8.5V8.25H4V9.75H8.5V14.25H10V9.75H14.5V8.25Z" className="fill-white" />
+                                </svg>
+                                <p className={cn(styles.text, styles.active)}>검토결과서</p>
+                            </Link>
+                        </div>
+                    );
+                } else {
+                    return (
+                        <div className={cn(styles.ctn)}>
+                            <Link href={{ pathname: data[key].url, query: { propel: data[key]?.propel } }} className={cn(styles.innerCtn, `cursor-default`)}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="18" viewBox="0 0 19 18" fill="none">
+                                    <path d="M14.5 8.25H10V3.75H8.5V8.25H4V9.75H8.5V14.25H10V9.75H14.5V8.25Z" className="fill-[#256EF4] " />
+                                </svg>
+                                <p className={cn(styles.text)}>검토결과서</p>
+                            </Link>
+                        </div>
+                    );
+                }
+
+            case 'manage':
+                return (
+                    <div className="flex items-center gap-[6px]">
+                        <Button
+                            variant="red"
+                            width="w-[66px]"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                data[key].onClickDeleteButton();
+                            }}
+                            className="cursor-pointer place-self-center p-0"
+                            fontWeight="bold"
+                        >
+                            삭제
+                        </Button>
+                        <Button
+                            width="w-[66px]"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                data[key].onClickModifyButton();
+                            }}
+                            className="cursor-pointer place-self-center p-0"
+                            fontWeight="bold"
+                        >
+                            수정
+                        </Button>
+                    </div>
+                );
+            case 'checkbox':
+                return (
+                    <div className=" flex items-center justify-center">
+                        <label className="hidden"></label>
+                        <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={(e) => {
+                                e.stopPropagation();
+                                onSelect?.(data.id as string);
+                            }}
+                            className="h-[20px] w-[20px] cursor-pointer rounded-full"
+                        />
+                    </div>
+                );
+
+            case 'payMoney':
+                return (
+                    <p>
+                        <span className='text-[#1e2124]" pr-[10px] text-[15px] font-medium'>{data[key]?.data}</span>
+                        <span className="text-[15px] font-semibold text-[#052561]">{data[key]?.unit}</span>
+                    </p>
+                );
+            case 'shareMoney':
+                return (
+                    <p className="">
+                        <span className='className="text-[15px] text-[#1e2124]" pr-[10px] font-medium'>{data[key]?.data}</span>
+                        <span className="text-[15px] font-semibold text-[#052561]">{data[key]?.unit}</span>
+                    </p>
+                );
+            case 'url':
+                return (
+                    <p onClick={() => onMoveUrl(data[key])} className="w-full cursor-pointer overflow-hidden  text-ellipsis text-[15px] font-normal text-[#1e2124]">
+                        {data[key]}
+                    </p>
+                );
+            case 'link':
+                return (
+                    <Link href={data[key]?.link as string} className="w-[auto]">
+                        <p className=" text-[15px] font-normal  text-[#0b50d0] underline">{data[key]?.data}</p>
+                    </Link>
+                );
+            case 'linkText':
+                const query = data[key]?.param;
+                return (
+                    <Link href={{ pathname: data[key]?.link as string, query: query }} className="w-[auto]">
+                        <p className=" text-[15px] font-normal  text-[#1e2124]">{data[key]?.data}</p>
+                    </Link>
+                );
+            case 'event':
+                return (
+                    <p onClick={data[key]?.onClick} className="cursor-pointer">
+                        <span className="text-center text-[15px] font-bold text-[#0b50d0] underline">{data[key]?.data}</span>
+                        <span className="text-center text-[15px] text-[#1e2124]">{data[key]?.text}</span>
+                    </p>
+                );
+            //TODO: 추후 파일 다운로드 로직 필요
+            case 'previewSrc': {
+                return (
+                    <div className="flex justify-center gap-3">
+                        <Image src={data[key] || '/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
+                    </div>
+                );
+            }
+            case 'file':
+                return (
+                    <div className="flex justify-center gap-2">
+                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                        {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
+                    </div>
+                );
+            case 'color':
+                return <div className="size-4 place-self-center rounded-full" style={{ backgroundColor: data[key] }} />;
+            case 'dragId':
+                return (
+                    <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
+                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                    </div>
+                );
+            case 'resultView':
+                return (
+                    <div
+                        className="cursor-pointer text-[#0b50d0] underline"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onClick?.(data.id, 'resultView');
+                        }}
+                    >
+                        결과확인
+                    </div>
+                );
+            case 'delete':
+                return (
+                    <Button
+                        variant="red"
+                        width="w-[66px]"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onClick?.(data.id, 'delete');
+                        }}
+                        className="cursor-pointer place-self-center p-0"
+                        fontWeight="bold"
+                    >
+                        삭제
+                    </Button>
+                );
+            //TODO: 저장 여부 cell 기능 추가 필요 ( 외부 onClick 주입 )
+            case 'isSave':
+                return <div className="cursor-pointer text-[15px] font-semibold text-[#0B50D0] underline">{data[key]}</div>;
+            case 'stateChange':
+                return children;
+            case 'clickable':
+                return (
+                    <div className="underline" onClick={data[key]?.onClick}>
+                        {data[key].text}
+                    </div>
+                );
+            // TDC Line
+            case 'tdcDiscover':
+                return (
+                    <div className="flex items-center justify-center gap-2">
+                        <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={() => onClick?.(data.id, 'discover')}>
+                            발굴
+                        </Button>
+                        <Button width="w-[66px]" fontWeight="bold" variant="red" onClick={() => onClick?.(data.id, 'delete')}>
+                            삭제
+                        </Button>
+                    </div>
+                );
+            case 'action':
+                return children;
+
+            default:
+                return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
+        }
+    };
+
+    const handleRedirect = () => {
+        if (redirectUrl) {
+            router.push(`${redirectUrl}`);
+        }
+    };
+
+    return (
+        <tr onClick={handleRedirect} ref={setNodeRef} style={style}>
+            {columns.map((column) => (
+                <td
+                    key={column.key}
+                    onClick={(e) => {
+                        if (column.key === 'checkbox') {
+                            e.stopPropagation();
+                            return;
+                        }
+                        if (column.onClick) {
+                            e.stopPropagation();
+                            column.onClick();
+                            return;
+                        }
+                        if (onClick) {
+                            e.stopPropagation();
+                            onClick(data.id, column.key);
+                        }
+                    }}
+                    className={`${column.width} ${isCenter(column.width)} ${
+                        isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
+                    } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`}
+                >
+                    {variantHandler(column.key)}
+                </td>
+            ))}
+        </tr>
+    );
+};
+
+export default BlueHeadTableRowCell;

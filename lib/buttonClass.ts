@@ -1,6 +1,6 @@
 import { cn } from './utils';
 
-export type ButtonVariantType = 'default' | 'blue' | 'deepBlue' | 'bgBlue' | 'allBlue' | 'fileDownloadBlue' | 'navy' | 'bgGray' | 'red' | 'allRed';
+export type ButtonVariantType = 'default' | 'blue' | 'skyBlue' | 'deepBlue' | 'bgBlue' | 'allBlue' | 'fileDownloadBlue' | 'navy' | 'bgGray' | 'red' | 'allRed';
 export type FontWeightType = 'normal' | 'medium' | 'semibold' | 'bold';
 
 interface Props {
@@ -19,6 +19,7 @@ export const ButtonClass = ({ variant = 'default', fontWeight = 'normal', width,
         blue: 'border border-[#256EF4] bg-white text-[#256EF4]',
         allBlue: 'border border-[#256EF4]/20 bg-[#ECF2FE] text-[#0B50D0]',
         fileDownloadBlue: 'bg-[#ECF2FE] text-[#1E2124]',
+        skyBlue: `bg-[#ecf2fe] border border-solid border-[#256ef4] font-bold text-[15px] text-center text-[#052561]`,
         deepBlue: 'bg-[#083891] text-white',
         bgBlue: 'bg-[#256EF4] text-white',
         navy: 'bg-[#052561] text-white',

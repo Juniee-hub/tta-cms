@@ -1,11 +1,12 @@
 'use client';
-import { DragFileInput } from '@/components/new_cms/stc/input/DragFileInput';
-import WrongFileModal from '@/components/new_cms/stc/modal/WrongFileModal';
+
+import { SetStateAction, useId, useState } from 'react';
+import { cn } from '@/lib/utils';
 import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
 import Button from '@/components/ui/new-cms/Button';
-import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { SetStateAction, useId, useState } from 'react';
+import { DragFileInput } from '@/components/new_cms/stc/input/DragFileInput';
+import WrongFileModal from '@/components/new_cms/stc/modal/WrongFILEModal';
 
 const styles = {
     ctn: `flex flex-col justify-center gap-3 grow bg-white px-6 py-5 border-b border-[#cdd1d0]`,

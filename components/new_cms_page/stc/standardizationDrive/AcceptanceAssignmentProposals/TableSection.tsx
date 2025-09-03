@@ -1,0 +1,127 @@
+import { useRouter } from 'next/navigation';
+import BlueHeadTableCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableCell';
+import BlueHeadTableRowCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableRowCell';
+import Button from '@/components/ui/new-cms/Button';
+import Image from 'next/image';
+
+interface Props {
+    mockData: { [key: string]: string }[];
+    ids: string[];
+    selectedRows: string[];
+    handleRowSelect: (id: string) => void;
+    handleSelectAll: (id: string[]) => void;
+    handleUnSelectAll: () => void;
+    totalCount: number;
+}
+
+const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSelectAll, handleUnSelectAll, totalCount }: Props) => {
+    const router = useRouter();
+    const columns = [
+        { key: 'checkbox', label: '', width: 'w-[60px]' },
+        { key: 'id', label: 'No.', width: 'w-[100px]' },
+        { key: 'num', label: '제안번호', width: 'w-[200px]' },
+        { key: 'sort', label: '표준종류', width: 'w-[130px]' },
+        { key: 'title', label: '제안표준명', width: 'w-[400px]' },
+        { key: 'date', label: '제안일자', width: 'w-full', className: `text-center` },
+        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center` },
+        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+    ];
+
+    const handleUploadAll = () => {
+        router.push('/stc/standardizationDrive/acceptanceAssignmentProposals/uploadAll');
+        //TODO: 클릭 시 첨부파일을 활용한 과제 제안 일괄 업로드 팝업 생성
+    };
+    const handleSaveExcel = () => {
+        //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
+    };
+    const handleReSort = () => {
+        //TODO: 재정렬 기존 ‘출력검색‘
+    };
+
+    return (
+        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+            <div className="flex items-end justify-between self-stretch text-[15px]">
+                <h3 className="font-medium text-[#6D7882]">
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                </h3>
+                <div className="flex items-center gap-[10px]">
+                    <Button
+                        width="w-[170px]"
+                        fontWeight="bold"
+                        variant="default"
+                        onClick={() => {
+                            handleUploadAll();
+                        }}
+                    >
+                        <Image src="/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={18} height={18} />
+                        과제제안 일괄 업로드
+                    </Button>
+                    <Button
+                        width="w-[120px]"
+                        fontWeight="bold"
+                        variant="default"
+                        onClick={() => {
+                            handleSaveExcel();
+                        }}
+                    >
+                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        엑셀 저장
+                    </Button>
+                    <Button
+                        width="w-[120px]"
+                        fontWeight="bold"
+                        variant="default"
+                        onClick={() => {
+                            handleReSort();
+                        }}
+                    >
+                        <Image src="/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} />
+                        재정렬
+                    </Button>
+                </div>
+            </div>
+            <table className="w-full table-fixed">
+                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <tr>
+                        {columns.map((column) => {
+                            if (column.key === 'checkbox') {
+                                return (
+                                    <BlueHeadTableCell
+                                        key={column.key}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                        keyName={column.key}
+                                        width={column.width}
+                                    >
+                                        {column.label}
+                                    </BlueHeadTableCell>
+                                );
+                            } else {
+                                return (
+                                    <BlueHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                        {column.label}
+                                    </BlueHeadTableCell>
+                                );
+                            }
+                        })}
+                    </tr>
+                </thead>
+                <tbody>
+                    {mockData.map((data, idx) => {
+                        return (
+                            <BlueHeadTableRowCell
+                                key={data.id + idx}
+                                data={data}
+                                isSelected={selectedRows.includes(String(data.id))}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                columns={columns}
+                            />
+                        );
+                    })}
+                </tbody>
+            </table>
+        </section>
+    );
+};
+
+export default TableSection;

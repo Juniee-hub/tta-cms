@@ -351,3 +351,16 @@ export const STC = {
         COMPANY: `${BASE_PATH.STC}/report/businessParticipants/company`,
     },
 };
+
+export const STC = {
+    STANDARDIZATION_DRIVE: {
+        DEFAULT: `${BASE_PATH.STC}/standardizationDrive`,
+        ACCEPTANCE_ASSIGNMENT_PROPOSALS: `${BASE_PATH.STC}/standardizationDrive/acceptanceAssignmentProposals`,
+        PROCESS_TASK_PROPOSAL_REVIEW: `${BASE_PATH.STC}/standardizationDrive/processTaskProposalReview`,
+        DEALING_TASK_ADOPTION: `${BASE_PATH.STC}/standardizationDrive/dealingTaskAdoption`,
+        DRAFTING_STANDARDS: `${BASE_PATH.STC}/standardizationDrive/draftingStandards`,
+    },
+    IPR_PROCESSING: {
+        DEFAULT: `${BASE_PATH.STC}/iprProcessing`,
+    },
+};
