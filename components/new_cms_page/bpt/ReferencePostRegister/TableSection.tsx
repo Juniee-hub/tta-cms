@@ -291,7 +291,7 @@ const TableSection = ({ boardType, id = '' }: Params) => {
 
             {/* 첨부파일 */}
             <div className="flex border-b border-[#cdd1d0]">
-                <div className="flex h-16 w-[210px] items-center border-solid border-[#cdd1d0] bg-[#f4f5f6] pl-6">
+                <div className="flex w-[210px] items-center border-solid border-[#cdd1d0] bg-[#f4f5f6] pl-6">
                     <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">첨부파일</p>
                 </div>
                 <div className="flex w-[580px] grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">

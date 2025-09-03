@@ -293,7 +293,7 @@ const TableSection = ({ searchValue }: Props) => {
             <div>
                 <div>
                     <TableTitle title="참가 구분별">
-                        <ButtonA text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} onClick={onSaveExcel} />
+                        <ButtonA text="엑셀 저장" icon={<img src="/cms/assets/icon/EXCEL.svg" alt="excel" />} onClick={onSaveExcel} />
                     </TableTitle>
                     <div className="flex items-center gap-3.5 self-stretch">
                         {viewParticipationData.map((row, idx) => (
@@ -318,7 +318,13 @@ const TableSection = ({ searchValue }: Props) => {
                                     </tr>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={cell.value + idx + 'icon'} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                            <TableRowCell
+                                                key={cell.value + idx + 'icon'}
+                                                width="w-[auto]"
+                                                type="icon"
+                                                icon={<img src={`/cms/assets/icon/MAIL.svg`} alt="message" />}
+                                                onClick={onOpenModal}
+                                            />
                                         ))}
                                     </tr>
                                 </tbody>
@@ -351,7 +357,13 @@ const TableSection = ({ searchValue }: Props) => {
                                     </tr>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={cell.value + idx + 'icon'} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                            <TableRowCell
+                                                key={cell.value + idx + 'icon'}
+                                                width="w-[auto]"
+                                                type="icon"
+                                                icon={<img src={`/cms/assets/icon/MAIL.svg`} alt="message" />}
+                                                onClick={onOpenModal}
+                                            />
                                         ))}
                                     </tr>
                                 </tbody>
@@ -384,7 +396,13 @@ const TableSection = ({ searchValue }: Props) => {
                                     </tr>
                                     <tr className=" border-l border-[#e6e8ea]">
                                         {row.values.map((cell, idx) => (
-                                            <TableRowCell key={cell.value + idx + 'icon'} width="w-[auto]" type="icon" icon={<img src="/assets/icon/MAIL.svg" alt="message" />} onClick={onOpenModal} />
+                                            <TableRowCell
+                                                key={cell.value + idx + 'icon'}
+                                                width="w-[auto]"
+                                                type="icon"
+                                                icon={<img src={`/cms/assets/icon/MAIL.svg`} alt="message" />}
+                                                onClick={onOpenModal}
+                                            />
                                         ))}
                                     </tr>
                                 </tbody>

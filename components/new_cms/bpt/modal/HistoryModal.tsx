@@ -105,7 +105,7 @@ export default function HistoryModal({ selectedRows, handleRowSelect, totalCount
                 </tbody>
             </table>
             <div className="mt-[34px] flex items-center justify-center self-stretch">
-                <Pagination totalPage={data?.totalCount} currentPage={nowPage} onPageChange={onPageChange} renderCount={blockSize} />
+                {data?.totalCount > 0 && <Pagination totalPage={data?.totalCount} currentPage={nowPage} onPageChange={onPageChange} renderCount={blockSize} />}
             </div>
         </div>
     );
