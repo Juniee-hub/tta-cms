@@ -1,6 +1,5 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { THREE_GPP } from '@/constants/routes';
 
 const mockData = [
     {
@@ -100,15 +99,19 @@ const columns = [
     { key: 'adminId', label: '아이디', width: 'flex-[1_0_0]' },
     { key: 'name', label: '이름', width: 'w-[180px]' },
     { key: 'phone', label: '연락처', width: 'w-[240px]' },
-    { key: 'email', label: '이메일', width: 'flex-[1_0_0]' },
-    { key: 'state', label: '상태', width: 'w-[180px]' },
+    // { key: 'email', label: '이메일', width: 'flex-[1_0_0]' },
+    // { key: 'state', label: '상태', width: 'w-[180px]' },
 ];
 
 interface Props {
     totalCount: number;
+    listData?: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -127,8 +130,8 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.MEMBER.OPERATOR}/${data.id}?type=${data.type}&state=${data.state}`} />
+                    {listData?.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} />
                     ))}
                 </tbody>
             </table>

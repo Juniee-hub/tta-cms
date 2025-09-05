@@ -1,16 +1,24 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 import { MEMBER } from '@/lib/data/3gpp/dropdown';
-import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
+
 interface Props {
     searchState: SearchType;
     onSearchChange: (key: keyof SearchType, value: string) => void;
-    onStartDateChange: (value: Date) => void;
-    onEndDateChange: (value: Date) => void;
+    // onStartDateChange: (value: Date) => void;
+    // onEndDateChange: (value: Date) => void;
     onSubmit: () => void;
+    [key: string]: any;
 }
 
-const SearchSection = ({ searchState, onSearchChange, onStartDateChange, onEndDateChange, onSubmit }: Props) => {
+const SearchSection = ({
+    searchState,
+    onSearchChange,
+    // , onStartDateChange, onEndDateChange
+    onSubmit,
+    adminType,
+    keyword,
+}: Props) => {
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== '전체' ? currentValue : label}`;
     };
@@ -23,11 +31,11 @@ const SearchSection = ({ searchState, onSearchChange, onStartDateChange, onEndDa
             </div>
             <div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
-                <h3 className="text-[15px] font-bold">기간</h3>
-                <InputCalendar name="startDate" width="w-[200px]" onChange={(value) => onStartDateChange(value)} />
-                ~
-                <InputCalendar name="endDate" width="w-[200px]" onChange={(value) => onEndDateChange(value)} />
-                <div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />
+                {/*<h3 className="text-[15px] font-bold">기간</h3>*/}
+                {/*<InputCalendar name="startDate" width="w-[200px]" onChange={(value) => onStartDateChange(value)} />*/}
+                {/*~*/}
+                {/*<InputCalendar name="endDate" width="w-[200px]" onChange={(value) => onEndDateChange(value)} />*/}
+                {/*<div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />*/}
                 <input
                     type="text"
                     placeholder="검색어를 입력하세요."
