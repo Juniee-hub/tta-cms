@@ -170,7 +170,7 @@ export const SingleFileInput = ({ height }: Props) => {
                             fill="#256EF4"
                         />
                     </svg>
-                    <p className="text-[14px] text-[#1e2124]">{file.name}</p>
+                    <p className="overflow-hiddentext-[14px] max-w-[150px] truncate whitespace-nowrap  text-[#1e2124]">{file.name}</p>
                     <button onClick={handleRemoveFile}>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 24 25" fill="none">
                             <path d="M16 8.5L8 16.5M16 16.5L8 8.5" stroke="#222222" strokeWidth="1.5" strokeLinecap="round" />

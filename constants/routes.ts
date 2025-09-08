@@ -359,6 +359,9 @@ export const STC = {
         PROCESS_TASK_PROPOSAL_REVIEW: `${BASE_PATH.STC}/standardizationDrive/processTaskProposalReview`,
         DEALING_TASK_ADOPTION: `${BASE_PATH.STC}/standardizationDrive/dealingTaskAdoption`,
         DRAFTING_STANDARDS: `${BASE_PATH.STC}/standardizationDrive/draftingStandards`,
+        STANDARD_DRAFT_COMPLETION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardDraftCompletionProcessing`,
+        COLLECTIVE_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/collectiveProcessing`,
+        STANDARD_DRAFT_ADOPTION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardDraftAdoptionProcessing`,
     },
     IPR_PROCESSING: {
         DEFAULT: `${BASE_PATH.STC}/iprProcessing`,

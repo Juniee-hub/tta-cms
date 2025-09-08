@@ -23,6 +23,9 @@ const menuData: MenuItem[] = [
             { id: '1-2', label: '과제제안검토처리', href: STC.STANDARDIZATION_DRIVE.PROCESS_TASK_PROPOSAL_REVIEW },
             { id: '1-3', label: '과제채택처리', href: STC.STANDARDIZATION_DRIVE.DEALING_TASK_ADOPTION },
             { id: '1-4', label: '표준초안작성', href: STC.STANDARDIZATION_DRIVE.DRAFTING_STANDARDS },
+            { id: '1-5', label: '표준초안완료처리', href: STC.STANDARDIZATION_DRIVE.STANDARD_DRAFT_COMPLETION_PROCESSING },
+            { id: '1-6', label: '의견수렴처리', href: STC.STANDARDIZATION_DRIVE.COLLECTIVE_PROCESSING },
+            { id: '1-7', label: '표준안채택처리', href: STC.STANDARDIZATION_DRIVE.STANDARD_DRAFT_ADOPTION_PROCESSING },
         ],
     },
     {

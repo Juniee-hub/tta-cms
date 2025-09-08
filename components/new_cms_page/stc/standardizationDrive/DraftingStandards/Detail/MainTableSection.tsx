@@ -1,6 +1,7 @@
 'use client';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import DataContent from '@/components/new_cms/stc/table/content/DataContent';
 import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
 import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
@@ -12,8 +13,11 @@ import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import TitleLeftTableTitleCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableTitleCell';
+import Textarea from '@/components/ui/new-cms/Textarea';
+import ContentContainer from '@/components/new_cms/stc/table/content/ContentContainer';
 
 export default function MainTableSection() {
+    const params = useSearchParams();
     const TableTop = () => {
         type EditorProps = {
             id: string;
@@ -64,7 +68,8 @@ export default function MainTableSection() {
             { value: '기술보고서', label: '기술보고서' },
             { value: '기술규격', label: '기술규격' },
         ];
-        const [standardType, setStandardType] = useState(STANDARD_TYPE_RADIO_DATA[0].value);
+        const standardTypeParam = params.get('sort');
+        const [standardType, setStandardType] = useState(standardTypeParam || STANDARD_TYPE_RADIO_DATA[0].value);
         const handleStandardType = (value: string) => {
             setStandardType(value);
         };
@@ -349,25 +354,68 @@ export default function MainTableSection() {
             setApplyDegree(value);
         };
 
-        const TABLE_DATA_MID = [
-            [
-                {
-                    title: { width: 'w-[210px]', title: `(주)준용정도` },
-                    content: (
-                        <RadioInput
-                            options={APPLY_DEGREE_RADIO_DATA}
-                            defaultValue={applyDegree}
-                            name="(주)준용정도"
-                            onChange={(value) => handleApplyDegree(value)}
-                            optionClassName="gap-[5px]"
-                            className="justify-between gap-[0]"
-                        />
-                    ),
-                },
-            ],
+        const TABLE_DATA_MID_RIGHT = [
+            {
+                title: { width: 'w-[210px]', title: `기타참조표준` },
+                content: (
+                    <>
+                        <ContentContainer variant="gray">
+                            <BlueLabelContent label="국제" width="w-[40px]" className="w-full">
+                                <Input name="기타참조표준-국제" className="w-full" />
+                            </BlueLabelContent>
+                        </ContentContainer>
+                        <ContentContainer variant="gray">
+                            <BlueLabelContent label="국내" width="w-[40px]" className="w-full">
+                                <Input name="기타참조표준-국내" className="w-full" />
+                            </BlueLabelContent>
+                        </ContentContainer>
+                        <ContentContainer variant="gray" className="h-full" isBorder={false}>
+                            <BlueLabelContent label="기타" width="w-[40px]" className="w-full">
+                                <Textarea name="기타참조표준-기타" height="h-[108px]" />
+                            </BlueLabelContent>
+                        </ContentContainer>
+                    </>
+                ),
+                rowClassName: ` h-full`,
+                contentClassName: `p-0 justify-start gap-0`,
+            },
+        ];
+        const TABLE_DATA_MID_LEFT = [
+            {
+                title: { width: 'w-[210px]', title: `(주)준용정도` },
+                content: (
+                    <RadioInput
+                        options={APPLY_DEGREE_RADIO_DATA}
+                        defaultValue={applyDegree}
+                        name="(주)준용정도"
+                        onChange={(value) => handleApplyDegree(value)}
+                        optionClassName="gap-[5px]"
+                        className="justify-between gap-[0]"
+                    />
+                ),
+            },
+            {
+                title: { width: 'w-[210px]', title: `준용내용` },
+                content: <Input name="준용내용" value={'-'} />,
+            },
+            {
+                title: { width: 'w-[210px]', title: `개정/폐지 대상` },
+                content: (
+                    <>
+                        <Input name="개정/폐지 대상-표준번호" value={'표준번호 : 00000000'} />
+                        <span className="h-[1px] w-full bg-[#cdd1d0]" />
+                        <Input name="개정/폐지 대상-표준명" value={'표준명 : 표준명 예시입니다'} />
+                    </>
+                ),
+            },
         ];
 
-        return <TitleLeftTable data={TABLE_DATA_MID} variant="gray" />;
+        return (
+            <div className="flex items-stretch">
+                <TitleLeftTable data={TABLE_DATA_MID_LEFT} variant="gray" className="w-[50%] items-stretch border-t-0" />
+                <TitleLeftTable data={TABLE_DATA_MID_RIGHT} variant="gray" className="w-[50%] items-stretch border-t-0" />
+            </div>
+        );
     };
 
     const TableBottom = () => {
@@ -440,6 +488,18 @@ export default function MainTableSection() {
             return `${currentValue !== label ? currentValue : label}`;
         };
 
+        const RELATE_SORT_CHECKBOX_ITEMS = { criminalCompulsory: '범적강제의무인증', criminalVoluntary: '범적임의인증', privateVoluntary: '민간임의인증', yet: '아직 없음 (도입 추진 중)' };
+        const [relateSort, setRelateSort] = useState({
+            criminalCompulsory: false,
+            criminalVoluntary: false,
+            privateVoluntary: false,
+            yet: false,
+        });
+
+        function handleChangeRelateSort(key: string, value: boolean) {
+            setRelateSort((prev) => ({ ...prev, [key]: value }));
+        }
+
         const TABLE_DATA_BOTTOM = [
             [
                 {
@@ -451,7 +511,7 @@ export default function MainTableSection() {
                             name="과제유형"
                             onChange={(value) => handleTaskType(value)}
                             optionClassName="gap-[5px]"
-                            className="justify-between gap-[0]"
+                            className="w-full justify-between gap-0"
                         />
                     ),
                     rowClassName: `w-auto`,
@@ -506,7 +566,92 @@ export default function MainTableSection() {
             },
             {
                 title: { width: 'w-[210px]', title: `(2) 관련 인증제도 종류\n(중복 선택 가능)` },
-                content: <DataContent></DataContent>,
+                content: (
+                    <>
+                        <div className="flex items-center gap-5">
+                            <div className="w-[220px]">
+                                <Checkbox
+                                    label={RELATE_SORT_CHECKBOX_ITEMS.criminalCompulsory}
+                                    isChecked={relateSort.criminalCompulsory}
+                                    key={RELATE_SORT_CHECKBOX_ITEMS.criminalCompulsory}
+                                    setIsChecked={() => handleChangeRelateSort('criminalCompulsory', !relateSort.criminalCompulsory)}
+                                />
+                            </div>
+                            <div className="flex items-center gap-[12px]">
+                                <label htmlFor="범죄강제의무인증-인증명" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
+                                    인증명
+                                </label>
+                                <Input name="범죄강제의무인증-인증명" className="w-[162px]" />
+                            </div>
+                            <div className="flex items-center gap-[12px]">
+                                <label htmlFor="범죄강제의무인증-관련범령(고시 등)" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
+                                    관련범령(고시 등)
+                                </label>
+                                <Input name="범죄강제의무인증-관련범령(고시 등)" className="w-[162px]" />
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-5">
+                            <div className="w-[220px]">
+                                <Checkbox
+                                    label={RELATE_SORT_CHECKBOX_ITEMS.criminalVoluntary}
+                                    isChecked={relateSort.criminalVoluntary}
+                                    key={RELATE_SORT_CHECKBOX_ITEMS.criminalVoluntary}
+                                    setIsChecked={() => handleChangeRelateSort('criminalVoluntary', !relateSort.criminalVoluntary)}
+                                />
+                            </div>
+                            <div className="flex items-center gap-[12px]">
+                                <label htmlFor="범적임의인증-인증명" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
+                                    인증명
+                                </label>
+                                <Input name="범적임의인증-인증명" className="w-[162px]" />
+                            </div>
+                            <div className="flex items-center gap-[12px]">
+                                <label htmlFor="범적임의인증-관련범령(고시 등)" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
+                                    관련범령(고시 등)
+                                </label>
+                                <Input name="범적임의인증-관련범령(고시 등)" className="w-[162px]" />
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-5">
+                            <div className="w-[220px]">
+                                <Checkbox
+                                    label={RELATE_SORT_CHECKBOX_ITEMS.privateVoluntary}
+                                    isChecked={relateSort.privateVoluntary}
+                                    key={RELATE_SORT_CHECKBOX_ITEMS.privateVoluntary}
+                                    setIsChecked={() => handleChangeRelateSort('privateVoluntary', !relateSort.privateVoluntary)}
+                                />
+                            </div>
+                            <div className="flex items-center gap-[12px]">
+                                <label htmlFor="민간임의인증-인증명" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
+                                    인증명
+                                </label>
+                                <Input name="민간임의인증-인증명" className="w-[162px]" />
+                            </div>
+                            <div className="flex items-center gap-[12px]">
+                                <label htmlFor="민간임의인증-관련범령(고시 등)" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
+                                    관련범령(고시 등)
+                                </label>
+                                <Input name="민간임의인증-관련범령(고시 등)" className="w-[162px]" />
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-5">
+                            <div className="w-[220px]">
+                                <Checkbox
+                                    label={RELATE_SORT_CHECKBOX_ITEMS.yet}
+                                    isChecked={relateSort.yet}
+                                    key={RELATE_SORT_CHECKBOX_ITEMS.yet}
+                                    setIsChecked={() => handleChangeRelateSort('yet', !relateSort.yet)}
+                                />
+                            </div>
+                            <div className="flex items-center gap-[12px]">
+                                <label htmlFor="아직 없음-인증명" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
+                                    인증명(인)
+                                </label>
+                                <Input name="아직 없음-인증명" className="w-[162px]" />
+                            </div>
+                        </div>
+                    </>
+                ),
             },
             {
                 title: { width: 'w-[210px]', title: `나. 시험표준 관련` },
@@ -526,7 +671,7 @@ export default function MainTableSection() {
             },
         ];
 
-        return <TitleLeftTable data={TABLE_DATA_BOTTOM} variant="gray" />;
+        return <TitleLeftTable data={TABLE_DATA_BOTTOM} variant="gray" className=" border-t-0" />;
     };
 
     const styles = { ctn: `w-[1048px]`, tableBorder: `border-t-[1px] border-t-[#131416]` };

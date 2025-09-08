@@ -55,8 +55,29 @@ const BlueHeadTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
 
     const variantHandler = (key: string) => {
         switch (key) {
-            case 'review':
+            case 'opinionButton':
+                return <div onClick={data[key]?.onClick}>{data[key].text}</div>;
+            case 'register':
                 const styles = {
+                    ctn: `w-full flex justify-center`,
+                    active: `bg-[#052561] text-white`,
+                    innerCtn: `max-w-[109px] group h-9 flex justify-center items-center gap-1.5 bg-white px-2.5 rounded-[5px] border border-solid border-[#e6e8ea] transition-all duration-2`,
+                    text: `font-medium text-[15px] leading-[10%] text-center text-[#1e2124] transition-all duration-2`,
+                };
+
+                return (
+                    <div className={cn(styles.ctn)}>
+                        <Link href={{ pathname: data[key].url }} className={cn(styles.innerCtn, `cursor-default`)}>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="19" height="18" viewBox="0 0 19 18" fill="none">
+                                <path d="M14.5 8.25H10V3.75H8.5V8.25H4V9.75H8.5V14.25H10V9.75H14.5V8.25Z" className="fill-[#256EF4] " />
+                            </svg>
+                            <p className={cn(styles.text)}>의견서등록</p>
+                        </Link>
+                    </div>
+                );
+
+            case 'review':
+                const reviewStyles = {
                     ctn: `w-full flex justify-center`,
                     active: `bg-[#052561] text-white`,
                     innerCtn: `max-w-[109px] group h-9 flex justify-center items-center gap-1.5 bg-white px-2.5 rounded-[5px] border border-solid border-[#e6e8ea] transition-all duration-2`,
@@ -64,28 +85,27 @@ const BlueHeadTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                 };
                 if (data[key] !== '') {
                     return (
-                        <div className={cn(styles.ctn)}>
-                            <Link href={{ pathname: data[key].url, query: { propel: data[key]?.propel } }} className={cn(styles.innerCtn, styles.active)}>
+                        <div className={cn(reviewStyles.ctn)}>
+                            <Link href={{ pathname: data[key].url, query: { propel: data[key]?.propel } }} className={cn(reviewStyles.innerCtn, reviewStyles.active)}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="18" viewBox="0 0 19 18" fill="none">
                                     <path d="M14.5 8.25H10V3.75H8.5V8.25H4V9.75H8.5V14.25H10V9.75H14.5V8.25Z" className="fill-white" />
                                 </svg>
-                                <p className={cn(styles.text, styles.active)}>검토결과서</p>
+                                <p className={cn(reviewStyles.text, reviewStyles.active)}>검토결과서</p>
                             </Link>
                         </div>
                     );
                 } else {
                     return (
-                        <div className={cn(styles.ctn)}>
-                            <Link href={{ pathname: data[key].url, query: { propel: data[key]?.propel } }} className={cn(styles.innerCtn, `cursor-default`)}>
+                        <div className={cn(reviewStyles.ctn)}>
+                            <Link href={{ pathname: data[key].url, query: { propel: data[key]?.propel } }} className={cn(reviewStyles.innerCtn, `cursor-default`)}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="18" viewBox="0 0 19 18" fill="none">
                                     <path d="M14.5 8.25H10V3.75H8.5V8.25H4V9.75H8.5V14.25H10V9.75H14.5V8.25Z" className="fill-[#256EF4] " />
                                 </svg>
-                                <p className={cn(styles.text)}>검토결과서</p>
+                                <p className={cn(reviewStyles.text)}>검토결과서</p>
                             </Link>
                         </div>
                     );
                 }
-
             case 'manage':
                 return (
                     <div className="flex items-center gap-[6px]">
@@ -183,6 +203,24 @@ const BlueHeadTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     <div className="flex justify-center gap-2">
                         <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
                         {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
+                    </div>
+                );
+            case 'fileDownload':
+                return (
+                    <div
+                        onClick={() => {
+                            if (data[key]?.file) {
+                                const file = data[key].file;
+                                const link = document.createElement('a');
+                                link.href = file.url;
+                                link.download = file.name || 'download';
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            }
+                        }}
+                    >
+                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="block cursor-pointer place-self-center" />
                     </div>
                 );
             case 'color':

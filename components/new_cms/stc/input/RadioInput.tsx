@@ -29,7 +29,7 @@ export const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onCha
     };
 
     return (
-        <div className={`flex grow  items-center gap-[20px] self-stretch ${className}`}>
+        <div className={cn(`flex grow  items-center gap-[20px] self-stretch`, className)}>
             {options.map((option) => (
                 <label key={option.value} className={cn('flex flex cursor-pointer items-center items-center gap-3', optionClassName)}>
                     <div className="relative flex items-center justify-center ">

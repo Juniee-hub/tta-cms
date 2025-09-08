@@ -3,32 +3,25 @@ import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
-import AddRequestModal from '@/components/new_cms/stc/modal/AddRequestModal';
 import HistoryModal from '@/components/new_cms/stc/modal/HistoryModal';
-import PrintModal from '@/components/new_cms/stc/modal/PrintModal';
 
 export default function BottomSection() {
     const router = useRouter();
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
-    const [isAddRequestModalOpen, setIsAddRequestModalOpen] = useState(false);
-    const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
     const styles = { ctn: `flex justify-between items-center`, innerCtn: `flex items-center gap-3` };
     const handleToList = () => {
-        router.push('/stc/standardizationDrive/dealingTaskAdoption');
-    };
-    const handleOpenPrintModal = () => {
-        setIsPrintModalOpen(true);
+        router.push('/stc/standardizationDrive/draftingStandards');
     };
     const handleOpenHistoryModal = () => {
         setIsHistoryModalOpen(true);
     };
-    const handleReviewResult = () => {
-        //TODO: 해당 제안서의 작성된 검토결과서 조회 페이지 이동 기능
+    const handleDraftDone = () => {
+        //TODO: 클릭 시 해당 데이터의 상태값 초안작성완료 변경 기능
     };
 
     const handleSave = () => {
         if (window.confirm('저장 하시겠습니까?')) {
-            //TODO: 저장 (연락책임자, 관리자용(신청방법) 저장용으로 상태값 변경 X
+            //TODO: 입력된 데이터 저장 (상태값 변경 X)
         }
     };
     return (
@@ -41,22 +34,18 @@ export default function BottomSection() {
                     <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handleOpenHistoryModal}>
                         이력관리
                     </Button>
-                    <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handleOpenPrintModal}>
-                        일괄출력
-                    </Button>
                 </div>
                 <div className={cn(styles.innerCtn)}>
-                    <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handleReviewResult}>
-                        검토결과서
+                    <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handleDraftDone}>
+                        초안작성완료
                     </Button>
                     <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
                         저장
                     </Button>
                 </div>
             </div>
-            {isAddRequestModalOpen && <AddRequestModal onClose={setIsAddRequestModalOpen} />}
+
             {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} />}
-            {isPrintModalOpen && <PrintModal onClose={setIsPrintModalOpen} />}
         </>
     );
 }

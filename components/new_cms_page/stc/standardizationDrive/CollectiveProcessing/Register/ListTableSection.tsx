@@ -1,0 +1,68 @@
+import BlueHeadTableCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableCell';
+import BlueHeadTableRowCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableRowCell';
+
+interface Props {
+    mockData: { [key: string]: any }[];
+    ids: string[];
+    selectedRows: string[];
+    handleRowSelect: (id: string) => void;
+    handleSelectAll: (id: string[]) => void;
+    handleUnSelectAll: () => void;
+    totalCount: number;
+}
+
+const ListTableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSelectAll, handleUnSelectAll, totalCount }: Props) => {
+    const columns = [
+        { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
+        { key: 'id', label: 'No.', width: 'w-[120px]', className: `text-center` },
+        { key: 'num', label: '제안번호', width: 'w-full', className: `text-center` },
+        { key: 'standardName', label: '제안표준명', width: 'w-[347px]', className: `text-center` },
+        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: 'contacter', label: '연락책임자', width: 'w-full', className: `text-center` },
+        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+    ];
+
+    return (
+        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+            <table className="w-full table-fixed">
+                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <tr>
+                        {columns.map((column) => {
+                            if (column.key === 'checkbox') {
+                                return (
+                                    <BlueHeadTableCell
+                                        key={column.key}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                        keyName={column.key}
+                                        width={column.width}
+                                    ></BlueHeadTableCell>
+                                );
+                            } else {
+                                return (
+                                    <BlueHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                        {column.label}
+                                    </BlueHeadTableCell>
+                                );
+                            }
+                        })}
+                    </tr>
+                </thead>
+                <tbody>
+                    {mockData.map((data, idx) => {
+                        return (
+                            <BlueHeadTableRowCell
+                                key={data.id + idx}
+                                data={data}
+                                isSelected={selectedRows.includes(String(data.id))}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                columns={columns}
+                            />
+                        );
+                    })}
+                </tbody>
+            </table>
+        </section>
+    );
+};
+
+export default ListTableSection;
