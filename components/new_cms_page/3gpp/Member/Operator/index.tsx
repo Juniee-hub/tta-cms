@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
@@ -39,14 +39,15 @@ const MemberOperator = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['operators', currentPage], // TODO : 검색 조건 추가
+        queryKey: ['operators', currentPage, submittedCondition.current.adminType, submittedCondition.current.keyword], // TODO : 검색 조건 추가
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/members/admin`;
             const response = await axios.get(apiUrl, {
                 params: {
                     page: currentPage - 1,
                     size: pageSize,
-                    // TODO : 검색 조건 추가
+                    ...(submittedCondition.current.adminType && { adminType: submittedCondition.current.adminType }),
+                    ...(submittedCondition.current.keyword && { keyword: submittedCondition.current.keyword }),
                 },
             });
 
@@ -64,24 +65,12 @@ const MemberOperator = () => {
         state: '사용중 삭제 예정',
     }));
 
-    //OLD
-    const [searchState, setSearchState] = useState<SearchType>({
-        type: '전체',
-        searchValue: '',
-    });
-    // const [startDate, setStartDate] = useState<Date | null>(null);
-    // const [endDate, setEndDate] = useState<Date | null>(null);
-
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
-
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
+    const onSubmit = async (data: SearchCondition) => {
+        const formattedCondition = {
+            ...data,
+        };
+        submittedCondition.current = { ...formattedCondition };
+        await refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -93,14 +82,8 @@ const MemberOperator = () => {
     return (
         <>
             <Title>3GPP 회원 관리</Title>
-            <SearchSection
-                searchState={searchState}
-                onSearchChange={handleSearchChange}
-                // onStartDateChange={setStartDate} onEndDateChange={setEndDate}
-                onSubmit={onSubmit}
-                {...submittedCondition.current}
-            />
-            <TableSection totalCount={10} listData={operatorList} />
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
+            <TableSection totalCount={operatorApiResponse.totalElements} listData={operatorList} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(operatorApiResponse.totalElements / pageSize)} />
         </>
     );
