@@ -1,49 +1,100 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRef } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { THREE_GPP } from '@/constants/routes';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import dayjs from 'dayjs';
+import LoadingDialog from '@/components/common/form/Loading';
+import { ceil } from 'lodash';
 
 export interface SearchType {
     state: string;
     searchValue: string;
 }
 
-const MemberList = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        state: '전체',
-        searchValue: '',
-    });
+export type SearchCondition = {
+    status: string; // 회원 상태
+    keyword: string; // 검색어
+};
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
+const MemberList = () => {
+    // NEW
+    const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
+
+    const pageSize = 10;
+    const blockSize = 10;
+
     const router = useRouter();
 
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
+    // Search Condition
+    const submittedCondition = useRef<Partial<SearchCondition>>({});
+
+    // Data Fetching
+    const {
+        data: memberApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['members', currentPage, submittedCondition.current.status, submittedCondition.current.keyword],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/members`;
+            const response = await axios.get(apiUrl, {
+                params: {
+                    page: currentPage - 1,
+                    size: pageSize,
+                    ...(submittedCondition.current.status && { status: submittedCondition.current.status }),
+                    ...(submittedCondition.current.keyword && { keyword: submittedCondition.current.keyword }),
+                },
+            });
+
+            return response.data.data.memberList;
+        },
+    });
+
+    const memberList = memberApiResponse?.content.map((item: any) => ({
+        id: item.rowNum,
+        memberId: item.memberId,
+        adminId: item.userId,
+        name: item.korName,
+        email: item.email,
+        affiliation: item.comKorName,
+        department: item.dept,
+        position: item.position,
+        lastLoginDate: dayjs(item.lastLoginDate).format('YYYY-MM-DD HH:mm:ss'),
+        historyCheck: item.histCheckDate,
+        // BusinessRegistrationNumber: item.
+        // phone: item.phone,
+        status: item.status,
+        statusNm: item.statusNm,
+    }));
+
+    const onSubmit = async (data: SearchCondition) => {
+        console.log('data :', data);
+
+        submittedCondition.current = { ...data };
+
+        await refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.MEMBER.LIST}?page=${pageNumber}`);
+        router.push(`${path}?page=${pageNumber}`);
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true}></LoadingDialog>;
 
     return (
         <>
             <Title>3GPP 회원 관리</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
+            <TableSection totalCount={memberApiResponse.totalElements} listData={memberList} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(memberApiResponse.totalElements / pageSize)} />
         </>
     );
 };

@@ -29,16 +29,20 @@ const columns = [
     { key: 'department', label: '부서명', width: 'flex-[1_0_0]' },
     { key: 'position', label: '직위명', width: 'flex-[1_0_0]' },
     { key: 'lastLoginDate', label: '최근 접속일', width: 'flex-[1_0_0]' },
-    { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
-    { key: 'BusinessRegistrationNumber', label: '사업자등록번호', width: 'flex-[1_0_0]' },
+    // { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
+    // { key: 'BusinessRegistrationNumber', label: '사업자등록번호', width: 'flex-[1_0_0]' },
     { key: 'stateChange', label: '상태변경', width: 'w-[132px]' },
 ];
 
 interface Props {
     totalCount: number;
+    listData?: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData }: Props) => {
     // TODO: 실제 사용 중지시 데이터 변경 로직 필요
     const handleStateChange = (id: string) => {
         const confirm = window.confirm('사용중지 하시겠습니까?');
@@ -67,7 +71,7 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData?.map((data) => (
                         <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
                             <Button width="w-[92px]" fontWeight="bold" variant="red" onClick={() => handleStateChange(data.id)}>
                                 사용중지
