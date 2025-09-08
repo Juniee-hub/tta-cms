@@ -24,6 +24,10 @@ interface Props {
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
     totalCount: number;
+    listData: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
 const baseMockData = {
@@ -49,18 +53,18 @@ const columns = [
     { key: 'affiliation', label: '소속', width: 'flex-[1_0_0]' },
     { key: 'department', label: '부서', width: 'flex-[1_0_0]' },
     { key: 'position', label: '직위', width: 'flex-[1_0_0]' },
-    { key: 'lastLoginDate', label: '최근 접속일', width: 'flex-[1_0_0]' },
-    { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
-    { key: 'BusinessRegistrationNumber', label: '사업자 등록번호', width: 'flex-[1_0_0]' },
+    { key: 'applyDate', label: '신청일', width: 'flex-[1_0_0]' },
+    // { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
+    // { key: 'BusinessRegistrationNumber', label: '사업자 등록번호', width: 'flex-[1_0_0]' },
     { key: 'state', label: '처리상태', width: 'w-[100px]' },
 ];
 
-const mockData: TableRowDataType[] = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: '0' + i,
-}));
+// const mockData: TableRowDataType[] = Array.from({ length: 10 }, (_, i) => ({
+//     ...baseMockData,
+//     id: '0' + i,
+// }));
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedRowData, setSelectedRowData] = useState<TableRowDataType | null>(null);
 
@@ -87,14 +91,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData?.map((data) => (
                         <TableRowCell
                             key={data.id}
                             data={data}
                             isSelected={selectedRows.includes(data.id)}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
                             columns={columns}
-                            onClick={() => handleSelectRowData(data)}
+                            // onClick={() => handleSelectRowData(data)}
                         />
                     ))}
                 </tbody>

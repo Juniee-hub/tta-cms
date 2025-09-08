@@ -1,48 +1,113 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { THREE_GPP } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import dayjs from 'dayjs';
+import LoadingDialog from '@/components/common/form/Loading';
+import { ceil } from 'lodash';
 
 export interface SearchType {
     state: string;
     searchValue: string;
 }
 
-const MemberApproval = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        state: '전체',
-        searchValue: '',
-    });
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
-    const searchParams = useSearchParams();
-    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
-    const currentPage = Number(searchParams?.get('page')) || 1;
-    const router = useRouter();
+export type SearchCondition = {
+    status: string; // 신청 상태
+    keyword: string; // 검색어
+};
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
+const MemberApproval = () => {
+    const [selectedRows, setSelectedRows] = useState<string[]>([]);
+    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+
+    // NEW
+    const path = usePathname();
+    const searchParams = useSearchParams();
+    const currentPage = Number(searchParams?.get('page')) || 1;
+
+    const pageSize = 10;
+    const blockSize = 10;
+
+    const router = useRouter();
+    // Search Condition
+    const submittedCondition = useRef<Partial<SearchCondition>>({});
+
+    // Data Fetching
+    const {
+        data: memberApplyApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['member-applys', currentPage, submittedCondition.current.status, submittedCondition.current.keyword],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys`;
+            const response = await axios.get(apiUrl, {
+                params: {
+                    page: currentPage - 1,
+                    size: pageSize,
+                    applyType: 0,
+                    ...(submittedCondition.current.status && { status: submittedCondition.current.status }),
+                    ...(submittedCondition.current.keyword && { keyword: submittedCondition.current.keyword }),
+                },
+            });
+
+            return response.data.data.applyList;
+        },
+    });
+
+    const statusMapper = (status: string) => {
+        let statusNm = '';
+        switch (status) {
+            case 'M1':
+                statusNm = '대기';
+                break;
+            case 'M2':
+                statusNm = '승인';
+                break;
+            case 'M3':
+                statusNm = '반려';
+                break;
+            default:
+        }
+        return statusNm;
     };
+
+    const memberApplyList = memberApplyApiResponse?.content.map((item: any) => ({
+        id: item.rowNum,
+        applySeq: item.applySeq,
+        applyType: item.applyType,
+        memberId: item.memberId,
+        adminId: item.userId,
+        name: item.korName,
+        email: item.email,
+        affiliation: item.comKorName,
+        department: item.dept,
+        position: item.position,
+        applyDate: dayjs(item.applyDate).format('YYYY-MM-DD HH:mm:ss'),
+        stateCd: item.status,
+        state: statusMapper(item.status),
+    }));
 
     const handleRowSelect = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
     // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
+    const onSubmit = async (data: SearchCondition) => {
+        console.log('data :', data);
+        submittedCondition.current = { ...data };
+        await refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.MEMBER.APPROVAL}?page=${pageNumber}`);
+        router.push(`${path}?page=${pageNumber}`);
     };
 
     const handleReject = () => {
@@ -89,12 +154,21 @@ const MemberApproval = () => {
         return;
     };
 
+    if (isLoading) return <LoadingDialog isLoading={true}></LoadingDialog>;
+
     return (
         <>
             <Title>3GPP 회원 관리</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} onReject={handleReject} onApprove={handleApprove} />
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse.totalElements} listData={memberApplyList} />
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={blockSize}
+                totalCount={ceil(memberApplyApiResponse.totalElements / pageSize)}
+                onReject={handleReject}
+                onApprove={handleApprove}
+            />
             {isRejectModalOpen && <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} />}
         </>
     );
