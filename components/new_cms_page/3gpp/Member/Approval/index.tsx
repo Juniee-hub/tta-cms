@@ -6,13 +6,13 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
 import { ceil } from 'lodash';
 import { message } from 'antd';
+import ReasonInputModalFor3GPP from '@/components/new_cms/common/modal/ReasonInputModalFor3GPP';
 
 export interface SearchType {
     state: string;
@@ -240,7 +240,9 @@ const MemberApproval = () => {
                 onReject={handleReject}
                 onApprove={handleApprove}
             />
-            {isRejectModalOpen && <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} reason={reason} handleReasonChange={handleReasonChange} />}
+            {isRejectModalOpen && (
+                <ReasonInputModalFor3GPP isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} reason={reason} handleReasonChange={handleReasonChange} />
+            )}
         </>
     );
 };

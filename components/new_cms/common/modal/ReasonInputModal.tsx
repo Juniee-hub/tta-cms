@@ -1,7 +1,6 @@
 import ModalLayout from './ModalLayout';
+import Textarea from '@/components/ui/new-cms/Textarea';
 import Button from '@/components/ui/new-cms/Button';
-import React from 'react';
-import Input from '@/components/ui/new-cms/Input';
 
 interface Props {
     type?: 'reject' | 'download';
@@ -9,8 +8,6 @@ interface Props {
     onClose: () => void;
     width?: string;
     onSave?: () => void;
-    reason: string;
-    handleReasonChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 //TODO: 저장시 각 사용처에 따른 api 호출 필요
@@ -28,21 +25,12 @@ const reasonType = {
     },
 };
 
-const ReasonInputModal = ({ type = 'reject', isOpen, onSave, onClose, width = 'w-[750px]', reason, handleReasonChange }: Props) => {
+const ReasonInputModal = ({ type = 'reject', isOpen, onSave, onClose, width = 'w-[750px]' }: Props) => {
     const { title, placeholder, accessButtonText } = reasonType[type];
 
     return (
         <ModalLayout isOpen={isOpen} onClose={onClose} title={title} width={width}>
-            <Input
-                name={'reason'}
-                value={reason}
-                placeholder={placeholder}
-                className={`h-[240px] p-1`}
-                onChange={(e) => {
-                    handleReasonChange(e);
-                    console.log('rejectReason : ', e.target.value);
-                }}
-            />
+            <Textarea name="reason" placeholder={placeholder} height="h-[240px]" />
             <div className="flex justify-center gap-[10px] pt-6">
                 <Button width="w-[108px]" fontWeight="bold" variant="default" onClick={onClose}>
                     닫기
