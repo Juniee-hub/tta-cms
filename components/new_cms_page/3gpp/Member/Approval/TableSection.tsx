@@ -59,15 +59,9 @@ const columns = [
     { key: 'state', label: '처리상태', width: 'w-[100px]' },
 ];
 
-// const mockData: TableRowDataType[] = Array.from({ length: 10 }, (_, i) => ({
-//     ...baseMockData,
-//     id: '0' + i,
-// }));
-
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedApplySeq, setSelectedApplySeq] = useState<number | null>(null);
-    console.log('selctedApplySeq', selectedApplySeq);
 
     const handleSelectRowData = (applySeq: number) => {
         setSelectedApplySeq(applySeq);

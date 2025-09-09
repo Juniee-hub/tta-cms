@@ -20,13 +20,14 @@ export type SearchCondition = {
 };
 
 const MemberApproval = () => {
+    // NEW
     const [selectedRows, setSelectedRows] = useState<number[]>([]); // Apply Seq : number 타입
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [reason, setReason] = useState<string>('');
     const handleReasonChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setReason(e.target.value);
     };
-    // NEW
+
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -100,7 +101,6 @@ const MemberApproval = () => {
         setSelectedRows((prev) => (prev.includes(applySeq) ? prev.filter((seq) => seq !== applySeq) : [...prev, applySeq]));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = async (data: SearchCondition) => {
         console.log('data :', data);
         submittedCondition.current = { ...data };
@@ -188,14 +188,12 @@ const MemberApproval = () => {
                 duration: 0,
             });
 
-            console.log('api request start');
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
             const response = await axios.post(apiUrl, {
                 applySeqList: selectedRows,
                 applyType: '0',
                 applyState: 'M2',
             });
-            console.log('api request end');
 
             messageApi.open({
                 type: 'success',
