@@ -1,3 +1,4 @@
+'use client';
 import ButtonA from '@/components/new_cms/bpt/button/ButtonA';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
@@ -15,6 +16,7 @@ const mockData = [
     },
 ];
 const columns = [
+    { key: 'checkbox', label: '', width: 'w-[60px]' },
     { key: 'id', label: 'No.', width: 'w-[60px]' },
     { key: 'link', label: '업체명', width: 'w-[180px]', className: `text-left` },
     { key: 'url', label: '업체링크', width: 'w-[300px]' },
@@ -30,12 +32,17 @@ interface Props {
     handleRowSelect: (id: string) => void;
     totalCount: number;
     listData?: any[];
+    activeTab: string;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData, activeTab }: Props) => {
     const onSaveExcel = () => {
         //TODO: 엑셀 저장 이벤트 추가
     };
+
+    if (activeTab === 'cooperation') {
+        columns.filter((column) => column.key !== 'datePaymentMembershipFee');
+    }
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -48,11 +55,13 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                     <tr>
-                        {columns.map((column, idx) => (
-                            <TableHeaderCell key={column.key + idx} width={column.width}>
-                                {column.label}
-                            </TableHeaderCell>
-                        ))}
+                        {columns
+                            .filter((column) => (activeTab !== 'cooperation' ? true : column.key !== 'datePaymentMembershipFee'))
+                            .map((column, idx) => (
+                                <TableHeaderCell key={column.key + idx} width={column.width}>
+                                    {column.label}
+                                </TableHeaderCell>
+                            ))}
                     </tr>
                 </thead>
                 <tbody>
@@ -61,7 +70,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                             <TableRowCell
                                 key={data.id + idx}
                                 data={{ ...data }}
-                                isSelected={selectedRows.includes(idx.toString())}
+                                isSelected={selectedRows.includes(data.id.toString())}
                                 onSelect={(idx: string | number) => handleRowSelect(idx.toString())}
                                 columns={columns}
                             />

@@ -6,6 +6,7 @@ import koKR from 'antd/locale/ko_KR';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 import { SearchType } from '.';
+import './SearchSection.css';
 
 dayjs.locale('ko');
 

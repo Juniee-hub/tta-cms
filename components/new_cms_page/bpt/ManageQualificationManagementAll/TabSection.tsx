@@ -10,22 +10,18 @@ const TabSection = ({ activeTab, setActiveTab }: Props) => {
         {
             id: 'all',
             label: '전체 회원 현황',
-            url: `/bpt/manage/qualification-management/all`,
         },
         {
             id: 'regular',
             label: '정회원',
-            url: `/bpt/manage/qualification-management/regular`,
         },
         {
             id: 'associate',
             label: '준회원',
-            url: `/bpt/manage/qualification-management/associate`,
         },
         {
             id: 'cooperation',
             label: '협력회원',
-            url: `/bpt/manage/qualification-management/cooperation`,
         },
     ];
 
