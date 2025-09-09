@@ -14,11 +14,6 @@ import { ceil } from 'lodash';
 import { message } from 'antd';
 import ReasonInputModalFor3GPP from '@/components/new_cms/common/modal/ReasonInputModalFor3GPP';
 
-export interface SearchType {
-    state: string;
-    searchValue: string;
-}
-
 export type SearchCondition = {
     status: string; // 신청 상태
     keyword: string; // 검색어
