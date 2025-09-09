@@ -66,11 +66,11 @@ const columns = [
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedRowData, setSelectedRowData] = useState<TableRowDataType | null>(null);
+    const [selectedApplySeq, setSelectedApplySeq] = useState<number | null>(null);
+    console.log('selctedApplySeq', selectedApplySeq);
 
-    const handleSelectRowData = (data: TableRowDataType) => {
-        // TODO : TableRowDataType -> any 로 바꾸면 상세 조회 가능
-        setSelectedRowData(data);
+    const handleSelectRowData = (applySeq: number) => {
+        setSelectedApplySeq(applySeq);
         setIsModalOpen(true);
     };
 
@@ -99,13 +99,21 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: P
                             isSelected={selectedRows.includes(data.applySeq)}
                             onSelect={(id: string | number) => handleRowSelect(data.applySeq)}
                             columns={columns}
-                            // onClick={() => handleSelectRowData(data)}
+                            onClick={() => handleSelectRowData(data.applySeq)}
                         />
                     ))}
                 </tbody>
             </table>
             <ModalLayout isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="회원승인 관리" width="w-[750px]">
-                {selectedRowData && <ApprovalModalContent data={selectedRowData} onClose={() => setIsModalOpen(false)} />}
+                {isModalOpen && selectedApplySeq != null && (
+                    <ApprovalModalContent
+                        applySeq={selectedApplySeq}
+                        onClose={() => {
+                            setIsModalOpen(false);
+                            setSelectedApplySeq(null);
+                        }}
+                    />
+                )}
             </ModalLayout>
         </section>
     );

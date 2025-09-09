@@ -26,7 +26,6 @@ export type SearchCondition = {
 
 const MemberApproval = () => {
     const [selectedRows, setSelectedRows] = useState<number[]>([]); // Apply Seq : number 타입
-    console.log('selectedRows :', selectedRows);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [reason, setReason] = useState<string>('');
     const handleReasonChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -121,7 +120,7 @@ const MemberApproval = () => {
         if (selectedRows.length <= 0) {
             messageApi.open({
                 type: 'error',
-                content: '반려할 신청서를 선택해주세요.',
+                content: '신청서를 선택해주세요.',
                 key: 'msg',
                 duration: 1,
             });
@@ -140,7 +139,6 @@ const MemberApproval = () => {
                 duration: 0,
             });
 
-            console.log('api request start');
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
             const response = await axios.post(apiUrl, {
                 applySeqList: selectedRows,
@@ -149,17 +147,12 @@ const MemberApproval = () => {
                 rejectMemo: reason,
             });
 
-            console.log('api request end');
-
             messageApi.open({
                 type: 'success',
-                content: '반려 처리완료',
+                content: '반려 처리 완료',
                 key: 'msg',
                 duration: 1,
                 onClose: () => {
-                    setIsRejectModalOpen(false);
-                    setSelectedRows([]);
-                    setReason('');
                     queryClient.invalidateQueries({ queryKey: ['member-applys'] });
                 },
             });
@@ -174,23 +167,59 @@ const MemberApproval = () => {
         }
 
         setSelectedRows([]);
+        setReason('');
         setIsRejectModalOpen(false);
         return;
     };
 
-    const handleApprove = () => {
+    const handleApprove = async () => {
         const isSelected = selectedRows.length > 0;
-
         if (!isSelected) {
-            alert('다시 확인 후 시도 부탁드립니다.');
+            messageApi.open({
+                type: 'error',
+                content: '신청서를 선택해주세요.',
+                key: 'msg',
+                duration: 1,
+            });
             return;
         }
-
-        const confirmed = window.confirm('승인하시겠습니까?');
-
-        if (!confirmed) return;
-
         // TODO: 승인 api 로직 추가
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            console.log('api request start');
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
+            const response = await axios.post(apiUrl, {
+                applySeqList: selectedRows,
+                applyType: '0',
+                applyState: 'M2',
+            });
+            console.log('api request end');
+
+            messageApi.open({
+                type: 'success',
+                content: '승인 처리 완료',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    queryClient.invalidateQueries({ queryKey: ['member-applys'] });
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '승인 처리 중 오류가 발생했습니다.',
+                key: 'msg',
+                duration: 1,
+            });
+        }
         setSelectedRows([]);
         return;
     };
