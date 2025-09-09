@@ -21,8 +21,8 @@ export interface TableRowDataType {
 }
 
 interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
+    selectedRows: number[];
+    handleRowSelect: (id: number) => void;
     totalCount: number;
     listData: Array<{
         id: string;
@@ -69,6 +69,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: P
     const [selectedRowData, setSelectedRowData] = useState<TableRowDataType | null>(null);
 
     const handleSelectRowData = (data: TableRowDataType) => {
+        // TODO : TableRowDataType -> any 로 바꾸면 상세 조회 가능
         setSelectedRowData(data);
         setIsModalOpen(true);
     };
@@ -95,8 +96,8 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: P
                         <TableRowCell
                             key={data.id}
                             data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            isSelected={selectedRows.includes(data.applySeq)}
+                            onSelect={(id: string | number) => handleRowSelect(data.applySeq)}
                             columns={columns}
                             // onClick={() => handleSelectRowData(data)}
                         />

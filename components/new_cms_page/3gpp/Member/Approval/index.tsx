@@ -7,11 +7,12 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
 import { ceil } from 'lodash';
+import { message } from 'antd';
 
 export interface SearchType {
     state: string;
@@ -24,13 +25,19 @@ export type SearchCondition = {
 };
 
 const MemberApproval = () => {
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
+    const [selectedRows, setSelectedRows] = useState<number[]>([]); // Apply Seq : number 타입
+    console.log('selectedRows :', selectedRows);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
-
+    const [reason, setReason] = useState<string>('');
+    const handleReasonChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setReason(e.target.value);
+    };
     // NEW
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
+    const [messageApi, contextHolder] = message.useMessage();
+    const queryClient = useQueryClient();
 
     const pageSize = 10;
     const blockSize = 10;
@@ -95,8 +102,8 @@ const MemberApproval = () => {
         state: statusMapper(item.status),
     }));
 
-    const handleRowSelect = (id: string) => {
-        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
+    const handleRowSelect = (applySeq: number) => {
+        setSelectedRows((prev) => (prev.includes(applySeq) ? prev.filter((seq) => seq !== applySeq) : [...prev, applySeq]));
     };
 
     // TODO: 추후 검색 기능 추가 시 사용
@@ -111,27 +118,61 @@ const MemberApproval = () => {
     };
 
     const handleReject = () => {
-        const [isSelected, isMultipleSelect] = [selectedRows.length > 0, selectedRows.length > 1];
-        // 선택된 반려가 없을시
-        if (!isSelected) {
-            alert('다시 확인 후 시도 부탁드립니다.');
-            return;
-        }
-
-        const confirmed = window.confirm('반려하시겠습니까?');
-
-        if (!confirmed) return;
-        // 여러개 선택시
-        if (isMultipleSelect) {
-            onReject();
+        if (selectedRows.length <= 0) {
+            messageApi.open({
+                type: 'error',
+                content: '반려할 신청서를 선택해주세요.',
+                key: 'msg',
+                duration: 1,
+            });
             return;
         }
 
         return setIsRejectModalOpen(true);
     };
 
-    const onReject = () => {
-        //TODO: 반려 승인 api 로직 추가
+    const onReject = async () => {
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            console.log('api request start');
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
+            const response = await axios.post(apiUrl, {
+                applySeqList: selectedRows,
+                applyType: '0',
+                applyState: 'M3',
+                rejectMemo: reason,
+            });
+
+            console.log('api request end');
+
+            messageApi.open({
+                type: 'success',
+                content: '반려 처리완료',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    setIsRejectModalOpen(false);
+                    setSelectedRows([]);
+                    setReason('');
+                    queryClient.invalidateQueries({ queryKey: ['member-applys'] });
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '반려 처리 중 오류가 발생했습니다.',
+                key: 'msg',
+                duration: 1,
+            });
+        }
+
         setSelectedRows([]);
         setIsRejectModalOpen(false);
         return;
@@ -158,6 +199,7 @@ const MemberApproval = () => {
 
     return (
         <>
+            {contextHolder}
             <Title>3GPP 회원 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse.totalElements} listData={memberApplyList} />
@@ -169,7 +211,7 @@ const MemberApproval = () => {
                 onReject={handleReject}
                 onApprove={handleApprove}
             />
-            {isRejectModalOpen && <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} />}
+            {isRejectModalOpen && <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} reason={reason} handleReasonChange={handleReasonChange} />}
         </>
     );
 };

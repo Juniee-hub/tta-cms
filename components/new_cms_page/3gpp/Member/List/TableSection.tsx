@@ -74,13 +74,10 @@ const TableSection = ({ totalCount, listData }: Props) => {
                 key: 'msg',
                 duration: 0,
             });
-            console.log('api request start');
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/members/disable`;
             const response = await axios.post(apiUrl, {
                 memberIdList: memberIdList,
             });
-
-            console.log('api request end');
 
             messageApi.open({
                 type: 'success',
