@@ -1,29 +1,112 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { THREE_GPP } from '@/constants/routes';
-import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
+import { message } from 'antd';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import dayjs from 'dayjs';
+import LoadingDialog from '@/components/common/form/Loading';
+import ReasonInputModalFor3GPP from '@/components/new_cms/common/modal/ReasonInputModalFor3GPP';
+import { ceil } from 'lodash';
 
 export interface SearchType {
     state: string;
     searchValue: string;
 }
 
+export type SearchCondition = {
+    status: string; // 신청 상태
+    keyword: string; // 검색어
+};
+
 const MemberAffiliationChange = () => {
+    // NEW
+    const [selectedRows, setSelectedRows] = useState<number[]>([]);
+    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+    const [reason, setReason] = useState<string>('');
+    const handleReasonChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setReason(e.target.value);
+    };
+
+    const path = usePathname();
+    const searchParams = useSearchParams();
+    const currentPage = Number(searchParams?.get('page')) || 1;
+    const [messageApi, contextHolder] = message.useMessage();
+    const queryClient = useQueryClient();
+
+    const pageSize = 10;
+    const blockSize = 10;
+
+    const router = useRouter();
+    // Search Condition
+    const submittedCondition = useRef<Partial<SearchCondition>>({});
+
+    // Data Fetching
+    const {
+        data: memberApplyApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['member-applys', currentPage, submittedCondition.current.status, submittedCondition.current.keyword],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys`;
+            const response = await axios.get(apiUrl, {
+                params: {
+                    page: currentPage - 1,
+                    size: pageSize,
+                    applyType: 2,
+                    ...(submittedCondition.current.status && { status: submittedCondition.current.status }),
+                    ...(submittedCondition.current.keyword && { keyword: submittedCondition.current.keyword }),
+                },
+            });
+
+            return response.data.data.applyList;
+        },
+    });
+
+    const statusMapper = (status: string) => {
+        let statusNm = '';
+        switch (status) {
+            case 'C1':
+                statusNm = '대기';
+                break;
+            case 'C2':
+                statusNm = '승인';
+                break;
+            case 'C3':
+                statusNm = '반려';
+                break;
+            default:
+        }
+        return statusNm;
+    };
+
+    const memberApplyList = memberApplyApiResponse?.content.map((item: any) => ({
+        id: item.rowNum,
+        applySeq: item.applySeq,
+        applyType: item.applyType,
+        memberId: item.memberId,
+        adminId: item.userId,
+        name: item.korName,
+        email: item.email,
+        affiliation: item.comKorName,
+        department: item.dept,
+        position: item.position,
+        applyDate: dayjs(item.applyDate).format('YYYY-MM-DD HH:mm:ss'),
+        stateCd: item.status,
+        state: statusMapper(item.status),
+    }));
+
+    // OLD
     const [searchState, setSearchState] = useState<SearchType>({
         state: '전체',
         searchValue: '',
     });
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
-    const searchParams = useSearchParams();
-    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
-    const currentPage = Number(searchParams?.get('page')) || 1;
-    const router = useRouter();
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -32,70 +115,144 @@ const MemberAffiliationChange = () => {
         }));
     };
 
-    const handleRowSelect = (id: string) => {
-        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
+    const handleRowSelect = (applySeq: number) => {
+        setSelectedRows((prev) => (prev.includes(applySeq) ? prev.filter((seq) => seq !== applySeq) : [...prev, applySeq]));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
+    const onSubmit = async (data: SearchCondition) => {
+        console.log('data :', data);
+        submittedCondition.current = { ...data };
+        await refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.MEMBER.APPROVAL}?page=${pageNumber}`);
+        router.push(`${path}?page=${pageNumber}`);
     };
 
     const handleReject = () => {
-        const [isSelected, isMultipleSelect] = [selectedRows.length > 0, selectedRows.length > 1];
-        // 선택된 반려가 없을시
-        if (!isSelected) {
-            alert('다시 확인 후 시도 부탁드립니다.');
-            return;
-        }
-
-        const confirmed = window.confirm('반려하시겠습니까?');
-
-        if (!confirmed) return;
-        // 여러개 선택시
-        if (isMultipleSelect) {
-            onReject();
+        if (selectedRows.length <= 0) {
+            messageApi.open({
+                type: 'error',
+                content: '신청서를 선택해주세요.',
+                key: 'msg',
+                duration: 1,
+            });
             return;
         }
 
         return setIsRejectModalOpen(true);
     };
 
-    const onReject = () => {
-        //TODO: 반려 승인 api 로직 추가
+    const onReject = async () => {
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
+            const response = await axios.post(apiUrl, {
+                applySeqList: selectedRows,
+                applyType: '0',
+                applyState: 'M3',
+                rejectMemo: reason,
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '반려 처리 완료',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    queryClient.invalidateQueries({ queryKey: ['member-applys'] });
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '반려 처리 중 오류가 발생했습니다.',
+                key: 'msg',
+                duration: 1,
+            });
+        }
+
         setSelectedRows([]);
+        setReason('');
         setIsRejectModalOpen(false);
         return;
     };
 
-    const handleApprove = () => {
+    const handleApprove = async () => {
         const isSelected = selectedRows.length > 0;
-
         if (!isSelected) {
-            alert('다시 확인 후 시도 부탁드립니다.');
+            messageApi.open({
+                type: 'error',
+                content: '신청서를 선택해주세요.',
+                key: 'msg',
+                duration: 1,
+            });
             return;
         }
-
-        const confirmed = window.confirm('승인하시겠습니까?');
-
-        if (!confirmed) return;
-
         // TODO: 승인 api 로직 추가
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
+            const response = await axios.post(apiUrl, {
+                applySeqList: selectedRows,
+                applyType: '0',
+                applyState: 'M2',
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '승인 처리 완료',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    queryClient.invalidateQueries({ queryKey: ['member-applys'] });
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '승인 처리 중 오류가 발생했습니다.',
+                key: 'msg',
+                duration: 1,
+            });
+        }
         setSelectedRows([]);
         return;
     };
 
+    if (isLoading) return <LoadingDialog isLoading={true}></LoadingDialog>;
+
     return (
         <>
             <Title>3GPP 회원 관리</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} onReject={handleReject} onApprove={handleApprove} />
-            {isRejectModalOpen && <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} />}
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse.totalElements} listData={memberApplyList} />
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={blockSize}
+                totalCount={ceil(memberApplyApiResponse.totalElements / pageSize)}
+                onReject={handleReject}
+                onApprove={handleApprove}
+            />
+            {isRejectModalOpen && (
+                <ReasonInputModalFor3GPP isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} reason={reason} handleReasonChange={handleReasonChange} />
+            )}
         </>
     );
 };
