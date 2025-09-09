@@ -362,6 +362,8 @@ export const STC = {
         STANDARD_DRAFT_COMPLETION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardDraftCompletionProcessing`,
         COLLECTIVE_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/collectiveProcessing`,
         STANDARD_DRAFT_ADOPTION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardDraftAdoptionProcessing`,
+        DELIBERATION_COLLECTIVE_STANDARDS: `${BASE_PATH.STC}/standardizationDrive/deliberationCollectiveStandards`,
+        STANDARD_ADOPTION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardAdoptionProcessing`,
     },
     IPR_PROCESSING: {
         DEFAULT: `${BASE_PATH.STC}/iprProcessing`,

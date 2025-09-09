@@ -51,11 +51,7 @@ const FileUploadRow = ({
             <div className="flex max-w-[calc(100%-74px-30px)] items-center justify-start gap-[14px]">
                 {/* 파일 선택 */}
                 <div className="relative">
-                    <button
-                        type="button"
-                        className="flex h-[40px] items-center gap-5 self-stretch whitespace-nowrap rounded-[5px] border border-solid border-[#256ef4] bg-[#ecf2fe] px-6 text-[15px] font-bold text-[#0b50d0]"
-                        onClick={() => inputRef.current?.click()}
-                    >
+                    <button type="button" className="flex h-[44px] items-center gap-5 rounded-[5px] border border-solid border-[#C4D8FC] bg-[#ecf2fe] px-6" onClick={() => inputRef.current?.click()}>
                         파일선택
                     </button>
                     <input
@@ -167,7 +163,7 @@ export const SingleFileInput = ({ height }: Props) => {
             <div className="relative">
                 <button
                     type="button"
-                    className={`${height} flex w-[132px] items-center justify-center gap-3 rounded-[5px] border border-solid border-[#256ef4] bg-[#ecf2fe] px-4 text-[14px] font-semibold text-[#0b50d0]`}
+                    className={`${height} flex h-[44px] items-center gap-5 rounded-[5px] border border-solid border-[#C4D8FC] bg-[#ecf2fe] px-6 text-center text-[15px]  font-bold text-[#0b50d0]`}
                     onClick={() => inputRef.current?.click()}
                 >
                     파일선택

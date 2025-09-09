@@ -15,14 +15,17 @@ interface Props {
 
 const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSelectAll, handleUnSelectAll, totalCount }: Props) => {
     const columns = [
-        { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
-        { key: 'num', label: '제안번호', width: 'w-full', className: `text-center` },
-        { key: 'sort', label: '과제구분', width: 'w-full', className: `text-center` },
-        { key: 'linkText', label: '제안표준명', width: 'w-full', className: `text-center` },
+        { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
+        { key: 'id', label: 'No.', width: 'w-[88px]', className: `text-center` },
+        { key: 'taskClassification', label: '과제구분', width: 'w-[100px]', className: `text-center` },
+        { key: 'standardSort', label: '표준종류', width: 'w-[100px]', className: `text-center` },
+        { key: 'taskNum', label: '과제번호', width: 'w-[130px]', className: `text-center` },
+        { key: 'linkText', label: '표준명', width: 'w-full', className: `text-center` },
         { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+        { key: 'status', label: '처리단계', width: 'w-[140px]', className: `text-center` },
+        { key: 'dateRange', label: '의견수렴기간', width: 'w-[360px]', className: `text-center` },
+        { key: 'opinion', label: '의견서', width: 'w-[100px]', className: `text-center` },
+        { key: 'contact', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
     ];
     const handleSaveExcel = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장

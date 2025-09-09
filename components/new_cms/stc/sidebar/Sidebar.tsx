@@ -26,6 +26,8 @@ const menuData: MenuItem[] = [
             { id: '1-5', label: '표준초안완료처리', href: STC.STANDARDIZATION_DRIVE.STANDARD_DRAFT_COMPLETION_PROCESSING },
             { id: '1-6', label: '의견수렴처리', href: STC.STANDARDIZATION_DRIVE.COLLECTIVE_PROCESSING },
             { id: '1-7', label: '표준안채택처리', href: STC.STANDARDIZATION_DRIVE.STANDARD_DRAFT_ADOPTION_PROCESSING },
+            { id: '1-8', label: '단체표준안심의처리', href: STC.STANDARDIZATION_DRIVE.DELIBERATION_COLLECTIVE_STANDARDS },
+            { id: '1-9', label: '표준채택처리', href: STC.STANDARDIZATION_DRIVE.STANDARD_ADOPTION_PROCESSING },
         ],
     },
     {

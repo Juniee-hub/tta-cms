@@ -1,7 +1,7 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 
-const DROPDOWN_ITEMS = ['전체', '제안번호', '제안표준명', '관련 표준화위원회', '제안자명', '처리단계'];
+const DROPDOWN_ITEMS = ['전체', '과제구분', '표준종류', '과제번호', '제안표준명', '관련 표준화위원회', '연락책임자', '처리단계'];
 
 interface Props {
     searchState: SearchType;
