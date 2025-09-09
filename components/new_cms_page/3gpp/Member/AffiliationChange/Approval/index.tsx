@@ -155,8 +155,8 @@ const MemberAffiliationChange = () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
             const response = await axios.post(apiUrl, {
                 applySeqList: selectedRows,
-                applyType: '0',
-                applyState: 'M3',
+                applyType: '2',
+                applyState: 'C3',
                 rejectMemo: reason,
             });
 
@@ -209,8 +209,8 @@ const MemberAffiliationChange = () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/update-list`;
             const response = await axios.post(apiUrl, {
                 applySeqList: selectedRows,
-                applyType: '0',
-                applyState: 'M2',
+                applyType: '2',
+                applyState: 'C2',
             });
 
             messageApi.open({
@@ -239,6 +239,7 @@ const MemberAffiliationChange = () => {
 
     return (
         <>
+            {contextHolder}
             <Title>3GPP 회원 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse.totalElements} listData={memberApplyList} />
