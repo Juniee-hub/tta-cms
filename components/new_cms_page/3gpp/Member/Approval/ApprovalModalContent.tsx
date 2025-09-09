@@ -66,7 +66,6 @@ type Data = {
 };
 
 const ApprovalModalContent = ({ onClose, applySeq }: Props) => {
-    console.log('apply seq :', applySeq);
     //NEW
     const { data: apiData, isLoading } = useQuery({
         queryKey: ['member-applys', applySeq],
