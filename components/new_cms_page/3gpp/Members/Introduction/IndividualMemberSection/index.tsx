@@ -1,53 +1,80 @@
-import { useState } from 'react';
+'use client';
+
+import { useEffect, useState } from 'react';
 import YearControlSection from './YearControlSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import YearControlModalContent from './YearControlModalContent';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const mockData = [
     {
         id: 1,
-        op: 'ARIB',
+        op: 'Sample Op Name',
         imCount: 31,
     },
-    {
-        id: 2,
-        op: 'ARIB',
-        imCount: 65,
-    },
-    {
-        id: 3,
-        op: 'CCSA',
-        imCount: 155,
-    },
-    {
-        id: 4,
-        op: 'ETSI',
-        imCount: 441,
-    },
-    {
-        id: 5,
-        op: 'TDSI',
-        imCount: 55,
-    },
-    {
-        id: 6,
-        op: 'TTA',
-        imCount: 28,
-    },
-    {
-        id: 7,
-        op: 'TTC',
-        imCount: 11,
-    },
 ];
-
+type Im3gpp = {
+    displayOrder: number;
+    year: number;
+    opName: string;
+    imCnt: number;
+};
 const IndividualMemberSection = () => {
-    const [currentYear, setCurrentYear] = useState('예정');
-    //TODO: year data, table data 조회 api 후 임시 초기값 세팅 후 api 원본 데이터 변경 필요
+    const [years, setYears] = useState<string[]>([]);
+    const [currentYear, setCurrentYear] = useState('');
+    const [submittedYear, setSubmittedYear] = useState('');
+    console.log('submittedYear :', submittedYear);
     const [tableData, setTableData] = useState(mockData);
-    const [years, setYears] = useState(['2019', '2020', '2021', '2022', '2023']);
     const [isYearControlModalOpen, setIsYearControlModalOpen] = useState(false);
+
+    //NEW
+    const { data: yearList, isLoading: isYearLoading } = useQuery({
+        queryKey: ['im3gpp-years'],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/im3gpp/years`;
+
+            const response = await axios.get(apiUrl);
+
+            return response.data.data.yearList as number[];
+        },
+    });
+
+    useEffect(() => {
+        if (yearList) {
+            setYears(yearList.map((year) => year.toString()));
+            setCurrentYear(yearList[yearList.length - 1].toString());
+        }
+    }, [yearList]);
+
+    const { data: imResponse, isLoading: isImResponseLoading } = useQuery({
+        queryKey: ['im3gpp', submittedYear],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/im3gpp`;
+
+            const response = await axios.get(apiUrl, {
+                params: {
+                    ...(submittedYear !== '' && { year: submittedYear }),
+                },
+            });
+
+            return response.data.data.imList as Im3gpp[];
+        },
+    });
+    useEffect(() => {
+        if (imResponse) {
+            const transformedData = imResponse.map((item) => ({
+                id: item.displayOrder,
+                op: item.opName,
+                imCount: item.imCnt,
+            }));
+            setTableData(transformedData);
+        }
+    }, [imResponse]);
+
+    //TODO: year data, table data 조회 api 후 임시 초기값 세팅 후 api 원본 데이터 변경 필요
 
     const onConfirm = (message: string, onNext?: () => void) => {
         const confirm = window.confirm(message);
@@ -85,20 +112,26 @@ const IndividualMemberSection = () => {
         YearDropdownChange: (value: string) => {
             setCurrentYear(value);
         },
+        handleYearSubmit: (value: string) => {
+            setSubmittedYear(value);
+        },
         handleYearControlModal: () => {
             setIsYearControlModalOpen(!isYearControlModalOpen);
         },
-        //TODO: modal data save api 추가 필요
         YearControlModalSave: () => {
             onConfirm('저장하시겠습니까?', () => actions.handleYearControlModal());
         },
     };
+
+    if (isYearLoading || isImResponseLoading) return <LoadingDialog isLoading={true}></LoadingDialog>;
+
     return (
         <section>
             <YearControlSection years={years} actions={actions} currentYear={currentYear} />
             <TableSection tableData={tableData} actions={actions} />
             <BottomSection actions={actions} />
             <YearControlModalContent isOpen={isYearControlModalOpen} onClose={() => actions.handleYearControlModal()} years={years} actions={actions} />
+            {/* 연도관리 부분의 수정 버튼을 클릭한 경우 표출되는 모달창*/}
         </section>
     );
 };

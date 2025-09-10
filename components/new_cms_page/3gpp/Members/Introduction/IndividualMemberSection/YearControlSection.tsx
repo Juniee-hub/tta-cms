@@ -6,6 +6,7 @@ interface Props {
     actions: {
         YearDropdownChange: (value: string) => void;
         handleYearControlModal: () => void;
+        handleYearSubmit: (value: string) => void;
     };
     currentYear: string;
 }
@@ -21,7 +22,7 @@ const YearControlSection = ({ years, actions, currentYear }: Props) => {
             </div>
             <div className="flex gap-5 p-[10px]">
                 <Dropdown width="w-[520px]" label={currentYear} items={years} currentValue={currentYear} onChangeValue={actions.YearDropdownChange} />
-                <Button width="w-[74px]" fontWeight="bold" variant="navy">
+                <Button width="w-[74px]" fontWeight="bold" variant="navy" onClick={() => actions.handleYearSubmit(currentYear)}>
                     선택
                 </Button>
             </div>
