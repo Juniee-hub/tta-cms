@@ -3,7 +3,7 @@ name: tta-standard-cms-portal-frontend-cloud-compose
 services:
     fe_cms_client:
         container_name: tta_standar_cms_portal_cloud_fe
-        image: portal_cms:2025-09-01
+        image: portal_cms:2025-09-10
         restart: always
         build:
             dockerfile: ./Dockerfile
