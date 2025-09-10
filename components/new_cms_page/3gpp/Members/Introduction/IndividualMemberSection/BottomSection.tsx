@@ -13,7 +13,6 @@ const BottomSection = ({ actions }: Props) => {
             <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={actions.add}>
                 OP추가
             </Button>
-
             <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.save}>
                 저장
             </Button>
