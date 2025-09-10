@@ -61,19 +61,21 @@ export const CreateEntrySchema = z.object({
     stdOrg2: z.string({
         required_error: "표준화기구2를 입력해주세요"
     })
-        .min(1, "표준화기구2를 입력해주세요")
-        .max(200, "표준화기구2는 200자 이내여야 합니다."),
+        // .min(1, "표준화기구2를 입력해주세요")
+        .max(200, "표준화기구2는 200자 이내여야 합니다.")
+        .optional(),
 
     stdOrg3: z.string({
         required_error: "표준화기구3을 입력해주세요"
     })
-        .min(1, "표준화기구3을 입력해주세요")
-        .max(200, "표준화기구3은 200자 이내여야 합니다."),
+        // .min(1, "표준화기구3을 입력해주세요")
+        .max(200, "표준화기구3은 200자 이내여야 합니다.")
+        .optional(),
 
     stdNum: z.string({
         required_error: "표준번호를 입력해주세요"
     })
-        .min(1, "표준번호를 입력해주세요")
+        // .min(1, "표준번호를 입력해주세요")
         .max(200, "표준번호는 200자 이내여야 합니다."),
 
     stdName: z.string({
@@ -91,14 +93,16 @@ export const CreateEntrySchema = z.object({
     url: z.string({
         required_error: "url을 입력해주세요"
     })
-        .min(1, "url을 입력해주세요")
-        .max(200, "url은 200자 이내여야 합니다."),
+        // .min(1, "url을 입력해주세요")
+        .max(200, "url은 200자 이내여야 합니다.")
+        .optional(),
 
     acceptedYear: z.string({
         required_error: "채택연도를 입력해주세요"
     })
-        .min(1, "채택연도를 입력해주세요")
-        .max(200, "채택연도는 200자 이내여야 합니다."),
+        // .min(1, "채택연도를 입력해주세요")
+        .max(200, "채택연도는 200자 이내여야 합니다.")
+        .optional(),
 
     fusionService: z.union([
         z.number({
@@ -110,7 +114,8 @@ export const CreateEntrySchema = z.object({
             required_error: "융합서비스 값을 입력해주세요"
         })
     ])
-    .refine(val => val !== null && val !== undefined, { message: "융합서비스 값을 입력해주세요." }),
+    .refine(val => val !== null && val !== undefined, { message: "융합서비스 값을 입력해주세요." })
+    .optional(),
 });
 
 export type CreateEntryType = z.infer<typeof CreateEntrySchema>;
