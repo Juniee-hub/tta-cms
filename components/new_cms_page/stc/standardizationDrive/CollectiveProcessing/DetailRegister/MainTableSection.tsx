@@ -1,7 +1,7 @@
 'use client';
 
-import BlueHeadTableCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableCell';
-import BlueHeadTableRowCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableRowCell';
+import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
+import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
 
 export default function MainTableSection() {
     const fakeFile = {
@@ -39,16 +39,16 @@ export default function MainTableSection() {
                         <tr>
                             {columns.map((column) => {
                                 return (
-                                    <BlueHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                    <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
                                         {column.label}
-                                    </BlueHeadTableCell>
+                                    </TitleTopHeadTableCell>
                                 );
                             })}
                         </tr>
                     </thead>
                     <tbody>
                         {mockData.map((data, idx) => {
-                            return <BlueHeadTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
                         })}
                     </tbody>
                 </table>

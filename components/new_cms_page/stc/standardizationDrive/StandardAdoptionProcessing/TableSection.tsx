@@ -1,5 +1,5 @@
-import BlueHeadTableCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableCell';
-import BlueHeadTableRowCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableRowCell';
+import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
+import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
@@ -17,12 +17,13 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
         { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
+        { key: 'classificationSort', label: '과제종류', width: 'w-full', className: `text-center` },
         { key: 'standardSort', label: '표준종류', width: 'w-full', className: `text-center` },
         { key: 'taskNum', label: '과제번호', width: 'w-full', className: `text-center` },
-        { key: 'linkText', label: '표준명', width: 'w-full', className: `text-center` },
+        { key: 'linkText', label: '제안표준명', width: 'w-full', className: `text-center` },
         { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
         { key: 'contact', label: '연락책임자', width: 'w-full', className: `text-center` },
+        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
     ];
     const handleSaveExcel = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
@@ -68,20 +69,20 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                         {columns.map((column) => {
                             if (column.key === 'checkbox') {
                                 return (
-                                    <BlueHeadTableCell
+                                    <TitleTopHeadTableCell
                                         key={column.key}
                                         checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
                                         keyName={column.key}
                                         width={column.width}
                                     >
                                         {column.label}
-                                    </BlueHeadTableCell>
+                                    </TitleTopHeadTableCell>
                                 );
                             } else {
                                 return (
-                                    <BlueHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                    <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
                                         {column.label}
-                                    </BlueHeadTableCell>
+                                    </TitleTopHeadTableCell>
                                 );
                             }
                         })}
@@ -90,7 +91,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                 <tbody>
                     {mockData.map((data, idx) => {
                         return (
-                            <BlueHeadTableRowCell
+                            <TitleTopTableRowCell
                                 key={data.id + idx}
                                 data={data}
                                 isSelected={selectedRows.includes(String(data.id))}

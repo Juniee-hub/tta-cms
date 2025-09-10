@@ -1,0 +1,110 @@
+import React, { SetStateAction, useState } from 'react';
+import { cn } from '@/lib/utils';
+import Modal from '.';
+import Button from '@/components/ui/new-cms/Button';
+import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
+import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
+import Textarea from '@/components/ui/new-cms/Textarea';
+
+interface Props {
+    onClose: React.Dispatch<SetStateAction<boolean>>;
+}
+
+export default function JoinTaskModal({ onClose }: Props) {
+    const ListTable = () => {
+        const columns = [
+            { key: 'checkbox', label: '', width: 'w-[100px]', className: `text-center` },
+            { key: 'taskNum', label: '과제번호', width: 'w-full', className: `text-center` },
+            { key: 'draftNum', label: '초안번호', width: 'w-full', className: `text-center` },
+        ];
+
+        const mockData = [
+            {
+                taskNum: '0000-0000',
+                draftNum: `0000-0000-00`,
+            },
+            {
+                taskNum: '0000-0000',
+                draftNum: `0000-0000-00`,
+            },
+            {
+                taskNum: '0000-0000',
+                draftNum: `0000-0000-00`,
+            },
+        ];
+
+        const mockDataWithId = mockData.map((item, idx) => ({
+            ...item,
+            id: '0' + idx,
+        }));
+
+        return (
+            <table className="w-full table-fixed">
+                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <tr>
+                        {columns.map((column) => {
+                            return (
+                                <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                    {column.label}
+                                </TitleTopHeadTableCell>
+                            );
+                        })}
+                    </tr>
+                </thead>
+                <tbody>
+                    {mockDataWithId.map((data, idx) => {
+                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                    })}
+                </tbody>
+            </table>
+        );
+    };
+
+    const JoinReason = () => {
+        return (
+            <div className="flex flex-col gap-[10px]">
+                <p className="text-[17px] font-medium text-[#1e2124]">통합사유</p>
+                <Textarea name="통합사유" height="h-[143px]" value={'01, 02, 03 파일중 선택된 파일들이 하나로 통합됩니다.\n메인파일(현재파일) 04'} />
+            </div>
+        );
+    };
+
+    const Content = () => {
+        const styles = {
+            ctn: `flex flex-col gap-6`,
+        };
+        return (
+            <div className={cn(styles.ctn)}>
+                <ListTable />
+                <JoinReason />
+            </div>
+        );
+    };
+
+    const handleSave = () => {
+        if (window.confirm('통합하시겠습니까?')) {
+            //TODO:  력된 데이터 저장 및 상태값 과제 통합 변경, (해당 팝업에서 선택된 표준화 과제 데이터는 과제 폐지 상태값 변경)
+        }
+    };
+
+    const Bottom = () => {
+        return (
+            <>
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="default"
+                    onClick={() => {
+                        onClose(false);
+                    }}
+                >
+                    닫기
+                </Button>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                    통합
+                </Button>
+            </>
+        );
+    };
+    return <Modal title="과제통합" onClose={onClose} width="w-[750px]" content={<Content />} bottom={<Bottom />} />;
+}

@@ -16,10 +16,10 @@ export default function SectionTitle({ children, isSub = false, isBorder = true,
         border: `border-b-[#131416] border-b-[1px] pb-[11px]`,
     };
     return (
-        <div className={cn(styles.ctn, className, isBorder && styles.border)}>
+        <div className={cn(styles.ctn, isBorder && styles.border, className)}>
             <div className={cn(`flex`)}>
                 {isSub && <sub className={cn(styles.text, styles.sub)}>*&nbsp;</sub>}
-                <p className={cn(styles.text)}>{children}</p>
+                <p className={cn(styles.text, className)}>{children}</p>
             </div>
             {button && button}
         </div>

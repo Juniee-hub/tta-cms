@@ -28,6 +28,9 @@ const menuData: MenuItem[] = [
             { id: '1-7', label: '표준안채택처리', href: STC.STANDARDIZATION_DRIVE.STANDARD_DRAFT_ADOPTION_PROCESSING },
             { id: '1-8', label: '단체표준안심의처리', href: STC.STANDARDIZATION_DRIVE.DELIBERATION_COLLECTIVE_STANDARDS },
             { id: '1-9', label: '표준채택처리', href: STC.STANDARDIZATION_DRIVE.STANDARD_ADOPTION_PROCESSING },
+            { id: '1-10', label: '과제처리', href: STC.STANDARDIZATION_DRIVE.TASK_HANDLING },
+            { id: '1-11', label: '과제추진현황관리', href: STC.STANDARDIZATION_DRIVE.MANAGE_TASK_STATUS },
+            { id: '1-12', label: '정보통신단체표준', href: STC.STANDARDIZATION_DRIVE.STANDARDS_INFORMATION_COMMUNICATION_ORGANIZATIONS },
         ],
     },
     {

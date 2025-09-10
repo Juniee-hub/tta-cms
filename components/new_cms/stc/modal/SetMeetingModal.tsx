@@ -5,8 +5,8 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Button from '@/components/ui/new-cms/Button';
 import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
 import TitleLeftTable from '../table/TitleLeftTable/TitleLeftTable';
-import BlueHeadTableCell from '../table/blueHeadTable/BlueHeadTableCell';
-import BlueHeadTableRowCell from '../table/blueHeadTable/BlueHeadTableRowCell';
+import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
+import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
@@ -65,16 +65,16 @@ export default function SetMeetingModal({ onClose }: Props) {
                         <tr>
                             {columns.map((column) => {
                                 return (
-                                    <BlueHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                    <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
                                         {column.label}
-                                    </BlueHeadTableCell>
+                                    </TitleTopHeadTableCell>
                                 );
                             })}
                         </tr>
                     </thead>
                     <tbody>
                         {mockDataWithId.map((data, idx) => {
-                            return <BlueHeadTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
                         })}
                     </tbody>
                 </table>

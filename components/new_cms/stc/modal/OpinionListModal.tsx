@@ -1,8 +1,8 @@
 import React, { SetStateAction } from 'react';
 import Modal from '.';
 import Button from '@/components/ui/new-cms/Button';
-import BlueHeadTableCell from '../table/blueHeadTable/BlueHeadTableCell';
-import BlueHeadTableRowCell from '../table/blueHeadTable/BlueHeadTableRowCell';
+import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
+import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
@@ -52,15 +52,15 @@ export default function OpinionListModal({ onClose }: Props) {
                     <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                         <tr>
                             {columns.map((column) => (
-                                <BlueHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
                                     {column.label}
-                                </BlueHeadTableCell>
+                                </TitleTopHeadTableCell>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
                         {mockDataWithId.map((data, idx) => {
-                            return <BlueHeadTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
                         })}
                     </tbody>
                 </table>

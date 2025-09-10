@@ -5,8 +5,14 @@ import { format } from 'date-fns';
 import { Button } from './Button';
 import { Calendar } from './Calendar';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
+import { cn } from '@/lib/utils';
 
-export default function DateRangePicker() {
+interface Props {
+    className?: string;
+    datePickerClassName?: string;
+}
+
+export default function DateRangePicker({ className, datePickerClassName }: Props) {
     const [startDate, setStartDate] = useState<Date>();
     const [endDate, setEndDate] = useState<Date>();
     const [isStartOpen, setIsStartOpen] = useState(false);
@@ -33,10 +39,10 @@ export default function DateRangePicker() {
     };
 
     return (
-        <div className="flex items-center justify-center gap-[10px]">
+        <div className={cn('flex items-center justify-center gap-[10px]', className)}>
             <Popover open={isStartOpen} onOpenChange={setIsStartOpen}>
                 <PopoverTrigger asChild>
-                    <Button variant="outline" className={`relative flex w-[250px] justify-between text-left font-normal ${!startDate ? 'text-gray-500' : ''}`}>
+                    <Button variant="outline" className={cn(`relative flex w-[250px] justify-between text-left font-normal ${!startDate ? 'text-gray-500' : ''}`, datePickerClassName)}>
                         <p>{startDate ? format(startDate, 'PPP') : '시작일'}</p>
 
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -57,7 +63,7 @@ export default function DateRangePicker() {
             <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
             <Popover open={isEndOpen} onOpenChange={setIsEndOpen}>
                 <PopoverTrigger asChild>
-                    <Button variant="outline" className={`relative w-[250px] justify-between text-left font-normal ${!endDate ? 'text-gray-500' : ''}`}>
+                    <Button variant="outline" className={cn(`relative flex w-[250px] justify-between text-left font-normal ${!startDate ? 'text-gray-500' : ''}`, datePickerClassName)}>
                         <p> {endDate ? format(endDate, 'PPP') : '종료일'}</p>
 
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">

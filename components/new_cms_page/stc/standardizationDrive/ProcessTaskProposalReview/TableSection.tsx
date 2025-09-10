@@ -1,6 +1,6 @@
 import { useRouter } from 'next/navigation';
-import BlueHeadTableCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableCell';
-import BlueHeadTableRowCell from '@/components/new_cms/stc/table/blueHeadTable/BlueHeadTableRowCell';
+import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
+import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
@@ -73,20 +73,20 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                         {columns.map((column) => {
                             if (column.key === 'checkbox') {
                                 return (
-                                    <BlueHeadTableCell
+                                    <TitleTopHeadTableCell
                                         key={column.key}
                                         checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
                                         keyName={column.key}
                                         width={column.width}
                                     >
                                         {column.label}
-                                    </BlueHeadTableCell>
+                                    </TitleTopHeadTableCell>
                                 );
                             } else {
                                 return (
-                                    <BlueHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                    <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
                                         {column.label}
-                                    </BlueHeadTableCell>
+                                    </TitleTopHeadTableCell>
                                 );
                             }
                         })}
@@ -95,7 +95,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                 <tbody>
                     {mockData.map((data, idx) => {
                         return (
-                            <BlueHeadTableRowCell
+                            <TitleTopTableRowCell
                                 key={data.id + idx}
                                 data={data}
                                 isSelected={selectedRows.includes(String(data.id))}

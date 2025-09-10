@@ -5,6 +5,9 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
 import { cn } from '@/lib/utils';
+import Input from '@/components/ui/new-cms/Input';
+import { useId } from 'react';
+import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
 
 interface TableRowDataType {
     id?: string | number;
@@ -36,7 +39,8 @@ interface Props {
     children?: React.ReactNode;
 }
 
-const BlueHeadTableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children }: Props) => {
+const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children }: Props) => {
+    const id = useId();
     const router = useRouter();
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: data.id as string });
 
@@ -55,6 +59,25 @@ const BlueHeadTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
 
     const variantHandler = (key: string) => {
         switch (key) {
+            case 'isAdopted':
+                return (
+                    <div>
+                        <RadioInput
+                            options={[
+                                { value: 'Y', label: 'Y' },
+                                { value: 'N', label: 'N' },
+                            ]}
+                            defaultValue={data[key]}
+                            name={key + id}
+                        />
+                    </div>
+                );
+            case 'standardNumInput':
+                return (
+                    <div>
+                        <Input name={key + id} />
+                    </div>
+                );
             case 'opinionButton':
                 return <div onClick={data[key]?.onClick}>{data[key].text}</div>;
             case 'register':
@@ -326,4 +349,4 @@ const BlueHeadTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
     );
 };
 
-export default BlueHeadTableRowCell;
+export default TitleTopTableRowCell;

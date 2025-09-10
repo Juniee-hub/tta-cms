@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 interface CheckboxProps {
@@ -29,7 +30,10 @@ interface Props {
     rowSpan?: number;
     colSpan?: number;
     className?: string;
+    innerClassName?: string;
+    textClassName?: string;
     keyName?: string;
+    variant?: string;
     checkBox?: {
         ids: string[];
         selectedRows: string[];
@@ -38,8 +42,22 @@ interface Props {
     };
 }
 
-const BlueHeadTableCell = ({ children, width, imageIcon, rowSpan, colSpan, className, keyName, checkBox }: Props) => {
+const TitleTopHeadTableCell = ({ children, width, imageIcon, textClassName, innerClassName, rowSpan, colSpan, className, keyName, checkBox, variant = 'lightBlue' }: Props) => {
     const isLineBreak = children?.toString().includes('\n');
+
+    const styles = {
+        th: `border-r border-[#E6E8EA] px-5  last:border-r-0 `,
+        div: `flex items-center justify-center gap-2`,
+        text: `text-[15px] font-bold text-[#052561]`,
+    };
+
+    const variantBgStyles = {
+        lightBlue: `bg-[#ecf2fe]`,
+        blue: `bg-[#d8e5fd]`,
+        deepBlue: `bg-[#b1cefb]`,
+        lightGray: `bg-[#f4f5f6]`,
+        deepGray: `bg-[#e6e8ea]`,
+    };
 
     const handleAll = () => {
         if (checkBox) {
@@ -55,8 +73,8 @@ const BlueHeadTableCell = ({ children, width, imageIcon, rowSpan, colSpan, class
         const isAllSelected = !!checkBox && checkBox.ids.length > 0 && checkBox.selectedRows.length === checkBox.ids.length && checkBox.ids.every((id) => checkBox.selectedRows.includes(id));
 
         return (
-            <th className={`${width} border-r border-[#E6E8EA] bg-[#ECF2FE] px-5 text-[15px] font-bold text-[#052561] last:border-r-0 ${className}`} rowSpan={rowSpan} colSpan={colSpan}>
-                <div className={`${isLineBreak ? 'whitespace-pre-line' : ''} flex items-center justify-center gap-2`}>
+            <th className={cn(styles.th, width, className, textClassName || styles.text, variantBgStyles[variant])} rowSpan={rowSpan} colSpan={colSpan}>
+                <div className={cn(styles.div, isLineBreak && 'whitespace-pre-line', innerClassName)}>
                     {checkBox && <CheckBox isSelected={isAllSelected} onChange={handleAll} />}
                     {children}
                     {imageIcon && <Image src={imageIcon} alt="icon" width={20} height={20} />}
@@ -65,8 +83,8 @@ const BlueHeadTableCell = ({ children, width, imageIcon, rowSpan, colSpan, class
         );
     } else {
         return (
-            <th className={`${width} border-r border-[#E6E8EA] bg-[#ECF2FE] px-5 text-[15px] font-bold text-[#052561] last:border-r-0 ${className}`} rowSpan={rowSpan} colSpan={colSpan}>
-                <div className={`${isLineBreak ? 'whitespace-pre-line' : ''} flex items-center justify-center gap-2`}>
+            <th className={cn(styles.th, width, className, textClassName || styles.text, variantBgStyles[variant])} rowSpan={rowSpan} colSpan={colSpan}>
+                <div className={cn(styles.div, isLineBreak && 'whitespace-pre-line', innerClassName)}>
                     {children}
                     {imageIcon && <Image src={imageIcon} alt="icon" width={20} height={20} />}
                 </div>
@@ -75,4 +93,4 @@ const BlueHeadTableCell = ({ children, width, imageIcon, rowSpan, colSpan, class
     }
 };
 
-export default BlueHeadTableCell;
+export default TitleTopHeadTableCell;

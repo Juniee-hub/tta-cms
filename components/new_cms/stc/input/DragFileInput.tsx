@@ -28,6 +28,8 @@ export type DragFileInputProps = {
     innerClassName?: string;
 
     setIsModalOpen?: React.Dispatch<SetStateAction<boolean>>;
+
+    borderColor?: string;
 };
 
 function normalizeAccept(accept?: string | string[]) {
@@ -58,7 +60,7 @@ function matchAccept(file: File, accept?: string) {
 }
 
 export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputProps>(
-    ({ accept, multiple = true, maxSize = 10 * 1024 * 1024, disabled, onFiles, setIsModalOpen, onReject, inputProps, clickOpens = true, innerClassName }, ref) => {
+    ({ accept, multiple = true, maxSize = 10 * 1024 * 1024, disabled, onFiles, setIsModalOpen, onReject, inputProps, clickOpens = true, innerClassName, borderColor }, ref) => {
         const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
         const [isDragging, setIsDragging] = useState(false);
@@ -178,7 +180,10 @@ export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputProps>(
                     onDragOver={onDragOver}
                     onDragLeave={onDragLeave}
                     onDrop={onDrop}
-                    className={[styles.area, disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', isDragging ? 'border-[#86AFF9]' : 'border-gray-300 hover:border-gray-400'].join(' ')}
+                    className={cn(
+                        [styles.area, disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', isDragging ? 'border-[#86AFF9]' : 'border-gray-300 hover:border-gray-400'].join(' '),
+                        borderColor
+                    )}
                 >
                     <div className={[styles.areaCtn, innerClassName ?? ''].join(' ')}>
                         {selectedFiles.length === 0 ? (

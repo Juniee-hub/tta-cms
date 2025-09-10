@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { Button } from './Button';
 import { Calendar } from './Calendar';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { cn } from '@/lib/utils';
 
 interface Props {
     width?: string;
@@ -12,9 +13,10 @@ interface Props {
     disabled?: boolean;
     selected?: Date;
     onSelect?: (date: Date | undefined) => void;
+    placeholder?: string;
 }
 
-export default function ControlDatePicker({ width, height, disabled, selected, onSelect }: Props) {
+export default function ControlDatePicker({ placeholder, width, height, disabled, selected, onSelect }: Props) {
     const [isStartOpen, setIsStartOpen] = useState(false);
 
     const handleStartSelect = (date: Date | undefined) => {
@@ -27,7 +29,9 @@ export default function ControlDatePicker({ width, height, disabled, selected, o
             <PopoverPrimitive.Root open={isStartOpen} onOpenChange={setIsStartOpen}>
                 <PopoverPrimitive.Trigger asChild>
                     <Button disabled={disabled} variant="outline" className={`${width} ${height} relative flex justify-between text-left font-normal ${!selected ? 'text-gray-500' : ''}`}>
-                        <p className={`${!selected ? 'text-gray-400' : 'text-black'}`}>{selected ? format(selected, 'yyyy.MM.dd') : 'YYYY-MM-DD'}</p>
+                        <p className={cn(`${!selected ? 'text-gray-400' : 'text-black'}`, disabled && `text-[#6D7882]`)}>
+                            {selected ? format(selected, 'yyyy.MM.dd') : placeholder ? placeholder : 'YYYY-MM-DD'}
+                        </p>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                             <path
                                 fill-rule="evenodd"

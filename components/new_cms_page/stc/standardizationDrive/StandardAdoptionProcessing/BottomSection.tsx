@@ -5,6 +5,7 @@ import Pagination from '@/components/new_cms/common/Pagination';
 import { cn } from '@/lib/utils';
 import WritingDraftModal from '@/components/new_cms/stc/modal/WritingDraftModal';
 import SetMeetingModal from '@/components/new_cms/stc/modal/SetMeetingModal';
+import { useRouter } from 'next/navigation';
 
 interface Props {
     totalCount: number;
@@ -20,24 +21,17 @@ interface Props {
 const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, handleSelectAll, handleUnSelectAll, renderCount }: Props) => {
     const [isWritingDraftModalOpen, setIsWrightDraftModalOpen] = useState(false);
     const [isSetMeetingModalOpen, setIsSetMeetingModalOpen] = useState(false);
-    function handleWritingDraft() {
+    const router = useRouter();
+
+    function handleUnAdopt() {
         if (selectedRows.length > 0) {
-            setIsWrightDraftModalOpen(true);
+            //TODO: - 선택된 데이터들의 상태값 초안작성중 상태로 변경 기능
         }
     }
-    function handleOpinionDone() {
+    function handleAdopt() {
         if (selectedRows.length > 0) {
-            //TODO: - 선택된 데이터 상태값 의견수렴완료 상태값으로 변경 기능(이전 상태)
-        }
-    }
-    function handleReviewGroup() {
-        if (selectedRows.length > 0) {
-            //TODO: - 선택된 데이터들의 상태값 단체표준안심의 상태로 변경 기능
-        }
-    }
-    function handleSetMeeting() {
-        if (selectedRows.length > 0) {
-            setIsSetMeetingModalOpen(true);
+            router.push('/stc/standardizationDrive/standardAdoptionProcessing/adopt');
+            //TODO: - 선택된 데이터들의 상태값 표준채택 상태로 변경 및 표준채택 지정을 위한 페이지 이동
         }
     }
 
@@ -73,18 +67,12 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
                 </div>
                 <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
                 <div className={cn(styles.innerCtn, 'right-0')}>
-                    {/* <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handleWritingDraft}>
-                        초안작성중
-                    </Button> */}
-                    <Button width="w-[120px]" fontWeight="bold" variant="bgBlue" onClick={handleOpinionDone}>
-                        의견수렴완료
+                    <Button width="w-[120px]" fontWeight="bold" variant="bgBlue" onClick={handleUnAdopt}>
+                        미채택
                     </Button>
-                    <Button width="w-[120px]" fontWeight="bold" variant="deepBlue" onClick={handleReviewGroup}>
-                        단체표준안심의
+                    <Button width="w-[120px]" fontWeight="bold" variant="deepBlue" onClick={handleAdopt}>
+                        채택
                     </Button>
-                    {/* <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSetMeeting}>
-                        회의 지정
-                    </Button> */}
                 </div>
             </section>
             {isWritingDraftModalOpen && <WritingDraftModal onClose={setIsWrightDraftModalOpen} />}
