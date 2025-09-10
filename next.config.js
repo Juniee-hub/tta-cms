@@ -10,6 +10,16 @@ const nextConfig = {
     },
     basePath: process.env.NEXT_PRE_FIX,
     assetPrefix: process.env.NEXT_PRE_FIX,
+    async redirects() {
+        return [
+            {
+                source: '/', // 루트로 오면
+                destination: process.env.NEXT_PRE_FIX, // /cms로 보낸다
+                permanent: false,
+                basePath: false, // 중요! basePath를 중복 적용하지 않도록
+            },
+        ];
+    },
     webpack: (config) => {
         config.cache = false; // Disable caching
         return config;
