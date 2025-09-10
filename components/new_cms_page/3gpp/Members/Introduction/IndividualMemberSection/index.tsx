@@ -27,7 +27,6 @@ const IndividualMemberSection = () => {
     const [years, setYears] = useState<string[]>([]);
     const [currentYear, setCurrentYear] = useState('');
     const [submittedYear, setSubmittedYear] = useState('');
-    console.log('submittedYear :', submittedYear);
     const [tableData, setTableData] = useState(mockData);
     const [isYearControlModalOpen, setIsYearControlModalOpen] = useState(false);
 
@@ -45,12 +44,15 @@ const IndividualMemberSection = () => {
             return response.data.data.yearList as number[];
         },
     });
-
     useEffect(() => {
-        if (yearList) {
+        if (yearList && yearList.length > 0) {
             setYears(yearList.map((year) => year.toString()));
             setCurrentYear(yearList[yearList.length - 1].toString());
             setSubmittedYear(yearList[yearList.length - 1].toString());
+        } else {
+            setYears([]);
+            setCurrentYear('');
+            setSubmittedYear('');
         }
     }, [yearList]);
 
@@ -91,8 +93,6 @@ const IndividualMemberSection = () => {
     };
     const handleOpChange = async () => {
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/im3gpp/update`;
-        console.log('submittedYear: ', submittedYear);
-        console.log('tableData: ', tableData);
         try {
             messageApi.open({
                 type: 'loading',
@@ -142,11 +142,8 @@ const IndividualMemberSection = () => {
             ]);
         },
         delete: (id: number) => {
-            onConfirm('삭제하시겠습니까?', () => {
-                setTableData(tableData.filter((item) => item.id !== id));
-            });
+            setTableData(tableData.filter((item) => item.id !== id));
         },
-        //TODO: table data save api 로직 추가 필요
         save: () => {
             handleOpChange();
         },
@@ -164,7 +161,10 @@ const IndividualMemberSection = () => {
             setIsYearControlModalOpen(!isYearControlModalOpen);
         },
         YearControlModalSave: () => {
-            onConfirm('저장하시겠습니까?', () => actions.handleYearControlModal());
+            // @ts-ignore
+            queryClient.invalidateQueries(['im3gpp-years']);
+            // @ts-ignore
+            queryClient.invalidateQueries(['im3gpp']);
         },
     };
 

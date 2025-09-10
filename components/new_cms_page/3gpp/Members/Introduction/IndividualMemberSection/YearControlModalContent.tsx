@@ -64,9 +64,7 @@ const YearControlModalContent = ({ isOpen, onClose, years, actions }: Props) => 
             append({ year: '' });
         },
         YearDelete: (id: number) => {
-            if (onConfirm('삭제하시겠습니까?')) {
-                remove(id);
-            }
+            remove(id);
         },
     };
 
@@ -101,10 +99,7 @@ const YearControlModalContent = ({ isOpen, onClose, years, actions }: Props) => 
                 key: 'msg',
                 duration: 1,
                 onClose: () => {
-                    // @ts-ignore
-                    queryClient.invalidateQueries(['im3gpp-years']);
-                    // @ts-ignore
-                    queryClient.invalidateQueries(['im3gpp']);
+                    actions.YearControlModalSave();
                     onClose();
                 },
             });
