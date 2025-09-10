@@ -21,7 +21,7 @@ import dayjs from 'dayjs';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 
-const changeGradeShareNumber = (number) => {
+export const changeGradeShareNumber = (number) => {
     let gradeShareNumber = 0;
     switch (number) {
         case number >= 30:

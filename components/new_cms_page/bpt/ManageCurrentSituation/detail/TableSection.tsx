@@ -9,6 +9,7 @@ import TitleCell from '@/components/new_cms/bpt/table/tableB/TitleCell';
 import BlueLabel from '@/components/new_cms/common/form/BlueLabel';
 import Button from '@/components/new_cms/common/form/Button';
 import Label from '@/components/new_cms/common/form/Label';
+import { changeGradeShareNumber } from '@/components/new_cms_page/bpt/ManageQualificationMemberCompanyManagement/TableSection';
 import axios from '@/lib/axios';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -19,7 +20,7 @@ import 'dayjs/locale/ko';
 import type { UploadFile } from 'antd/es/upload/interface';
 import dayjs, { Dayjs } from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDaumPostcodePopup } from 'react-daum-postcode';
 import { Controller, useForm } from 'react-hook-form';
 
@@ -295,6 +296,29 @@ export default function ParticipantForm() {
         },
         enabled: dataFetchEnable,
     });
+
+    const { data: feeData } = useQuery({
+        queryKey: ['participation-status', 'fee', participantId],
+        queryFn: async () => {
+            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_BPT_API_URL}/part_fee/${participantId}`);
+            return data.result;
+        },
+        enabled: dataFetchEnable,
+    });
+
+    const modalInfoData = useMemo(() => {
+        if (!rawData) return [];
+        return [
+            { title: 'No', content: rawData.id },
+            { title: '회사(단체)명', content: rawData.korName },
+            { title: '주소', content: rawData.addrKor },
+            { title: '대표자명', content: rawData.contactName },
+            { title: '사업 참가일', content: dayjs(rawData.approveDate).format('YYYY-MM-DD') },
+            { title: '기간', content: `${dayjs(rawData.approveDate).format('YYYY-MM-DD')} ~ ${dayjs(rawData.approveDate).format('YYYY-12-31')}` },
+            { title: '사업참가구분', content: rawData.participationType },
+            { title: '분담등급', content: `${changeGradeShareNumber(feeData?.contributionAmount) >= 1 ? changeGradeShareNumber(feeData?.contributionAmount) + '등급' : '등급없음'}` },
+        ];
+    }, [rawData, feeData]);
 
     useEffect(() => {
         if (!rawData) return;
@@ -1071,7 +1095,7 @@ export default function ParticipantForm() {
             )}
             {isCertificateModalOpen && (
                 <Modal width="w-[750px]" onClose={() => setIsCertificateModalOpen(false)} title={'사업참가확인증'}>
-                    <CertificateModal />
+                    <CertificateModal modalData={modalInfoData} />
                 </Modal>
             )}
             {isMemberModalOpen && (
