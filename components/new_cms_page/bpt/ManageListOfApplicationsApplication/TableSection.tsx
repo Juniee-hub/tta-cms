@@ -88,6 +88,25 @@ export default function ParticipantForm() {
         });
     };
 
+    const handleReject = async () => {
+        try {
+            await axios.post(`${process.env.NEXT_PUBLIC_BPT_API_URL}/participant-form/${participantId}/reject`);
+            messageApi.open({
+                type: 'success',
+                content: '처리가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['participant-form']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            messageApi.open({ type: 'error', content: '다운로드 중 오류가 발생했습니다.', key: 'msg' });
+        }
+    };
+
     const onApprovalApplication = () => {
         ModalAntd.confirm({
             title: '알림',
@@ -552,9 +571,10 @@ export default function ParticipantForm() {
                     title={'메일발송'}
                 >
                     <EmailModal
-                        onGoBack={() => {
+                        onGoBack={async () => {
                             setIsRejectModalOpen(false);
                         }}
+                        handleReject={handleReject}
                     />
                 </Modal>
             )}
