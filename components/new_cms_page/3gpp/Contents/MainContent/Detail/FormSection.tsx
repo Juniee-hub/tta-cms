@@ -111,7 +111,7 @@ const FormSection = ({ children, state }: Props) => {
                     uid: fileInfo.fileSeq.toString(), // 파일 고유 ID (문자열로 변환)
                     name: fileInfo.originalName, // 파일 이름
                     status: 'done', // 업로드 완료 상태
-                    url: `${process.env.NEXT_PUBLIC_3GPP_FILE_URL}${fileInfo.imageUrl}`, // 파일 다운로드 경로
+                    url: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${fileInfo.imageUrl}`, // 파일 다운로드 경로
                 };
 
                 if (fileInfo.useType === 'THUMB') {

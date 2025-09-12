@@ -64,7 +64,7 @@ const IMofTTA = () => {
         return responseData?.content.map((item) => ({
             id: item.rowNum,
             memberSeq: item.memberSeq,
-            previewSrc: `${process.env.NEXT_PUBLIC_3GPP_FILE_URL}${item.imageUrl}`,
+            previewSrc: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${item.imageUrl}`,
             organizationName: item.name,
             href: item.linkUrl,
             visible: item.isUsed,

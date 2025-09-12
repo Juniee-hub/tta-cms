@@ -114,7 +114,7 @@ const FormSection = ({ children, state }: Props) => {
                 uid: memberDetail.memberSeq.toString(),
                 name: memberDetail.originalName,
                 status: 'done',
-                url: `${process.env.NEXT_PUBLIC_3GPP_FILE_URL}${memberDetail.imageUrl}`,
+                url: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${memberDetail.imageUrl}`,
             };
             imageFile.push(antdFile);
         }
