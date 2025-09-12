@@ -88,7 +88,7 @@ const BottomSection = ({ state, onDelete }: Props) => {
                 >
                     <p>{ALERT_MESSAGE.create}</p>
                 </Modal>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} type="submit" onClick={() => setIsModalOpen(true)}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} onClick={() => setIsModalOpen(true)}>
                     등록
                 </Button>
             </>
