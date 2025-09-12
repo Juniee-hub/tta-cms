@@ -15,7 +15,6 @@ import Button from '@/components/ui/new-cms/Button';
 interface Props {
     children: React.ReactNode;
     state?: string;
-    visible?: string | null;
 }
 
 enum ERROR_MESSAGE {
@@ -50,7 +49,8 @@ type ApiResponseData = {
     updatedDate: string;
     updater: string;
 };
-const FormSection = ({ children, state, visible }: Props) => {
+
+const FormSection = ({ children, state }: Props) => {
     // NEW
     const usePath = usePathname();
     const memberSeq = usePath?.split('/').slice(-1)[0];
@@ -198,10 +198,47 @@ const FormSection = ({ children, state, visible }: Props) => {
         }
     };
 
+    const handleDelete = async () => {
+        if (!memberSeq) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/individual-members/delete`;
+            await axios.post(apiUrl, {
+                memberSeq: Number(memberSeq),
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['im-of-tta']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
+    };
+
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'im-of-tta-form'}>
+            {contextHolder}
             <FormField label="기업/단체명" isRequired>
                 <Controller
                     render={({ field }) => (
@@ -331,7 +368,13 @@ const FormSection = ({ children, state, visible }: Props) => {
                     </FormField>
                 </>
             )}
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                      //@ts-ignore
+                      onDelete: handleDelete,
+                      state: dataFetchEnable ? 'update' : 'create',
+                  })
+                : children}
         </form>
     );
 };

@@ -1,13 +1,11 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import FormSection from './FormSection';
 import BottomSection from './BottomSection';
 
 const IMofTTADetail = () => {
-    const searchParams = useSearchParams();
-    const visible = searchParams?.get('visible');
     const pathname = usePathname();
     const createState = pathname?.split('/').pop() === 'create' ? 'create' : 'update';
 
@@ -15,7 +13,7 @@ const IMofTTADetail = () => {
     return (
         <>
             <Title>{createState === 'create' ? '3GPP Members 등록' : '3GPP Members'}</Title>
-            <FormSection visible={visible} state={createState}>
+            <FormSection state={createState}>
                 <BottomSection state={createState} />
             </FormSection>
         </>
