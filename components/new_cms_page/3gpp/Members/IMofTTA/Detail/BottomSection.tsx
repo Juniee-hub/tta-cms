@@ -3,8 +3,7 @@
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
-import { usePathname, useRouter } from 'next/navigation';
-import { THREE_GPP } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button as ButtonAnt, Modal } from 'antd';
 
@@ -22,45 +21,6 @@ interface Props {
 const BottomSection = ({ state, onDelete }: Props) => {
     const usePath = usePathname();
     const path = usePath.split('/').slice(0, -1).join('/');
-
-    const router = useRouter();
-
-    const onRedirect = () => {
-        router.push(THREE_GPP.MEMBERS.IM_TTA);
-    };
-
-    const handleButtonClick = (action: string, e?: React.MouseEvent) => {
-        const message = ALERT_MESSAGE[action];
-        const SubmitActions = ['create', 'update'];
-
-        if (SubmitActions.includes(action) && e) {
-            return submitAction(message, e);
-        }
-
-        return eventAction(message);
-    };
-
-    const submitAction = (message: string, e: React.MouseEvent) => {
-        const confirmed = window.confirm(message);
-
-        if (!confirmed) {
-            e.preventDefault();
-            return;
-        }
-        // TODO: 추후 redirect 제거 후 submit 처리는 상위 컴포넌트에서 처리
-        onRedirect();
-    };
-
-    const eventAction = (message: string) => {
-        const confirmed = window.confirm(message);
-
-        if (!confirmed) {
-            return;
-        }
-
-        // TODO: 삭제 등 submit 이 아닌 이벤트 처리 ( api 연동 )
-        onRedirect();
-    };
 
     const UpdateActionButton = () => {
         const [isModalOpen, setIsModalOpen] = useState(false);
