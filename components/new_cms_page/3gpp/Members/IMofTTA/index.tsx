@@ -27,6 +27,7 @@ const IMofTTA = () => {
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
+    console.log('currentPage : ', currentPage);
 
     const pageSize = 10;
     const blockSize = 10;
@@ -44,7 +45,7 @@ const IMofTTA = () => {
         queryKey: ['imOfTta', currentPage, submittedCondition.current.keyword, submittedCondition.current.startDate, submittedCondition.current.endDate],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/individual-members`;
-
+            console.log('목록 조회 API 실행');
             const response = await axios.get(apiUrl, {
                 params: {
                     page: currentPage - 1,
@@ -67,7 +68,7 @@ const IMofTTA = () => {
         organizationName: item.name,
         href: item.linkUrl,
         visible: item.isUsed,
-        registerDate: item.createdDate,
+        registerDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
         order: 0,
     }));
 
@@ -91,7 +92,7 @@ const IMofTTA = () => {
         <>
             <Title>3GPP Members</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection totalCount={responseData.totalElements} listData={trimmedDataList} />
+            <TableSection key={currentPage} totalCount={responseData.totalElements} listData={trimmedDataList} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(responseData.totalElements / pageSize)} />
         </>
     );

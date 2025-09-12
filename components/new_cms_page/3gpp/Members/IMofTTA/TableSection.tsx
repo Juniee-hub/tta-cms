@@ -106,7 +106,7 @@ const columns = [
     { key: 'href', label: '링크', width: 'flex-[1_0_0]' },
     { key: 'visible', label: '노출여부', width: 'w-[120px]' },
     { key: 'registerDate', label: '등록일', width: 'flex-[1_0_0]' },
-    { key: 'dragId', label: '순서', width: 'w-[100px]' },
+    // { key: 'dragId', label: '순서', width: 'w-[100px]' },
 ];
 
 interface Props {
