@@ -1,9 +1,9 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { THREE_GPP } from '@/constants/routes';
 import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 //TODO: 추후 허용된 도메인의 이미지 주소로 변경, 데이터 적용 필요
 const mockData = [
@@ -120,6 +120,7 @@ interface Props {
 }
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
+    const path = usePathname();
     const [items, setItems] = useState(listData);
 
     const handleDragEnd = (event: DragEndEvent) => {
@@ -158,7 +159,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                                     isSelected={selectedRows?.includes(data.id)}
                                     onSelect={(id: string | number) => handleRowSelect?.(id.toString())}
                                     columns={columns}
-                                    redirectUrl={`${THREE_GPP.MEMBERS.IM_TTA}/${data.id}?visible=${data.visible}`}
+                                    redirectUrl={`${path}/${data.memberSeq}`}
                                 />
                             ))}
                         </tbody>
