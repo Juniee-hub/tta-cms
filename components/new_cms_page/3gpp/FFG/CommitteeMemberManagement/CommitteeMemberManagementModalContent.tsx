@@ -1,7 +1,7 @@
 'use client';
 
 import Button from '@/components/ui/new-cms/Button';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { Button as ButtonAnt, Modal } from 'antd';
 interface Props {
     onClose: () => void;
     applySeq: number | null;
+    messageApi: any;
 }
 
 const keyMappingData = {
@@ -27,14 +28,16 @@ const keyMappingData = {
 const ALERT_MESSAGE = {
     create: '정말로 등록하시겠습니까?',
     delete: '정말로 삭제하시겠습니까?',
+    cancel: '정말로 사용 중지 하시겠습니까?',
 };
 
-const CommitteeMemberManagementModalContent = ({ applySeq, onClose }: Props) => {
+const CommitteeMemberManagementModalContent = ({ applySeq, onClose, messageApi }: Props) => {
     //NEW
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const queryClient = useQueryClient();
 
     const { data: apiData, isLoading } = useQuery({
-        queryKey: ['member-applys', applySeq],
+        queryKey: ['ffg-applys', applySeq],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/${applySeq}`;
             const response = await axios.get(apiUrl);
@@ -79,20 +82,45 @@ const CommitteeMemberManagementModalContent = ({ applySeq, onClose }: Props) => 
         };
     }, [apiData]);
 
-    // const { name, affiliation, department, position, expertise, career, phone, email } = data;
     const modalData = Object.entries({ ...mappedData }).map(([key, value]) => ({
         label: keyMappingData[key as keyof typeof keyMappingData],
         value: String(value),
     }));
 
-    console.log('modalData: ', modalData);
+    const handleCancel = async () => {
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
 
-    const handleState = () => {
-        const confirmed = confirm('사용중지 하시겠습니까?');
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/member-applys/ffg/disable`;
+            const response = await axios.post(apiUrl, {
+                applySeq: applySeq,
+            });
 
-        if (!confirmed) return;
-
-        // TODO: 사용중지 api 로직 추가
+            messageApi.open({
+                type: 'success',
+                content: '사용 중지 처리 완료',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    console.log('onClose 호출됨');
+                    queryClient.invalidateQueries({ queryKey: ['ffg-applys'] });
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '사용 중지 처리 중 오류가 발생했습니다.',
+                key: 'msg',
+                duration: 1,
+            });
+        }
+        setIsModalOpen(false);
         onClose();
     };
 
@@ -109,7 +137,7 @@ const CommitteeMemberManagementModalContent = ({ applySeq, onClose }: Props) => 
             ))}
             <div className="flex justify-center gap-[10px] pt-6">
                 <Modal
-                    title={'삭제 확인'}
+                    title={'사용 중지 확인'}
                     open={isModalOpen}
                     onCancel={() => setIsModalOpen(false)}
                     footer={[
@@ -121,15 +149,14 @@ const CommitteeMemberManagementModalContent = ({ applySeq, onClose }: Props) => 
                             danger
                             type={'primary'}
                             onClick={() => {
-                                setIsModalOpen(false);
-                                // onDelete?.();
+                                handleCancel();
                             }}
                         >
-                            삭제
+                            사용 중지
                         </ButtonAnt>,
                     ]}
                 >
-                    <p>{ALERT_MESSAGE.delete}</p>
+                    <p>{ALERT_MESSAGE.cancel}</p>
                 </Modal>
                 {apiData.status === 'F2' && (
                     <Button width="w-[108px]" fontWeight="bold" variant="red" onClick={() => setIsModalOpen(true)}>

@@ -232,7 +232,7 @@ const CommitteeMemberManagement = () => {
             {contextHolder}
             <Title>TTA FFG</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={ffgApplyApiResponse.totalElements} listData={memberApplyList} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={ffgApplyApiResponse.totalElements} listData={memberApplyList} messageApi={messageApi} />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}

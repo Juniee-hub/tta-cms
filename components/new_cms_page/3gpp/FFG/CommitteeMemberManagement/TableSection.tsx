@@ -74,9 +74,10 @@ interface Props {
         id: string;
         [key: string]: any;
     }>;
+    messageApi: any;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData, messageApi }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedApplySeq, setSelectedApplySeq] = useState<number | null>(null);
     // const [selectedRowData, setSelectedRowData] = useState<TableRowDataType | null>(null);
@@ -126,6 +127,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: P
                             setIsModalOpen(false);
                             setSelectedApplySeq(null);
                         }}
+                        messageApi={messageApi}
                     />
                 )}
             </ModalLayout>
