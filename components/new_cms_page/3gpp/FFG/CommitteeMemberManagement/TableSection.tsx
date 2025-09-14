@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
-import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import ApprovalModalContent from './CommitteeMemberManagementModalContent';
+import TableRowCellFor3GPP from '@/components/new_cms/common/table/TableRowCellFor3GPP';
 
 export interface TableRowDataType {
     id: string;
@@ -107,13 +107,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData, mes
                 </thead>
                 <tbody>
                     {listData.map((data) => (
-                        <TableRowCell
+                        <TableRowCellFor3GPP
                             key={data.id}
                             data={data}
                             isSelected={selectedRows.includes(data.applySeq)}
                             onSelect={(id: string | number) => handleRowSelect(data.applySeq)}
                             columns={columns}
                             onClick={() => handleSelectRowData(data.applySeq)}
+                            checkable={data.stateCd === 'F1'}
                         />
                     ))}
                 </tbody>
