@@ -59,24 +59,31 @@ const columns = [
     { key: 'affiliation', label: '소속', width: 'flex-[1_0_0]' },
     { key: 'department', label: '부서', width: 'flex-[1_0_0]' },
     { key: 'position', label: '직책', width: 'flex-[1_0_0]' },
-    { key: 'lastLoginDate', label: '최근 접속일', width: 'flex-[1_0_0]' },
-    { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
-    { key: 'BusinessRegistrationNumber', label: '사업자등록번호', width: 'flex-[1_0_0]' },
+    { key: 'applyDate', label: '신청일', width: 'flex-[1_0_0]' },
+    // { key: 'lastLoginDate', label: '최근 접속일', width: 'flex-[1_0_0]' },
+    // { key: 'historyCheck', label: '이력조회', width: 'flex-[1_0_0]' },
+    // { key: 'BusinessRegistrationNumber', label: '사업자등록번호', width: 'flex-[1_0_0]' },
     { key: 'state', label: '처리상태', width: 'w-[100px]' },
 ];
 
 interface Props {
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
+    selectedRows: number[];
+    handleRowSelect: (id: number) => void;
     totalCount: number;
+    listData: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
+const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedRowData, setSelectedRowData] = useState<TableRowDataType | null>(null);
+    const [selectedApplySeq, setSelectedApplySeq] = useState<number | null>(null);
+    // const [selectedRowData, setSelectedRowData] = useState<TableRowDataType | null>(null);
 
-    const handleSelectRowData = (data: TableRowDataType) => {
-        setSelectedRowData(data);
+    const handleSelectRowData = (applySeq: number) => {
+        setSelectedApplySeq(applySeq);
+        // setSelectedRowData(data);
         setIsModalOpen(true);
     };
 
@@ -98,20 +105,29 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData.map((data) => (
                         <TableRowCell
                             key={data.id}
                             data={data}
-                            isSelected={selectedRows.includes(data.id)}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                            isSelected={selectedRows.includes(data.applySeq)}
+                            onSelect={(id: string | number) => handleRowSelect(data.applySeq)}
                             columns={columns}
-                            onClick={() => handleSelectRowData(data)}
+                            onClick={() => handleSelectRowData(data.applySeq)}
                         />
                     ))}
                 </tbody>
             </table>
             <ModalLayout isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} width="w-[750px]">
-                {selectedRowData && <ApprovalModalContent data={selectedRowData} onClose={() => setIsModalOpen(false)} />}
+                {isModalOpen && selectedApplySeq != null && (
+                    <ApprovalModalContent
+                        applySeq={selectedApplySeq}
+                        // data={selectedRowData}
+                        onClose={() => {
+                            setIsModalOpen(false);
+                            setSelectedApplySeq(null);
+                        }}
+                    />
+                )}
             </ModalLayout>
         </section>
     );
