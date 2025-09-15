@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCellDetail from '@/components/new_cms/common/table/TableRowCellDetail';
 import Button from '@/components/ui/new-cms/Button';
@@ -9,6 +10,7 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { MEMBER } from '@/lib/data/ise/dropdown';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import HistoryManagementModalContent from './historyManagementModalContent';
+import { ISE } from '@/constants/routes';
 
 const baseMockData = {
     id: '00',
@@ -59,6 +61,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isHistoryManagementModalOpen, setIsHistoryManagementModalOpen] = useState(false);
     const allRowIds = mockData.map((data) => data.id);
+    const router = useRouter();
 
     const handleSelectAll = () => {
         const allRowIdsString = allRowIds.map((id) => id.toString());
@@ -150,7 +153,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                                         );
                                     }
                                     return (
-                                        <TableRowCellDetail key={column.key} width={column.width}>
+                                        <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.ADMIN}/${data.id}`)}>
                                             {data[column.key]}
                                         </TableRowCellDetail>
                                     );
