@@ -4,7 +4,7 @@ interface Props {
     isSelected?: boolean;
     onChange: (id: string | number) => void;
     id: string | number;
-    content: string;
+    content?: string;
     type?: 'checkbox' | 'radio';
     className?: string;
     width?: string;
@@ -12,7 +12,7 @@ interface Props {
     disabled?: boolean;
 }
 
-const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width, className, name }: Props) => {
+const CheckBox = ({ isSelected, onChange, id, content = '', type = 'checkbox', width, className, name }: Props) => {
     return (
         <label className={ cn('flex w-full cursor-pointer items-center gap-3', width, className)}>
             <input

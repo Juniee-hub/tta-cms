@@ -1,7 +1,7 @@
-import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
+import { useState } from 'react';
 import Pagination from '@/components/new_cms/common/Pagination';
 import Button from '@/components/ui/new-cms/Button';
-import { useState } from 'react';
+import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 
 interface Props {
     totalCount: number;
