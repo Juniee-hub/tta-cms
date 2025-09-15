@@ -1,20 +1,6 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
-const baseData = {
-    id: '00',
-    name: '위원명',
-    affiliation: '소속명',
-    position: '직책명',
-    registerDate: 'YYYY.MM.DD HH:MM:SS',
-    remarks: '',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseData,
-    id: '0' + i,
-}));
-
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
     { key: 'name', label: '위원명', width: 'flex-[1_0_0]' },
@@ -26,9 +12,13 @@ const columns = [
 
 interface Props {
     totalCount: number;
+    listData: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -47,7 +37,7 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData.map((data) => (
                         <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
                     ))}
                 </tbody>
