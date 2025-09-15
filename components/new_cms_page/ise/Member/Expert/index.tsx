@@ -7,7 +7,7 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import TabSection from './TabSection';
-import { ISO } from '@/constants/routes';
+import { ISE } from '@/constants/routes';
 
 export interface SearchType {
     searchValue: string;
@@ -15,7 +15,7 @@ export interface SearchType {
 
 export type TapType = '전체' | '전문가' | '명장' | '준명장';
 
-const AdminManagement = () => {
+const ExpertManagement = () => {
     const [currentTap, setCurrentTap] = useState<TapType>('전체');
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
@@ -38,7 +38,7 @@ const AdminManagement = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISO.SPECIALIZED_COMMITTEE}?page=${pageNumber}`);
+        router.push(`${ISE.MEMBER.EXPERT}?page=${pageNumber}`);
     };
 
     // TODO: 추후 검색 기능 추가 시 사용
@@ -57,4 +57,4 @@ const AdminManagement = () => {
     );
 };
 
-export default AdminManagement;
+export default ExpertManagement;

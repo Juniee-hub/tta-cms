@@ -7,7 +7,7 @@ import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import NewCmsIconToggleActive from '@/components/icon/new_cms/icon-toggleActive';
 import NewCmsIconToggleDefault from '@/components/icon/new_cms/icon-toggleDefault';
-import BottomSection from '@/components/new_cms_page/ise/Member/Admin/Detail/BottomSection';
+import BottomSection from '@/components/new_cms_page/ise/Member/Expert/Detail/BottomSection';
 
 const mockData = {
     default: {
@@ -34,7 +34,7 @@ const mockData = {
     },
 };
 
-const AdminManagementDetail = () => {
+const ExpertManagementDetail = () => {
     const ictAffilationType = ['중소·중견기업', '대기업', '연구기관', '학교', '기타'];
     const ictCategory = ['이동통신', '네트워크', '방송', '전파위성', '기반SW 컴퓨팅', '융합 SW', '디지털콘텐츠', '정보보호', '스마트서비스', '창조융합'];
     const [isTranslations, setIsTranslations] = useState({
@@ -165,4 +165,4 @@ const AdminManagementDetail = () => {
     );
 };
 
-export default AdminManagementDetail;
+export default ExpertManagementDetail;

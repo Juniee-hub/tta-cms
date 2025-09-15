@@ -153,7 +153,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                                         );
                                     }
                                     return (
-                                        <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.ADMIN}/${data.id}`)}>
+                                        <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${data.id}`)}>
                                             {data[column.key]}
                                         </TableRowCellDetail>
                                     );

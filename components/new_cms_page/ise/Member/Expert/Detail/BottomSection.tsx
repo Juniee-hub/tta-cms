@@ -12,7 +12,7 @@ const BottomSection = () => {
     const router = useRouter();
 
     const onRedirect = () => {
-        router.push(ISE.MEMBER.ADMIN);
+        router.push(ISE.MEMBER.EXPERT);
     };
 
     const onConfirm = (message: string, callback: () => void) => {
@@ -42,7 +42,7 @@ const BottomSection = () => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="flex gap-3">
-                <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.MEMBER.ADMIN}>
+                <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.MEMBER.EXPERT}>
                     목록
                 </LinkButton>
                 <Button width="w-[120px]" fontWeight="bold" variant="blue">
