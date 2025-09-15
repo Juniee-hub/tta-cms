@@ -13,7 +13,7 @@ const CommitteeMeetingDetail = () => {
     return (
         <>
             <Title>{createState === 'create' ? 'TTA FFG 회의 등록' : 'TTA FFG 회의'}</Title>
-            <FormSection>
+            <FormSection state={createState}>
                 <BottomSection state={createState} />
             </FormSection>
         </>
