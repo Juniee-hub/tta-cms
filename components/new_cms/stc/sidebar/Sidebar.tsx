@@ -31,6 +31,7 @@ const menuData: MenuItem[] = [
             { id: '1-10', label: '과제처리', href: STC.STANDARDIZATION_DRIVE.TASK_HANDLING },
             { id: '1-11', label: '과제추진현황관리', href: STC.STANDARDIZATION_DRIVE.MANAGE_TASK_STATUS },
             { id: '1-12', label: '정보통신단체표준', href: STC.STANDARDIZATION_DRIVE.STANDARDS_INFORMATION_COMMUNICATION_ORGANIZATIONS },
+            { id: '1-13', label: '표준통계', href: STC.STANDARDIZATION_DRIVE.STANDARDS_STATISTICS },
         ],
     },
     {

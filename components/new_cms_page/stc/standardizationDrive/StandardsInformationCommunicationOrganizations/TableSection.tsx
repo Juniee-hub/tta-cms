@@ -1,7 +1,5 @@
 import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
 import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
-import Button from '@/components/ui/new-cms/Button';
-import Image from 'next/image';
 
 interface Props {
     mockData: { [key: string]: any }[];

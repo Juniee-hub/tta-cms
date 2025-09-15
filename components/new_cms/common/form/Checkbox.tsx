@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 interface Props {
-    label: string;
+    label?: string;
     isChecked?: boolean;
     setIsChecked?: React.Dispatch<React.SetStateAction<boolean>>;
     disabled?: boolean;
@@ -38,10 +38,11 @@ const Checkbox = ({ isChecked, setIsChecked, label, disabled }: Props) => {
                     </svg>
                 )}
             </button>
-
-            <label onClick={handleToggle} className={` text-[15px] font-medium leading-[10%] text-[#1e2124] ${disabled ? 'cursor-default' : 'cursor-pointer'}`}>
-                {label}
-            </label>
+            {label && (
+                <label onClick={handleToggle} className={` text-[15px] font-medium leading-[10%] text-[#1e2124] ${disabled ? 'cursor-default' : 'cursor-pointer'}`}>
+                    {label}
+                </label>
+            )}
         </div>
     );
 };

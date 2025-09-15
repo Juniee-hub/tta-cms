@@ -367,6 +367,7 @@ export const STC = {
         TASK_HANDLING: `${BASE_PATH.STC}/standardizationDrive/taskHandling`,
         MANAGE_TASK_STATUS: `${BASE_PATH.STC}/standardizationDrive/manageTaskStatus`,
         STANDARDS_INFORMATION_COMMUNICATION_ORGANIZATIONS: `${BASE_PATH.STC}/standardizationDrive/standardsInformationCommunicationOrganizations`,
+        STANDARDS_STATISTICS: `${BASE_PATH.STC}/standardizationDrive/standardStatistics`,
     },
     IPR_PROCESSING: {
         DEFAULT: `${BASE_PATH.STC}/iprProcessing`,

@@ -59,6 +59,13 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
 
     const variantHandler = (key: string) => {
         switch (key) {
+            case `isAvailable`:
+                if (data[key] === '유효') {
+                    return <p className="text-center text-[15px] font-normal ">{data[key]}</p>;
+                } else {
+                    return <p className="text-center text-[15px] font-normal  text-[#f64c58]">{data[key]}</p>;
+                }
+
             case 'isAdopted':
                 return (
                     <div>
@@ -222,12 +229,17 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                 );
             }
             case 'file':
-                return (
-                    <div className="flex justify-center gap-2">
-                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
-                        {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
-                    </div>
-                );
+                if (data[key] === '없음') {
+                    return <></>;
+                } else {
+                    return (
+                        <div className="flex justify-center gap-2">
+                            <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                            {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
+                        </div>
+                    );
+                }
+
             case 'fileDownload':
                 return (
                     <div

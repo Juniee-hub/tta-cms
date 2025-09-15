@@ -4,7 +4,7 @@ import TitleLeftTableTitleCell from '@/components/new_cms/stc/table/TitleLeftTab
 import TitleLeftTableContentCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableContentCell';
 
 interface DataItem {
-    title: { width: string; title: string; children?: React.ReactNode; isSub?: boolean; className?: string };
+    title: { width: string; title: string; children?: React.ReactNode; isSub?: boolean; className?: string; innerClassName?: string };
     content: React.ReactNode;
     rowClassName?: string;
     contentClassName?: string;
@@ -29,7 +29,14 @@ export default function TitleLeftTable({ data, variant = 'blue', className }: Pr
                         <div className={cn(`flex w-full`)} key={id + idx}>
                             {row.map((item, itemIdx) => (
                                 <div className={cn(styles.rowCtn, item.rowClassName)} key={id + itemIdx}>
-                                    <TitleLeftTableTitleCell width={item.title.width} title={item.title.title} isSub={item.title?.isSub} variant={variant} className={item?.title?.className}>
+                                    <TitleLeftTableTitleCell
+                                        width={item.title.width}
+                                        title={item.title.title}
+                                        isSub={item.title?.isSub}
+                                        variant={variant}
+                                        className={item?.title?.className}
+                                        innerClassName={item?.title?.innerClassName}
+                                    >
                                         {item.title.children && item.title.children}
                                     </TitleLeftTableTitleCell>
                                     <TitleLeftTableContentCell className={item.contentClassName} variant={variant}>
@@ -42,7 +49,14 @@ export default function TitleLeftTable({ data, variant = 'blue', className }: Pr
                 } else {
                     return (
                         <div key={id + idx} className={cn(styles.rowCtn, row.rowClassName)}>
-                            <TitleLeftTableTitleCell width={row.title.width} title={row.title.title} isSub={row.title?.isSub} variant={variant} className={row?.title?.className}>
+                            <TitleLeftTableTitleCell
+                                width={row.title.width}
+                                title={row.title.title}
+                                innerClassName={row?.title?.innerClassName}
+                                isSub={row.title?.isSub}
+                                variant={variant}
+                                className={row?.title?.className}
+                            >
                                 {row.title.children && row.title.children}
                             </TitleLeftTableTitleCell>
                             <TitleLeftTableContentCell className={row.contentClassName} variant={variant}>
