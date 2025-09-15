@@ -9,7 +9,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message, Modal } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import BottomSection from './BottomSection';
-import VideoSection from './VideoSection';
 
 const ContentsSubscriptionGuide = () => {
     const [messageApi, contextHolder] = message.useMessage();
@@ -73,9 +72,10 @@ const ContentsSubscriptionGuide = () => {
                 messageApi.open({ type: 'loading', content: '처리중입니다...', duration: 0, key: 'msg' });
                 try {
                     const editorValue = (window as any).DEXT5?.getBodyValue(editorSiteIntroduceRef.current);
-                    await axios.post(apiUrl, {
-                        content: editorValue,
-                    });
+                    const formData = new FormData();
+                    formData.append('content', editorValue);
+
+                    await axios.post(apiUrl, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
                     messageApi.open({
                         type: 'success',
                         content: '처리가 완료되었습니다.',
@@ -112,7 +112,7 @@ const ContentsSubscriptionGuide = () => {
         <>
             {contextHolder}
             <Title>사업참가 가입안내</Title>
-            <VideoSection />
+            {/*<VideoSection />*/}
             <div className="mt-[20px] h-[660px] w-full">
                 <DEXT5Editor id={editorSiteIntroduceRef.current} config={config} readOnly={false} onLoaded={() => {}} />
             </div>

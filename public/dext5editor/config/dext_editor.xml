@@ -51,9 +51,9 @@
         <!-- <tool>emoticon</tool> -->
         <!-- <tool>doc_bg_image</tool> -->
         <tool>image_create</tool>
-        <!--<tool>image_editor</tool>-->
-        <!-- <tool>insert_link_media</tool> -->
-        <!-- <tool>video</tool> -->
+        <tool>image_editor</tool>
+        <tool>insert_link_media</tool>
+        <tool>video</tool>
         <!-- <tool>insert_file</tool> -->
         <tool>separator</tool>
         <tool>table_insert</tool>
