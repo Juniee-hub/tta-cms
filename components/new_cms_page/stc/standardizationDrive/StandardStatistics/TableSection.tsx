@@ -6,7 +6,6 @@ import { useId } from 'react';
 import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
 import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
 import StandardStatisticsDetailModal from '@/components/new_cms/stc/modal/StandardStatisticsDetailModal';
-import { useSSR } from 'react-i18next';
 
 interface Props {
     searchState: SearchType;
@@ -520,7 +519,7 @@ const TableSection = ({ searchState }: Props) => {
                 {searchState.statisticDateRangeSort === '분류체계별' && <SortTable />}
                 {searchState.statisticDateRangeSort === '분류코드별' && <CodeTable />}
             </div>
-            {isModalOpen && <StandardStatisticsDetailModal onClose={setIsModalOpen} />}
+            {isModalOpen && <StandardStatisticsDetailModal onClose={setIsModalOpen} searchState={searchState} />}
         </>
     );
 };

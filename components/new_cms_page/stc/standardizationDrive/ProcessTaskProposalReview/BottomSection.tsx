@@ -19,13 +19,6 @@ interface Props {
 const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, handleSelectAll, handleUnSelectAll, renderCount }: Props) => {
     const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const handleDelete = () => {
-        if (selectedRows.length > 0) setIsModalOpen(true);
-    };
-    const handleRegister = () => {
-        router.push('/stc/standardizationDrive/acceptanceAssignmentProposals/detail');
-        //TODO: 선택된 데이터 과제제안검토처리를 위한 ‘접수’ 상태값으로 변경
-    };
     const styles = {
         ctn: `relative mt-[34px] flex items-center justify-center self-stretch`,
         innerCtn: `absolute flex gap-[12px]`,

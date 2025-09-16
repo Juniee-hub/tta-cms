@@ -5,6 +5,7 @@ import { STC } from '@/constants/routes';
 import Depth1 from './Depth1';
 import Depth2 from './Depth2';
 import { cn } from '@/lib/utils';
+import { useState, useEffect } from 'react';
 
 interface MenuItem {
     id: string;
@@ -32,12 +33,20 @@ const menuData: MenuItem[] = [
             { id: '1-11', label: '과제추진현황관리', href: STC.STANDARDIZATION_DRIVE.MANAGE_TASK_STATUS },
             { id: '1-12', label: '정보통신단체표준', href: STC.STANDARDIZATION_DRIVE.STANDARDS_INFORMATION_COMMUNICATION_ORGANIZATIONS },
             { id: '1-13', label: '표준통계', href: STC.STANDARDIZATION_DRIVE.STANDARDS_STATISTICS },
+            { id: '1-14', label: '유지보수', href: STC.STANDARDIZATION_DRIVE.MAINTENANCE_DEFAULT },
+            { id: '1-15', label: '유지보수 결과', href: STC.STANDARDIZATION_DRIVE.MAINTENANCE_RESULT },
+            { id: '1-16', label: '유지보수 검토년도', href: STC.STANDARDIZATION_DRIVE.MAINTENANCE_REVIEW_YEAR },
         ],
     },
     {
         id: '2',
         label: 'IPR 처리',
         href: STC.IPR_PROCESSING.DEFAULT,
+        children: [
+            { id: '2-1', label: 'IPR 확약서', href: STC.IPR_PROCESSING.WRITTEN_COMMITMENT },
+            { id: '2-2', label: 'IPR 확약서 제출관리', href: STC.IPR_PROCESSING.WRITTEN_MANAGE_SUBMISSIONS },
+            { id: '2-3', label: 'IPR 인지통보서', href: STC.IPR_PROCESSING.NOTICE_RECOGNITION },
+        ],
     },
 ];
 
@@ -50,27 +59,55 @@ const Sidebar = () => {
         logoCtn: `flex items-center gap-[3px]`,
         depth2ctn: `flex flex-col items-end gap-1.5`,
     };
+
+    const [openId, setOpenId] = useState<string | null>(null);
+
+    useEffect(() => {
+        const matched = menuData.find((m) => pathname.startsWith(m.href));
+        if (matched) setOpenId(matched.id);
+    }, [pathname]);
+
+    const handleToggle = (id: string, hasChildren: boolean) => {
+        if (!hasChildren) return;
+        setOpenId((prev) => (prev === id ? null : id));
+    };
+
     return (
         <aside className={cn(styles.ctn)}>
             <section className={cn(styles.logoCtn)}>
                 <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
                 <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
             </section>
-            {menuData.map((menu, idx) => {
-                const isHere = pathname.includes(menu.href);
-                return (
-                    <div key={menu.id + idx} className={cn(styles.innerCtn)}>
-                        <Depth1 href={menu.href} label={menu.label} isHere={isHere} />
-                        {menu.children && isHere && (
-                            <div className={cn(styles.depth2ctn)}>
-                                {menu.children.map((item, idx) => {
-                                    return <Depth2 key={item.id + idx} href={item.href} label={item.label} />;
-                                })}
-                            </div>
-                        )}
-                    </div>
-                );
-            })}
+
+            <div className="flex flex-col gap-[14px]">
+                {menuData.map((menu, idx) => {
+                    const isHere = pathname.includes(menu.href);
+                    const isOpen = openId === menu.id;
+
+                    return (
+                        <div key={menu.id + idx} className={cn(styles.innerCtn)}>
+                            <Depth1
+                                href={menu.href}
+                                label={menu.label}
+                                isHere={isHere}
+                                isOpen={isOpen}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    handleToggle(menu.id, !!menu.children?.length);
+                                }}
+                            />
+
+                            {menu.children && isOpen && (
+                                <div className={cn(styles.depth2ctn)}>
+                                    {menu.children.map((item, i) => (
+                                        <Depth2 key={item.id + i} href={item.href} label={item.label} />
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
         </aside>
     );
 };

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import Pagination from '@/components/new_cms/common/Pagination';
 import { cn } from '@/lib/utils';
@@ -16,8 +15,6 @@ interface Props {
 }
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, handleSelectAll, handleUnSelectAll, renderCount }: Props) => {
-    const [isAdoptModalOpen, setIsAdoptModalOpen] = useState(false);
-    const [isNotAdoptModalOpen, setIsNotAdoptModalOpen] = useState(false);
     const router = useRouter();
     const handleDraftWriting = () => {
         if (selectedRows.length > 0) {

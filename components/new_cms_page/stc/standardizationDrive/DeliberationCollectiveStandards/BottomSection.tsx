@@ -20,11 +20,7 @@ interface Props {
 const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, handleSelectAll, handleUnSelectAll, renderCount }: Props) => {
     const [isWritingDraftModalOpen, setIsWrightDraftModalOpen] = useState(false);
     const [isSetMeetingModalOpen, setIsSetMeetingModalOpen] = useState(false);
-    function handleWritingDraft() {
-        if (selectedRows.length > 0) {
-            setIsWrightDraftModalOpen(true);
-        }
-    }
+
     function handleOpinionDone() {
         if (selectedRows.length > 0) {
             //TODO: - 선택된 데이터 상태값 의견수렴완료 상태값으로 변경 기능(이전 상태)
@@ -33,11 +29,6 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
     function handleReviewGroup() {
         if (selectedRows.length > 0) {
             //TODO: - 선택된 데이터들의 상태값 단체표준안심의 상태로 변경 기능
-        }
-    }
-    function handleSetMeeting() {
-        if (selectedRows.length > 0) {
-            setIsSetMeetingModalOpen(true);
         }
     }
 

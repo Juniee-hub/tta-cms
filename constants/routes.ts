@@ -368,8 +368,14 @@ export const STC = {
         MANAGE_TASK_STATUS: `${BASE_PATH.STC}/standardizationDrive/manageTaskStatus`,
         STANDARDS_INFORMATION_COMMUNICATION_ORGANIZATIONS: `${BASE_PATH.STC}/standardizationDrive/standardsInformationCommunicationOrganizations`,
         STANDARDS_STATISTICS: `${BASE_PATH.STC}/standardizationDrive/standardStatistics`,
+        MAINTENANCE_DEFAULT: `${BASE_PATH.STC}/standardizationDrive/maintenanceDefault`,
+        MAINTENANCE_RESULT: `${BASE_PATH.STC}/standardizationDrive/maintenanceResult`,
+        MAINTENANCE_REVIEW_YEAR: `${BASE_PATH.STC}/standardizationDrive/maintenanceReviewYear`,
     },
     IPR_PROCESSING: {
         DEFAULT: `${BASE_PATH.STC}/iprProcessing`,
+        WRITTEN_COMMITMENT: `${BASE_PATH.STC}/iprProcessing/writtenCommitment`,
+        WRITTEN_MANAGE_SUBMISSIONS: `${BASE_PATH.STC}/iprProcessing/writtenManageSubmissions`,
+        NOTICE_RECOGNITION: `${BASE_PATH.STC}/iprProcessing/noticeRecognition`,
     },
 };

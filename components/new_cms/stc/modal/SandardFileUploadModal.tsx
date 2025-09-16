@@ -20,12 +20,6 @@ export default function SandardFileUploadModal({ onClose }: Props) {
         infoText: `font-medium text-[13px]  text-[#6d7882] whitespace-pre-wrap`,
         borderBottom: `border-b-[1px] border-[#cdd1d0]`,
     };
-    const fakeFile = {
-        name: 'example.pdf',
-        url: 'https://example.com/files/example.pdf',
-        type: 'application/pdf',
-        size: 1024,
-    };
 
     const Content = () => {
         return (

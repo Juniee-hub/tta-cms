@@ -34,7 +34,7 @@ const variantBg = {
     darkBlue: `bg-[#86AFF9]`,
 };
 
-const baseCell = `px-5 py-2 whitespace-pre break-words text-[15px] flex justify-center items-center h-full`;
+const baseCell = `px-5 py-2 whitespace-pre break-words text-[15px] flex justify-center items-center h-auto`;
 
 const MultiTableTdCell = ({ variant = 'default', width, className, children, onClick, style, showRightBorder = true }: Props) => {
     return (

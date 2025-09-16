@@ -74,7 +74,7 @@ const TitleTopHeadTableCell = ({ children, width, imageIcon, textClassName, inne
 
         return (
             <th className={cn(styles.th, width, className, textClassName || styles.text, variantBgStyles[variant])} rowSpan={rowSpan} colSpan={colSpan}>
-                <div className={cn(styles.div, isLineBreak && 'whitespace-pre-line', innerClassName)}>
+                <div className={cn(styles.div, isLineBreak ? 'whitespace-pre-line break-keep' : 'whitespace-nowrap', innerClassName)}>
                     {checkBox && <CheckBox isSelected={isAllSelected} onChange={handleAll} />}
                     {children}
                     {imageIcon && <Image src={imageIcon} alt="icon" width={20} height={20} />}
@@ -84,7 +84,7 @@ const TitleTopHeadTableCell = ({ children, width, imageIcon, textClassName, inne
     } else {
         return (
             <th className={cn(styles.th, width, className, textClassName || styles.text, variantBgStyles[variant])} rowSpan={rowSpan} colSpan={colSpan}>
-                <div className={cn(styles.div, isLineBreak && 'whitespace-pre-line', innerClassName)}>
+                <div className={cn(styles.div, isLineBreak ? 'whitespace-pre-line break-keep' : 'whitespace-nowrap', innerClassName)}>
                     {children}
                     {imageIcon && <Image src={imageIcon} alt="icon" width={20} height={20} />}
                 </div>
