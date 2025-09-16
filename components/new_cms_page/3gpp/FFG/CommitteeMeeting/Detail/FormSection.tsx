@@ -10,6 +10,7 @@ import { message, Select } from 'antd';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
     children: React.ReactNode;
@@ -214,6 +215,8 @@ const FormSection = ({ children, state }: Props) => {
             });
         }
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'ffg-schedule-form'}>

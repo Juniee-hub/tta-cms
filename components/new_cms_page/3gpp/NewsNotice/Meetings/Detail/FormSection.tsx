@@ -269,25 +269,59 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         }
     };
 
+    const handelCancel = async () => {
+        if (!stdScheduleId) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '취소중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/cancel`;
+            await axios.post(apiUrl, {
+                stdScheduleId: stdScheduleId,
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '취소가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['schedules']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '취소 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
+    };
+
     if (isScheduleLoading || isWgLoading) return <LoadingDialog isLoading={true} />;
+
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'schedule-form'}>
             {contextHolder}
             <FormField label="상태">
                 <Controller
                     render={({ field }) => (
-                        <Select
-                            {...field}
-                            className={'h-[44px] w-[200px]'}
-                            placeholder={'취소를 원하는 경우 선택'}
-                            options={MEETING_STATE.data.map((item) => ({
-                                label: item,
-                                value: item,
-                                disabled: '취소' !== item,
-                            }))}
-                            onChange={(value) => {
-                                field.onChange(value);
+                        <Input
+                            name={'state'}
+                            value={field.value}
+                            placeholder="임의 입력 불가"
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
                             }}
+                            disabled={true}
                         />
                     )}
                     name={'state'}
@@ -557,6 +591,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
                 ? React.cloneElement(children, {
                       //@ts-ignore
                       onDelete: handleDelete,
+                      onCancel: handelCancel,
                       state: state,
                   })
                 : children}
