@@ -11,24 +11,27 @@ const ALERT_MESSAGE = {
     create: '정말로 등록하시겠습니까?',
     update: '수정 하시겠습니까?',
     delete: '정말로 삭제하시겠습니까?',
+    cancel: '정말로 회의를 취소하시겠습니까?',
 };
 
 interface Props {
     state?: string;
     onDelete?: () => void;
+    onCancel?: () => void;
 }
 
-const BottomSection = ({ state, onDelete }: Props) => {
+const BottomSection = ({ state, onDelete, onCancel }: Props) => {
     const usePath = usePathname();
     const path = usePath.split('/').slice(0, -1).join('/');
 
     const UpdateActionButton = () => {
         const [isModalOpen, setIsModalOpen] = useState(false);
+        const [modalType, setModalType] = useState<string | null>(null);
 
         return (
             <>
                 <Modal
-                    title={'삭제 확인'}
+                    title={`${modalType} 확인`}
                     open={isModalOpen}
                     onCancel={() => setIsModalOpen(false)}
                     footer={[
@@ -41,17 +44,42 @@ const BottomSection = ({ state, onDelete }: Props) => {
                             type={'primary'}
                             onClick={() => {
                                 setIsModalOpen(false);
-                                onDelete?.();
+                                if (modalType === '삭제') {
+                                    onDelete?.();
+                                }
+                                if (modalType === '회의 취소') {
+                                    onCancel?.();
+                                }
                             }}
                         >
-                            삭제
+                            {modalType}
                         </ButtonAnt>,
                     ]}
                 >
-                    <p>{ALERT_MESSAGE.delete}</p>
+                    <p>{modalType === '삭제' && ALERT_MESSAGE.delete}</p>
+                    <p>{modalType === '회의 취소' && ALERT_MESSAGE.cancel}</p>
                 </Modal>
-                <Button width={'w-[120px]'} fontWeight={'bold'} variant={'red'} onClick={() => setIsModalOpen(true)}>
+                <Button
+                    width={'w-[120px]'}
+                    fontWeight={'bold'}
+                    variant={'red'}
+                    onClick={() => {
+                        setModalType('삭제');
+                        setIsModalOpen(true);
+                    }}
+                >
                     삭제
+                </Button>
+                <Button
+                    width={'w-[120px]'}
+                    fontWeight={'bold'}
+                    variant={'allRed'}
+                    onClick={() => {
+                        setModalType('회의 취소');
+                        setIsModalOpen(true);
+                    }}
+                >
+                    회의 취소
                 </Button>
                 <Button width={'w-[120px]'} fontWeight={'bold'} variant={'navy'} type={'submit'}>
                     수정

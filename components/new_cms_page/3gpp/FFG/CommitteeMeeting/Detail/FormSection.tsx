@@ -178,6 +178,43 @@ const FormSection = ({ children, state }: Props) => {
             });
         }
     };
+
+    const handelCancel = async () => {
+        if (!stdScheduleId) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '취소중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/cancel`;
+            await axios.post(apiUrl, {
+                stdScheduleId: stdScheduleId,
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '취소가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['ffg-schedules']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '취소 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
+    };
+
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'ffg-schedule-form'}>
             {contextHolder}
@@ -458,6 +495,7 @@ const FormSection = ({ children, state }: Props) => {
                 ? React.cloneElement(children, {
                       //@ts-ignore
                       onDelete: handleDelete,
+                      onCancel: handelCancel,
                       state: state,
                   })
                 : children}
