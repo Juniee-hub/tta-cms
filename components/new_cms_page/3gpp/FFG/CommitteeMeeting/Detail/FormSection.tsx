@@ -99,17 +99,88 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [apiResponse, dataFetchEnable, isLoading, reset]);
 
-    //TODO: 폼 제출 시 드랍다운 상태값 , 체크값을 포함한 등록, 수정 등 api 호출 필요
     const onSubmit = async (data: FormData) => {
-        console.log('제출 로직 시작');
-        console.log('data : ', data);
+        const reqDTO = {
+            stdScheduleId: isNaN(Number(stdScheduleId)) ? null : stdScheduleId,
+            sessionSeq: Number(data.sessionSeq),
+            title: data.title,
+            startDate: `${dayjs(data.startDate).format('YYYY-MM-DD')}T${data.startDateHour}:${data.startDateMinute}:00`,
+            endDate: `${dayjs(data.endDate).format('YYYY-MM-DD')}T${data.endDateHour}:${data.endDateMinute}:00`,
+            location: data.location,
+            summary: data.summary,
+        };
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/ffg/${state === 'create' ? 'create' : 'update'}`;
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            await axios.post(apiUrl, reqDTO);
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['ffg-schedules']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw error;
+        }
     };
 
     const handleDelete = async () => {
-        console.log('삭제 로직 구현 필요');
+        console.log('삭제 로직');
+        if (!stdScheduleId) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/delete`;
+            await axios.post(apiUrl, {
+                stdScheduleIdList: [stdScheduleId],
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['ffg-schedules']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
     };
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)} id={'ffg-schedule-form'}>
+            {contextHolder}
             <FormField label="회차수" isRequired>
                 <Controller
                     render={({ field }) => (
@@ -136,7 +207,28 @@ const FormSection = ({ children, state }: Props) => {
                 />
                 {errors.sessionSeq?.message && <span className="p-[10px] text-sm text-red-500">{errors.sessionSeq.message}</span>}
             </FormField>
-
+            <FormField label="일정명" isRequired>
+                <Controller
+                    render={({ field }) => (
+                        <Input
+                            name={'title'}
+                            value={field.value}
+                            placeholder={'일정명을 입력해주세요.'}
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                                console.log('value : ', e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'title'}
+                    control={control}
+                    rules={{
+                        required: '일정명을 입력해주세요.',
+                    }}
+                />
+                {errors.title?.message && <span className="p-[10px] text-sm text-red-500">{errors.title.message}</span>}
+            </FormField>
             <FormField label="회의기간" isRequired>
                 <div className="flex w-full flex-col gap-3">
                     <FormSubField title="시작일시" hasBorder>
@@ -184,7 +276,7 @@ const FormSection = ({ children, state }: Props) => {
                         <Controller
                             render={({ field }) => (
                                 <Select
-                                    defaultValue={field.value}
+                                    value={field.value}
                                     style={{ width: 200, height: 45, fontSize: 15, fontWeight: 500 }}
                                     onChange={(value) => {
                                         console.log('value : ', value);
@@ -205,7 +297,7 @@ const FormSection = ({ children, state }: Props) => {
                         <Controller
                             render={({ field }) => (
                                 <Select
-                                    defaultValue={field.value}
+                                    value={field.value}
                                     style={{ width: 200, height: 45, fontSize: 15, fontWeight: 500 }}
                                     onChange={(value) => {
                                         console.log('value : ', value);
@@ -269,7 +361,7 @@ const FormSection = ({ children, state }: Props) => {
                         <Controller
                             render={({ field }) => (
                                 <Select
-                                    defaultValue={field.value}
+                                    value={field.value}
                                     style={{ width: 200, height: 45, fontSize: 15, fontWeight: 500 }}
                                     onChange={(value) => {
                                         console.log('value : ', value);
@@ -290,7 +382,7 @@ const FormSection = ({ children, state }: Props) => {
                         <Controller
                             render={({ field }) => (
                                 <Select
-                                    defaultValue={field.value}
+                                    value={field.value}
                                     style={{ width: 200, height: 45, fontSize: 15, fontWeight: 500 }}
                                     onChange={(value) => {
                                         console.log('value : ', value);

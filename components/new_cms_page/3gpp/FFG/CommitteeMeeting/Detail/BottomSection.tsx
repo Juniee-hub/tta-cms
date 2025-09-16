@@ -74,7 +74,7 @@ const BottomSection = ({ state, onDelete }: Props) => {
                         <ButtonAnt key="cancel" onClick={() => setIsModalOpen(false)} className="ant-btn">
                             취소
                         </ButtonAnt>,
-                        <ButtonAnt type={'primary'} key="submit" htmlType={'submit'} form={'schedule-form'} className="ant-btn ant-btn-primary" onClick={() => setIsModalOpen(false)}>
+                        <ButtonAnt type={'primary'} key="submit" htmlType={'submit'} form={'ffg-schedule-form'} className="ant-btn ant-btn-primary" onClick={() => setIsModalOpen(false)}>
                             등록
                         </ButtonAnt>,
                     ]}
