@@ -31,7 +31,7 @@ const MEETING_STATE = {
 
 const CLASSIFICATION = {
     title: '미팅구분',
-    data: ['Face To Face', 'Online'],
+    data: ['Face to Face', 'Online'],
 };
 
 const DATE_HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
