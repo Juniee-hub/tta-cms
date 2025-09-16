@@ -65,6 +65,26 @@ const menuData: MenuItem[] = [
         label: '회원관리 - 관리자 관리',
         href: ISE.MEMBER.ADMIN,
     },
+    {
+        id: '13',
+        label: '카테고리관리 - 체제비 지급기준',
+        href: ISE.CATEGORY.EXPENSE_PAYMENT_STANDARD,
+    },
+    {
+        id: '14',
+        label: '카테고리관리 - 코드그룹',
+        href: ISE.CATEGORY.CODE_GROUP,
+    },
+    {
+        id: '15',
+        label: '카테고리관리 - 코드상세',
+        href: ISE.CATEGORY.CODE_DETAIL,
+    },
+    {
+        id: '16',
+        label: '카테고리관리 - 활동표준화기구',
+        href: ISE.CATEGORY.ACTIVITY_STANDARD_ORG,
+    },
 ];
 
 const Sidebar = () => {

@@ -51,6 +51,9 @@ const ExpertManagementDetail = () => {
         setIsTranslations({ ...isTranslations, [key]: !isTranslations[key] });
     };
 
+    const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
+    const files = [mockFile];
+
     return (
         <>
             <section>
@@ -155,7 +158,7 @@ const ExpertManagementDetail = () => {
             <section className="mt-5">
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
-                        <FilePicker name="file" />
+                        <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
                     </FormField>
                 </div>
             </section>
