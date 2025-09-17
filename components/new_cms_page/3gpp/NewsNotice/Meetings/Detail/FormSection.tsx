@@ -74,10 +74,11 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
     const {
         control,
         reset,
-        watch,
         handleSubmit,
         setError,
         formState: { errors },
+        getValues,
+        trigger
     } = useForm<FormData>({
         defaultValues: {
             stdScheduleId: stdScheduleId === 'create' ? null : Number(stdScheduleId),
@@ -88,12 +89,12 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
             classification: '',
 
             startDate: new Date().toISOString().split('T')[0],
-            startDateHour: '',
-            startDateMinute: '',
+            startDateHour: '00',
+            startDateMinute: '00',
 
             endDate: new Date().toISOString().split('T')[0],
-            endDateHour: '',
-            endDateMinute: '',
+            endDateHour: '00',
+            endDateMinute: '00',
 
             place: '',
             url: '',
