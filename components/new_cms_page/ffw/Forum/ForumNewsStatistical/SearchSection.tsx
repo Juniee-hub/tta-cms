@@ -1,8 +1,8 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import Button from '@/components/ui/new-cms/Button';
-import { SearchType } from '.';
-import { TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
+import Button from '@/components/ui/new-cms/Button';
+import { TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
+import { SearchType } from '.';
 
 interface Props {
     searchState: SearchType;
@@ -26,11 +26,11 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             </div>
             <div className="mx-6 h-10 w-[1px] bg-[#D9D9D9]" />
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
-                <span className="flex items-center pr-6 text-[15px] font-medium">기간설정</span>
-                <FormInputCalendar name="startDate" width="w-[186px]" onChange={(value) => onSearchChange('startDate', value.toISOString().split('T')[0])} />
-                ~
-                <FormInputCalendar name="endDate" width="w-[186px]" onChange={(value) => onSearchChange('endDate', value.toISOString().split('T')[0])} />
-                <Dropdown label={searchState.tech} items={TECH_DROPDOWN_ITEMS} currentValue={searchState.tech} onChangeValue={(value) => onSearchChange('tech', value)} />
+                <span className="flex items-center pr-6 text-[15px] font-medium">검색일자</span>
+                <FormInputCalendar name="startDate" width="w-[186px]" value={searchState.startDate} onChange={(value) => onSearchChange('startDate', value.toISOString().split('T')[0])} />
+                {/*~*/}
+                {/*<FormInputCalendar name="endDate" width="w-[186px]" onChange={(value) => onSearchChange('endDate', value.toISOString().split('T')[0])} />*/}
+                <Dropdown width={'w-[150px]'} label={searchState.tech} items={TECH_DROPDOWN_ITEMS} currentValue={searchState.tech} onChangeValue={(value) => onSearchChange('tech', value)} />
                 <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
                     검색
                 </button>
