@@ -48,6 +48,26 @@ const menuData: MenuItem[] = [
             { id: '2-3', label: 'IPR 인지통보서', href: STC.IPR_PROCESSING.NOTICE_RECOGNITION },
         ],
     },
+    {
+        id: '3',
+        label: '위원회 회의',
+        href: STC.COMMITTEE_MEETING.DEFAULT,
+        children: [
+            { id: '3-1', label: '회의일정등록', href: STC.COMMITTEE_MEETING.REGISTER_MEETING_SCHEDULE },
+            { id: '3-2', label: '참가자 입력', href: STC.COMMITTEE_MEETING.ENTER_PARTICIPANTS },
+        ],
+    },
+    {
+        id: '4',
+        label: '위원회/위원',
+        href: STC.COMMITTEE_MEMBER.DEFAULT,
+        children: [
+            { id: '4-1', label: '위원회등록(신규등록)', href: STC.COMMITTEE_MEMBER.REGISTER_NEW_COMMITTEE },
+            { id: '4-2', label: '위원회변경(수정)', href: STC.COMMITTEE_MEMBER.MODIFY_COMMITTEE },
+            { id: '4-3', label: '위원회 조직이력 관리', href: STC.COMMITTEE_MEMBER.MANAGE_COMMITTEE_HISTORY },
+            { id: '4-4', label: '위원등록', href: STC.COMMITTEE_MEMBER.REGISTER_NEW_MEMBER },
+        ],
+    },
 ];
 
 const Sidebar = () => {

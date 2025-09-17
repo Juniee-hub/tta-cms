@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 import Input from '@/components/ui/new-cms/Input';
 import { useId } from 'react';
 import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
-import { escape } from 'lodash';
 
 interface TableRowDataType {
     id?: string | number;
@@ -74,6 +73,33 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
             }
         } else {
             switch (key) {
+                case `isAttend`:
+                    return (
+                        <div className="flex w-full justify-center">
+                            <RadioInput
+                                options={[
+                                    { value: '제정', label: '제정' },
+                                    { value: '개정', label: '개정' },
+                                    { value: '폐지', label: '폐지' },
+                                ]}
+                                defaultValue={data[key]}
+                                name={key + id}
+                            />
+                        </div>
+                    );
+                case `isSubmissionContributed`:
+                    return (
+                        <div className="flex w-full justify-center">
+                            <RadioInput
+                                options={[
+                                    { value: '제출', label: '제출' },
+                                    { value: '미제출', label: '미제출' },
+                                ]}
+                                defaultValue={data[key]}
+                                name={key + id}
+                            />
+                        </div>
+                    );
                 case `isAvailable`:
                     if (data[key] === '유효') {
                         return <p className="text-center text-[15px] font-normal ">{data[key]}</p>;

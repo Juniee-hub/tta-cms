@@ -378,4 +378,16 @@ export const STC = {
         WRITTEN_MANAGE_SUBMISSIONS: `${BASE_PATH.STC}/iprProcessing/writtenManageSubmissions`,
         NOTICE_RECOGNITION: `${BASE_PATH.STC}/iprProcessing/noticeRecognition`,
     },
+    COMMITTEE_MEETING: {
+        DEFAULT: `${BASE_PATH.STC}/committeeMeeting`,
+        REGISTER_MEETING_SCHEDULE: `${BASE_PATH.STC}/committeeMeeting/registerMeetingSchedule`,
+        ENTER_PARTICIPANTS: `${BASE_PATH.STC}/committeeMeeting/enterParticipants`,
+    },
+    COMMITTEE_MEMBER: {
+        DEFAULT: `${BASE_PATH.STC}/committeeMember`,
+        REGISTER_NEW_COMMITTEE: `${BASE_PATH.STC}/committeeMember/registerNewCommittee`,
+        MODIFY_COMMITTEE: `${BASE_PATH.STC}/committeeMember/modifyCommittee`,
+        MANAGE_COMMITTEE_HISTORY: `${BASE_PATH.STC}/committeeMember/manageCommitteeHistory`,
+        REGISTER_NEW_MEMBER: `${BASE_PATH.STC}/committeeMember/registerNewMember`,
+    },
 };

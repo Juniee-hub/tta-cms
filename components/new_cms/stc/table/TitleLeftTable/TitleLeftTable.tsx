@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { useId } from 'react';
+import React, { useId } from 'react';
 import TitleLeftTableTitleCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableTitleCell';
 import TitleLeftTableContentCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableContentCell';
 
@@ -8,8 +8,12 @@ interface DataItem {
     content: React.ReactNode;
     rowClassName?: string;
     contentClassName?: string;
+    isCol?: boolean;
 }
-type DataRow = DataItem | DataItem[];
+
+type RowSegment = DataItem | DataItem[];
+
+type DataRow = DataItem | RowSegment[];
 
 interface Props {
     data: DataRow[];
@@ -21,51 +25,77 @@ export default function TitleLeftTable({ data, variant = 'blue', className }: Pr
     const styles = { ctn: `border-t-[1px] border-t-[#cdd1d0]`, rowCtn: `flex border-b-[1px] border-b-[#cdd1d0] w-full` };
 
     const id = useId();
-    return (
-        <div className={cn(styles.ctn, className)}>
-            {data.map((row, idx) => {
-                if (Array.isArray(row)) {
-                    return (
-                        <div className={cn(`flex w-full`)} key={id + idx}>
-                            {row.map((item, itemIdx) => (
-                                <div className={cn(styles.rowCtn, item.rowClassName)} key={id + itemIdx}>
-                                    <TitleLeftTableTitleCell
-                                        width={item.title.width}
-                                        title={item.title.title}
-                                        isSub={item.title?.isSub}
-                                        variant={variant}
-                                        className={item?.title?.className}
-                                        innerClassName={item?.title?.innerClassName}
-                                    >
-                                        {item.title.children && item.title.children}
-                                    </TitleLeftTableTitleCell>
-                                    <TitleLeftTableContentCell className={item.contentClassName} variant={variant}>
-                                        {item.content}
-                                    </TitleLeftTableContentCell>
-                                </div>
-                            ))}
-                        </div>
-                    );
-                } else {
-                    return (
-                        <div key={id + idx} className={cn(styles.rowCtn, row.rowClassName)}>
-                            <TitleLeftTableTitleCell
-                                width={row.title.width}
-                                title={row.title.title}
-                                innerClassName={row?.title?.innerClassName}
-                                isSub={row.title?.isSub}
-                                variant={variant}
-                                className={row?.title?.className}
-                            >
-                                {row.title.children && row.title.children}
-                            </TitleLeftTableTitleCell>
-                            <TitleLeftTableContentCell className={row.contentClassName} variant={variant}>
-                                {row.content}
-                            </TitleLeftTableContentCell>
-                        </div>
-                    );
-                }
-            })}
+
+    const renderItemRow = (item: DataItem, key: React.Key, extraRowClass?: string) => (
+        <div className={cn(styles.rowCtn, item.rowClassName, extraRowClass)} key={key}>
+            <TitleLeftTableTitleCell
+                width={item.title.width}
+                title={item.title.title}
+                isSub={item.title?.isSub}
+                variant={variant}
+                className={item?.title?.className}
+                innerClassName={item?.title?.innerClassName}
+            >
+                {item.title.children && item.title.children}
+            </TitleLeftTableTitleCell>
+
+            <TitleLeftTableContentCell className={item.contentClassName} variant={variant}>
+                {item.content}
+            </TitleLeftTableContentCell>
         </div>
     );
+
+    const renderColumnStack = (colItem: DataItem, k: string) => {
+        const childrenArray = React.Children.toArray(colItem.content);
+        return childrenArray.map((child, idx) => {
+            const isFirst = idx === 0;
+            const subItem: DataItem = {
+                ...colItem,
+                title: {
+                    ...colItem.title,
+                    title: isFirst ? colItem.title.title : '',
+                    isSub: !isFirst,
+                },
+                content: child,
+            };
+            const extra = idx === childrenArray.length - 1 ? 'last:border-b-0' : undefined;
+            return renderItemRow(subItem, `${k}-${idx}`, extra);
+        });
+    };
+
+    const renderSingleCellColumn = (item: DataItem, k: string) => (
+        <div className="flex flex-1 items-stretch" key={k}>
+            {renderItemRow(item, `${k}-row`)}
+        </div>
+    );
+
+    const renderRow = (row: DataRow, rowIdx: number) => {
+        if (!Array.isArray(row)) {
+            return renderItemRow(row, `${id}-r-${rowIdx}`);
+        }
+
+        return (
+            <div className="flex w-full items-stretch" key={`${id}-rwrap-${rowIdx}`}>
+                {row.map((segment, segIdx) => {
+                    if (Array.isArray(segment)) {
+                        return (
+                            <div className={cn(styles.rowCtn, 'w-auto flex-col')} key={segIdx + id}>
+                                {segment.map((colItem, colIdx) => {
+                                    if (colItem.isCol) {
+                                        return renderColumnStack(colItem, `${id}-col-${rowIdx}-${segIdx}-${colIdx}`);
+                                    } else {
+                                        return renderSingleCellColumn(colItem, `${id}-col-${rowIdx}-${segIdx}-${colIdx}`);
+                                    }
+                                })}
+                            </div>
+                        );
+                    }
+
+                    return segment.isCol ? renderColumnStack(segment, `${id}-col-${rowIdx}-${segIdx}`) : renderSingleCellColumn(segment, `${id}-col-${rowIdx}-${segIdx}`);
+                })}
+            </div>
+        );
+    };
+
+    return <div className={cn(styles.ctn, className)}>{data.map(renderRow)}</div>;
 }
