@@ -1,5 +1,10 @@
+'use client';
+
+import { useState } from 'react';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import Button from '@/components/ui/new-cms/Button';
+import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
+import RegionalGradeModalContent from './RegionalGradeModalContent';
 
 const countryAmountsByGrade = {
     가: {
@@ -99,6 +104,27 @@ const columns = [
 ];
 
 const RegionalGradeStandardSection = () => {
+    const [gradeModalOpen, setGradeModalOpen] = useState(false);
+
+    const RegionalGradeRender = (grade: string) => {
+        return columns
+            .filter(({ key }) => ['asia', 'southAmerica', 'europe', 'middleEast'].includes(key))
+            .map(({ key, width }) => (
+                <td key={key} className={`${width} text-start align-top`}>
+                    {countryAmountsByGrade[grade][key]?.map((item) => (
+                        <div key={item.country} className="flex h-12 items-center justify-between">
+                            <p>
+                                {item.country}({item.amount.toLocaleString()})
+                            </p>
+                            <p className="cursor-pointer text-[#0B50D0] underline" onClick={() => setGradeModalOpen(true)}>
+                                수정
+                            </p>
+                        </div>
+                    ))}
+                </td>
+            ));
+    };
+
     return (
         <section>
             <SubTitle>3. 체제비 지역별 등급 기준</SubTitle>
@@ -120,45 +146,22 @@ const RegionalGradeStandardSection = () => {
                             </td>
 
                             <td className="bg-[#ECF2FE] text-center font-bold">가</td>
-                            {columns
-                                .filter(({ key }) => ['asia', 'southAmerica', 'europe', 'middleEast'].includes(key))
-                                .map(({ key, width }) => (
-                                    <td key={key} className={`${width} text-start align-top`}>
-                                        {countryAmountsByGrade['가'][key]?.map((item) => (
-                                            <div key={item.country} className="flex h-12 items-center justify-between">
-                                                <p>
-                                                    {item.country}({item.amount.toLocaleString()})
-                                                </p>
-                                                <p className="cursor-pointer text-[#0B50D0] underline">수정</p>
-                                            </div>
-                                        ))}
-                                    </td>
-                                ))}
+                            {RegionalGradeRender('가')}
                         </tr>
 
                         <tr>
                             <td className="bg-[#ECF2FE] text-center font-bold">나</td>
-                            {columns
-                                .filter(({ key }) => ['asia', 'southAmerica', 'europe', 'middleEast'].includes(key))
-                                .map(({ key, width }) => (
-                                    <td key={key} className={`${width} text-start align-top`}>
-                                        {countryAmountsByGrade['나'][key]?.map((item) => (
-                                            <div key={item.country} className="flex h-12 items-center justify-between">
-                                                <p>
-                                                    {item.country}({item.amount.toLocaleString()})
-                                                </p>
-                                                <p className="cursor-pointer text-[#0B50D0] underline">수정</p>
-                                            </div>
-                                        ))}
-                                    </td>
-                                ))}
+                            {RegionalGradeRender('나')}
                         </tr>
                     </tbody>
                 </table>
             </div>
-            <Button width="w-[120px]" fontWeight="bold" variant="navy" className="mt-4 place-self-end">
+            <Button width="w-[120px]" fontWeight="bold" variant="navy" className="mt-4 place-self-end" onClick={() => setGradeModalOpen(true)}>
                 추가
             </Button>
+            <ModalLayout title="체제비 지역별 등급 구분" width="w-[750px]" isOpen={gradeModalOpen} onClose={() => setGradeModalOpen(false)}>
+                <RegionalGradeModalContent onClose={() => setGradeModalOpen(false)} />
+            </ModalLayout>
         </section>
     );
 };
