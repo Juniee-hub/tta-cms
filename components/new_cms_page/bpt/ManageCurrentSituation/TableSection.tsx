@@ -300,7 +300,8 @@ const TableSection = ({ searchValue }: Props) => {
                             <table key={row.title + idx} className="w-full table-fixed">
                                 <thead>
                                     <tr>
-                                        <TableHeaderCell width="w-[384.5px]" colSpan={3}>
+                                        {/*<TableHeaderCell width="w-[384.5px]" colSpan={3}>*/}
+                                        <TableHeaderCell width="w-[300%]" colSpan={3}>
                                             {row.title}
                                         </TableHeaderCell>
                                     </tr>
@@ -339,7 +340,8 @@ const TableSection = ({ searchValue }: Props) => {
                             <table key={row.title + idx} className="w-full table-fixed">
                                 <thead>
                                     <tr>
-                                        <TableHeaderCell width="w-[185.25px]" colSpan={1}>
+                                        {/*<TableHeaderCell width="w-[185.25px]" colSpan={1}>*/}
+                                        <TableHeaderCell width="w-[100%]" colSpan={1}>
                                             {row.title}
                                         </TableHeaderCell>
                                     </tr>
