@@ -20,7 +20,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message, Modal as ModalAnt } from 'antd';
 import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 const mockData = [
@@ -83,6 +83,7 @@ export default function TableSection() {
     const {
         handleSubmit: handleSubmitEdit,
         control: controlEdit,
+        reset: resetEdit,
         formState: { errors: editErrors },
     } = useForm<EditFormValues>({
         defaultValues: {
@@ -132,6 +133,30 @@ export default function TableSection() {
         },
         enabled: dataFetchEnable,
     });
+    const { data: rawData, isLoading } = useQuery({
+        queryKey: ['participation', 'detail', participantId],
+        queryFn: async () => {
+            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_BPT_API_URL}/participant/${participantId}`);
+            return data.result;
+        },
+        enabled: dataFetchEnable,
+    });
+
+    const { data: feeData } = useQuery({
+        queryKey: ['participation', 'fee-detail', participantId],
+        queryFn: async () => {
+            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_BPT_API_URL}/part_fee/${participantId}`);
+            return data.result;
+        },
+        enabled: dataFetchEnable,
+    });
+
+    useEffect(() => {
+        if (!rawData) return;
+        resetEdit({
+            joinDate: dayjs(rawData.approveDate).toDate(),
+        });
+    }, [rawData, resetEdit]);
 
     const onOpenCertificateModal = () => setIsCertificateModalOpen(true);
     const onSendMail = () => {
@@ -145,11 +170,38 @@ export default function TableSection() {
         ModalAnt.confirm({
             title: '수정',
             content: '업체 배정 분담금을 수정 하시겠습니까?',
-            onOk: () => {
-                const submitData = { ...values, joinDate: dayjs(values.joinDate).format('YYYY-MM-DD') };
-                // TODO: 수정 API 호출
+            onOk: async () => {
+                const submitData = {
+                    ...values,
+                    id: participantId,
+                    companyShortName: values.shortName,
+                    contributionAmount: values.shareAmt,
+                    contributedAmount: values.contribAmt,
+                    paidAmount: values.payAmt,
+                    numberOfShares: values.accountCount,
+                    joinDate: dayjs(values.joinDate).format('YYYY-MM-DD'),
+                };
+                //TODO: 수정 API 호출
                 console.log('EDIT SUBMIT =>', submitData);
                 // alert('수정되었습니다. (샘플)');
+                const apiUrl = `${process.env.NEXT_PUBLIC_BPT_API_URL}/participant/${participantId}/fee`;
+                messageApi.open({ type: 'loading', content: '처리중입니다...', duration: 0, key: 'msg' });
+                try {
+                    await axios.post(apiUrl, submitData);
+                    messageApi.open({
+                        type: 'success',
+                        content: '처리가 완료되었습니다.',
+                        key: 'msg',
+                        duration: 1,
+                    });
+                } catch (error) {
+                    messageApi.open({
+                        type: 'error',
+                        content: '처리 중 오류가 발생했습니다.',
+                        key: 'msg',
+                        duration: 1,
+                    });
+                }
             },
             okText: '수정',
             cancelText: '취소',
@@ -162,7 +214,8 @@ export default function TableSection() {
             content: '저장 하시겠습니까?',
             onOk: async () => {
                 const submitData = {
-                    ...values,
+                    // ...values,
+                    id: participantId,
                     contributionAmount: values.sharedAmt,
                     contributedAmount: values.payAmt,
                     participationType: OPT_PARTICIPATION.find((item) => item.label === values.classification)?.value,
@@ -193,7 +246,7 @@ export default function TableSection() {
                         duration: 1,
                     });
                 }
-                onOpenCertificateModal();
+                // onOpenCertificateModal();
             },
             okText: '저장',
             cancelText: '취소',
@@ -307,7 +360,7 @@ export default function TableSection() {
                 <div className="grid grid-cols-[210px_1fr] border-b">
                     <TitleCell title="업체명" />
                     <div className="flex items-center p-2.5">
-                        <Content text="업체명" />
+                        <Content text={rawData.korName} />
                     </div>
                 </div>
 

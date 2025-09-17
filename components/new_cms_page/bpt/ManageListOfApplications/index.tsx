@@ -45,8 +45,8 @@ const ManageListOfApplications = () => {
             return {
                 ...form,
                 id: rawData.totalCount - pageSize * (currentPage - 1) - index,
-                // link: { data: form.korName, link: `${path}/application/${form.id}` },
-                link: { data: form.korName, link: `${path}/application/${rawData.totalCount - pageSize * (currentPage - 1) - index}` },
+                link: { data: form.korName, link: `${path}/application/${form.id}` },
+                // link: { data: form.korName, link: `${path}/application/${rawData.totalCount - pageSize * (currentPage - 1) - index}` },
                 participationClassification: form.participationType,
                 dateApplication: 'YYYY-MM-DD',
             };

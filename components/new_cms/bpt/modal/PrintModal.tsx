@@ -10,6 +10,7 @@ import FileDownload from '@/components/new_cms/common/form/FileDownload';
 import GrayLabel from '@/components/new_cms/common/form/GrayLabel';
 import Button from '@/components/ui/new-cms/Button';
 import axios from '@/lib/axios';
+import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react';
 import './PrintModal.css';
 
@@ -470,11 +471,11 @@ export default function PrintModal({ rawData, onClose }: DataType) {
                             <div className="grid grid-cols-[210px_1fr_210px_1fr] border-b">
                                 <TitleCell title="업체 축약명" />
                                 <div className="flex h-16 grow items-center border-solid border-[#cdd1d0] bg-white p-2.5">
-                                    <Content text="(주)테스트 컴퍼니" />
+                                    <Content text={rawData.korName} />
                                 </div>
                                 <TitleCell title="업태구분" />
                                 <div className="flex h-16 grow items-center border-solid border-[#cdd1d0] bg-white p-2.5">
-                                    <Content text="선택" />
+                                    <Content text={rawData.participationType} />
                                 </div>
                             </div>
 
@@ -520,6 +521,25 @@ export default function PrintModal({ rawData, onClose }: DataType) {
                     <div className="print-avoid mt-[24px] flex flex-col items-center">
                         <div className="mt-[20px] flex justify-center gap-5 self-stretch">
                             <p className="text-[15px] font-medium text-[#1e2124]">
+                                <span>{dayjs().year()}</span>년
+                            </p>
+                            <p className="text-[15px] font-medium text-[#1e2124]">
+                                <span>{String(dayjs().month()).padStart(2, '0')}</span>월
+                            </p>
+                            <p className="text-[15px] font-medium text-[#1e2124]">
+                                <span>{String(dayjs().date()).padStart(2, '0')}</span>일
+                            </p>
+                        </div>
+
+                        <div className="print-avoid mt-[14px] flex items-center gap-[10px]">
+                            <img src="/cms/assets/images/tta-logo.png" alt="tta-logo" />
+                            <p className="text-[15px] font-semibold text-[#1e2124]">귀하</p>
+                        </div>
+                    </div>
+
+                    <div className="print-avoid invisible mt-[24px] flex flex-col items-center">
+                        <div className="mt-[20px] flex justify-center gap-5 self-stretch">
+                            <p className="text-[15px] font-medium text-[#1e2124]">
                                 <span>2025</span>년
                             </p>
                             <p className="text-[15px] font-medium text-[#1e2124]">
@@ -531,7 +551,7 @@ export default function PrintModal({ rawData, onClose }: DataType) {
                         </div>
 
                         <div className="print-avoid mt-[14px] flex items-center gap-[10px]">
-                            <img src="/assets/images/tta-logo.png" alt="tta-logo" />
+                            <img src="/cms/assets/images/tta-logo.png" alt="tta-logo" />
                             <p className="text-[15px] font-semibold text-[#1e2124]">귀하</p>
                         </div>
                     </div>

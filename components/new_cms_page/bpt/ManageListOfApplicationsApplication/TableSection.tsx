@@ -200,13 +200,13 @@ export default function ParticipantForm() {
                         <div className="grid grid-cols-[210px_1fr]">
                             <TitleCell title="사업자 번호" />
                             <div className="flex h-16 grow items-center bg-white px-6 py-2.5">
-                                <Content text={rawData.companyNo} />
+                                <Content text={rawData.bizNo} />
                             </div>
                         </div>
                         <div className="grid grid-cols-[210px_1fr]">
                             <TitleCell title="법인번호" />
                             <div className="flex h-16 grow items-center bg-white px-6 py-2.5">
-                                <Content text="000-00-0000" />
+                                <Content text={rawData.corpNo} />
                             </div>
                         </div>
                     </div>
