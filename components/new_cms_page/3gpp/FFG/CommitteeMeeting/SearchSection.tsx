@@ -28,7 +28,7 @@ const SearchSection = ({ onSubmit, keyword, mStartDate, mEndDate, cStartDate, cE
     });
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex-[1_0_0]items-center mt-5 flex flex-col justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex-[1_0_0] mt-5 flex flex-col justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
                 <h3 className="w-[60px] text-[15px] font-bold">회의기간</h3>
                 <Controller
@@ -38,7 +38,7 @@ const SearchSection = ({ onSubmit, keyword, mStartDate, mEndDate, cStartDate, cE
                         // @ts-ignore
                         ({ field }) => (
                             <InputCalendar
-                                name="startDate"
+                                name="mStartDate"
                                 width="w-[200px]"
                                 defaultValue={field.value || ''}
                                 onChange={(value) => {
@@ -72,7 +72,7 @@ const SearchSection = ({ onSubmit, keyword, mStartDate, mEndDate, cStartDate, cE
                         // @ts-ignore
                         ({ field }) => (
                             <InputCalendar
-                                name="endDate"
+                                name="mEndDate"
                                 width="w-[200px]"
                                 defaultValue={field.value || ''}
                                 onChange={(value) => {

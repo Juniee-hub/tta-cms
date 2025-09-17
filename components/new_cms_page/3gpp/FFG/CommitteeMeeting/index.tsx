@@ -25,10 +25,8 @@ const CommitteeMeeting = () => {
 
     const pageSize = 10;
     const blockSize = 10;
-
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
-
     const router = useRouter();
 
     // Search Condition
