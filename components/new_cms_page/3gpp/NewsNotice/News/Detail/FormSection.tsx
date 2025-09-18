@@ -128,7 +128,10 @@ const FormSection = ({ children, state }: Props) => {
             updatedDate: dayjs(newsApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss'),
             attachmentFiles: attachmentFiles,
             imageFile: imageFile,
+            isImageChanged: 'N',
+            isFileChanged: 'N',
         });
+        console.log('form values : ', getValues());
     }, [dataFetchEnable, isLoading, newsApiResponse, reset]);
 
     const onSubmit = async (data: FormData) => {
@@ -136,6 +139,7 @@ const FormSection = ({ children, state }: Props) => {
         const formData = new FormData();
 
         const reqDTO = {
+            wnSeq: data.wnSeq,
             wnType: 'N',
             title: data.title,
             publisher: data.publisher,
@@ -144,9 +148,13 @@ const FormSection = ({ children, state }: Props) => {
             dataType: data.dataType,
             linkUrl: data.dataType === 'LINK' ? data.linkUrl : '',
             contentHtml: data.contentHtml,
+            isImageChanged: data.isImageChanged,
+            isFileChanged: data.isFileChanged,
         };
+
         const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         formData.append('reqDTO', reqDTOBlob);
+
         data.imageFile?.forEach((file: UploadFile) => {
             if (file.originFileObj) {
                 formData.append('imageFile', file.originFileObj);
@@ -155,7 +163,7 @@ const FormSection = ({ children, state }: Props) => {
             }
         });
 
-        if (data.attachmentFiles && data.attachmentFiles.length > 0) {
+        if (data.dataType === 'FILE' && data.attachmentFiles && data.attachmentFiles.length > 0) {
             data.attachmentFiles?.forEach((file: UploadFile) => {
                 if (file.originFileObj) {
                     formData.append('files', file.originFileObj);
@@ -317,7 +325,8 @@ const FormSection = ({ children, state }: Props) => {
                                             multiple={true}
                                             beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
                                             onChange={({ fileList }) => {
-                                                field.onChange(fileList);
+                                                const newFileList: UploadFile[] = fileList.filter((file) => file.originFileObj);
+                                                field.onChange(newFileList);
                                                 // 새로운 파일이 추가되었을 때만 'isFileChanged' 상태를 'Y'로 변경
                                                 if (fileList.length > 0) {
                                                     setValue('isFileChanged', 'Y');
