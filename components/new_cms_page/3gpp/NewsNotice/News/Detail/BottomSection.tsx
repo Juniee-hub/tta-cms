@@ -74,9 +74,34 @@ const BottomSection = ({ state, onDelete }: Props) => {
     };
 
     const DefaultActionButton = () => {
+        const [isModalOpen, setIsModalOpen] = useState(false);
+
         return (
             <>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} type="submit" onClick={(e) => e.preventDefault()}>
+                <Modal
+                    title={'등록확인'}
+                    closable={{ 'aria-label': 'Custom Close Button' }}
+                    open={isModalOpen}
+                    onCancel={() => setIsModalOpen(false)}
+                    footer={[
+                        <ButtonAnt key="cancel" onClick={() => setIsModalOpen(false)} className="ant-btn">
+                            취소
+                        </ButtonAnt>,
+                        <ButtonAnt
+                            type={'primary'}
+                            key="submit"
+                            htmlType={'submit'}
+                            form={'news-form'} // Form 에서의 form id
+                            className="ant-btn ant-btn-primary"
+                            onClick={() => setIsModalOpen(false)}
+                        >
+                            등록
+                        </ButtonAnt>,
+                    ]}
+                >
+                    <p>{ALERT_MESSAGE.create}</p>
+                </Modal>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} onClick={() => setIsModalOpen(true)}>
                     등록
                 </Button>
             </>

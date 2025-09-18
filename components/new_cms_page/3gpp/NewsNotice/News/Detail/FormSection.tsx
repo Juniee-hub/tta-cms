@@ -33,6 +33,8 @@ type FormData = {
     updatedDate: string;
     attachmentFiles: UploadFile[] | null;
     imageFile: UploadFile[] | null;
+    isImageChanged: string;
+    isFileChanged: string;
 };
 
 const FormSection = ({ children, state }: Props) => {
@@ -49,6 +51,7 @@ const FormSection = ({ children, state }: Props) => {
         control,
         formState: { errors },
         getValues,
+        setValue,
         reset,
     } = useForm<FormData>({
         defaultValues: {
@@ -56,14 +59,17 @@ const FormSection = ({ children, state }: Props) => {
             title: '',
             publisher: '',
             publishedDt: dayjs().format('YYYY-MM-DD'),
-            isUsed: '',
-            dataType: '',
+            isUsed: 'Y',
+            dataType: 'FILE',
             linkUrl: '',
             contentHtml: '',
             createdDate: '',
             updatedDate: '',
             attachmentFiles: [],
             imageFile: [],
+
+            isImageChanged: 'N',
+            isFileChanged: 'N',
         },
         mode: 'onChange',
     });
@@ -127,6 +133,74 @@ const FormSection = ({ children, state }: Props) => {
 
     const onSubmit = async (data: FormData) => {
         console.log('onSubmit');
+        const formData = new FormData();
+
+        const reqDTO = {
+            wnType: 'N',
+            title: data.title,
+            publisher: data.publisher,
+            publishedDt: data.publishedDt,
+            isUsed: data.isUsed,
+            dataType: data.dataType,
+            linkUrl: data.dataType === 'LINK' ? data.linkUrl : '',
+            contentHtml: data.contentHtml,
+        };
+        const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
+        formData.append('reqDTO', reqDTOBlob);
+        data.imageFile?.forEach((file: UploadFile) => {
+            if (file.originFileObj) {
+                formData.append('imageFile', file.originFileObj);
+            } else {
+                formData.append('imageFile', new File([], ''));
+            }
+        });
+
+        if (data.attachmentFiles && data.attachmentFiles.length > 0) {
+            data.attachmentFiles?.forEach((file: UploadFile) => {
+                if (file.originFileObj) {
+                    formData.append('files', file.originFileObj);
+                }
+            });
+        } else {
+            formData.append('files', new File([], ''));
+        }
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/white-newss/${wnSeq !== 'create' ? 'update' : 'create'}`;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            await axios.post(apiUrl, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['news']);
+                    router.back();
+                },
+            });
+        } catch (e) {
+            console.error(e);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw e;
+        }
     };
 
     const handleDelete = async () => {
@@ -172,7 +246,7 @@ const FormSection = ({ children, state }: Props) => {
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+        <form id={'news-form'} className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
             {contextHolder}
             <FormField label="제목" isRequired>
                 <Controller
@@ -227,7 +301,7 @@ const FormSection = ({ children, state }: Props) => {
                 />
             </FormField>
 
-            <FormField label="구분">
+            <FormField label="구분" isRequired>
                 <Controller
                     name={'dataType'}
                     control={control}
@@ -243,12 +317,16 @@ const FormSection = ({ children, state }: Props) => {
                                             multiple={true}
                                             beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
                                             onChange={({ fileList }) => {
-                                                // 파일 목록이 변경될 때마다 react-hook-form 상태 업데이트
                                                 field.onChange(fileList);
+                                                // 새로운 파일이 추가되었을 때만 'isFileChanged' 상태를 'Y'로 변경
+                                                if (fileList.length > 0) {
+                                                    setValue('isFileChanged', 'Y');
+                                                }
                                             }}
                                             fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
-                                            onRemove={(file) => {
-                                                // handleDeleteAtta(file);
+                                            onRemove={() => {
+                                                field.onChange([]);
+                                                setValue('isFileChanged', 'Y');
                                             }}
                                         >
                                             {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
@@ -282,7 +360,7 @@ const FormSection = ({ children, state }: Props) => {
                 />
             </FormField>
 
-            <FormField label="이미지">
+            <FormField label="이미지" isRequired>
                 <div className="pl-[10px]">
                     <Controller
                         name={'imageFile'}
@@ -293,11 +371,14 @@ const FormSection = ({ children, state }: Props) => {
                                 beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
                                 onChange={({ file, fileList }) => {
                                     field.onChange(fileList);
-                                    // handleNewImageFile(file);
+                                    if (fileList.length > 0) {
+                                        setValue('isImageChanged', 'Y');
+                                    }
                                 }}
                                 fileList={field.value || []}
-                                onRemove={(file) => {
-                                    // handleDeleteImageFile(file);
+                                onRemove={() => {
+                                    field.onChange([]);
+                                    setValue('isImageChanged', 'Y');
                                 }}
                             >
                                 <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
@@ -309,7 +390,7 @@ const FormSection = ({ children, state }: Props) => {
                 </div>
             </FormField>
 
-            <FormField label="설명">
+            <FormField label="설명" isRequired>
                 <Controller
                     render={({ field }) => (
                         <Textarea
