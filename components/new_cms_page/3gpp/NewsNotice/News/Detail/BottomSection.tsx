@@ -4,6 +4,8 @@ import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { Button as ButtonAnt, Modal } from 'antd';
 
 const ALERT_MESSAGE = {
     create: '정말로 등록하시겠습니까?',
@@ -22,12 +24,49 @@ const BottomSection = ({ state, onDelete }: Props) => {
     const path = usePath.split('/').slice(0, -1).join('/');
 
     const UpdateActionButton = () => {
+        const [isModalOpen, setIsModalOpen] = useState(false);
+        const [modalType, setModalType] = useState<string | null>(null);
+
         return (
             <>
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={(e) => e.preventDefault()}>
+                <Modal
+                    title={`${modalType} 확인`}
+                    open={isModalOpen}
+                    onCancel={() => setIsModalOpen(false)}
+                    footer={[
+                        <ButtonAnt key={'cancel'} onClick={() => setIsModalOpen(false)}>
+                            취소
+                        </ButtonAnt>,
+                        <ButtonAnt
+                            key={'confirm'}
+                            danger
+                            type={'primary'}
+                            onClick={() => {
+                                setIsModalOpen(false);
+                                if (modalType === '삭제') {
+                                    onDelete?.();
+                                }
+                            }}
+                        >
+                            {modalType}
+                        </ButtonAnt>,
+                    ]}
+                >
+                    <p>{modalType === '삭제' && ALERT_MESSAGE.delete}</p>
+                    <p>{modalType === '회의 취소' && ALERT_MESSAGE.cancel}</p>
+                </Modal>
+                <Button
+                    width={'w-[120px]'}
+                    fontWeight={'bold'}
+                    variant={'red'}
+                    onClick={() => {
+                        setModalType('삭제');
+                        setIsModalOpen(true);
+                    }}
+                >
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit" onClick={(e) => e.preventDefault()}>
+                <Button width={'w-[120px]'} fontWeight={'bold'} variant={'navy'} type={'submit'}>
                     수정
                 </Button>
             </>

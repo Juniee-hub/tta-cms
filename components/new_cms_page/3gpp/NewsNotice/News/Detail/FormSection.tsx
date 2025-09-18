@@ -141,6 +141,7 @@ const FormSection = ({ children, state }: Props) => {
                 duration: 0,
             });
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/white-newss/delete`;
+            console.log('apiUrl: ', apiUrl);
             await axios.post(apiUrl, {
                 wnSeq: wnSeq,
             });
