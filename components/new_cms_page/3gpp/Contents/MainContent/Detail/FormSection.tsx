@@ -140,7 +140,6 @@ const FormSection = ({ children, state }: Props) => {
     }, [isContentLoading, contentRawData, reset, dataFetchEnable]);
 
     const handleDelete = async () => {
-        console.log('RUN delete method');
         if (!mainContentsSeq) return;
 
         try {
