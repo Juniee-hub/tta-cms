@@ -2,17 +2,17 @@
 
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import FilePicker from '@/components/new_cms/common/FilePicker';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import { usePathname, useRouter } from 'next/navigation';
-import { message, Radio, Select, UploadFile } from 'antd';
+import { message, Radio, Select, Upload, UploadFile } from 'antd';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import dayjs from 'dayjs';
 import axios from '@/lib/axios';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import LoadingDialog from '@/components/common/form/Loading';
+import Button from '@/components/ui/new-cms/Button';
+import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
     children: React.ReactNode;
@@ -38,6 +38,28 @@ const FormSection = ({ children, state }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const queryClient = useQueryClient();
+    const [showPatchNote, setShowPatchNote] = useState(true);
+
+    const { data: dropdownApiResponse, isLoading: isDropdownLoading } = useQuery({
+        queryKey: ['simulator-category'],
+        queryFn: async () => {
+            try {
+                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/simulators/categories`;
+                const response = await axios.get(apiUrl);
+
+                return response.data;
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
+        },
+        select: (data) => data.data.categoryList,
+    });
+
+    const dropdownItems = dropdownApiResponse?.map((item: any) => ({
+        value: item.categorySeq,
+        label: item.categoryNm,
+    }));
 
     const {
         handleSubmit,
@@ -59,31 +81,13 @@ const FormSection = ({ children, state }: Props) => {
             attachmentFiles: [],
             isFileChanged: 'N',
         },
-        mode: 'onChange',
-    });
-    const { data: dropdownApiResponse, isLoading: isDropdownLoading } = useQuery({
-        queryKey: ['simulator-category'],
-        queryFn: async () => {
-            try {
-                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/simulators/categories`;
-                const response = await axios.get(apiUrl);
-
-                return response.data;
-            } catch (error) {
-                console.error(error);
-                throw error;
-            }
-        },
-        select: (data) => {
-            console.log('data.data.categoryList', data.data.categoryList);
-            return data.data.categoryList;
-        },
     });
 
-    const dropdownItems = dropdownApiResponse?.map((item: any) => ({
-        value: item.categorySeq,
-        label: item.categoryNm,
-    }));
+    useEffect(() => {
+        if (dropdownItems?.length > 0) {
+            setValue('categorySeq', dropdownItems[0].value);
+        }
+    }, [dropdownItems, setValue]);
 
     const dataFetchEnable = !!simulatorSeq && !isNaN(Number(simulatorSeq));
     const { data: simulatorApiResponse, isLoading: isSimulatorLoading } = useQuery({
@@ -120,7 +124,6 @@ const FormSection = ({ children, state }: Props) => {
                 attachmentFiles.push(antdFile);
             });
         }
-        // console.log('simulatorApiResponse', simulatorApiResponse);
         reset({
             simulatorSeq: simulatorApiResponse?.simulatorSeq,
             categorySeq: simulatorApiResponse?.categorySeq,
@@ -133,15 +136,73 @@ const FormSection = ({ children, state }: Props) => {
             attachmentFiles: attachmentFiles,
             isFileChanged: 'N',
         });
-    }, [dataFetchEnable, isSimulatorLoading, simulatorApiResponse, reset]);
+    }, [dataFetchEnable, isSimulatorLoading, reset, simulatorApiResponse]);
 
     const onSubmit = async (data: FormData) => {
         console.log('onSubmit');
+        console.log('data: ', data);
+        const formData = new FormData();
+        const reqDTO = {
+            simulatorSeq: data.simulatorSeq,
+            categorySeq: data.categorySeq,
+            name: data.name,
+            version: data.version,
+            releasedAt: data.releasedAt,
+            isUsed: data.isUsed,
+            patchNote: showPatchNote ? data.patchNote : '',
+            isFileChanged: data.isFileChanged,
+        };
+
+        const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
+        formData.append('reqDTO', reqDTOBlob);
+        data.attachmentFiles?.forEach((file: UploadFile) => {
+            if (file.originFileObj) {
+                formData.append('files', file.originFileObj);
+            } else {
+                formData.append('files', new File([], ''));
+            }
+        });
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/simulators/${simulatorSeq !== 'create' ? 'update' : 'create'}`;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            await axios.post(apiUrl, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['simulators']);
+                    router.back();
+                },
+            });
+        } catch (e) {
+            console.error(e);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw e;
+        }
     };
 
     const handleDelete = async () => {
-        console.log('handleDelete');
-        if (!simulatorSeq) return;
+        if (isNaN(Number(simulatorSeq))) return;
 
         try {
             messageApi.open({
@@ -185,7 +246,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'name'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: '필수 입력 항목입니다.' }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -197,9 +258,10 @@ const FormSection = ({ children, state }: Props) => {
                         />
                     )}
                 />
+                {errors.name?.message && <span className="p-[10px] text-sm text-red-500">{errors.name.message}</span>}
             </FormField>
 
-            <FormField label="구분">
+            <FormField label="구분" isRequired>
                 <Controller
                     name={'categorySeq'}
                     control={control}
@@ -211,14 +273,47 @@ const FormSection = ({ children, state }: Props) => {
                             options={!isDropdownLoading ? dropdownItems : []}
                             onChange={(value) => {
                                 field.onChange(value);
+                                if (value === 1000000350) {
+                                    setShowPatchNote(false);
+                                } else {
+                                    setShowPatchNote(true);
+                                }
                                 console.log('categorySeq: ', value);
                             }}
                         />
                     )}
+                    rules={{ required: '필수 입력 항목입니다.' }}
                 />
+                {errors.categorySeq?.message && <span className="p-[10px] text-sm text-red-500">{errors.categorySeq.message}</span>}
             </FormField>
-
-            <FormField label="Release Date">
+            <FormField label="Version" isRequired>
+                <Controller
+                    name={'version'}
+                    control={control}
+                    rules={{
+                        required: '필수 입력 항목입니다.',
+                        validate: (value) => {
+                            const regex = /^\d{1,2}\.\d{1,2}$/;
+                            if (!regex.test(value)) {
+                                return '버전 형식이 올바르지 않습니다. (예: 19.0)';
+                            }
+                            return true;
+                        },
+                    }}
+                    render={({ field }) => (
+                        <Input
+                            {...field}
+                            className={'w-[520px]'}
+                            placeholder={'버젼을 입력해주세요'}
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                />
+                {errors.version?.message && <span className="p-[10px] text-sm text-red-500">{errors.version.message}</span>}
+            </FormField>
+            <FormField label="Release Date" isRequired>
                 <Controller
                     render={({ field }) => (
                         <InputCalendar
@@ -232,14 +327,15 @@ const FormSection = ({ children, state }: Props) => {
                     )}
                     name={'releasedAt'}
                     control={control}
+                    rules={{ required: '필수 입력 항목입니다.' }}
                 />
             </FormField>
 
-            <FormField label="노출 여부">
+            <FormField label="노출 여부" isRequired>
                 <Controller
                     name={'isUsed'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: '필수 입력 항목입니다.' }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -254,13 +350,39 @@ const FormSection = ({ children, state }: Props) => {
                 />
                 {errors.isUsed?.message && <span className="p-[10px] text-sm text-red-500">{errors.isUsed.message}</span>}
             </FormField>
-            {/*TODO : 첨부파일 부분*/}
-            <FormField label="첨부파일">
-                <FilePicker name="files" multiple description="첨부파일은 gif, png, jpg, pdf, zip 파일만 선택 가능합니다." accept=".gif, .png, .jpg, .pdf, .zip" />
-                {/*</div>*/}
+            <FormField label="첨부파일" isRequired>
+                {/*<FilePicker name="files" multiple description="첨부파일은 gif, png, jpg, pdf, zip 파일만 선택 가능합니다." accept=".gif, .png, .jpg, .pdf, .zip" />*/}
+                <Controller
+                    name={'attachmentFiles'}
+                    control={control}
+                    render={({ field }) => (
+                        <Upload
+                            multiple={true}
+                            beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
+                            onChange={({ fileList }) => {
+                                const newFileList: UploadFile[] = fileList.filter((file) => file.originFileObj);
+                                field.onChange(newFileList);
+                                // 새로운 파일이 추가되었을 때만 'isFileChanged' 상태를 'Y'로 변경
+                                if (fileList.length > 0) {
+                                    setValue('isFileChanged', 'Y');
+                                }
+                            }}
+                            fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
+                            onRemove={() => {
+                                field.onChange([]);
+                                setValue('isFileChanged', 'Y');
+                            }}
+                        >
+                            {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
+                            <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                                파일 선택
+                            </Button>
+                        </Upload>
+                    )}
+                />
             </FormField>
 
-            {watch('categorySeq') !== 1000000350 && (
+            {showPatchNote && (
                 <FormField label="Patch Note">
                     <Controller
                         render={({ field }) => (
