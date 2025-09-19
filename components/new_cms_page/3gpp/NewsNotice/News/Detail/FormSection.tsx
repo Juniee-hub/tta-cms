@@ -132,7 +132,7 @@ const FormSection = ({ children, state }: Props) => {
             isFileChanged: 'N',
         });
         console.log('form values : ', getValues());
-    }, [dataFetchEnable, isLoading, newsApiResponse, reset]);
+    }, [dataFetchEnable, getValues, isLoading, newsApiResponse, reset]);
 
     const onSubmit = async (data: FormData) => {
         console.log('onSubmit');
@@ -378,7 +378,7 @@ const FormSection = ({ children, state }: Props) => {
                             <Upload
                                 maxCount={1} // 단일 파일 업로드
                                 beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
-                                onChange={({ file, fileList }) => {
+                                onChange={({ fileList }) => {
                                     field.onChange(fileList);
                                     if (fileList.length > 0) {
                                         setValue('isImageChanged', 'Y');

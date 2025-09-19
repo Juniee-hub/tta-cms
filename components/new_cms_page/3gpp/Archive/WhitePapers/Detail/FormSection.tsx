@@ -1,106 +1,458 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useEffect } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
-import RadioBox from '@/components/new_cms/common/RadioBox';
 import Input from '@/components/ui/new-cms/Input';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import FilePicker from '@/components/new_cms/common/FilePicker';
-import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
+import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Textarea from '@/components/ui/new-cms/Textarea';
+import { usePathname, useRouter } from 'next/navigation';
+import { message, Radio, Upload, UploadFile } from 'antd';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Controller, useForm } from 'react-hook-form';
+import dayjs from 'dayjs';
+import axios from '@/lib/axios';
+import Button from '@/components/ui/new-cms/Button';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
     children: React.ReactNode;
     state?: string;
 }
 
-const RADIO_ITEMS = {
-    VISIBLE: {
-        title: '노출 여부',
-        data: ['노출', '미노출'],
-    },
-    TARGET: {
-        title: '타겟',
-        data: ['새창', '현재창'],
-    },
+type FormData = {
+    wnSeq: number;
+    title: string;
+    publisher: string;
+    publishedDt: string;
+    isUsed: string;
+    dataType: string;
+    linkUrl: string;
+    contentHtml: string;
+    createdDate: string;
+    updatedDate: string;
+    attachmentFiles: UploadFile[] | null;
+    imageFile: UploadFile[] | null;
+    isImageChanged: string;
+    isFileChanged: string;
 };
 const FormSection = ({ children, state }: Props) => {
-    const [radioItems, setRadioItems] = useState({
-        visible: '',
-        target: '',
+    const usePath = usePathname();
+    const wnSeq = usePath.split('/').pop(); // wnSeq 는 id 또는 create
+
+    const [messageApi, contextHolder] = message.useMessage();
+    const router = useRouter();
+    const queryClient = useQueryClient();
+
+    const {
+        handleSubmit,
+        control,
+        formState: { errors },
+        reset,
+        getValues,
+        setValue,
+    } = useForm<FormData>({
+        defaultValues: {
+            wnSeq: 0,
+            title: '',
+            publisher: '',
+            publishedDt: dayjs().format('YYYY-MM-DD'),
+            isUsed: 'Y',
+            dataType: 'FILE',
+            linkUrl: '',
+            contentHtml: '',
+            createdDate: '',
+            updatedDate: '',
+            attachmentFiles: [],
+            imageFile: [],
+
+            isImageChanged: 'N',
+            isFileChanged: 'N',
+        },
+        mode: 'onChange',
     });
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const dataFetchEnable = !!wnSeq && !isNaN(Number(wnSeq));
+
+    const { data: paperApiResponse, isLoading } = useQuery({
+        queryKey: ['white-papers', 'detail', wnSeq],
+        queryFn: async () => {
+            try {
+                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/white-newss/${wnSeq}`;
+                const response = await axios.get(apiUrl);
+
+                return response.data;
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
+        },
+        enabled: dataFetchEnable,
+        select: (data) => data.data,
+    });
+
+    useEffect(() => {
+        if (!dataFetchEnable || isLoading) return;
+
+        const imageFile: UploadFile[] = [];
+        const attachmentFiles: UploadFile[] = [];
+
+        if (paperApiResponse?.fileList && paperApiResponse?.fileList.length > 0) {
+            paperApiResponse.fileList.forEach((file: any) => {
+                const antdFile: UploadFile = {
+                    uid: file.fileId.toString(), // 파일 고유 ID (문자열로 변환)
+                    name: file.fileNm, // 파일 이름
+                    status: 'done', // 업로드 완료 상태
+                    url: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${file.fileUrl}`, // 파일 다운로드 경로
+                };
+
+                if (file.useType === 'THUMB') {
+                    imageFile.push(antdFile);
+                } else if (file.useType === 'ATTACH') {
+                    attachmentFiles.push(antdFile);
+                }
+            });
+        }
+        // console.log('paperApiResponse', paperApiResponse);
+        reset({
+            wnSeq: paperApiResponse?.wnSeq,
+            title: paperApiResponse?.title,
+            publisher: paperApiResponse?.publisher,
+            publishedDt: paperApiResponse?.publishedDt,
+            isUsed: paperApiResponse?.isUsed,
+            dataType: paperApiResponse?.dataType,
+            linkUrl: paperApiResponse?.linkUrl,
+            contentHtml: paperApiResponse?.contentHtml,
+            createdDate: dayjs(paperApiResponse?.createdDate).format('YYYY-MM-DD HH:mm:ss'),
+            updatedDate: dayjs(paperApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss'),
+            attachmentFiles: attachmentFiles,
+            imageFile: imageFile,
+            isImageChanged: 'N',
+            isFileChanged: 'N',
+        });
+        // console.log('form values : ', getValues());
+    }, [dataFetchEnable, getValues, isLoading, paperApiResponse, reset]);
+
     const isUpdate = state === 'update';
 
     //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
+    const onSubmit = async (data: FormData) => {
+        console.log('onSubmit');
+        const formData = new FormData();
+
+        const reqDTO = {
+            wnSeq: data.wnSeq,
+            wnType: 'W',
+            title: data.title,
+            publisher: data.publisher,
+            publishedDt: data.publishedDt,
+            isUsed: data.isUsed,
+            dataType: data.dataType,
+            linkUrl: data.dataType === 'LINK' ? data.linkUrl : '',
+            contentHtml: data.contentHtml,
+            isImageChanged: data.isImageChanged,
+            isFileChanged: data.isFileChanged,
+        };
+
+        const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
+        formData.append('reqDTO', reqDTOBlob);
+
+        data.imageFile?.forEach((file: UploadFile) => {
+            if (file.originFileObj) {
+                formData.append('imageFile', file.originFileObj);
+            } else {
+                formData.append('imageFile', new File([], ''));
+            }
+        });
+
+        if (data.dataType === 'FILE' && data.attachmentFiles && data.attachmentFiles.length > 0) {
+            data.attachmentFiles?.forEach((file: UploadFile) => {
+                if (file.originFileObj) {
+                    formData.append('files', file.originFileObj);
+                }
+            });
+        } else {
+            formData.append('files', new File([], ''));
+        }
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/white-newss/${wnSeq !== 'create' ? 'update' : 'create'}`;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            await axios.post(apiUrl, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['white-papers']);
+                    router.back();
+                },
+            });
+        } catch (e) {
+            console.error(e);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw e;
+        }
     };
 
+    const handleDelete = async () => {
+        if (!wnSeq) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/white-newss/delete`;
+            console.log('apiUrl: ', apiUrl);
+            await axios.post(apiUrl, {
+                wnSeq: wnSeq,
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['white-papers']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
+    };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
+        <form id={'paper-form'} className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+            {contextHolder}
             <FormField label="제목" isRequired>
-                <Input name="title" placeholder="제목 입력란입니다." className="w-[520px]" />
+                <Controller
+                    name={'title'}
+                    control={control}
+                    rules={{ required: '필수값 입니다.' }}
+                    render={({ field }) => (
+                        <Input
+                            {...field}
+                            className={'w-[520px]'}
+                            placeholder={'제목을 입력해주세요'}
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                />
             </FormField>
 
             <FormField label="저자/출판사" isRequired>
-                <Input name="author" placeholder="저자/출판사를 입력해주세요." className="w-[520px]" />
+                <Controller
+                    name={'publisher'}
+                    control={control}
+                    rules={{ required: '필수값 입니다.' }}
+                    render={({ field }) => (
+                        <Input
+                            {...field}
+                            className={'w-[520px]'}
+                            placeholder={'저자/출판사를 입력해주세요.'}
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                />
             </FormField>
 
             <FormField label="출판일">
-                <FormInputCalendar name="publishDate" width="w-[520px]" />
-            </FormField>
-
-            <FormField label={RADIO_ITEMS.VISIBLE.title} isRequired>
-                <RadioBox datas={RADIO_ITEMS.VISIBLE.data} name="visible" onChange={(e) => setRadioItems({ ...radioItems, visible: e.target.value })} checkedValue={radioItems.visible} />
-            </FormField>
-
-            <FormField label="구분">
-                <div className="flex w-full flex-col gap-[10px] pl-[10px] *:flex *:items-center *:gap-[60px]">
-                    <div>
-                        <CheckBox id="file" content="File" onChange={() => setSelectedId('file')} isSelected={selectedId === 'file'} type="radio" width="w-[80px]" />
-                        <FilePicker name="files" multiple />
-                    </div>
-                    <div>
-                        <CheckBox id="link" content="Link" onChange={() => setSelectedId('link')} isSelected={selectedId === 'link'} type="radio" width="w-[90px]" />
-                        <Input name="link" placeholder="예시) http://www.3gpp.org" />
-                    </div>
-                    <div>
-                        <RadioBox
-                            datas={RADIO_ITEMS.TARGET.data}
-                            name="target"
-                            onChange={(e) => setRadioItems({ ...radioItems, target: e.target.value })}
-                            checkedValue={radioItems.target}
-                            className="pl-0"
+                <Controller
+                    render={({ field }) => (
+                        <InputCalendar
+                            name={'publishedDt'}
+                            defaultValue={field.value}
+                            width={'w-[520px]'}
+                            onChange={(value) => {
+                                field.onChange(dayjs(value).format('YYYY-MM-DD'));
+                            }}
                         />
-                    </div>
-                </div>
+                    )}
+                    name={'publishedDt'}
+                    control={control}
+                />
             </FormField>
 
-            <FormField label="이미지">
+            <FormField label="노출 여부">
+                <Controller
+                    name={'isUsed'}
+                    control={control}
+                    rules={{ required: '필수값 입니다.' }}
+                    render={({ field }) => (
+                        <div className="flex gap-20 p-[10px]">
+                            <Radio.Group
+                                {...field}
+                                options={[
+                                    { value: 'Y', label: '노출' },
+                                    { value: 'N', label: '미노출' },
+                                ]}
+                            />
+                        </div>
+                    )}
+                />
+                {errors.isUsed?.message && <span className="p-[10px] text-sm text-red-500">{errors.isUsed.message}</span>}
+            </FormField>
+
+            <FormField label="구분" isRequired>
+                <Controller
+                    name={'dataType'}
+                    control={control}
+                    render={({ field }) => (
+                        <div className="flex w-full flex-col gap-[10px] pl-[10px] *:flex *:items-center *:gap-[60px]">
+                            <div>
+                                <CheckBox id="FILE" name={'dataType'} onChange={field.onChange} isSelected={field.value === 'FILE'} content="File" type="radio" width="w-[100px]" />
+                                <Controller
+                                    name={'attachmentFiles'}
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Upload
+                                            multiple={true}
+                                            beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
+                                            onChange={({ fileList }) => {
+                                                const newFileList: UploadFile[] = fileList.filter((file) => file.originFileObj);
+                                                field.onChange(newFileList);
+                                                // 새로운 파일이 추가되었을 때만 'isFileChanged' 상태를 'Y'로 변경
+                                                if (fileList.length > 0) {
+                                                    setValue('isFileChanged', 'Y');
+                                                }
+                                            }}
+                                            fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
+                                            onRemove={() => {
+                                                field.onChange([]);
+                                                setValue('isFileChanged', 'Y');
+                                            }}
+                                        >
+                                            {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
+                                            <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                                                파일 선택
+                                            </Button>
+                                        </Upload>
+                                    )}
+                                />
+                            </div>
+                            <div>
+                                <CheckBox id="LINK" name={'dataType'} onChange={field.onChange} isSelected={field.value === 'LINK'} content="Link" type="radio" width="w-[100px]" />
+                                <Controller
+                                    name={'linkUrl'}
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Input
+                                            name="linkUrl"
+                                            placeholder="예시) https://www.3gpp.org"
+                                            value={field.value}
+                                            onChange={(e) => {
+                                                field.onChange(e.target.value);
+                                            }}
+                                            disabled={getValues('dataType') !== 'LINK'}
+                                        />
+                                    )}
+                                />
+                            </div>
+                        </div>
+                    )}
+                />
+            </FormField>
+
+            <FormField label="이미지" isRequired>
                 <div className="pl-[10px]">
-                    <FilePicker name="imageFile" description="권장 사이즈 450x300 (jpg, jpeg, png, gif 10MB 이하)" accept="image/*" isDownload={isUpdate} hasPreview />
+                    <Controller
+                        name={'imageFile'}
+                        control={control}
+                        render={({ field }) => (
+                            <Upload
+                                maxCount={1} // 단일 파일 업로드
+                                beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
+                                onChange={({ fileList }) => {
+                                    field.onChange(fileList);
+                                    if (fileList.length > 0) {
+                                        setValue('isImageChanged', 'Y');
+                                    }
+                                }}
+                                fileList={field.value || []}
+                                onRemove={() => {
+                                    field.onChange([]);
+                                    setValue('isImageChanged', 'Y');
+                                }}
+                            >
+                                <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                                    파일 선택
+                                </Button>
+                            </Upload>
+                        )}
+                    />
                 </div>
             </FormField>
 
-            <FormField label="설명">
-                <Textarea name="description" placeholder="웹 에디터 영역" className="w-[520px]" />
+            <FormField label="설명" isRequired>
+                <Controller
+                    render={({ field }) => (
+                        <Textarea
+                            name="contentHtml"
+                            value={field.value}
+                            placeholder="웹 에디터 영역"
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'contentHtml'}
+                    control={control}
+                />
             </FormField>
 
             {isUpdate && (
                 <>
                     <FormField label="등록일">
-                        <Input name="registerDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                        <Controller render={({ field }) => <Input name="createdDate" value={field.value} placeholder="YYYY-MM-DD HH:MM:SS" disabled />} name={'createdDate'} control={control} />
                     </FormField>
 
                     <FormField label="수정일">
-                        <Input name="updatedDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                        <Controller render={({ field }) => <Input name="updatedDate" value={field.value} placeholder="YYYY-MM-DD HH:MM:SS" disabled />} name={'updatedDate'} control={control} />
                     </FormField>
                 </>
             )}
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                      //@ts-ignore
+                      onDelete: handleDelete,
+                      state: dataFetchEnable ? 'update' : 'create',
+                  })
+                : children}
         </form>
     );
 };
