@@ -3,7 +3,7 @@ import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
-import { CODE_GROUP } from '@/lib/data/ise/dropdown';
+import { CATEGORY } from '@/lib/data/ise/dropdown';
 
 interface Props {
     searchState: SearchType;
@@ -33,21 +33,21 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Dropdown
                     label={dropdownItems.sortCount}
                     width="w-[160px]"
-                    items={CODE_GROUP.SORT_COUNT}
+                    items={CATEGORY.SORT_COUNT}
                     currentValue={dropdownItems.sortCount}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortCount: value })}
                 />
                 <Dropdown
                     label={dropdownItems.sortType}
                     width="w-[160px]"
-                    items={CODE_GROUP.SORT_TYPE}
+                    items={CATEGORY.CODE_GROUP.SORT_TYPE}
                     currentValue={dropdownItems.sortType}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
                 />
                 <Dropdown
                     label={dropdownItems.sortOption}
                     width="w-[160px]"
-                    items={CODE_GROUP.SORT_OPTION}
+                    items={CATEGORY.SORT_OPTION}
                     currentValue={dropdownItems.sortOption}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
                 />
@@ -60,7 +60,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Dropdown
                     label={dropdownItems.type}
                     width="w-[160px]"
-                    items={CODE_GROUP.TYPE}
+                    items={CATEGORY.CODE_GROUP.TYPE}
                     currentValue={dropdownItems.type}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, type: value })}
                 />

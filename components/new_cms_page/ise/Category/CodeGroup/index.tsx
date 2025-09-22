@@ -29,7 +29,7 @@ const CodeGroup = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISE.MEMBER.ADMIN}?page=${pageNumber}`);
+        router.push(`${ISE.CATEGORY.CODE_GROUP}?page=${pageNumber}`);
     };
 
     // TODO: 추후 검색 기능 추가 시 사용

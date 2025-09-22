@@ -5,7 +5,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Button from '@/components/ui/new-cms/Button';
-import { EXENSE_PAYMENT_STANDARD } from '@/lib/data/ise/dropdown';
+import { CATEGORY } from '@/lib/data/ise/dropdown';
 
 interface Props {
     onClose: () => void;
@@ -32,7 +32,7 @@ const RegionalGradeModalContent = ({ onClose }: Props) => {
                 <FormField label="지역별" isRequired>
                     <Dropdown
                         label={dropdownItems.region}
-                        items={EXENSE_PAYMENT_STANDARD.REGION}
+                        items={CATEGORY.EXENSE_PAYMENT_STANDARD.REGION}
                         currentValue={dropdownItems.region}
                         onChangeValue={(value) => setDropdownItems({ ...dropdownItems, region: value })}
                     />
@@ -40,7 +40,7 @@ const RegionalGradeModalContent = ({ onClose }: Props) => {
                 <FormField label="등급" isRequired>
                     <Dropdown
                         label={dropdownItems.grade}
-                        items={EXENSE_PAYMENT_STANDARD.GRADE}
+                        items={CATEGORY.EXENSE_PAYMENT_STANDARD.GRADE}
                         currentValue={dropdownItems.grade}
                         onChangeValue={(value) => setDropdownItems({ ...dropdownItems, grade: value })}
                     />
