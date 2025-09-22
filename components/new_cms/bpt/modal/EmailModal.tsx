@@ -4,7 +4,7 @@ import LoadingDialog from '@/components/common/form/Loading';
 import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import axios from '@/lib/axios';
 import { uniqId } from '@/lib/functions';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { message, Modal, Select } from 'antd';
 import React, { useMemo, useRef, useState } from 'react';
 import Button from '../../common/form/Button';
@@ -37,11 +37,10 @@ type MailTemplate = {
 
 export default function EmailModal({ onGoBack, handleReject }: Props) {
     const [messageApi, contextHolder] = message.useMessage();
-    const queryClient = useQueryClient();
     const editorMailContentsRef = useRef(`dext5-editor_mail-contents${uniqId()}`);
 
     const [formData, setFormData] = useState<FormData>({
-        mailSender: '',
+        mailSender: 'admin@tta.or.kr',
         mailRecipient: { list: [], confirmed: [], isChecked: false },
         titleCategory: '', // '' = 직접 입력
         titleText: '',
@@ -88,7 +87,7 @@ export default function EmailModal({ onGoBack, handleReject }: Props) {
 
     const onReset = () => {
         setFormData({
-            mailSender: '',
+            mailSender: 'admin@tta.or.kr',
             mailRecipient: { list: [], confirmed: [], isChecked: false },
             titleCategory: '',
             titleText: '',
@@ -163,19 +162,21 @@ export default function EmailModal({ onGoBack, handleReject }: Props) {
                     from: formData.mailSender,
                     body: editorValue,
                     // 개별전송
-                    individualSend: '',
+                    individualSend: 'true',
                     // 템플릿 첨부파일
                     templateAttachments: [],
                     // 메일 첨부파일
                     attachment: [],
                 };
 
-                // 실제 전송 로직 (위 return 제거 후 사용)
+                // 실제 전송 로직
                 try {
                     messageApi.open({ type: 'loading', content: '처리중입니다...', duration: 0, key: 'msg' });
                     const formData = new FormData();
                     formData.append('subject', submitData.subject);
-                    formData.append('to', JSON.stringify(submitData.to));
+                    submitData.to.forEach((to) => {
+                        formData.append('to', to);
+                    });
                     formData.append('from', submitData.from);
                     formData.append('body', submitData.body);
                     formData.append('individualSend', submitData.individualSend);
@@ -235,7 +236,7 @@ export default function EmailModal({ onGoBack, handleReject }: Props) {
             <div className="grid grid-cols-[114px_1fr] border-b">
                 <TitleCell title="발신인" />
                 <div className="grid grid-cols-[1fr] items-center gap-2 p-2.5">
-                    <Input placeholder="입력" className="h-9" value={formData.mailSender} onChange={(e) => onChangeFormData('mailSender', e.target.value)} />
+                    <input readOnly={true} placeholder="입력" className="h-9" value={formData.mailSender} onChange={(e) => onChangeFormData('mailSender', e.target.value)} />
                 </div>
             </div>
 
