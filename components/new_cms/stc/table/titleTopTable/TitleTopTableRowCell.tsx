@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import Input from '@/components/ui/new-cms/Input';
 import { useId } from 'react';
 import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
+import ControlledCheckBox from '@/components/new_cms/common/form/ControlledCheckBox';
 
 interface TableRowDataType {
     id?: string | number;
@@ -73,6 +74,42 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
             }
         } else {
             switch (key) {
+                case `isProcessed`: {
+                    return (
+                        <div className="flex items-center gap-2.5">
+                            <Button width="w-[66px]" fontWeight="bold" variant="default" onClick={data[key]?.onReject}>
+                                거부
+                            </Button>
+                            <Button width="w-[66px]" fontWeight="bold" variant="red" onClick={data[key]?.onDelete}>
+                                삭제
+                            </Button>
+                            <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={data[key]?.onApprove}>
+                                승인
+                            </Button>
+                        </div>
+                    );
+                }
+                case 'NoWithCheckbox': {
+                    const rowChecked = data[key].isInclued || false;
+
+                    if (data[key].onClick !== undefined) {
+                        return (
+                            <div className="flex items-center justify-center gap-[6px]" onClick={(e) => e.stopPropagation()}>
+                                <label className="hidden"></label>
+                                <ControlledCheckBox checked={rowChecked} onCheckedChange={(next) => data[key].onClick(next)} />
+                                <p className="text-center text-[15px] font-normal leading-[10%] text-[#1e2124]">{data[key]?.idx}</p>
+                            </div>
+                        );
+                    } else {
+                        return (
+                            <div className="flex items-center justify-center gap-[6px]" onClick={(e) => e.stopPropagation()}>
+                                <label className="hidden"></label>
+                                <ControlledCheckBox />
+                                <p className="text-center text-[15px] font-normal leading-[10%] text-[#1e2124]">{data[key]?.idx}</p>
+                            </div>
+                        );
+                    }
+                }
                 case `isAttend`:
                     return (
                         <div className="flex w-full justify-center">
@@ -207,18 +244,30 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     );
                 case 'checkbox':
                     return (
-                        <div className=" flex items-center justify-center">
-                            <label className="hidden"></label>
-                            <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={(e) => {
-                                    e.stopPropagation();
-                                    onSelect?.(data.id as string);
-                                }}
-                                className="h-[20px] w-[20px] cursor-pointer rounded-full"
-                            />
-                        </div>
+                        <>
+                            <div className="flex items-center  justify-center">
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onSelect?.(data.id as string);
+                                    }}
+                                    className={`flex h-5 w-5 items-center justify-center border-[0.8px] border-solid border-[#c3c8d1] bg-white`}
+                                    aria-pressed={isSelected || isSelected}
+                                >
+                                    {isSelected && (
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="#256EF4">
+                                            <path d="M8.33363 12.989L5.58947 10.2448L4.41113 11.4231L8.33363 15.3456L16.4228 7.25646L15.2445 6.07812L8.33363 12.989Z" />
+                                        </svg>
+                                    )}
+                                    {isSelected === undefined && isSelected && (
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="#256EF4">
+                                            <path d="M8.33363 12.989L5.58947 10.2448L4.41113 11.4231L8.33363 15.3456L16.4228 7.25646L15.2445 6.07812L8.33363 12.989Z" />
+                                        </svg>
+                                    )}
+                                </button>
+                            </div>
+                        </>
                     );
 
                 case 'payMoney':
@@ -242,11 +291,16 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                         </p>
                     );
                 case 'link':
-                    return (
-                        <Link href={data[key]?.link as string} className="w-[auto]">
-                            <p className=" text-[15px] font-normal  text-[#0b50d0] underline">{data[key]?.data}</p>
-                        </Link>
-                    );
+                    if (data[key]?.link !== undefined) {
+                        return (
+                            <Link href={data[key]?.link as string} className="w-[auto]">
+                                <p className=" text-[15px] font-normal  text-[#0b50d0] underline">{data[key]?.data}</p>
+                            </Link>
+                        );
+                    } else {
+                        return <p className=" text-[15px] font-normal  text-[#0b50d0] underline">{data[key]?.data}</p>;
+                    }
+
                 case 'linkText':
                     const query = data[key]?.param;
                     return (
@@ -257,8 +311,8 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                 case 'event':
                     return (
                         <p onClick={data[key]?.onClick} className="cursor-pointer">
-                            <span className="text-center text-[15px] font-bold text-[#0b50d0] underline">{data[key]?.data}</span>
-                            <span className="text-center text-[15px] text-[#1e2124]">{data[key]?.text}</span>
+                            <span className={cn('text-center text-[15px] font-bold text-[#0b50d0] underline', data[key]?.className)}>{data[key]?.data}</span>
+                            {data[key]?.text && <span className="text-center text-[15px] text-[#1e2124]">{data[key]?.text}</span>}
                         </p>
                     );
                 //TODO: 추후 파일 다운로드 로직 필요
@@ -342,6 +396,12 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                 case 'clickable':
                     return (
                         <div className="underline" onClick={data[key]?.onClick}>
+                            {data[key].text}
+                        </div>
+                    );
+                case 'clickableBlue':
+                    return (
+                        <div className="text-[#0B50D0]" onClick={data[key]?.onClick}>
                             {data[key].text}
                         </div>
                     );

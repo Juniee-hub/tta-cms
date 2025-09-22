@@ -68,6 +68,15 @@ const menuData: MenuItem[] = [
             { id: '4-4', label: '위원등록', href: STC.COMMITTEE_MEMBER.REGISTER_NEW_MEMBER },
         ],
     },
+    {
+        id: '5',
+        label: '위원 승인',
+        href: STC.MEMBER_APPROVAL.DEFAULT,
+        children: [
+            { id: '5-1', label: '위원 신청 목록', href: STC.MEMBER_APPROVAL.MEMBER_APPLICATION_LIST },
+            // { id: '5-2', label: '비처리문서 전체내용', href: STC.MEMBER_APPROVAL.NON_PROCESSED_DOCUMENT },
+        ],
+    },
 ];
 
 const Sidebar = () => {

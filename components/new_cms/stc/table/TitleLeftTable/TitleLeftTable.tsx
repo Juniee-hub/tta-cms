@@ -4,7 +4,7 @@ import TitleLeftTableTitleCell from '@/components/new_cms/stc/table/TitleLeftTab
 import TitleLeftTableContentCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableContentCell';
 
 interface DataItem {
-    title: { width: string; title: string; children?: React.ReactNode; isSub?: boolean; className?: string; innerClassName?: string };
+    title: { width: string; title: string; children?: React.ReactNode; isSub?: boolean; className?: string; innerClassName?: string; minHeight?: string; isRedSub?: boolean };
     content: React.ReactNode;
     rowClassName?: string;
     contentClassName?: string;
@@ -32,8 +32,10 @@ export default function TitleLeftTable({ data, variant = 'blue', className }: Pr
                 width={item.title.width}
                 title={item.title.title}
                 isSub={item.title?.isSub}
+                isRedSub={item.title?.isRedSub}
                 variant={variant}
                 className={item?.title?.className}
+                minHeight={item?.title?.minHeight}
                 innerClassName={item?.title?.innerClassName}
             >
                 {item.title.children && item.title.children}

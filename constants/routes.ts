@@ -390,4 +390,9 @@ export const STC = {
         MANAGE_COMMITTEE_HISTORY: `${BASE_PATH.STC}/committeeMember/manageCommitteeHistory`,
         REGISTER_NEW_MEMBER: `${BASE_PATH.STC}/committeeMember/registerNewMember`,
     },
+    MEMBER_APPROVAL: {
+        DEFAULT: `${BASE_PATH.STC}/memberApproval`,
+        MEMBER_APPLICATION_LIST: `${BASE_PATH.STC}/memberApproval/memberApplicationList`,
+        NON_PROCESSED_DOCUMENT: `${BASE_PATH.STC}/memberApproval/nonProcessedDocument`,
+    },
 };

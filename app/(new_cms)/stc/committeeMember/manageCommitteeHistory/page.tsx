@@ -1,5 +1,5 @@
-import React from 'react';
+import ManageCommitteeHistory from '@/components/new_cms_page/stc/committeeMember/ManageCommitteeHistory';
 
 export default function page() {
-    return <div>page</div>;
+    return <ManageCommitteeHistory />;
 }

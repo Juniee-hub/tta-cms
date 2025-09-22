@@ -1,5 +1,16 @@
-import React from 'react';
-
-export default function index() {
-    return <div>index</div>;
+import Title from '@/components/ui/new-cms/Title';
+import AccordionSection from './AccordionSection';
+import TableSection from './TableSection';
+import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+export default function ModifyCommittee() {
+    const TITLE = `위원회 변경(수정)`;
+    return (
+        <PageContentInnerContainer>
+            <Title>{TITLE}</Title>
+            <div className="flex items-start gap-[24px]">
+                <AccordionSection />
+                <TableSection />
+            </div>
+        </PageContentInnerContainer>
+    );
 }
