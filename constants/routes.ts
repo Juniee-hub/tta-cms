@@ -220,7 +220,7 @@ export const ISE = {
         CODE_GROUP: `${BASE_PATH.ISE}/category/code-group`,
         CODE_GROUP_CREATE: `${BASE_PATH.ISE}/category/code-group/create`,
         CODE_DETAIL: `${BASE_PATH.ISE}/category/code-detail`,
-        ACTIVITY_STANDARD_ORG: `${BASE_PATH.ISE}/category/activity-standard`,
+        ACTIVITY_STANDARD_ORG: `${BASE_PATH.ISE}/category/activity-standard-org`,
     },
 };
 
