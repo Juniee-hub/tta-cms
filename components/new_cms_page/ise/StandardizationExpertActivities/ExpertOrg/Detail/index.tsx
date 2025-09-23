@@ -24,12 +24,6 @@ const mockData = {
     },
 };
 
-type FormWrapperType = {
-    children: React.ReactNode;
-    className?: string;
-    hasBorder?: boolean;
-};
-
 const ExpertOrgDetail = () => {
     const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
     const files = [mockFile];

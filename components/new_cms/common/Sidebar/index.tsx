@@ -42,13 +42,53 @@ const menuData: MenuItem[] = [
     },
     {
         id: '7',
-        label: '표준화 전문가 활동 - 연간 접수기간 설정',
+        label: '연간 접수기간 설정',
         href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_APPLICATION_PERIOD,
     },
     {
         id: '8',
-        label: '표준화 전문가 활동 - 전문가 소속기관 관리',
+        label: '전문가 소속기관 관리',
         href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.EXPERT_ORG,
+    },
+    {
+        id: '9',
+        label: '연간 활동 계획서',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_ACTIVITY_PLAN,
+    },
+    {
+        id: '10',
+        label: '분기별 수요조사 일정관리',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.QUARTERLY_DEMAND_SURVEY_SCHEDULE,
+    },
+    {
+        id: '11',
+        label: '출장신청 수요조사 활동신청',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.BUSINESS_TRIP_ACTIVITY_APPLICATION,
+    },
+    {
+        id: '12',
+        label: '참가경비 신청서',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.PARTICIPATION_EXPENSE_REQUEST,
+    },
+    {
+        id: '13',
+        label: '출장변경 신청서',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.BUSINESS_TRIP_CHANGE_REQUEST,
+    },
+    {
+        id: '14',
+        label: '활동결과 보고',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_REPORT,
+    },
+    {
+        id: '15',
+        label: '활동 중지',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_SUSPENSION,
+    },
+    {
+        id: '16',
+        label: '수임실적',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.PERFORMANCE_RECORDS,
     },
 ];
 

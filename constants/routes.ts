@@ -225,6 +225,14 @@ export const ISE = {
     STANDARDIZATION_EXPERT_ACTIVITIES: {
         ANNUAL_APPLICATION_PERIOD: `${BASE_PATH.ISE}/standardization-expert-activities/annual-application-period`,
         EXPERT_ORG: `${BASE_PATH.ISE}/standardization-expert-activities/expert-org`,
+        ANNUAL_ACTIVITY_PLAN: `${BASE_PATH.ISE}/standardization-expert-activities/annual-activity-plan`,
+        QUARTERLY_DEMAND_SURVEY_SCHEDULE: `${BASE_PATH.ISE}/standardization-expert-activities/quarterly-demand-survey-schedule`,
+        BUSINESS_TRIP_ACTIVITY_APPLICATION: `${BASE_PATH.ISE}/standardization-expert-activities/business-trip-activity-application`,
+        PARTICIPATION_EXPENSE_REQUEST: `${BASE_PATH.ISE}/standardization-expert-activities/participation-expense-request`,
+        BUSINESS_TRIP_CHANGE_REQUEST: `${BASE_PATH.ISE}/standardization-expert-activities/business-trip-change-request`,
+        ACTIVITY_REPORT: `${BASE_PATH.ISE}/standardization-expert-activities/activity-report`,
+        ACTIVITY_SUSPENSION: `${BASE_PATH.ISE}/standardization-expert-activities/activity-suspension`,
+        PERFORMANCE_RECORDS: `${BASE_PATH.ISE}/standardization-expert-activities/performance-records`,
     },
 };
 
