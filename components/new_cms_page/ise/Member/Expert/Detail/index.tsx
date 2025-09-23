@@ -102,7 +102,7 @@ const ExpertManagementDetail = () => {
 
             <section className="mt-8">
                 <Title>ICT 국제표준화 전문가 신청서</Title>
-                <li className="mt-5 text-lg font-semibold">인적사항</li>
+                <li className="ml-5 mt-5 text-lg font-semibold">인적사항</li>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="성명" isFullWidth={false}>
                         {mockData.ict.name}
@@ -138,7 +138,7 @@ const ExpertManagementDetail = () => {
             </section>
 
             <section className="mt-5">
-                <li className="mt-5 text-lg font-semibold">지원분야</li>
+                <li className="ml-5 mt-5 text-lg font-semibold">지원분야</li>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label={`세부활동분야 \n (주요활동 한가지만 선택)`} className="whitespace-pre-line">
                         <RadioBox
