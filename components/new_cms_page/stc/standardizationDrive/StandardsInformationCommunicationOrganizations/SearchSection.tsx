@@ -18,7 +18,7 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const labelHandler = (label: string, currentValue: string) => {

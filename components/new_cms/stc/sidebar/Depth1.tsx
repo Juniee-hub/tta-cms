@@ -21,14 +21,14 @@ export default function Depth1({ label, href, isHere, isOpen, onClick }: Props) 
             default: `font-bold text-[15px] leading-[10%] text-white group-hover:text-[#083891]`,
             selected: `text-[#083891]`,
         },
-        icon: 'w-4 h-4 transition-transform',
+        icon: 'transition-transform',
         transition: `transition-all duration-3`,
     };
     return (
         <div onClick={onClick} className={cn(styles.container.default, isHere && styles.container.selected, styles.transition)}>
             <span className={cn(styles.text.default, isHere && styles.text.selected, styles.transition)}>{label}</span>
 
-            <Image src="/assets/icon/stc/CHEVUP.svg" width={16} height={16} alt="toggle" className={cn(styles.icon, isOpen ? 'rotate-180' : 'rotate-0')} />
+            <Image src="/assets/icon/stc/CHEVUP.svg" width={16} height={16} className={cn(styles.icon, isOpen ? 'rotate-180' : 'rotate-0', 'h-[16px] w-[16px]')} alt="CHEVUP" />
         </div>
     );
 }

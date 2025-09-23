@@ -1,11 +1,9 @@
-import React, { SetStateAction, useState } from 'react';
+import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
 import Modal from '.';
 
 import Button from '@/components/ui/new-cms/Button';
 
-import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
 import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {

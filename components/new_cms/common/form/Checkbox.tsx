@@ -39,7 +39,7 @@ const Checkbox = ({ isChecked, setIsChecked, label, disabled }: Props) => {
                 )}
             </button>
             {label && (
-                <label onClick={handleToggle} className={` text-[15px] font-medium leading-[10%] text-[#1e2124] ${disabled ? 'cursor-default' : 'cursor-pointer'}`}>
+                <label onClick={handleToggle} className={`whitespace-nowrap text-[15px] font-medium leading-[10%] text-[#1e2124] ${disabled ? 'cursor-default' : 'cursor-pointer'}`}>
                     {label}
                 </label>
             )}

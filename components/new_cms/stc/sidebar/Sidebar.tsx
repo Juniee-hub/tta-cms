@@ -1,5 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { STC } from '@/constants/routes';
 import Depth1 from './Depth1';
@@ -12,6 +13,7 @@ interface MenuItem {
     label: string;
     href: string;
     children?: MenuItem[];
+    isLink?: boolean;
 }
 
 const menuData: MenuItem[] = [
@@ -77,10 +79,87 @@ const menuData: MenuItem[] = [
             // { id: '5-2', label: '비처리문서 전체내용', href: STC.MEMBER_APPROVAL.NON_PROCESSED_DOCUMENT },
         ],
     },
+    {
+        id: '6',
+        label: '개인 이력 관리',
+        href: STC.MANAGE_PERSONAL_HISTORY.DEFAULT,
+        isLink: true,
+    },
+    {
+        id: '7',
+        label: '리포트',
+        href: STC.REPORT.DEFAULT,
+        children: [
+            {
+                id: '7-1',
+                label: '표준화과제',
+                href: STC.REPORT.STANDARDIZATION_TASKS,
+                isLink: false,
+                children: [
+                    { id: '7-1-1', label: '연도별\n표준화과제 추진 현황', href: STC.REPORT.YEARLY_CURRENT },
+                    { id: '7-1-2', label: '표준화과제 추진 현황', href: STC.REPORT.CURRENT },
+                    { id: '7-1-3', label: '위원회(PG)별\n표준화과제 추진 현황', href: STC.REPORT.PG_CURRENT },
+                    { id: '7-1-4', label: '의견수렴 대상 과제', href: STC.REPORT.REVIEW_TASKS },
+                ],
+            },
+            {
+                id: '7-2',
+                label: '표준',
+                href: STC.REPORT.STANDARD,
+                isLink: false,
+                children: [
+                    { id: '7-2-1', label: '표준목록(국가/단체)', href: STC.REPORT.STANDARD_LIST },
+                    { id: '7-2-2', label: '표준 및 표준화과제', href: STC.REPORT.TASKS },
+                    { id: '7-2-3', label: '국영문요약목록', href: STC.REPORT.SUMMARY_LIST },
+                    { id: '7-2-4', label: '과제 실적용', href: STC.REPORT.APPLICATION },
+                ],
+            },
+            {
+                id: '7-3',
+                label: '위원회',
+                href: STC.REPORT.COMMITTEE,
+                isLink: false,
+                children: [
+                    { id: '7-3-1', label: '위원회별 위원 및 위원\n회 참여현황(개정버전)', href: STC.REPORT.CURRENT_PARTICIPATION },
+                    { id: '7-3-2', label: '전체 위원회\n회의 활동 현황', href: STC.REPORT.CURRENT_ACTIVATION },
+                    { id: '7-3-3', label: '위원회 ToR', href: STC.REPORT.TOR },
+                ],
+            },
+            {
+                id: '7-4',
+                label: '위원',
+                href: STC.REPORT.MEMBER,
+                isLink: false,
+                children: [
+                    { id: '7-4-1', label: '위원회별 위원 명단', href: STC.REPORT.COMMITTEE_MEMBER_LIST },
+                    { id: '7-4-2', label: '위원회 출석 명부', href: STC.REPORT.ATTENDANCE_LIST },
+                    { id: '7-4-3', label: '위원회별 의장단 명단', href: STC.REPORT.CHAIRMAN_LIST },
+                    { id: '7-4-4', label: '위원회별 사무국 명단', href: STC.REPORT.SECRETARIAT_LIST },
+                    { id: '7-4-5', label: '활동중인 전체위원 명단', href: STC.REPORT.ACTIVATE_MEMBER_LIST },
+                    { id: '7-4-6', label: '활동중인 전체위원 명단\n(위원회명 포함)', href: STC.REPORT.INCLUDE_COMMITTEE },
+                    { id: '7-4-7', label: '위원회별 참석 현황', href: STC.REPORT.CURRENT_PARTICIPANT },
+                    { id: '7-4-8', label: '사업참가자별 위원 명단', href: STC.REPORT.BUSINESS_MEMBER_LIST },
+                ],
+            },
+            {
+                id: '7-5',
+                label: '사업참가자',
+                href: STC.REPORT.BUSINESS_PARTICIPANTS,
+                isLink: false,
+                children: [
+                    { id: '7-5-1', label: '사업참가자 명단', href: STC.REPORT.LIST },
+                    { id: '7-5-2', label: '참가구분별/업체구분별\n참가현황', href: STC.REPORT.CLASSIFICATION_CURRENT_PARTICIPANT },
+                    { id: '7-5-3', label: '참가구분별 연락실무자\n주소', href: STC.REPORT.ADDRESS },
+                    { id: '7-5-4', label: '회사별 참여위원회', href: STC.REPORT.COMPANY },
+                ],
+            },
+        ],
+    },
 ];
 
 const Sidebar = () => {
     const pathname = usePathname();
+    const router = useRouter();
 
     const styles = {
         ctn: `flex h-screen w-[260px] flex-col gap-[34px] overflow-y-auto bg-[#052561] p-[24px_16px] text-white`,
@@ -90,10 +169,19 @@ const Sidebar = () => {
     };
 
     const [openId, setOpenId] = useState<string | null>(null);
+    const [openDepth2Id, setOpenDepth2Id] = useState<string | null>(null);
 
     useEffect(() => {
-        const matched = menuData.find((m) => pathname.startsWith(m.href));
-        if (matched) setOpenId(matched.id);
+        const matchedMenu = menuData.find((m) => pathname.startsWith(m.href));
+        if (!matchedMenu) return;
+
+        const matchedDepth2 = matchedMenu.children?.find((c) => {
+            const isSelf = pathname.startsWith(c.href);
+            const hasChildHit = c.children?.some((cc) => pathname.startsWith(cc.href));
+            return isSelf || hasChildHit;
+        });
+
+        setOpenDepth2Id(matchedDepth2 ? matchedDepth2.id : null);
     }, [pathname]);
 
     const handleToggle = (id: string, hasChildren: boolean) => {
@@ -123,13 +211,28 @@ const Sidebar = () => {
                                 onClick={(e) => {
                                     e.preventDefault();
                                     handleToggle(menu.id, !!menu.children?.length);
+                                    if (menu.isLink === true) {
+                                        router.push(menu.href);
+                                    }
                                 }}
                             />
 
                             {menu.children && isOpen && (
                                 <div className={cn(styles.depth2ctn)}>
                                     {menu.children.map((item, i) => (
-                                        <Depth2 key={item.id + i} href={item.href} label={item.label} />
+                                        <Depth2
+                                            key={item.id + i}
+                                            href={item.href}
+                                            label={item.label}
+                                            isLink={item.isLink}
+                                            depth3Items={item.children}
+                                            isControlledOpen={openDepth2Id === item.id}
+                                            onToggle={() => {
+                                                const hasChildren = !!item.children?.length;
+                                                if (!hasChildren || item.isLink !== false) return;
+                                                setOpenDepth2Id((prev) => (prev === item.id ? null : item.id));
+                                            }}
+                                        />
                                     ))}
                                 </div>
                             )}

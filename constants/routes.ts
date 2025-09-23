@@ -395,4 +395,43 @@ export const STC = {
         MEMBER_APPLICATION_LIST: `${BASE_PATH.STC}/memberApproval/memberApplicationList`,
         NON_PROCESSED_DOCUMENT: `${BASE_PATH.STC}/memberApproval/nonProcessedDocument`,
     },
+    MANAGE_PERSONAL_HISTORY: {
+        DEFAULT: `${BASE_PATH.STC}/managePersonalHistory`,
+    },
+    REPORT: {
+        DEFAULT: `${BASE_PATH.STC}/report`,
+        //
+        STANDARDIZATION_TASKS: `${BASE_PATH.STC}/report/standardizationTasks`,
+        YEARLY_CURRENT: `${BASE_PATH.STC}/report/standardizationTasks/yearlyCurrent`,
+        CURRENT: `${BASE_PATH.STC}/report/standardizationTasks/current`,
+        PG_CURRENT: `${BASE_PATH.STC}/report/standardizationTasks/pgCurrent`,
+        REVIEW_TASKS: `${BASE_PATH.STC}/report/standardizationTasks/reviewTasks`,
+        //
+        STANDARD: `${BASE_PATH.STC}/report/standard`,
+        STANDARD_LIST: `${BASE_PATH.STC}/report/standard/standardList`,
+        TASKS: `${BASE_PATH.STC}/report/standard/tasks`,
+        SUMMARY_LIST: `${BASE_PATH.STC}/report/standard/summaryList`,
+        APPLICATION: `${BASE_PATH.STC}/report/standard/application`,
+        //
+        COMMITTEE: `${BASE_PATH.STC}/report/committee`,
+        CURRENT_PARTICIPATION: `${BASE_PATH.STC}/report/committee/currentParticipation`,
+        CURRENT_ACTIVATION: `${BASE_PATH.STC}/report/committee/currentActivation`,
+        TOR: `${BASE_PATH.STC}/report/committee/tor`,
+        //
+        MEMBER: `${BASE_PATH.STC}/report/member`,
+        COMMITTEE_MEMBER_LIST: `${BASE_PATH.STC}/report/member/committeeMemberList`,
+        ATTENDANCE_LIST: `${BASE_PATH.STC}/report/member/attendanceList`,
+        CHAIRMAN_LIST: `${BASE_PATH.STC}/report/member/chairmanList`,
+        SECRETARIAT_LIST: `${BASE_PATH.STC}/report/member/secretariatList`,
+        ACTIVATE_MEMBER_LIST: `${BASE_PATH.STC}/report/member/activateMemberList`,
+        INCLUDE_COMMITTEE: `${BASE_PATH.STC}/report/member/includeCommittee`,
+        CURRENT_PARTICIPANT: `${BASE_PATH.STC}/report/member/currentParticipant`,
+        BUSINESS_MEMBER_LIST: `${BASE_PATH.STC}/report/member/businessMemberList`,
+        //
+        BUSINESS_PARTICIPANTS: `${BASE_PATH.STC}/report/businessParticipants`,
+        LIST: `${BASE_PATH.STC}/report/businessParticipants/list`,
+        CLASSIFICATION_CURRENT_PARTICIPANT: `${BASE_PATH.STC}/report/businessParticipants/classificationCurrentParticipant`,
+        ADDRESS: `${BASE_PATH.STC}/report/businessParticipants/address`,
+        COMPANY: `${BASE_PATH.STC}/report/businessParticipants/company`,
+    },
 };

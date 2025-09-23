@@ -14,7 +14,7 @@ interface Props {
 
 export default function StandardStatisticsDetailModal({ searchState, onClose }: Props) {
     const id = useId();
-    const onSaveExcel = () => {
+    const handleSaveExcel = () => {
         //TODO: 엑셀 저장 기능 추가
     };
 
@@ -2270,7 +2270,7 @@ export default function StandardStatisticsDetailModal({ searchState, onClose }: 
         return (
             <div>
                 <div className="mb-[15px] flex justify-end">
-                    <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onSaveExcel}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={handleSaveExcel}>
                         엑셀 저장
                     </Button>
                 </div>

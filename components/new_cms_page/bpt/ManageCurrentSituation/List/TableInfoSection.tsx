@@ -1,5 +1,5 @@
-import Button from '@/components/ui/new-cms/Button';
 import React from 'react';
+import Button from '@/components/ui/new-cms/Button';
 
 const TableInfoSection = () => {
     const mockData = [
@@ -29,11 +29,9 @@ const TableInfoSection = () => {
         },
     ];
 
-    const onSaveExcel = () => {
+    const handleSaveExcel = () => {
         //TODO: 엑셀 저장 기능 추가
     };
-
-    return <></>;
 
     return (
         <div className="mb-[20px] mt-[24px] flex flex-col gap-3 self-stretch">
@@ -51,7 +49,7 @@ const TableInfoSection = () => {
                     </ul>
                 </div>
                 <div>
-                    <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/cms/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onSaveExcel}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={handleSaveExcel}>
                         엑셀 저장
                     </Button>
                 </div>

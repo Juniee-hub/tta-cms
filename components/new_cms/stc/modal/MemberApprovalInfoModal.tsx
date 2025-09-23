@@ -1,54 +1,96 @@
 import React, { SetStateAction, useState } from 'react';
-import { cn } from '@/lib/utils';
 import Modal from '.';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Button from '@/components/ui/new-cms/Button';
 import TitleLeftTable from '../table/TitleLeftTable/TitleLeftTable';
+import DataContent from '../table/content/DataContent';
+import FileDownload from '../../common/form/FileDownload';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
 }
 
 export default function MemberApprovalInfoModal({ onClose }: Props) {
-    const SelectMeetingTable = () => {
-        const [cc, setCc] = useState('선택');
-        const CC_DROPDOWN_ITEMS = ['전체', '운영위원회', '전략계획위원회', '프로젝트조정위원회', '관련 정보통신용어표준화위원회'];
-
-        const [group, setGroup] = useState('선택');
-        const GROUP_DROPDOWN_ITEMS = ['전체', '지정한 운영위원회에 따라 변동'];
-        const [num, setNum] = useState('선택');
-        const NUM_DROPDOWN_ITEMS = ['전체', '지정한 프로젝트 그룹에 따라 변동'];
-
-        const labelHandler = (label: string, currentValue: string) => {
-            return `${currentValue !== label ? currentValue : label}`;
-        };
-
+    const Table = () => {
         const TABLE_DATA = [
+            [
+                {
+                    title: { width: `w-[210px]`, title: `성명`, className: `font-semibold` },
+                    content: <DataContent>홍길동</DataContent>,
+                },
+                {
+                    title: { width: `w-[210px]`, title: `E-mail`, className: `font-semibold` },
+                    content: <DataContent></DataContent>,
+                },
+            ],
+            [
+                {
+                    title: { width: `w-[210px]`, title: `소속 업체명`, className: `font-semibold` },
+                    content: <DataContent>업체명</DataContent>,
+                },
+                {
+                    title: { width: `w-[210px]`, title: `부서`, className: `font-semibold` },
+                    content: <DataContent>공항 사업 본부</DataContent>,
+                },
+            ],
+            [
+                {
+                    title: { width: `w-[210px]`, title: `직책`, className: `font-semibold` },
+                    content: <DataContent>직책</DataContent>,
+                },
+                {
+                    title: { width: `w-[210px]`, title: `전문 분야`, className: `font-semibold` },
+                    content: <DataContent>통신 설비</DataContent>,
+                },
+            ],
+            [
+                {
+                    title: { width: `w-[210px]`, title: `핸드폰`, className: `font-semibold` },
+                    content: <DataContent></DataContent>,
+                },
+                {
+                    title: { width: `w-[210px]`, title: `전화번호`, className: `font-semibold` },
+                    content: <DataContent></DataContent>,
+                },
+            ],
+            [
+                {
+                    title: { width: `w-[210px]`, title: `우편번호`, className: `font-semibold` },
+                    content: <DataContent></DataContent>,
+                },
+                {
+                    title: { width: `w-[210px]`, title: `주소`, className: `font-semibold` },
+                    content: <DataContent></DataContent>,
+                },
+            ],
             {
-                title: { width: `w-[140px]`, title: `CC 지정` },
-                content: <Dropdown label={labelHandler('선택', cc)} items={CC_DROPDOWN_ITEMS} currentValue={cc} onChangeValue={(value) => setCc(value)} className="max-w-[500px]" />,
+                title: { width: `w-[210px]`, title: `희망 활동 위원회`, className: `font-semibold` },
+                content: (
+                    <div className="flex items-center">
+                        <DataContent className="w-[404px]  px-6 py-2.5">PG</DataContent>
+                        <DataContent className="w-[404px]  px-6 py-2.5">WG</DataContent>
+                    </div>
+                ),
+                contentClassName: `p-0`,
             },
             {
-                title: { width: `w-[140px]`, title: `프로젝트 그룹` },
-                content: <Dropdown label={labelHandler('선택', group)} items={GROUP_DROPDOWN_ITEMS} currentValue={group} onChangeValue={(value) => setGroup(value)} className="max-w-[500px]" />,
+                title: { width: `w-[210px]`, title: `신청 사유`, className: `font-semibold` },
+                content: <DataContent></DataContent>,
             },
             {
-                title: { width: `w-[140px]`, title: `회의차수` },
-                content: <Dropdown label={labelHandler('선택', num)} items={NUM_DROPDOWN_ITEMS} currentValue={num} onChangeValue={(value) => setNum(value)} className="max-w-[500px]" />,
+                title: { width: `w-[210px]`, title: `경력`, className: `font-semibold` },
+                content: (
+                    <div className="flex items-center gap-[12px]">
+                        <DataContent>40년</DataContent>
+                        <FileDownload file={new File(['Hello World'], 'Test 기업 이력서.pdf', { type: 'application/pdf' })} />
+                    </div>
+                ),
             },
         ];
         return <TitleLeftTable data={TABLE_DATA} variant="blue" />;
     };
 
     const Content = () => {
-        const styles = {
-            ctn: `flex flex-col gap-6`,
-        };
-        return (
-            <div className={cn(styles.ctn)}>
-                <SelectMeetingTable />
-            </div>
-        );
+        return <Table />;
     };
 
     const Bottom = () => {

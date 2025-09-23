@@ -173,7 +173,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
 
     const Buttons = () => {
         function handleAllStandardsNow() {}
-        const onSaveExcel = () => {
+        const handleSaveExcel = () => {
             //TODO: 엑셀 저장 기능 추가
         };
 
@@ -185,7 +185,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     </Button>
                 )}
 
-                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onSaveExcel}>
+                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={handleSaveExcel}>
                     엑셀 저장
                 </Button>
             </div>

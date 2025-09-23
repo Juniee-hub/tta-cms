@@ -9,6 +9,7 @@ import Input from '@/components/ui/new-cms/Input';
 import { useId } from 'react';
 import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
 import ControlledCheckBox from '@/components/new_cms/common/form/ControlledCheckBox';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 
 interface TableRowDataType {
     id?: string | number;
@@ -19,6 +20,10 @@ interface TableRowDataType {
     state?: string;
     registerDate?: string;
     publishDate?: string;
+    orgPosition?: any;
+    activityStatus?: any;
+    isRepresentative?: any;
+    recommendationDate?: any;
 }
 
 interface ColumnType {
@@ -49,6 +54,10 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
 
+    function handleDropdownLabel(label: string, currentValue: string) {
+        return currentValue === `` ? label : currentValue;
+    }
+
     const onMoveUrl = (url: string) => {
         window.open(url, '_blank');
     };
@@ -74,6 +83,100 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
             }
         } else {
             switch (key) {
+                case `committeeNames`: {
+                    return (
+                        <>
+                            {data[key].map((item, idx) => (
+                                <div
+                                    key={idx + id + `committeeNames`}
+                                    className={cn('flex items-center  justify-center bg-white py-[12.5px]', idx < data[key].length - 1 && ` border-b-[1px] border-[#e6e8ea]`)}
+                                >
+                                    {item}
+                                </div>
+                            ))}
+                        </>
+                    );
+                }
+                case `positions`: {
+                    return (
+                        <>
+                            {data[key].map((item, idx) => (
+                                <div
+                                    key={idx + id + `positions`}
+                                    className={cn('flex  items-center   justify-center bg-white  py-[12.5px]', idx < data[key].length - 1 && ` border-b-[1px] border-[#e6e8ea]`)}
+                                >
+                                    {item}
+                                </div>
+                            ))}
+                        </>
+                    );
+                }
+                case `reason`: {
+                    return <Input name={key + id} value={data[key]} />;
+                }
+                case `changeDate`: {
+                    return (
+                        <div className="flex items-center justify-center gap-1.5">
+                            <p className="text-center text-[15px] font-normal text-[#1e2124]">{data[key]?.date as string}</p>
+                            <Input name={[key] + id} value={data[key]?.inputValue} className="w-[140px]" />
+                        </div>
+                    );
+                }
+                case `orgPosition`: {
+                    const value: string = typeof data.orgPosition === 'object' ? data.orgPosition?.currentValue ?? '' : (data.orgPosition as string) ?? '';
+                    const items = ['위원', '간사', '책임자'];
+                    return (
+                        <Dropdown
+                            className="h-[44px] w-[140px]"
+                            items={items}
+                            currentValue={value}
+                            label={handleDropdownLabel('선택', value)}
+                            onChangeValue={(next: string) => data.orgPosition?.onChange?.(next)}
+                        />
+                    );
+                }
+                case `activityStatus`: {
+                    const value: string = typeof data.activityStatus === 'object' ? data.activityStatus?.currentValue ?? '' : (data.activityStatus as string) ?? '';
+                    const items = ['해임', '활동중'];
+                    return (
+                        <Dropdown
+                            className="h-[44px] w-[140px]"
+                            items={items}
+                            currentValue={value}
+                            label={handleDropdownLabel('선택', value)}
+                            onChangeValue={(next: string) => data.activityStatus?.onChange?.(next)}
+                        />
+                    );
+                }
+                case `isRepresentative`: {
+                    const value: string = typeof data.isRepresentative === 'object' ? data.isRepresentative?.currentValue ?? '' : (data.isRepresentative as string) ?? '';
+                    const items = ['대표아님', '대표'];
+                    return (
+                        <Dropdown
+                            className="h-[44px] w-[140px]"
+                            items={items}
+                            currentValue={value}
+                            label={handleDropdownLabel('선택', value)}
+                            onChangeValue={(next: string) => data.isRepresentative?.onChange?.(next)}
+                        />
+                    );
+                }
+                case `recommendationDate`: {
+                    const value: string = typeof data.recommendationDate === 'object' ? data.recommendationDate?.currentValue ?? '' : (data.recommendationDate as string) ?? '';
+                    const items = ['일반위원', '특별위원'];
+                    return (
+                        <div className="flex items-center justify-center gap-1.5">
+                            <p className="text-center text-[15px] font-normal text-[#1e2124]">{data[key]?.date as string}</p>
+                            <Dropdown
+                                className="h-[44px] w-[140px]"
+                                items={items}
+                                currentValue={value}
+                                label={handleDropdownLabel('선택', value)}
+                                onChangeValue={(next: string) => data.recommendationDate?.onChange?.(next)}
+                            />
+                        </div>
+                    );
+                }
                 case `isProcessed`: {
                     return (
                         <div className="flex items-center gap-2.5">

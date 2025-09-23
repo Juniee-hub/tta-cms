@@ -29,7 +29,7 @@ interface Props {
 }
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
-    const onSaveExcel = () => {
+    const handleSaveExcel = () => {
         //TODO: 엑셀 저장 이벤트 추가
     };
 
@@ -39,7 +39,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount }: Props) => {
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>{' '}
-                <ButtonA onClick={onSaveExcel} text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
+                <ButtonA onClick={handleSaveExcel} text="엑셀 저장" icon={<img src="/assets/icon/EXCEL.svg" alt="excel" />} />
             </div>
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
