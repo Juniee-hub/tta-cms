@@ -11,79 +11,44 @@ interface MenuItem {
 
 const menuData: MenuItem[] = [
     {
-        id: '2',
-        label: '소속기관변경신청 관리',
-        href: ISO.AFFILIATION_CHANGE_REQUEST,
-    },
-    {
-        id: '3',
-        label: '전문위원회 관리',
-        href: ISO.SPECIALIZED_COMMITTEE,
-    },
-    {
-        id: '4',
-        label: 'GD 관리',
-        href: ISO.GD,
-    },
-    {
-        id: '5',
-        label: '개요 관리',
-        href: ISO.OUTLINE,
-    },
-    {
-        id: '6',
-        label: '전체 국내회의',
-        href: ISO.DOMESTIC_CONFERENCE,
-    },
-    {
-        id: '7',
-        label: '전체 국제회의',
-        href: ISO.INTERNATIONAL_CONFERENCE,
-    },
-    {
-        id: '8',
-        label: '국내표준관리',
-        href: ISO.DOMESTIC_STANDARD,
-    },
-    {
-        id: '9',
-        label: '통계 관리',
-        href: ISO.STATISTICS,
-    },
-    {
-        id: '10',
-        label: '사이트 관리',
-        href: ISO.SITE_MANAGEMENT.CAROUSEL_TEXT,
-    },
-    {
-        id: '11',
+        id: '1',
         label: '회원관리 - 전문가 관리',
         href: ISE.MEMBER.EXPERT,
     },
     {
-        id: '12',
+        id: '2',
         label: '회원관리 - 관리자 관리',
         href: ISE.MEMBER.ADMIN,
     },
     {
-        id: '13',
+        id: '3',
         label: '카테고리관리 - 체제비 지급기준',
         href: ISE.CATEGORY.EXPENSE_PAYMENT_STANDARD,
     },
     {
-        id: '14',
+        id: '4',
         label: '카테고리관리 - 코드그룹',
         href: ISE.CATEGORY.CODE_GROUP,
     },
     {
-        id: '15',
+        id: '5',
         label: '카테고리관리 - 코드상세',
         href: ISE.CATEGORY.CODE_DETAIL,
     },
     {
-        id: '16',
+        id: '6',
         label: '카테고리관리 - 활동표준화기구',
         href: ISE.CATEGORY.ACTIVITY_STANDARD_ORG,
+    },
+    {
+        id: '7',
+        label: '표준화 전문가 활동 - 연간 접수기간 설정',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_APPLICATION_PERIOD,
+    },
+    {
+        id: '8',
+        label: '표준화 전문가 활동 - 전문가 소속기관 관리',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.EXPERT_ORG,
     },
 ];
 

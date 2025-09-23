@@ -222,6 +222,10 @@ export const ISE = {
         CODE_DETAIL: `${BASE_PATH.ISE}/category/code-detail`,
         ACTIVITY_STANDARD_ORG: `${BASE_PATH.ISE}/category/activity-standard-org`,
     },
+    STANDARDIZATION_EXPERT_ACTIVITIES: {
+        ANNUAL_APPLICATION_PERIOD: `${BASE_PATH.ISE}/standardization-expert-activities/annual-application-period`,
+        EXPERT_ORG: `${BASE_PATH.ISE}/standardization-expert-activities/expert-org`,
+    },
 };
 
 export const STC = {
