@@ -7,10 +7,9 @@ import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import LoadingDialog from '@/components/common/form/Loading';
-import { ceil } from 'lodash';
 import dayjs from 'dayjs';
+import axios from '@/lib/axios';
 
 export interface SearchType {
     searchValue: string;
@@ -92,8 +91,8 @@ const IMofTTA = () => {
         <>
             <Title>3GPP Members</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection totalCount={responseData.totalElements} listData={trimmedDataList} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(responseData.totalElements / pageSize)} />
+            <TableSection totalCount={responseData?.totalElements} listData={trimmedDataList} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={responseData?.totalPages} />
         </>
     );
 };

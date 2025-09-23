@@ -7,9 +7,9 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
+import axios from '@/lib/axios';
 
 export type SearchCondition = {
     keyword: string;
