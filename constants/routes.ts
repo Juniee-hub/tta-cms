@@ -227,6 +227,7 @@ export const ISE = {
         EXPERT_ORG: `${BASE_PATH.ISE}/standardization-expert-activities/expert-org`,
         ANNUAL_ACTIVITY_PLAN: `${BASE_PATH.ISE}/standardization-expert-activities/annual-activity-plan`,
         QUARTERLY_DEMAND_SURVEY_SCHEDULE: `${BASE_PATH.ISE}/standardization-expert-activities/quarterly-demand-survey-schedule`,
+        QUARTERLY_DEMAND_SURVEY_SCHEDULE_CREATE: `${BASE_PATH.ISE}/standardization-expert-activities/quarterly-demand-survey-schedule/create`,
         BUSINESS_TRIP_ACTIVITY_APPLICATION: `${BASE_PATH.ISE}/standardization-expert-activities/business-trip-activity-application`,
         PARTICIPATION_EXPENSE_REQUEST: `${BASE_PATH.ISE}/standardization-expert-activities/participation-expense-request`,
         BUSINESS_TRIP_CHANGE_REQUEST: `${BASE_PATH.ISE}/standardization-expert-activities/business-trip-change-request`,
