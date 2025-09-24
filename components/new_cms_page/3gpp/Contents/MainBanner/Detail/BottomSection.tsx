@@ -3,7 +3,7 @@
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { PlusIcon } from '@radix-ui/react-icons';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { THREE_GPP } from '@/constants/routes';
 
 const ALERT_MESSAGE = {
@@ -17,6 +17,8 @@ interface Props {
 }
 
 const BottomSection = ({ state }: Props) => {
+    const usePath = usePathname();
+    const path = usePath.split('/').slice(0, -1).join('/');
     const router = useRouter();
 
     const onRedirect = () => {
@@ -90,7 +92,7 @@ const BottomSection = ({ state }: Props) => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="flex gap-3">
-                <LinkButton width="w-[120px]" fontWeight="bold" href={THREE_GPP.CONTENTS.MAIN_BANNER}>
+                <LinkButton width="w-[120px]" fontWeight="bold" href={path}>
                     목록
                 </LinkButton>
             </div>
