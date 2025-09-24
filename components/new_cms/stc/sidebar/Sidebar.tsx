@@ -202,7 +202,7 @@ const Sidebar = () => {
     const router = useRouter();
 
     const styles = {
-        ctn: `flex h-screen w-[260px] flex-col gap-[34px] overflow-y-auto bg-[#052561] p-[24px_16px] text-white`,
+        ctn: `fixed flex h-screen w-[260px] flex-col gap-[34px]  [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] overflow-y-auto bg-[#052561] p-[24px_16px] text-white`,
         innerCtn: `flex flex-col gap-[6px]`,
         logoCtn: `flex items-center gap-[3px]`,
         depth2ctn: `flex flex-col items-end gap-1.5`,

@@ -516,8 +516,14 @@ const TableSection = ({ searchState }: Props) => {
     return (
         <>
             <div>
-                {searchState.statisticDateRangeSort === '분류체계별' && <SortTable />}
-                {searchState.statisticDateRangeSort === '분류코드별' && <CodeTable />}
+                {searchState.statisticDateRangeSort === '통계구분(분류체계별)' && <SortTable />}
+                {searchState.statisticDateRangeSort === '통계구분(분류코드별)' && <CodeTable />}
+                {searchState.statisticDateRangeSort === '통계구분(전체)' && (
+                    <>
+                        <SortTable />
+                        <CodeTable />
+                    </>
+                )}
             </div>
             {isModalOpen && <StandardStatisticsDetailModal onClose={setIsModalOpen} searchState={searchState} />}
         </>

@@ -11,7 +11,7 @@ const TITLE = `제안검토결과작성`;
 
 export default function ProcessTaskProposalReviewDetail() {
     const searchParams = useSearchParams();
-    const propel = searchParams.get(' propel');
+    const propel = searchParams.get('propel');
     return (
         <PageContentInnerContainer>
             <Title>{TITLE}</Title>

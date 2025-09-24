@@ -267,13 +267,17 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                         </div>
                     );
                 case 'opinionButton':
-                    return <div onClick={data[key]?.onClick}>{data[key].text}</div>;
+                    return (
+                        <div onClick={data[key]?.onClick} className="cursor-pointer">
+                            {data[key].text}
+                        </div>
+                    );
                 case 'register':
                     const styles = {
-                        ctn: `w-full flex justify-center`,
+                        ctn: `w-full flex justify-center cursor-pointer`,
                         active: `bg-[#052561] text-white`,
                         innerCtn: `max-w-[109px] group h-9 flex justify-center items-center gap-1.5 bg-white px-2.5 rounded-[5px] border border-solid border-[#e6e8ea] transition-all duration-2`,
-                        text: `font-medium text-[15px] leading-[10%] text-center text-[#1e2124] transition-all duration-2`,
+                        text: `font-bold text-[15px] leading-[10%] text-center text-[#1e2124] transition-all duration-2`,
                     };
 
                     return (
@@ -585,7 +589,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     }}
                     className={cn(
                         `${column.width} ${isCenter(column.width)} ${
-                            isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
+                            isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : ''
                         } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`,
                         className
                     )}

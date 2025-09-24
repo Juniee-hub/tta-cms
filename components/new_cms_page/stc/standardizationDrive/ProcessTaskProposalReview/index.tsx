@@ -76,7 +76,7 @@ const ProcessTaskProposalReview = () => {
             org: `관련 표준화위원회`,
             name: `홍길동`,
             status: `보완요청`,
-            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: false },
+            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: `_추진불필요` },
         },
         {
             num: '기술보고서',
@@ -86,7 +86,7 @@ const ProcessTaskProposalReview = () => {
             org: `관련 표준화위원회`,
             name: `홍길동`,
             status: `보완요청`,
-            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: true },
+            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: `_추진필요` },
         },
         {
             num: '기술규격',

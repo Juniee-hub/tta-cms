@@ -30,12 +30,11 @@ export default function CollectiveProcessingModify() {
         {
             num: '00000000',
             opinionButton: { text: '0건', onClick: handleOpenModal },
-
             standardName: `제안표준명 00`,
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -45,7 +44,7 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -54,17 +53,7 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: handleOpenModal },
-
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -74,7 +63,7 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -84,7 +73,7 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -94,7 +83,7 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -104,7 +93,7 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -114,7 +103,7 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
         {
             num: '00000000',
@@ -124,7 +113,17 @@ export default function CollectiveProcessingModify() {
             org: `관련위원회`,
             contacter: `홍길동`,
             status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detailRegister` },
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
+        },
+        {
+            num: '00000000',
+            opinionButton: { text: '0건', onClick: handleOpenModal },
+
+            standardName: `제안표준명 00`,
+            org: `관련위원회`,
+            contacter: `홍길동`,
+            status: `의견수렴완료`,
+            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
         },
     ];
 

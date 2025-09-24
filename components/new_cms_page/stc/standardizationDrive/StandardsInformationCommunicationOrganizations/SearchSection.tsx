@@ -47,8 +47,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     <p className={cn(styles.buttonText)}>{isOpen ? '검색창 숨기기' : '검색창 보기'}</p>
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
                         <path
-                            fill-rule="evenodd"
-                            clip-rule="evenodd"
+                            fillRule="evenodd"
+                            clipRule="evenodd"
                             d="M16.444 13.4949C16.7177 13.2486 16.7399 12.8271 16.4936 12.5534L10.4943 5.88673C10.3678 5.74624 10.1877 5.66602 9.99872 5.66601C9.80972 5.66601 9.62961 5.74622 9.50317 5.8867L3.50317 12.5534C3.25687 12.827 3.27905 13.2486 3.55273 13.4949C3.8264 13.7412 4.24793 13.719 4.49423 13.4453L9.99868 7.32927L15.5025 13.4453C15.7488 13.719 16.1703 13.7412 16.444 13.4949Z"
                             fill="#58616A"
                         />

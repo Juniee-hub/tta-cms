@@ -20,12 +20,7 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [isOpen, setIsOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
-
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== label ? currentValue : label}`;
-    };
 
     const TABLE_DATA = [
         [
@@ -34,10 +29,10 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 contentClassName: 'w-[361px]',
                 content: (
                     <ControlDateRangePicker
-                        startDate={searchState.statisticDateRangeStart}
-                        setStartDate={(date) => onSearchChange('statisticDateRangeStart', date)}
-                        endDate={searchState.statisticDateRangeEnd}
-                        setEndDate={(date) => onSearchChange('statisticDateRangeEnd', date)}
+                        startDate={searchState.hiddenStatisticDateRangeStart}
+                        setStartDate={(date) => onSearchChange('hiddenStatisticDateRangeStart', date)}
+                        endDate={searchState.hiddenStatisticDateRangeEnd}
+                        setEndDate={(date) => onSearchChange('hiddenStatisticDateRangeEnd', date)}
                         datePickerClassName="w-[155.5px]"
                     />
                 ),
@@ -48,18 +43,18 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 content: (
                     <>
                         <RadioInput
-                            name="proposalDraftRange"
-                            defaultValue={searchState.proposalDraftRange}
-                            onChange={(value) => onSearchChange('proposalDraftRange', value)}
+                            name="hiddenProposalDraftRange"
+                            defaultValue={searchState.hiddenProposalDraftRange}
+                            onChange={(value) => onSearchChange('hiddenProposalDraftRange', value)}
                             options={[
                                 { value: '외부', label: '외부' },
                                 { value: '전체', label: '전체' },
                             ]}
                         />
                         <RadioInput
-                            name="proposalDraftAllowOverlap"
-                            defaultValue={searchState.proposalDraftAllowOverlap}
-                            onChange={(value) => onSearchChange('proposalDraftAllowOverlap', value)}
+                            name="hiddenProposalDraftAllowOverlap"
+                            defaultValue={searchState.hiddenProposalDraftAllowOverlap}
+                            onChange={(value) => onSearchChange('hiddenProposalDraftAllowOverlap', value)}
                             options={[
                                 { value: '중복제외', label: '중복제외' },
                                 { value: '중복', label: '중복' },
@@ -74,12 +69,12 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 content: (
                     <>
                         <RadioInput
-                            name="statisticDateRange"
-                            defaultValue={searchState.statisticDateRange}
-                            onChange={(value) => onSearchChange('statisticDateRange', value)}
+                            name="hiddenStatisticDateRange"
+                            defaultValue={searchState.hiddenStatisticDateRange}
+                            onChange={(value) => onSearchChange('hiddenStatisticDateRange', value)}
                             options={[
                                 { value: '정보통신단체표준', label: '정보통신단체표준' },
-                                { value: '정보통신국가표준', label: '전정보통신국가표준체' },
+                                { value: '정보통신국가표준', label: '정보통신국가표준' },
                             ]}
                         />
                         <Button variant="navy" width="w-[120px]">
@@ -117,9 +112,9 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                             defaultValue={searchState.statisticDateRangeSort}
                             onChange={(value) => onSearchChange('statisticDateRangeSort', value)}
                             options={[
-                                { value: '분류체계별', label: '분류체계별' },
-                                { value: '분류코드별', label: '분류코드별' },
-                                { value: '전체', label: '전체' },
+                                { value: '통계구분(분류체계별)', label: '분류체계별' },
+                                { value: '통계구분(분류코드별)', label: '분류코드별' },
+                                { value: '통계구분(전체)', label: '전체' },
                             ]}
                         />
                         <Button variant="navy" width="w-[120px]">
@@ -146,12 +141,12 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
         return (
             <div className={cn(styles.ctn)}>
                 <p className={cn(styles.title)}>
-                    정보통신단체표준 - {searchState.statisticSort}[{searchState.statisticDateRange}]
+                    정보통신단체표준 - {searchState.statisticSort}[{searchState.hiddenStatisticDateRange}]
                 </p>
                 <div className={cn(styles.rightCtn)}>
                     <div className={cn(styles.checkBoxCtn)}>
                         <Label text="통계기간만 :" />
-                        <Checkbox isChecked={false} setIsChecked={(value) => onSearchChange('onlyStatisticRange', value)} />
+                        <Checkbox isChecked={false} setIsChecked={(value) => onSearchChange('hiddenOnlyStatisticRange', value)} />
                     </div>
                     <div className={cn(styles.checkBoxCtn)}>
                         <Label text="제/개정 :" />
@@ -161,9 +156,9 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                                 { value: '제정', label: '제정' },
                                 { value: '개정', label: '개정' },
                             ]}
-                            name="revised"
-                            defaultValue={searchState.revised}
-                            onChange={(value) => onSearchChange('revised', value)}
+                            name="hiddenRevised"
+                            defaultValue={searchState.hiddenRevised}
+                            onChange={(value) => onSearchChange('hiddenRevised', value)}
                         />
                     </div>
                 </div>
@@ -194,7 +189,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
 
     return (
         <>
-            <section>
+            <section className="mt-[20px] border-t-[1px] border-t-[#1E2124]">
                 <SearchOptions />
                 <ViewOptions />
                 <Buttons />

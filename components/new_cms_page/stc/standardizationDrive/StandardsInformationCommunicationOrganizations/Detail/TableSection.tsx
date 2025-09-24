@@ -100,6 +100,8 @@ export default function TableSection() {
         { key: '문서', label: '문서', width: `w-[400px]`, variant: 'lightBlue' },
         { key: '채택일', label: '채택일', width: `w-[400px]`, variant: 'lightBlue' },
     ];
+
+    const [correctionNum, setCorrectionNum] = useState('TTAR-00.0000-Aaa1');
     const error_table_row = [
         {
             width: `w-[150px]`,
@@ -115,7 +117,7 @@ export default function TableSection() {
             variant: `default`,
             children: (
                 <>
-                    <Input value="TTAR-00.0000-Aaa1" name="정정번호" />
+                    <Input value={correctionNum} name="정정번호" onChange={(e) => setCorrectionNum(e.currentTarget.value)} />
                 </>
             ),
         },
@@ -139,6 +141,25 @@ export default function TableSection() {
         },
     ];
 
+    const [ttsStandardNum, setTtsStandardNum] = useState('TTA-00-0000');
+    const [ttsDate, setTtsDate] = useState('YYYY-MM-DD');
+    const [manageNum, setManageNum] = useState('TTA0000000');
+    const [seq, setSeq] = useState('001');
+    const [manageMaxNum, setManageMaxNum] = useState('TTA0000000');
+    const [orgNum, setOrgNum] = useState('00');
+    const [orgName, setOrgName] = useState('전략계획위원회');
+    const [chargeOrgLeft, setChargeOrgLeft] = useState('SPC.');
+    const [chargeOrgRight, setChargeOrgRight] = useState('SPC.');
+    const [page, setPage] = useState(`00`);
+    const [publishOrg, setPublishOrg] = useState('한국정보통신기술협회(TTA)');
+    const [standardKor, setStandardKor] = useState(`정보통신단체표준 작성지침(기술보고서)`);
+    const [standardEng, setStandardEng] = useState(`Guideline for TTA Standard Drafting(Techneal Report)`);
+    const [summaryKor, setSummaryKor] = useState(
+        '이 기술보고서는 정보통신단체표준 작성지침을 기술한 것으로, 제5절에서는 표준 서식, 일반 작성 원칙 등 표준 작성 일반 사항에 대해, 제6절에서는 표준의 구성 요소별 작성 방법에 대해 세부적으로 기술한다.\n아울러, 부록에는 흔히 일어날 수 있는 오류 사례들과 이에 대한 올바른 장성 예시를 포함한다. 이 기술보고서는 SBG-0032/R07:2203, 「정보통신단체표준 작성요령」을 기반으로 작성되었다.'
+    );
+    const [summaryEng, setSummaryEng] = useState(
+        'This technical report describes the guidelines for preparing standards for information and communication organizations, and Section 5 describes general matters for standard\npreparation such as standard forms and general principles, and Section 6 describes in detail how to prepare standards for each component. In addition, the appendix includes\nexamples of common errors and examples of correct generalities. This technical report was prepared based on SBG-0032/R07:2203, 「How to prepare standards for information\nand communication organizations」.'
+    );
     const TABLE_DATA = [
         [
             {
@@ -173,11 +194,11 @@ export default function TableSection() {
         [
             {
                 title: { width: 'w-[210px]', title: `TTAS 표준번호` },
-                content: <Input name="TTA-00-0000" value="TTA-00-0000" />,
+                content: <Input name="TTAS 표준번호" value={ttsStandardNum} onChange={(e) => setTtsStandardNum(e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[210px]', title: `TTAS 제/개정일` },
-                content: <Input name="TTAS 제/개정일" value="YYYY-MM-DD" />,
+                content: <Input name="TTAS 제/개정일" value={ttsDate} onChange={(e) => setTtsDate(e.currentTarget.value)} />,
             },
         ],
         [
@@ -185,14 +206,14 @@ export default function TableSection() {
                 title: { width: 'w-[210px]', title: `관리번호/SEQ` },
                 content: (
                     <>
-                        <Input name="관리번호" value="TTA0000000" />
-                        <Input name="SEQ" value="001" />
+                        <Input name="관리번호" value={manageNum} onChange={(e) => setManageNum(e.currentTarget.value)} />
+                        <Input name="SEQ" value={seq} onChange={(e) => setSeq(e.currentTarget.value)} />
                     </>
                 ),
             },
             {
                 title: { width: 'w-[210px]', title: `MAX 관리번호` },
-                content: <Input name="MAX 관리번호" value="TTA0000000" />,
+                content: <Input name="MAX 관리번호" value={manageMaxNum} onChange={(e) => setManageMaxNum(e.currentTarget.value)} />,
             },
         ],
         [
@@ -310,10 +331,10 @@ export default function TableSection() {
             content: (
                 <div className="flex items-center gap-2.5">
                     <div className="flex items-center gap-[5px]">
-                        <Input name="채택위원회-차" value="00" className="w-[80px]" />
+                        <Input name="채택위원회-차" value={orgNum} onChange={(e) => setOrgNum(e.currentTarget.value)} className="w-[80px]" />
                         <DataContent>차</DataContent>
                     </div>
-                    <Input name="채택위원회" value="전략계획위원회" className="w-[452px]" />
+                    <Input name="채택위원회" value={orgName} onChange={(e) => setOrgName(e.currentTarget.value)} className="w-[452px]" />
                 </div>
             ),
         },
@@ -321,28 +342,28 @@ export default function TableSection() {
             title: { width: 'w-[210px]', title: `담당위원회` },
             content: (
                 <div className="flex items-center gap-2.5">
-                    <Input name="담당위원회-1" value="SPC." className="w-[275px]" />
-                    <Input name="담당위원회-2" value="SPC." className="w-[275px]" />
+                    <Input name="담당위원회-1" value={chargeOrgLeft} onChange={(e) => setChargeOrgLeft(e.currentTarget.value)} className="w-[275px]" />
+                    <Input name="담당위원회-2" value={chargeOrgRight} onChange={(e) => setChargeOrgRight(e.currentTarget.value)} className="w-[275px]" />
                 </div>
             ),
         },
         [
             {
                 title: { width: 'w-[210px]', title: `페이지` },
-                content: <Input name="페이지" value="00" />,
+                content: <Input name="페이지" value={page} onChange={(e) => setPage(e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[210px]', title: `발행기관` },
-                content: <Input name="한국정보통신기술협회(TTA)" />,
+                content: <Input name="발행기관" value={publishOrg} onChange={(e) => setPublishOrg(e.currentTarget.value)} />,
             },
         ],
         {
             title: { width: 'w-[210px]', title: `국문표준명` },
-            content: <Textarea name="국문표준명" height="h-[110px]" value="정보통신단체표준 작성지침(기술보고서)" />,
+            content: <Textarea name="국문표준명" height="h-[110px]" value={standardKor} onChange={(e) => setStandardKor(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `영문표준명` },
-            content: <Textarea name="영문표준명" height="h-[110px]" value="Guideline for TTA Standard Drafting(Techneal Report)" />,
+            content: <Textarea name="영문표준명" height="h-[110px]" value={standardEng} onChange={(e) => setStandardEng(e.currentTarget.value)} />,
         },
         [
             {
@@ -374,27 +395,11 @@ export default function TableSection() {
         ],
         {
             title: { width: 'w-[210px]', title: `국문내용요약` },
-            content: (
-                <Textarea
-                    name="국문내용요약"
-                    height="h-[110px]"
-                    value={
-                        '이 기술보고서는 정보통신단체표준 작성지침을 기술한 것으로, 제5절에서는 표준 서식, 일반 작성 원칙 등 표준 작성 일반 사항에 대해, 제6절에서는 표준의 구성 요소별 작성 방법에 대해 세부적으로 기술한다.\n아울러, 부록에는 흔히 일어날 수 있는 오류 사례들과 이에 대한 올바른 장성 예시를 포함한다. 이 기술보고서는 SBG-0032/R07:2203, 「정보통신단체표준 작성요령」을 기반으로 작성되었다.'
-                    }
-                />
-            ),
+            content: <Textarea name="국문내용요약" height="h-[110px]" value={summaryKor} onChange={(e) => setSummaryKor(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `영문내용요약` },
-            content: (
-                <Textarea
-                    name="영문내용요약"
-                    height="h-[130px]"
-                    value={
-                        'This technical report describes the guidelines for preparing standards for information and communication organizations, and Section 5 describes general matters for standard\npreparation such as standard forms and general principles, and Section 6 describes in detail how to prepare standards for each component. In addition, the appendix includes\nexamples of common errors and examples of correct generalities. This technical report was prepared based on SBG-0032/R07:2203, 「How to prepare standards for information\nand communication organizations」.'
-                    }
-                />
-            ),
+            content: <Textarea name="영문내용요약" height="h-[130px]" value={summaryEng} onChange={(e) => setSummaryEng(e.currentTarget.value)} />,
         },
         [
             {

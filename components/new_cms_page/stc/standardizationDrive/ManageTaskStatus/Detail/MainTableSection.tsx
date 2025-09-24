@@ -19,13 +19,26 @@ import ContentContainer from '@/components/new_cms/stc/table/content/ContentCont
 export default function MainTableSection() {
     const params = useSearchParams();
 
+    interface MainEditorProps {
+        name: string;
+        org: string;
+        email: string;
+    }
+
+    interface EditorProps extends MainEditorProps {
+        id: string;
+    }
+
     const TableTop = () => {
-        type EditorProps = {
-            id: string;
-            name: string;
-            org: string;
-            email: string;
-        };
+        const [tcCode, setTcCode] = useState(`TC코드`);
+        const [pgCode, setPgCode] = useState(`PG코드`);
+        const [taskKor, setTaskKor] = useState(`지원 제한적 노트 네트워크 기반`);
+        const [taskEng, setTaskEng] = useState(`IPv6 over Constrained Note`);
+        const [draftKor, setDraftKor] = useState(`지원 제한적 노트 네트워크 기반`);
+        const [draftEng, setDraftEng] = useState(`IPv6 over Constrained Note`);
+        const [orgName, setOrgName] = useState(`한국정보통신기술협회`);
+        const [contactName, setContactName] = useState(`홍길동`);
+        const [mainEditor, setMainEditor] = useState<MainEditorProps>({ name: '홍길동', org: '한국정보통신', email: 'email@email.com' });
 
         const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()));
 
@@ -97,7 +110,7 @@ export default function MainTableSection() {
                             <button className="absolute left-[32px] w-[56px] bg-transparent" onClick={onDelete}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                     <circle cx="12" cy="12" r="11" fill="#FBEFF0" />
-                                    <path d="M16.0545 7.94727L7.94922 16.0525M16.0545 16.0525L7.94922 7.94727" stroke="#F64C58" stroke-width="1.5" stroke-linecap="round" />
+                                    <path d="M16.0545 7.94727L7.94922 16.0525M16.0545 16.0525L7.94922 7.94727" stroke="#F64C58" strokeWidth="1.5" stroke-linecap="round" />
                                 </svg>
                             </button>
                         )}
@@ -178,30 +191,30 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `TC코드` },
-                    content: <Input name="TC코드" value={'TC코드'} />,
+                    content: <Input name="TC코드" value={tcCode} onChange={(e) => setTcCode(e.currentTarget.value)} />,
+                    contentClassName: `w-[502.8px]`,
                 },
                 {
-                    title: { width: 'w-[210px]', title: `PG코드` },
-                    content: <Input name="TC코드" value={'PG224'} />,
-
-                    contentClassName: `max-w-[210px] min-w-[210px]`,
+                    title: { width: 'w-[167px]', title: `PG코드` },
+                    content: <Input name="PG코드" value={pgCode} onChange={(e) => setPgCode(e.currentTarget.value)} />,
+                    contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
             ],
             {
                 title: { width: 'w-[210px]', title: `국문과제명` },
-                content: <Input name="국문과제명" value={'지원 제한적 노트 네트워크 기반'} />,
+                content: <Input name="국문과제명" value={taskKor} onChange={(e) => setTaskKor(e.currentTarget.value)} disabled={standardType === '기술규격' ? true : false} />,
             },
             {
                 title: { width: 'w-[210px]', title: `영문과제명` },
-                content: <Input name="영문과제명" value={'IPv6 over Constrained Note'} />,
+                content: <Input name="영문과제명" value={taskEng} onChange={(e) => setTaskEng(e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[210px]', title: `국문초안명` },
-                content: <Input name="국문초안명" value={'지원 제한적 노트 네트워크 기반'} />,
+                content: <Input name="국문초안명" value={draftKor} onChange={(e) => setDraftKor(e.currentTarget.value)} disabled={standardType === '기술규격' ? true : false} />,
             },
             {
                 title: { width: 'w-[210px]', title: `영문초안명` },
-                content: <Input name="영문초안명" value={'IPv6 over Constrained Note'} />,
+                content: <Input name="영문초안명" value={draftEng} onChange={(e) => setDraftEng(e.currentTarget.value)} />,
             },
             [
                 {
@@ -231,13 +244,18 @@ export default function MainTableSection() {
                             <TitleLeftTableTitleCell title="주에디터" variant="darkGray" width="w-[105px]" />
                             <div className="flex items-center gap-2.5 p-2.5">
                                 <BlueLabelContent label="이름" width="w-[60px]">
-                                    <Input name="주에디터-이름" className="w-[130px]" value={'홍길동'} />
+                                    <Input name="주에디터-이름" className="w-[130px]" value={mainEditor.name} onChange={(e) => setMainEditor((prev) => ({ ...prev, name: e.currentTarget.value }))} />
                                 </BlueLabelContent>
                                 <BlueLabelContent label="소속" width="w-[60px]">
-                                    <Input name="주에디터-소속" className="w-[140px]" value={'한국정보통신'} />
+                                    <Input name="주에디터-소속" className="w-[140px]" value={mainEditor.org} onChange={(e) => setMainEditor((prev) => ({ ...prev, org: e.currentTarget.value }))} />
                                 </BlueLabelContent>
                                 <BlueLabelContent label="이메일" width="w-[60px]">
-                                    <Input name="주에디터-이메일" className="w-[213px]" value={'email@email.com'} />
+                                    <Input
+                                        name="주에디터-이메일"
+                                        className="w-[213px]"
+                                        value={mainEditor.email}
+                                        onChange={(e) => setMainEditor((prev) => ({ ...prev, email: e.currentTarget.value }))}
+                                    />
                                 </BlueLabelContent>
                             </div>
                         </div>
@@ -267,11 +285,11 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `개인 단체 또는 개인 명칭` },
-                    content: <Input name="개인 단체 또는 개인 명칭" value={'한국정보통신기술협회'} />,
+                    content: <Input name="개인 단체 또는 개인 명칭" value={orgName} onChange={(e) => setOrgName(e.currentTarget.value)} />,
                 },
                 {
                     title: { width: 'w-[210px]', title: `연락책임자` },
-                    content: <Input name="연락책임자" value={'홍길동'} />,
+                    content: <Input name="연락책임자" value={contactName} onChange={(e) => setContactName(e.currentTarget.value)} />,
                 },
             ],
             {
@@ -365,6 +383,10 @@ export default function MainTableSection() {
             { value: '50%이하', label: '50%이하' },
         ];
         const [applyDegree, setApplyDegree] = useState(APPLY_DEGREE_RADIO_DATA[0].value);
+        const [applicableName, setApplicableName] = useState(`-`);
+        const [etcStandardDomestic, setEtcStandardDomestic] = useState(`표준번호 : 00000000`);
+        const [standardCode, setStandardCode] = useState(`표준번호 : 00000000`);
+        const [standardName, setStandardName] = useState(`표준명 : 표준명 예시입니다`);
         const handleApplyDegree = (value: string) => {
             setApplyDegree(value);
         };
@@ -381,7 +403,7 @@ export default function MainTableSection() {
                         </ContentContainer>
                         <ContentContainer variant="gray">
                             <BlueLabelContent label="국내" width="w-[40px]" className="w-full">
-                                <Input name="기타참조표준-국내" className="w-full" />
+                                <Input name="기타참조표준-국내" className="w-full" value={etcStandardDomestic} onChange={(e) => setEtcStandardDomestic(e.currentTarget.value)} />
                             </BlueLabelContent>
                         </ContentContainer>
                         <ContentContainer variant="gray" className="h-full" isBorder={false}>
@@ -411,15 +433,15 @@ export default function MainTableSection() {
             },
             {
                 title: { width: 'w-[210px]', title: `준용내용` },
-                content: <Input name="준용내용" value={'-'} />,
+                content: <Input name="준용내용" value={applicableName} onChange={(e) => setApplicableName(e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[210px]', title: `개정/폐지 대상` },
                 content: (
                     <>
-                        <Input name="개정/폐지 대상-표준번호" value={'표준번호 : 00000000'} />
+                        <Input name="개정/폐지 대상-표준번호" value={standardCode} onChange={(e) => setStandardCode(e.currentTarget.value)} />
                         <span className="h-[1px] w-full bg-[#cdd1d0]" />
-                        <Input name="개정/폐지 대상-표준명" value={'표준명 : 표준명 예시입니다'} />
+                        <Input name="개정/폐지 대상-표준명" value={standardName} onChange={(e) => setStandardName(e.currentTarget.value)} />
                     </>
                 ),
             },
@@ -511,6 +533,10 @@ export default function MainTableSection() {
             yet: false,
         });
 
+        const [draftBusinessName, setDraftBusinessName] = useState(`(세부)사업명: 방송통신표준개발지원사업`);
+        const [draftTaskName, setDraftTaskName] = useState(`과제명: 사물인터넷상호운용성`);
+        const [taskCaption, setTaskCaption] = useState(`없음`);
+
         function handleChangeRelateSort(key: string, value: boolean) {
             setRelateSort((prev) => ({ ...prev, [key]: value }));
         }
@@ -553,14 +579,14 @@ export default function MainTableSection() {
                 title: { width: 'w-[210px]', title: `제안초안의 종류` },
                 content: (
                     <>
-                        <Input name="제안초안의 종류-사업명" value={'(세부)사업명: 방송통신표준개발지원사업'} />
-                        <Input name="제안초안의 종류-과제명" value={'과제명: 사물인터넷상호운용성'} />
+                        <Input name="제안초안의 종류-사업명" value={draftBusinessName} onChange={(e) => setDraftBusinessName(e.currentTarget.value)} />
+                        <Input name="제안초안의 종류-과제명" value={draftTaskName} onChange={(e) => setDraftTaskName(e.currentTarget.value)} />
                     </>
                 ),
             },
             {
                 title: { width: 'w-[210px]', title: `과제 특이사항` },
-                content: <Input name="과제 특이사항" value={'없음'} />,
+                content: <Input name="과제 특이사항" value={taskCaption} onChange={(e) => setTaskCaption(e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[210px]', title: `가. 시험표준 서비스 관련` },

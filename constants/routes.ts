@@ -387,7 +387,7 @@ export const STC = {
         DEFAULT: `${BASE_PATH.STC}/committeeMember`,
         REGISTER_NEW_COMMITTEE: `${BASE_PATH.STC}/committeeMember/registerNewCommittee`,
         MODIFY_COMMITTEE: `${BASE_PATH.STC}/committeeMember/modifyCommittee`,
-        MANAGE_COMMITTEE_HISTORY: `${BASE_PATH.STC}/committeeMember/manageCommitteeHistory`,
+        MANAGE_COMMITTEE_HISTORY: `${BASE_PATH.STC}/committeeMember/manageCommitteeHistory/search`,
         REGISTER_NEW_MEMBER: `${BASE_PATH.STC}/committeeMember/registerNewMember`,
     },
     MEMBER_APPROVAL: {

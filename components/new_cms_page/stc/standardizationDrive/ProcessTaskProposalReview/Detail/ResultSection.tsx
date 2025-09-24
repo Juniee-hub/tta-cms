@@ -20,7 +20,7 @@ export default function ResultSection({ propel }: Props) {
         { value: '추진필요', label: '추진필요' },
         { value: '추진불필요', label: '추진불필요' },
     ];
-    const [how, setHow] = useState(propel === 'true' ? '추진필요' : '추진불필요');
+    const [how, setHow] = useState(propel !== null ? propel.split('_')[1] : '추진필요');
 
     const handleChangeValue = (value: string) => {
         setHow(value);

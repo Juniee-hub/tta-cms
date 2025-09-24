@@ -13,10 +13,11 @@ export default function DetailTableSection() {
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
+    const [docNum, setDocNum] = useState(`표준화본부`);
     const TABLE_DATA = [
         {
             title: { width: 'w-[210px]', title: `의견수렴제목`, className: `font-semibold` },
-            content: <Input name="의견수렴제목" value={''} />,
+            content: <Input name="의견수렴제목" />,
         },
         {
             title: { width: 'w-[210px]', title: `담당위원회`, className: `font-semibold` },
@@ -29,7 +30,7 @@ export default function DetailTableSection() {
             },
             {
                 title: { width: 'w-[210px]', title: `내부문서번호`, className: `font-semibold` },
-                content: <Input name="내부문서번호" value={'표준화본부'} />,
+                content: <Input name="내부문서번호" value={docNum} onChange={(e) => setDocNum(e.currentTarget.value)} />,
             },
         ],
         {

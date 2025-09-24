@@ -5,7 +5,7 @@ import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
 interface Props {
-    mockData: { [key: string]: string }[];
+    mockData: { [key: string]: any }[];
     ids: string[];
     selectedRows: string[];
     handleRowSelect: (id: string) => void;
@@ -21,7 +21,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
         { key: 'id', label: 'No.', width: 'w-[100px]' },
         { key: 'num', label: '제안번호', width: 'w-[200px]' },
         { key: 'sort', label: '표준종류', width: 'w-[130px]' },
-        { key: 'title', label: '제안표준명', width: 'w-[400px]' },
+        { key: 'linkText', label: '제안표준명', width: 'w-[400px]' },
         { key: 'date', label: '제안일자', width: 'w-full', className: `text-center` },
         { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'name', label: '제안자명', width: 'w-full', className: `text-center` },

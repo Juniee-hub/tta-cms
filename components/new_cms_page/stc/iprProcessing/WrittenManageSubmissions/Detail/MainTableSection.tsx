@@ -96,7 +96,7 @@ export default function MainTableSection() {
                             <button className="absolute left-[32px] w-[56px] bg-transparent" onClick={onDelete}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                     <circle cx="12" cy="12" r="11" fill="#FBEFF0" />
-                                    <path d="M16.0545 7.94727L7.94922 16.0525M16.0545 16.0525L7.94922 7.94727" stroke="#F64C58" stroke-width="1.5" stroke-linecap="round" />
+                                    <path d="M16.0545 7.94727L7.94922 16.0525M16.0545 16.0525L7.94922 7.94727" stroke="#F64C58" strokeWidth="1.5" stroke-linecap="round" />
                                 </svg>
                             </button>
                         )}

@@ -27,7 +27,7 @@ const ListTableSection = ({ mockData, ids, selectedRows, handleRowSelect, handle
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                <thead className="h-12 border-t border-[#052561] ">
                     <tr>
                         {columns.map((column) => {
                             if (column.key === 'checkbox') {
@@ -58,6 +58,7 @@ const ListTableSection = ({ mockData, ids, selectedRows, handleRowSelect, handle
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => handleRowSelect(id.toString())}
                                 columns={columns}
+                                className="!h-[48px] max-h-[48px]  !py-[6px]"
                             />
                         );
                     })}

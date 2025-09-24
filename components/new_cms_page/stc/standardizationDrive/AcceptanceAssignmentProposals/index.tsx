@@ -53,7 +53,8 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '표준',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
+
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -62,7 +63,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '기술보고서',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -71,7 +72,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '기술규격',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -80,7 +81,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '표준',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -89,7 +90,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '기술보고서',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -98,7 +99,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '기술규격',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -107,7 +108,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '표준',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -116,7 +117,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '기술보고서',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -125,7 +126,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '기술규격',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -134,7 +135,7 @@ const AcceptanceAssignmentProposals = () => {
         {
             num: '표준',
             sort: '00000000',
-            title: `제안표준명 00`,
+            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,

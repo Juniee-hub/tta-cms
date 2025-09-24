@@ -45,14 +45,14 @@ export const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onCha
                             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="23" viewBox="0 0 22 23" fill="none">
                                 <g filter="url(#filter0_dd_3185_2943)">
                                     <circle cx="11" cy="11" r="9" fill="white" />
-                                    <circle cx="11" cy="11" r="8.55" stroke="#CDD1D5" stroke-width="0.9" />
+                                    <circle cx="11" cy="11" r="8.55" stroke="#CDD1D5" strokeWidth="0.9" />
                                 </g>
                                 <g filter="url(#filter1_dd_3185_2943)">
                                     <circle cx="10.9999" cy="10.9984" r="3.6" fill="#0B50D0" />
                                 </g>
                                 <defs>
-                                    <filter id="filter0_dd_3185_2943" x="0.2" y="0.2" width="21.6" height="22.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                                        <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                                    <filter id="filter0_dd_3185_2943" x="0.2" y="0.2" width="21.6" height="22.5" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+                                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
                                         <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
                                         <feOffset />
                                         <feGaussianBlur stdDeviation="0.9" />
@@ -67,8 +67,8 @@ export const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onCha
                                         <feBlend mode="normal" in2="effect1_dropShadow_3185_2943" result="effect2_dropShadow_3185_2943" />
                                         <feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_3185_2943" result="shape" />
                                     </filter>
-                                    <filter id="filter1_dd_3185_2943" x="5.5999" y="5.59844" width="10.8" height="11.6992" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                                        <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                                    <filter id="filter1_dd_3185_2943" x="5.5999" y="5.59844" width="10.8" height="11.6992" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+                                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
                                         <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
                                         <feOffset />
                                         <feGaussianBlur stdDeviation="0.9" />
@@ -89,11 +89,11 @@ export const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onCha
                             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="23" viewBox="0 0 22 23" fill="none">
                                 <g filter="url(#filter0_dd_3185_5106)">
                                     <circle cx="11" cy="11" r="9" fill="white" />
-                                    <circle cx="11" cy="11" r="8.55" stroke="#CDD1D5" stroke-width="0.9" />
+                                    <circle cx="11" cy="11" r="8.55" stroke="#CDD1D5" strokeWidth="0.9" />
                                 </g>
                                 <defs>
-                                    <filter id="filter0_dd_3185_5106" x="0.2" y="0.2" width="21.6" height="22.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                                        <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                                    <filter id="filter0_dd_3185_5106" x="0.2" y="0.2" width="21.6" height="22.5" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+                                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
                                         <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
                                         <feOffset />
                                         <feGaussianBlur stdDeviation="0.9" />

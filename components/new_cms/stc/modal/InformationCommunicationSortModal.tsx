@@ -112,7 +112,7 @@ export default function InformationCommunicationSortModal({ onClose }: Props) {
 
         function createRowGroups(sectionGroups, widths) {
             return sectionGroups.map((sectionGroup) => ({
-                group: { variant: `blue`, children: sectionGroup.section, width: `w-[90px]`, className: `h-auto` },
+                group: { variant: `blue`, children: sectionGroup.section, width: `w-[90px] min-w-[90px]`, className: `h-auto` },
                 groupItem: sectionGroup.domains.map((domain) => ({
                     title: { variant: `lightBlue`, children: domain, width: `w-[calc(286px_-_90px)]` },
                     content: [
