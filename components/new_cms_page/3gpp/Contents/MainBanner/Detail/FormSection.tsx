@@ -221,13 +221,40 @@ const FormSection = ({ children, state }: Props) => {
 
     const handleDelete = async () => {
         console.log('handleDelete: ', bannerId);
-        // try {
-        //     const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/banners/${bannerId}`;
-        //     const response = await axios.delete(apiUrl);
-        //     console.log('response: ', response);
-        // } catch (error) {
-        //     console.error(error);
-        // }
+        if (!bannerId) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/banners/delete`;
+            console.log('apiUrl: ', apiUrl);
+            await axios.post(apiUrl, {
+                bannerId: bannerId,
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['banners']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
     };
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
@@ -276,7 +303,7 @@ const FormSection = ({ children, state }: Props) => {
                     name={'displayOrder'}
                     control={control}
                     rules={{ required: VALIDATION_MESSAGE.required }}
-                    render={({ field }) => <InputNumber {...field} value={field.value} name={'displayOrder'} min={1} max={100} />}
+                    render={({ field }) => <InputNumber {...field} value={field.value} name={'displayOrder'} min={1} max={100} className={'h-[40px] justify-center'} />}
                 />
                 {errors.displayOrder?.message && <span className="p-[10px] text-sm text-red-500">{errors.displayOrder.message}</span>}
             </FormField>
