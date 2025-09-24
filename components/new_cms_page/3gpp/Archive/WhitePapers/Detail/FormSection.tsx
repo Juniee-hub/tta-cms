@@ -43,6 +43,7 @@ const FormSection = ({ children, state }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const queryClient = useQueryClient();
+    const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
     const {
         handleSubmit,
@@ -102,7 +103,7 @@ const FormSection = ({ children, state }: Props) => {
                     uid: file.fileId.toString(), // 파일 고유 ID (문자열로 변환)
                     name: file.fileNm, // 파일 이름
                     status: 'done', // 업로드 완료 상태
-                    url: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${file.fileUrl}`, // 파일 다운로드 경로
+                    url: `${fileBaseUrl}${file.fileUrl}`, // 파일 다운로드 경로
                 };
 
                 if (file.useType === 'THUMB') {
@@ -130,7 +131,7 @@ const FormSection = ({ children, state }: Props) => {
             isFileChanged: 'N',
         });
         // console.log('form values : ', getValues());
-    }, [dataFetchEnable, getValues, isLoading, paperApiResponse, reset]);
+    }, [dataFetchEnable, getValues, isLoading, paperApiResponse, reset, fileBaseUrl]);
 
     const isUpdate = state === 'update';
 

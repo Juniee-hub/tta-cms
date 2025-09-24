@@ -34,6 +34,7 @@ const IMofTTA = () => {
     const router = useRouter();
 
     const submittedCondition = useRef<Partial<SearchCondition>>({});
+    const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
     //Data Fetching
     const {
@@ -63,13 +64,13 @@ const IMofTTA = () => {
         return responseData?.content.map((item) => ({
             id: item.rowNum,
             memberSeq: item.memberSeq,
-            previewSrc: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${item.imageUrl}`,
+            previewSrc: `${fileBaseUrl}${item.imageUrl}`,
             organizationName: item.name,
             href: item.linkUrl,
             visible: item.isUsed,
             registerDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
         }));
-    }, [responseData]);
+    }, [responseData, fileBaseUrl]);
     console.log('trimmedDataList : ', trimmedDataList);
     const onSubmit = async (data: SearchCondition) => {
         const formattedData = {

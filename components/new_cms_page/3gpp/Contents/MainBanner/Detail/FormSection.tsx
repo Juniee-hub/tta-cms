@@ -61,6 +61,7 @@ const FormSection = ({ children, state }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const queryClient = useQueryClient();
+    const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
     console.log('bannerId', bannerId);
 
@@ -115,7 +116,7 @@ const FormSection = ({ children, state }: Props) => {
                     uid: index.toString(), // 파일 고유 ID (문자열로 변환)
                     name: fileInfo.imageName, // 파일 이름
                     status: 'done', // 업로드 완료 상태
-                    url: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${fileInfo.imageApi}`, // 파일 다운로드 경로
+                    url: `${fileBaseUrl}${fileInfo.imageApi}`, // 파일 다운로드 경로
                 };
                 imageFile.push(antdFile);
             });
@@ -153,7 +154,7 @@ const FormSection = ({ children, state }: Props) => {
             createdDate: bannerApiResponse?.createdDate,
             updatedDate: bannerApiResponse?.updatedDate,
         });
-    }, [bannerApiResponse, isLoading, dataFetchEnable, reset]);
+    }, [bannerApiResponse, isLoading, dataFetchEnable, reset, fileBaseUrl]);
     const isUpdate = state === 'update';
 
     const onSubmit = async (data: FormData) => {

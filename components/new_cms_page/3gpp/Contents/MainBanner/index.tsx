@@ -27,6 +27,7 @@ const MainBanner = () => {
     const router = useRouter();
 
     const submittedCondition = useRef<Partial<SearchCondition>>({});
+    const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
     const {
         data: bannerApiResponse,
@@ -64,9 +65,9 @@ const MainBanner = () => {
                     imageApi: imageInfo.imageApi,
                     imageName: imageInfo.imageName,
                 })),
-                previewSrc: item.imageInfoList.length > 0 ? `${process.env.NEXT_PUBLIC_3GPP_SERVER}${item.imageInfoList[0].imageApi}` : '',
+                previewSrc: item.imageInfoList.length > 0 ? `${fileBaseUrl}${item.imageInfoList[0].imageApi}` : '',
             })),
-        [bannerApiResponse]
+        [bannerApiResponse, fileBaseUrl]
     );
 
     const onSubmit = async (data: SearchCondition) => {

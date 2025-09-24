@@ -58,6 +58,7 @@ const FormSection = ({ children, state }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const queryClient = useQueryClient();
+    const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
     // React Hook Form Section
     const {
@@ -114,7 +115,7 @@ const FormSection = ({ children, state }: Props) => {
                 uid: memberDetail.memberSeq.toString(),
                 name: memberDetail.originalName,
                 status: 'done',
-                url: `${process.env.NEXT_PUBLIC_3GPP_SERVER}${memberDetail.imageUrl}`,
+                url: `${fileBaseUrl}${memberDetail.imageUrl}`,
             };
             imageFile.push(antdFile);
         }
@@ -132,7 +133,7 @@ const FormSection = ({ children, state }: Props) => {
             imageFile: imageFile,
             isFileChanged: 'N',
         });
-    }, [dataFetchEnable, isLoading, memberDetail, memberSeq, reset]);
+    }, [dataFetchEnable, isLoading, memberDetail, memberSeq, reset, fileBaseUrl]);
 
     //OLD
     const isUpdate = state === 'update';
