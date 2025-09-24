@@ -33,7 +33,7 @@ const MainBanner = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['main-banner', currentPage, submittedCondition.current],
+        queryKey: ['banners', currentPage, submittedCondition.current],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/banners`;
             const response = await axios.get(apiUrl, {

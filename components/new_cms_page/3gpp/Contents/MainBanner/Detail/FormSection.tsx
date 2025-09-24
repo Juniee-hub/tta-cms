@@ -3,12 +3,12 @@
 import React, { useEffect } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import { useQuery } from '@tanstack/react-query';
-import { usePathname } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePathname, useRouter } from 'next/navigation';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
 import { Controller, useForm } from 'react-hook-form';
-import { InputNumber, Radio, Upload, UploadFile } from 'antd';
+import { InputNumber, message, Radio, Upload, UploadFile } from 'antd';
 import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
@@ -50,12 +50,18 @@ type FormData = {
     content2: string;
     content3: string;
     imageFile: UploadFile[] | null;
+    isImageChanged: string;
     createdDate: string;
     updatedDate: string;
 };
+
 const FormSection = ({ children, state }: Props) => {
     const usePath = usePathname();
     const bannerId = usePath?.split('/').slice(-1)[0];
+    const [messageApi, contextHolder] = message.useMessage();
+    const router = useRouter();
+    const queryClient = useQueryClient();
+
     console.log('bannerId', bannerId);
 
     const {
@@ -63,6 +69,7 @@ const FormSection = ({ children, state }: Props) => {
         control,
         formState: { errors },
         reset,
+        setValue,
     } = useForm<FormData>({
         defaultValues: {
             title: '',
@@ -75,6 +82,7 @@ const FormSection = ({ children, state }: Props) => {
             imageFile: [],
             createdDate: '',
             updatedDate: '',
+            isImageChanged: 'N',
         },
         mode: 'onChange',
     });
@@ -119,13 +127,13 @@ const FormSection = ({ children, state }: Props) => {
         if (bannerApiResponse?.bannerContentList && bannerApiResponse?.bannerContentList.length > 0) {
             bannerApiResponse.bannerContentList.forEach((content) => {
                 switch (content.contentOrder) {
-                    case 1:
+                    case 0:
                         content1 = content.contentName;
                         break;
-                    case 2:
+                    case 1:
                         content2 = content.contentName;
                         break;
-                    case 3:
+                    case 2:
                         content3 = content.contentName;
                         break;
                     default:
@@ -148,32 +156,83 @@ const FormSection = ({ children, state }: Props) => {
     }, [bannerApiResponse, isLoading, dataFetchEnable, reset]);
     const isUpdate = state === 'update';
 
-    const handleNewImageFile = (file: UploadFile) => {
-        console.log('handleNewImageFile: ', file);
-        // reset({
-        //     ...watch(),
-        //     imageFileDeleteYn: 'Y',
-        //     imageFile: watch('imageFile')?.filter((f) => f.uid === file.uid) || [],
-        // });
-    };
-    const handleDeleteImageFile = (file: UploadFile) => {
-        console.log('handleDeleteImageFile: ', file);
-        // reset({
-        //     ...watch(),
-        //     imageFileDeleteYn: 'Y',
-        //     imageFile: watch('imageFile')?.filter((f) => f.uid !== file.uid) || [],
-        // });
-    };
-
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const onSubmit = (data: FormData) => {
+    const onSubmit = async (data: FormData) => {
         console.log('onSubmit: ', data);
+        const formData = new FormData();
+        const reqDTO = {
+            bannerId: bannerId,
+            title: data.title,
+            openType: 'NEW TAB',
+            url: data.url,
+            activeFlag: data.activeFlag,
+            displayOrder: data.displayOrder,
+            contentList: [data.content1 ? data.content1 : '', data.content2 ? data.content2 : '', data.content3 ? data.content3 : ''],
+            isImageChanged: data.isImageChanged,
+        };
+        const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
+        formData.append('reqDTO', reqDTOBlob);
+
+        data.imageFile?.forEach((file) => {
+            if (file.originFileObj) {
+                formData.append('file', file.originFileObj);
+            } else {
+                formData.append('file', new File([], ''));
+            }
+        });
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/banners/${bannerId !== 'create' ? 'update' : 'create'}`;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            await axios.post(apiUrl, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['banners']);
+                    router.back();
+                },
+            });
+        } catch (e) {
+            console.error(e);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw e;
+        }
     };
 
+    const handleDelete = async () => {
+        console.log('handleDelete: ', bannerId);
+        // try {
+        //     const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/banners/${bannerId}`;
+        //     const response = await axios.delete(apiUrl);
+        //     console.log('response: ', response);
+        // } catch (error) {
+        //     console.error(error);
+        // }
+    };
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+        <form id={'banner-form'} className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+            {contextHolder}
             <FormField label="제목" isRequired>
                 <Controller
                     name={'title'}
@@ -301,17 +360,20 @@ const FormSection = ({ children, state }: Props) => {
                             <Upload
                                 maxCount={1} // 단일 파일 업로드
                                 beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
-                                onChange={({ file, fileList }) => {
-                                    field.onChange(fileList);
-                                    handleNewImageFile(file);
+                                onChange={({ fileList }) => {
+                                    const newFileList: UploadFile[] = fileList.filter((file) => file.originFileObj);
+                                    field.onChange(newFileList);
+                                    // 새로운 파일이 추가되었을 때만 'isFileChanged' 상태를 'Y'로 변경
+                                    if (fileList.length > 0) {
+                                        setValue('isImageChanged', 'Y');
+                                    }
                                 }}
-                                fileList={field.value || []}
-                                onRemove={(file) => {
-                                    handleDeleteImageFile(file);
+                                fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
+                                onRemove={() => {
+                                    field.onChange([]);
+                                    setValue('isImageChanged', 'Y');
                                 }}
                             >
-                                {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
-                                {/*{field.value ? null : (*/}
                                 <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
                                     파일 선택
                                 </Button>
@@ -331,7 +393,13 @@ const FormSection = ({ children, state }: Props) => {
                     </FormField>
                 </>
             )}
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                      //@ts-ignore
+                      onDelete: handleDelete,
+                      state: dataFetchEnable ? 'update' : 'create',
+                  })
+                : children}
         </form>
     );
 };
