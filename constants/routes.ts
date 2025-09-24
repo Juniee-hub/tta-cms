@@ -433,5 +433,25 @@ export const STC = {
         CLASSIFICATION_CURRENT_PARTICIPANT: `${BASE_PATH.STC}/report/businessParticipants/classificationCurrentParticipant`,
         ADDRESS: `${BASE_PATH.STC}/report/businessParticipants/address`,
         COMPANY: `${BASE_PATH.STC}/report/businessParticipants/company`,
+        //
+        BOARD: `${BASE_PATH.STC}/report/board`,
+        CURRENT_DOCS: `${BASE_PATH.STC}/report/board/currentDocs`,
+    },
+    MANAGE_CONTENTS: {
+        DEFAULT: `${BASE_PATH.STC}/manageContents`,
+        PROPOSAL_WRITING_TIP: `${BASE_PATH.STC}/manageContents/proposalWritingTip`,
+        PERSONAL_INFO: `${BASE_PATH.STC}/manageContents/personalInfo`,
+    },
+    OPEN_SOURCE_BOARD: {
+        DEFAULT: `${BASE_PATH.STC}/openSourceBoard`,
+    },
+    DATA_YARD: {
+        DEFAULT: `${BASE_PATH.STC}/dataYard`,
+        NOTICE: `${BASE_PATH.STC}/dataYard/notice`,
+        QNA: `${BASE_PATH.STC}/dataYard/qna`,
+        DOCUMENT_FORM: `${BASE_PATH.STC}/dataYard/documentForm`,
+    },
+    ARCHIVE: {
+        DEFAULT: `${BASE_PATH.STC}/archive`,
     },
 };

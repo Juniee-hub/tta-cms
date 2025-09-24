@@ -153,7 +153,47 @@ const menuData: MenuItem[] = [
                     { id: '7-5-4', label: '회사별 참여위원회', href: STC.REPORT.COMPANY },
                 ],
             },
+            {
+                id: '7-6',
+                label: '게시판 등',
+                href: STC.REPORT.BOARD,
+                isLink: false,
+                children: [{ id: '7-6-1', label: '위원회 회의관련 자료\n등록 현황 명단', href: STC.REPORT.CURRENT_DOCS }],
+            },
         ],
+    },
+    {
+        id: '8',
+        label: '컨텐츠 관리',
+        href: STC.MANAGE_CONTENTS.DEFAULT,
+        isLink: false,
+        children: [
+            { id: '8-1', label: '표준 제안 작성요령', href: STC.MANAGE_CONTENTS.PROPOSAL_WRITING_TIP },
+            { id: '8-2', label: '개인정보 처리방침', href: STC.MANAGE_CONTENTS.PERSONAL_INFO },
+        ],
+    },
+    {
+        id: '9',
+        label: '오픈소스 게시판',
+        href: STC.OPEN_SOURCE_BOARD.DEFAULT,
+        isLink: true,
+    },
+    {
+        id: '10',
+        label: '자료마당',
+        href: STC.DATA_YARD.DEFAULT,
+        isLink: false,
+        children: [
+            { id: '10-1', label: '공지사항', href: STC.DATA_YARD.NOTICE },
+            { id: '10-2', label: 'Q&A', href: STC.DATA_YARD.QNA },
+            { id: '10-3', label: '관련문서양식', href: STC.DATA_YARD.DOCUMENT_FORM },
+        ],
+    },
+    {
+        id: '11',
+        label: '아카이브',
+        href: STC.ARCHIVE.DEFAULT,
+        isLink: true,
     },
 ];
 

@@ -1,18 +1,18 @@
 'use client';
-
+import { cn } from '@/lib/utils';
 import React, { useEffect, useRef } from 'react';
-import { DEXT5Editor } from 'dext5editor-react';
+// import { DEXT5Editor } from 'dext5editor-react';
 
 interface Props {
     content?: string;
     onChange?: (value: string) => void;
+    height?: string;
 }
 
-const DextEditor = ({ content = '', onChange }: Props) => {
+const DextEditor = ({ content = '', onChange, height }: Props) => {
     const editorRef = useRef<any>(null);
 
     useEffect(() => {
-        // 초기값 설정
         if (editorRef.current && content) {
             window.dext5editor?.setBodyValue('editor1', content);
         }
@@ -32,7 +32,7 @@ const DextEditor = ({ content = '', onChange }: Props) => {
     }, []);
 
     return (
-        <div className="flex h-full w-full items-center justify-center gap-2.5 self-stretch rounded-[5px] border border-solid border-[#cdd1d0] bg-white px-5">
+        <div className={cn('flex  w-full items-center justify-center gap-2.5 self-stretch rounded-[5px] border border-solid border-[#cdd1d0] bg-white px-5', height || 'h-auto')}>
             <p className="text-[15px] font-medium  text-[#8a949e]">웹 에디터</p>
         </div>
     );

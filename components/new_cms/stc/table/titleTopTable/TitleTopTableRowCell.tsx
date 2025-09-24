@@ -345,6 +345,34 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                             </Button>
                         </div>
                     );
+                case 'manageReply':
+                    return (
+                        <div className="flex items-center gap-[6px]">
+                            <Button
+                                variant="red"
+                                width="w-[66px]"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    data[key].onClickDeleteButton();
+                                }}
+                                className="cursor-pointer place-self-center p-0"
+                                fontWeight="bold"
+                            >
+                                삭제
+                            </Button>
+                            <Button
+                                width="w-[92px]"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    data[key].reply.onClickReplyButton();
+                                }}
+                                className="cursor-pointer place-self-center p-0"
+                                fontWeight="bold"
+                            >
+                                {data[key].reply.isReplied === true ? '답변확인' : '답변등록'}
+                            </Button>
+                        </div>
+                    );
                 case 'checkbox':
                     return (
                         <>
