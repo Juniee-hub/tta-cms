@@ -40,7 +40,7 @@ const TableSection = ({ totalCount, listData }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {listData.map((data) => (
+                    {listData?.map((data) => (
                         <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.boardId}`} />
                     ))}
                 </tbody>
