@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
@@ -9,7 +9,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { message, Radio, Upload, UploadFile } from 'antd';
 import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '@/components/ui/new-cms/Button';
 import axios from '@/lib/axios';
 
@@ -69,6 +69,52 @@ const FormSection = ({ children, state }: Props) => {
 
     //Data Fetch
     const dataFetchEnable = !!boardId && !isNaN(Number(boardId));
+    const { data: detailApiResponse, isLoading } = useQuery({
+        queryKey: ['notices', 'detail', boardId],
+        queryFn: async () => {
+            try {
+                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/${boardId}`;
+                const response = await axios.get(apiUrl);
+
+                return response.data;
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
+        },
+        enabled: dataFetchEnable,
+        select: (data) => data.data,
+    });
+
+    useEffect(() => {
+        if (!dataFetchEnable || isLoading) return;
+
+        const attachmentFiles: UploadFile[] = [];
+        if (detailApiResponse?.fileList && detailApiResponse?.fileList.length > 0) {
+            detailApiResponse.fileList.forEach((file: any) => {
+                const antdFile: UploadFile = {
+                    uid: file.fileId.toString(), // 파일 고유 ID (문자열로 변환)
+                    name: file.fileNm, // 파일 이름
+                    status: 'done', // 업로드 완료 상태
+                    url: `${fileBaseUrl}${file.fileUrl}`, // 파일 다운로드 경로
+                };
+
+                attachmentFiles.push(antdFile);
+            });
+        }
+
+        reset({
+            title: detailApiResponse?.title || '',
+            secretFlag: detailApiResponse?.secretFlag || 'N',
+            potShowFlag: detailApiResponse?.potShowFlag || 'Y',
+            publishedDate: dayjs(detailApiResponse?.publishedDate).format('YYYY-MM-DD'),
+            content: detailApiResponse?.content || '',
+            createdDate: dayjs(detailApiResponse?.createdDate).format('YYYY-MM-DD HH:mm:ss') || '',
+            updatedDate: dayjs(detailApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss') || '',
+            attachmentFiles: [],
+            isFileChanged: 'N',
+        });
+    }, [dataFetchEnable, detailApiResponse, fileBaseUrl, isLoading, reset]);
 
     const onSubmit = async (data: FormData) => {
         console.log('onSubmit');
@@ -292,11 +338,11 @@ const FormSection = ({ children, state }: Props) => {
             {isUpdate && (
                 <>
                     <FormField label="등록일">
-                        <Input name="registerDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                        <Controller render={({ field }) => <Input name="createdDate" value={field.value} placeholder="YYYY-MM-DD HH:MM:SS" disabled />} name={'createdDate'} control={control} />
                     </FormField>
 
                     <FormField label="수정일">
-                        <Input name="updatedDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                        <Controller render={({ field }) => <Input name="updatedDate" value={field.value} placeholder="YYYY-MM-DD HH:MM:SS" disabled />} name={'updatedDate'} control={control} />
                     </FormField>
                 </>
             )}
