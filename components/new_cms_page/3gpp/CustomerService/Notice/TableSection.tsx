@@ -7,7 +7,7 @@ const columns = [
     { key: 'title', label: '제목', width: 'w-full' },
     { key: 'visible', label: '노출여부', width: 'w-[140px]' },
     { key: 'viewCount', label: '조회수', width: 'w-[140px]' },
-    { key: 'publishedDate', label: '등록일(예약)', width: 'w-[200px]' },
+    { key: 'publishedDate', label: '전시일', width: 'w-[200px]' },
     { key: 'createdDate', label: '등록일', width: 'w-[260px]' },
 ];
 

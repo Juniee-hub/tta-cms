@@ -1,7 +1,5 @@
 import { SearchCondition } from '.';
-import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { Controller, useForm } from 'react-hook-form';
-import dayjs from 'dayjs';
 import Input from '@/components/ui/new-cms/Input';
 import React from 'react';
 
@@ -27,77 +25,77 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 flex w-full flex-col justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
-            <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
-                <h3 className="w-[60px] text-[15px] font-bold">등록일</h3>
-                <Controller
-                    name={'startDate'}
-                    control={control}
-                    render={
-                        // @ts-ignore
-                        ({ field }) => (
-                            <InputCalendar
-                                name="startDate"
-                                width="w-[200px]"
-                                defaultValue={field.value || ''}
-                                onChange={(value) => {
-                                    field.onChange(value);
-                                    // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사
-                                    trigger('startDate');
-                                    trigger('endDate');
-                                }}
-                            />
-                        )
-                    }
-                    rules={{
-                        validate: (value) => {
-                            const endDateValue = getValues('endDate');
-                            if ((!value || !endDateValue) && (value || endDateValue)) {
-                                return '시작일시와 종료일시를 모두 입력해야 합니다.';
-                            }
-                            if (value && endDateValue) {
-                                const isValid = dayjs(value).isBefore(dayjs(endDateValue)) || dayjs(value).isSame(dayjs(endDateValue), 'day');
-                                return isValid || '시작일시는 종료일시보다 빠르거나 같아야 합니다.';
-                            }
-                            return true;
-                        },
-                    }}
-                />
-                ~
-                <Controller
-                    name={'endDate'}
-                    control={control}
-                    render={
-                        // @ts-ignore
-                        ({ field }) => (
-                            <InputCalendar
-                                name="endDate"
-                                width="w-[200px]"
-                                defaultValue={field.value || ''}
-                                onChange={(value) => {
-                                    field.onChange(value);
-                                    // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사
-                                    trigger('startDate');
-                                    trigger('endDate');
-                                }}
-                            />
-                        )
-                    }
-                    rules={{
-                        validate: (value) => {
-                            const startDateValue = getValues('startDate');
-                            if ((!value || !startDateValue) && (value || startDateValue)) {
-                                return '시작일시와 종료일시를 모두 입력해야 합니다.';
-                            }
-                            if (value && startDateValue) {
-                                const isValid = dayjs(value).isAfter(dayjs(startDateValue)) || dayjs(value).isSame(dayjs(startDateValue), 'day');
-                                return isValid || '종료일시는 시작일시보다 빠르거나 같아야 합니다.';
-                            }
-                            return true;
-                        },
-                    }}
-                />
-                {errors.startDate?.message && <span className="p-[10px] text-sm text-red-500">{errors.startDate.message}</span>}
-            </div>
+            {/*<div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">*/}
+            {/*    <h3 className="w-[60px] text-[15px] font-bold">등록일</h3>*/}
+            {/*    <Controller*/}
+            {/*        name={'startDate'}*/}
+            {/*        control={control}*/}
+            {/*        render={*/}
+            {/*            // @ts-ignore*/}
+            {/*            ({ field }) => (*/}
+            {/*                <InputCalendar*/}
+            {/*                    name="startDate"*/}
+            {/*                    width="w-[200px]"*/}
+            {/*                    defaultValue={field.value || ''}*/}
+            {/*                    onChange={(value) => {*/}
+            {/*                        field.onChange(value);*/}
+            {/*                        // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사*/}
+            {/*                        trigger('startDate');*/}
+            {/*                        trigger('endDate');*/}
+            {/*                    }}*/}
+            {/*                />*/}
+            {/*            )*/}
+            {/*        }*/}
+            {/*        rules={{*/}
+            {/*            validate: (value) => {*/}
+            {/*                const endDateValue = getValues('endDate');*/}
+            {/*                if ((!value || !endDateValue) && (value || endDateValue)) {*/}
+            {/*                    return '시작일시와 종료일시를 모두 입력해야 합니다.';*/}
+            {/*                }*/}
+            {/*                if (value && endDateValue) {*/}
+            {/*                    const isValid = dayjs(value).isBefore(dayjs(endDateValue)) || dayjs(value).isSame(dayjs(endDateValue), 'day');*/}
+            {/*                    return isValid || '시작일시는 종료일시보다 빠르거나 같아야 합니다.';*/}
+            {/*                }*/}
+            {/*                return true;*/}
+            {/*            },*/}
+            {/*        }}*/}
+            {/*    />*/}
+            {/*    ~*/}
+            {/*    <Controller*/}
+            {/*        name={'endDate'}*/}
+            {/*        control={control}*/}
+            {/*        render={*/}
+            {/*            // @ts-ignore*/}
+            {/*            ({ field }) => (*/}
+            {/*                <InputCalendar*/}
+            {/*                    name="endDate"*/}
+            {/*                    width="w-[200px]"*/}
+            {/*                    defaultValue={field.value || ''}*/}
+            {/*                    onChange={(value) => {*/}
+            {/*                        field.onChange(value);*/}
+            {/*                        // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사*/}
+            {/*                        trigger('startDate');*/}
+            {/*                        trigger('endDate');*/}
+            {/*                    }}*/}
+            {/*                />*/}
+            {/*            )*/}
+            {/*        }*/}
+            {/*        rules={{*/}
+            {/*            validate: (value) => {*/}
+            {/*                const startDateValue = getValues('startDate');*/}
+            {/*                if ((!value || !startDateValue) && (value || startDateValue)) {*/}
+            {/*                    return '시작일시와 종료일시를 모두 입력해야 합니다.';*/}
+            {/*                }*/}
+            {/*                if (value && startDateValue) {*/}
+            {/*                    const isValid = dayjs(value).isAfter(dayjs(startDateValue)) || dayjs(value).isSame(dayjs(startDateValue), 'day');*/}
+            {/*                    return isValid || '종료일시는 시작일시보다 빠르거나 같아야 합니다.';*/}
+            {/*                }*/}
+            {/*                return true;*/}
+            {/*            },*/}
+            {/*        }}*/}
+            {/*    />*/}
+            {/*    {errors.startDate?.message && <span className="p-[10px] text-sm text-red-500">{errors.startDate.message}</span>}*/}
+            {/*</div>*/}
             <div className={'flex h-11 flex-[1_0_0] items-center gap-[10px]'}>
                 <h3 className="w-[60px] text-[15px] font-bold">검색어</h3>
                 <Controller

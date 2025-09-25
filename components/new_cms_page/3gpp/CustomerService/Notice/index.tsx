@@ -65,9 +65,9 @@ const CustomerServiceNotice = () => {
             visible: item.secretFlag === 'Y' ? '미노출' : '노출',
             potShowFlag: item.potShowFlag,
             downloadCount: item.downloadCount,
-            publishedDate: item.publishedDate,
+            publishedDate: dayjs(item.publishedDate).format('YYYY-MM-DD'),
             hasFile: item.hasFile,
-            createdDate: item.createdDate,
+            createdDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
         }));
     }, [noticeApiResponse]);
 
@@ -86,7 +86,9 @@ const CustomerServiceNotice = () => {
     const onPageChange = (pageNumber: number) => {
         router.push(`${path}?page=${pageNumber}`);
     };
+
     if (isLoading) return <LoadingDialog isLoading={true} />;
+
     return (
         <>
             <Title>고객센터</Title>
