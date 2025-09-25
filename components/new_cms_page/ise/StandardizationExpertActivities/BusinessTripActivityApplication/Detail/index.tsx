@@ -12,7 +12,7 @@ const mockData = {
         affiliation: '퓨처플랫폼',
     },
     applicationContent: {
-        meetingOrganization: '회의체',
+        meetingOrganization: 'IUT-T SG13',
         meetingName: 'test',
         technologyType: '6대 디지털 혁신 기술분야',
         period: '2024.08.06',
