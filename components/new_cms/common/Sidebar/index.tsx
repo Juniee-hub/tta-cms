@@ -90,6 +90,26 @@ const menuData: MenuItem[] = [
         label: '수임실적',
         href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.PERFORMANCE_RECORDS,
     },
+    {
+        id: '17',
+        label: '멘토링 신청 관리',
+        href: ISE.MENTORING.APPLY,
+    },
+    {
+        id: '18',
+        label: '멘토링 계획 관리',
+        href: ISE.MENTORING.PLAN,
+    },
+    {
+        id: '19',
+        label: '멘토링 회의 현황 관리',
+        href: ISE.MENTORING.MEETING,
+    },
+    {
+        id: '20',
+        label: '결과 관리',
+        href: ISE.MENTORING.RESULT,
+    },
 ];
 
 const Sidebar = () => {

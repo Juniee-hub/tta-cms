@@ -170,6 +170,8 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                 );
             case 'action':
                 return children;
+            case 'custom':
+                return children;
             default:
                 return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
         }

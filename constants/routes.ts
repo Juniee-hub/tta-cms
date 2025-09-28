@@ -235,6 +235,12 @@ export const ISE = {
         ACTIVITY_SUSPENSION: `${BASE_PATH.ISE}/standardization-expert-activities/activity-suspension`,
         PERFORMANCE_RECORDS: `${BASE_PATH.ISE}/standardization-expert-activities/performance-records`,
     },
+    MENTORING: {
+        APPLY: `${BASE_PATH.ISE}/mentoring/apply`,
+        PLAN: `${BASE_PATH.ISE}/mentoring/plan`,
+        MEETING: `${BASE_PATH.ISE}/mentoring/meeting`,
+        RESULT: `${BASE_PATH.ISE}/mentoring/result`,
+    },
 };
 
 export const STC = {
