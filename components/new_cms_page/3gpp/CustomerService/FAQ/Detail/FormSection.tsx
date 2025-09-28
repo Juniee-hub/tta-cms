@@ -1,23 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import RadioBox from '@/components/new_cms/common/RadioBox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import { message, Radio } from 'antd';
+import { usePathname, useRouter } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Controller, useForm } from 'react-hook-form';
+import dayjs from 'dayjs';
+import axios from '@/lib/axios';
 
 interface Props {
     children: React.ReactNode;
     state?: string;
 }
-
-const radioItems = {
-    VISIBLE: {
-        title: '노출 여부',
-        data: ['노출', '미노출'],
-    },
-};
 
 const dropdownItems = {
     TYPE: {
@@ -26,48 +24,229 @@ const dropdownItems = {
     },
 };
 
+const VALIDATION_MESSAGE = {
+    required: '필수값입니다.',
+};
+
+type FormData = {
+    secretFlag: string;
+    potShowFlag: string;
+    faqClass: number;
+    title: string;
+    answer: string;
+    createdDate: string;
+    updatedDate: string;
+};
+
 const FormSection = ({ children, state }: Props) => {
+    const usePath = usePathname();
+    const boardId = usePath.split('/').slice(-1)[0];
     const isUpdate = state === 'update';
-    const [visible, setVisible] = useState<string>('');
+
+    const [messageApi, contextHolder] = message.useMessage();
+    const router = useRouter();
+    const queryClient = useQueryClient();
+    const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+
+    const {
+        handleSubmit,
+        control,
+        formState: { errors },
+        getValues,
+        trigger,
+        reset,
+        setValue,
+    } = useForm<FormData>({
+        defaultValues: {
+            title: '',
+            secretFlag: 'N',
+            potShowFlag: 'Y',
+            answer: '',
+            createdDate: '',
+            updatedDate: '',
+        },
+        mode: 'onChange',
+    });
+
+    //Data Fetch
+    const dataFetchEnable = !!boardId && !isNaN(Number(boardId));
+    const { data: detailApiResponse, isLoading } = useQuery({
+        queryKey: ['faqs', 'detail', boardId],
+        queryFn: async () => {
+            try {
+                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/${boardId}`;
+                const response = await axios.get(apiUrl);
+
+                return response.data;
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
+        },
+        enabled: dataFetchEnable,
+        select: (data) => data.data,
+    });
+
+    useEffect(() => {
+        if (!dataFetchEnable || isLoading) return;
+
+        reset({
+            title: detailApiResponse?.title || '',
+            secretFlag: detailApiResponse?.secretFlag || 'N',
+            potShowFlag: detailApiResponse?.potShowFlag || 'Y',
+            answer: detailApiResponse?.content || '',
+            createdDate: dayjs(detailApiResponse?.createdDate).format('YYYY-MM-DD HH:mm:ss') || '',
+            updatedDate: dayjs(detailApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss') || '',
+        });
+    }, [dataFetchEnable, detailApiResponse, isLoading, reset]);
+
+    // OLD
     const [type, setType] = useState<string>('선택');
 
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
+    const onSubmit = async (data: FormData) => {
+        console.log('onSubmit', data);
+    };
+
+    const handleDelete = async () => {
+        console.log('delete button clicked');
+        if (!boardId) return;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '삭제중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/delete`;
+            console.log('apiUrl: ', apiUrl);
+            await axios.post(apiUrl, {
+                boardId: boardId,
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '삭제가 완료되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['faqs']);
+                    router.back();
+                },
+            });
+        } catch (error) {
+            console.error(error);
+            messageApi.open({
+                type: 'error',
+                content: '삭제 중 오류가 발생했습니다.',
+                key: 'msg',
+            });
+        }
     };
 
     return (
-        <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
-            <FormField label={radioItems.VISIBLE.title}>
-                <RadioBox datas={radioItems.VISIBLE.data} name="visible" checkedValue={visible} onChange={(e) => setVisible(e.target.value)} />
+        <form id={'faq-form'} className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
+            {contextHolder}
+            <FormField label={'노출 여부'} isRequired>
+                <Controller
+                    name={'secretFlag'}
+                    control={control}
+                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    render={({ field }) => (
+                        <div className="flex gap-20 p-[10px]">
+                            <Radio.Group
+                                {...field}
+                                options={[
+                                    { value: 'N', label: '노출' },
+                                    { value: 'Y', label: '미노출' },
+                                ]}
+                            />
+                        </div>
+                    )}
+                />
+                {errors.secretFlag?.message && <span className="p-[10px] text-sm text-red-500">{errors.secretFlag.message}</span>}
             </FormField>
 
-            <FormField label={dropdownItems.TYPE.title}>
+            <FormField label={'포털 노출 여부'} isRequired>
+                <Controller
+                    name={'potShowFlag'}
+                    control={control}
+                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    render={({ field }) => (
+                        <div className="flex gap-20 p-[10px]">
+                            <Radio.Group
+                                {...field}
+                                options={[
+                                    { value: 'Y', label: '노출' },
+                                    { value: 'N', label: '미노출' },
+                                ]}
+                            />
+                        </div>
+                    )}
+                />
+                {errors.potShowFlag?.message && <span className="p-[10px] text-sm text-red-500">{errors.potShowFlag.message}</span>}
+            </FormField>
+
+            <FormField label={'FAQ 유형'} isRequired>
                 <Dropdown label={type} items={dropdownItems.TYPE.data} currentValue={type} onChangeValue={(value) => setType(value)} width="w-[520px]" />
             </FormField>
 
-            <FormField label="질문(제목)">
-                <Input name="title" placeholder="질문 제목을 입력해주세요." />
+            <FormField label="질문(제목)" isRequired>
+                <Controller
+                    name={'title'}
+                    control={control}
+                    rules={{ required: '필수값 입니다.' }}
+                    render={({ field }) => (
+                        <Input
+                            {...field}
+                            className={'w-[520px]'}
+                            placeholder={'제목을 입력해주세요'}
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                />
+                {errors.title?.message && <span className="p-[10px] text-sm text-red-500">{errors.title.message}</span>}
             </FormField>
 
-            <FormField label="내용">
-                <Textarea name="description" placeholder="웹 에디터 영역" className="w-[520px]" />
+            <FormField label="답변">
+                <Controller
+                    render={({ field }) => (
+                        <Textarea
+                            name="answer"
+                            value={field.value}
+                            placeholder="웹 에디터 영역"
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'answer'}
+                    control={control}
+                />
             </FormField>
 
             {isUpdate && (
                 <>
                     <FormField label="등록일">
-                        <Input name="registerDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                        <Controller render={({ field }) => <Input name="createdDate" value={field.value} placeholder="YYYY-MM-DD HH:MM:SS" disabled />} name={'createdDate'} control={control} />
                     </FormField>
 
                     <FormField label="수정일">
-                        <Input name="updatedDate" placeholder="YYYY-MM-DD HH:MM:SS" disabled />
+                        <Controller render={({ field }) => <Input name="updatedDate" value={field.value} placeholder="YYYY-MM-DD HH:MM:SS" disabled />} name={'updatedDate'} control={control} />
                     </FormField>
                 </>
             )}
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                    //@ts-ignore
+                    onDelete: handleDelete,
+                    state: dataFetchEnable ? 'update' : 'create',
+                })
+                : children}
         </form>
     );
 };
