@@ -90,8 +90,8 @@ const FormSection = ({ children, state }: Props) => {
         if (!dataFetchEnable || isLoading) return;
 
         const attachmentFiles: UploadFile[] = [];
-        if (detailApiResponse?.fileList && detailApiResponse?.fileList.length > 0) {
-            detailApiResponse.fileList.forEach((file: any) => {
+        if (detailApiResponse?.files && detailApiResponse?.files.length > 0) {
+            detailApiResponse.files.forEach((file: any) => {
                 const antdFile: UploadFile = {
                     uid: file.fileId.toString(), // 파일 고유 ID (문자열로 변환)
                     name: file.fileNm, // 파일 이름
@@ -111,7 +111,7 @@ const FormSection = ({ children, state }: Props) => {
             content: detailApiResponse?.content || '',
             createdDate: dayjs(detailApiResponse?.createdDate).format('YYYY-MM-DD HH:mm:ss') || '',
             updatedDate: dayjs(detailApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss') || '',
-            attachmentFiles: [],
+            attachmentFiles: attachmentFiles,
             isFileChanged: 'N',
         });
     }, [dataFetchEnable, detailApiResponse, fileBaseUrl, isLoading, reset]);
@@ -121,6 +121,7 @@ const FormSection = ({ children, state }: Props) => {
         const formData = new FormData();
 
         const reqDTO = {
+            boardId: boardId,
             title: data.title,
             secretFlag: data.secretFlag,
             potShowFlag: data.potShowFlag,
@@ -135,14 +136,15 @@ const FormSection = ({ children, state }: Props) => {
         const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         formData.append('reqDTO', reqDTOBlob);
 
-        if (data.attachmentFiles && data.attachmentFiles.length > 0) {
-            data.attachmentFiles?.forEach((file: UploadFile) => {
+        const files = data.attachmentFiles?.filter((file) => file.originFileObj);
+        if (files && files.length > 0) {
+            files?.forEach((file: UploadFile) => {
                 if (file.originFileObj) {
                     formData.append('files', file.originFileObj);
                 }
             });
         } else {
-            formData.append('files', new File([], ''));
+            formData.append('files', new File([], '')); // 아무런 파일을 등록하지 않은 경우
         }
 
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/${boardId !== 'create' ? 'update' : 'create'}`;
@@ -332,7 +334,21 @@ const FormSection = ({ children, state }: Props) => {
             </FormField>
 
             <FormField label="내용">
-                <Textarea name="description" placeholder="웹 에디터 영역" className="w-[520px]" />
+                <Controller
+                    render={({ field }) => (
+                        <Textarea
+                            name="content"
+                            value={field.value}
+                            placeholder="웹 에디터 영역"
+                            className="w-[520px]"
+                            onChange={(e) => {
+                                field.onChange(e.target.value);
+                            }}
+                        />
+                    )}
+                    name={'content'}
+                    control={control}
+                />
             </FormField>
 
             {isUpdate && (
