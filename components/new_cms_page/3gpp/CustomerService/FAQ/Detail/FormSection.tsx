@@ -1,28 +1,21 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import { message, Radio } from 'antd';
+import { message, Radio, Select } from 'antd';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import dayjs from 'dayjs';
 import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
     children: React.ReactNode;
     state?: string;
 }
-
-const dropdownItems = {
-    TYPE: {
-        title: '유형',
-        data: ['기본'],
-    },
-};
 
 const VALIDATION_MESSAGE = {
     required: '필수값입니다.',
@@ -31,7 +24,7 @@ const VALIDATION_MESSAGE = {
 type FormData = {
     secretFlag: string;
     potShowFlag: string;
-    faqClass: number;
+    faqClass: number | null;
     title: string;
     answer: string;
     createdDate: string;
@@ -46,21 +39,19 @@ const FormSection = ({ children, state }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const queryClient = useQueryClient();
-    const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+    // const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
     const {
         handleSubmit,
         control,
         formState: { errors },
-        getValues,
-        trigger,
         reset,
-        setValue,
     } = useForm<FormData>({
         defaultValues: {
             title: '',
             secretFlag: 'N',
             potShowFlag: 'Y',
+            faqClass: null,
             answer: '',
             createdDate: '',
             updatedDate: '',
@@ -69,8 +60,38 @@ const FormSection = ({ children, state }: Props) => {
     });
 
     //Data Fetch
+    // FAQ Class
+    const { data: faqClassApiResponse, isLoading: isFaqClassLoading } = useQuery({
+        queryKey: ['faq-class'],
+        queryFn: async () => {
+            try {
+                const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/faq-class`;
+                const response = await axios.get(apiUrl);
+
+                return response.data;
+            } catch (error) {
+                console.error(error);
+                throw error;
+            }
+        },
+        select: (data) => data.data.faqClassList,
+    });
+    console.log('faqClassApiResponse : ', faqClassApiResponse);
+
+    const faqClassList = useMemo(() => {
+        return [
+            {
+                label: '기본',
+                value: null,
+            },
+            ...(faqClassApiResponse || []).map((item) => ({ label: item.codeNameKr, value: item.codeId })),
+        ];
+    }, [faqClassApiResponse]);
+
+    console.log('faqClassList: ', faqClassList);
+    // Detail
     const dataFetchEnable = !!boardId && !isNaN(Number(boardId));
-    const { data: detailApiResponse, isLoading } = useQuery({
+    const { data: detailApiResponse, isLoading: isDetailLoading } = useQuery({
         queryKey: ['faqs', 'detail', boardId],
         queryFn: async () => {
             try {
@@ -88,7 +109,7 @@ const FormSection = ({ children, state }: Props) => {
     });
 
     useEffect(() => {
-        if (!dataFetchEnable || isLoading) return;
+        if (!dataFetchEnable || isDetailLoading) return;
 
         reset({
             title: detailApiResponse?.title || '',
@@ -98,10 +119,7 @@ const FormSection = ({ children, state }: Props) => {
             createdDate: dayjs(detailApiResponse?.createdDate).format('YYYY-MM-DD HH:mm:ss') || '',
             updatedDate: dayjs(detailApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss') || '',
         });
-    }, [dataFetchEnable, detailApiResponse, isLoading, reset]);
-
-    // OLD
-    const [type, setType] = useState<string>('선택');
+    }, [dataFetchEnable, detailApiResponse, isDetailLoading, reset]);
 
     const onSubmit = async (data: FormData) => {
         console.log('onSubmit', data);
@@ -144,6 +162,7 @@ const FormSection = ({ children, state }: Props) => {
             });
         }
     };
+    if (isFaqClassLoading || isDetailLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <form id={'faq-form'} className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
@@ -189,7 +208,22 @@ const FormSection = ({ children, state }: Props) => {
             </FormField>
 
             <FormField label={'FAQ 유형'} isRequired>
-                <Dropdown label={type} items={dropdownItems.TYPE.data} currentValue={type} onChangeValue={(value) => setType(value)} width="w-[520px]" />
+                <Controller
+                    render={({ field }) => (
+                        <Select
+                            {...field}
+                            className={'h-[44px] w-[200px]'}
+                            placeholder={'선택'}
+                            options={faqClassList}
+                            onChange={(value) => {
+                                field.onChange(value);
+                            }}
+                        />
+                    )}
+                    name={'faqClass'}
+                    control={control}
+                    rules={{ required: VALIDATION_MESSAGE.required }}
+                />
             </FormField>
 
             <FormField label="질문(제목)" isRequired>
@@ -242,10 +276,10 @@ const FormSection = ({ children, state }: Props) => {
             )}
             {children && React.isValidElement(children)
                 ? React.cloneElement(children, {
-                    //@ts-ignore
-                    onDelete: handleDelete,
-                    state: dataFetchEnable ? 'update' : 'create',
-                })
+                      //@ts-ignore
+                      onDelete: handleDelete,
+                      state: dataFetchEnable ? 'update' : 'create',
+                  })
                 : children}
         </form>
     );
