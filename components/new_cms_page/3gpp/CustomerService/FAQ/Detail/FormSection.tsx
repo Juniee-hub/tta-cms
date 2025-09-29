@@ -24,8 +24,9 @@ const VALIDATION_MESSAGE = {
 type FormData = {
     secretFlag: string;
     potShowFlag: string;
-    faqClass: number | null;
+    faqClass: number;
     title: string;
+    answerId: number;
     answer: string;
     createdDate: string;
     updatedDate: string;
@@ -51,7 +52,8 @@ const FormSection = ({ children, state }: Props) => {
             title: '',
             secretFlag: 'N',
             potShowFlag: 'Y',
-            faqClass: null,
+            faqClass: 0,
+            answerId: 0,
             answer: '',
             createdDate: '',
             updatedDate: '',
@@ -82,7 +84,7 @@ const FormSection = ({ children, state }: Props) => {
         return [
             {
                 label: '기본',
-                value: null,
+                value: 0,
             },
             ...(faqClassApiResponse || []).map((item) => ({ label: item.codeNameKr, value: item.codeId })),
         ];
@@ -110,11 +112,13 @@ const FormSection = ({ children, state }: Props) => {
 
     useEffect(() => {
         if (!dataFetchEnable || isDetailLoading) return;
-
+        console.log('detailApiResponse: ', detailApiResponse);
         reset({
             title: detailApiResponse?.title || '',
             secretFlag: detailApiResponse?.secretFlag || 'N',
             potShowFlag: detailApiResponse?.potShowFlag || 'Y',
+            faqClass: detailApiResponse?.faqClass || 0,
+            answerId: detailApiResponse?.answerInfo.answerId || 0,
             answer: detailApiResponse?.content || '',
             createdDate: dayjs(detailApiResponse?.createdDate).format('YYYY-MM-DD HH:mm:ss') || '',
             updatedDate: dayjs(detailApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss') || '',
@@ -123,6 +127,59 @@ const FormSection = ({ children, state }: Props) => {
 
     const onSubmit = async (data: FormData) => {
         console.log('onSubmit', data);
+        const formData = new FormData();
+
+        const reqDTO = {
+            boardId: isUpdate ? boardId : null,
+            title: data.title,
+            secretFlag: data.secretFlag,
+            potShowFlag: data.potShowFlag,
+            faqClass: data.faqClass === 0 ? null : data.faqClass,
+            answerId: data.answerId === 0 ? null : data.answerId,
+            answer: data.answer,
+            isFileChanged: 'N',
+        };
+        console.log('reqDTO: ', reqDTO);
+        const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
+        formData.append('reqDTO', reqDTOBlob);
+        formData.append('files', new File([], '')); // 아무런 파일을 등록하지 않은 경우
+
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/${isUpdate ? 'update-faq' : 'create-faq'}`;
+
+        try {
+            messageApi.open({
+                type: 'loading',
+                content: '처리중입니다.',
+                key: 'msg',
+                duration: 0,
+            });
+
+            await axios.post(apiUrl, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: () => {
+                    //@ts-ignore
+                    queryClient.invalidateQueries(['faqs']);
+                    router.back();
+                },
+            });
+        } catch (e) {
+            console.error(e);
+            messageApi.open({
+                type: 'error',
+                content: '에러. 다시 시도해주세요.',
+                key: 'msg',
+            });
+            throw e;
+        }
     };
 
     const handleDelete = async () => {
@@ -224,6 +281,7 @@ const FormSection = ({ children, state }: Props) => {
                     control={control}
                     rules={{ required: VALIDATION_MESSAGE.required }}
                 />
+                {errors.faqClass?.message && <span className="p-[10px] text-sm text-red-500">{errors.faqClass.message}</span>}
             </FormField>
 
             <FormField label="질문(제목)" isRequired>
