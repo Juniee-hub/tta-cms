@@ -120,7 +120,7 @@ export default function TableSection() {
         },
         {
             title: { width: `w-[210px]`, title: `회의내용` },
-            content: <Textarea className="h-[110px] w-[492px]" />,
+            content: <Textarea className="h-[110px] max-w-[492px]" />,
         },
         {
             title: { width: `w-[210px]`, title: `파일첨부` },

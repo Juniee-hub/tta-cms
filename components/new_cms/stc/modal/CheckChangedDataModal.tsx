@@ -466,7 +466,10 @@ export default function CheckChangedDataModal({ onBack, onClose }: Props) {
                         <p className={cn(styles.text)}>기존정보</p>
                         <div className={cn(styles.table)}>
                             <table className="w-full table-fixed">
-                                <thead className="border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                                <thead
+                                    className="border-t border-[#052561] 
+                                "
+                                >
                                     <tr>
                                         {columns.map((column) => {
                                             return (
@@ -497,7 +500,7 @@ export default function CheckChangedDataModal({ onBack, onClose }: Props) {
                         <p className={cn(styles.text)}>수정정보</p>
                         <div className={cn(styles.table)}>
                             <table className="w-full table-fixed">
-                                <thead className="border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                                <thead className="border-t border-[#052561] ">
                                     <tr>
                                         {columns.map((column) => {
                                             return (

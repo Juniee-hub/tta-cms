@@ -38,7 +38,7 @@ const TITLE = `정보통신단체표준`;
 const StandardsInformationCommunicationOrganizations = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const [searchState, setSearchState] = useState<SearchType>({
+    const initialSearchState = {
         standardSort: `표준`,
         lang: `국문`,
         standardNum: ``,
@@ -63,7 +63,8 @@ const StandardsInformationCommunicationOrganizations = () => {
         informationCommunicationSortTechnologyDomainBigText: ``,
         informationCommunicationSortTechnologyDomainMidCate: ``,
         informationCommunicationSortTechnologyDomainMidText: ``,
-    });
+    };
+    const [searchState, setSearchState] = useState<SearchType>(initialSearchState);
 
     const handleSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
@@ -88,8 +89,12 @@ const StandardsInformationCommunicationOrganizations = () => {
         // TODO: 추후 검색 기능 추가 시 사용
     };
 
+    function handleResetSearchState() {
+        setSearchState(initialSearchState);
+    }
+
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/standardDraftCompletionProcessing?page=${pageNumber}`);
+        router.push(`/stc/standardizationDrive/standardsInformationCommunicationOrganizations?page=${pageNumber}`);
     };
 
     const mockData = [
@@ -185,7 +190,7 @@ const StandardsInformationCommunicationOrganizations = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} onReset={handleResetSearchState} />
             <TableSection
                 mockData={mockDataWithId}
                 ids={ids}

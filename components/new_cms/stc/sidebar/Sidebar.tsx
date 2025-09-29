@@ -158,7 +158,7 @@ const menuData: MenuItem[] = [
                 label: '게시판 등',
                 href: STC.REPORT.BOARD,
                 isLink: false,
-                children: [{ id: '7-6-1', label: '위원회 회의관련 자료\n등록 현황 명단', href: STC.REPORT.CURRENT_DOCS }],
+                children: [{ id: '7-6-1', label: '위원회 회의관련 자료\n등록 현황', href: STC.REPORT.CURRENT_DOCS }],
             },
         ],
     },
@@ -197,6 +197,13 @@ const menuData: MenuItem[] = [
     },
 ];
 
+const trimSlash = (s: string) => s.replace(/\/+$/, '');
+const isSegmentPrefix = (path: string, base: string) => {
+    const p = trimSlash(path);
+    const b = trimSlash(base);
+    return p === b || p.startsWith(b + '/');
+};
+
 const Sidebar = () => {
     const pathname = usePathname();
     const router = useRouter();
@@ -212,23 +219,38 @@ const Sidebar = () => {
     const [openDepth2Id, setOpenDepth2Id] = useState<string | null>(null);
 
     useEffect(() => {
-        const matchedMenu = menuData.find((m) => pathname.startsWith(m.href));
-        if (!matchedMenu) return;
+        const matchedMenu = menuData.find((m) => isSegmentPrefix(pathname, m.href));
+        setOpenId(matchedMenu?.id ?? null);
 
-        const matchedDepth2 = matchedMenu.children?.find((c) => {
-            const isSelf = pathname.startsWith(c.href);
-            const hasChildHit = c.children?.some((cc) => pathname.startsWith(cc.href));
-            return isSelf || hasChildHit;
-        });
-
-        setOpenDepth2Id(matchedDepth2 ? matchedDepth2.id : null);
+        if (matchedMenu?.children?.length) {
+            const matchedDepth2 = matchedMenu.children.find((c) => {
+                if (isSegmentPrefix(pathname, c.href)) return true;
+                return c.children?.some((cc) => isSegmentPrefix(pathname, cc.href));
+            });
+            setOpenDepth2Id(matchedDepth2?.id ?? null);
+        } else {
+            setOpenDepth2Id(null);
+        }
     }, [pathname]);
 
-    const handleToggle = (id: string, hasChildren: boolean) => {
-        if (!hasChildren) return;
-        setOpenId((prev) => (prev === id ? null : id));
+    const handleToggleDepth1 = (menu: MenuItem) => {
+        if (!menu.children?.length && menu.isLink) {
+            router.push(menu.href);
+            return;
+        }
+        setOpenId((prev) => (prev === menu.id ? null : menu.id));
+
+        setOpenDepth2Id(null);
     };
 
+    const handleToggleDepth2 = (item: MenuItem) => {
+        const hasChildren = !!item.children?.length;
+        if (!hasChildren || item.isLink !== false) {
+            router.push(item.href);
+            return;
+        }
+        setOpenDepth2Id((prev) => (prev === item.id ? null : item.id));
+    };
     return (
         <aside className={cn(styles.ctn)}>
             <section className={cn(styles.logoCtn)}>
@@ -237,41 +259,35 @@ const Sidebar = () => {
             </section>
 
             <div className="flex flex-col gap-[14px]">
-                {menuData.map((menu, idx) => {
-                    const isHere = pathname.includes(menu.href);
+                {menuData.map((menu) => {
+                    const isHere = isSegmentPrefix(pathname, menu.href);
                     const isOpen = openId === menu.id;
 
                     return (
-                        <div key={menu.id + idx} className={cn(styles.innerCtn)}>
+                        <div key={menu.id} className={cn(styles.innerCtn)}>
                             <Depth1
                                 href={menu.href}
                                 label={menu.label}
                                 isHere={isHere}
                                 isOpen={isOpen}
+                                isLink={menu.isLink}
                                 onClick={(e) => {
                                     e.preventDefault();
-                                    handleToggle(menu.id, !!menu.children?.length);
-                                    if (menu.isLink === true) {
-                                        router.push(menu.href);
-                                    }
+                                    handleToggleDepth1(menu);
                                 }}
                             />
 
                             {menu.children && isOpen && (
                                 <div className={cn(styles.depth2ctn)}>
-                                    {menu.children.map((item, i) => (
+                                    {menu.children.map((item) => (
                                         <Depth2
-                                            key={item.id + i}
+                                            key={item.id}
                                             href={item.href}
                                             label={item.label}
                                             isLink={item.isLink}
                                             depth3Items={item.children}
                                             isControlledOpen={openDepth2Id === item.id}
-                                            onToggle={() => {
-                                                const hasChildren = !!item.children?.length;
-                                                if (!hasChildren || item.isLink !== false) return;
-                                                setOpenDepth2Id((prev) => (prev === item.id ? null : item.id));
-                                            }}
+                                            onToggle={() => handleToggleDepth2(item)}
                                         />
                                     ))}
                                 </div>

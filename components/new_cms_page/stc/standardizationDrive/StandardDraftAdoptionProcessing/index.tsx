@@ -46,7 +46,7 @@ const StandardDraftAdoptionProcessing = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/dealingTaskAdoption?page=${pageNumber}`);
+        router.push(`/stc/standardizationDrive/standardDraftAdoptionProcessing?page=${pageNumber}`);
     };
 
     const mockData = [

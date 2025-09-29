@@ -34,7 +34,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: P
             <section className={cn(styles.ctn)}>
                 <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
                 <div className="absolute right-0">
-                    <Button variant="navy" width="w-[130px]" onClick={handleMaintenanceTarget}>
+                    <Button variant="navy" width="w-[130px]" onClick={handleMaintenanceTarget} fontWeight="bold">
                         유지보수 대상선정
                     </Button>
                 </div>

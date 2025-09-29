@@ -34,7 +34,7 @@ const Archive = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
+        router.push(`/stc/archive?page=${pageNumber}`);
     };
 
     const mockData = [

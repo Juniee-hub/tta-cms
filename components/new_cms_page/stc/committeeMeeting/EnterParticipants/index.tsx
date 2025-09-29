@@ -35,7 +35,7 @@ const EnterParticipants = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/enterParticipants?page=${pageNumber}`);
+        router.push(`/stc/committeeMeeting/enterParticipants?page=${pageNumber}`);
     };
 
     const mockData = [

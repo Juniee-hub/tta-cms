@@ -854,6 +854,7 @@ export default function StandardStatisticsDetailModal({ searchState, onClose }: 
                 ],
             },
         };
+        const statisticDateRangeSort = searchState.statisticDateRangeSort.split('(')[1].split(')')[0];
 
         const rows = {
             표준다운로드현황: [
@@ -2276,8 +2277,8 @@ export default function StandardStatisticsDetailModal({ searchState, onClose }: 
                 </div>
                 <div className={cn(styles.ctn, styles.contentCtn)}>
                     <div className={cn(styles.borderBottomAll)}>
-                        {columns[searchState.statisticSort][searchState.statisticDateRangeSort] &&
-                            columns[searchState.statisticSort][searchState.statisticDateRangeSort].map((c) => {
+                        {columns[searchState.statisticSort][statisticDateRangeSort] &&
+                            columns[searchState.statisticSort][statisticDateRangeSort].map((c) => {
                                 if (c.children) {
                                     return (
                                         <div className="flex flex-col" key={c.key}>

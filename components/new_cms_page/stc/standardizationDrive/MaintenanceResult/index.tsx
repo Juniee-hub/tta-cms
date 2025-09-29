@@ -62,7 +62,7 @@ const MaintenanceResult = () => {
     }
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/Maintenance?page=${pageNumber}`);
+        router.push(`/stc/standardizationDrive/maintenanceResult?page=${pageNumber}`);
     };
 
     const mockData = [

@@ -48,7 +48,7 @@ const WrittenManageSubmissions = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/deliberationCollectiveStandards?page=${pageNumber}`);
+        router.push(`/stc/iprProcessing/writtenManageSubmissions?page=${pageNumber}`);
     };
 
     const mockData = [

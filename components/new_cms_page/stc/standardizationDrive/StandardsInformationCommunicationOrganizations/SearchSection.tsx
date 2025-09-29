@@ -15,9 +15,10 @@ interface Props {
     searchState: SearchType;
     onSearchChange: (key: keyof SearchType, value: any) => void;
     onSubmit: () => void;
+    onReset: () => void;
 }
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props) => {
     const [isOpen, setIsOpen] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -334,7 +335,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const Buttons = () => {
         return (
             <div className="flex justify-center gap-[12px]">
-                <Button width="w-[86px]" fontWeight="bold" variant="default">
+                <Button width="w-[86px]" fontWeight="bold" variant="default" onClick={onReset}>
                     초기화
                 </Button>
                 <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={onSubmit}>

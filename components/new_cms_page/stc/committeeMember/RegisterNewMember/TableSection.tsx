@@ -11,7 +11,8 @@ import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
 
 export default function TableSection() {
     const DROPDOWN_ITEMS = ['소속업체명'];
-
+    const [name, setName] = useState('홍길동');
+    const [email, setEmail] = useState('email@email.com');
     const [orgName, setOrgName] = useState(``);
 
     function handleDropwdownLabel(label: string, value: string): string {
@@ -34,11 +35,11 @@ export default function TableSection() {
         },
         {
             title: { width: 'w-[210px]', title: `성명`, className: `font-semibold`, isRedSub: true },
-            content: <Input name="성명" className="max-w-[560px]" value="홍길동" />,
+            content: <Input name="성명" className="max-w-[560px]" value={name} onChange={(e) => setName(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `E-mail`, className: `font-semibold`, isRedSub: true },
-            content: <Input name="E-mail" className="max-w-[560px]" value="email@email.com" />,
+            content: <Input name="E-mail" className="max-w-[560px]" value={name} onChange={(e) => setName(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `소속업체명`, className: `font-semibold`, isRedSub: true },

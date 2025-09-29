@@ -74,12 +74,12 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
             if (key === 'input-검토내용(1)(2)') {
                 return (
                     <div className="flex gap-[10px]">
-                        <Input name={key + `-1`} value={data[key][0] || ''} />
-                        <Input name={key + `-2`} value={data[key][1] || ''} />
+                        <Input name={key + `-1`} />
+                        <Input name={key + `-2`} />
                     </div>
                 );
             } else {
-                return <Input name={key} value={data[key] || ''} />;
+                return <Input name={key} />;
             }
         } else {
             switch (key) {
@@ -112,13 +112,13 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     );
                 }
                 case `reason`: {
-                    return <Input name={key + id} value={data[key]} />;
+                    return <Input name={key + id} value={data[key]} onChange={(e) => {}} />;
                 }
                 case `changeDate`: {
                     return (
                         <div className="flex items-center justify-center gap-1.5">
                             <p className="text-center text-[15px] font-normal text-[#1e2124]">{data[key]?.date as string}</p>
-                            <Input name={[key] + id} value={data[key]?.inputValue} className="w-[140px]" />
+                            <Input name={[key] + id} value={data[key]?.inputValue} className="w-[140px]" onChange={(e) => {}} />
                         </div>
                     );
                 }
@@ -282,7 +282,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
 
                     return (
                         <div className={cn(styles.ctn)}>
-                            <Link href={{ pathname: data[key].url }} className={cn(styles.innerCtn, `cursor-default`)}>
+                            <Link href={{ pathname: data[key].url }} className={cn(styles.innerCtn, `cursor-pointer`)}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="18" viewBox="0 0 19 18" fill="none">
                                     <path d="M14.5 8.25H10V3.75H8.5V8.25H4V9.75H8.5V14.25H10V9.75H14.5V8.25Z" className="fill-[#256EF4] " />
                                 </svg>
@@ -435,14 +435,18 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     } else {
                         return <p className=" text-[15px] font-normal  text-[#0b50d0] underline">{data[key]?.data}</p>;
                     }
-
                 case 'linkText':
                     const query = data[key]?.param;
-                    return (
-                        <Link href={{ pathname: data[key]?.link as string, query: query }} className="w-[auto]">
-                            <p className=" text-[15px] font-normal  text-[#1e2124]">{data[key]?.data}</p>
-                        </Link>
-                    );
+                    if (data[key]?.link !== undefined) {
+                        return (
+                            <Link href={{ pathname: data[key]?.link as string, query: query }} className="group w-[auto]">
+                                <p className=" duration-1 text-[15px]  font-normal text-[#1e2124] transition-all group-hover:text-[#0b50d0]">{data[key]?.data}</p>
+                            </Link>
+                        );
+                    } else {
+                        return <p className=" text-[15px] font-normal  text-[#1e2124] underline">{data[key]?.data}</p>;
+                    }
+
                 case 'event':
                     return (
                         <p onClick={data[key]?.onClick} className="cursor-pointer">
@@ -530,9 +534,9 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     return children;
                 case 'clickable':
                     return (
-                        <div className="underline" onClick={data[key]?.onClick}>
+                        <p className="cursor-pointer underline" onClick={data[key]?.onClick}>
                             {data[key].text}
-                        </div>
+                        </p>
                     );
                 case 'clickableBlue':
                     return (

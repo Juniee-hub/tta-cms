@@ -29,7 +29,7 @@ const TITLE = `개인이력관리`;
 const ManagePersonalHistory = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const [searchState, setSearchState] = useState<SearchType>({
+    const initialSearchState = {
         name: ``,
         businessParticipantName: ``,
         orgCodeCate: ``,
@@ -45,7 +45,8 @@ const ManagePersonalHistory = () => {
         email: ``,
         activityPeriodStart: undefined,
         activityPeriodEnd: undefined,
-    });
+    };
+    const [searchState, setSearchState] = useState<SearchType>(initialSearchState);
 
     const handleSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
@@ -53,25 +54,19 @@ const ManagePersonalHistory = () => {
             [key]: value,
         }));
     };
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
+
     const currentPage = Number(searchParams?.get('page')) || 1;
 
-    const handleSelectAll = (ids: string[]) => {
-        setSelectedRows(ids);
-    };
-    const handleUnSelectAll = () => {
-        setSelectedRows([]);
-    };
-    const handleRowSelect = (id: string) => {
-        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
-    };
+    function handleResetSearchState() {
+        setSearchState(initialSearchState);
+    }
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/standardDraftCompletionProcessing?page=${pageNumber}`);
+        router.push(`/stc/managePersonalHistory?page=${pageNumber}`);
     };
 
     const mockData = [
@@ -187,18 +182,9 @@ const ManagePersonalHistory = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} onReset={handleResetSearchState} />
             <TableSection mockData={mockDataWithId} totalCount={10} />
-            <BottomSection
-                currentPage={currentPage}
-                onPageChange={onPageChange}
-                renderCount={10}
-                totalCount={30}
-                selectedRows={selectedRows}
-                ids={ids}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
-            />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );
 };

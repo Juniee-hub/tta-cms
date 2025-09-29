@@ -19,10 +19,18 @@ interface Props {
     label: string;
     href: string;
     isLink?: boolean;
+
     depth3Items?: MenuItem[];
     isControlledOpen?: boolean;
     onToggle?: () => void;
 }
+
+const trimSlash = (s: string) => s.replace(/\/+$/, '');
+const isSegmentPrefix = (path: string, base: string) => {
+    const p = trimSlash(path);
+    const b = trimSlash(base);
+    return p === b || p.startsWith(b + '/');
+};
 
 export default function Depth2({ label, href, isLink, depth3Items, isControlledOpen, onToggle }: Props) {
     const pathname = usePathname();
@@ -30,15 +38,16 @@ export default function Depth2({ label, href, isLink, depth3Items, isControlledO
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 
     useEffect(() => {
-        const here = pathname.startsWith(href);
-        const childMatched = depth3Items?.some((c) => pathname.startsWith(c.href));
-        setIsHere(here || !!childMatched);
+        const here = isSegmentPrefix(pathname, href);
+        const childMatched = depth3Items?.some((c) => isSegmentPrefix(pathname, c.href)) ?? false;
+
+        setIsHere(here || childMatched);
 
         if (typeof isControlledOpen !== 'boolean') {
             if (here || childMatched) setUncontrolledOpen(true);
+            else setUncontrolledOpen(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pathname, href]);
+    }, [pathname, href, depth3Items, isControlledOpen]);
 
     const hasChildren = !!depth3Items?.length;
 

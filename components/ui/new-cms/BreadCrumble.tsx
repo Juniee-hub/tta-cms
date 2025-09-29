@@ -29,6 +29,8 @@ const BreadCrumble = ({ data, domain }: Props) => {
 
             if (key.startsWith('hidden')) continue;
 
+            if (key.startsWith('page')) continue;
+
             if (value == null || value === '') continue;
 
             values.push(value);

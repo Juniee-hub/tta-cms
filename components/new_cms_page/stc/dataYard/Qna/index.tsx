@@ -36,16 +36,13 @@ const Qna = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
+        router.push(`/stc/dataYard/qna?page=${pageNumber}`);
     };
 
     function handleDelete() {
         if (window.confirm('삭제하시겠습니까?')) {
             //TODO: 삭제 이벤트 추가
         }
-    }
-    function handleModify() {
-        router.push('/stc/dataYard/notice/modify');
     }
     function handleRegisterReply() {
         router.push('/stc/dataYard/qna/registerReply');

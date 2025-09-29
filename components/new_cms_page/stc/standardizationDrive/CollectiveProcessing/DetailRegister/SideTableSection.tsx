@@ -1,5 +1,6 @@
 'use client';
 import { cn } from '@/lib/utils';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
 import DataContent from '@/components/new_cms/stc/table/content/DataContent';
@@ -12,6 +13,16 @@ import Button from '@/components/ui/new-cms/Button';
 export default function SideTableSection() {
     const router = useRouter();
     const styles = { ctn: `w-full h-auto self-start bg-white p-5 rounded-[10px] shadow-lg` };
+    const [formData, setFormData] = useState({
+        name: `홍길동`,
+        org: `DM사업부`,
+        email: `email@email.com`,
+        phone: `010-0000-0000`,
+    });
+
+    function handleChangeFormData(key: string, value: string) {
+        setFormData((prev) => ({ ...prev, [key]: value }));
+    }
 
     const TableSection = () => {
         const TABLE_DATA = [
@@ -45,27 +56,27 @@ export default function SideTableSection() {
             },
             {
                 title: { width: 'w-[200px]', title: `성명`, className: `font-semibold` },
-                content: <Input name="성명" value={'홍길동'} />,
+                content: <Input name="성명" value={formData.name} onChange={(e) => handleChangeFormData('name', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `소속`, className: `font-semibold` },
-                content: <Input name="소속" value={'DM사업부'} />,
+                content: <Input name="소속" value={formData.org} onChange={(e) => handleChangeFormData('org', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `이메일`, className: `font-semibold` },
-                content: <Input name="이메일" value={'email@email.com'} />,
+                content: <Input name="이메일" value={formData.email} onChange={(e) => handleChangeFormData('email', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `휴대전화`, className: `font-semibold` },
-                content: <Input name="휴대전화" value={'010-0000-0000'} />,
+                content: <Input name="휴대전화" value={formData.phone} onChange={(e) => handleChangeFormData('phone', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `회사명`, className: `font-semibold` },
-                content: <Input name="회사명" value={''} />,
+                content: <Input name="회사명" />,
             },
             {
                 title: { width: 'w-[200px]', title: `대표자명`, className: `font-semibold` },
-                content: <Input name="대표자명" value={''} />,
+                content: <Input name="대표자명" />,
             },
         ];
 

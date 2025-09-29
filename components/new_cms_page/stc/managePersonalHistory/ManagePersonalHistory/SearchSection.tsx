@@ -13,9 +13,10 @@ interface Props {
     searchState: SearchType;
     onSearchChange: (key: keyof SearchType, value: any) => void;
     onSubmit: () => void;
+    onReset: () => void;
 }
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props) => {
     const ORG_POSITION_DROPDOWN_ITEMS = [`의장`, `부의장`, `간사`];
     const [userClassification, setUserClassification] = useState(`창구담당자`);
     const userClassificationCheckboxData = [`창구담당자`, `내부직원`, `위원`];
@@ -137,7 +138,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         <Input name="phone" value={searchState.phone} onChange={(e) => onSearchChange('phone', e.currentTarget.value)} className="w-[300px]" />
                     </div>
                     <div className={cn(styles.flexRowGap20)}>
-                        <Label text="핸드폰" className="font-bold" width="min-w-[80px]" />
+                        <Label text="이메일" className="font-bold" width="min-w-[65px]" />
                         <Input name="email" value={searchState.email} onChange={(e) => onSearchChange('email', e.currentTarget.value)} className="w-[300px]" />
                     </div>
                 </div>
@@ -160,7 +161,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const Buttons = () => {
         return (
             <div className="flex justify-center gap-[12px]">
-                <Button width="w-[86px]" fontWeight="bold" variant="default">
+                <Button width="w-[86px]" fontWeight="bold" variant="default" onClick={onReset}>
                     초기화
                 </Button>
                 <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={onSubmit}>

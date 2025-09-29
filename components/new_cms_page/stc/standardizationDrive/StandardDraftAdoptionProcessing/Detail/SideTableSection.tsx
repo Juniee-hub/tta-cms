@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils';
 import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
 import DataContent from '@/components/new_cms/stc/table/content/DataContent';
 import { SingleFileInput } from '@/components/new_cms/common/form/FileInput';
+import Input from '@/components/ui/new-cms/Input';
 
 export default function SideTableSection() {
     const styles = { ctn: `w-[508px] h-auto self-start  flex flex-col gap-2.5 bg-white p-5 rounded-[10px] shadow-lg` };
@@ -38,11 +39,7 @@ export default function SideTableSection() {
 
             {
                 title: { width: 'w-[158px]', title: `주요추진내역/결과` },
-                content: (
-                    <>
-                        <DataContent></DataContent>
-                    </>
-                ),
+                content: <Input name="주요추진내역/결과" />,
             },
             {
                 title: { width: 'w-[158px] shrink-0 min-w-[158px]', title: `초안파일` },

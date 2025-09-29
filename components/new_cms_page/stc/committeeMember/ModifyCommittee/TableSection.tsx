@@ -18,13 +18,20 @@ import ManageCommitteeHistoryModal from '@/components/new_cms/stc/modal/ManageCo
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 
 const NormalTable = () => {
+    const [highCode, setHighCode] = useState(`PG000`);
+    const [code, setCode] = useState(`WG0000`);
+    const [committeeName, setCommitteeName] = useState('전달망 트래픽 볼륨 예측');
+    const [committeeNameEng, setCommitteeNameEng] = useState('Transport Network Traffic Volume Predition');
     const [level, setLevel] = useState(`위원회`);
     const TITLE = `일반사항`;
     const styles = { title: `text-[17px] font-medium` };
     const DROPDOWN_ITEMS = [`위원회`, `기술위원회`, `연구반`, '전담팀'];
+    const [committeeFieldKor, setCommitteeFieldKor] = useState(
+        `- AI/ML 혹은 전통적 분석 방법을 사용하여 전달망 트래픽을 예측하기 위한 일련의 국내 표준 제안 및 개발\n- 전달망 트래픽을 예측하기 위한 인터페이스(모델링) 표준화\n- 전달망 트래픽을 예측하기 위한 요구사항, 구조 표준화`
+    );
 
-    const initialRelatedCommitteeName = ['PG000', '', '', '', ''];
-    const [relatedCommitteeName, setRelatedCommitteeName] = useState<string[]>(initialRelatedCommitteeName);
+    const initialRelatedCommitteeName = { '1': `PG000`, '2': ``, '3': ``, '4': ``, '5': `` };
+    const [relatedCommitteeName, setRelatedCommitteeName] = useState(initialRelatedCommitteeName);
     const initialModalState = {
         searchCommitteeName: false,
         searchRelatedCommittee: false,
@@ -35,15 +42,31 @@ const NormalTable = () => {
 
     const initialRepresentatives = { '1': '홍길동', '2': '', '3': '' };
     const [representatives, setRepresentatives] = useState(initialRepresentatives);
-
+    const [allowDate, setAllowDate] = useState('YYYY-MM-DD');
+    const [allowMeetingName, setAllowMeetingName] = useState('TC2 제00차\n정기회의, 과제');
+    const [proposalName, setProposalName] = useState(`홍길동(ETRI)`);
     const [activeRepKey, setActiveRepKey] = useState<string | null>(null);
 
     function handleChangeRepresentatives(key: string, representative: string) {
         setRepresentatives((prev) => ({ ...prev, [key]: representative }));
     }
-    function handleRelatedCommitteeName(names: string[]) {
-        const fixedLengthNames = names.concat(Array(5).fill('')).slice(0, 5);
-        setRelatedCommitteeName(fixedLengthNames);
+    function handleRelatedCommitteeName(key: string, name: string) {
+        setRelatedCommitteeName((prev) => ({ ...prev, [key]: name }));
+    }
+    function handleRelatedCommitteeNames(names: string[]) {
+        setRelatedCommitteeName((prev) => {
+            const updated = { ...prev };
+            let nameIndex = 0;
+
+            for (const key of Object.keys(updated)) {
+                if (updated[key] === '' && nameIndex < names.length) {
+                    updated[key] = names[nameIndex];
+                    nameIndex++;
+                }
+            }
+
+            return updated;
+        });
     }
     function handleDropdownLabel(label: string, value: string) {
         return value === `` ? label : value;
@@ -61,12 +84,12 @@ const NormalTable = () => {
     const TABLE_DATA_TOP = [
         {
             title: { width: 'w-[210px]', title: `상위워원회코드`, className: `font-semibold` },
-            content: <Input name="상위워원회코드" value={'PG000'} />,
+            content: <Input name="상위워원회코드" value={highCode} onChange={(e) => setHighCode(e.currentTarget.value)} />,
         },
         [
             {
                 title: { width: 'w-[210px]', title: `위원회코드`, className: `font-semibold` },
-                content: <Input name="위원회코드" value="WG0000" />,
+                content: <Input name="위원회코드" value={code} onChange={(e) => setCode(e.currentTarget.value)} />,
             },
             {
                 title: {
@@ -80,18 +103,18 @@ const NormalTable = () => {
         ],
         {
             title: { width: 'w-[210px]', title: `위원회명`, className: `font-semibold` },
-            content: <Input name="위원회명" value="전달망 트래픽 볼륨 예측" />,
+            content: <Input name="위원회명" value={committeeName} onChange={(e) => setCommitteeName(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `영문 위원회명`, className: `font-semibold` },
-            content: <Input name="영문 위원회명" value="Transport Network Traffic Volume Predition" />,
+            content: <Input name="영문 위원회명" value={committeeNameEng} onChange={(e) => setCommitteeNameEng(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `관련 위원회명`, className: `font-semibold` },
             content: (
                 <div className="flex items-center gap-[12px]">
-                    {relatedCommitteeName.map((item, idx) => (
-                        <Input key={'관련 위원회명-' + idx} name={'관련 위원회명-' + idx} className="w-[128px]" value={item} />
+                    {Object.entries(relatedCommitteeName).map(([k, v], idx) => (
+                        <Input key={'관련 위원회명-' + idx} name={'관련 위원회명-' + idx} className="w-[128px]" value={v} onChange={(e) => handleRelatedCommitteeName(k, e.currentTarget.value)} />
                     ))}
                     <Button width="w-[86px]" className="h-[44px]" variant="navy" onClick={() => handleModalOpen('searchCommitteeName', true)}>
                         검색
@@ -114,7 +137,7 @@ const NormalTable = () => {
                     <>
                         {Object.entries(representatives).map(([key, value], idx) => (
                             <RowContainer className="flex gap-[12px]" key={'위원회담당자명-' + key} noBorder={idx === 2 && true}>
-                                <Input name={'위원회담당자명-' + key} value={value} className="w-[180px]" />
+                                <Input name={'위원회담당자명-' + key} value={value} className="w-[180px]" onChange={(e) => handleChangeRepresentatives(key, e.currentTarget.value)} />
                                 <Button
                                     width="w-[86px]"
                                     className="h-[44px]"
@@ -142,15 +165,15 @@ const NormalTable = () => {
                     <>
                         <RowContainer className="items-center gap-[12px]">
                             <Label text="신청승인일" className="whitespace-nowrap" />
-                            <Input name="신청승인일" className="w-[201px]" value="YYYY-MM-DD" />
+                            <Input name="신청승인일" className="w-[201px]" value={allowDate} onChange={(e) => setAllowDate(e.currentTarget.value)} />
                         </RowContainer>
                         <RowContainer className="items-center gap-[12px]">
                             <Label text="승인회의명" className="whitespace-nowrap" />
-                            <Textarea name="승인회의명" className="w-[201px]" value={'TC2 제00차\n정기회의, 과제'} height="h-[67px]" />
+                            <Textarea name="승인회의명" className="w-[201px]" value={allowMeetingName} onChange={(e) => setAllowMeetingName(e.currentTarget.value)} />
                         </RowContainer>
                         <RowContainer className="items-center gap-[12px]" noBorder={true}>
                             <Label text="신설제안자" className="whitespace-nowrap" />
-                            <Input name="신설제안자" className="w-[201px]" value="홍길동(ETRI)" />
+                            <Input name="신설제안자" className="w-[201px]" value={proposalName} onChange={(e) => setProposalName(e.currentTarget.value)} />
                         </RowContainer>
                     </>
                 ),
@@ -207,13 +230,7 @@ const NormalTable = () => {
         ],
         {
             title: { width: 'w-[210px]', title: `위원회활동분야(한글)`, className: `font-semibold` },
-            content: (
-                <Textarea
-                    name="위원회활동분야(한글)"
-                    className="h-[100px]"
-                    value={`- AI/ML 혹은 전통적 분석 방법을 사용하여 전달망 트래픽을 예측하기 위한 일련의 국내 표준 제안 및 개발\n- 전달망 트래픽을 예측하기 위한 인터페이스(모델링) 표준화\n- 전달망 트래픽을 예측하기 위한 요구사항, 구조 표준화`}
-                />
-            ),
+            content: <Textarea name="위원회활동분야(한글)" className="h-[100px]" value={committeeFieldKor} onChange={(e) => setCommitteeFieldKor(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `위원회활동분야(영문)`, className: `font-semibold` },
@@ -273,7 +290,7 @@ const NormalTable = () => {
                         handleModalOpen('searchCommitteeName', true);
                     }}
                     onSave={(names: string[]) => {
-                        handleRelatedCommitteeName(names);
+                        handleRelatedCommitteeNames(names);
                         handleModalOpen('searchRelatedCommittee', false);
                     }}
                     onClose={() => {

@@ -6,13 +6,9 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
-    selectedRows: string[];
-    ids: string[];
-    handleSelectAll: (ids: string[]) => void;
-    handleUnSelectAll: () => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, handleSelectAll, handleUnSelectAll, renderCount }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
     const styles = {
         ctn: `relative mt-[34px] flex items-center justify-center self-stretch`,
         innerCtn: `absolute flex gap-[12px]`,

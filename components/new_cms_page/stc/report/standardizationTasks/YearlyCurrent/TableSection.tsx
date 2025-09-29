@@ -45,7 +45,7 @@ const TableSection = ({ mockData }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data, idx) => {
-                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} className="!px-[6px]" />;
+                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} className="!px-[6px] !py-[4px]" />;
                     })}
                 </tbody>
             </table>

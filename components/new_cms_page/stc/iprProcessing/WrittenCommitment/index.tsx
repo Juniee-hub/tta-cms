@@ -46,7 +46,7 @@ const WrittenCommitment = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/deliberationCollectiveStandards?page=${pageNumber}`);
+        router.push(`/stc/iprProcessing/writtenCommitment?page=${pageNumber}`);
     };
 
     const mockData = [

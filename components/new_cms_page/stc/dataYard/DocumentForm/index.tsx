@@ -36,7 +36,7 @@ const DocumentForm = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
+        router.push(`/stc/dataYard/documentForm?page=${pageNumber}`);
     };
 
     function handleDelete() {

@@ -323,6 +323,124 @@ export const stcTree: BreadcrumbNode[] = [
                     { segment: `application`, label: `과제 실적용` },
                 ],
             },
+            {
+                segment: 'committee',
+                label: '위원회',
+                children: [
+                    { segment: `currentParticipation`, label: `위원회별 위원 및 위원회 참여 현황` },
+                    { segment: `currentActivation`, label: `전체 위원회 회의 활동 현황` },
+                    { segment: `tor`, label: `위원회 ToR` },
+                ],
+            },
+            {
+                segment: 'member',
+                label: '위원',
+                children: [
+                    { segment: `committeeMemberList`, label: `위원회별 위원명단` },
+                    { segment: `attendanceList`, label: `위원회 출석 명부` },
+                    { segment: `chairmanList`, label: `위원회 의장단 명단` },
+                    { segment: `secretariatList`, label: `위원회 사무국 명단` },
+                    { segment: `activateMemberList`, label: `활동중인 전체 위원 명단` },
+                    { segment: `includeCommittee`, label: `활동중인 전체 위원 명단(위원회명 포함)` },
+                    { segment: `currentParticipant`, label: `위원회별 참석 현황` },
+                    { segment: `businessMemberList`, label: `사업참가자별 위원 명단` },
+                ],
+            },
+            {
+                segment: 'businessParticipants',
+                label: '사업참가자',
+                children: [
+                    { segment: `list`, label: `사업참가자 명단` },
+                    { segment: `classificationCurrentParticipant`, label: `참가구분별/업체구분별 참가현황` },
+                    { segment: `address`, label: `참가구분별 연락실무자 주소` },
+                    { segment: `company`, label: `회사별 참여위원회` },
+                ],
+            },
+            {
+                segment: 'board',
+                label: '게시판 등',
+                children: [{ segment: `currentDocs`, label: `위원회 회의관련 자료 등록 현황` }],
+            },
         ],
+    },
+    {
+        segment: 'manageContents',
+        label: '컨텐츠 관리',
+        children: [
+            {
+                segment: 'proposalWritingTip',
+                label: '표준 제안 작성요령',
+            },
+            {
+                segment: 'personalInfo',
+                label: '개인정보보 처리방침',
+            },
+        ],
+    },
+    {
+        segment: 'openSourceBoard',
+        label: '오픈소스 게시판',
+        children: [
+            {
+                segment: 'register',
+                label: '등록',
+            },
+            {
+                segment: 'modify',
+                label: '수정',
+            },
+        ],
+    },
+    {
+        segment: 'dataYard',
+        label: '자료마당',
+        children: [
+            {
+                segment: 'notice',
+                label: '공지사항',
+                children: [
+                    {
+                        segment: 'register',
+                        label: '등록',
+                    },
+                    {
+                        segment: 'modify',
+                        label: '수정',
+                    },
+                ],
+            },
+            {
+                segment: 'documentForm',
+                label: '관련문서양식',
+                children: [
+                    {
+                        segment: 'register',
+                        label: '등록',
+                    },
+                    {
+                        segment: 'modify',
+                        label: '수정',
+                    },
+                ],
+            },
+            {
+                segment: 'qna',
+                label: 'Q&A',
+                children: [
+                    {
+                        segment: 'registerReply',
+                        label: '등록',
+                    },
+                    {
+                        segment: 'modifyReply',
+                        label: '수정',
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        segment: 'archive',
+        label: '아카이브',
     },
 ];

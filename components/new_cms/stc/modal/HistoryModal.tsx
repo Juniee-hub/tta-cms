@@ -11,24 +11,24 @@ interface Props {
 export default function HistoryModal({ onClose }: Props) {
     const columns = [
         { key: 'level', label: '이력단계', width: 'w-full', className: `text-center` },
-        { key: 'date', label: '처리일', width: 'w-full', className: `text-center` },
+        { key: 'linkText', label: '처리일', width: 'w-full', className: `text-center` },
         { key: 'content', label: '처리내용', width: 'w-full', className: `text-center` },
     ];
 
     const mockData = [
         {
             level: '신청중',
-            date: 'YYYY-MM-DD',
+            linkText: { data: 'YYYY-MM-DD' },
             content: '신원재',
         },
         {
             level: '보완요청',
-            date: 'YYYY-MM-DD',
+            linkText: { data: 'YYYY-MM-DD' },
             content: '신원재',
         },
         {
             level: '보완요청',
-            date: 'YYYY-MM-DD',
+            linkText: { data: 'YYYY-MM-DD' },
             content: '제안단체명, 제안표준명, 표준구현\n제품서비스, 예상성과, 작성시기',
         },
     ];
@@ -42,7 +42,7 @@ export default function HistoryModal({ onClose }: Props) {
         return (
             <div className="flex flex-col gap-[24px]">
                 <table className="w-full table-fixed">
-                    <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <thead className="h-12 border-t border-[#052561]">
                         <tr>
                             {columns.map((column) => (
                                 <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>

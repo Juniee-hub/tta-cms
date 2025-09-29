@@ -36,7 +36,7 @@ const OpenSourceBoard = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
+        router.push(`/stc/openSourceBoard?page=${pageNumber}`);
     };
 
     function handleDelete() {

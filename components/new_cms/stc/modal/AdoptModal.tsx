@@ -61,7 +61,7 @@ export default function AdoptModal({ onClose }: Props) {
 
         return (
             <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                <thead className="h-12 border-t border-[#052561] ">
                     <tr>
                         {columns.map((column) => {
                             return (
@@ -148,7 +148,7 @@ export default function AdoptModal({ onClose }: Props) {
             <>
                 <SectionTitle>{TITLE}</SectionTitle>
                 <table className="w-full table-fixed">
-                    <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <thead className="h-12 border-t border-[#052561] ">
                         <tr>
                             {columns.map((column) => {
                                 return (

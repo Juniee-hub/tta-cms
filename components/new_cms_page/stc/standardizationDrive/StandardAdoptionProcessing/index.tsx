@@ -46,7 +46,7 @@ const StandardAdoptionProcessing = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/StandardAdoptionProcessing?page=${pageNumber}`);
+        router.push(`/stc/standardizationDrive/standardAdoptionProcessing?page=${pageNumber}`);
     };
 
     const mockData = [
@@ -54,7 +54,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `제정`,
             standardSort: '표준',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -63,7 +63,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `개정`,
             standardSort: '기술보고서',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -72,7 +72,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `폐지`,
             standardSort: '기술규격',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -81,7 +81,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `제정`,
             standardSort: '표준',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -90,7 +90,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `개정`,
             standardSort: '기술보고서',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -99,7 +99,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `폐지`,
             standardSort: '기술규격',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -108,7 +108,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `제정`,
             standardSort: '표준',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -117,7 +117,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `개정`,
             standardSort: '기술보고서',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -126,7 +126,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `폐지`,
             standardSort: '기술규격',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,
@@ -135,7 +135,7 @@ const StandardAdoptionProcessing = () => {
             classificationSort: `제정`,
             standardSort: '표준',
             taskNum: '00000000',
-            linkText: { link: '/stc/standardizationDrive/StandardAdoptionProcessing/detail', data: '제안표준명 00' },
+            linkText: { link: '/stc/standardizationDrive/standardAdoptionProcessing/detail', data: '제안표준명 00' },
             org: `관련 표준화위원회`,
             status: `운영위검토`,
             contact: `홍길동`,

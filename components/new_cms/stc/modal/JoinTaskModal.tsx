@@ -11,6 +11,7 @@ interface Props {
 }
 
 export default function JoinTaskModal({ onClose }: Props) {
+    const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const ListTable = () => {
         const columns = [
             { key: 'checkbox', label: '', width: 'w-[100px]', className: `text-center` },
@@ -33,38 +34,73 @@ export default function JoinTaskModal({ onClose }: Props) {
             },
         ];
 
+        const handleSelectAll = (ids: string[]) => {
+            setSelectedRows(ids);
+        };
+        const handleUnSelectAll = () => {
+            setSelectedRows([]);
+        };
+        const handleRowSelect = (id: string) => {
+            setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
+        };
+
         const mockDataWithId = mockData.map((item, idx) => ({
             ...item,
             id: '0' + idx,
         }));
 
+        const ids = mockDataWithId.map((item) => item.id);
+
         return (
             <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                <thead className="h-12 border-t border-[#052561]">
                     <tr>
                         {columns.map((column) => {
-                            return (
-                                <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
-                                    {column.label}
-                                </TitleTopHeadTableCell>
-                            );
+                            if (column.key === 'checkbox') {
+                                return (
+                                    <TitleTopHeadTableCell
+                                        key={column.key}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                        keyName={column.key}
+                                        width={column.width}
+                                    >
+                                        {column.label}
+                                    </TitleTopHeadTableCell>
+                                );
+                            } else {
+                                return (
+                                    <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                        {column.label}
+                                    </TitleTopHeadTableCell>
+                                );
+                            }
                         })}
                     </tr>
                 </thead>
                 <tbody>
                     {mockDataWithId.map((data, idx) => {
-                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                        return (
+                            <TitleTopTableRowCell
+                                key={data.id + idx}
+                                data={data}
+                                isSelected={selectedRows.includes(String(data.id))}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                columns={columns}
+                            />
+                        );
                     })}
                 </tbody>
             </table>
         );
     };
 
+    const [reason, setReason] = useState('01, 02, 03 파일중 선택된 파일들이 하나로 통합됩니다.\n메인파일(현재파일) 04');
+
     const JoinReason = () => {
         return (
             <div className="flex flex-col gap-[10px]">
                 <p className="text-[17px] font-medium text-[#1e2124]">통합사유</p>
-                <Textarea name="통합사유" height="h-[143px]" value={'01, 02, 03 파일중 선택된 파일들이 하나로 통합됩니다.\n메인파일(현재파일) 04'} />
+                <Textarea name="통합사유" height="h-[143px]" value={reason} onChange={(e) => setReason(e.currentTarget.value)} />
             </div>
         );
     };

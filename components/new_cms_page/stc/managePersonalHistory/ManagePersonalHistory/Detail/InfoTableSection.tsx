@@ -12,6 +12,16 @@ import ManagePersonalHistoryModal from '@/components/new_cms/stc/modal/ManagePer
 
 export default function InfoTableSection() {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [businessParticipants, setBusinessParticipants] = useState('                                                                                          (         )');
+    const [isIn, setIsIn] = useState('없음');
+    const [notMemberCompany, setNotMemberCompany] = useState('데이콤(회사)');
+    const [team, setTeam] = useState('종합연구소위성망관리개발원');
+    const [position, setPosition] = useState('선임연구원');
+    const [career, setCareer] = useState('15');
+    const [professionalField, setProfessionalField] = useState('망관리개발');
+    const [adressCode, setAdressCode] = useState('00000');
+    const [adress, setAdress] = useState('대전시 유성구 가정동 00');
+    const [email, setEmail] = useState('email@email.com');
     const styles = { ctn: `flex flex-col gap-[10px] mt-[20px]`, text: `text-[17px] font-medium  text-[#1e2124]` };
     const user = `사용자ID : kgw0525, PW : DD0000A00AAA000`;
     const totalNum = 8;
@@ -46,15 +56,15 @@ export default function InfoTableSection() {
                     <>
                         <RowContainer className="flex items-center gap-[12px]">
                             <Label text="사업참가자" width="w-[65px] min-w-[65px]" className="whitespace-nowrap" />
-                            <Input name="사업참가자" value="                                                                                          (         )" />
+                            <Input name="사업참가자" value={businessParticipants} onChange={(e) => setBusinessParticipants(e.currentTarget.value)} />
                         </RowContainer>
                         <RowContainer className="flex items-center gap-[12px]">
                             <Label text="참가구분" width="w-[65px] min-w-[65px]" className="whitespace-nowrap" />
-                            <Input name="참가구분" value="없음" />
+                            <Input name="참가구분" value={isIn} onChange={(e) => setIsIn(e.currentTarget.value)} />
                         </RowContainer>
                         <RowContainer className="flex items-center gap-[12px]" noBorder={true}>
                             <Label text="비회원사" width="w-[65px] min-w-[65px]" className="whitespace-nowrap" />
-                            <Input name="비회원사" value="데이콤(회사)" />
+                            <Input name="비회원사" value={notMemberCompany} onChange={(e) => setNotMemberCompany(e.currentTarget.value)} />
                         </RowContainer>
                     </>
                 ),
@@ -63,11 +73,11 @@ export default function InfoTableSection() {
         [
             {
                 title: { width: `w-[210px]`, title: `부서` },
-                content: <Input name="부서" value="종합연구소위성망관리개발원" />,
+                content: <Input name="부서" value={team} onChange={(e) => setTeam(e.currentTarget.value)} />,
             },
             {
                 title: { width: `w-[210px]`, title: `직책` },
-                content: <Input name="직책" value="선임연구원" />,
+                content: <Input name="직책" value={position} onChange={(e) => setPosition(e.currentTarget.value)} />,
             },
         ],
         [
@@ -75,14 +85,14 @@ export default function InfoTableSection() {
                 title: { width: `w-[210px]`, title: `경력` },
                 content: (
                     <div className="flex items-center gap-[5px]">
-                        <Input name="경력" value="15" className="w-[80px]" />
+                        <Input name="경력" value={career} onChange={(e) => setCareer(e.currentTarget.value)} className="w-[80px]" />
                         <Label text="년" />
                     </div>
                 ),
             },
             {
                 title: { width: `w-[210px]`, title: `전문분야` },
-                content: <Input name="전문분야" value="망관리개발" />,
+                content: <Input name="전문분야" value={professionalField} onChange={(e) => setProfessionalField(e.currentTarget.value)} />,
             },
         ],
         {
@@ -91,14 +101,14 @@ export default function InfoTableSection() {
                 <>
                     <RowContainer className="flex items-center gap-[12px]">
                         <Label text="우편번호" width="w-[47px] whitespace-nowrap" />
-                        <Input name="우편번호" value="00000" className="w-[363px]" />
+                        <Input name="우편번호" value={adressCode} onChange={(e) => setAdressCode(e.currentTarget.value)} className="w-[363px]" />
                         <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={handleSearchAddress}>
                             검색
                         </Button>
                     </RowContainer>
                     <RowContainer className="flex items-center gap-[12px]" noBorder={true}>
                         <Label text="주소" width="w-[47px]" />
-                        <Input name="주소" value="대전시 유성구 가정동 00" />
+                        <Input name="주소" value={adress} onChange={(e) => setAdress(e.currentTarget.value)} />
                     </RowContainer>
                 </>
             ),
@@ -121,7 +131,7 @@ export default function InfoTableSection() {
         [
             {
                 title: { width: `w-[210px]`, title: `이메일` },
-                content: <Input name="이메일" value="email@email.com" />,
+                content: <Input name="이메일" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />,
             },
             {
                 title: { width: `w-[210px]`, title: `사용자구분` },

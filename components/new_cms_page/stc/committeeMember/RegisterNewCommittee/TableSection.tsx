@@ -20,8 +20,8 @@ const NormalTable = () => {
     const styles = { title: `text-[17px] font-medium` };
     const DROPDOWN_ITEMS = [`위원회`, `기술위원회`, `연구반`, '전담팀'];
 
-    const initialRelatedCommitteeName = Array(5).fill('');
-    const [relatedCommitteeName, setRelatedCommitteeName] = useState<string[]>(initialRelatedCommitteeName);
+    const initialRelatedCommitteeName = { '1': ``, '2': ``, '3': ``, '4': ``, '5': `` };
+    const [relatedCommitteeName, setRelatedCommitteeName] = useState(initialRelatedCommitteeName);
     const initialModalState = {
         searchCommitteeName: false,
         searchRelatedCommittee: false,
@@ -37,10 +37,25 @@ const NormalTable = () => {
     function handleChangeRepresentatives(key: string, representative: string) {
         setRepresentatives((prev) => ({ ...prev, [key]: representative }));
     }
-    function handleRelatedCommitteeName(names: string[]) {
-        const fixedLengthNames = names.concat(Array(5).fill('')).slice(0, 5);
-        setRelatedCommitteeName(fixedLengthNames);
+    function handleRelatedCommitteeName(key: string, name: string) {
+        setRelatedCommitteeName((prev) => ({ ...prev, [key]: name }));
     }
+    function handleRelatedCommitteeNames(names: string[]) {
+        setRelatedCommitteeName((prev) => {
+            const updated = { ...prev };
+            let nameIndex = 0;
+
+            for (const key of Object.keys(updated)) {
+                if (updated[key] === '' && nameIndex < names.length) {
+                    updated[key] = names[nameIndex];
+                    nameIndex++;
+                }
+            }
+
+            return updated;
+        });
+    }
+
     function handleDropdownLabel(label: string, value: string) {
         return value === `` ? label : value;
     }
@@ -86,10 +101,10 @@ const NormalTable = () => {
             title: { width: 'w-[210px]', title: `관련 위원회명`, className: `font-semibold` },
             content: (
                 <div className="flex items-center gap-[12px]">
-                    {relatedCommitteeName.map((item, idx) => (
-                        <Input key={'관련 위원회명-' + idx} name={'관련 위원회명-' + idx} className="w-[128px]" value={item} />
+                    {Object.entries(relatedCommitteeName).map(([k, v], idx) => (
+                        <Input key={'관련 위원회명-' + idx} name={'관련 위원회명-' + idx} className="w-[128px]" value={v} onChange={(e) => handleRelatedCommitteeName(k, e.currentTarget.value)} />
                     ))}
-                    <Button width="w-[86px]" className="h-[44px]" variant="navy" onClick={() => handleModalOpen('searchCommitteeName', true)}>
+                    <Button width="w-[86px]" className="h-[44px]" fontWeight="bold" variant="navy" onClick={() => handleModalOpen('searchCommitteeName', true)}>
                         검색
                     </Button>
                 </div>
@@ -110,11 +125,12 @@ const NormalTable = () => {
                     <>
                         {Object.entries(representatives).map(([key, value], idx) => (
                             <RowContainer className="flex-col gap-[12px]" key={'위원회담당자명-' + key} noBorder={idx === 2 && true}>
-                                <Input name={'위원회담당자명-' + key} value={value} />
+                                <Input name={'위원회담당자명-' + key} value={value} onChange={(e) => handleChangeRepresentatives(key, e.currentTarget.value)} />
                                 <Button
                                     width="w-[86px]"
                                     className="h-[44px]"
                                     variant="navy"
+                                    fontWeight="bold"
                                     onClick={() => {
                                         setActiveRepKey(key);
                                         handleModalOpen('searchCommitteeRepresentative', true);
@@ -194,7 +210,7 @@ const NormalTable = () => {
                 <SectionTitle
                     className={cn(styles.title)}
                     button={
-                        <Button width="w-[120px]" className="h-[44px]" variant="navy" onClick={handleRegisterNew}>
+                        <Button width="w-[120px]" className="h-[44px]" variant="navy" onClick={handleRegisterNew} fontWeight="bold">
                             입력
                         </Button>
                     }
@@ -219,7 +235,7 @@ const NormalTable = () => {
                         handleModalOpen('searchCommitteeName', true);
                     }}
                     onSave={(names: string[]) => {
-                        handleRelatedCommitteeName(names);
+                        handleRelatedCommitteeNames(names);
                         handleModalOpen('searchRelatedCommittee', false);
                     }}
                     onClose={() => {

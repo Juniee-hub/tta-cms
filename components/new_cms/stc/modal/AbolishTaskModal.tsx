@@ -1,4 +1,4 @@
-import React, { SetStateAction } from 'react';
+import React, { SetStateAction, useState } from 'react';
 import { cn } from '@/lib/utils';
 import Modal from '.';
 
@@ -11,8 +11,9 @@ interface Props {
 }
 
 export default function AbolishTaskModal({ onClose }: Props) {
+    const [reason, setReason] = useState(`폐지 사유 텍스트입니다.`);
     const AbolishReason = () => {
-        return <Textarea name="과제폐지" height="h-[143px]" value={'폐지 사유 텍스트입니다.'} />;
+        return <Textarea name="과제폐지" height="h-[143px]" value={reason} onChange={(e) => setReason(e.currentTarget.value)} />;
     };
 
     const Content = () => {

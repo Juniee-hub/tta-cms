@@ -46,7 +46,7 @@ const NoticeRecognition = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/noticeRecognition?page=${pageNumber}`);
+        router.push(`/stc/iprProcessing/noticeRecognition?page=${pageNumber}`);
     };
 
     const mockData = [

@@ -1,5 +1,8 @@
+'use client';
 import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
 import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import Button from '@/components/ui/new-cms/Button';
+import Image from 'next/image';
 
 interface Props {
     mockData: { [key: string]: any }[];
@@ -21,15 +24,47 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
         { key: 'manageNum', label: '관리번호', width: 'w-[180px]', className: `text-center` },
         { key: 'sfq', label: 'SFQ', width: 'w-full', className: `text-center` },
     ];
+
+    const handleSaveExcel = () => {
+        //TODO:  검색결과 엑셀 다운로드
+    };
+    const handleSaveExcelIncludeTask = () => {
+        //TODO: 검색결과(과제포함) 엑셀 다운로드
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
+                <div className="flex items-center gap-[10px]">
+                    <Button
+                        width="w-[120px]"
+                        fontWeight="bold"
+                        variant="default"
+                        onClick={() => {
+                            handleSaveExcel();
+                        }}
+                    >
+                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        엑셀 저장
+                    </Button>
+                    <Button
+                        width="w-[182px]"
+                        fontWeight="bold"
+                        variant="default"
+                        onClick={() => {
+                            handleSaveExcelIncludeTask();
+                        }}
+                    >
+                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        엑셀 저장(과제포함)
+                    </Button>
+                </div>
             </div>
             <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                <thead className="h-12 border-t border-[#052561] ">
                     <tr>
                         {columns.map((column) => {
                             if (column.key === 'checkbox') {

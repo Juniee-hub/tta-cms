@@ -32,7 +32,7 @@ const MemberApplicationList = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/StandardAdoptionProcessing?page=${pageNumber}`);
+        router.push(`/stc/memberApproval/memberApplicationList?page=${pageNumber}`);
     };
 
     function handleReject() {

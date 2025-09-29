@@ -40,7 +40,7 @@ const RegisterMeetingSchedule = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/registerMeetingSchedule?page=${pageNumber}`);
+        router.push(`/stc/committeeMeeting/registerMeetingSchedule?page=${pageNumber}`);
     };
 
     const mockData = [
