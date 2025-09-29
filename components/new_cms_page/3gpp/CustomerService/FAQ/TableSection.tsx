@@ -7,7 +7,7 @@ const columns = [
     { key: 'title', label: '제목', width: 'w-full' },
     { key: 'visible', label: '노출여부', width: 'w-[140px]' },
     { key: 'viewCount', label: '조회수', width: 'w-[140px]' },
-    { key: 'publishedDate', label: '전시일', width: 'w-[200px]' },
+    // { key: 'publishedDate', label: '전시일', width: 'w-[200px]' },
     { key: 'createdDate', label: '등록일', width: 'w-[260px]' },
 ];
 
@@ -31,18 +31,18 @@ const TableSection = ({ totalCount, listData }: Props) => {
             </div>
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
-                <tr>
-                    {columns.map((column) => (
-                        <TableHeaderCell key={column.key} width={column.width}>
-                            {column.label}
-                        </TableHeaderCell>
-                    ))}
-                </tr>
+                    <tr>
+                        {columns.map((column) => (
+                            <TableHeaderCell key={column.key} width={column.width}>
+                                {column.label}
+                            </TableHeaderCell>
+                        ))}
+                    </tr>
                 </thead>
                 <tbody>
-                {listData?.map((data) => (
-                    <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.boardId}`} />
-                ))}
+                    {listData?.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.boardId}`} />
+                    ))}
                 </tbody>
             </table>
         </section>
