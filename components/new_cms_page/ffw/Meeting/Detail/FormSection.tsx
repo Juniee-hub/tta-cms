@@ -465,7 +465,7 @@ const FormSection = ({ children }: Props) => {
                         return (
                             <div key={f.id} className="flex w-full flex-col gap-3">
                                 <FormSubField hasBorder>
-                                    <Image src="/assets/newIcon/activeForum.svg" alt="active_forum" width={16} height={16} />
+                                    <Image src="/cms/assets/newIcon/activeForum.svg" alt="active_forum" width={16} height={16} />
 
                                     <Controller
                                         name={path}

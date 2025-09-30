@@ -42,7 +42,7 @@ const MailTemplateManagement = () => {
 
     const listData = useMemo(() => {
         if (!rawData) return [];
-        return rawData.templates.map((item: any, index: number) => ({
+        return rawData?.templates?.map((item: any, index: number) => ({
             ...item,
             id: String(item.id).padStart(2, '0'),
             linkText: { data: item.name, link: `${path}/detail/${item.id}` },

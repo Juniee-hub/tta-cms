@@ -24,7 +24,7 @@ const columns = [
     { key: 'id', label: 'No.', width: 'w-[100px]' },
     { key: 'category', label: '카테고리', width: 'w-[260px]' },
     { key: 'content', label: '내용', width: 'w-full' },
-    { key: 'file', label: '첨부파일', width: 'w-[160px]' },
+    // { key: 'file', label: '첨부파일', width: 'w-[160px]' },
     { key: 'color', label: '색상', width: 'w-[100px]' },
     { key: 'active', label: '활성여부', width: 'w-[100px]' },
 ];

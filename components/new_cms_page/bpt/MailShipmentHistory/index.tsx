@@ -42,7 +42,7 @@ const MailShipmentHistory = () => {
 
     const listData = useMemo(() => {
         if (!rawData) return [];
-        return rawData.histories.map((item: any, index: number) => ({
+        return rawData?.histories?.map((item: any, index: number) => ({
             ...item,
             id: String(item.id).padStart(2, '0'),
             title: item.subject,
