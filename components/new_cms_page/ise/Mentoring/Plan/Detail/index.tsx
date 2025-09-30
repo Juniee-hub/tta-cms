@@ -6,7 +6,7 @@ import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import FormLabel from '@/components/new_cms/common/form/FormLabel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import BottomSection from '@/components/new_cms_page/ise/Mentoring/Plan/Detail/BottomSection';
+import BottomSection from './BottomSection';
 
 const mockData = {
     expertInformation: {

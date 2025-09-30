@@ -4,7 +4,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import FormLabel from '@/components/new_cms/common/form/FormLabel';
-import BottomSection from '@/components/new_cms_page/ise/StandardizationExpertActivities/BusinessTripChangeRequest/Detail/BottomSection';
+import BottomSection from './BottomSection';
 
 const mockData = {
     applicant: {
