@@ -8,7 +8,6 @@ import Button from '@/components/ui/new-cms/Button';
 import { MEMBER } from '@/lib/data/ise/dropdown';
 import { useEffect, useState } from 'react';
 import { TapType } from '.';
-import HistoryManagementModalContent from './historyManagementModalContent';
 
 const baseMockData = {
     id: '00',
@@ -160,7 +159,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     })}
                 </tbody>
                 <ModalLayout title="이력관리" isOpen={isHistoryManagementModalOpen} onClose={() => setIsHistoryManagementModalOpen(false)} width="w-[750px]">
-                    <HistoryManagementModalContent />
+                    {/*<HistoryManagementModalContent />*/}
                 </ModalLayout>
             </table>
         </section>

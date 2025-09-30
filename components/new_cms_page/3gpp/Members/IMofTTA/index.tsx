@@ -1,15 +1,15 @@
 'use client';
 
+import LoadingDialog from '@/components/common/form/Loading';
 import Title from '@/components/ui/new-cms/Title';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useRef } from 'react';
 import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
-import { useQuery } from '@tanstack/react-query';
-import LoadingDialog from '@/components/common/form/Loading';
-import dayjs from 'dayjs';
-import axios from '@/lib/axios';
 
 export interface SearchType {
     searchValue: string;
@@ -26,7 +26,6 @@ const IMofTTA = () => {
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
-    console.log('currentPage : ', currentPage);
 
     const pageSize = 10;
     const blockSize = 10;

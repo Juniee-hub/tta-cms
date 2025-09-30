@@ -7,7 +7,6 @@ import { useState } from 'react';
 import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
-import TabSection from './TabSection';
 
 export interface SearchType {
     searchValue: string;
@@ -50,9 +49,9 @@ const AdminManagement = () => {
         <>
             <Title>전문가 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
+            {/*<TabSection currentTap={currentTap} onTapChange={setCurrentTap} />*/}
             <TableSection totalCount={10} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} currentTap={currentTap} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} selectedRows={selectedRows} setSelectedRows={setSelectedRows} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );
 };
