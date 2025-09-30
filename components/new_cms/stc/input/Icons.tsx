@@ -1,8 +1,8 @@
-interface IconProps {
+interface IconType {
     className?: string;
 }
 
-export function Calendar({ className = '' }: IconProps) {
+export function Calendar({ className = '' }: IconType) {
     return (
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path
@@ -15,7 +15,7 @@ export function Calendar({ className = '' }: IconProps) {
     );
 }
 
-export function ChevronLeft({ className = '' }: IconProps) {
+export function ChevronLeft({ className = '' }: IconType) {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -34,7 +34,7 @@ export function ChevronLeft({ className = '' }: IconProps) {
     );
 }
 
-export function ChevronRight({ className = '' }: IconProps) {
+export function ChevronRight({ className = '' }: IconType) {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"

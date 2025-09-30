@@ -1,10 +1,7 @@
 'use client';
-
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import GrayLabelContent from '@/components/new_cms/stc/table/content/GrayLabelContent';
+import Link from 'next/link';
+import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 
 export default function MainTableSection() {
     const TableTop = () => {
@@ -43,11 +40,15 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `표준번호/표준화과제번호`, className: `font-semibold` },
-                    content: <DataContent>HEVC/H.265 코덱 기반 영상 관심 영역 암·복호화 방법</DataContent>,
+                    content: (
+                        <Link href={'/stc/iprProcessing/noticeRecognition/draftDetail'} className="transition duration-75 hover:text-[#4361EE]">
+                            0000-A0000
+                        </Link>
+                    ),
                 },
                 {
                     title: { width: 'w-[210px]', title: `표준화과제등의 제목`, className: `font-semibold` },
-                    content: <DataContent>0000-A0000</DataContent>,
+                    content: <DataContent>HEVC/H.265 코덱 기반 영상 관심 영역 암·복호화 방법</DataContent>,
                 },
             ],
         ];

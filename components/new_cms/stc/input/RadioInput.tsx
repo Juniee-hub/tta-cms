@@ -4,13 +4,13 @@ import { cn } from '@/lib/utils';
 import type React from 'react';
 import { useState } from 'react';
 
-type RadioOption = {
+type RadioOptionType = {
     value: string;
     label: string;
 };
 
 type Props = {
-    options: RadioOption[];
+    options: RadioOptionType[];
     defaultValue?: string;
     name: string;
     onChange?: (value: string) => void;
@@ -18,7 +18,7 @@ type Props = {
     optionClassName?: string;
 };
 
-export const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onChange, className = '', optionClassName }) => {
+const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onChange, className = '', optionClassName }) => {
     const [selectedValue, setSelectedValue] = useState<string>(defaultValue || '');
 
     const handleChange = (value: string) => {
@@ -118,3 +118,4 @@ export const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onCha
         </div>
     );
 };
+export default RadioInput;

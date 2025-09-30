@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 

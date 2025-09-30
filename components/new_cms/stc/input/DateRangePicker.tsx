@@ -22,7 +22,6 @@ export default function DateRangePicker({ className, datePickerClassName }: Prop
         setStartDate(date);
         setIsStartOpen(false);
 
-        // If end date is before start date, reset end date
         if (endDate && date && endDate < date) {
             setEndDate(undefined);
         }
@@ -32,7 +31,6 @@ export default function DateRangePicker({ className, datePickerClassName }: Prop
         setEndDate(date);
         setIsEndOpen(false);
 
-        // If start date is after end date, reset start date
         if (startDate && date && startDate > date) {
             setStartDate(undefined);
         }

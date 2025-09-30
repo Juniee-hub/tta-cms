@@ -18,7 +18,7 @@ const Archive = () => {
         searchValue: ``,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -58,7 +58,7 @@ const Archive = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection mockData={mockDataWithId} totalCount={mockDataWithId.length} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>

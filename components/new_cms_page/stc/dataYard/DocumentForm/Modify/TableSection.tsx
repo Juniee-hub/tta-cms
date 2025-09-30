@@ -1,8 +1,6 @@
 'use client';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
+import { RadioInput, SingleFileInput } from '@/components/new_cms/stc/input';
 import { InputWithCounter } from '@/components/ui/new-cms/Input';
 
 export default function TableSection() {
@@ -60,7 +58,7 @@ export default function TableSection() {
             ),
         },
         {
-            title: { width: 'w-[210px]', title: `오픈소스 원본파일`, className: `font-semibold` },
+            title: { width: 'w-[210px]', title: `첨부파일`, className: `font-semibold` },
             content: <SingleFileInput height="h-[44px]" />,
         },
     ];

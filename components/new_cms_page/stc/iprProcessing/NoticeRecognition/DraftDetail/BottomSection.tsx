@@ -2,30 +2,38 @@
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
+import { BottomContainer } from '@/components/new_cms/stc/container';
 
 export default function BottomSection() {
     const router = useRouter();
-
-    const styles = { ctn: `flex justify-between items-center`, innerCtn: `flex items-center gap-3` };
-    function handleMoveList() {
+    function onClickListButton() {
         router.push('/stc/iprProcessing/noticeRecognition');
     }
-    function handleMoveBack() {
+    function onClickBackButton() {
         router.back();
     }
 
     return (
         <>
-            <div className={cn(styles.ctn)}>
-                <div className={cn(styles.innerCtn)}>
-                    <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={handleMoveList}>
-                        목록
-                    </Button>
-                    <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={handleMoveBack}>
-                        뒤로가기
-                    </Button>
-                </div>
-            </div>
+            <BottomContainer
+                variant="buttons"
+                buttons={{
+                    justify: `between`,
+                    mt: `mt-0`,
+                    left: (
+                        <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClickListButton}>
+                            목록
+                        </Button>
+                    ),
+                    right: (
+                        <>
+                            <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClickBackButton}>
+                                뒤로가기
+                            </Button>
+                        </>
+                    ),
+                }}
+            />
         </>
     );
 }

@@ -20,7 +20,7 @@ const AcceptanceAssignmentProposals = () => {
         searchValue: ``,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -31,13 +31,13 @@ const AcceptanceAssignmentProposals = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    const handleSelectAll = (ids: string[]) => {
+    const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
-    const handleUnSelectAll = () => {
+    const onClickUnSelectAllButton = () => {
         setSelectedRows([]);
     };
-    const handleRowSelect = (id: string) => {
+    const onClickRowSelectButton = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
@@ -153,14 +153,14 @@ const AcceptanceAssignmentProposals = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection
                 mockData={mockDataWithId}
                 ids={ids}
                 selectedRows={selectedRows}
-                handleRowSelect={handleRowSelect}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
+                onClickRowSelectButton={onClickRowSelectButton}
+                onClickSelectAllButton={onClickSelectAllButton}
+                onClickUnSelectAllButton={onClickUnSelectAllButton}
                 totalCount={10}
             />
             <BottomSection
@@ -170,8 +170,8 @@ const AcceptanceAssignmentProposals = () => {
                 totalCount={30}
                 selectedRows={selectedRows}
                 ids={ids}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
+                onClickSelectAllButton={onClickSelectAllButton}
+                onClickUnSelectAllButton={onClickUnSelectAllButton}
             />
         </>
     );

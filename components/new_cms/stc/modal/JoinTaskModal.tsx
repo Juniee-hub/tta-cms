@@ -1,9 +1,8 @@
 import React, { SetStateAction, useState } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '../table';
 import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
@@ -34,19 +33,19 @@ export default function JoinTaskModal({ onClose }: Props) {
             },
         ];
 
-        const handleSelectAll = (ids: string[]) => {
+        const onClickSelectAllButton = (ids: string[]) => {
             setSelectedRows(ids);
         };
-        const handleUnSelectAll = () => {
+        const onClickUnSelectAllButton = () => {
             setSelectedRows([]);
         };
-        const handleRowSelect = (id: string) => {
+        const onClickRowSelectButton = (id: string) => {
             setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
         };
 
         const mockDataWithId = mockData.map((item, idx) => ({
             ...item,
-            id: '0' + idx,
+            id: '0' + (idx + 1),
         }));
 
         const ids = mockDataWithId.map((item) => item.id);
@@ -60,7 +59,7 @@ export default function JoinTaskModal({ onClose }: Props) {
                                 return (
                                     <TitleTopHeadTableCell
                                         key={column.key}
-                                        checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, onClickSelectAllButton: onClickSelectAllButton, onClickUnSelectAllButton: onClickUnSelectAllButton }}
                                         keyName={column.key}
                                         width={column.width}
                                     >
@@ -84,7 +83,7 @@ export default function JoinTaskModal({ onClose }: Props) {
                                 key={data.id + idx}
                                 data={data}
                                 isSelected={selectedRows.includes(String(data.id))}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
                             />
                         );
@@ -117,7 +116,7 @@ export default function JoinTaskModal({ onClose }: Props) {
         );
     };
 
-    const handleSave = () => {
+    const onClickSaveButton = () => {
         if (window.confirm('통합하시겠습니까?')) {
             //TODO:  력된 데이터 저장 및 상태값 과제 통합 변경, (해당 팝업에서 선택된 표준화 과제 데이터는 과제 폐지 상태값 변경)
         }
@@ -136,7 +135,7 @@ export default function JoinTaskModal({ onClose }: Props) {
                 >
                     닫기
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     통합
                 </Button>
             </>

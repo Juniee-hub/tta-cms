@@ -8,32 +8,32 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 
 const SearchBox = () => {
     const styles = { ctn: `flex items-center gap-2.5 self-stretch bg-[#ecf2fe] px-[34px] py-4` };
-    function handleSubmitSearch() {
+    function onClickSubmitButton() {
         //TODO: 검색 이벤트 추가
     }
     return (
         <div className={cn(styles.ctn)}>
             <Input placeholder="검색어를 입력해주세요." name="검색어" className="h-[44px] w-[340px]" />
-            <Button variant="navy" width="w-[80px]" className="h-[44px]" onClick={handleSubmitSearch}>
+            <Button variant="navy" width="w-[80px]" className="h-[44px]" onClick={onClickSubmitButton}>
                 검색
             </Button>
         </div>
     );
 };
 
-export interface AccordionNode {
+export interface AccordionNodeType {
     label: string;
     variant?: string;
     isOpen?: boolean;
-    children?: AccordionNode[];
+    children?: AccordionNodeType[];
 }
 
-interface AccordionItemProps {
+interface AccordionItemType {
     depth: number;
     label: string;
     isOpen: boolean;
     variant?: string;
-    children?: AccordionItemProps[];
+    children?: AccordionItemType[];
     onClick?: () => void;
 }
 
@@ -50,7 +50,7 @@ function getIconPath(isOpen: boolean, variant: string = 'outer') {
     return isOpen ? '/assets/icon/stc/FOLDEROUTEROPEN.svg' : '/assets/icon/stc/FOLDEROUTERCLOSED.svg';
 }
 
-function AccordionRow({ node, path, openKeys, onToggle }: { node: AccordionNode; path: number[]; openKeys: Set<string>; onToggle: (path: number[], hasChildren: boolean) => void }) {
+function AccordionRow({ node, path, openKeys, onToggle }: { node: AccordionNodeType; path: number[]; openKeys: Set<string>; onToggle: (path: number[], hasChildren: boolean) => void }) {
     const key = makePathKey(path);
     const depth = path.length - 1;
     const isOpen = openKeys.has(key);
@@ -96,7 +96,7 @@ function AccordionRow({ node, path, openKeys, onToggle }: { node: AccordionNode;
 }
 
 const Accordion = () => {
-    const DATA: AccordionItemProps[] = [
+    const DATA: AccordionItemType[] = [
         {
             depth: 0,
             label: `위원회 조직`,
@@ -188,7 +188,7 @@ const Accordion = () => {
 
     const initialOpenSet = useMemo(() => {
         const set = new Set<string>();
-        const dfs = (nodes: AccordionNode[], path: number[]) => {
+        const dfs = (nodes: AccordionNodeType[], path: number[]) => {
             nodes.forEach((n, i) => {
                 const next = [...path, i];
                 if (n.isOpen) set.add(makePathKey(next));

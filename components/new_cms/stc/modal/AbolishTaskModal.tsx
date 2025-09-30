@@ -1,9 +1,7 @@
 import React, { SetStateAction, useState } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
-
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-
 import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
@@ -27,7 +25,7 @@ export default function AbolishTaskModal({ onClose }: Props) {
         );
     };
 
-    const handleSave = () => {
+    const onClickSaveButton = () => {
         if (window.confirm('저장하시겠습니까?')) {
             //TODO:  입력된 데이터 저장 및 상태값 과제 폐지(종료) 변경 기능
         }
@@ -46,7 +44,7 @@ export default function AbolishTaskModal({ onClose }: Props) {
                 >
                     닫기
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     저장
                 </Button>
             </>

@@ -1,5 +1,5 @@
 'use client';
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import EditorArea from '@/components/new_cms/stc/feature/EditorArea';
 import Title from '@/components/ui/new-cms/Title';
 import TableSection from './TableSection';

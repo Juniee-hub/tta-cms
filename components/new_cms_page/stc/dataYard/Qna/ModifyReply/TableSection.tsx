@@ -1,7 +1,6 @@
 'use client';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
 import DextEditor from '@/components/new_cms/common/editor/DextEditor';
 
 export default function TableSection() {

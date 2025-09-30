@@ -1,8 +1,7 @@
 import React, { SetStateAction } from 'react';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
@@ -35,7 +34,7 @@ export default function HistoryModal({ onClose }: Props) {
 
     const mockDataWithId = mockData.map((item, idx) => ({
         ...item,
-        id: '0' + idx,
+        id: '0' + (idx + 1),
     }));
 
     const Content = () => {

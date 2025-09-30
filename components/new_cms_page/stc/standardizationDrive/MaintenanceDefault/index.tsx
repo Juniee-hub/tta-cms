@@ -28,7 +28,7 @@ const MaintenanceDefault = () => {
         size: `100`,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -40,20 +40,20 @@ const MaintenanceDefault = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    const handleSelectAll = (ids: string[]) => {
+    const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
-    const handleUnSelectAll = () => {
+    const onClickUnSelectAllButton = () => {
         setSelectedRows([]);
     };
-    const handleRowSelect = (id: string) => {
+    const onClickRowSelectButton = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
     };
-    function handleReset() {
+    function onClickResetButton() {
         setSearchState({
             standardClassification: `일반표준`,
             yearCate: `선택`,
@@ -171,26 +171,17 @@ const MaintenanceDefault = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection totalNum={totalNum} searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} onReset={handleReset} />
+            <SearchSection totalNum={totalNum} searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} onReset={onClickResetButton} />
             <TableSection
                 mockData={mockDataWithId}
                 ids={ids}
                 selectedRows={selectedRows}
-                handleRowSelect={handleRowSelect}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
+                onClickRowSelectButton={onClickRowSelectButton}
+                onClickSelectAllButton={onClickSelectAllButton}
+                onClickUnSelectAllButton={onClickUnSelectAllButton}
                 totalCount={totalNum}
             />
-            <BottomSection
-                currentPage={currentPage}
-                onPageChange={onPageChange}
-                renderCount={10}
-                totalCount={totalNum}
-                selectedRows={selectedRows}
-                ids={ids}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
-            />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={totalNum} />
         </>
     );
 };

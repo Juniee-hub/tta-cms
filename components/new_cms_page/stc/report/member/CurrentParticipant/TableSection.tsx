@@ -1,7 +1,6 @@
 import { useId } from 'react';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 
 const TableSection = () => {
     const id = useId();

@@ -49,8 +49,8 @@ interface Props {
     checkBox?: {
         ids: string[];
         selectedRows: string[];
-        handleSelectAll: (id: string[]) => void;
-        handleUnSelectAll: () => void;
+        onClickSelectAllButton: (id: string[]) => void;
+        onClickUnSelectAllButton: () => void;
     };
 }
 
@@ -74,9 +74,9 @@ const TitleTopHeadTableCell = ({ children, width, imageIcon, textClassName, inne
     const handleAll = () => {
         if (checkBox) {
             if (checkBox?.selectedRows.length === 0) {
-                checkBox.handleSelectAll(checkBox.ids);
+                checkBox.onClickSelectAllButton(checkBox.ids);
             } else {
-                checkBox.handleUnSelectAll();
+                checkBox.onClickUnSelectAllButton();
             }
         }
     };

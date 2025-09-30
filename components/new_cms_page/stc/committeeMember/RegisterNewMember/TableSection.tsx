@@ -1,21 +1,19 @@
 'use client';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import Input from '@/components/ui/new-cms/Input';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import Button from '@/components/ui/new-cms/Button';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+
 import { useState } from 'react';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
+import Input from '@/components/ui/new-cms/Input';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import Button from '@/components/ui/new-cms/Button';
+import { RadioInput, SingleFileInput } from '@/components/new_cms/stc/input';
+import { RowContainer, TitleLeftTable } from '@/components/new_cms/stc/table';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 
 export default function TableSection() {
     const DROPDOWN_ITEMS = ['소속업체명'];
     const [name, setName] = useState('홍길동');
-    const [email, setEmail] = useState('email@email.com');
     const [orgName, setOrgName] = useState(``);
 
-    function handleDropwdownLabel(label: string, value: string): string {
+    function onChangeDropdownLabel(label: string, value: string): string {
         return value === `` ? label : value;
     }
     const table_data = [
@@ -49,7 +47,7 @@ export default function TableSection() {
                         <Dropdown
                             className="w-[464px max-w-[464px]"
                             items={DROPDOWN_ITEMS}
-                            label={handleDropwdownLabel('선택', orgName)}
+                            label={onChangeDropdownLabel('선택', orgName)}
                             currentValue={orgName}
                             onChangeValue={(value) => setOrgName(value)}
                         />

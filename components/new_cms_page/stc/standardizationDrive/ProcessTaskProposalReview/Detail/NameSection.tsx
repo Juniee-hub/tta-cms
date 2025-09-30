@@ -1,7 +1,4 @@
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import ContentContainer from '@/components/new_cms/stc/table/content/ContentContainer';
-import BlueLabelContent from '@/components/new_cms/stc/table/content/BlueLabelContent';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
+import { TitleLeftTable, ContentContainer, BlueLabelContent, DataContent } from '@/components/new_cms/stc/table';
 
 export default function NameSection() {
     const TABLE_DATA = [

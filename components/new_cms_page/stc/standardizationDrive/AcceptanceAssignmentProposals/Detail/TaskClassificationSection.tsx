@@ -1,10 +1,7 @@
 'use client';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
 import InfoLabel from '@/components/new_cms/stc/feature/InfoLabel';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import GrayLabelContent from '@/components/new_cms/stc/table/content/GrayLabelContent';
 import FileDownload from '@/components/new_cms/common/form/FileDownload';
 const TITLE = `과제구분`;
 

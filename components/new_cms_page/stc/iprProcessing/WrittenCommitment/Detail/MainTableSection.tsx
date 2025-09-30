@@ -1,10 +1,7 @@
 'use client';
 
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import GrayLabelContent from '@/components/new_cms/stc/table/content/GrayLabelContent';
+import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 
 export default function MainTableSection() {
     const TableTop = () => {

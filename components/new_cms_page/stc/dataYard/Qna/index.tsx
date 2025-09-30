@@ -20,7 +20,7 @@ const Qna = () => {
         searchValue: ``,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -39,15 +39,15 @@ const Qna = () => {
         router.push(`/stc/dataYard/qna?page=${pageNumber}`);
     };
 
-    function handleDelete() {
+    function onClickDeleteButton() {
         if (window.confirm('삭제하시겠습니까?')) {
             //TODO: 삭제 이벤트 추가
         }
     }
-    function handleRegisterReply() {
+    function onClickRegisterReplyButton() {
         router.push('/stc/dataYard/qna/registerReply');
     }
-    function handleModifyReply() {
+    function onClickModifyReplyButton() {
         router.push('/stc/dataYard/qna/modifyReply');
     }
 
@@ -61,10 +61,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: true,
-                    onClickReplyButton: handleModifyReply,
+                    onClickReplyButton: onClickModifyReplyButton,
                 },
             },
         },
@@ -77,10 +77,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `N`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: false,
-                    onClickReplyButton: handleRegisterReply,
+                    onClickReplyButton: onClickRegisterReplyButton,
                 },
             },
         },
@@ -93,10 +93,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: true,
-                    onClickReplyButton: handleModifyReply,
+                    onClickReplyButton: onClickModifyReplyButton,
                 },
             },
         },
@@ -109,10 +109,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: false,
-                    onClickReplyButton: handleRegisterReply,
+                    onClickReplyButton: onClickRegisterReplyButton,
                 },
             },
         },
@@ -125,10 +125,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: true,
-                    onClickReplyButton: handleModifyReply,
+                    onClickReplyButton: onClickModifyReplyButton,
                 },
             },
         },
@@ -141,10 +141,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: false,
-                    onClickReplyButton: handleRegisterReply,
+                    onClickReplyButton: onClickRegisterReplyButton,
                 },
             },
         },
@@ -157,10 +157,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: true,
-                    onClickReplyButton: handleModifyReply,
+                    onClickReplyButton: onClickModifyReplyButton,
                 },
             },
         },
@@ -173,10 +173,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: false,
-                    onClickReplyButton: handleRegisterReply,
+                    onClickReplyButton: onClickRegisterReplyButton,
                 },
             },
         },
@@ -189,10 +189,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: true,
-                    onClickReplyButton: handleModifyReply,
+                    onClickReplyButton: onClickModifyReplyButton,
                 },
             },
         },
@@ -205,10 +205,10 @@ const Qna = () => {
             '다운로드 수': `0,000`,
             표출여부: `Y`,
             manageReply: {
-                onClickDeleteButton: handleDelete,
+                onClickDeleteButton: onClickDeleteButton,
                 reply: {
                     isReplied: false,
-                    onClickReplyButton: handleRegisterReply,
+                    onClickReplyButton: onClickRegisterReplyButton,
                 },
             },
         },
@@ -222,7 +222,7 @@ const Qna = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection mockData={mockDataWithId} totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>

@@ -1,6 +1,6 @@
 'use client';
 import Title from '@/components/ui/new-cms/Title';
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import TableSection from './TableSection';
 
 export default function ManageCommitteeHistoryList() {

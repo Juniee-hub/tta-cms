@@ -1,18 +1,19 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import React from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Depth3 from './Depth3';
+import { sectionBase3 } from './sidebardUtils';
 
-interface MenuItem {
+interface MenuItemType {
     id: string;
     label: string;
     href: string;
     isLink?: boolean;
-    children?: MenuItem[];
+    children?: MenuItemType[];
 }
 
 interface Props {
@@ -20,17 +21,10 @@ interface Props {
     href: string;
     isLink?: boolean;
 
-    depth3Items?: MenuItem[];
+    depth3Items?: MenuItemType[];
     isControlledOpen?: boolean;
     onToggle?: () => void;
 }
-
-const trimSlash = (s: string) => s.replace(/\/+$/, '');
-const isSegmentPrefix = (path: string, base: string) => {
-    const p = trimSlash(path);
-    const b = trimSlash(base);
-    return p === b || p.startsWith(b + '/');
-};
 
 export default function Depth2({ label, href, isLink, depth3Items, isControlledOpen, onToggle }: Props) {
     const pathname = usePathname();
@@ -38,14 +32,12 @@ export default function Depth2({ label, href, isLink, depth3Items, isControlledO
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 
     useEffect(() => {
-        const here = isSegmentPrefix(pathname, href);
-        const childMatched = depth3Items?.some((c) => isSegmentPrefix(pathname, c.href)) ?? false;
+        const here = sectionBase3(pathname) === sectionBase3(href);
+        const childMatched = depth3Items?.some((c) => sectionBase3(pathname) === sectionBase3(c.href)) ?? false;
 
-        setIsHere(here || childMatched);
-
+        setIsHere(here);
         if (typeof isControlledOpen !== 'boolean') {
-            if (here || childMatched) setUncontrolledOpen(true);
-            else setUncontrolledOpen(false);
+            setUncontrolledOpen(here || childMatched);
         }
     }, [pathname, href, depth3Items, isControlledOpen]);
 
@@ -88,18 +80,12 @@ export default function Depth2({ label, href, isLink, depth3Items, isControlledO
                         <span className={cn(styles.bar.default, isHere && styles.bar.selected)} />
                         <span className={cn(styles.text.default, isHere && styles.text.selected)}>{label}</span>
                     </div>
-                    <Image
-                        src="/assets/icon/stc/CHEVRIGHT.svg"
-                        width={8}
-                        height={8}
-                        alt="toggle"
-                        className={cn(styles.chevron, open ? 'rotate-90' : 'rotate-0')} // ✅ open 사용
-                    />
+                    <Image src="/assets/icon/stc/CHEVRIGHT.svg" width={8} height={8} alt="toggle" className={cn(styles.chevron, open ? 'rotate-90' : 'rotate-0')} />
                 </div>
 
                 <div className={styles.panel} style={{ gridTemplateRows: open ? '1fr' : '0fr' }} aria-hidden={!open}>
                     <div className="min-h-0">
-                        <Depth3 items={depth3Items!} /> {/* ✅ depth3Items 사용 */}
+                        <Depth3 items={depth3Items!} />
                     </div>
                 </div>
             </div>

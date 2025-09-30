@@ -1,8 +1,7 @@
-import React, { SetStateAction, useState } from 'react';
-import Modal from '.';
+import React, { SetStateAction } from 'react';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-import TitleLeftTable from '../table/TitleLeftTable/TitleLeftTable';
-import DataContent from '../table/content/DataContent';
+import { TitleLeftTable, DataContent } from '../table';
 import FileDownload from '../../common/form/FileDownload';
 
 interface Props {

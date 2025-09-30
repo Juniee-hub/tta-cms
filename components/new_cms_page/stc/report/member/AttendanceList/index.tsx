@@ -16,12 +16,12 @@ const TITLE = `위원회 출석 명부`;
 
 const AttendanceList = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        range: ``,
-        org: ``,
-        num: ``,
+        range: `일반`,
+        org: `운영위원회(CC)`,
+        num: `제00차 정기회의(YYYY-MM-DD~YYYY-MM-DD)`,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -35,7 +35,7 @@ const AttendanceList = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <EditorArea />
             <TableSection />
         </>

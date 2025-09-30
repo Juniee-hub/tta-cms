@@ -1,10 +1,8 @@
 import React, { SetStateAction, useState } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
-import Textarea from '@/components/ui/new-cms/Textarea';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '../table';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
@@ -12,7 +10,7 @@ interface Props {
 
 export default function ManagePersonalHistoryModal({ onClose }: Props) {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
-    const handleSaveExcel = () => {
+    const onClickSaveExcelButton = () => {
         //TODO: 엑셀 저장 기능 추가
     };
 
@@ -30,13 +28,13 @@ export default function ManagePersonalHistoryModal({ onClose }: Props) {
             { key: '등록자', label: '등록자', width: 'w-[100px]', className: `text-center` },
         ];
 
-        const handleSelectAll = (ids: string[]) => {
+        const onClickSelectAllButton = (ids: string[]) => {
             setSelectedRows(ids);
         };
-        const handleUnSelectAll = () => {
+        const onClickUnSelectAllButton = () => {
             setSelectedRows([]);
         };
-        const handleRowSelect = (id: string) => {
+        const onClickRowSelectButton = (id: string) => {
             setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
         };
 
@@ -100,7 +98,7 @@ export default function ManagePersonalHistoryModal({ onClose }: Props) {
 
         const mockDataWithId = mockData.map((item, idx) => ({
             ...item,
-            id: '0' + idx,
+            id: '0' + (idx + 1),
         }));
 
         const ids = mockDataWithId.map((item) => item.id);
@@ -114,7 +112,7 @@ export default function ManagePersonalHistoryModal({ onClose }: Props) {
                                 return (
                                     <TitleTopHeadTableCell
                                         key={column.key}
-                                        checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, onClickSelectAllButton: onClickSelectAllButton, onClickUnSelectAllButton: onClickUnSelectAllButton }}
                                         keyName={column.key}
                                         width={column.width}
                                     >
@@ -138,7 +136,8 @@ export default function ManagePersonalHistoryModal({ onClose }: Props) {
                                 key={data.id + idx}
                                 data={data}
                                 isSelected={selectedRows.includes(String(data.id))}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
+                                className="!py-[4px]"
                                 columns={columns}
                             />
                         );
@@ -154,7 +153,7 @@ export default function ManagePersonalHistoryModal({ onClose }: Props) {
         };
         return (
             <div className={cn(styles.ctn)}>
-                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={handleSaveExcel}>
+                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onClickSaveExcelButton}>
                     엑셀 저장
                 </Button>
                 <ListTable />

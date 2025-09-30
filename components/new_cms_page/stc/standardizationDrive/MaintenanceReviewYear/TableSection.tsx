@@ -1,8 +1,8 @@
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 import { useId } from 'react';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
+import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
+
 import { cn } from '@/lib/utils';
 import { s } from '@fullcalendar/core/internal-common';
 
@@ -15,7 +15,7 @@ const TableSection = () => {
         borderBottom: ` border-b border-solid border-[#e6e8ea]`,
         minHeight: `min-h-[48px]`,
     };
-    const handleSaveExcel = () => {
+    const onClickSaveExcelButton = () => {
         //TODO: 클릭 시  엑셀저장
     };
 
@@ -561,7 +561,7 @@ const TableSection = () => {
         <>
             <section className="mt-6 flex flex-col gap-[15px] self-stretch">
                 <div className="flex items-center justify-end gap-[10px]">
-                    <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={handleSaveExcel}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClickSaveExcelButton}>
                         <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
                         엑셀 저장
                     </Button>

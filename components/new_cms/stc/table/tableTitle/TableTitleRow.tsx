@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
 import { useId } from 'react';
-import { TableTitleCellProps } from './TableTitleCell';
+import { TableTitleCellType } from './TableTitleCell';
 import TableTitleCell from './TableTitleCell';
 interface Props {
-    data: TableTitleCellProps[];
+    data: TableTitleCellType[];
 }
 
 export default function TableTitleRow({ data }: Props) {

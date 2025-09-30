@@ -1,26 +1,24 @@
 import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
 import { useId } from 'react';
-import Modal from '.';
-import MultiTableThCell from '../table/multi/MultiTableThCell';
-import MultiTableTdCell from '../table/multi/MultiTableTdCell';
-import { generateKey, generateKeyPair } from 'crypto';
+import Modal from './Modal';
+import { MultiTableTdCell, MultiTableThCell } from '../table';
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
 }
 
-type Variant = 'default' | 'lightBlue' | 'blue' | 'deepBlue' | 'lightGray' | 'deepGray';
+type VariantType = 'default' | 'lightBlue' | 'blue' | 'deepBlue' | 'lightGray' | 'deepGray';
 
-type Col = {
+type ColType = {
     key: string;
     label: string;
     width?: string;
     className?: string;
-    variant?: Variant;
+    variant?: VariantType;
     innerClassName?: string;
     textClassName?: string;
     colSpan?: number;
-    children?: Col[];
+    children?: ColType[];
 };
 
 export default function InformationCommunicationSortModal({ onClose }: Props) {
@@ -38,7 +36,7 @@ export default function InformationCommunicationSortModal({ onClose }: Props) {
             IT_cell: 'w-[calc(279px/2)]',
         };
 
-        const columns: Col[] = [
+        const columns: ColType[] = [
             { key: 'functionDomain', label: '기능 Domain', width: widths.기능_Domain, variant: 'deepGray', innerClassName: 'justify-end', colSpan: 2 },
             { key: 'technology', label: '기반기술', width: widths.기반기술, variant: 'lightGray', colSpan: 4 },
             { key: 'wirelessCommunication', label: '전파/무선통신', width: widths.전파_무선통신, variant: 'lightGray', colSpan: 2 },
@@ -48,7 +46,7 @@ export default function InformationCommunicationSortModal({ onClose }: Props) {
 
         const subColumnClassName = `font-bold text-[12px] justify-center text-[#052561]`;
 
-        const subColumns: Col[] = [
+        const subColumns: ColType[] = [
             { key: 'Technology Domain', label: 'Technology Domain', width: widths.기능_Domain, variant: 'deepBlue', innerClassName: 'justify-start' },
 
             { key: '요소기술', label: '요소기술', width: widths.기반기술_cell, variant: 'lightGray', textClassName: subColumnClassName },

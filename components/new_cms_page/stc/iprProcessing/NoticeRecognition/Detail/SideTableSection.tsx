@@ -1,7 +1,6 @@
 'use client';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 export default function SideTableSection() {
     const TITLE = `해당 지식 재산권 : 총 (  )건`;

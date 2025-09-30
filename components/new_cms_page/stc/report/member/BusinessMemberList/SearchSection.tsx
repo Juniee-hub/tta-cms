@@ -1,5 +1,7 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
+import Button from '@/components/ui/new-cms/Button';
 
 const CATE_DROPDOWN_ITEMS = [
     '(사)한국건물에너지기술원(1937)',
@@ -22,30 +24,25 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== `` ? currentValue : label}`;
     };
 
     return (
-        <section className="mb-[24px] mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
-            <div className="flex  w-full flex-col  gap-[10px]">
-                <div className="flex h-11  items-center  gap-[20px]">
-                    <div className="flex h-[44px] items-center gap-2.5">
-                        <Dropdown
-                            label={labelHandler('사업참가자', searchState.cate)}
-                            items={CATE_DROPDOWN_ITEMS}
-                            currentValue={searchState.cate}
-                            onChangeValue={(value) => onSearchChange('cate', value)}
-                            className="w-[400px] min-w-[400px]"
-                        />
-
-                        <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
-                            검색
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <SearchContainer>
+            <SearchInnerContainer>
+                <Dropdown
+                    label={onChangeDropdownLabel('사업참가자', searchState.cate)}
+                    items={CATE_DROPDOWN_ITEMS}
+                    currentValue={searchState.cate}
+                    onChangeValue={(value) => onSearchChange('cate', value)}
+                    className="w-[400px] min-w-[400px]"
+                />
+                <Button onClick={onSubmit} variant="navy" width="w-[90px]" fontWeight="bold">
+                    검색
+                </Button>
+            </SearchInnerContainer>
+        </SearchContainer>
     );
 };
 

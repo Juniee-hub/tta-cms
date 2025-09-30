@@ -1,8 +1,8 @@
 'use client';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
+import { RadioInput } from '@/components/new_cms/stc/input';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
 import { InputWithCounter } from '@/components/ui/new-cms/Input';
 
 export default function TableSection() {

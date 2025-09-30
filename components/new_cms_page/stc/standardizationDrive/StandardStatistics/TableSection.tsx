@@ -1,11 +1,11 @@
+import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
 import React from 'react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useId } from 'react';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
-import StandardStatisticsDetailModal from '@/components/new_cms/stc/modal/StandardStatisticsDetailModal';
+import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
+import { StandardStatisticsDetailModal } from '@/components/new_cms/stc/modal';
 
 interface Props {
     searchState: SearchType;
@@ -15,7 +15,7 @@ const TableSection = ({ searchState }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const id = useId();
 
-    type Col = {
+    type ColType = {
         key: string;
         label: string;
         width?: string;
@@ -24,10 +24,10 @@ const TableSection = ({ searchState }: Props) => {
         innerClassName?: string;
         textClassName?: string;
         colSpan?: number;
-        children?: Col[];
+        children?: ColType[];
     };
 
-    function handleModalOpen() {
+    function onOpenModal() {
         setIsModalOpen(true);
     }
 
@@ -55,7 +55,7 @@ const TableSection = ({ searchState }: Props) => {
             blue: `text-[#0B50D0]`,
         };
 
-        const columns: Col[] = [
+        const columns: ColType[] = [
             { key: 'functionDomain', label: '기능 Domain', width: widths.기능_Domain, variant: 'deepGray', innerClassName: 'justify-end', colSpan: 2 },
             { key: 'technology', label: '기반기술', width: widths.기반기술, variant: 'lightGray', colSpan: 4 },
             { key: 'wirelessCommunication', label: '전파/무선통신', width: widths.전파_무선통신, variant: 'lightGray', colSpan: 2 },
@@ -66,7 +66,7 @@ const TableSection = ({ searchState }: Props) => {
 
         const subColumnClassName = `font-bold text-[12px] justify-center text-[#052561]`;
 
-        const subColumns: Col[] = [
+        const subColumns: ColType[] = [
             { key: 'Technology Domain', label: 'Technology Domain', width: widths.기능_Domain, variant: 'deepBlue', innerClassName: 'justify-start' },
 
             { key: '요소기술', label: '요소기술', width: widths.기반기술_cell, variant: 'lightGray', textClassName: subColumnClassName },
@@ -140,7 +140,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -150,7 +150,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -160,7 +160,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -170,7 +170,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -180,7 +180,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -190,7 +190,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -200,7 +200,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -210,7 +210,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -220,7 +220,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -230,7 +230,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -240,7 +240,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -250,7 +250,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: `blue`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -306,7 +306,7 @@ const TableSection = ({ searchState }: Props) => {
                                 ))}
                             </div>
                             <MultiTableTdCell variant="blue" width={widths.합계_cell} className="h-auto">
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -332,17 +332,17 @@ const TableSection = ({ searchState }: Props) => {
             row: `flex items-stretch`,
             contentCtn: `flex flex-col self-stretch`,
             borderBottom: `flex border-b border-[#E6E8EA] last:border-b-0`,
-            text: `font-normal text-[15px] text-center`,
+            text: `font-normal text-[15px] text-center cursor-pointer`,
             blue: `text-[#0B50D0]`,
         };
 
-        const columns: Col[] = [
+        const columns: ColType[] = [
             { key: '분야', label: '분야', width: widths.분야, variant: 'lightGray', colSpan: 2 },
             { key: '준거표준별', label: '준거표준별', width: widths.준거표준별, variant: 'lightGray', colSpan: 4 },
             { key: '계', label: '계', width: widths.계, variant: 'deepBlue', colSpan: 1 },
         ];
 
-        const subColumns: Col[] = [
+        const subColumns: ColType[] = [
             { key: '대분류', label: '대분류', width: widths.대분류, variant: 'lightGray' },
             { key: '중분류', label: '중분류', width: widths.중분류, variant: 'lightGray' },
             { key: '고유표준', label: '고유표준', width: widths.준거표준별_cell, variant: 'lightGray' },
@@ -376,7 +376,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: domain === '소계' ? 'blue' : `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -386,7 +386,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: domain === '소계' ? 'blue' : `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -396,7 +396,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: domain === '소계' ? 'blue' : `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>
@@ -406,7 +406,7 @@ const TableSection = ({ searchState }: Props) => {
                         {
                             variant: domain === '소계' ? 'blue' : `default`,
                             children: (
-                                <p className={cn(styles.text)} onClick={handleModalOpen}>
+                                <p className={cn(styles.text)} onClick={onOpenModal}>
                                     <span className={cn(styles.blue)}>00</span>
                                     <span>(00)</span>
                                 </p>

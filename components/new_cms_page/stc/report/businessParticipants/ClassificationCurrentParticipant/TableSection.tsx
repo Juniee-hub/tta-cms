@@ -1,8 +1,7 @@
 import { cn } from '@/lib/utils';
 import { useId } from 'react';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
 
 const TableSection = () => {
     const TITLE = `참가구분별/업체구분별 참가현황`;

@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 
-interface ButtonProps {
+interface ButtonType {
     text: string;
     color: string;
     bg: string;
@@ -10,7 +10,7 @@ interface ButtonProps {
     border?: string;
     onClick?: () => void;
 }
-const Button = ({ text, color, bg, width, height, border, onClick }: ButtonProps) => {
+const Button = ({ text, color, bg, width, height, border, onClick }: ButtonType) => {
     return (
         <button className={`${width} ${height} ${bg} ${border} flex h-10 items-center justify-center gap-3 whitespace-nowrap rounded-[5px] px-5`} onClick={onClick}>
             <p className={`${color} text-center text-[15px] font-bold leading-[10%]`}> {text}</p>
@@ -22,7 +22,7 @@ interface Props {
     height: string;
 }
 
-interface FileItem {
+interface FileItemType {
     id: number;
     file: File | null;
 }
@@ -101,7 +101,7 @@ const FileUploadRow = ({
 };
 
 const FileInput = () => {
-    const [rows, setRows] = useState<FileItem[]>([{ id: 1, file: null }]);
+    const [rows, setRows] = useState<FileItemType[]>([{ id: 1, file: null }]);
 
     const handleFileChange = (index: number, file: File | null) => {
         const newRows = [...rows];

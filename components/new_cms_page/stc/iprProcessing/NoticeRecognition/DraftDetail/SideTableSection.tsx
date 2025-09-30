@@ -1,7 +1,6 @@
 'use client';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 import FileDownload from '@/components/new_cms/common/form/FileDownload';
 
 export default function SideTableSection() {

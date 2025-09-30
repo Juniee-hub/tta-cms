@@ -1,5 +1,5 @@
 import Textarea from '@/components/ui/new-cms/Textarea';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 
 const TITLE = `주요 추진 내역/결과`;
 

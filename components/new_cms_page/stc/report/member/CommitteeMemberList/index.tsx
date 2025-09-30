@@ -14,10 +14,10 @@ const TITLE = `위원회별 위원명단`;
 
 const CommitteeMemberList = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        org: ``,
+        org: `위원회`,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -179,7 +179,7 @@ const CommitteeMemberList = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <EditorArea />
             <TableSection mockData={mockDataWithId} />
         </>

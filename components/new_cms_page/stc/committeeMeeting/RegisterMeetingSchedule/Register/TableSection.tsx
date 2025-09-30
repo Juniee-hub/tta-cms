@@ -1,14 +1,13 @@
 'use client';
 import { useState } from 'react';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Input from '@/components/ui/new-cms/Input';
-import DatePicker from '@/components/new_cms/stc/input/DatePicker';
 import Textarea from '@/components/new_cms/common/form/Textarea';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
+import { SingleFileInput, DatePicker } from '@/components/new_cms/stc/input';
 
 export default function TableSection() {
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
     const [formData, setFormData] = useState({
@@ -17,7 +16,7 @@ export default function TableSection() {
         회의형태: `대면회의`,
     });
 
-    function handleChangeFormData(key: string, value: string) {
+    function onChangeFormData(key: string, value: string) {
         setFormData((prev) => ({ ...prev, [key]: value }));
     }
 
@@ -62,10 +61,10 @@ export default function TableSection() {
             title: { width: `w-[210px]`, title: `해당위원회` },
             content: (
                 <Dropdown
-                    label={labelHandler('선택', formData.해당위원회)}
+                    label={onChangeDropdownLabel('선택', formData.해당위원회)}
                     items={ORG_DROPDOWN_ITEMS}
                     currentValue={formData.해당위원회}
-                    onChangeValue={(value) => handleChangeFormData('해당위원회', value)}
+                    onChangeValue={(value) => onChangeFormData('해당위원회', value)}
                     className="max-w-[492px]"
                 />
             ),
@@ -74,10 +73,10 @@ export default function TableSection() {
             title: { width: `w-[210px]`, title: `회의구분` },
             content: (
                 <Dropdown
-                    label={labelHandler('선택', formData.회의구분)}
+                    label={onChangeDropdownLabel('선택', formData.회의구분)}
                     items={CATE_DROPDOWN_ITEMS}
                     currentValue={formData.회의구분}
-                    onChangeValue={(value) => handleChangeFormData('회의구분', value)}
+                    onChangeValue={(value) => onChangeFormData('회의구분', value)}
                     className="max-w-[492px]"
                 />
             ),
@@ -86,10 +85,10 @@ export default function TableSection() {
             title: { width: `w-[210px]`, title: `회의형태` },
             content: (
                 <Dropdown
-                    label={labelHandler('선택', formData.회의형태)}
+                    label={onChangeDropdownLabel('선택', formData.회의형태)}
                     items={TYPE_DROPDOWN_ITEMS}
                     currentValue={formData.회의형태}
-                    onChangeValue={(value) => handleChangeFormData('회의형태', value)}
+                    onChangeValue={(value) => onChangeFormData('회의형태', value)}
                     className="max-w-[492px]"
                 />
             ),

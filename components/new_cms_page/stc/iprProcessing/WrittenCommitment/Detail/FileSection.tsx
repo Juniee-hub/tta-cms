@@ -1,5 +1,5 @@
 'use client';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import FileDownload from '@/components/new_cms/common/form/FileDownload';
 
 export default function FileSection() {

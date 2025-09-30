@@ -1,9 +1,8 @@
 import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 interface Props {
     onBack: React.Dispatch<SetStateAction<boolean>>;
@@ -540,7 +539,7 @@ export default function CheckChangedDataModal({ onBack, onClose }: Props) {
         onBack(true);
     }
 
-    const handleSave = () => {
+    const onClickSaveButton = () => {
         //TODO: 결과 최종 업로드
     };
 
@@ -550,7 +549,7 @@ export default function CheckChangedDataModal({ onBack, onClose }: Props) {
                 <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={handleBack}>
                     돌아가기
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     업로드
                 </Button>
             </>

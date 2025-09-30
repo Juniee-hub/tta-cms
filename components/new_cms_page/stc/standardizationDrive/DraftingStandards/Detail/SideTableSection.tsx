@@ -1,8 +1,7 @@
 import { cn } from '@/lib/utils';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
 
 export default function SideTableSection() {
     const styles = { ctn: `w-[508px] h-auto self-start  flex flex-col gap-2.5 bg-white p-5 rounded-[10px] shadow-lg` };

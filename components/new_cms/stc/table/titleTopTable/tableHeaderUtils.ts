@@ -1,35 +1,34 @@
-// utils/tableHeaderUtils.ts
-export type ColumnNode = {
+export type ColumnNodeType = {
     key: string;
     label: string;
-    width?: string; // tbody에서도 사용할 수 있게 옵션
+    width?: string;
     className?: string;
     onClick?: () => void;
-    children?: ColumnNode[];
+    children?: ColumnNodeType[];
 };
 
-export type HeaderCell = {
+export type HeaderCellType = {
     key: string;
     label: string;
     colSpan: number;
     rowSpan: number;
 };
 
-function getDepth(node: ColumnNode): number {
+function getDepth(node: ColumnNodeType): number {
     if (!node.children || node.children.length === 0) return 1;
     return 1 + Math.max(...node.children.map(getDepth));
 }
 
-function countLeaves(node: ColumnNode): number {
+function countLeaves(node: ColumnNodeType): number {
     if (!node.children || node.children.length === 0) return 1;
     return node.children.map(countLeaves).reduce((a, b) => a + b, 0);
 }
 
-export function TitleTopMuliHeaderRows(nodes: ColumnNode[]): HeaderCell[][] {
+export function TitleTopMuliHeaderRows(nodes: ColumnNodeType[]): HeaderCellType[][] {
     const maxDepth = Math.max(1, ...nodes.map(getDepth));
-    const rows: HeaderCell[][] = Array.from({ length: maxDepth }, () => []);
+    const rows: HeaderCellType[][] = Array.from({ length: maxDepth }, () => []);
 
-    function walk(node: ColumnNode, depth: number) {
+    function walk(node: ColumnNodeType, depth: number) {
         const hasChildren = !!(node.children && node.children.length > 0);
         const colSpan = hasChildren ? node.children!.map(countLeaves).reduce((a, b) => a + b, 0) : 1;
         const rowSpan = hasChildren ? 1 : maxDepth - depth + 1;
@@ -50,9 +49,9 @@ export function TitleTopMuliHeaderRows(nodes: ColumnNode[]): HeaderCell[][] {
     return rows;
 }
 
-export function getLeafColumns(nodes: ColumnNode[]): ColumnNode[] {
-    const out: ColumnNode[] = [];
-    const dfs = (n: ColumnNode) => {
+export function getLeafColumns(nodes: ColumnNodeType[]): ColumnNodeType[] {
+    const out: ColumnNodeType[] = [];
+    const dfs = (n: ColumnNodeType) => {
         if (!n.children || n.children.length === 0) out.push(n);
         else n.children.forEach(dfs);
     };
@@ -60,8 +59,8 @@ export function getLeafColumns(nodes: ColumnNode[]): ColumnNode[] {
     return out;
 }
 
-export function flattenColumns(nodes: ColumnNode[]): ColumnNode[] {
-    const out: ColumnNode[] = [];
+export function flattenColumns(nodes: ColumnNodeType[]): ColumnNodeType[] {
+    const out: ColumnNodeType[] = [];
     for (const c of nodes) {
         if (c.children && c.children.length > 0) {
             for (const child of c.children) {

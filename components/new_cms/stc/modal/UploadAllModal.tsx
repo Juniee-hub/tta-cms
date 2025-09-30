@@ -1,6 +1,6 @@
 import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { DragFileInput } from '../input/DragFileInput';
 
@@ -32,7 +32,7 @@ export default function UploadAllModal({ onClose }: Props) {
         );
     };
 
-    const handleSave = () => {
+    const onClickSaveButton = () => {
         if (window.confirm('저장하시겠습니까?')) {
             //TODO: 업로드한 엑셀 양식 파일을 사용자들이 작성한 형식에 맞게 변환하여 저장
         } else {
@@ -52,7 +52,7 @@ export default function UploadAllModal({ onClose }: Props) {
                 >
                     취소
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     저장
                 </Button>
             </>

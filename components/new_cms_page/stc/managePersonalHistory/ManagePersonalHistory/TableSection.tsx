@@ -1,6 +1,6 @@
 'use client';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
+
 import Button from '@/components/ui/new-cms/Button';
 interface Props {
     mockData: { [key: string]: any }[];
@@ -20,7 +20,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
         { key: '활동상태', label: '활동상태', width: 'w-full', className: `text-center` },
     ];
 
-    const handleSaveExcel = () => {
+    const onClickSaveExcelButton = () => {
         //TODO: 엑셀 저장 기능 추가
     };
     return (
@@ -29,7 +29,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
-                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={handleSaveExcel}>
+                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onClickSaveExcelButton}>
                     엑셀 저장
                 </Button>
             </div>

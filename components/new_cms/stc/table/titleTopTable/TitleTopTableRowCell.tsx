@@ -1,3 +1,4 @@
+'use client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -7,7 +8,7 @@ import Button from '@/components/ui/new-cms/Button';
 import { cn } from '@/lib/utils';
 import Input from '@/components/ui/new-cms/Input';
 import { useId } from 'react';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
+import { RadioInput } from '@/components/new_cms/stc/input';
 import ControlledCheckBox from '@/components/new_cms/common/form/ControlledCheckBox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 
@@ -565,14 +566,14 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
         }
     };
 
-    const handleRedirect = () => {
+    const onClickRedirectButton = () => {
         if (redirectUrl) {
             router.push(`${redirectUrl}`);
         }
     };
 
     return (
-        <tr onClick={handleRedirect} ref={setNodeRef} style={style}>
+        <tr onClick={onClickRedirectButton} ref={setNodeRef} style={style} className={cn(onClick !== undefined && 'cursor-pointer')}>
             {columns.map((column) => (
                 <td
                     key={column.key}

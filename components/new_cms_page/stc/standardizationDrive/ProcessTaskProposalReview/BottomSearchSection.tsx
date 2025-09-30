@@ -26,15 +26,15 @@ interface Props {
 
 const BottomSearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const styles = { ctn: `mt-[34px] flex justify-end items-center gap-2.5 self-stretch h-[44px]` };
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
-    const handleReview = () => {
+    const onClickRequestReviewButton = () => {
         //TODO: 클릭 시 체크박스 선택된 게시글을 [드롭다운]을 통해 선택된 사용자(138p)기술위원회의 과제검토결과작성 목록 표출 및 ‘검토의뢰’ 상태 변경
         //TODO: 사용자 화면에서 검토결과서 작성, 사용자에서 검토결과서 작성 완료 시 검토결과서제출완료 상태값 변경
     };
 
-    const handleConsider = () => {
+    const onClickConsiderButton = () => {
         //TODO: - 클릭 시 선택된 데이터에 대한 상태값 ‘운영위심의’ 변경- 운영위심의로 변경 되기 위해서는 검토결과서제출완료 일 때 변경 가능
     };
 
@@ -44,16 +44,16 @@ const BottomSearchSection = ({ searchState, onSearchChange, onSubmit }: Props) =
                 신청중
             </Button>
             <Dropdown
-                label={labelHandler('10', searchState.cate)}
+                label={onChangeDropdownLabel('10', searchState.cate)}
                 items={DROPDOWN_ITEMS}
                 currentValue={searchState.cate}
                 onChangeValue={(value) => onSearchChange('cate', value)}
                 className="max-w-[290px]"
             />
-            <Button width="w-[120px]" fontWeight="bold" variant="bgBlue" onClick={handleReview}>
+            <Button width="w-[120px]" fontWeight="bold" variant="bgBlue" onClick={onClickRequestReviewButton}>
                 검토의뢰
             </Button>
-            <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleConsider}>
+            <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickConsiderButton}>
                 운영위심의
             </Button>
         </section>

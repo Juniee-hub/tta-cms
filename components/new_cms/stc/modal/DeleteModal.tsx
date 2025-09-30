@@ -1,6 +1,6 @@
 import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
@@ -20,6 +20,8 @@ export default function DeleteModal({ onClose, selectedRows }: Props) {
     const handleDelete = (selectedRows: string[]) => {
         if (selectedRows.length > 0) {
             //TODO: 선택된 데이터 삭제 이벤트 추가
+        } else {
+            window.alert('항목을 선택해 주세요.');
         }
     };
 

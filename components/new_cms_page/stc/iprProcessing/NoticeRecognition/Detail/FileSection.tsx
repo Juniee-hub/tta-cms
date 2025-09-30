@@ -1,13 +1,13 @@
 'use client';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import FileDownload from '@/components/new_cms/common/form/FileDownload';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
 
 export default function FileSection() {
     const TableTop = () => {
         const TABLE_DATA_TOP = [
             {
-                title: { width: 'w-[210px]', title: `확약서 원문`, className: `font-semibold` },
-                content: <FileDownload file={new File(['Hello World'], '첨부파일.pdf', { type: 'application/pdf' })} />,
+                title: { width: 'w-[210px]', title: `첨부파일`, className: `font-semibold` },
+                content: <SingleFileInput height="h-[44px]" />,
             },
         ];
 

@@ -48,7 +48,7 @@ const ManagePersonalHistory = () => {
     };
     const [searchState, setSearchState] = useState<SearchType>(initialSearchState);
 
-    const handleSearchChange = (key: keyof SearchType, value: any) => {
+    const onSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -57,7 +57,7 @@ const ManagePersonalHistory = () => {
 
     const currentPage = Number(searchParams?.get('page')) || 1;
 
-    function handleResetSearchState() {
+    function onResetSearchState() {
         setSearchState(initialSearchState);
     }
 
@@ -177,12 +177,10 @@ const ManagePersonalHistory = () => {
         id: '0' + idx,
     }));
 
-    const ids = mockDataWithId.map((item) => item.id);
-
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} onReset={handleResetSearchState} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} onReset={onResetSearchState} />
             <TableSection mockData={mockDataWithId} totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>

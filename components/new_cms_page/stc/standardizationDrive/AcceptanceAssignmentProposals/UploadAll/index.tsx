@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import Title from '@/components/ui/new-cms/Title';
 import MaintenanceSection from './MaintenanceSection';
 import TechnicalSpecificationSection from './TechnicalSpecificationSection';

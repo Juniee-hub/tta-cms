@@ -5,7 +5,7 @@ import Button from '@/components/ui/new-cms/Button';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
-import ControlDateRangePicker from '@/components/new_cms/stc/input/ControlDateRangePicker';
+import { ControlDateRangePicker } from '@/components/new_cms/stc/input';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -22,10 +22,10 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
     const userClassificationCheckboxData = [`창구담당자`, `내부직원`, `위원`];
     const MEMBER_TYPE_DROP_DOWN_ITEMS = [`일반위원`, `특별위원`, `위촉위원`, `당연직`, `참관인`];
     const VARIATION_CLASSIFICATION_DROPDOWN_ITEMS = [`활동중`, `해임`, `탈퇴`, `변경`, `자격정지`, `승인요청`, `변경요청`, `탈퇴요청`, `승인거부`, `활동정지`, `임기연장요청`, `투표권상실`, `제명`];
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== '' ? currentValue : label}`;
     };
-    function handleSearchOrgCode() {
+    function onClickSearchOrgCodeButton() {
         //TODO: 검색 이벤트 추가
     }
 
@@ -60,14 +60,14 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexRowGap20)}>
                         <Label text="위원회코드" className="font-bold" width="min-w-[65px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.orgCodeCate)}
+                            label={onChangeDropdownLabel('선택', searchState.orgCodeCate)}
                             items={['위원회 코드']}
                             currentValue={searchState.orgCodeCate}
                             onChangeValue={(value) => onSearchChange('orgCodeCate', value)}
                             className="h-[44px] w-[180px]"
                         />
                         <Input name="위원회코드" value={searchState.orgCodeSearchValue} onChange={(e) => onSearchChange('orgCodeSearchValue', e.currentTarget.value)} className="w-[284px]" />
-                        <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={handleSearchOrgCode}>
+                        <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={onClickSearchOrgCodeButton}>
                             검색
                         </Button>
                     </div>
@@ -81,7 +81,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexRowGap20)}>
                         <Label text="위원회직책" className="font-bold" width="min-w-[80px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.orgPosition)}
+                            label={onChangeDropdownLabel('선택', searchState.orgPosition)}
                             items={ORG_POSITION_DROPDOWN_ITEMS}
                             currentValue={searchState.orgPosition}
                             onChangeValue={(value) => onSearchChange('orgPosition', value)}
@@ -109,7 +109,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexRowGap20)}>
                         <Label text="위원종류" className="font-bold" width="min-w-[80px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.memberType)}
+                            label={onChangeDropdownLabel('선택', searchState.memberType)}
                             items={MEMBER_TYPE_DROP_DOWN_ITEMS}
                             currentValue={searchState.memberType}
                             onChangeValue={(value) => onSearchChange('memberType', value)}
@@ -119,7 +119,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexRowGap20)}>
                         <Label text="변동구분" className="font-bold" width="min-w-[65px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.variationClassification)}
+                            label={onChangeDropdownLabel('선택', searchState.variationClassification)}
                             items={VARIATION_CLASSIFICATION_DROPDOWN_ITEMS}
                             currentValue={searchState.variationClassification}
                             onChangeValue={(value) => onSearchChange('variationClassification', value)}

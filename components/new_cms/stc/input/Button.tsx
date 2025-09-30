@@ -1,12 +1,12 @@
 import React, { type ButtonHTMLAttributes, forwardRef } from 'react';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonType extends ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'default' | 'outline' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
     asChild?: boolean;
 }
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className = '', variant = 'default', size = 'md', asChild = false, children, ...props }, ref) => {
+const Button = forwardRef<HTMLButtonElement, ButtonType>(({ className = '', variant = 'default', size = 'md', asChild = false, children, ...props }, ref) => {
     const baseStyles =
         'inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:bg-[#f4f5f6] disabled:pointer-events-none';
 

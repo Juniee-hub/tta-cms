@@ -1,12 +1,8 @@
 'use client';
 import { useId } from 'react';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import GrayLabelContent from '@/components/new_cms/stc/table/content/GrayLabelContent';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent, BlueLabelContent } from '@/components/new_cms/stc/table';
 import FileDownload from '@/components/new_cms/common/form/FileDownload';
-import BlueLabelContent from '@/components/new_cms/stc/table/content/BlueLabelContent';
 
 export default function TableSection() {
     const id = useId();

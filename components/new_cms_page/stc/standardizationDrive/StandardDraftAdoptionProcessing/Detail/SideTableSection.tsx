@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 import { SingleFileInput } from '@/components/new_cms/common/form/FileInput';
 import Input from '@/components/ui/new-cms/Input';
 

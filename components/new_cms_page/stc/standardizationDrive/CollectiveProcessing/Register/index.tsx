@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import Title from '@/components/ui/new-cms/Title';
 import DetailTableSection from './DetailTableSection';
 import ListTableSection from './ListTableSection';
@@ -11,13 +11,13 @@ const TITLE = `의견수렴처리`;
 export default function CollectiveProcessingRegister() {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
-    const handleSelectAll = (ids: string[]) => {
+    const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
-    const handleUnSelectAll = () => {
+    const onClickUnSelectAllButton = () => {
         setSelectedRows([]);
     };
-    const handleRowSelect = (id: string) => {
+    const onClickRowSelectButton = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
@@ -119,9 +119,9 @@ export default function CollectiveProcessingRegister() {
                 mockData={mockDataWithId}
                 ids={ids}
                 selectedRows={selectedRows}
-                handleRowSelect={handleRowSelect}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
+                onClickRowSelectButton={onClickRowSelectButton}
+                onClickSelectAllButton={onClickSelectAllButton}
+                onClickUnSelectAllButton={onClickUnSelectAllButton}
                 totalCount={10}
             />
             <BottomSection />

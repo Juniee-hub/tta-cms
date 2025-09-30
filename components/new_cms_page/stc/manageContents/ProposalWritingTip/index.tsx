@@ -1,4 +1,4 @@
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import Title from '@/components/ui/new-cms/Title';
 import EditorSection from './EditorSection';
 import BottomSection from './BottomSection';

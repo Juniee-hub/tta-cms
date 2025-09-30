@@ -1,5 +1,7 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import { SearchContainer, SearchBar, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
+import Button from '@/components/ui/new-cms/Button';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
 
@@ -44,47 +46,42 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
 
     return (
-        <section className="mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
-            <div className="flex  w-full flex-col  gap-[10px]">
-                <div className="flex h-11  items-center  gap-[20px]">
-                    <Dropdown
-                        label={labelHandler('위원회선택', searchState.org)}
-                        items={ORG_DROPDOWN_ITEMS}
-                        currentValue={searchState.org}
-                        onChangeValue={(value) => onSearchChange('org', value)}
-                        className="min-w-[250px] max-w-[250px]"
-                    />
-                    <span className="h-[34px] w-[1px] bg-[#d9d9d9]"></span>
-                    <div className="flex items-center gap-2.5">
-                        <Label text="리스트 수" width="w-[60px]" className="whitespace-nowrap font-bold" />
-                        <Input className="w-[110px]" name="리스트 수" value={searchState.size} onChange={(e) => onSearchChange('size', e.currentTarget.value)} />
-                        <Dropdown
-                            label={labelHandler('위원회선택', searchState.cate)}
-                            items={CATE_DROPDOWN_ITEMS}
-                            currentValue={searchState.cate}
-                            onChangeValue={(value) => onSearchChange('cate', value)}
-                            className="min-w-[250px] max-w-[250px]"
-                        />
-                    </div>
-                    <Input
-                        name="searchValue"
-                        className="flex w-[500px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
-                        placeholder="검색어를 입력해주세요."
-                        value={searchState.searchValue}
-                        onChange={(e) => onSearchChange('searchValue', e.currentTarget.value)}
-                    />
-
-                    <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
-                        검색
-                    </button>
-                </div>
-            </div>
-        </section>
+        <SearchContainer>
+            <Dropdown
+                label={onChangeDropdownLabel('위원회선택', searchState.org)}
+                items={ORG_DROPDOWN_ITEMS}
+                currentValue={searchState.org}
+                onChangeValue={(value) => onSearchChange('org', value)}
+                className="min-w-[250px] max-w-[250px]"
+            />
+            <SearchBar />
+            <SearchInnerContainer>
+                <Label text="리스트 수" width="w-[60px]" className="whitespace-nowrap font-bold" />
+                <Input className="w-[110px]" name="리스트 수" value={searchState.size} onChange={(e) => onSearchChange('size', e.currentTarget.value)} />
+                <Dropdown
+                    label={onChangeDropdownLabel('위원회선택', searchState.cate)}
+                    items={CATE_DROPDOWN_ITEMS}
+                    currentValue={searchState.cate}
+                    onChangeValue={(value) => onSearchChange('cate', value)}
+                    className="min-w-[250px] max-w-[250px]"
+                />
+            </SearchInnerContainer>
+            <Input
+                name="searchValue"
+                className="flex w-[500px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
+                placeholder="검색어를 입력해주세요."
+                value={searchState.searchValue}
+                onChange={(e) => onSearchChange('searchValue', e.currentTarget.value)}
+            />
+            <Button onClick={onSubmit} variant="navy" width="w-[90px]" fontWeight="bold">
+                검색
+            </Button>
+        </SearchContainer>
     );
 };
 

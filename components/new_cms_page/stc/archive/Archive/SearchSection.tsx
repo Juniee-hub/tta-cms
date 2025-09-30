@@ -1,7 +1,7 @@
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
-
-const DROPDOWN_ITEMS = ['제목', '작성자'];
+import Input from '@/components/ui/new-cms/Input';
+import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
     searchState: SearchType;
@@ -10,28 +10,21 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== label ? currentValue : label}`;
-    };
-
     return (
-        <section className="mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
-            <div className="flex  w-full flex-col  gap-[10px]">
-                <div className="flex h-11  items-center  gap-[20px]">
-                    <div className="flex h-[44px] items-center gap-2.5">
-                        <input
-                            type="text"
-                            placeholder="검색어를 입력해주세요."
-                            className="flex w-[500px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
-                        />
-
-                        <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
-                            검색
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <SearchContainer>
+            <SearchInnerContainer>
+                <Input
+                    name="searchValue"
+                    placeholder="검색어를 입력해주세요."
+                    value={searchState.searchValue}
+                    onChange={(e) => onSearchChange('searchValue', e.currentTarget.value)}
+                    className="w-[500px] max-w-[500px]"
+                />
+                <Button onClick={onSubmit} variant="navy" width="w-[90px]" fontWeight="bold">
+                    검색
+                </Button>
+            </SearchInnerContainer>
+        </SearchContainer>
     );
 };
 

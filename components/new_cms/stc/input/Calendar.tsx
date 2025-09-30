@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { addMonths, format, getDay, getDaysInMonth, isSameDay, isToday, startOfMonth, subMonths } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface CalendarProps {
+interface CalendarType {
     mode?: 'single' | 'range';
     selected?: Date;
     onSelect?: (date: Date | undefined) => void;
@@ -12,7 +12,7 @@ interface CalendarProps {
     initialFocus?: boolean;
 }
 
-export function Calendar({ mode = 'single', selected, onSelect, disabled, initialFocus }: CalendarProps) {
+export function Calendar({ mode = 'single', selected, onSelect, disabled, initialFocus }: CalendarType) {
     const [currentMonth, setCurrentMonth] = useState(new Date());
 
     const goToPreviousMonth = () => {

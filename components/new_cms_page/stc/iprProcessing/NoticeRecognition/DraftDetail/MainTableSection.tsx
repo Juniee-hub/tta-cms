@@ -1,21 +1,6 @@
 'use client';
-import { cn } from '@/lib/utils';
-import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import Button from '@/components/ui/new-cms/Button';
-import Input from '@/components/ui/new-cms/Input';
-import BlueLabelContent from '@/components/new_cms/stc/table/content/BlueLabelContent';
-import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
-import Checkbox from '@/components/new_cms/common/form/Checkbox';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import TitleLeftTableTitleCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableTitleCell';
-import Textarea from '@/components/ui/new-cms/Textarea';
-import ContentContainer from '@/components/new_cms/stc/table/content/ContentContainer';
-import GrayLabelContent from '@/components/new_cms/stc/table/content/GrayLabelContent';
+
+import { TitleLeftTable, DataContent, GrayLabelContent } from '@/components/new_cms/stc/table';
 
 export default function MainTableSection() {
     const TableTop = () => {

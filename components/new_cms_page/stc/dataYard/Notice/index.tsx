@@ -20,7 +20,7 @@ const Notice = () => {
         searchValue: ``,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -39,10 +39,10 @@ const Notice = () => {
         router.push(`/stc/dataYard/notice?page=${pageNumber}`);
     };
 
-    function handleDelete() {
+    function onClickDeleteButton() {
         //TODO: 삭제 이벤트 추가
     }
-    function handleModify() {
+    function onClickModifyButton() {
         router.push('/stc/dataYard/notice/modify');
     }
 
@@ -55,7 +55,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -65,7 +65,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `N`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -75,7 +75,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -85,7 +85,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -95,7 +95,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -105,7 +105,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -115,7 +115,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -125,7 +125,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -135,7 +135,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
         {
             제목: '‘게시글 제목’',
@@ -145,7 +145,7 @@ const Notice = () => {
             file: `File.zip`,
             '다운로드 수': `0,000`,
             표출여부: `Y`,
-            manage: { onClickDeleteButton: handleDelete, onClickModifyButton: handleModify },
+            manage: { onClickDeleteButton: onClickDeleteButton, onClickModifyButton: onClickModifyButton },
         },
     ];
 
@@ -157,7 +157,7 @@ const Notice = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection mockData={mockDataWithId} totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>

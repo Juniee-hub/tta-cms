@@ -16,9 +16,8 @@ export default function DatePicker({ width, height, disabled }: Props) {
     const [startDate, setStartDate] = useState<Date>();
     const [isStartOpen, setIsStartOpen] = useState(false);
 
-    // 버튼 너비 측정용
     const btnRef = useRef<HTMLButtonElement>(null);
-    const [isCompact, setIsCompact] = useState(false); // 118px 이하 여부
+    const [isCompact, setIsCompact] = useState(false);
 
     useEffect(() => {
         const el = btnRef.current;
@@ -51,10 +50,8 @@ export default function DatePicker({ width, height, disabled }: Props) {
                         aria-label={startDate ? format(startDate, 'yyyy.MM.dd') : '날짜 선택'}
                         className={`${width ?? ''} ${height ?? ''} relative flex min-w-0 items-center justify-between gap-2 text-left font-normal ${!startDate ? 'text-gray-500' : ''}`}
                     >
-                        {/* 텍스트 영역: 한 줄 말줄임 처리 */}
                         <span className={`flex-1 truncate ${!startDate ? 'text-gray-400' : 'text-black'}`}>{displayText || '\u00A0' /* 공간 유지 */}</span>
 
-                        {/* 아이콘은 줄어들지 않게 */}
                         <svg className="shrink-0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path
                                 fillRule="evenodd"

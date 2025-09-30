@@ -1,9 +1,7 @@
-import React, { SetStateAction } from 'react';
-import Modal from '.';
+import React from 'react';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
-import TitleLeftTable from '../table/TitleLeftTable/TitleLeftTable';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
 import DatePicker from '../input/DatePicker';
 

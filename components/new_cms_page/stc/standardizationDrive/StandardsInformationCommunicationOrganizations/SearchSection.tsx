@@ -2,10 +2,11 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 import Button from '@/components/ui/new-cms/Button';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
+import { RadioInput } from '@/components/new_cms/stc/input';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
-import ControlDateRangePicker from '@/components/new_cms/stc/input/ControlDateRangePicker';
+
+import { ControlDateRangePicker } from '@/components/new_cms/stc/input';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import AnimateHeight from 'react-animate-height';
@@ -22,15 +23,15 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
     const [isOpen, setIsOpen] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
 
-    function handleIsOpen() {
+    function onChangeIsOpen() {
         setIsOpen(!isOpen);
     }
 
-    function handleSearchSort() {
+    function onOpenModal() {
         setIsModalOpen(true);
     }
 
@@ -42,7 +43,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
             buttonText: `text-[15px] font-medium text-[#1e2124]`,
         };
         return (
-            <div onClick={handleIsOpen} className={cn(styles.ctn)}>
+            <div onClick={onChangeIsOpen} className={cn(styles.ctn)}>
                 <p className={cn(styles.titleText)}>TTAS 표준관리</p>
                 <div className={cn(styles.buttonCtn)}>
                     <p className={cn(styles.buttonText)}>{isOpen ? '검색창 숨기기' : '검색창 보기'}</p>
@@ -119,7 +120,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexColGap20, 'w-[477px]')}>
                         <Label text="제개정 구분" className="font-bold" width="min-w-[90px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.enactmentRevisionClassification)}
+                            label={onChangeDropdownLabel('선택', searchState.enactmentRevisionClassification)}
                             items={['재정', '개정']}
                             currentValue={searchState.enactmentRevisionClassification}
                             onChangeValue={(value) => onSearchChange('enactmentRevisionClassification', value)}
@@ -148,7 +149,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexColGap20, 'w-[477px]')}>
                         <Label text="파일유무" className="font-bold" width="min-w-[90px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.ifFile)}
+                            label={onChangeDropdownLabel('선택', searchState.ifFile)}
                             items={['표준파일', '영문파일', '기타파일']}
                             currentValue={searchState.ifFile}
                             onChangeValue={(value) => onSearchChange('ifFile', value)}
@@ -159,7 +160,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexColGap20, 'w-[477px]')}>
                         <Label text="폐지구분" className="font-bold" width="min-w-[90px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.isAbolish)}
+                            label={onChangeDropdownLabel('선택', searchState.isAbolish)}
                             items={['폐지', '폐지아님']}
                             currentValue={searchState.isAbolish}
                             onChangeValue={(value) => onSearchChange('isAbolish', value)}
@@ -170,7 +171,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexColGap20, 'w-[477px]')}>
                         <Label text="분류코드" className="font-bold" width="min-w-[90px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.sortCode)}
+                            label={onChangeDropdownLabel('선택', searchState.sortCode)}
                             items={[
                                 '통신망응용서비스분야',
                                 '공통기반기술분야',
@@ -197,7 +198,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className="flex  items-center gap-[20px]">
                         <Label text="KCS 표준 여부" className="font-bold" width="min-w-[90px] whitespace-nowrap" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.kcsStandard)}
+                            label={onChangeDropdownLabel('선택', searchState.kcsStandard)}
                             items={['Y', 'N']}
                             currentValue={searchState.kcsStandard}
                             onChangeValue={(value) => onSearchChange('kcsStandard', value)}
@@ -208,7 +209,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className="flex  items-center gap-[20px]">
                         <Label text="재정PG" className="font-bold" width="min-w-[70px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.financePG)}
+                            label={onChangeDropdownLabel('선택', searchState.financePG)}
                             items={['폐지', '폐지아님']}
                             currentValue={searchState.financePG}
                             onChangeValue={(value) => onSearchChange('financePG', value)}
@@ -219,7 +220,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className="flex   items-center gap-[20px]">
                         <Label text="담당TC" className="font-bold" width="min-w-[65px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.chargeTC)}
+                            label={onChangeDropdownLabel('선택', searchState.chargeTC)}
                             items={['선택']}
                             currentValue={searchState.chargeTC}
                             onChangeValue={(value) => onSearchChange('chargeTC', value)}
@@ -230,7 +231,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <div className={cn(styles.flexRowGap20)}>
                         <Label text="담당PG" className="font-bold" width="min-w-[65px]" />
                         <Dropdown
-                            label={labelHandler('선택', searchState.chargePG)}
+                            label={onChangeDropdownLabel('선택', searchState.chargePG)}
                             items={['선택']}
                             currentValue={searchState.chargePG}
                             onChangeValue={(value) => onSearchChange('chargePG', value)}
@@ -241,7 +242,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                 <div className={cn(styles.flexColGap20, styles.borderBottom, styles.pb)}>
                     <div className={cn(styles.flexColGap10, styles.borderRight, 'min-w-[187px]')}>
                         <Label text="정보통신기술표준 분류체계" className="font-bold" width="min-w-[90px] whitespace-nowrap" />
-                        <Button width="w-[86px]" fontWeight="bold" variant="blue" onClick={handleSearchSort}>
+                        <Button width="w-[86px]" fontWeight="bold" variant="blue" onClick={onOpenModal}>
                             검색
                         </Button>
                     </div>

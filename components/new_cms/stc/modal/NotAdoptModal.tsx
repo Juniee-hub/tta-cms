@@ -1,5 +1,5 @@
 import React, { SetStateAction } from 'react';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 
 interface Props {
@@ -16,7 +16,7 @@ export default function NotAdoptModal({ onClose }: Props) {
         return <textarea className={styles.textarea}></textarea>;
     };
 
-    const handleSave = () => {
+    const onClickSaveButton = () => {
         if (window.confirm('저장하시겠습니까?')) {
             //TODO: 입력된 데이터 저장 및 상태값 채택불가 변경 - 선택된 데이터에 대한 상태값 ‘채택불가’ 변경 및 채택 불가 메일 발송
         } else {
@@ -36,7 +36,7 @@ export default function NotAdoptModal({ onClose }: Props) {
                 >
                     닫기
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     저장
                 </Button>
             </>

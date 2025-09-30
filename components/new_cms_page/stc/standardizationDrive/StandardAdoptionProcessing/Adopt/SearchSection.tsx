@@ -1,9 +1,10 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
+import Button from '@/components/ui/new-cms/Button';
+import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
-import ControlDateRangePicker from '@/components/new_cms/stc/input/ControlDateRangePicker';
-import ControlDatePicker from '@/components/new_cms/stc/input/ControlDatePicker';
+import { ControlDateRangePicker, ControlDatePicker } from '@/components/new_cms/stc/input';
 
 const DROPDOWN_ITEMS = ['표준총회'];
 
@@ -14,7 +15,7 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
 
@@ -35,7 +36,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         </div>
 
                         <Dropdown
-                            label={labelHandler('표준총회', searchState.adoptionCommitteeCate)}
+                            label={onChangeDropdownLabel('표준총회', searchState.adoptionCommitteeCate)}
                             items={DROPDOWN_ITEMS}
                             currentValue={searchState.adoptionCommitteeCate}
                             onChangeValue={(value) => onSearchChange('adoptionCommitteeCate', value)}
@@ -85,9 +86,9 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     </div>
                 </div>
             </div>
-            <button className="flex h-[44px] items-center whitespace-nowrap rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
+            <Button onClick={onSubmit} variant="navy" width="w-[90px]" fontWeight="bold">
                 검색
-            </button>
+            </Button>
         </section>
     );
 };

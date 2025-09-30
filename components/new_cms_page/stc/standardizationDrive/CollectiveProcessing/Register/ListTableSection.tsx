@@ -1,17 +1,16 @@
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 interface Props {
     mockData: { [key: string]: any }[];
     ids: string[];
     selectedRows: string[];
-    handleRowSelect: (id: string) => void;
-    handleSelectAll: (id: string[]) => void;
-    handleUnSelectAll: () => void;
+    onClickRowSelectButton: (id: string) => void;
+    onClickSelectAllButton: (id: string[]) => void;
+    onClickUnSelectAllButton: () => void;
     totalCount: number;
 }
 
-const ListTableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSelectAll, handleUnSelectAll, totalCount }: Props) => {
+const ListTableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
         { key: 'id', label: 'No.', width: 'w-[120px]', className: `text-center` },
@@ -32,7 +31,7 @@ const ListTableSection = ({ mockData, ids, selectedRows, handleRowSelect, handle
                                 return (
                                     <TitleTopHeadTableCell
                                         key={column.key}
-                                        checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, onClickSelectAllButton: onClickSelectAllButton, onClickUnSelectAllButton: onClickUnSelectAllButton }}
                                         keyName={column.key}
                                         width={column.width}
                                     ></TitleTopHeadTableCell>
@@ -54,7 +53,7 @@ const ListTableSection = ({ mockData, ids, selectedRows, handleRowSelect, handle
                                 key={data.id + idx}
                                 data={data}
                                 isSelected={selectedRows.includes(String(data.id))}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
                             />
                         );

@@ -1,18 +1,15 @@
 'use client';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Input from '@/components/ui/new-cms/Input';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import Label from '@/components/new_cms/common/form/Label';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
-import SearchCommitteeNameModal from '@/components/new_cms/stc/modal/SearchCommitteeNameModal';
-import SearchRelatedCommitteeModal from '@/components/new_cms/stc/modal/SearchRelatedCommitteeModal';
-import SearchCommitteeRepresentativeModal from '@/components/new_cms/stc/modal/SearchCommitteeRepresentativeModal';
+import { TitleLeftTable, RowContainer } from '@/components/new_cms/stc/table';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
+import { SearchCommitteeNameModal, SearchRelatedCommitteeModal, SearchCommitteeRepresentativeModal } from '@/components/new_cms/stc/modal';
 
 const NormalTable = () => {
     const [level, setLevel] = useState(`위원회`);
@@ -34,13 +31,13 @@ const NormalTable = () => {
 
     const [activeRepKey, setActiveRepKey] = useState<string | null>(null);
 
-    function handleChangeRepresentatives(key: string, representative: string) {
+    function onChangeRepresentatives(key: string, representative: string) {
         setRepresentatives((prev) => ({ ...prev, [key]: representative }));
     }
-    function handleRelatedCommitteeName(key: string, name: string) {
+    function onChangeRelatedCommitteeName(key: string, name: string) {
         setRelatedCommitteeName((prev) => ({ ...prev, [key]: name }));
     }
-    function handleRelatedCommitteeNames(names: string[]) {
+    function onChangeRelatedCommitteeNames(names: string[]) {
         setRelatedCommitteeName((prev) => {
             const updated = { ...prev };
             let nameIndex = 0;
@@ -56,17 +53,17 @@ const NormalTable = () => {
         });
     }
 
-    function handleDropdownLabel(label: string, value: string) {
+    function onChangeDropdownLabel(label: string, value: string) {
         return value === `` ? label : value;
     }
 
-    function handleRegisterNew() {
+    function onClickRegisterButton() {
         if (window.confirm('입력하시겠습니까?')) {
             //TODO: 작성 내용 저장 이벤트 추가
         }
     }
 
-    function handleModalOpen(key: string, value: boolean) {
+    function onOpenModal(key: string, value: boolean) {
         setIsModalOpen(() => ({ ...initialModalState, [key]: value }));
     }
     const TABLE_DATA_TOP = [
@@ -84,7 +81,7 @@ const NormalTable = () => {
                     width: 'w-[210px]',
                     title: `조직레벨`,
                     className: `font-semibold`,
-                    children: <Dropdown className="w-[110px]" items={DROPDOWN_ITEMS} currentValue={level} label={handleDropdownLabel(`선택`, level)} onChangeValue={(value) => setLevel(value)} />,
+                    children: <Dropdown className="w-[110px]" items={DROPDOWN_ITEMS} currentValue={level} label={onChangeDropdownLabel(`선택`, level)} onChangeValue={(value) => setLevel(value)} />,
                 },
                 content: <Input name="조직레벨" />,
             },
@@ -102,9 +99,9 @@ const NormalTable = () => {
             content: (
                 <div className="flex items-center gap-[12px]">
                     {Object.entries(relatedCommitteeName).map(([k, v], idx) => (
-                        <Input key={'관련 위원회명-' + idx} name={'관련 위원회명-' + idx} className="w-[128px]" value={v} onChange={(e) => handleRelatedCommitteeName(k, e.currentTarget.value)} />
+                        <Input key={'관련 위원회명-' + idx} name={'관련 위원회명-' + idx} className="w-[128px]" value={v} onChange={(e) => onChangeRelatedCommitteeName(k, e.currentTarget.value)} />
                     ))}
-                    <Button width="w-[86px]" className="h-[44px]" fontWeight="bold" variant="navy" onClick={() => handleModalOpen('searchCommitteeName', true)}>
+                    <Button width="w-[86px]" className="h-[44px]" fontWeight="bold" variant="navy" onClick={() => onOpenModal('searchCommitteeName', true)}>
                         검색
                     </Button>
                 </div>
@@ -125,7 +122,7 @@ const NormalTable = () => {
                     <>
                         {Object.entries(representatives).map(([key, value], idx) => (
                             <RowContainer className="flex-col gap-[12px]" key={'위원회담당자명-' + key} noBorder={idx === 2 && true}>
-                                <Input name={'위원회담당자명-' + key} value={value} onChange={(e) => handleChangeRepresentatives(key, e.currentTarget.value)} />
+                                <Input name={'위원회담당자명-' + key} value={value} onChange={(e) => onChangeRepresentatives(key, e.currentTarget.value)} />
                                 <Button
                                     width="w-[86px]"
                                     className="h-[44px]"
@@ -133,7 +130,7 @@ const NormalTable = () => {
                                     fontWeight="bold"
                                     onClick={() => {
                                         setActiveRepKey(key);
-                                        handleModalOpen('searchCommitteeRepresentative', true);
+                                        onOpenModal('searchCommitteeRepresentative', true);
                                     }}
                                 >
                                     검색
@@ -210,7 +207,7 @@ const NormalTable = () => {
                 <SectionTitle
                     className={cn(styles.title)}
                     button={
-                        <Button width="w-[120px]" className="h-[44px]" variant="navy" onClick={handleRegisterNew} fontWeight="bold">
+                        <Button width="w-[120px]" className="h-[44px]" variant="navy" onClick={onClickRegisterButton} fontWeight="bold">
                             입력
                         </Button>
                     }
@@ -222,24 +219,24 @@ const NormalTable = () => {
             {isModalOpen.searchCommitteeName && (
                 <SearchCommitteeNameModal
                     onClose={() => {
-                        handleModalOpen('searchCommitteeName', false);
+                        onOpenModal('searchCommitteeName', false);
                     }}
                     onSearch={() => {
-                        handleModalOpen('searchRelatedCommittee', true);
+                        onOpenModal('searchRelatedCommittee', true);
                     }}
                 />
             )}
             {isModalOpen.searchRelatedCommittee && (
                 <SearchRelatedCommitteeModal
                     onBack={() => {
-                        handleModalOpen('searchCommitteeName', true);
+                        onOpenModal('searchCommitteeName', true);
                     }}
                     onSave={(names: string[]) => {
-                        handleRelatedCommitteeNames(names);
-                        handleModalOpen('searchRelatedCommittee', false);
+                        onChangeRelatedCommitteeNames(names);
+                        onOpenModal('searchRelatedCommittee', false);
                     }}
                     onClose={() => {
-                        handleModalOpen('searchRelatedCommittee', false);
+                        onOpenModal('searchRelatedCommittee', false);
                     }}
                 />
             )}
@@ -247,13 +244,13 @@ const NormalTable = () => {
                 <SearchCommitteeRepresentativeModal
                     targetKey={activeRepKey}
                     onClose={() => {
-                        handleModalOpen('searchCommitteeRepresentative', false);
+                        onOpenModal('searchCommitteeRepresentative', false);
                         setActiveRepKey(null);
                     }}
                     onSelect={(representative: string) => {
                         if (!activeRepKey) return;
-                        handleChangeRepresentatives(activeRepKey, representative);
-                        handleModalOpen('searchCommitteeRepresentative', false);
+                        onChangeRepresentatives(activeRepKey, representative);
+                        onOpenModal('searchCommitteeRepresentative', false);
                         setActiveRepKey(null);
                     }}
                 />
@@ -265,7 +262,7 @@ const TcTable = () => {
     const TITLE = `아래는 기술위원회(TC)에만 해당`;
     const styles = { title: `text-[17px] font-medium`, buttonCtn: `flex justify-end mt-[34px]` };
 
-    function handleRegisterNew() {
+    function onClickRegisterButton() {
         if (window.confirm('입력하시겠습니까?')) {
             //TODO: 작성 내용 저장 이벤트 추가
         }
@@ -291,7 +288,7 @@ const TcTable = () => {
             <SectionTitle className={cn(styles.title)}>{TITLE}</SectionTitle>
             <TitleLeftTable data={TABLE_DATA_TOP} variant="gray" />
             <div className={cn(styles.buttonCtn)}>
-                <Button width="w-[120px]" className="h-[44px]" variant="navy" onClick={handleRegisterNew}>
+                <Button width="w-[120px]" className="h-[44px]" variant="navy" onClick={onClickRegisterButton}>
                     입력
                 </Button>
             </div>

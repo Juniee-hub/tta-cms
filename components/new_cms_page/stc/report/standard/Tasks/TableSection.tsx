@@ -1,7 +1,6 @@
 import { useId } from 'react';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
 
 const TableSection = () => {
     const TITLE = `표준 및 표준화과제`;

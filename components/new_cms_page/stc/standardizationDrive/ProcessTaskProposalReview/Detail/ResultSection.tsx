@@ -1,13 +1,8 @@
 'use client';
 import { useState } from 'react';
-
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import ContentContainer from '@/components/new_cms/stc/table/content/ContentContainer';
-import BlueLabelContent from '@/components/new_cms/stc/table/content/BlueLabelContent';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
-import TableTitleRow from '@/components/new_cms/stc/table/tableTitle/TableTitleRow';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleLeftTable, DataContent, ContentContainer, BlueLabelContent, TableTitleRow } from '@/components/new_cms/stc/table';
+import { RadioInput } from '@/components/new_cms/stc/input';
 
 const TITLE = `검토결과`;
 
@@ -20,9 +15,9 @@ export default function ResultSection({ propel }: Props) {
         { value: '추진필요', label: '추진필요' },
         { value: '추진불필요', label: '추진불필요' },
     ];
-    const [how, setHow] = useState(propel !== null ? propel.split('_')[1] : '추진필요');
+    const [how, setHow] = useState(propel !== null ? propel : '추진필요');
 
-    const handleChangeValue = (value: string) => {
+    const onChangeValue = (value: string) => {
         setHow(value);
     };
     const TABLE_TITLE_ROW = [
@@ -40,7 +35,7 @@ export default function ResultSection({ propel }: Props) {
     const TABLE_DATA_DEFAULT = [
         {
             title: { width: 'w-[210px]', title: `표준화 과제추진 필요성` },
-            content: <RadioInput options={RADIO_DATA} defaultValue={how} name="신청방법" onChange={(value) => handleChangeValue(value)} />,
+            content: <RadioInput options={RADIO_DATA} defaultValue={how} name="신청방법" onChange={(value) => onChangeValue(value)} />,
         },
     ];
     const TABLE_DATA_PROPEL = {
@@ -149,7 +144,7 @@ export default function ResultSection({ propel }: Props) {
             content: <DataContent>TC 검토 의견 텍스트</DataContent>,
         },
     ];
-    const handleTableData = () => {
+    const onChangeTableData = () => {
         let arr: any[] = [...TABLE_DATA_DEFAULT];
         if (propel === 'true') {
             arr.push(...TABLE_DATA_ATTACH);
@@ -158,7 +153,7 @@ export default function ResultSection({ propel }: Props) {
         }
         return arr;
     };
-    const TABLE_DATA = handleTableData();
+    const TABLE_DATA = onChangeTableData();
     return (
         <div>
             <SectionTitle isSub={true}>{TITLE}</SectionTitle>

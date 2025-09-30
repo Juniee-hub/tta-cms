@@ -1,5 +1,4 @@
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
@@ -7,13 +6,13 @@ interface Props {
     mockData: { [key: string]: any }[];
     ids: string[];
     selectedRows: string[];
-    handleRowSelect: (id: string) => void;
-    handleSelectAll: (id: string[]) => void;
-    handleUnSelectAll: () => void;
+    onClickRowSelectButton: (id: string) => void;
+    onClickSelectAllButton: (id: string[]) => void;
+    onClickUnSelectAllButton: () => void;
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSelectAll, handleUnSelectAll, totalCount }: Props) => {
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
         { key: 'id', label: 'No.', width: 'w-[88px]', className: `text-center` },
@@ -27,10 +26,10 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
         { key: 'opinion', label: '의견서', width: 'w-[100px]', className: `text-center` },
         { key: 'contact', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
     ];
-    const handleSaveExcel = () => {
+    const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
     };
-    const handleReSort = () => {
+    const onClickResortButton = () => {
         //TODO: 재정렬 기존 ‘출력검색‘
     };
 
@@ -46,7 +45,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                         fontWeight="bold"
                         variant="default"
                         onClick={() => {
-                            handleSaveExcel();
+                            onClickSaveExcelButton();
                         }}
                     >
                         <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
@@ -57,10 +56,10 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                         fontWeight="bold"
                         variant="default"
                         onClick={() => {
-                            handleReSort();
+                            onClickResortButton();
                         }}
                     >
-                        <Image src="/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} />
+                        <Image src="/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} />
                         재정렬
                     </Button>
                 </div>
@@ -73,7 +72,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                                 return (
                                     <TitleTopHeadTableCell
                                         key={column.key}
-                                        checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, onClickSelectAllButton: onClickSelectAllButton, onClickUnSelectAllButton: onClickUnSelectAllButton }}
                                         keyName={column.key}
                                         width={column.width}
                                     >
@@ -97,7 +96,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                                 key={data.id + idx}
                                 data={data}
                                 isSelected={selectedRows.includes(String(data.id))}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
                             />
                         );

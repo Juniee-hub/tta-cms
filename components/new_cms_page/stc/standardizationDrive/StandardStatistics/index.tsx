@@ -59,7 +59,7 @@ const StandardStatistics = () => {
         router.replace(`?${query.toString()}`);
     }, [searchState, router]);
 
-    const handleSearchChange = (key: keyof SearchType, value: any) => {
+    const onSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -73,7 +73,7 @@ const StandardStatistics = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection searchState={searchState} />
         </>
     );

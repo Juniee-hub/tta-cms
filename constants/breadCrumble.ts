@@ -149,7 +149,6 @@ export const stcTree: BreadcrumbNode[] = [
                 label: '의견수렴처리',
                 children: [
                     { segment: 'register', label: '등록' },
-                    { segment: 'modify', label: '수정' },
                     {
                         segment: 'detail',
                         label: '상세',

@@ -2,11 +2,9 @@
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
+import { TitleLeftTable, DataContent, RowContainer } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
 import Label from '@/components/new_cms/common/form/Label';
 import ManagePersonalHistoryModal from '@/components/new_cms/stc/modal/ManagePersonalHistoryModal';
 
@@ -26,10 +24,10 @@ export default function InfoTableSection() {
     const user = `사용자ID : kgw0525, PW : DD0000A00AAA000`;
     const totalNum = 8;
 
-    function handleSearchAddress() {
+    function onClickSearchAddressButton() {
         //TODO: 주소 검색 이벤트 추가
     }
-    const handleModalOpen = () => {
+    const onOpenModal = () => {
         setIsModalOpen(true);
     };
 
@@ -102,7 +100,7 @@ export default function InfoTableSection() {
                     <RowContainer className="flex items-center gap-[12px]">
                         <Label text="우편번호" width="w-[47px] whitespace-nowrap" />
                         <Input name="우편번호" value={adressCode} onChange={(e) => setAdressCode(e.currentTarget.value)} className="w-[363px]" />
-                        <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={handleSearchAddress}>
+                        <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={onClickSearchAddressButton}>
                             검색
                         </Button>
                     </RowContainer>
@@ -158,7 +156,7 @@ export default function InfoTableSection() {
                     <p className={cn(styles.text)}>{user}</p>
                     <div className="flex items-center gap-[12px]">
                         <p className={cn(styles.text)}>위원회 활동이력 : {totalNum}건</p>
-                        <Button width="w-[148px]" fontWeight="bold" variant="navy" onClick={handleModalOpen}>
+                        <Button width="w-[148px]" fontWeight="bold" variant="navy" onClick={onOpenModal}>
                             위원회활동이력 관리
                         </Button>
                     </div>

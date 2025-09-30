@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
+import { UploadAllModal } from '@/components/new_cms/stc/modal';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
-import UploadAllModal from '@/components/new_cms/stc/modal/UploadAllModal';
 
 const TITLE = `단체표준안 심의중인 과제목록`;
 const TABLE_TITLE = `▶  통신망 기술위원회(TC2)`;
@@ -30,12 +29,12 @@ export default function TaskTableSection() {
         { key: 'isAdopted', label: '채택여부', width: 'w-[160px]', className: `text-center` },
     ];
 
-    const handleUploadAll = () => {
+    const onClickUploadAllButton = () => {
         setIsModalOpen(true);
         //TODO: 클릭 시 표준번호 일괄업로드 팝업 표출 (3-2-2-1)
         // (표준번호 일괄업로드(현재 수기) / 자동채번 불가함으로 인한 yes(채택) - 채택 시 사용자 화면 표출(표준 공고)/ no(미채택) - 미채택은 초안작성중 단계로 진입)
     };
-    const handleDownloadForm = () => {
+    const onClickDownloadFormButton = () => {
         //TODO: 표준번호 일괄업로드를 위한 엑셀 다운로드
     };
 
@@ -109,7 +108,7 @@ export default function TaskTableSection() {
                         {TITLE}
                     </SectionTitle>
                     <div className="flex items-center gap-[10px]">
-                        <Button width="w-[186px]" fontWeight="bold" variant="default" onClick={handleUploadAll}>
+                        <Button width="w-[186px]" fontWeight="bold" variant="default" onClick={onClickUploadAllButton}>
                             <Image src="/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={18} height={18} />
                             표준번호 일괄 업로드
                         </Button>
@@ -118,7 +117,7 @@ export default function TaskTableSection() {
                             fontWeight="bold"
                             variant="default"
                             onClick={() => {
-                                handleDownloadForm();
+                                onClickDownloadFormButton();
                             }}
                         >
                             <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />

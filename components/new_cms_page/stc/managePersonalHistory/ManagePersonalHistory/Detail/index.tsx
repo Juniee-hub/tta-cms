@@ -58,7 +58,7 @@ const ManagePersonalHistoryDetail = () => {
 
     const [rows, setRows] = useState(initialRows.map((item, idx) => ({ ...item, id: '0' + idx })));
 
-    const handleChangeOrgPosition = (rowId: string | number, next: string) => {
+    const onChangeOrgPosition = (rowId: string | number, next: string) => {
         setRows((prev) =>
             prev.map((r) =>
                 r.id === rowId
@@ -70,7 +70,7 @@ const ManagePersonalHistoryDetail = () => {
             )
         );
     };
-    const handleChangeActivityStatus = (rowId: string | number, next: string) => {
+    const onChangeActivityStatus = (rowId: string | number, next: string) => {
         setRows((prev) =>
             prev.map((r) =>
                 r.id === rowId
@@ -83,7 +83,7 @@ const ManagePersonalHistoryDetail = () => {
             )
         );
     };
-    const handleChangeIsRepresentative = (rowId: string | number, next: string) => {
+    const onChangeIsRepresentative = (rowId: string | number, next: string) => {
         setRows((prev) =>
             prev.map((r) =>
                 r.id === rowId
@@ -96,7 +96,7 @@ const ManagePersonalHistoryDetail = () => {
             )
         );
     };
-    const handleRecommendationDate = (rowId: string | number, next: string) => {
+    const onChangeRecommendationDate = (rowId: string | number, next: string) => {
         setRows((prev) =>
             prev.map((r) =>
                 r.id === rowId
@@ -115,10 +115,10 @@ const ManagePersonalHistoryDetail = () => {
             <InfoTableSection />
             <TableSection
                 mockData={rows}
-                onChangeOrgPosition={handleChangeOrgPosition}
-                onChangeActivityStatus={handleChangeActivityStatus}
-                onChangeIsRepresentative={handleChangeIsRepresentative}
-                onChangeRecommendationDate={handleRecommendationDate}
+                onChangeOrgPosition={onChangeOrgPosition}
+                onChangeActivityStatus={onChangeActivityStatus}
+                onChangeIsRepresentative={onChangeIsRepresentative}
+                onChangeRecommendationDate={onChangeRecommendationDate}
             />
             <BottomSection />
         </>

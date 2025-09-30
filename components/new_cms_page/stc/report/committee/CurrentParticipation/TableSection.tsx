@@ -1,7 +1,6 @@
 import { useId } from 'react';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
 
 const TableSection = () => {
     const TITLE = `위원회별 위원 및 위원회 참여 현황`;
@@ -604,7 +603,7 @@ const TableSection = () => {
                         </div>
                     ))}
                 </div>
-                <div className="flex w-full border-b-[1px] border-b-[#d9d9d9]">
+                <div className="flex w-full border-b-[1px] border-t-[1px] border-b-[#d9d9d9] border-t-[#1E2124]">
                     {sumsTotal.map((row, idx) => (
                         <MultiTableTdCell {...row} key={idx + id + 'sumTotal row'}>
                             {row.label}

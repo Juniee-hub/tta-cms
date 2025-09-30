@@ -1,7 +1,6 @@
 import React from 'react';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 export default function MeetingScheduleTableSection() {
     const TITLE = `회의일정`;

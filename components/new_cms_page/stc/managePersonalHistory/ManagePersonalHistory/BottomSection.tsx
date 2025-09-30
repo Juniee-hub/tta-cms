@@ -1,6 +1,6 @@
 import Pagination from '@/components/new_cms/common/Pagination';
-import { cn } from '@/lib/utils';
 
+import { BottomContainer } from '@/components/new_cms/stc/container';
 interface Props {
     totalCount: number;
     currentPage: number;
@@ -9,16 +9,14 @@ interface Props {
 }
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
-    const styles = {
-        ctn: `relative mt-[34px] flex items-center justify-center self-stretch`,
-        innerCtn: `absolute flex gap-[12px]`,
-    };
-
     return (
         <>
-            <section className={cn(styles.ctn)}>
-                <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
-            </section>
+            <BottomContainer
+                variant="pagination"
+                pagination={{
+                    pagination: <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />,
+                }}
+            />
         </>
     );
 };

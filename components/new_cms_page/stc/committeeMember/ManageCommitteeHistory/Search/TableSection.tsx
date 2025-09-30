@@ -1,7 +1,7 @@
 import type { SearchState } from '.';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
-import ControlDatePicker from '@/components/new_cms/stc/input/ControlDatePicker';
+import { ControlDatePicker } from '@/components/new_cms/stc/input';
 
 interface Props {
     searchState: SearchState;

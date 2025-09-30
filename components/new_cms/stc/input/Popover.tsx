@@ -9,13 +9,13 @@ type PopoverContextType = {
 
 const PopoverContext = createContext<PopoverContextType | undefined>(undefined);
 
-interface PopoverProps {
+interface PopoverType {
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     children: React.ReactNode;
 }
 
-export function Popover({ open: controlledOpen, onOpenChange, children }: PopoverProps) {
+export function Popover({ open: controlledOpen, onOpenChange, children }: PopoverType) {
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 
     const isControlled = controlledOpen !== undefined;
@@ -36,12 +36,12 @@ export function Popover({ open: controlledOpen, onOpenChange, children }: Popove
     );
 }
 
-interface PopoverTriggerProps {
+interface PopoverTriggerType {
     asChild?: boolean;
     children: React.ReactNode;
 }
 
-export function PopoverTrigger({ asChild = false, children }: PopoverTriggerProps) {
+export function PopoverTrigger({ asChild = false, children }: PopoverTriggerType) {
     const context = useContext(PopoverContext);
 
     if (!context) {
@@ -68,13 +68,13 @@ export function PopoverTrigger({ asChild = false, children }: PopoverTriggerProp
     );
 }
 
-interface PopoverContentProps {
+interface PopoverContentType {
     align?: 'start' | 'center' | 'end';
     className?: string;
     children: React.ReactNode;
 }
 
-export function PopoverContent({ align = 'center', className = '', children }: PopoverContentProps) {
+export function PopoverContent({ align = 'center', className = '', children }: PopoverContentType) {
     const context = useContext(PopoverContext);
     const contentRef = useRef<HTMLDivElement>(null);
 

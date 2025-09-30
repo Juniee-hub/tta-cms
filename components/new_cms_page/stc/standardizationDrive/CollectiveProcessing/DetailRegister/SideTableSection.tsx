@@ -2,11 +2,10 @@
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import Button from '@/components/ui/new-cms/Button';
 
@@ -20,7 +19,7 @@ export default function SideTableSection() {
         phone: `010-0000-0000`,
     });
 
-    function handleChangeFormData(key: string, value: string) {
+    function onChangeFormData(key: string, value: string) {
         setFormData((prev) => ({ ...prev, [key]: value }));
     }
 
@@ -56,19 +55,19 @@ export default function SideTableSection() {
             },
             {
                 title: { width: 'w-[200px]', title: `성명`, className: `font-semibold` },
-                content: <Input name="성명" value={formData.name} onChange={(e) => handleChangeFormData('name', e.currentTarget.value)} />,
+                content: <Input name="성명" value={formData.name} onChange={(e) => onChangeFormData('name', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `소속`, className: `font-semibold` },
-                content: <Input name="소속" value={formData.org} onChange={(e) => handleChangeFormData('org', e.currentTarget.value)} />,
+                content: <Input name="소속" value={formData.org} onChange={(e) => onChangeFormData('org', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `이메일`, className: `font-semibold` },
-                content: <Input name="이메일" value={formData.email} onChange={(e) => handleChangeFormData('email', e.currentTarget.value)} />,
+                content: <Input name="이메일" value={formData.email} onChange={(e) => onChangeFormData('email', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `휴대전화`, className: `font-semibold` },
-                content: <Input name="휴대전화" value={formData.phone} onChange={(e) => handleChangeFormData('phone', e.currentTarget.value)} />,
+                content: <Input name="휴대전화" value={formData.phone} onChange={(e) => onChangeFormData('phone', e.currentTarget.value)} />,
             },
             {
                 title: { width: 'w-[200px]', title: `회사명`, className: `font-semibold` },
@@ -84,10 +83,10 @@ export default function SideTableSection() {
     };
 
     const BottomSection = () => {
-        const handleMoveBack = () => {
+        const onClickBackButton = () => {
             router.back();
         };
-        const handleSave = () => {
+        const onClickSaveButton = () => {
             if (window.confirm('저장 하시겠습니까?')) {
                 //TODO: 입력된 데이터 저장 기능
             }
@@ -96,11 +95,11 @@ export default function SideTableSection() {
         const styles = { ctn: `flex justify-center items-center gap-2.5 mt-[34px]` };
         return (
             <div className={cn(styles.ctn)}>
-                <Button width="w-[108px]" fontWeight="bold" variant="default" onClick={handleMoveBack}>
+                <Button width="w-[108px]" fontWeight="bold" variant="default" onClick={onClickBackButton}>
                     이전
                 </Button>
 
-                <Button width="w-[108px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[108px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     저장
                 </Button>
             </div>

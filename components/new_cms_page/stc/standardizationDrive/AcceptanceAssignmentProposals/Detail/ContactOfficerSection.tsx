@@ -1,22 +1,19 @@
 'use client';
 import { useEffect, useState } from 'react';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
-import GrayLabelContent from '@/components/new_cms/stc/table/content/GrayLabelContent';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
 import Button from '@/components/ui/new-cms/Button';
-import SearchMemberModal from '@/components/new_cms/stc/modal/SearchMemberModal';
+import { SearchMemberModal } from '@/components/new_cms/stc/modal';
 
 const TITLE = ` 연락책임자`;
 
 export default function ContactOfficerSection() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [data, setData] = useState(`성명 (표출)`);
-    const handleReset = () => {
+    const onClickResetButton = () => {
         //TODO: 클릭 시 PIN 번호 111111 지정
     };
-    const handleSearch = () => {
+    const onClickSearchButton = () => {
         setIsModalOpen(true);
     };
 
@@ -62,7 +59,7 @@ export default function ContactOfficerSection() {
                 width: 'w-[210px]',
                 title: `PIN 번호`,
                 children: (
-                    <Button width="w-[100px]" fontWeight="bold" variant="default" onClick={handleReset}>
+                    <Button width="w-[100px]" fontWeight="bold" variant="default" onClick={onClickResetButton}>
                         초기화
                     </Button>
                 ),
@@ -123,7 +120,7 @@ export default function ContactOfficerSection() {
             <SectionTitle
                 isSub={true}
                 button={
-                    <Button width="w-[80px]" fontWeight="bold" variant="navy" onClick={handleSearch}>
+                    <Button width="w-[80px]" fontWeight="bold" variant="navy" onClick={onClickSearchButton}>
                         검색
                     </Button>
                 }

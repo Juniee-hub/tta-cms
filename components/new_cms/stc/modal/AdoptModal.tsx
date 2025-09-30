@@ -1,10 +1,10 @@
 import React, { SetStateAction, useState } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Button from '@/components/ui/new-cms/Button';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import TitleLeftTable from '../table/TitleLeftTable/TitleLeftTable';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import TitleTopHeadTableCell from '../table/titleTopTable/TitleTopHeadTableCell';
 import TitleTopTableRowCell from '../table/titleTopTable/TitleTopTableRowCell';
 
@@ -56,7 +56,7 @@ export default function AdoptModal({ onClose }: Props) {
 
         const mockDataWithId = mockData.map((item, idx) => ({
             ...item,
-            id: '0' + idx,
+            id: '0' + (idx + 1),
         }));
 
         return (
@@ -90,7 +90,7 @@ export default function AdoptModal({ onClose }: Props) {
         const [num, setNum] = useState('선택');
         const NUM_DROPDOWN_ITEMS = ['전체', '지정한 프로젝트 그룹에 따라 변동'];
 
-        const labelHandler = (label: string, currentValue: string) => {
+        const onChangeDropdownLabel = (label: string, currentValue: string) => {
             return `${currentValue !== label ? currentValue : label}`;
         };
 
@@ -98,15 +98,17 @@ export default function AdoptModal({ onClose }: Props) {
         const TABLE_DATA = [
             {
                 title: { width: `w-[140px]`, title: `CC 지정` },
-                content: <Dropdown label={labelHandler('선택', cc)} items={CC_DROPDOWN_ITEMS} currentValue={cc} onChangeValue={(value) => setCc(value)} className="max-w-[500px]" />,
+                content: <Dropdown label={onChangeDropdownLabel('선택', cc)} items={CC_DROPDOWN_ITEMS} currentValue={cc} onChangeValue={(value) => setCc(value)} className="max-w-[500px]" />,
             },
             {
                 title: { width: `w-[140px]`, title: `프로젝트 그룹` },
-                content: <Dropdown label={labelHandler('선택', group)} items={GROUP_DROPDOWN_ITEMS} currentValue={group} onChangeValue={(value) => setGroup(value)} className="max-w-[500px]" />,
+                content: (
+                    <Dropdown label={onChangeDropdownLabel('선택', group)} items={GROUP_DROPDOWN_ITEMS} currentValue={group} onChangeValue={(value) => setGroup(value)} className="max-w-[500px]" />
+                ),
             },
             {
                 title: { width: `w-[140px]`, title: `회의차수` },
-                content: <Dropdown label={labelHandler('선택', num)} items={NUM_DROPDOWN_ITEMS} currentValue={num} onChangeValue={(value) => setNum(value)} className="max-w-[500px]" />,
+                content: <Dropdown label={onChangeDropdownLabel('선택', num)} items={NUM_DROPDOWN_ITEMS} currentValue={num} onChangeValue={(value) => setNum(value)} className="max-w-[500px]" />,
             },
         ];
         return (
@@ -141,7 +143,7 @@ export default function AdoptModal({ onClose }: Props) {
 
         const mockDataWithId = mockData.map((item, idx) => ({
             ...item,
-            id: '0' + idx,
+            id: '0' + (idx + 1),
         }));
 
         return (
@@ -182,7 +184,7 @@ export default function AdoptModal({ onClose }: Props) {
         );
     };
 
-    const handleSave = () => {
+    const onClickSaveButton = () => {
         if (window.confirm('저장하시겠습니까?')) {
             //TODO:  저장 이벤트 추가
         }
@@ -201,7 +203,7 @@ export default function AdoptModal({ onClose }: Props) {
                 >
                     닫기
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     저장
                 </Button>
             </>

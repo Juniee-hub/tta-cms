@@ -1,19 +1,13 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
+import { DataContent, TitleLeftTable, TitleTopHeadTableCell, TitleTopTableRowCell, MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
 import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import DatePicker from '@/components/new_cms/stc/input/DatePicker';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
-import InformationCommunicationSortModal from '@/components/new_cms/stc/modal/InformationCommunicationSortModal';
+import { SingleFileInput, DatePicker } from '@/components/new_cms/stc/input';
+import { InformationCommunicationSortModal } from '@/components/new_cms/stc/modal';
 
 export default function TableSection() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,10 +42,10 @@ export default function TableSection() {
     const [classification, setClassification] = useState('선택');
     const [isAbolition, setIsAboliton] = useState('선택');
 
-    function handleChangeData(key: string, data: string) {
+    function onChangeData(key: string, data: string) {
         setData((prev) => ({ ...prev, [key]: data }));
     }
-    const handleResetData = () => {
+    const onResetData = () => {
         setData({
             '기능 Domain 분류-대분류-D': '',
             '기능 Domain 분류-대분류': '',
@@ -63,10 +57,10 @@ export default function TableSection() {
             'Technology Domain 분류-소분류': '',
         });
     };
-    const handleSearch = () => {
+    const onClickSearchButton = () => {
         setIsModalOpen(true);
     };
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
 
@@ -221,7 +215,7 @@ export default function TableSection() {
                 title: { width: 'w-[210px]', title: `분류코드` },
                 content: (
                     <Dropdown
-                        label={labelHandler('선택', sortCode)}
+                        label={onChangeDropdownLabel('선택', sortCode)}
                         items={SORTCODE_DROPDOWN_ITEMS}
                         currentValue={sortCode}
                         onChangeValue={(value) => setSortCode(value)}
@@ -241,10 +235,10 @@ export default function TableSection() {
                 innerClassName: `flex flex-col gap-[10px]`,
                 children: (
                     <div className="flex w-full gap-[10px]">
-                        <Button width="w-[76px]" fontWeight="bold" variant="navy" onClick={handleSearch}>
+                        <Button width="w-[76px]" fontWeight="bold" variant="navy" onClick={onClickSearchButton}>
                             검색
                         </Button>
-                        <Button width="w-[76px]" fontWeight="bold" variant="default" onClick={handleResetData}>
+                        <Button width="w-[76px]" fontWeight="bold" variant="default" onClick={onResetData}>
                             비움
                         </Button>
                     </div>
@@ -260,13 +254,13 @@ export default function TableSection() {
                                 <Input
                                     name="기능 Domain 분류-대분류-D"
                                     value={data['기능 Domain 분류-대분류-D']}
-                                    onChange={(e) => handleChangeData('기능 Domain 분류-대분류-D', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('기능 Domain 분류-대분류-D', e.currentTarget.value)}
                                     className="w-[80px]"
                                 />
                                 <Input
                                     name="기능 Domain 분류-대분류"
                                     value={data['기능 Domain 분류-대분류']}
-                                    onChange={(e) => handleChangeData('기능 Domain 분류-대분류', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('기능 Domain 분류-대분류', e.currentTarget.value)}
                                     className="w-[421px]"
                                 />
                             </div>
@@ -275,13 +269,13 @@ export default function TableSection() {
                                 <Input
                                     name="기능 Domain 분류-소분류-D2"
                                     value={data['기능 Domain 분류-소분류-D2']}
-                                    onChange={(e) => handleChangeData('기능 Domain 분류-소분류-D2', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('기능 Domain 분류-소분류-D2', e.currentTarget.value)}
                                     className="w-[80px]"
                                 />
                                 <Input
                                     name="기능 Domain 분류-소분류"
                                     value={data['기능 Domain 분류-소분류']}
-                                    onChange={(e) => handleChangeData('기능 Domain 분류-소분류', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('기능 Domain 분류-소분류', e.currentTarget.value)}
                                     className="w-[421px]"
                                 />
                             </div>
@@ -295,13 +289,13 @@ export default function TableSection() {
                                 <Input
                                     name="Technology Domain 분류-대분류-I"
                                     value={data['Technology Domain 분류-대분류-I']}
-                                    onChange={(e) => handleChangeData('Technology Domain 분류-대분류-I', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('Technology Domain 분류-대분류-I', e.currentTarget.value)}
                                     className="w-[80px]"
                                 />
                                 <Input
                                     name="Technology Domain 분류-대분류"
                                     value={data['Technology Domain 분류-대분류']}
-                                    onChange={(e) => handleChangeData('Technology Domain 분류-대분류', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('Technology Domain 분류-대분류', e.currentTarget.value)}
                                     className="w-[421px]"
                                 />
                             </div>
@@ -310,13 +304,13 @@ export default function TableSection() {
                                 <Input
                                     name="Technology Domain 분류-소분류-I1"
                                     value={data['Technology Domain 분류-소분류-I1']}
-                                    onChange={(e) => handleChangeData('Technology Domain 분류-소분류-I1', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('Technology Domain 분류-소분류-I1', e.currentTarget.value)}
                                     className="w-[80px]"
                                 />
                                 <Input
                                     name="Technology Domain 분류-소분류"
                                     value={data['Technology Domain 분류-소분류']}
-                                    onChange={(e) => handleChangeData('Technology Domain 분류-소분류', e.currentTarget.value)}
+                                    onChange={(e) => onChangeData('Technology Domain 분류-소분류', e.currentTarget.value)}
                                     className="w-[421px]"
                                 />
                             </div>
@@ -384,7 +378,7 @@ export default function TableSection() {
                 title: { width: 'w-[210px]', title: `구분` },
                 content: (
                     <Dropdown
-                        label={labelHandler('선택', classification)}
+                        label={onChangeDropdownLabel('선택', classification)}
                         items={['재정', '개정']}
                         currentValue={classification}
                         onChangeValue={(value) => setClassification(value)}
@@ -446,7 +440,7 @@ export default function TableSection() {
                 content: (
                     <>
                         <Dropdown
-                            label={labelHandler('선택', isAbolition)}
+                            label={onChangeDropdownLabel('선택', isAbolition)}
                             items={['폐지', '폐지아님']}
                             currentValue={isAbolition}
                             onChangeValue={(value) => setIsAboliton(value)}

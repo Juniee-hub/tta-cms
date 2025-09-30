@@ -7,7 +7,6 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import BottomSearchSection from './BottomSearchSection';
-import Button from '@/components/ui/new-cms/Button';
 
 export interface SearchType {
     cate: string;
@@ -29,13 +28,13 @@ const ProcessTaskProposalReview = () => {
         cate: `전체`,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
         }));
     };
-    const handleReviewSearchChange = (key: keyof ReviewSearchType, value: string) => {
+    const onChangeReviewSearch = (key: keyof ReviewSearchType, value: string) => {
         setReviewSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -46,13 +45,13 @@ const ProcessTaskProposalReview = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    const handleSelectAll = (ids: string[]) => {
+    const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
-    const handleUnSelectAll = () => {
+    const onClickUnSelectAllButton = () => {
         setSelectedRows([]);
     };
-    const handleRowSelect = (id: string) => {
+    const onClickRowSelectButton = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
@@ -76,7 +75,7 @@ const ProcessTaskProposalReview = () => {
             org: `관련 표준화위원회`,
             name: `홍길동`,
             status: `보완요청`,
-            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: `_추진불필요` },
+            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: `추진불필요` },
         },
         {
             num: '기술보고서',
@@ -86,7 +85,7 @@ const ProcessTaskProposalReview = () => {
             org: `관련 표준화위원회`,
             name: `홍길동`,
             status: `보완요청`,
-            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: `_추진필요` },
+            review: { url: `/stc/standardizationDrive/processTaskProposalReview/detail`, propel: `추진필요` },
         },
         {
             num: '기술규격',
@@ -180,14 +179,14 @@ const ProcessTaskProposalReview = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection
                 mockData={mockDataWithId}
                 ids={ids}
                 selectedRows={selectedRows}
-                handleRowSelect={handleRowSelect}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
+                onClickRowSelectButton={onClickRowSelectButton}
+                onClickSelectAllButton={onClickSelectAllButton}
+                onClickUnSelectAllButton={onClickUnSelectAllButton}
                 totalCount={10}
             />
             <BottomSection
@@ -197,10 +196,10 @@ const ProcessTaskProposalReview = () => {
                 totalCount={30}
                 selectedRows={selectedRows}
                 ids={ids}
-                handleSelectAll={handleSelectAll}
-                handleUnSelectAll={handleUnSelectAll}
+                onClickSelectAllButton={onClickSelectAllButton}
+                onClickUnSelectAllButton={onClickUnSelectAllButton}
             />
-            <BottomSearchSection searchState={reviewSearchState} onSearchChange={handleReviewSearchChange} onSubmit={onSubmitReview} />
+            <BottomSearchSection searchState={reviewSearchState} onSearchChange={onChangeReviewSearch} onSubmit={onSubmitReview} />
         </>
     );
 };

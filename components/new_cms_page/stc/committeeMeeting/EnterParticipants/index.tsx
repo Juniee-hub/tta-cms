@@ -16,11 +16,11 @@ const TITLE = `참가자입력`;
 
 const EnterParticipants = () => {
     const [searchState, setSearchState] = useState<SearchType>({
-        org: `선택`,
-        year: `선택`,
+        org: `위원회선택`,
+        year: `YYYY년도 회의`,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -126,12 +126,10 @@ const EnterParticipants = () => {
         id: '0' + idx,
     }));
 
-    const ids = mockDataWithId.map((item) => item.id);
-
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection mockData={mockDataWithId} totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>

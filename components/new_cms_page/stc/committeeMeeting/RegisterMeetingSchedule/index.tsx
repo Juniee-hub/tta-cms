@@ -24,13 +24,13 @@ const RegisterMeetingSchedule = () => {
         searchValue: ``,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
         }));
     };
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
+
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
@@ -131,13 +131,11 @@ const RegisterMeetingSchedule = () => {
         id: '0' + idx,
     }));
 
-    const ids = mockDataWithId.map((item) => item.id);
-
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection mockData={mockDataWithId} ids={ids} selectedRows={selectedRows} totalCount={10} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
+            <TableSection mockData={mockDataWithId} totalCount={10} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
         </>
     );

@@ -1,17 +1,14 @@
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 interface Props {
     mockData: { [key: string]: any }[];
-    ids: string[];
-    selectedRows: string[];
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, totalCount }: Props) => {
+const TableSection = ({ mockData, totalCount }: Props) => {
     const router = useRouter();
     const columns = [
         { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },

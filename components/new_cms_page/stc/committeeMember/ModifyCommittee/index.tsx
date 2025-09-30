@@ -1,7 +1,7 @@
 import Title from '@/components/ui/new-cms/Title';
 import AccordionSection from './AccordionSection';
 import TableSection from './TableSection';
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 export default function ModifyCommittee() {
     const TITLE = `위원회 변경(수정)`;
     return (

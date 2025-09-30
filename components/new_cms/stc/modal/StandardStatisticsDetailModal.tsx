@@ -1,11 +1,10 @@
 import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
 import { useId } from 'react';
-import Modal from '.';
+import Modal from './Modal';
 import { SearchType } from '@/components/new_cms_page/stc/standardizationDrive/StandardStatistics';
 import Button from '@/components/ui/new-cms/Button';
-import MultiTableThCell from '@/components/new_cms/stc/table/multi/MultiTableThCell';
-import MultiTableTdCell from '@/components/new_cms/stc/table/multi/MultiTableTdCell';
+import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
 
 interface Props {
     searchState: SearchType;
@@ -14,7 +13,7 @@ interface Props {
 
 export default function StandardStatisticsDetailModal({ searchState, onClose }: Props) {
     const id = useId();
-    const handleSaveExcel = () => {
+    const onClickSaveExcelButton = () => {
         //TODO: 엑셀 저장 기능 추가
     };
 
@@ -2271,7 +2270,7 @@ export default function StandardStatisticsDetailModal({ searchState, onClose }: 
         return (
             <div>
                 <div className="mb-[15px] flex justify-end">
-                    <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={handleSaveExcel}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onClickSaveExcelButton}>
                         엑셀 저장
                     </Button>
                 </div>

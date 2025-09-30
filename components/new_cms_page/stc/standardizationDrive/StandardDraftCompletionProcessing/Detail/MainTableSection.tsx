@@ -2,19 +2,14 @@
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import RowContainer from '@/components/new_cms/stc/table/content/RowContainer';
+import { TitleLeftTable, DataContent, RowContainer, BlueLabelContent, TitleLeftTableTitleCell, ContentContainer } from '@/components/new_cms/stc/table';
 import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
-import BlueLabelContent from '@/components/new_cms/stc/table/content/BlueLabelContent';
 import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
+import { RadioInput } from '@/components/new_cms/stc/input';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import TitleLeftTableTitleCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableTitleCell';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import ContentContainer from '@/components/new_cms/stc/table/content/ContentContainer';
 
 export default function MainTableSection() {
     const params = useSearchParams();
@@ -28,13 +23,13 @@ export default function MainTableSection() {
 
         const [standardType, setStandardType] = useState(standardTypeParam?.split('_')[1].split(')')[0] || STANDARD_TYPE_RADIO_DATA[0].value);
 
-        interface MainEditorProps {
+        interface MainEditorType {
             name: string;
             org: string;
             email: string;
         }
 
-        interface EditorProps extends MainEditorProps {
+        interface EditorType extends MainEditorType {
             id: string;
         }
 
@@ -49,43 +44,42 @@ export default function MainTableSection() {
 
         const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()));
 
-        const [mainEditor, setMainEditor] = useState<MainEditorProps>({ name: '홍길동', org: '한국정보통신', email: 'email@email.com' });
-        const [editors, setEditors] = useState<EditorProps[]>([{ id: newId(), name: '홍길동', org: '한국정보통신', email: 'email@email.com' }]);
+        const [mainEditor, setMainEditor] = useState<MainEditorType>({ name: '홍길동', org: '한국정보통신', email: 'email@email.com' });
+        const [editors, setEditors] = useState<EditorType[]>([{ id: newId(), name: '홍길동', org: '한국정보통신', email: 'email@email.com' }]);
 
-        const handleAddEditor = () => {
+        const onClickAddEditorButton = () => {
             setEditors((prev) => [...prev, { id: newId(), name: '', org: '', email: '' }]);
         };
 
-        const handleRemoveEditor = (id: string) => {
+        const onClickRemoveEditorButton = (id: string) => {
             setEditors((prev) => (prev.length <= 1 ? prev : prev.filter((e) => e.id !== id)));
         };
 
-        const handleChangeEditor = (id: string, key: keyof Omit<EditorProps, 'id'>, value: string) => {
+        const onClickChangeEditorButton = (id: string, key: keyof Omit<EditorType, 'id'>, value: string) => {
             setEditors((prev) => prev.map((e) => (e.id === id ? { ...e, [key]: value } : e)));
         };
 
-        const handleSearchOrgName = () => {};
+        const onClickSearchOrgButton = () => {};
 
         const APPLICABLE_CLASSIFICATION_RADIO_DATA = [
             { value: '고유표준', label: '고유표준' },
             { value: '준용표준', label: '준용표준' },
         ];
         const [applicableClassification, setApplicableClassification] = useState(APPLICABLE_CLASSIFICATION_RADIO_DATA[0].value);
-        const handleApplicableClassification = (value: string) => {
+        const onChangeApplicableClassification = (value: string) => {
             setApplicableClassification(value);
         };
 
         const LANG_RADIO_DATA = [
             { value: '국문', label: '국문' },
             { value: '영문', label: '영문' },
-            { value: '잠정', label: '잠정' },
         ];
         const [lang, setLang] = useState(LANG_RADIO_DATA[0].value);
-        const handleLang = (value: string) => {
+        const onChangeLang = (value: string) => {
             setLang(value);
         };
 
-        const handleStandardType = (value: string) => {
+        const onChangeStandardType = (value: string) => {
             setStandardType(value);
         };
 
@@ -99,7 +93,7 @@ export default function MainTableSection() {
             onChange,
             idx,
         }: {
-            editor: EditorProps;
+            editor: EditorType;
             canDelete: boolean;
             onDelete: () => void;
             onChange: (key: 'name' | 'org' | 'email', value: string) => void;
@@ -112,7 +106,7 @@ export default function MainTableSection() {
                             <button className="absolute left-[32px] w-[56px] bg-transparent" onClick={onDelete}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                     <circle cx="12" cy="12" r="11" fill="#FBEFF0" />
-                                    <path d="M16.0545 7.94727L7.94922 16.0525M16.0545 16.0525L7.94922 7.94727" stroke="#F64C58" strokeWidth="1.5" stroke-linecap="round" />
+                                    <path d="M16.0545 7.94727L7.94922 16.0525M16.0545 16.0525L7.94922 7.94727" stroke="#F64C58" strokeWidth="1.5" strokeLinecap="round" />
                                 </svg>
                             </button>
                         )}
@@ -250,7 +244,7 @@ export default function MainTableSection() {
                         </div>
                         <div className="flex ">
                             <TitleLeftTableTitleCell title="에디터" variant="darkGray" width="w-[105px]">
-                                <Button width="w-[66px]" fontWeight="bold" variant="default" onClick={handleAddEditor}>
+                                <Button width="w-[66px]" fontWeight="bold" variant="default" onClick={onClickAddEditorButton}>
                                     추가
                                 </Button>
                             </TitleLeftTableTitleCell>
@@ -261,8 +255,8 @@ export default function MainTableSection() {
                                         editor={editor}
                                         idx={idx}
                                         canDelete={editors.length > 1}
-                                        onDelete={() => handleRemoveEditor(editor.id)}
-                                        onChange={(key, value) => handleChangeEditor(editor.id, key, value)}
+                                        onDelete={() => onClickRemoveEditorButton(editor.id)}
+                                        onChange={(key, value) => onClickChangeEditorButton(editor.id, key, value)}
                                     />
                                 ))}
                             </div>
@@ -288,7 +282,7 @@ export default function MainTableSection() {
                         <RowContainer noBorder={true} className="gap-[12px]">
                             <BlueLabelContent label="기구명" width="w-auto">
                                 <Input name="준용표준(부)-기구명" className="w-[117px]" />
-                                <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={handleSearchOrgName}>
+                                <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={onClickSearchOrgButton}>
                                     검색
                                 </Button>
                             </BlueLabelContent>
@@ -312,7 +306,7 @@ export default function MainTableSection() {
                         <RowContainer noBorder={true} className="gap-[12px]">
                             <BlueLabelContent label="기구명" width="w-auto">
                                 <Input name="준용표준(부)-기구명" className="w-[117px]" />
-                                <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={handleSearchOrgName}>
+                                <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={onClickSearchOrgButton}>
                                     검색
                                 </Button>
                             </BlueLabelContent>
@@ -337,13 +331,13 @@ export default function MainTableSection() {
                             options={APPLICABLE_CLASSIFICATION_RADIO_DATA}
                             defaultValue={applicableClassification}
                             name="준용구분"
-                            onChange={(value) => handleApplicableClassification(value)}
+                            onChange={(value) => onChangeApplicableClassification(value)}
                         />
                     ),
                 },
                 {
                     title: { width: 'w-[210px]', title: `국문/영문` },
-                    content: <RadioInput options={LANG_RADIO_DATA} defaultValue={lang} name="국문/영문" onChange={(value) => handleLang(value)} />,
+                    content: <RadioInput options={LANG_RADIO_DATA} defaultValue={lang} name="국문/영문" onChange={(value) => onChangeLang(value)} />,
                 },
             ],
             {
@@ -358,7 +352,7 @@ export default function MainTableSection() {
             },
             {
                 title: { width: 'w-[210px]', title: `표준 종류` },
-                content: <RadioInput options={STANDARD_TYPE_RADIO_DATA} defaultValue={standardType} name="표준 종류" onChange={(value) => handleStandardType(value)} />,
+                content: <RadioInput options={STANDARD_TYPE_RADIO_DATA} defaultValue={standardType} name="표준 종류" onChange={(value) => onChangeStandardType(value)} />,
             },
         ];
 
@@ -376,7 +370,7 @@ export default function MainTableSection() {
         const [etcStandardDomestic, setEtcStandardDomestic] = useState(`표준번호 : 00000000`);
         const [standardCode, setStandardCode] = useState(`표준번호 : 00000000`);
         const [standardName, setStandardName] = useState(`표준명 : 표준명 예시입니다`);
-        const handleApplyDegree = (value: string) => {
+        const onChangeApplyDegree = (value: string) => {
             setApplyDegree(value);
         };
 
@@ -414,7 +408,7 @@ export default function MainTableSection() {
                         options={APPLY_DEGREE_RADIO_DATA}
                         defaultValue={applyDegree}
                         name="(주)준용정도"
-                        onChange={(value) => handleApplyDegree(value)}
+                        onChange={(value) => onChangeApplyDegree(value)}
                         optionClassName="gap-[5px]"
                         className="justify-between gap-[0]"
                     />
@@ -454,7 +448,7 @@ export default function MainTableSection() {
             { value: 'F', label: 'F' },
         ];
         const [taskType, setTaskType] = useState(TASK_TYPE_RADIO_DATA[0].value);
-        const handleTaskType = (value: string) => {
+        const onChangeTaskType = (value: string) => {
             setTaskType(value);
         };
 
@@ -464,7 +458,7 @@ export default function MainTableSection() {
             { value: '폐지', label: '폐지' },
         ];
         const [status, setStatus] = useState(STATUS_RADIO_DATA[0].value);
-        const handleStatus = (value: string) => {
+        const onChangeStatus = (value: string) => {
             setStatus(value);
         };
 
@@ -473,7 +467,7 @@ export default function MainTableSection() {
             { value: '신속과제', label: '신속과제' },
         ];
         const [taskClassification, setTaskClassification] = useState(TASK_CLASSIFICATION_RADIO_DATA[0].value);
-        const handleTaskClassification = (value: string) => {
+        const onChangeTaskClassification = (value: string) => {
             setTaskClassification(value);
         };
 
@@ -482,7 +476,7 @@ export default function MainTableSection() {
             { value: '없음', label: '없음' },
         ];
         const [ipr, setIpr] = useState(IPR_RADIO_DATA[0].value);
-        const handleIpr = (value: string) => {
+        const onChangeIpr = (value: string) => {
             setIpr(value);
         };
 
@@ -491,7 +485,7 @@ export default function MainTableSection() {
             { value: '없음', label: '없음' },
         ];
         const [service, setService] = useState(SERVICE_RADIO_DATA[0].value);
-        const handleService = (value: string) => {
+        const onChangeService = (value: string) => {
             setService(value);
         };
 
@@ -500,7 +494,7 @@ export default function MainTableSection() {
             { value: '없음', label: '없음' },
         ];
         const [test, setTest] = useState(TEST_RADIO_DATA[0].value);
-        const handleTest = (value: string) => {
+        const onChangeTest = (value: string) => {
             setTest(value);
         };
 
@@ -510,7 +504,7 @@ export default function MainTableSection() {
         const RELATE_CLASSIFICATION_DROPDOWN_ITEMS = ['나.를 “있음”으로 표기했을 경우 필수'];
         const [relateClassification, setRelateClassification] = useState(RELATE_CLASSIFICATION_DROPDOWN_ITEMS[0]);
 
-        const labelHandler = (label: string, currentValue: string) => {
+        const onChangeDropdownLabel = (label: string, currentValue: string) => {
             return `${currentValue !== label ? currentValue : label}`;
         };
 
@@ -526,7 +520,7 @@ export default function MainTableSection() {
         const [draftTaskName, setDraftTaskName] = useState(`과제명: 사물인터넷상호운용성`);
         const [taskCaption, setTaskCaption] = useState(`없음`);
 
-        function handleChangeRelateSort(key: string, value: boolean) {
+        function onChangeRelateSort(key: string, value: boolean) {
             setRelateSort((prev) => ({ ...prev, [key]: value }));
         }
 
@@ -539,7 +533,7 @@ export default function MainTableSection() {
                             options={TASK_TYPE_RADIO_DATA}
                             defaultValue={taskType}
                             name="과제유형"
-                            onChange={(value) => handleTaskType(value)}
+                            onChange={(value) => onChangeTaskType(value)}
                             optionClassName="gap-[5px]"
                             className="w-full justify-between gap-0"
                         />
@@ -549,7 +543,7 @@ export default function MainTableSection() {
                 },
                 {
                     title: { width: 'w-[210px]', title: `제정/개정/폐지` },
-                    content: <RadioInput options={STATUS_RADIO_DATA} defaultValue={status} name="제정/개정/폐지" onChange={(value) => handleStatus(value)} />,
+                    content: <RadioInput options={STATUS_RADIO_DATA} defaultValue={status} name="제정/개정/폐지" onChange={(value) => onChangeStatus(value)} />,
                     rowClassName: `w-auto`,
                     contentClassName: `max-w-[314px] min-w-[314px]`,
                 },
@@ -557,11 +551,11 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `과제구분` },
-                    content: <RadioInput options={TASK_CLASSIFICATION_RADIO_DATA} defaultValue={taskClassification} name="과제구분" onChange={(value) => handleTaskClassification(value)} />,
+                    content: <RadioInput options={TASK_CLASSIFICATION_RADIO_DATA} defaultValue={taskClassification} name="과제구분" onChange={(value) => onChangeTaskClassification(value)} />,
                 },
                 {
                     title: { width: 'w-[210px]', title: `IPR 관련유무` },
-                    content: <RadioInput options={IPR_RADIO_DATA} defaultValue={ipr} name="IPR 관련유무" onChange={(value) => handleIpr(value)} />,
+                    content: <RadioInput options={IPR_RADIO_DATA} defaultValue={ipr} name="IPR 관련유무" onChange={(value) => onChangeIpr(value)} />,
                 },
             ],
             {
@@ -579,14 +573,14 @@ export default function MainTableSection() {
             },
             {
                 title: { width: 'w-[210px]', title: `가. 시험표준 서비스 관련` },
-                content: <RadioInput options={SERVICE_RADIO_DATA} defaultValue={service} name="가. 시험표준 서비스 관련" onChange={(value) => handleService(value)} />,
+                content: <RadioInput options={SERVICE_RADIO_DATA} defaultValue={service} name="가. 시험표준 서비스 관련" onChange={(value) => onChangeService(value)} />,
             },
 
             {
                 title: { width: 'w-[210px]', title: `(1) 활용 구분` },
                 content: (
                     <Dropdown
-                        label={labelHandler('가.를 “있음”으로 표기했을 경우 필수', utilizationClassification)}
+                        label={onChangeDropdownLabel('가.를 “있음”으로 표기했을 경우 필수', utilizationClassification)}
                         items={UTILIZATION_CLASSIFICATION_DROPDOWN_ITEMS}
                         currentValue={utilizationClassification}
                         onChangeValue={(value) => setUtilizationClassification(value)}
@@ -604,7 +598,7 @@ export default function MainTableSection() {
                                     label={RELATE_SORT_CHECKBOX_ITEMS.criminalCompulsory}
                                     isChecked={relateSort.criminalCompulsory}
                                     key={RELATE_SORT_CHECKBOX_ITEMS.criminalCompulsory}
-                                    setIsChecked={() => handleChangeRelateSort('criminalCompulsory', !relateSort.criminalCompulsory)}
+                                    setIsChecked={() => onChangeRelateSort('criminalCompulsory', !relateSort.criminalCompulsory)}
                                 />
                             </div>
                             <div className="flex items-center gap-[12px]">
@@ -626,7 +620,7 @@ export default function MainTableSection() {
                                     label={RELATE_SORT_CHECKBOX_ITEMS.criminalVoluntary}
                                     isChecked={relateSort.criminalVoluntary}
                                     key={RELATE_SORT_CHECKBOX_ITEMS.criminalVoluntary}
-                                    setIsChecked={() => handleChangeRelateSort('criminalVoluntary', !relateSort.criminalVoluntary)}
+                                    setIsChecked={() => onChangeRelateSort('criminalVoluntary', !relateSort.criminalVoluntary)}
                                 />
                             </div>
                             <div className="flex items-center gap-[12px]">
@@ -648,7 +642,7 @@ export default function MainTableSection() {
                                     label={RELATE_SORT_CHECKBOX_ITEMS.privateVoluntary}
                                     isChecked={relateSort.privateVoluntary}
                                     key={RELATE_SORT_CHECKBOX_ITEMS.privateVoluntary}
-                                    setIsChecked={() => handleChangeRelateSort('privateVoluntary', !relateSort.privateVoluntary)}
+                                    setIsChecked={() => onChangeRelateSort('privateVoluntary', !relateSort.privateVoluntary)}
                                 />
                             </div>
                             <div className="flex items-center gap-[12px]">
@@ -670,7 +664,7 @@ export default function MainTableSection() {
                                     label={RELATE_SORT_CHECKBOX_ITEMS.yet}
                                     isChecked={relateSort.yet}
                                     key={RELATE_SORT_CHECKBOX_ITEMS.yet}
-                                    setIsChecked={() => handleChangeRelateSort('yet', !relateSort.yet)}
+                                    setIsChecked={() => onChangeRelateSort('yet', !relateSort.yet)}
                                 />
                             </div>
                             <div className="flex items-center gap-[12px]">
@@ -685,13 +679,13 @@ export default function MainTableSection() {
             },
             {
                 title: { width: 'w-[210px]', title: `나. 시험표준 관련` },
-                content: <RadioInput options={TEST_RADIO_DATA} defaultValue={test} name="나. 시험표준 관련" onChange={(value) => handleTest(value)} />,
+                content: <RadioInput options={TEST_RADIO_DATA} defaultValue={test} name="나. 시험표준 관련" onChange={(value) => onChangeTest(value)} />,
             },
             {
                 title: { width: 'w-[210px]', title: `(1) 관련 구분` },
                 content: (
                     <Dropdown
-                        label={labelHandler('나.를 “있음”으로 표기했을 경우 필수', relateClassification)}
+                        label={onChangeDropdownLabel('나.를 “있음”으로 표기했을 경우 필수', relateClassification)}
                         items={RELATE_CLASSIFICATION_DROPDOWN_ITEMS}
                         currentValue={relateClassification}
                         onChangeValue={(value) => setRelateClassification(value)}

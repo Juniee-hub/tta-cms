@@ -1,6 +1,4 @@
-import { useRouter } from 'next/navigation';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 interface Props {
     mockData: { [key: string]: any }[];
@@ -8,7 +6,6 @@ interface Props {
 }
 
 const TableSection = ({ mockData, totalCount }: Props) => {
-    const router = useRouter();
     const columns = [
         { key: 'id', label: 'No.', width: 'w-[60px]' },
         { key: '제목', label: '제목', width: 'w-[880px]', className: `text-left` },

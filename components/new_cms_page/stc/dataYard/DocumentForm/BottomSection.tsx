@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import Pagination from '@/components/new_cms/common/Pagination';
-import { cn } from '@/lib/utils';
+import { BottomContainer } from '@/components/new_cms/stc/container';
 
 interface Props {
     totalCount: number;
@@ -12,25 +12,25 @@ interface Props {
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
     const router = useRouter();
-    const handleRegister = () => {
+    const onClickRegisterButton = () => {
         router.push('/stc/dataYard/documentForm/register');
-    };
-    const styles = {
-        ctn: `relative mt-[34px] flex items-center justify-center self-stretch`,
-        innerCtn: `absolute flex gap-[12px]`,
     };
 
     return (
-        <>
-            <section className={cn(styles.ctn)}>
-                <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
-                <div className={cn(styles.innerCtn, 'right-0')}>
-                    <Button width="w-[140px]" fontWeight="bold" variant="navy" onClick={handleRegister}>
-                        등록
-                    </Button>
-                </div>
-            </section>
-        </>
+        <BottomContainer
+            variant="pagination"
+            pagination={{
+                pagination: <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />,
+                left: <></>,
+                right: (
+                    <>
+                        <Button width="w-[140px]" fontWeight="bold" variant="navy" onClick={onClickRegisterButton}>
+                            등록
+                        </Button>
+                    </>
+                ),
+            }}
+        />
     );
 };
 

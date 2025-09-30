@@ -3,12 +3,12 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useRef, useState, forwardRef, InputHTMLAttributes, SetStateAction } from 'react';
 
-type FileRejection = {
+type FileRejectionType = {
     file: File;
     errors: string[];
 };
 
-export type DragFileInputProps = {
+export type DragFileInputType = {
     accept?: string | string[];
 
     multiple?: boolean;
@@ -19,7 +19,7 @@ export type DragFileInputProps = {
 
     onFiles?: (files: File[]) => void;
 
-    onReject?: (rejections: FileRejection[]) => void;
+    onReject?: (rejections: FileRejectionType[]) => void;
 
     inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'accept' | 'multiple' | 'onChange' | 'disabled'>;
 
@@ -59,7 +59,7 @@ function matchAccept(file: File, accept?: string) {
     });
 }
 
-export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputProps>(
+export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputType>(
     ({ accept, multiple = true, maxSize = 10 * 1024 * 1024, disabled, onFiles, setIsModalOpen, onReject, inputProps, clickOpens = true, innerClassName, borderColor }, ref) => {
         const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
@@ -86,7 +86,7 @@ export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputProps>(
             (list: FileList | null) => {
                 if (!list || disabled) return;
                 const valid: File[] = [];
-                const rejects: FileRejection[] = [];
+                const rejects: FileRejectionType[] = [];
 
                 Array.from(list).forEach((file) => {
                     const reasons: string[] = [];

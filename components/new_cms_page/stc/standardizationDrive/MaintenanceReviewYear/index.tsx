@@ -16,7 +16,7 @@ const MaintenanceReviewYear = () => {
         year: `선택`,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -26,7 +26,7 @@ const MaintenanceReviewYear = () => {
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} />
+            <SearchSection searchState={searchState} onSearchChange={onSearchChange} />
             <TableSection />
         </>
     );

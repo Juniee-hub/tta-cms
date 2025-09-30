@@ -1,8 +1,7 @@
 'use client';
 import { cn } from '@/lib/utils';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 
 const TITLE = `시험인증 관련`;
 const INNER_TITLE = (

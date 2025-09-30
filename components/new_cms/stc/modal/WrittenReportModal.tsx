@@ -1,6 +1,6 @@
 import React, { SetStateAction, useState } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import Textarea from '@/components/ui/new-cms/Textarea';
 
@@ -61,7 +61,7 @@ export default function WrittenReportModal({ onClose }: Props) {
     };
 
     const Bottom = () => {
-        function handleSave() {
+        function onClickSaveButton() {
             if (window.confirm('저장하시겠습니까?')) {
                 //TODO:  클릭 시 활동 경위서 PDF 저장
             }
@@ -79,7 +79,7 @@ export default function WrittenReportModal({ onClose }: Props) {
                 >
                     확인
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     PDF 저장
                 </Button>
             </>

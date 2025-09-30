@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import PageContentInnerContainer from '@/components/new_cms/stc/container/PageContentInnerContainer';
+import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import Title from '@/components/ui/new-cms/Title';
 import MainTableSection from './MainTableSection';
 import SideTableSection from './SideTableSection';

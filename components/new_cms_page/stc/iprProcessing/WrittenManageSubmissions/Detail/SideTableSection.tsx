@@ -1,8 +1,6 @@
-import { cn } from '@/lib/utils';
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import DataContent from '@/components/new_cms/stc/table/content/DataContent';
-import { SingleFileInput } from '@/components/new_cms/stc/input/FileInput';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 import Input from '@/components/ui/new-cms/Input';
 
 export default function SideTableSection() {

@@ -1,21 +1,21 @@
 import { useState } from 'react';
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
+
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
-import ReviewResultExcelUploadModal from '@/components/new_cms/stc/modal/ReviewResultExcelUploadModal';
-import CheckChangedDataModal from '@/components/new_cms/stc/modal/CheckChangedDataModal';
+import { ReviewResultExcelUploadModal, CheckChangedDataModal } from '@/components/new_cms/stc/modal';
+
 interface Props {
     mockData: { [key: string]: any }[];
     ids: string[];
     selectedRows: string[];
-    handleRowSelect: (id: string) => void;
-    handleSelectAll: (id: string[]) => void;
-    handleUnSelectAll: () => void;
+    onClickRowSelectButton: (id: string) => void;
+    onClickSelectAllButton: (id: string[]) => void;
+    onClickUnSelectAllButton: () => void;
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSelectAll, handleUnSelectAll, totalCount }: Props) => {
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const [isResultModalOpen, setIsResultModalOpen] = useState(false);
     const [isCheckModalOpen, setIsCheckModalOpen] = useState(false);
     const columns = [
@@ -32,10 +32,10 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
         { key: 'input-비고', label: '비고', width: 'w-[130px]', className: `text-center` },
         { key: '검토이력', label: '검토\n이력', width: 'w-[70px]', className: `text-center` },
     ];
-    const handleSaveExcel = () => {
+    const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
     };
-    const handleUploadExcel = () => {
+    const onClickUploadExcelButton = () => {
         setIsResultModalOpen(true);
     };
 
@@ -47,11 +47,11 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                         총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                     </h3>
                     <div className="flex items-center gap-[10px]">
-                        <Button width="w-[188px]" fontWeight="bold" variant="default" onClick={handleUploadExcel}>
+                        <Button width="w-[188px]" fontWeight="bold" variant="default" onClick={onClickUploadExcelButton}>
                             <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
                             검토결과 엑셀 업로드
                         </Button>
-                        <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={handleSaveExcel}>
+                        <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClickSaveExcelButton}>
                             <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
                             엑셀 저장
                         </Button>
@@ -65,7 +65,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                                     return (
                                         <TitleTopHeadTableCell
                                             key={column.key}
-                                            checkBox={{ ids: ids, selectedRows: selectedRows, handleSelectAll: handleSelectAll, handleUnSelectAll: handleUnSelectAll }}
+                                            checkBox={{ ids: ids, selectedRows: selectedRows, onClickSelectAllButton: onClickSelectAllButton, onClickUnSelectAllButton: onClickUnSelectAllButton }}
                                             keyName={column.key}
                                             width={column.width}
                                         >
@@ -89,7 +89,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                                     key={data.id + idx}
                                     data={data}
                                     isSelected={selectedRows.includes(String(data.id))}
-                                    onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                    onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                     columns={columns}
                                 />
                             );

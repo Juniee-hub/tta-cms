@@ -1,5 +1,7 @@
+import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
-import ControlDateRangePicker from '@/components/new_cms/stc/input/ControlDateRangePicker';
+import Button from '@/components/ui/new-cms/Button';
+import { ControlDateRangePicker } from '@/components/new_cms/stc/input';
 
 interface Props {
     searchState: SearchType;
@@ -8,30 +10,26 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const labelHandler = (label: string, currentValue: string) => {
+    const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== `` ? currentValue : label}`;
     };
 
     return (
-        <section className="mb-[24px] mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
-            <div className="flex  w-full flex-col  gap-[10px]">
-                <div className="flex h-11  items-center  gap-[20px]">
-                    <div className="flex h-[44px] items-center gap-2.5">
-                        <ControlDateRangePicker
-                            datePickerClassName="w-[200px]"
-                            startDate={searchState.dateStart}
-                            setStartDate={(value) => onSearchChange('dateStart', value)}
-                            endDate={searchState.dateEnd}
-                            setEndDate={(value) => onSearchChange('dateEnd', value)}
-                        />
+        <SearchContainer>
+            <SearchInnerContainer>
+                <ControlDateRangePicker
+                    datePickerClassName="w-[200px]"
+                    startDate={searchState.dateStart}
+                    setStartDate={(value) => onSearchChange('dateStart', value)}
+                    endDate={searchState.dateEnd}
+                    setEndDate={(value) => onSearchChange('dateEnd', value)}
+                />
 
-                        <button className="flex items-center self-stretch rounded-[5px] bg-[#052561] px-[30px] text-[15px] font-bold text-white" onClick={onSubmit}>
-                            검색
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
+                <Button onClick={onSubmit} variant="navy" width="w-[90px]" fontWeight="bold">
+                    검색
+                </Button>
+            </SearchInnerContainer>
+        </SearchContainer>
     );
 };
 

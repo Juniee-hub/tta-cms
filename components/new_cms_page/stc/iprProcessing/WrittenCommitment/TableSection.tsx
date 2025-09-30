@@ -1,19 +1,13 @@
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
 interface Props {
     mockData: { [key: string]: any }[];
-    ids: string[];
-    selectedRows: string[];
-    handleRowSelect: (id: string) => void;
-    handleSelectAll: (id: string[]) => void;
-    handleUnSelectAll: () => void;
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSelectAll, handleUnSelectAll, totalCount }: Props) => {
+const TableSection = ({ mockData, totalCount }: Props) => {
     const columns = [
         { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
         { key: '관련 번호', label: '관련 번호', width: 'w-full', className: `text-center` },
@@ -22,7 +16,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
         { key: '건 수', label: '건 수', width: 'w-[100px]', className: `text-center` },
         { key: '제출일', label: '제출일', width: 'w-full', className: `text-center` },
     ];
-    const handleSaveExcel = () => {
+    const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
     };
 
@@ -38,7 +32,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                         fontWeight="bold"
                         variant="default"
                         onClick={() => {
-                            handleSaveExcel();
+                            onClickSaveExcelButton();
                         }}
                     >
                         <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
@@ -60,15 +54,7 @@ const TableSection = ({ mockData, ids, selectedRows, handleRowSelect, handleSele
                 </thead>
                 <tbody>
                     {mockData.map((data, idx) => {
-                        return (
-                            <TitleTopTableRowCell
-                                key={data.id + idx}
-                                data={data}
-                                isSelected={selectedRows.includes(String(data.id))}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                                columns={columns}
-                            />
-                        );
+                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
                     })}
                 </tbody>
             </table>

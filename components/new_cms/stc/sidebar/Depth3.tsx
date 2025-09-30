@@ -5,18 +5,18 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 
-export interface Depth3Item {
+export interface Depth3ItemType {
     id: string;
     label: string;
     href: string;
     isLink?: boolean;
 }
 
-interface Depth3Props {
-    items: Depth3Item[];
+interface Props {
+    items: Depth3ItemType[];
 }
 
-export default function Depth3({ items }: Depth3Props) {
+export default function Depth3({ items }: Props) {
     const pathname = usePathname();
     const [activeHref, setActiveHref] = useState<string | null>(null);
 

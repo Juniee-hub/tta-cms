@@ -33,7 +33,7 @@ const StandardAdoptionProcessingAdopt = () => {
         announcementMediaDate: undefined,
     });
 
-    const handleSearchChange = (key: keyof SearchType, value: any) => {
+    const onSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -48,7 +48,7 @@ const StandardAdoptionProcessingAdopt = () => {
         <>
             <Title>{TITLE}</Title>
             <div className="flex flex-col gap-[24px]">
-                <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+                <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
                 <TaskTableSection />
                 <StandardAdoptTableSection />
                 <MeetingScheduleTableSection />

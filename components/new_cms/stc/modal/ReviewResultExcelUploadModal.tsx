@@ -1,9 +1,8 @@
 import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
-import Modal from '.';
+import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { DragFileInput } from '../input/DragFileInput';
-import FileDownload from '../../common/form/FileDownload';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
@@ -17,28 +16,18 @@ export default function ReviewResultExcelUploadModal({ onClose, onSave }: Props)
         fileCtn: `flex flex-col justify-center gap-3 grow bg-white py-5 px-2.5 border-t-[1px] border-t-[#1e2124]`,
         fileTitle: `font-semibold text-[15px] `,
         gray: `text-[#6D7882]`,
-        infoCtn: `flex  items-center gap-2.5 self-stretch px-5 pt-3.5 border-t-[1px] border-[#cdd1d0]`,
-        infoText: `font-medium text-[13px]  text-[#6d7882] whitespace-pre-wrap`,
-        borderBottom: `border-b-[1px] border-[#cdd1d0]`,
-    };
-    const fakeFile = {
-        name: 'example.pdf',
-        url: 'https://example.com/files/example.pdf',
-        type: 'application/pdf',
-        size: 1024,
+        borderBottom: `border-b-[1px] border-b-[#cdd1d0]`,
     };
 
     const Content = () => {
         return (
-            <div>
-                <div className={cn(styles.fileCtn, styles.borderBottom)}>
-                    <DragFileInput />
-                </div>
+            <div className={cn(styles.fileCtn, styles.borderBottom)}>
+                <DragFileInput />
             </div>
         );
     };
 
-    const handleSave = () => {
+    const onClickSaveButton = () => {
         onClose(false);
         onSave(true);
     };
@@ -56,7 +45,7 @@ export default function ReviewResultExcelUploadModal({ onClose, onSave }: Props)
                 >
                     닫기
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSave}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onClickSaveButton}>
                     변경사항확인
                 </Button>
             </>

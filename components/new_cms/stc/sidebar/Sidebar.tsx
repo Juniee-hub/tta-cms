@@ -7,16 +7,17 @@ import Depth1 from './Depth1';
 import Depth2 from './Depth2';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
+import { isSegmentPrefix } from './sidebardUtils';
 
-interface MenuItem {
+interface MenuItemType {
     id: string;
     label: string;
     href: string;
-    children?: MenuItem[];
+    children?: MenuItemType[];
     isLink?: boolean;
 }
 
-const menuData: MenuItem[] = [
+const menuData: MenuItemType[] = [
     {
         id: '1',
         label: '표준화 추진',
@@ -66,7 +67,11 @@ const menuData: MenuItem[] = [
         children: [
             { id: '4-1', label: '위원회등록(신규등록)', href: STC.COMMITTEE_MEMBER.REGISTER_NEW_COMMITTEE },
             { id: '4-2', label: '위원회변경(수정)', href: STC.COMMITTEE_MEMBER.MODIFY_COMMITTEE },
-            { id: '4-3', label: '위원회 조직이력 관리', href: STC.COMMITTEE_MEMBER.MANAGE_COMMITTEE_HISTORY },
+            {
+                id: '4-3',
+                label: '위원회 조직이력 관리',
+                href: STC.COMMITTEE_MEMBER.MANAGE_COMMITTEE_HISTORY,
+            },
             { id: '4-4', label: '위원등록', href: STC.COMMITTEE_MEMBER.REGISTER_NEW_MEMBER },
         ],
     },
@@ -197,13 +202,6 @@ const menuData: MenuItem[] = [
     },
 ];
 
-const trimSlash = (s: string) => s.replace(/\/+$/, '');
-const isSegmentPrefix = (path: string, base: string) => {
-    const p = trimSlash(path);
-    const b = trimSlash(base);
-    return p === b || p.startsWith(b + '/');
-};
-
 const Sidebar = () => {
     const pathname = usePathname();
     const router = useRouter();
@@ -233,7 +231,7 @@ const Sidebar = () => {
         }
     }, [pathname]);
 
-    const handleToggleDepth1 = (menu: MenuItem) => {
+    const handleToggleDepth1 = (menu: MenuItemType) => {
         if (!menu.children?.length && menu.isLink) {
             router.push(menu.href);
             return;
@@ -243,7 +241,7 @@ const Sidebar = () => {
         setOpenDepth2Id(null);
     };
 
-    const handleToggleDepth2 = (item: MenuItem) => {
+    const handleToggleDepth2 = (item: MenuItemType) => {
         const hasChildren = !!item.children?.length;
         if (!hasChildren || item.isLink !== false) {
             router.push(item.href);

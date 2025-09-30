@@ -1,17 +1,14 @@
 'use client';
+import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
 import Button from '@/components/ui/new-cms/Button';
-import { RadioInput } from '@/components/new_cms/stc/input/RadioInput';
 import Label from '@/components/new_cms/common/form/Label';
-
-import ControlDateRangePicker from '@/components/new_cms/stc/input/ControlDateRangePicker';
-import { useState } from 'react';
-
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
-import { cn } from '@/lib/utils';
-
-import TitleLeftTable from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTable';
-import InformationCommunicationSortModal from '@/components/new_cms/stc/modal/InformationCommunicationSortModal';
+import { RadioInput, ControlDateRangePicker } from '@/components/new_cms/stc/input';
+import { TitleLeftTable } from '@/components/new_cms/stc/table';
+import { InformationCommunicationSortModal } from '@/components/new_cms/stc/modal';
 
 interface Props {
     searchState: SearchType;
@@ -167,20 +164,22 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     };
 
     const Buttons = () => {
-        function handleAllStandardsNow() {}
-        const handleSaveExcel = () => {
+        function onClickAllStandardsNowButton() {
+            //TODO: 전체표준현황 이벤트 추가
+        }
+        const onClickSaveExcelButton = () => {
             //TODO: 엑셀 저장 기능 추가
         };
 
         return (
             <div className=" mb-[15px] mt-[24px] flex w-full items-center justify-end gap-[10px]">
                 {searchState.statisticSort === '표준다운로드현황' && (
-                    <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={handleAllStandardsNow}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClickAllStandardsNowButton}>
                         전체표준현황
                     </Button>
                 )}
 
-                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={handleSaveExcel}>
+                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onClickSaveExcelButton}>
                     엑셀 저장
                 </Button>
             </div>

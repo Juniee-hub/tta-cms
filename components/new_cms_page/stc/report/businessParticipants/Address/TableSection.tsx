@@ -1,6 +1,5 @@
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 
 interface Props {
     mockData: { [key: string]: any }[];
@@ -24,7 +23,7 @@ const TableSection = ({ mockData }: Props) => {
 
     return (
         <section className="mt-6 flex flex-col self-stretch">
-            <SectionTitle button={<p className="text-right text-[15px]  font-medium text-[#6d7882]">기간 : YYYY ~ YYYY</p>}>{TITLE}</SectionTitle>
+            <SectionTitle>{TITLE}</SectionTitle>
             <table className="w-full table-fixed">
                 <thead className="h-[48px] max-h-[48px] border-t border-[#052561] ">
                     <tr>

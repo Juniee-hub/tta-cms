@@ -3,7 +3,7 @@ import React, { useId } from 'react';
 import TitleLeftTableTitleCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableTitleCell';
 import TitleLeftTableContentCell from '@/components/new_cms/stc/table/TitleLeftTable/TitleLeftTableContentCell';
 
-interface DataItem {
+interface DataItemType {
     title: { width: string; title: string; children?: React.ReactNode; isSub?: boolean; className?: string; innerClassName?: string; minHeight?: string; isRedSub?: boolean };
     content: React.ReactNode;
     rowClassName?: string;
@@ -11,12 +11,12 @@ interface DataItem {
     isCol?: boolean;
 }
 
-type RowSegment = DataItem | DataItem[];
+type RowSegmentType = DataItemType | DataItemType[];
 
-type DataRow = DataItem | RowSegment[];
+type DataRowType = DataItemType | RowSegmentType[];
 
 interface Props {
-    data: DataRow[];
+    data: DataRowType[];
     variant?: string;
     className?: string;
 }
@@ -26,7 +26,7 @@ export default function TitleLeftTable({ data, variant = 'blue', className }: Pr
 
     const id = useId();
 
-    const renderItemRow = (item: DataItem, key: React.Key, extraRowClass?: string) => (
+    const renderItemRow = (item: DataItemType, key: React.Key, extraRowClass?: string) => (
         <div className={cn(styles.rowCtn, item.rowClassName, extraRowClass)} key={key}>
             <TitleLeftTableTitleCell
                 width={item.title.width}
@@ -47,11 +47,11 @@ export default function TitleLeftTable({ data, variant = 'blue', className }: Pr
         </div>
     );
 
-    const renderColumnStack = (colItem: DataItem, k: string) => {
+    const renderColumnStack = (colItem: DataItemType, k: string) => {
         const childrenArray = React.Children.toArray(colItem.content);
         return childrenArray.map((child, idx) => {
             const isFirst = idx === 0;
-            const subItem: DataItem = {
+            const subItem: DataItemType = {
                 ...colItem,
                 title: {
                     ...colItem.title,
@@ -65,13 +65,13 @@ export default function TitleLeftTable({ data, variant = 'blue', className }: Pr
         });
     };
 
-    const renderSingleCellColumn = (item: DataItem, k: string) => (
+    const renderSingleCellColumn = (item: DataItemType, k: string) => (
         <div className="flex flex-1 items-stretch" key={k}>
             {renderItemRow(item, `${k}-row`)}
         </div>
     );
 
-    const renderRow = (row: DataRow, rowIdx: number) => {
+    const renderRow = (row: DataRowType, rowIdx: number) => {
         if (!Array.isArray(row)) {
             return renderItemRow(row, `${id}-r-${rowIdx}`);
         }

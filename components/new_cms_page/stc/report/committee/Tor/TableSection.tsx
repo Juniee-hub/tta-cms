@@ -1,6 +1,5 @@
-import TitleTopHeadTableCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopHeadTableCell';
-import TitleTopTableRowCell from '@/components/new_cms/stc/table/titleTopTable/TitleTopTableRowCell';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
+import { SectionTitle } from '@/components/new_cms/stc/text';
 
 interface Props {
     mockData: { [key: string]: any }[];
