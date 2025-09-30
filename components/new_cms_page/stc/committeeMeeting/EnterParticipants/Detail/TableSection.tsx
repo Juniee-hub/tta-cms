@@ -1,4 +1,5 @@
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
+import { TableContainer } from '@/components/new_cms/stc/container';
 
 interface Props {
     mockData: { [key: string]: any }[];
@@ -15,26 +16,21 @@ const TableSection = ({ mockData }: Props) => {
     ];
 
     return (
-        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
-            <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561]">
-                    <tr>
-                        {columns.map((column) => {
-                            return (
-                                <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
-                                    {column.label}
-                                </TitleTopHeadTableCell>
-                            );
-                        })}
-                    </tr>
-                </thead>
-                <tbody>
-                    {mockData.map((data, idx) => {
-                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
-                    })}
-                </tbody>
-            </table>
-        </section>
+        <>
+            <TableContainer
+                variant="titleTop"
+                columns={columns.map((column) => {
+                    return (
+                        <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                            {column.label}
+                        </TitleTopHeadTableCell>
+                    );
+                })}
+                rows={mockData.map((data, idx) => {
+                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                })}
+            />
+        </>
     );
 };
 
