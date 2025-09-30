@@ -29,9 +29,6 @@ const mockData = {
         second: 'txt',
     },
     category: 'level 3 \n 에디터 양성',
-    meetingName: '테스트',
-    periodBefore: '2024.09.04 ~ 2024.09.04 (2박3일)',
-    periodAfter: '2024.09.14 ~ 2024.09.24 (8박10일)',
 };
 
 const MentoringApplyDetail = () => {

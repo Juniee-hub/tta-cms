@@ -6,7 +6,6 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
 
@@ -68,9 +67,7 @@ const MentoringApply = () => {
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
             />
-            <ModalLayout title="전문가 소속기관 관리" isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-                <ReasonInputModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={onSaveReject} />
-            </ModalLayout>
+            <ReasonInputModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={onSaveReject} />
         </>
     );
 };
