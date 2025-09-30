@@ -1,3 +1,4 @@
+import { TableContainer } from '@/components/new_cms/stc/container';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
@@ -22,44 +23,37 @@ const TableSection = ({ mockData, totalCount }: Props) => {
     };
 
     return (
-        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
-            <div className="flex items-end justify-between self-stretch text-[15px]">
-                <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
-                </h3>
-                <div className="flex items-center gap-[10px]">
-                    <Button
-                        width="w-[120px]"
-                        fontWeight="bold"
-                        variant="default"
-                        onClick={() => {
-                            onClickSaveExcelButton();
-                        }}
-                    >
-                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
-                        엑셀 저장
-                    </Button>
-                </div>
-            </div>
-            <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561]">
-                    <tr>
-                        {columns.map((column) => {
-                            return (
-                                <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
-                                    {column.label}
-                                </TitleTopHeadTableCell>
-                            );
-                        })}
-                    </tr>
-                </thead>
-                <tbody>
-                    {mockData.map((data, idx) => {
-                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
-                    })}
-                </tbody>
-            </table>
-        </section>
+        <>
+            <TableContainer
+                variant="titleTop"
+                totalCount={totalCount}
+                buttons={
+                    <>
+                        <Button
+                            width="w-[120px]"
+                            fontWeight="bold"
+                            variant="default"
+                            onClick={() => {
+                                onClickSaveExcelButton();
+                            }}
+                        >
+                            <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                            엑셀 저장
+                        </Button>
+                    </>
+                }
+                columns={columns.map((column) => {
+                    return (
+                        <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                            {column.label}
+                        </TitleTopHeadTableCell>
+                    );
+                })}
+                rows={mockData.map((data, idx) => {
+                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                })}
+            />
+        </>
     );
 };
 

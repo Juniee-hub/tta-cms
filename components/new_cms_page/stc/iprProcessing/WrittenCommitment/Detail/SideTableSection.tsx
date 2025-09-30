@@ -1,5 +1,6 @@
 'use client';
 import { SectionTitle } from '@/components/new_cms/stc/text';
+import { TableContainer } from '@/components/new_cms/stc/container';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 export default function SideTableSection() {
@@ -33,24 +34,24 @@ export default function SideTableSection() {
         }));
 
         return (
-            <table className="w-full table-fixed">
-                <thead className="h-12 ">
-                    <tr>
-                        {columns.map((column) => {
-                            return (
-                                <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
-                                    {column.label}
-                                </TitleTopHeadTableCell>
-                            );
-                        })}
-                    </tr>
-                </thead>
-                <tbody>
-                    {mockDataWithId.map((data, idx) => {
+            <>
+                <TableContainer
+                    variant="titleTop"
+                    buttons={<></>}
+                    className="mt-0"
+                    theadClassName="border-none"
+                    columns={columns.map((column) => {
+                        return (
+                            <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                {column.label}
+                            </TitleTopHeadTableCell>
+                        );
+                    })}
+                    rows={mockDataWithId.map((data, idx) => {
                         return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
                     })}
-                </tbody>
-            </table>
+                />
+            </>
         );
     };
 

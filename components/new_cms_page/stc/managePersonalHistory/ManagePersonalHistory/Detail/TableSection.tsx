@@ -1,3 +1,4 @@
+import { TableContainer } from '@/components/new_cms/stc/container';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 interface Props {
