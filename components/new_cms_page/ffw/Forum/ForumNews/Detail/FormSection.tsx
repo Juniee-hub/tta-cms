@@ -8,8 +8,9 @@ import axios from '@/lib/axios';
 import { TECH_DROPDOWN_ITEMS } from '@/lib/data/ffw/dropdown';
 import { uniqId } from '@/lib/functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { message, Modal, Upload, UploadFile, UploadProps } from 'antd';
+import { message, Modal, Upload, UploadProps } from 'antd';
 import { RcFile } from 'antd/es/upload';
+import { UploadFile } from 'antd/es/upload/interface';
 import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -223,28 +224,6 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
         open: false,
     });
 
-    // ✅ 예시: 초기 로드 시 서버 첨부 불러오기 (rawData 등에서 받아왔다고 가정)
-    useEffect(() => {
-        // 예시 데이터. 실제로는 API 호출 or props(rawData.attachments)
-        const initialFromServer = [
-            { id: 101, name: 'spec.pdf', url: '/files/101', size: 1024 * 500, contentType: 'application/pdf' },
-            { id: 102, name: 'diagram.png', url: '/files/102', size: 1024 * 1000, contentType: 'image/png' },
-        ];
-
-        const mapped: ServerFile[] = initialFromServer.map((f) => ({
-            uid: `server-${f.id}`,
-            name: f.name,
-            status: 'done',
-            url: f.url,
-            size: f.size,
-            type: f.contentType as any,
-            isServer: true,
-            serverId: f.id,
-        }));
-
-        setFiles(mapped);
-    }, []);
-
     // ✅ 현재 총 용량
     const totalMB = useMemo(() => mb(files.reduce((sum, f) => sum + (f.size ?? 0), 0)), [files]);
 
@@ -317,7 +296,7 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
     };
 
     const onSubmit = async (data: FormValues) => {
-        console.log('data:', { ...data, files });
+        console.log('data:', data);
         // 1. DEXT5Editor의 값 수동으로 가져오기
         const editorConferenceValue = (window as any).DEXT5?.getBodyValue(editorIdRefConference.current);
         const editorSummaryConferenceValue = (window as any).DEXT5?.getBodyValue(editorSummaryRefConference.current);
@@ -354,32 +333,7 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
             //@ts-ignore
             formData.append(key, submitData[key as keyof FormValues] ?? '');
         }
-        //@ts-ignore
-        formData.append('reqDTO', new Blob([JSON.stringify(submitData)], { type: 'application/json' }));
         // console.log('FormData entries:', Object.fromEntries(formData));
-
-        /*
-            let dummyLogoBlob = new Blob([], { type: 'image/png' });
-            if (logoImage) {
-                dummyLogoBlob = new Blob([logoImage], { type: 'image/png' });
-            }
-            const dummyLogoFile = new File([dummyLogoBlob], 'dummy-logo.png', { type: 'image/png' });
-            formData.append('logoImageFile', dummyLogoFile);
-        */
-        // 2) 파일들 - 서버 파라미터 이름(예: 'files')은 백엔드와 통일
-        files.forEach((f) => {
-            const fileObj = f.originFileObj as File | undefined;
-            if (fileObj) {
-                formData.append('attaFile', fileObj, fileObj.name);
-            }
-        });
-        console.log('submitData:', submitData);
-
-        // Log all FormData entries
-        //@ts-ignore
-        for (const pair of formData.entries()) {
-            console.log(`${pair[0]}: ${pair[1]}`);
-        }
 
         const apiUrl = `${process.env.NEXT_PUBLIC_PORTAL_API_URL}/newss/${dataFetchEnable ? 'update-news' : 'create-news'}`;
 
@@ -391,15 +345,7 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
                 key: 'msg',
             });
             //MEMO: 첨부파일 없으면 json 으로.
-            if (files.length === 0) {
-                await axios.post(apiUrl, submitData);
-            } else {
-                await axios.post(apiUrl, formData, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data',
-                    },
-                });
-            }
+            await axios.post(apiUrl, submitData);
 
             messageApi.open({
                 type: 'success',
@@ -407,10 +353,9 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
                 key: 'msg',
                 duration: 1,
                 onClose: () => {
-                    setFiles((prev) => prev.filter((f) => f.isServer));
                     // @ts-ignore
                     queryClient.invalidateQueries(['forum-news']);
-                    // router.back();
+                    router.back();
                 },
             });
         } catch (error) {
@@ -539,19 +484,10 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
                     editorIdRef={editorIdRefConference}
                     editorSummaryRef={editorSummaryRefConference}
                     filterData={filterData}
-                    // ✅ 업로드 제어 prop
                     uploadProps={uploadProps}
                 />
             ) : (
-                <NewsFormSection
-                    control={control}
-                    rawData={rawData}
-                    editorIdRef={editorIdRefNews}
-                    editorSummaryRef={editorSummaryRefNews}
-                    filterData={filterData}
-                    // ✅ 업로드 제어 prop
-                    uploadProps={uploadProps}
-                />
+                <NewsFormSection control={control} rawData={rawData} editorIdRef={editorIdRefNews} editorSummaryRef={editorSummaryRefNews} filterData={filterData} uploadProps={uploadProps} />
             )}
 
             {/* 자식에 이벤트 주입 */}
