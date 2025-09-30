@@ -76,7 +76,7 @@ export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputType>(
             [ref]
         );
 
-        const handleRemoveFile = () => {
+        const onRemoveFile = () => {
             setSelectedFiles([]);
         };
 
@@ -219,7 +219,7 @@ export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputType>(
                                     />
                                 </svg>
                                 <p className="text-[14px] text-[#1e2124]">{selectedFiles[0].name}</p>
-                                <button onClick={handleRemoveFile}>
+                                <button onClick={onRemoveFile}>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 24 25" fill="none">
                                         <path d="M16 8.5L8 16.5M16 16.5L8 8.5" stroke="#222222" strokeWidth="1.5" strokeLinecap="round" />
                                     </svg>

@@ -65,7 +65,6 @@ const FileUploadRow = ({
                     />
                 </div>
 
-                {/* 파일명 + 제거 */}
                 {file && (
                     <div className="flex h-[40px] min-w-[184px] items-center gap-[30px] rounded-[5px] bg-[#f4f5f6] p-3.5">
                         <div className="flex min-w-0 grow items-center gap-[4px]">
@@ -90,7 +89,6 @@ const FileUploadRow = ({
                 )}
             </div>
 
-            {/* 추가 또는 제거 버튼 */}
             {showAdd ? (
                 <Button text="추가" color="text-[#fff]" bg="bg-[#052561]" width="w-[74px]" height="h-[40px]" onClick={onAddRow} />
             ) : (
@@ -150,7 +148,7 @@ export const SingleFileInput = ({ height }: Props) => {
         }
     };
 
-    const handleRemoveFile = () => {
+    const onRemoveFile = () => {
         setFile(null);
         if (inputRef.current) {
             inputRef.current.value = '';
@@ -183,7 +181,7 @@ export const SingleFileInput = ({ height }: Props) => {
                         />
                     </svg>
                     <p className="overflow-hiddentext-[14px] max-w-[150px] truncate whitespace-nowrap  text-[#1e2124]">{file.name}</p>
-                    <button onClick={handleRemoveFile}>
+                    <button onClick={onRemoveFile}>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 24 25" fill="none">
                             <path d="M16 8.5L8 16.5M16 16.5L8 8.5" stroke="#222222" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>

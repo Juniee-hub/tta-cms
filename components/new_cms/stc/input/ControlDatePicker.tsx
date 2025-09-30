@@ -19,7 +19,7 @@ interface Props {
 export default function ControlDatePicker({ placeholder, width, height, disabled, selected, onSelect }: Props) {
     const [isStartOpen, setIsStartOpen] = useState(false);
 
-    const handleStartSelect = (date: Date | undefined) => {
+    const onSelectStartDate = (date: Date | undefined) => {
         onSelect?.(date);
         setIsStartOpen(false);
     };
@@ -45,7 +45,7 @@ export default function ControlDatePicker({ placeholder, width, height, disabled
 
                 <PopoverPrimitive.Portal>
                     <PopoverPrimitive.Content sideOffset={8} className="z-[9999] w-auto rounded-md bg-white p-4 shadow-lg">
-                        <Calendar mode="single" selected={selected} onSelect={handleStartSelect} initialFocus />
+                        <Calendar mode="single" selected={selected} onSelect={onSelectStartDate} initialFocus />
                     </PopoverPrimitive.Content>
                 </PopoverPrimitive.Portal>
             </PopoverPrimitive.Root>

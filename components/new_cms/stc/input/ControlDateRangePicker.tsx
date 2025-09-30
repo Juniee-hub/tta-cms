@@ -53,7 +53,7 @@ export default function ControlDateRangePicker({
         else setInnerEndDate(d);
     };
 
-    const handleStartSelect = (date: Date | undefined) => {
+    const onSelectStartDate = (date: Date | undefined) => {
         setStartDate(date);
         setIsStartOpen(false);
 
@@ -62,7 +62,7 @@ export default function ControlDateRangePicker({
         }
     };
 
-    const handleEndSelect = (date: Date | undefined) => {
+    const onSelectEndDate = (date: Date | undefined) => {
         setEndDate(date);
         setIsEndOpen(false);
 
@@ -75,7 +75,6 @@ export default function ControlDateRangePicker({
 
     return (
         <div className={cn('flex items-center justify-center gap-[10px]', className)}>
-            {/* 시작일 */}
             <Popover open={isStartOpen} onOpenChange={setIsStartOpen}>
                 <PopoverTrigger asChild>
                     <Button
@@ -96,13 +95,12 @@ export default function ControlDateRangePicker({
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={currentStart} onSelect={handleStartSelect} initialFocus />
+                    <Calendar mode="single" selected={currentStart} onSelect={onSelectStartDate} initialFocus />
                 </PopoverContent>
             </Popover>
 
             <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
 
-            {/* 종료일 */}
             <Popover open={isEndOpen} onOpenChange={setIsEndOpen}>
                 <PopoverTrigger asChild>
                     <Button
@@ -123,7 +121,7 @@ export default function ControlDateRangePicker({
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={currentEnd} onSelect={handleEndSelect} initialFocus disabled={(date) => (currentStart ? date < currentStart : false)} />
+                    <Calendar mode="single" selected={currentEnd} onSelect={onSelectEndDate} initialFocus disabled={(date) => (currentStart ? date < currentStart : false)} />
                 </PopoverContent>
             </Popover>
         </div>

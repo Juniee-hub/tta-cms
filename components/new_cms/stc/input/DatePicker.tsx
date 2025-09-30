@@ -32,7 +32,7 @@ export default function DatePicker({ width, height, disabled }: Props) {
         return () => ro.disconnect();
     }, []);
 
-    const handleStartSelect = (date: Date | undefined) => {
+    const onSelectStartDate = (date: Date | undefined) => {
         setStartDate(date);
         setIsStartOpen(false);
     };
@@ -65,7 +65,7 @@ export default function DatePicker({ width, height, disabled }: Props) {
 
                 <PopoverPrimitive.Portal>
                     <PopoverPrimitive.Content sideOffset={8} className="z-[9999] w-auto rounded-md bg-white p-4 shadow-lg">
-                        <Calendar mode="single" selected={startDate} onSelect={handleStartSelect} initialFocus />
+                        <Calendar mode="single" selected={startDate} onSelect={onSelectStartDate} initialFocus />
                     </PopoverPrimitive.Content>
                 </PopoverPrimitive.Portal>
             </PopoverPrimitive.Root>

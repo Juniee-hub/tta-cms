@@ -21,7 +21,7 @@ type Props = {
 const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onChange, className = '', optionClassName }) => {
     const [selectedValue, setSelectedValue] = useState<string>(defaultValue || '');
 
-    const handleChange = (value: string) => {
+    const onChangeValue = (value: string) => {
         setSelectedValue(value);
         if (onChange) {
             onChange(value);
@@ -38,7 +38,7 @@ const RadioInput: React.FC<Props> = ({ options, defaultValue, name, onChange, cl
                             name={name}
                             value={option.value}
                             checked={selectedValue === option.value}
-                            onChange={() => handleChange(option.value)}
+                            onChange={() => onChangeValue(option.value)}
                             className="sr-only" // Hide the default radio button
                         />
                         {selectedValue === option.value ? (

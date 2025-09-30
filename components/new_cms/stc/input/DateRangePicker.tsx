@@ -18,7 +18,7 @@ export default function DateRangePicker({ className, datePickerClassName }: Prop
     const [isStartOpen, setIsStartOpen] = useState(false);
     const [isEndOpen, setIsEndOpen] = useState(false);
 
-    const handleStartSelect = (date: Date | undefined) => {
+    const onSelectStartDate = (date: Date | undefined) => {
         setStartDate(date);
         setIsStartOpen(false);
 
@@ -27,7 +27,7 @@ export default function DateRangePicker({ className, datePickerClassName }: Prop
         }
     };
 
-    const handleEndSelect = (date: Date | undefined) => {
+    const onSelectEndDate = (date: Date | undefined) => {
         setEndDate(date);
         setIsEndOpen(false);
 
@@ -54,7 +54,7 @@ export default function DateRangePicker({ className, datePickerClassName }: Prop
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={startDate} onSelect={handleStartSelect} initialFocus />
+                    <Calendar mode="single" selected={startDate} onSelect={onSelectStartDate} initialFocus />
                 </PopoverContent>
             </Popover>
 
@@ -75,7 +75,7 @@ export default function DateRangePicker({ className, datePickerClassName }: Prop
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={endDate} onSelect={handleEndSelect} initialFocus disabled={(date) => (startDate ? date < startDate : false)} />
+                    <Calendar mode="single" selected={endDate} onSelect={onSelectEndDate} initialFocus disabled={(date) => (startDate ? date < startDate : false)} />
                 </PopoverContent>
             </Popover>
         </div>
