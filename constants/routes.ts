@@ -241,6 +241,13 @@ export const ISE = {
         MEETING: `${BASE_PATH.ISE}/mentoring/meeting`,
         RESULT: `${BASE_PATH.ISE}/mentoring/result`,
     },
+    MAIL: {
+        SEND: `${BASE_PATH.ISE}/mail/send`,
+        SEND_MANAGEMENT: `${BASE_PATH.ISE}/mail/send-management`,
+        SEND_RESERVATION_MANAGEMENT: `${BASE_PATH.ISE}/mail/send-reservation-management`,
+        SEND_FORM_MANAGEMENT: `${BASE_PATH.ISE}/mail/send-form-management`,
+        SEND_FORM_MANAGEMENT_CREATE: `${BASE_PATH.ISE}/mail/send-form-management/create`,
+    },
 };
 
 export const STC = {

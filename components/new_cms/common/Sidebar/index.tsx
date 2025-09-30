@@ -110,6 +110,26 @@ const menuData: MenuItem[] = [
         label: '결과 관리',
         href: ISE.MENTORING.RESULT,
     },
+    {
+        id: '21',
+        label: '메일발송',
+        href: ISE.MAIL.SEND,
+    },
+    {
+        id: '22',
+        label: '메일발송 관리',
+        href: ISE.MAIL.SEND_MANAGEMENT,
+    },
+    {
+        id: '23',
+        label: '메일발송 예약 관리',
+        href: ISE.MAIL.SEND_RESERVATION_MANAGEMENT,
+    },
+    {
+        id: '24',
+        label: '메일발송 폼 관리',
+        href: ISE.MAIL.SEND_FORM_MANAGEMENT,
+    },
 ];
 
 const Sidebar = () => {
