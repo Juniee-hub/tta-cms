@@ -80,7 +80,7 @@ export const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) 
                     ref={inputRef}
                     type="text"
                     placeholder="검색어를 입력하세요."
-                    className="flex w-[509px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
+                    className="flex w-[509px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium focus:outline-none focus:ring-0"
                     value={localValue}
                     onChange={(e) => setLocalValue(e.target.value)}
                     onKeyDown={(e) => {

@@ -1,7 +1,6 @@
 'use client';
 
 import DEXT5Editor from '@/components/Dext5EditorWrapper';
-import FilePicker from '@/components/new_cms/common/FilePicker';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import TranslateButton from '@/components/new_cms/common/TranslateButton';
@@ -27,7 +26,7 @@ interface Props {
     uploadProps: UploadProps;
 }
 
-export const NewsFormSection = ({ control, rawData, editorIdRef, editorSummaryRef, filterData,uploadProps }: Props) => {
+export const NewsFormSection = ({ control, rawData, editorIdRef, editorSummaryRef, filterData, uploadProps }: Props) => {
     const [editorLoaded, setEditorLoaded] = useState({
         summary: false,
         content: false,
@@ -209,3 +208,5 @@ export const NewsFormSection = ({ control, rawData, editorIdRef, editorSummaryRe
         </>
     );
 };
+
+export default NewsFormSection;

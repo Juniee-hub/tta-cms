@@ -1,15 +1,15 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import LoadingDialog from '@/components/common/form/Loading';
 import Title from '@/components/ui/new-cms/Title';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useMemo, useRef } from 'react';
+import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
-import BottomSection from './BottomSection';
-import { useQuery } from '@tanstack/react-query';
-import axios from '@/lib/axios';
-import dayjs from 'dayjs';
-import LoadingDialog from '@/components/common/form/Loading';
 
 export type SearchCondition = {
     keyword: string;
@@ -91,8 +91,8 @@ const CustomerServiceFAQ = () => {
     return (
         <>
             <Title>고객센터</Title>
-            <SearchSection onSubmit={onSubmit} {...submittedCondition.current}/>
-            <TableSection totalCount={faqApiResponse?.totalElements} listData={faqList}/>
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
+            <TableSection totalCount={faqApiResponse?.totalElements} listData={faqList} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={faqApiResponse?.totalPages} />
         </>
     );
