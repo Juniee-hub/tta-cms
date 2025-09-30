@@ -104,7 +104,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                                 columns={columns}
                                 isSelected={selectedRows.includes(data.id.toString())}
                                 onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                                isUnClickable
+                                redirectUrl={`${ISE.MENTORING.APPLY}/${data.id}`}
                             >
                                 <p>
                                     <span className="text-[#0B50D0]">{typeEmphasize}</span> {type.join(' ')}
