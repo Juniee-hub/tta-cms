@@ -20,7 +20,6 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
         handleSubmit,
         control,
         formState: { errors },
-        reset,
         getValues,
         trigger,
     } = useForm<FormData>({
@@ -71,17 +70,7 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
         },
     ];
 
-    if (isLoading)
-        return (
-            <>
-                <LoadingDialog isLoading={true} />
-            </>
-        );
-
-    // Original Code
-    // const labelHandler = (label: string, currentValue: string) => {
-    //     return `${currentValue !== '전체' ? currentValue : label}`;
-    // };
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -99,7 +88,6 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
                                 options={!isLoading ? categoryDropdown : []}
                                 onChange={(value) => {
                                     field.onChange(value);
-                                    // console.log('value: ', value);
                                 }}
                             />
                         )}
@@ -116,7 +104,6 @@ const SearchSection = ({ onSubmit, category, contentsType, startDate, endDate, s
                                 options={contentsTypeDropdown}
                                 onChange={(value) => {
                                     field.onChange(value);
-                                    // console.log('value: ', value);
                                 }}
                             />
                         )}

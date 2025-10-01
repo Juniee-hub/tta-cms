@@ -42,7 +42,6 @@ const FormSection = ({ children, state }: Props) => {
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
-    // React Hook Form
     const {
         handleSubmit,
         control,
@@ -251,18 +250,6 @@ const FormSection = ({ children, state }: Props) => {
                 duration: 0,
             });
 
-            // console.log('--- FormData Content ---');
-            // @ts-ignore
-            // FormData log formula
-            // for (let [key, value] of formData.entries()) {
-            //     if (value instanceof File) {
-            //         console.log(`${key}: File Name -> ${value.name}, Size -> ${value.size} bytes, Type -> ${value.type}`);
-            //     } else {
-            //         console.log(`${key}: ${value}`);
-            //     }
-            // }
-            // console.log('----------------------');
-
             await axios.post(apiUrl, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
@@ -324,7 +311,6 @@ const FormSection = ({ children, state }: Props) => {
                             options={!isCategoryLoading ? categoryDropdown : []}
                             onChange={(value) => {
                                 field.onChange(value);
-                                console.log('categorySeq: ', value);
                             }}
                         />
                     )}
@@ -440,12 +426,9 @@ const FormSection = ({ children, state }: Props) => {
                                     handleDeleteImageFile(file);
                                 }}
                             >
-                                {/* 업로드 버튼 UI, 파일이 없거나 업로드 중일 때 표시 */}
-                                {/*{field.value ? null : (*/}
                                 <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
                                     파일 선택
                                 </Button>
-                                {/*)}*/}
                             </Upload>
                         )}
                     />

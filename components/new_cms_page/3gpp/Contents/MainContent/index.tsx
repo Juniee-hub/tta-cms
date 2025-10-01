@@ -10,7 +10,6 @@ import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
-import { ceil } from 'lodash';
 
 export type FormData = {
     category: number;
@@ -22,7 +21,6 @@ export type FormData = {
 };
 
 const MainContent = () => {
-    // New
     const path = usePathname();
 
     const pageSize = 10;
@@ -48,7 +46,6 @@ const MainContent = () => {
                 params: {
                     page: currentPage ? currentPage - 1 : 0,
                     size: pageSize,
-                    //search condition
                     ...(submittedCondition.current.category && { category: submittedCondition.current.category }),
                     ...(submittedCondition.current.contentsType && { contentsType: submittedCondition.current.contentsType }),
                     // ...(submittedCondition.current.state && { state: submittedCondition.current.state } ),
@@ -57,15 +54,31 @@ const MainContent = () => {
                     ...(submittedCondition.current.searchValue && { keyword: submittedCondition.current.searchValue }),
                 },
             });
-            console.log('response.data.data.mcList :', response.data.data.mcList);
             return response.data.data.mcList;
         },
     });
 
+    const handleContentsType = (type: string) => {
+        let contentsTypeLabel = '';
+        switch (type) {
+            case 'FILE':
+                contentsTypeLabel = 'File';
+                break;
+            case 'LINK':
+                contentsTypeLabel = 'Link';
+                break;
+            case 'YOUTUBE':
+                contentsTypeLabel = 'Youtube';
+                break;
+            default:
+        }
+        return contentsTypeLabel;
+    };
+
     const transformedData = useMemo(() => {
         if (!rawData || !rawData.content) return [];
 
-        return rawData.content.map((item: any, index: number) => ({
+        return rawData.content.map((item) => ({
             ...item,
             id: item.rowNum,
             mainContentSeq: item.mainContentSeq,
@@ -73,8 +86,10 @@ const MainContent = () => {
             categorySeq: item.categorySeq,
             category: item.categoryNm,
             contentsType: item.contentsType,
+            contentsTypeLabel: handleContentsType(item.contentsType),
             viewCount: item.viewCount,
             downloadCount: item.downloadCount,
+            isUsed: item.isUsed,
             state: item.isUsed === 'Y' ? '노출' : '미노출',
             registerDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
             updatedDate: dayjs(item.updatedDate).format('YYYY-MM-DD HH:mm:ss'),
@@ -82,16 +97,14 @@ const MainContent = () => {
         }));
     }, [rawData]);
 
-    // 검색 수행
     const onSubmit = async (data: FormData) => {
         const formattedData = {
             ...data,
             startDate: data.startDate ? dayjs(data.startDate).format('YYYY-MM-DD') : null,
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : null,
         };
-        // @ts-ignore
         submittedCondition.current = { ...formattedData };
-        console.log('submittedCondition.current :', submittedCondition.current);
+
         await refetch();
     };
 
@@ -99,19 +112,14 @@ const MainContent = () => {
         router.push(`${path}?page=${pageNumber}`);
     };
 
-    if (isLoading)
-        return (
-            <>
-                <LoadingDialog isLoading={true} />
-            </>
-        );
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>컨텐츠 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             <TableSection totalCount={rawData?.totalElements} listData={transformedData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData?.totalElements / pageSize)} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={rawData?.totalPages} />
         </>
     );
 };

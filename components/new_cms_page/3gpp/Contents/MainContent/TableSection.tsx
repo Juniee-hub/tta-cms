@@ -4,114 +4,12 @@ import { usePathname } from 'next/navigation';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 
-const mockData = [
-    {
-        id: '00',
-        title: '제목',
-        category: 'TTA Event',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '1',
-    },
-    {
-        id: '01',
-        title: '제목',
-        category: 'TTA Publication',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '2',
-    },
-    {
-        id: '02',
-        title: '제목',
-        category: '3GPP Article',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '3',
-    },
-    {
-        id: '03',
-        title: '제목',
-        category: 'Report',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '4',
-    },
-    {
-        id: '04',
-        title: '제목',
-        category: 'Others',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '5',
-    },
-    {
-        id: '05',
-        title: '제목',
-        category: 'TTA Event',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '미노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '6',
-    },
-    {
-        id: '06',
-        title: '제목',
-        category: 'TTA Publication',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '미노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '7',
-    },
-    {
-        id: '07',
-        title: '제목',
-        category: '3GPP Article',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '미노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '8',
-    },
-    {
-        id: '08',
-        title: '제목',
-        category: 'Report',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '미노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '9',
-    },
-    {
-        id: '09',
-        title: '제목',
-        category: 'Others',
-        viewCount: '0,000',
-        downloadCount: '0,000',
-        state: '미노출',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-        order: '10',
-    },
-];
-
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
     { key: 'title', label: '제목', width: 'w-full' },
     { key: 'category', label: '분류', width: 'w-[200px]' },
-    { key: 'viewCount', label: '조회수', width: 'w-[140px]' },
+    { key: 'contentsTypeLabel', label: '구분', width: 'w-[140px]' },
+    // { key: 'viewCount', label: '조회수', width: 'w-[140px]' },
     { key: 'downloadCount', label: '다운로드수', width: 'w-[140px]' },
     { key: 'state', label: '상태', width: 'w-[140px]' },
     { key: 'registerDate', label: '등록일', width: 'w-[260px]' },
@@ -128,7 +26,7 @@ interface Props {
     }>;
 }
 
-const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
+const TableSection = ({ totalCount, listData }: Props) => {
     const path = usePathname();
 
     return (
@@ -149,7 +47,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                     </tr>
                 </thead>
                 <tbody>
-                    {listData.map((data) => (
+                    {listData?.map((data) => (
                         <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.mainContentSeq}`}></TableRowCell>
                     ))}
                 </tbody>
