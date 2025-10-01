@@ -5,7 +5,6 @@ import Title from '@/components/ui/new-cms/Title';
 import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { ceil } from 'lodash';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import BottomSection from './BottomSection';
@@ -47,19 +46,19 @@ const TechnologiesReleaseCategory = () => {
         },
     });
 
-    // 변환된 데이터: select 기능을 useMemo로 대체
     const transformedData = useMemo(() => {
         if (!rawData || !rawData.content) return [];
 
-        return rawData.content.map((item: any, index: number) => ({
+        return rawData.content.map((item: any) => ({
             ...item,
-            id: rawData.totalElements - (currentPage - 1) * pageSize - index,
+            id: item.rowNum,
             title: item.categoryName,
-            category: item.releaseNameList.join('\n'),
-            visible: item.isUsed,
+            registeredReleaseName: item.releaseNameList.join('\n'),
+            isUsed: item.isUsed,
+            visible: item.isUsed === 'Y' ? '노출' : '미노출',
             registerDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
         }));
-    }, [currentPage, rawData]);
+    }, [rawData]);
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -68,7 +67,6 @@ const TechnologiesReleaseCategory = () => {
         }));
     };
 
-    // 검색 기능 추가
     const onSubmit = () => {
         setSubmittedKeyword(searchState.searchValue);
     };
@@ -77,19 +75,14 @@ const TechnologiesReleaseCategory = () => {
         router.push(`${path}?page=${pageNumber}`);
     };
 
-    if (isLoading)
-        return (
-            <>
-                <LoadingDialog isLoading={true} />
-            </>
-        );
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>Technologies</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={rawData.totalElements} listData={transformedData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData.totalElements / pageSize)} />
+            <TableSection totalCount={rawData?.totalElements} listData={transformedData} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={rawData?.totalPages} />
         </>
     );
 };

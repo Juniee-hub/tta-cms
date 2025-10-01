@@ -1,4 +1,5 @@
 'use client';
+
 import LoadingDialog from '@/components/common/form/Loading';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
@@ -15,16 +16,6 @@ interface Props {
     children: React.ReactNode;
 }
 
-// 타입 정의
-type FormValues = {
-    isUsed: string;
-    categoryName: string;
-    content: string;
-    releases: { release: string }[];
-};
-const { Option } = Select;
-const mockReleases = ['Release15', 'Release16', 'Release17', 'Release18', 'Release50'];
-
 const FormSection = ({ children }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const usePath = usePathname();
@@ -38,14 +29,13 @@ const FormSection = ({ children }: Props) => {
     const {
         handleSubmit,
         control,
-        register,
         setValue,
         getValues,
         reset,
         formState: { errors },
     } = useForm({
         defaultValues: {
-            isUsed: '',
+            isUsed: 'Y',
             categoryName: '',
             content: '',
             releases: [{ release: '선택' }],
@@ -57,7 +47,6 @@ const FormSection = ({ children }: Props) => {
         name: 'releases',
     });
 
-    //dropdown 조회
     const { data: dropDownData, isLoading: dropDownIsLoading } = useQuery({
         queryKey: ['releaseCategory', 'dropdown'],
         queryFn: async () => {
@@ -71,7 +60,6 @@ const FormSection = ({ children }: Props) => {
         },
     });
 
-    // create,update 확인하여 react-query enable 처리
     const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
 
     const { data: rawData, isLoading } = useQuery({
@@ -112,10 +100,7 @@ const FormSection = ({ children }: Props) => {
             ...(deletedReleases.length <= 0 && { deletedReleaseIdList: [] }),
         };
 
-        //data Submit
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/releases/categories/${dataFetchEnable ? 'update' : 'create'}`;
-        console.log('submitData:', { ...submitData });
-        // return false;
 
         if (!isDropdownValid) {
             messageApi.open({
@@ -203,7 +188,7 @@ const FormSection = ({ children }: Props) => {
         ];
     }, [dropDownData]);
 
-    if (dataFetchEnable && (isLoading || !rawData)) return <LoadingDialog isLoading={isLoading} />;
+    if (dropDownIsLoading || (dataFetchEnable && (isLoading || !rawData))) return <LoadingDialog isLoading={isLoading} />;
 
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id={'release-form'} onSubmit={handleSubmit(onSubmit)}>

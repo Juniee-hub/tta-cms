@@ -19,7 +19,7 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 const columns = [
     { key: 'id', label: 'No', width: 'w-[60px]' },
     { key: 'title', label: '카테고리명', width: 'w-full' },
-    { key: 'category', label: '구분', width: 'w-[240px]' },
+    { key: 'registeredReleaseName', label: '등록된 Release', width: 'w-[240px]' },
     { key: 'visible', label: '노출여부', width: 'w-[240px]' },
     { key: 'registerDate', label: '등록일', width: 'w-[360px]' },
 ];
