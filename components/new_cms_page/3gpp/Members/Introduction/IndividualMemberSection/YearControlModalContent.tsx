@@ -55,10 +55,6 @@ const YearControlModalContent = ({ isOpen, onClose, years, actions }: Props) => 
         name: 'yearList',
     });
 
-    const onConfirm = (message: string) => {
-        return window.confirm(message);
-    };
-
     const tmpActions = {
         YearAdd: () => {
             append({ year: '' });

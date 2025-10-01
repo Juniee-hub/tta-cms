@@ -17,6 +17,7 @@ const mockData = [
         imCount: 31,
     },
 ];
+
 type Im3gpp = {
     displayOrder: number;
     year: number;
@@ -33,7 +34,6 @@ const IndividualMemberSection = () => {
     const queryClient = useQueryClient();
     const [messageApi, contextHolder] = message.useMessage();
 
-    //NEW
     const { data: yearList, isLoading: isYearLoading } = useQuery({
         queryKey: ['im3gpp-years'],
         queryFn: async () => {
@@ -44,6 +44,7 @@ const IndividualMemberSection = () => {
             return response.data.data.yearList as number[];
         },
     });
+
     useEffect(() => {
         if (yearList && yearList.length > 0) {
             setYears(yearList.map((year) => year.toString()));
@@ -70,6 +71,7 @@ const IndividualMemberSection = () => {
             return response.data.data.imList as Im3gpp[];
         },
     });
+
     useEffect(() => {
         if (imResponse) {
             const transformedData = imResponse.map((item) => ({
@@ -81,16 +83,6 @@ const IndividualMemberSection = () => {
         }
     }, [imResponse]);
 
-    //TODO: year data, table data 조회 api 후 임시 초기값 세팅 후 api 원본 데이터 변경 필요
-
-    const onConfirm = (message: string, onNext?: () => void) => {
-        const confirm = window.confirm(message);
-        if (!confirm) {
-            return;
-        }
-
-        onNext?.();
-    };
     const handleOpChange = async () => {
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/im3gpp/update`;
         try {
