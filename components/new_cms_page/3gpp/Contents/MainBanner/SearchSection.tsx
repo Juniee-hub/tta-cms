@@ -26,39 +26,24 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
     });
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 flex w-full flex-col justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
-            {/*<div className="flex h-11 items-center gap-[10px]">*/}
-            {/*    <h3 className="text-[15px] font-bold">정렬</h3>*/}
-            {/*    <Dropdown*/}
-            {/*        label={labelHandler('선택', searchState.alignment)}*/}
-            {/*        items={CONTENT.BANNER_ALIGNMENT}*/}
-            {/*        currentValue={searchState.alignment}*/}
-            {/*        onChangeValue={(value) => onSearchChange('alignment', value)}*/}
-            {/*        width="w-[200px]"*/}
-            {/*    />*/}
-            {/*</div>*/}
-            {/*<div className="mx-[14px] h-10 w-[1px] bg-[#D9D9D9]" />*/}
-
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
                 <h3 className="w-[60px] text-[15px] font-bold">등록일</h3>
                 <Controller
                     name={'startDate'}
                     control={control}
-                    render={
-                        // @ts-ignore
-                        ({ field }) => (
-                            <InputCalendar
-                                name="startDate"
-                                width="w-[200px]"
-                                defaultValue={field.value || ''}
-                                onChange={(value) => {
-                                    field.onChange(value);
-                                    // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사
-                                    trigger('startDate');
-                                    trigger('endDate');
-                                }}
-                            />
-                        )
-                    }
+                    render={({ field }) => (
+                        <InputCalendar
+                            name="startDate"
+                            width="w-[200px]"
+                            defaultValue={field.value || ''}
+                            onChange={(value) => {
+                                field.onChange(value);
+                                // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사
+                                trigger('startDate');
+                                trigger('endDate');
+                            }}
+                        />
+                    )}
                     rules={{
                         validate: (value) => {
                             const endDateValue = getValues('endDate');
@@ -77,22 +62,19 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
                 <Controller
                     name={'endDate'}
                     control={control}
-                    render={
-                        // @ts-ignore
-                        ({ field }) => (
-                            <InputCalendar
-                                name="endDate"
-                                width="w-[200px]"
-                                defaultValue={field.value || ''}
-                                onChange={(value) => {
-                                    field.onChange(value);
-                                    // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사
-                                    trigger('startDate');
-                                    trigger('endDate');
-                                }}
-                            />
-                        )
-                    }
+                    render={({ field }) => (
+                        <InputCalendar
+                            name="endDate"
+                            width="w-[200px]"
+                            defaultValue={field.value || ''}
+                            onChange={(value) => {
+                                field.onChange(value);
+                                // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사
+                                trigger('startDate');
+                                trigger('endDate');
+                            }}
+                        />
+                    )}
                     rules={{
                         validate: (value) => {
                             const startDateValue = getValues('startDate');

@@ -60,7 +60,7 @@ const MainBanner = () => {
                 title: item.title,
                 activeFlag: item.activeFlag,
                 visible: item.activeFlag === 'Y' ? '사용' : '미사용',
-                createdDate: item.createdDate,
+                createdDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
                 imageInfoList: item.imageInfoList.map((imageInfo) => ({
                     imageApi: imageInfo.imageApi,
                     imageName: imageInfo.imageName,
@@ -71,7 +71,6 @@ const MainBanner = () => {
     );
 
     const onSubmit = async (data: SearchCondition) => {
-        console.log('onSubmit');
         const formattedData = {
             ...data,
             startDate: data.startDate ? dayjs(data.startDate).format('YYYY-MM-DD') : '',
