@@ -8,20 +8,14 @@ import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
-import { ceil } from 'lodash';
 import LoadingDialog from '@/components/common/form/Loading';
 
-export interface SearchType {
-    type: string;
-    searchValue: string;
-}
 export type SearchCondition = {
     adminType: string; // 관리자 유형
     keyword: string; // 검색어
 };
 
 const MemberOperator = () => {
-    //NEW
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -39,7 +33,7 @@ const MemberOperator = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['operators', currentPage, submittedCondition.current.adminType, submittedCondition.current.keyword], // TODO : 검색 조건 추가
+        queryKey: ['operators', currentPage, submittedCondition.current.adminType, submittedCondition.current.keyword],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/members/admin`;
             const response = await axios.get(apiUrl, {
@@ -83,8 +77,8 @@ const MemberOperator = () => {
         <>
             <Title>3GPP 회원 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection totalCount={operatorApiResponse.totalElements} listData={operatorList} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(operatorApiResponse.totalElements / pageSize)} />
+            <TableSection totalCount={operatorApiResponse?.totalElements} listData={operatorList} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={operatorApiResponse?.totalPages} />
         </>
     );
 };

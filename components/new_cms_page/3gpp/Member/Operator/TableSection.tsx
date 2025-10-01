@@ -1,98 +1,6 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
-const mockData = [
-    {
-        id: '00',
-        type: '관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용중',
-    },
-    {
-        id: '01',
-        type: '관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용중',
-    },
-    {
-        id: '02',
-        type: '관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용중',
-    },
-    {
-        id: '03',
-        type: '관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용중',
-    },
-    {
-        id: '04',
-        type: '관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용중',
-    },
-    {
-        id: '05',
-        type: '슈퍼 관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용안함',
-    },
-    {
-        id: '06',
-        type: '슈퍼 관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용안함',
-    },
-    {
-        id: '07',
-        type: '슈퍼 관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용안함',
-    },
-    {
-        id: '08',
-        type: '슈퍼 관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용안함',
-    },
-    {
-        id: '09',
-        type: '슈퍼 관리자',
-        adminId: '아이디명',
-        name: '이름',
-        phone: '010-1234-5678',
-        email: '이메일',
-        state: '사용안함',
-    },
-];
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
     { key: 'type', label: '유형', width: 'w-[200px]' },
@@ -131,7 +39,7 @@ const TableSection = ({ totalCount, listData }: Props) => {
                 </thead>
                 <tbody>
                     {listData?.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} />
+                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable={true} />
                     ))}
                 </tbody>
             </table>
