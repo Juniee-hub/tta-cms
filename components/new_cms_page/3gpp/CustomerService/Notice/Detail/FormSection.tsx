@@ -48,8 +48,6 @@ const FormSection = ({ children, state }: Props) => {
         handleSubmit,
         control,
         formState: { errors },
-        getValues,
-        trigger,
         reset,
         setValue,
     } = useForm<FormData>({
@@ -117,7 +115,6 @@ const FormSection = ({ children, state }: Props) => {
     }, [dataFetchEnable, detailApiResponse, fileBaseUrl, isLoading, reset]);
 
     const onSubmit = async (data: FormData) => {
-        console.log('onSubmit');
         const formData = new FormData();
 
         const reqDTO = {
@@ -186,7 +183,6 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const handleDelete = async () => {
-        console.log('delete button clicked');
         if (!boardId) return;
 
         try {
@@ -197,7 +193,6 @@ const FormSection = ({ children, state }: Props) => {
                 duration: 0,
             });
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/delete`;
-            console.log('apiUrl: ', apiUrl);
             await axios.post(apiUrl, {
                 boardId: boardId,
             });

@@ -107,7 +107,6 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
                             className="w-[440px]"
                             onChange={(e) => {
                                 field.onChange(e.target.value);
-                                console.log('value : ', e.target.value);
                             }}
                         />
                     )}
