@@ -62,7 +62,6 @@ const FormSection = ({ children, state }: Props) => {
     });
 
     //Data Fetch
-    // FAQ Class
     const { data: faqClassApiResponse, isLoading: isFaqClassLoading } = useQuery({
         queryKey: ['faq-class'],
         queryFn: async () => {
@@ -78,7 +77,6 @@ const FormSection = ({ children, state }: Props) => {
         },
         select: (data) => data.data.faqClassList,
     });
-    console.log('faqClassApiResponse : ', faqClassApiResponse);
 
     const faqClassList = useMemo(() => {
         return [
@@ -90,7 +88,6 @@ const FormSection = ({ children, state }: Props) => {
         ];
     }, [faqClassApiResponse]);
 
-    console.log('faqClassList: ', faqClassList);
     // Detail
     const dataFetchEnable = !!boardId && !isNaN(Number(boardId));
     const { data: detailApiResponse, isLoading: isDetailLoading } = useQuery({
@@ -112,7 +109,6 @@ const FormSection = ({ children, state }: Props) => {
 
     useEffect(() => {
         if (!dataFetchEnable || isDetailLoading) return;
-        console.log('detailApiResponse: ', detailApiResponse);
         reset({
             title: detailApiResponse?.title || '',
             secretFlag: detailApiResponse?.secretFlag || 'N',
@@ -126,7 +122,6 @@ const FormSection = ({ children, state }: Props) => {
     }, [dataFetchEnable, detailApiResponse, isDetailLoading, reset]);
 
     const onSubmit = async (data: FormData) => {
-        console.log('onSubmit', data);
         const formData = new FormData();
 
         const reqDTO = {
@@ -139,7 +134,6 @@ const FormSection = ({ children, state }: Props) => {
             answer: data.answer,
             isFileChanged: 'N',
         };
-        console.log('reqDTO: ', reqDTO);
         const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         formData.append('reqDTO', reqDTOBlob);
         formData.append('files', new File([], '')); // 아무런 파일을 등록하지 않은 경우
@@ -183,7 +177,6 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const handleDelete = async () => {
-        console.log('delete button clicked');
         if (!boardId) return;
 
         try {
@@ -194,7 +187,6 @@ const FormSection = ({ children, state }: Props) => {
                 duration: 0,
             });
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/boards/delete`;
-            console.log('apiUrl: ', apiUrl);
             await axios.post(apiUrl, {
                 boardId: boardId,
             });
