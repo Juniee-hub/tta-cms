@@ -23,7 +23,7 @@ const FormSection = () => {
                     <Input name="title" placeholder="제목 입력란입니다." className="w-[520px]" />
                 </FormField>
                 <FormField label="구분" isRequired>
-                    <Dropdown label={typeDropdownItems} width="w-[520px]" items={MAIL.FORM.TYPE} currentValue={typeDropdownItems} onChangeValue={(value) => setTypeDropdownItems(value)} />
+                    <Dropdown label={typeDropdownItems} width="w-[520px]" items={MAIL.FORM.DETAIL_TYPE} currentValue={typeDropdownItems} onChangeValue={(value) => setTypeDropdownItems(value)} />
                 </FormField>
                 <FormField label="내용" isRequired>
                     <Textarea name="content" placeholder="웹 에디터 영역 노출" />

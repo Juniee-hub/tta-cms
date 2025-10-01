@@ -2,7 +2,6 @@ import { useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { SearchType } from '.';
 import { MAIL } from '@/lib/data/ise/dropdown';
 
@@ -13,18 +12,16 @@ interface Props {
 }
 
 type DropdownItemType = {
-    sortCount: string;
+    sortType: string;
     sortOption: string;
+    type: string;
 };
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        sortCount: '10개',
+        sortType: '가입일시',
         sortOption: '내림차순',
-    });
-    const [date, setDate] = useState({
-        startDate: '',
-        endDate: '',
+        type: '전체',
     });
 
     return (
@@ -32,11 +29,11 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">정렬</h3>
                 <Dropdown
-                    label={dropdownItems.sortCount}
+                    label={dropdownItems.sortType}
                     width="w-[160px]"
-                    items={MAIL.SORT_COUNT}
-                    currentValue={dropdownItems.sortCount}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortCount: value })}
+                    items={MAIL.SEND.SORT_TYPE}
+                    currentValue={dropdownItems.sortType}
+                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
                 />
                 <Dropdown
                     label={dropdownItems.sortOption}
@@ -45,19 +42,19 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     currentValue={dropdownItems.sortOption}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
                 />
-                <div className="mx-6 w-[1px] bg-[#CDD1D0]" />
-                <h3 className="w-[52px] place-content-center text-[15px] font-bold">가입일</h3>
-                <div className="flex items-center gap-[10px]">
-                    <InputCalendar name="startDate" width="w-[200px]" onChange={(value) => setDate((prev) => ({ ...prev, startDate: value.toString() }))} />
-                    ~
-                    <InputCalendar name="endDate" width="w-[200px]" onChange={(value) => setDate((prev) => ({ ...prev, endDate: value.toString() }))} />
-                </div>
             </div>
 
             <div className="w-full border-t bg-[#CDD1D0]" />
 
             <div className="flex w-full gap-[10px] *:h-11">
-                <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색</h3>
+                <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색조건</h3>
+                <Dropdown
+                    label={dropdownItems.type}
+                    width="w-[160px]"
+                    items={MAIL.SEND.TYPE}
+                    currentValue={dropdownItems.type}
+                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, type: value })}
+                />
                 <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
                 <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                     검색

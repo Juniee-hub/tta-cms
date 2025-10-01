@@ -13,7 +13,7 @@ interface Props {
 }
 
 type DropdownItemType = {
-    sortCount: string;
+    sortType: string;
     sortOption: string;
     state: string;
     type: string;
@@ -21,9 +21,9 @@ type DropdownItemType = {
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        sortCount: '10개',
+        sortType: '발송일시',
         sortOption: '내림차순',
-        state: '선택',
+        state: '전체',
         type: '전체',
     });
     const [date, setDate] = useState({
@@ -31,20 +31,16 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
         endDate: '',
     });
 
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '선택' ? currentValue : label}`;
-    };
-
     return (
         <section className="mt-4 flex flex-[1_0_0] flex-col items-start justify-start gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">정렬</h3>
                 <Dropdown
-                    label={dropdownItems.sortCount}
+                    label={dropdownItems.sortType}
                     width="w-[160px]"
-                    items={MAIL.SORT_COUNT}
-                    currentValue={dropdownItems.sortCount}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortCount: value })}
+                    items={MAIL.RESERVATION.SORT_TYPE}
+                    currentValue={dropdownItems.sortType}
+                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
                 />
                 <Dropdown
                     label={dropdownItems.sortOption}
@@ -54,7 +50,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
                 />
                 <div className="mx-6 w-[1px] bg-[#CDD1D0]" />
-                <h3 className="w-[52px] place-content-center text-[15px] font-bold">발송일</h3>
+                <h3 className="w-[65px] place-content-center text-[15px] font-bold">발송예약일</h3>
                 <div className="flex items-center gap-[10px]">
                     <InputCalendar name="startDate" width="w-[200px]" onChange={(value) => setDate((prev) => ({ ...prev, startDate: value.toString() }))} />
                     ~
@@ -67,7 +63,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex w-full gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색조건</h3>
                 <Dropdown
-                    label={labelHandler('state', '신청상태')}
+                    label={dropdownItems.state}
                     width="w-[160px]"
                     items={MAIL.RESERVATION.STATE}
                     currentValue={dropdownItems.state}
