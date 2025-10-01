@@ -12,12 +12,7 @@ interface Props {
 }
 
 const SearchSection = ({ onSubmit, status, keyword }: Props) => {
-    // NEW
-    const {
-        handleSubmit,
-        control,
-        formState: { errors },
-    } = useForm<SearchCondition>({
+    const { handleSubmit, control } = useForm<SearchCondition>({
         defaultValues: {
             status,
             keyword,
@@ -43,7 +38,6 @@ const SearchSection = ({ onSubmit, status, keyword }: Props) => {
                             options={statusTypes}
                             onChange={(value) => {
                                 field.onChange(value);
-                                console.log('value: ', value);
                             }}
                         />
                     )}
@@ -62,7 +56,6 @@ const SearchSection = ({ onSubmit, status, keyword }: Props) => {
                             className="w-[440px]"
                             onChange={(e) => {
                                 field.onChange(e.target.value);
-                                console.log('value : ', e.target.value);
                             }}
                         />
                     )}

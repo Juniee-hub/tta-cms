@@ -8,24 +8,6 @@ import { Button as ButtonAnt, message, Modal } from 'antd';
 import axios from '@/lib/axios';
 import { useQueryClient } from '@tanstack/react-query';
 
-const baseData = {
-    id: '000',
-    adminId: '아이디명',
-    name: '이름',
-    email: '이메일',
-    affiliation: '소속명',
-    department: '부서명',
-    position: '직위명',
-    lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-    historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-    BusinessRegistrationNumber: '000-00-00000',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseData,
-    id: '0' + i,
-}));
-
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
     { key: 'adminId', label: '아이디', width: 'flex-[1_0_0]' },
@@ -53,7 +35,6 @@ const ALERT_MESSAGE = {
 };
 
 const TableSection = ({ totalCount, listData }: Props) => {
-    // Modal Setting
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [memberIdList, setMemberIdList] = useState<string[]>([]);
     const [messageApi, contextHolder] = message.useMessage();

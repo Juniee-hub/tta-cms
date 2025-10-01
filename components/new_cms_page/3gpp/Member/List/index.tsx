@@ -10,12 +10,6 @@ import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
-import { ceil } from 'lodash';
-
-export interface SearchType {
-    state: string;
-    searchValue: string;
-}
 
 export type SearchCondition = {
     status: string; // 회원 상태
@@ -23,7 +17,6 @@ export type SearchCondition = {
 };
 
 const MemberList = () => {
-    // NEW
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -76,8 +69,6 @@ const MemberList = () => {
     }));
 
     const onSubmit = async (data: SearchCondition) => {
-        console.log('data :', data);
-
         submittedCondition.current = { ...data };
 
         await refetch();
@@ -93,8 +84,8 @@ const MemberList = () => {
         <>
             <Title>3GPP 회원 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection totalCount={memberApiResponse.totalElements} listData={memberList} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(memberApiResponse.totalElements / pageSize)} />
+            <TableSection totalCount={memberApiResponse?.totalElements} listData={memberList} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={memberApiResponse?.totalPages} />
         </>
     );
 };
