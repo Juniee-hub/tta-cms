@@ -2,18 +2,9 @@
 
 import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
-import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import AffiliationChangeModalContent from './AffiliationChangeModalContent';
-
-export interface TableRowDataType {
-    id: string;
-    name: string;
-    affiliation: string;
-    position: string;
-    email: string;
-    state: string;
-}
+import TableRowCellFor3GPP from '@/components/new_cms/common/table/TableRowCellFor3GPP';
 
 const columns = [
     { key: 'checkbox', label: '', width: 'w-[60px]' },
@@ -63,13 +54,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: P
                 </thead>
                 <tbody>
                     {listData.map((data) => (
-                        <TableRowCell
+                        <TableRowCellFor3GPP
                             key={data.id}
                             data={data}
                             isSelected={selectedRows.includes(data.applySeq)}
                             onSelect={(id: string | number) => handleRowSelect(data.applySeq)}
                             columns={columns}
                             onClick={() => handleSelectRowData(data.applySeq)}
+                            checkable={data.stateCd === 'C1'}
                         />
                     ))}
                 </tbody>

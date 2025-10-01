@@ -12,12 +12,6 @@ import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
 import ReasonInputModalFor3GPP from '@/components/new_cms/common/modal/ReasonInputModalFor3GPP';
-import { ceil } from 'lodash';
-
-export interface SearchType {
-    state: string;
-    searchValue: string;
-}
 
 export type SearchCondition = {
     status: string; // 신청 상태
@@ -25,7 +19,6 @@ export type SearchCondition = {
 };
 
 const MemberAffiliationChange = () => {
-    // NEW
     const [selectedRows, setSelectedRows] = useState<number[]>([]);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [reason, setReason] = useState<string>('');
@@ -107,7 +100,6 @@ const MemberAffiliationChange = () => {
     };
 
     const onSubmit = async (data: SearchCondition) => {
-        console.log('data :', data);
         submittedCondition.current = { ...data };
         await refetch();
     };
@@ -183,7 +175,6 @@ const MemberAffiliationChange = () => {
             });
             return;
         }
-        // TODO: 승인 api 로직 추가
 
         try {
             messageApi.open({
@@ -229,12 +220,12 @@ const MemberAffiliationChange = () => {
             {contextHolder}
             <Title>3GPP 회원 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse.totalElements} listData={memberApplyList} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse?.totalElements} listData={memberApplyList} />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
                 renderCount={blockSize}
-                totalCount={ceil(memberApplyApiResponse.totalElements / pageSize)}
+                totalCount={memberApplyApiResponse?.totalPages}
                 onReject={handleReject}
                 onApprove={handleApprove}
             />
