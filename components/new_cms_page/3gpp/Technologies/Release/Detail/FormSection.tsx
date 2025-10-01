@@ -31,7 +31,6 @@ const FormSection = ({ children }: Props) => {
         },
     });
 
-    // create,update 확인하여 react-query enable 처리
     const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
 
     const { data: rawData, isLoading } = useQuery({
