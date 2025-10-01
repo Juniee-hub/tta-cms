@@ -1,114 +1,28 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { THREE_GPP } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 
-const mockData = [
-    {
-        id: '00',
-        classification: 'Link',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '01',
-        classification: 'File',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '02',
-        classification: 'Link',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '03',
-        classification: 'File',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '04',
-        classification: 'Link',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '05',
-        classification: 'File',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '06',
-        classification: 'Link',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '07',
-        classification: 'File',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '08',
-        classification: 'Link',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-    {
-        id: '09',
-        classification: 'File',
-        title: '제목명',
-        author: '저자/출판사명',
-        publishDate: 'YYYY.MM.DD',
-        downloadCount: '0,000',
-        registerDate: 'YYYY.MM.DD HH:MM:SS',
-    },
-];
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'classification', label: '구분', width: 'w-[140px]' },
+    { key: 'dataType', label: '구분', width: 'w-[140px]' },
     { key: 'title', label: '제목', width: 'w-full' },
-    { key: 'author', label: '저자/출판사', width: 'w-[140px]' },
-    { key: 'publishDate', label: '출판일', width: 'w-[200px]' },
-    { key: 'downloadCount', label: '다운로드 수', width: 'w-[140px]' },
-    { key: 'registerDate', label: '등록일', width: 'w-[260px]' },
+    { key: 'publisher', label: '저자/출판사', width: 'w-[140px]' },
+    { key: 'publishedDt', label: '출판일', width: 'w-[200px]' },
+    // { key: 'downloadCount', label: '다운로드 수', width: 'w-[140px]' },
+    { key: 'createdDate', label: '등록일', width: 'w-[260px]' },
 ];
 
 interface Props {
     totalCount: number;
+    listData: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData }: Props) => {
+    const path = usePathname();
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -127,8 +41,8 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.ARCHIVE.WHITE_PAPERS}/${data.id}`} />
+                    {listData?.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.wnSeq}`} />
                     ))}
                 </tbody>
             </table>

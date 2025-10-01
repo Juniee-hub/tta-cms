@@ -110,8 +110,8 @@ const MainContent = () => {
         <>
             <Title>컨텐츠 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection totalCount={rawData.totalElements} listData={transformedData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData.totalElements / pageSize)} />
+            <TableSection totalCount={rawData?.totalElements} listData={transformedData} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData?.totalElements / pageSize)} />
         </>
     );
 };

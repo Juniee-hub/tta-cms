@@ -12,7 +12,7 @@ const columns = [
     { key: 'workingGroup', label: '워킹그룹', width: 'w-[80px]' },
     { key: 'classification', label: '구분', width: 'w-[140px]' },
     { key: 'title', label: '제목', width: 'w-[160px]' },
-    { key: 'date', label: '일정', width: 'flex-[1_0_0]' },
+    { key: 'date', label: 'Meeting Date', width: 'flex-[1_0_0]' },
     { key: 'place', label: '장소', width: 'w-[200px]' },
     { key: 'isHost', label: 'TTA 주최여부', width: 'w-[140px]' },
     { key: 'registerDate', label: '등록일', width: 'w-[240px]' },

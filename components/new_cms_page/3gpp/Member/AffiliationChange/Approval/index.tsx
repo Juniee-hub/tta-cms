@@ -102,19 +102,6 @@ const MemberAffiliationChange = () => {
         state: statusMapper(item.status),
     }));
 
-    // OLD
-    const [searchState, setSearchState] = useState<SearchType>({
-        state: '전체',
-        searchValue: '',
-    });
-
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
-
     const handleRowSelect = (applySeq: number) => {
         setSelectedRows((prev) => (prev.includes(applySeq) ? prev.filter((seq) => seq !== applySeq) : [...prev, applySeq]));
     };

@@ -1,13 +1,11 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import FormSection from './FormSection';
 import BottomSection from './BottomSection';
 
 const ArchiveLibraryDetail = () => {
-    const searchParams = useSearchParams();
-    const classification = searchParams?.get('classification');
     const pathname = usePathname();
     const createState = pathname?.split('/').pop() === 'create' ? 'create' : 'update';
 
@@ -15,7 +13,7 @@ const ArchiveLibraryDetail = () => {
     return (
         <>
             <Title>Archive</Title>
-            <FormSection defaultClassification={classification}>
+            <FormSection state={createState}>
                 <BottomSection state={createState} />
             </FormSection>
         </>

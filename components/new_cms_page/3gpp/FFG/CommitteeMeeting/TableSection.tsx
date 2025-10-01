@@ -1,114 +1,28 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { THREE_GPP } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 
-const mockData = [
-    {
-        id: '00',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '예정',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '01',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '진행',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '02',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '종료',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '03',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '취소',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '04',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '예정',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '05',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '진행',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '06',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '종료',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '07',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '취소',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '08',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '예정',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-    {
-        id: '09',
-        count: 'n회차',
-        agenda: '회의안건명',
-        meetingDate: 'YYYY-MM-DD HH:MM ~ YYYY-MM-DD HH:MM',
-        place: '회의장소명',
-        state: '진행',
-        registerDate: 'YYYY-MM-DD HH:MM:SS',
-    },
-];
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'count', label: '회차수', width: 'w-[100px]' },
-    { key: 'agenda', label: '회의안건', width: 'w-full' },
+    { key: 'sessionSeq', label: '회차수', width: 'w-[100px]' },
+    { key: 'title', label: '회의안건', width: 'w-full' },
     { key: 'meetingDate', label: '회의기간', width: 'w-[380px]' },
-    { key: 'place', label: '회의장소', width: 'w-[260px]' },
+    { key: 'location', label: '회의장소', width: 'w-[260px]' },
     { key: 'state', label: '상태', width: 'w-[100px]' },
-    { key: 'registerDate', label: '등록일', width: 'w-[220px]' },
+    { key: 'createdDate', label: '등록일', width: 'w-[220px]' },
 ];
 
 interface Props {
     totalCount: number;
+    listData: Array<{
+        id: string;
+        [key: string]: any;
+    }>;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData }: Props) => {
+    const path = usePathname();
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -127,8 +41,8 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${THREE_GPP.FFG.COMMITTEE_MEETING}/${data.id}`} />
+                    {listData.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.stdScheduleId}`} />
                     ))}
                 </tbody>
             </table>

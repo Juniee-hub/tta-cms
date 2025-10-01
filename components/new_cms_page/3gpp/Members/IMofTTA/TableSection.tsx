@@ -1,9 +1,8 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { THREE_GPP } from '@/constants/routes';
-import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { useState } from 'react';
+import { closestCenter, DndContext } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { usePathname } from 'next/navigation';
 
 //TODO: 추후 허용된 도메인의 이미지 주소로 변경, 데이터 적용 필요
 const mockData = [
@@ -106,7 +105,7 @@ const columns = [
     { key: 'href', label: '링크', width: 'flex-[1_0_0]' },
     { key: 'visible', label: '노출여부', width: 'w-[120px]' },
     { key: 'registerDate', label: '등록일', width: 'flex-[1_0_0]' },
-    { key: 'dragId', label: '순서', width: 'w-[100px]' },
+    // { key: 'dragId', label: '순서', width: 'w-[100px]' },
 ];
 
 interface Props {
@@ -120,16 +119,17 @@ interface Props {
 }
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
-    const [items, setItems] = useState(listData);
+    const path = usePathname();
+    // const [items, setItems] = useState(listData);
 
-    const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
-        if (active.id !== over?.id) {
-            const oldIndex = items.findIndex((item) => item.id === active.id);
-            const newIndex = items.findIndex((item) => item.id === over?.id);
-            setItems(arrayMove(items, oldIndex, newIndex));
-        }
-    };
+    // const handleDragEnd = (event: DragEndEvent) => {
+    //     const { active, over } = event;
+    //     if (active.id !== over?.id) {
+    //         const oldIndex = items.findIndex((item) => item.id === active.id);
+    //         const newIndex = items.findIndex((item) => item.id === over?.id);
+    //         setItems(arrayMove(items, oldIndex, newIndex));
+    //     }
+    // };
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -138,8 +138,9 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
             </div>
-            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+            {/*<DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>*/}
+            <DndContext collisionDetection={closestCenter}>
+                <SortableContext items={listData.map((item) => item.id)} strategy={verticalListSortingStrategy}>
                     <table className="w-full table-fixed">
                         <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                             <tr>
@@ -151,14 +152,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                             </tr>
                         </thead>
                         <tbody>
-                            {items.map((data) => (
+                            {listData.map((data) => (
                                 <TableRowCell
                                     key={data.id}
                                     data={data}
                                     isSelected={selectedRows?.includes(data.id)}
                                     onSelect={(id: string | number) => handleRowSelect?.(id.toString())}
                                     columns={columns}
-                                    redirectUrl={`${THREE_GPP.MEMBERS.IM_TTA}/${data.id}?visible=${data.visible}`}
+                                    redirectUrl={`${path}/${data.memberSeq}`}
                                 />
                             ))}
                         </tbody>

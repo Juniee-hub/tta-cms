@@ -1,56 +1,101 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useMemo, useRef } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { THREE_GPP } from '@/constants/routes';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import dayjs from 'dayjs';
+import { ceil } from 'lodash';
+import LoadingDialog from '@/components/common/form/Loading';
 
-export interface SearchType {
-    type: string;
-    searchValue: string;
-}
+export type SearchCondition = {
+    keyword: string; // 검색어
+    mStartDate: string; // 일정 시작일
+    mEndDate: string; // 일정 종료일
+    cStartDate: string; // 등록 시작일
+    cEndDate: string; // 등록 종료일
+};
 
 const CommitteeMeeting = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        type: '전체',
-        searchValue: '',
-    });
-    const [date, setDate] = useState<Record<string, Date | null>>({
-        meetingStartDate: null,
-        meetingEndDate: null,
-        registerStartDate: null,
-        registerEndDate: null,
-    });
+    const path = usePathname();
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
+    const pageSize = 10;
+    const blockSize = 10;
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
+    // Search Condition
+    const submittedCondition = useRef<Partial<SearchCondition>>({});
 
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
+    // Data Fetching
+    const {
+        data: ffgScheduleApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['ffg-schedules', currentPage, submittedCondition.current],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/ffg`;
+            const response = await axios.get(apiUrl, {
+                params: {
+                    page: currentPage - 1,
+                    size: pageSize,
+                    ...(submittedCondition.current.keyword && { keyword: submittedCondition.current.keyword }),
+                    ...(submittedCondition.current.mStartDate && { mStartDate: submittedCondition.current.mStartDate }),
+                    ...(submittedCondition.current.mEndDate && { mEndDate: submittedCondition.current.mEndDate }),
+                    ...(submittedCondition.current.cStartDate && { cStartDate: submittedCondition.current.cStartDate }),
+                    ...(submittedCondition.current.cEndDate && { cEndDate: submittedCondition.current.cEndDate }),
+                },
+            });
+
+            return response.data;
+        },
+        select: (data) => data.data.scheduleList,
+    });
+
+    const ffgScheduleList = useMemo(() => {
+        return ffgScheduleApiResponse?.content.map((schedule) => ({
+            id: schedule.rowNum,
+            stdScheduleId: schedule.stdScheduleId,
+            sessionSeq: schedule.sessionSeq,
+            title: schedule.title,
+            meetingDate: dayjs(schedule.startDate).format('YYYY-MM-DD HH:mm:ss') + ' ~ ' + dayjs(schedule.endDate).format('YYYY-MM-DD HH:mm:ss'),
+            location: schedule.location,
+            state: schedule.state,
+            createdDate: dayjs(schedule.createdDate).format('YYYY-MM-DD HH:mm:ss'),
+        }));
+    }, [ffgScheduleApiResponse]);
+
+    const onSubmit = async (data: SearchCondition) => {
+        const formattedData = {
+            ...data,
+            mStartDate: data.mStartDate ? dayjs(data.mStartDate).format('YYYY-MM-DD') : '',
+            mEndDate: data.mEndDate ? dayjs(data.mEndDate).format('YYYY-MM-DD') : '',
+            cStartDate: data.cStartDate ? dayjs(data.cStartDate).format('YYYY-MM-DD') : '',
+            cEndDate: data.cEndDate ? dayjs(data.cEndDate).format('YYYY-MM-DD') : '',
+        };
+        submittedCondition.current = { ...formattedData };
+
+        await refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.FFG.COMMITTEE_MEETING}?page=${pageNumber}`);
+        router.push(`${path}?page=${pageNumber}`);
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>TTA FFG</Title>
-            <SearchSection date={date} setDate={setDate} searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
+            <TableSection totalCount={ffgScheduleApiResponse?.totalElements} listData={ffgScheduleList} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(ffgScheduleApiResponse?.totalElements / pageSize)} />
         </>
     );
 };

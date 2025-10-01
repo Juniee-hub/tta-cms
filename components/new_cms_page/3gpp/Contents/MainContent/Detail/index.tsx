@@ -3,11 +3,9 @@
 import Title from '@/components/ui/new-cms/Title';
 import FormSection from './FormSection';
 import BottomSection from './BottomSection';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 
 const MainContentDetail = () => {
-    const searchParams = useSearchParams();
-    const visible = searchParams?.get('visible');
     const pathname = usePathname();
     const createState = pathname?.split('/').pop() === 'create' ? 'create' : 'update';
 
