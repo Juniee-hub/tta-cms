@@ -34,9 +34,10 @@ interface Props {
     isUnClickable?: boolean;
     className?: string;
     children?: React.ReactNode;
+    customVariantHandler?: (key: string) => React.ReactNode;
 }
 
-const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children }: Props) => {
+const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children, customVariantHandler }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -207,7 +208,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                         isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
                     } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`}
                 >
-                    {variantHandler(column.key)}
+                    {customVariantHandler ? customVariantHandler(column.key) : variantHandler(column.key)}
                 </td>
             ))}
         </tr>

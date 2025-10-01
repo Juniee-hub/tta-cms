@@ -130,6 +130,31 @@ const menuData: MenuItem[] = [
         label: '메일발송 폼 관리',
         href: ISE.MAIL.SEND_FORM_MANAGEMENT,
     },
+    {
+        id: '25',
+        label: '게시판 관리 - 공지사항 관리',
+        href: ISE.BOARD.NOTICE,
+    },
+    {
+        id: '26',
+        label: '게시판 관리 - Q&A 관리',
+        href: ISE.BOARD.QNA,
+    },
+    {
+        id: '27',
+        label: '게시판 관리 - FAQ 관리',
+        href: ISE.BOARD.FAQ,
+    },
+    {
+        id: '28',
+        label: '게시판 관리 - 발간물 관리',
+        href: ISE.BOARD.PUBLICATIONS,
+    },
+    {
+        id: '29',
+        label: '게시판 관리 - 증명서 발급 관리',
+        href: ISE.BOARD.CERTIFICATES,
+    },
 ];
 
 const Sidebar = () => {

@@ -248,6 +248,14 @@ export const ISE = {
         SEND_FORM_MANAGEMENT: `${BASE_PATH.ISE}/mail/send-form-management`,
         SEND_FORM_MANAGEMENT_CREATE: `${BASE_PATH.ISE}/mail/send-form-management/create`,
     },
+    BOARD: {
+        NOTICE: `${BASE_PATH.ISE}/board/notice`,
+        NOTICE_CREATE: `${BASE_PATH.ISE}/board/notice/create`,
+        QNA: `${BASE_PATH.ISE}/board/qna`,
+        FAQ: `${BASE_PATH.ISE}/board/faq`,
+        PUBLICATIONS: `${BASE_PATH.ISE}/board/publications`,
+        CERTIFICATES: `${BASE_PATH.ISE}/board/certificates`,
+    },
 };
 
 export const STC = {
