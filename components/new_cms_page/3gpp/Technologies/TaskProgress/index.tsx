@@ -9,7 +9,6 @@ import BottomSection from './BottomSection';
 import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
-import { ceil } from 'lodash';
 import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
@@ -44,7 +43,6 @@ const TechnologiesTaskProgress = () => {
                     rtType: 'T',
                 },
             });
-            // console.log('returnData: ', returnData);
             return returnData.data.data.projectList;
         },
     });
@@ -70,7 +68,6 @@ const TechnologiesTaskProgress = () => {
         }));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = () => {
         setSubmittedKeyword(searchState.searchValue);
     };
@@ -79,19 +76,14 @@ const TechnologiesTaskProgress = () => {
         router.push(`${path}?page=${pageNumber}`);
     };
 
-    if (isLoading)
-        return (
-            <>
-                <LoadingDialog isLoading={true} />
-            </>
-        );
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>Technologies</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={rawData.totalElements} listData={transformedData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData.totalElements / pageSize)} />
+            <TableSection totalCount={rawData?.totalElements} listData={transformedData} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={rawData?.totalPages} />
         </>
     );
 };
