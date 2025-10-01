@@ -38,7 +38,6 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
                             width="w-[200px]"
                             defaultValue={field.value || ''}
                             onChange={(value) => {
-                                console.log('startDate : ', value);
                                 field.onChange(value);
                                 // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사
                                 trigger('startDate');
@@ -70,7 +69,6 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
                             width="w-[200px]"
                             defaultValue={field.value || ''}
                             onChange={(value) => {
-                                console.log('endDate : ', value);
                                 field.onChange(value);
                                 // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사
                                 trigger('startDate');
@@ -105,7 +103,6 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
                             className="w-[440px]"
                             onChange={(e) => {
                                 field.onChange(e.target.value);
-                                console.log('value : ', e.target.value);
                             }}
                         />
                     )}

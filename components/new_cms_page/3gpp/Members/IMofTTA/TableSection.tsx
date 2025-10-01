@@ -4,7 +4,6 @@ import { closestCenter, DndContext } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { usePathname } from 'next/navigation';
 
-//TODO: 추후 허용된 도메인의 이미지 주소로 변경, 데이터 적용 필요
 const mockData = [
     {
         id: '00',
@@ -120,16 +119,6 @@ interface Props {
 
 const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mockData }: Props) => {
     const path = usePathname();
-    // const [items, setItems] = useState(listData);
-
-    // const handleDragEnd = (event: DragEndEvent) => {
-    //     const { active, over } = event;
-    //     if (active.id !== over?.id) {
-    //         const oldIndex = items.findIndex((item) => item.id === active.id);
-    //         const newIndex = items.findIndex((item) => item.id === over?.id);
-    //         setItems(arrayMove(items, oldIndex, newIndex));
-    //     }
-    // };
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">

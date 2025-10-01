@@ -11,10 +11,6 @@ import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 
-export interface SearchType {
-    searchValue: string;
-}
-
 export type SearchCondition = {
     startDate: string | null;
     endDate: string | null;
@@ -22,7 +18,6 @@ export type SearchCondition = {
 };
 
 const IMofTTA = () => {
-    // NEW
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -66,11 +61,12 @@ const IMofTTA = () => {
             previewSrc: `${fileBaseUrl}${item.imageUrl}`,
             organizationName: item.name,
             href: item.linkUrl,
-            visible: item.isUsed,
+            isUsed: item.isUsed,
+            visible: item.isUsed === 'Y' ? '노출' : '미노출',
             registerDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
         }));
     }, [responseData, fileBaseUrl]);
-    console.log('trimmedDataList : ', trimmedDataList);
+
     const onSubmit = async (data: SearchCondition) => {
         const formattedData = {
             ...data,
