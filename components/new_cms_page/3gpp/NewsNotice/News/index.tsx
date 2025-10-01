@@ -11,10 +11,6 @@ import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
 
-export interface SearchType {
-    searchValue: string;
-}
-
 export type SearchCondition = {
     keyword: string; // 검색어
     startDate: string; // 등록 시작일
@@ -30,10 +26,8 @@ const News = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    // Search Condition
     const submittedCondition = useRef<Partial<SearchCondition>>({});
 
-    // Data Fetching
     const {
         data: newsApiResponse,
         isLoading,
@@ -58,25 +52,30 @@ const News = () => {
         select: (data) => data.data.dataList,
     });
 
-    const newsList = useMemo(() => newsApiResponse?.content.map( (item) => ({
-        id: item.rowNum,
-        wnSeq: item.wnSeq,
-        wnType: item.wnType,
-        title: item.title,
-        publisher: item.publisher,
-        publishedDt: item.publishedDt,
-        isUsed: item.isUsed,
-        createdDate: dayjs(item.createdDate).format('YYYY-MM-DD'),
-    })), [newsApiResponse]);
+    const newsList = useMemo(
+        () =>
+            newsApiResponse?.content.map((item) => ({
+                id: item.rowNum,
+                wnSeq: item.wnSeq,
+                wnType: item.wnType,
+                title: item.title,
+                publisher: item.publisher,
+                publishedDt: item.publishedDt,
+                isUsed: item.isUsed,
+                useState: item.isUsed === 'Y' ? '노출' : '미노출',
+                createdDate: dayjs(item.createdDate).format('YYYY-MM-DD'),
+            })),
+        [newsApiResponse]
+    );
 
     const onSubmit = async (data: SearchCondition) => {
         const formattedData = {
             ...data,
-            startDate: data.startDate? dayjs(data.startDate).format('YYYY-MM-DD') : '',
-            endDate: data.endDate? dayjs(data.endDate).format('YYYY-MM-DD') : '',
-        }
+            startDate: data.startDate ? dayjs(data.startDate).format('YYYY-MM-DD') : '',
+            endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : '',
+        };
 
-        submittedCondition.current = {...formattedData};
+        submittedCondition.current = { ...formattedData };
 
         await refetch();
     };
@@ -85,12 +84,12 @@ const News = () => {
         router.push(`${path}?page=${pageNumber}`);
     };
 
-    if (isLoading) { return <LoadingDialog isLoading={true}/>}
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>News/Notice</Title>
-            <SearchSection onSubmit={onSubmit} {...submittedCondition.current}/>
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             <TableSection totalCount={newsApiResponse?.totalElements} listData={newsList} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={newsApiResponse?.totalPages} />
         </>

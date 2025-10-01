@@ -8,7 +8,7 @@ const columns = [
     { key: 'publisher', label: '저자/출처', width: 'w-[140px]' },
     { key: 'publishedDt', label: '출판일', width: 'w-[200px]' },
     // { key: 'viewCount', label: '조회수', width: 'w-[140px]' },
-    { key: 'isUsed', label: '상태', width: 'w-[140px]' },
+    // { key: 'useState', label: '노출 여부', width: 'w-[140px]' },
     { key: 'createdDate', label: '등록일', width: 'w-[260px]' },
 ];
 
@@ -17,7 +17,7 @@ interface Props {
     listData: Array<{
         id: string;
         [key: string]: any;
-    }>
+    }>;
 }
 
 const TableSection = ({ totalCount, listData }: Props) => {

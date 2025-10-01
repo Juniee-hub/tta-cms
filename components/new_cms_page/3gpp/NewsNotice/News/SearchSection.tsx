@@ -18,36 +18,33 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
         getValues,
         trigger,
     } = useForm<SearchCondition>({
-       defaultValues: {
-           keyword,
-           startDate,
-           endDate,
-       }
+        defaultValues: {
+            keyword,
+            startDate,
+            endDate,
+        },
     });
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex-[1_0_0] mt-5 flex flex-col justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 flex flex-[1_0_0] flex-col justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <div className="flex h-11 flex-[1_0_0] items-center gap-[10px]">
                 <h3 className="w-[60px] text-[15px] font-bold">회의기간</h3>
                 <Controller
                     name={'startDate'}
                     control={control}
-                    render={
-                        // @ts-ignore
-                        ({ field }) => (
-                            <InputCalendar
-                                name="startDate"
-                                width="w-[200px]"
-                                defaultValue={field.value || ''}
-                                onChange={(value) => {
-                                    field.onChange(value);
-                                    // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사
-                                    trigger('startDate');
-                                    trigger('endDate');
-                                }}
-                            />
-                        )
-                    }
+                    render={({ field }) => (
+                        <InputCalendar
+                            name="startDate"
+                            width="w-[200px]"
+                            defaultValue={field.value || ''}
+                            onChange={(value) => {
+                                field.onChange(value);
+                                // startDate 값이 변경되면 양쪽 필드 모두 유효성 검사
+                                trigger('startDate');
+                                trigger('endDate');
+                            }}
+                        />
+                    )}
                     rules={{
                         validate: (value) => {
                             const endDateValue = getValues('endDate');
@@ -66,22 +63,19 @@ const SearchSection = ({ onSubmit, keyword, startDate, endDate }: Props) => {
                 <Controller
                     name={'endDate'}
                     control={control}
-                    render={
-                        // @ts-ignore
-                        ({ field }) => (
-                            <InputCalendar
-                                name="endDate"
-                                width="w-[200px]"
-                                defaultValue={field.value || ''}
-                                onChange={(value) => {
-                                    field.onChange(value);
-                                    // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사
-                                    trigger('startDate');
-                                    trigger('endDate');
-                                }}
-                            />
-                        )
-                    }
+                    render={({ field }) => (
+                        <InputCalendar
+                            name="endDate"
+                            width="w-[200px]"
+                            defaultValue={field.value || ''}
+                            onChange={(value) => {
+                                field.onChange(value);
+                                // endDate 값이 변경되면 양쪽 필드 모두 유효성 검사
+                                trigger('startDate');
+                                trigger('endDate');
+                            }}
+                        />
+                    )}
                     rules={{
                         validate: (value) => {
                             const startDateValue = getValues('startDate');

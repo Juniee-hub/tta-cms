@@ -38,7 +38,6 @@ type FormData = {
 };
 
 const FormSection = ({ children, state }: Props) => {
-    // NEW
     const usePath = usePathname();
     const wnSeq = usePath?.split('/').slice(-1)[0];
 
@@ -46,6 +45,7 @@ const FormSection = ({ children, state }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+    const isUpdate = state === 'update';
 
     const {
         handleSubmit,
@@ -115,7 +115,7 @@ const FormSection = ({ children, state }: Props) => {
                 }
             });
         }
-        console.log('newsApiResponse', newsApiResponse);
+
         reset({
             wnSeq: newsApiResponse?.wnSeq,
             title: newsApiResponse?.title,
@@ -132,11 +132,9 @@ const FormSection = ({ children, state }: Props) => {
             isImageChanged: 'N',
             isFileChanged: 'N',
         });
-        console.log('form values : ', getValues());
     }, [dataFetchEnable, getValues, isLoading, newsApiResponse, reset, fileBaseUrl]);
 
     const onSubmit = async (data: FormData) => {
-        console.log('onSubmit');
         const formData = new FormData();
 
         const reqDTO = {
@@ -213,7 +211,6 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const handleDelete = async () => {
-        console.log('delete button clicked');
         if (!wnSeq) return;
 
         try {
@@ -224,7 +221,6 @@ const FormSection = ({ children, state }: Props) => {
                 duration: 0,
             });
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/white-newss/delete`;
-            console.log('apiUrl: ', apiUrl);
             await axios.post(apiUrl, {
                 wnSeq: wnSeq,
             });
@@ -249,8 +245,6 @@ const FormSection = ({ children, state }: Props) => {
             });
         }
     };
-
-    const isUpdate = state === 'update';
 
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
