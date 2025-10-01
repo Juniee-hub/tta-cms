@@ -1,15 +1,20 @@
 'use client';
 
-import { useEffect, useState, useCallback, Fragment } from 'react';
-import { FormField } from '@/components/common/form/FormField';
-import { DeleteFormButton, ListFormButton, UpdateFormButton, CreateFormButton, StatisticsTableButton } from '@/components/common/button/form';
-import { useApiPortals } from '@/services/portals';
+import {
+    CreateFormButton,
+    DeleteFormButton,
+    ListFormButton,
+    StatisticsTableButton,
+    UpdateFormButton
+} from '@/components/common/button/form';
 import RegisterButton from '@/components/common/datatable/register-button';
-import { Dialog, Transition } from '@headlessui/react';
-import { ModalTitle } from '@/components/common/title/modal-title';
-import { ModalCloseButton } from '@/components/common/title/modal-title';
-import CheckModal from '@/components/common/modal/check-modal';
+import { FormField } from '@/components/common/form/FormField';
 import LoadingDialog from '@/components/common/form/Loading';
+import CheckModal from '@/components/common/modal/check-modal';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { useApiPortals } from '@/services/portals';
+import { Dialog, Transition } from '@headlessui/react';
+import { Fragment, useEffect, useState } from 'react';
 
 import MenuList from './menuList';
 
@@ -59,11 +64,12 @@ const defaultCreateFormData = {
 type ActiveFlagType = 'Y' | 'N';
 
 export default function TreeMenu() {
-    const { postGetCmsMenusAuth, postGetUserMenusAuth, postCreateMenuAuth, postUpdateMenuAuth, postUpdateMenuDisplayOrderAuth, postGetMenuContent, postDeleteMenuAuth , postGetFamilySites} = useApiPortals();
+    const { postGetCmsMenusAuth, postGetUserMenusAuth, postCreateMenuAuth, postUpdateMenuAuth, postUpdateMenuDisplayOrderAuth, postGetMenuContent, postDeleteMenuAuth, postGetFamilySites } =
+        useApiPortals();
 
     const [cmsMenuDataOriginal, setCmsMenuDataOriginal] = useState<CMS_Menu[]>([]);
     const [userMenuDataOriginal, setUserMenuDataOriginal] = useState<User_Menu[]>([]);
-    const [familyMenuDataOriginal,setFamilyMenuDataOriginal] = useState<CMS_Menu[]>([]);
+    const [familyMenuDataOriginal, setFamilyMenuDataOriginal] = useState<CMS_Menu[]>([]);
     const [cmsMenuData, setCmsMenuData] = useState<CMS_Menu[]>([]);
     const [userMenuData, setUserMenuData] = useState<User_Menu[]>([]);
     const [cmsMenuTreeData, setCmsMenuTreeData] = useState<CMS_Menu[]>([]);
@@ -84,6 +90,7 @@ export default function TreeMenu() {
     const [menuId, setMenuId] = useState<string>('');
     const [menuName, setMenuName] = useState('');
     const [displayOrder, setDisplayOrder] = useState<string>('');
+    const [activeExp, setActiveExp] = useState<string>('');
     const [activeFlag, setActiveFlag] = useState<ActiveFlagType>('Y');
     const [accessAuthedFlag, setAccessAuthedFlag] = useState<ActiveFlagType>('Y');
     const [menuUrl, setMenuUrl] = useState<string>('');
@@ -214,9 +221,9 @@ export default function TreeMenu() {
             setCmsMenuTreeData(cmsTreeStructure);
 
             const familyResponse = await postGetFamilySites({});
-            setFamilyMenuData(familyResponse)
+            setFamilyMenuData(familyResponse);
             const familyTreeStructure = buildCmsMenuTreeStructure(familyResponse);
-            setFamilyTreeData(familyTreeStructure)
+            setFamilyTreeData(familyTreeStructure);
 
             // User 메뉴 데이터 가져오기
             const userResponse = await postGetUserMenusAuth({});
@@ -225,9 +232,9 @@ export default function TreeMenu() {
             const userTreeStructure = buildUserMenuTreeStructure(userResponse);
             setUserMenuTreeData(userTreeStructure);
 
-            setCmsMenuDataOriginal(cmsResponse)
-            setUserMenuDataOriginal(userResponse)
-            setFamilyMenuDataOriginal(familyResponse)
+            setCmsMenuDataOriginal(cmsResponse);
+            setUserMenuDataOriginal(userResponse);
+            setFamilyMenuDataOriginal(familyResponse);
 
             // 최초 로드 시에만 모든 메뉴를 닫힌 상태로 초기화
             if (Object.keys(openSections).length === 0) {
@@ -311,6 +318,7 @@ export default function TreeMenu() {
                 menuUrl: createFormData.menuUrl || null,
                 // hasContentFlag: createFormData.hasContentFlag,
                 content: createFormData.hasContentFlag === 'Y' ? createFormData.content || null : null,
+                tbExpCmtRef: activeExp,
             };
 
             const response = await postCreateMenuAuth(request);
@@ -342,14 +350,15 @@ export default function TreeMenu() {
                 accessAuthedFlag: accessAuthedFlag,
                 menuUrl: menuUrl,
                 content: hasContentFlag === 'Y' ? editorContent : null,
+                tbExpCmtRef: activeExp,
             };
 
             const response = await postUpdateMenuAuth(payload);
             console.log('Update response:', response);
-            
+
             // 메뉴 데이터 새로고침
             await fetchMenuData();
-            
+
             // 업데이트된 메뉴 정보로 handleSelectMenu 호출
             const updatedMenu = {
                 ...selectedMenu,
@@ -361,7 +370,6 @@ export default function TreeMenu() {
                 content: hasContentFlag === 'Y' ? editorContent : null,
             };
             handleSelectMenu(updatedMenu);
-            
         } catch (error) {
             console.log('Error:', error);
         } finally {
@@ -412,7 +420,7 @@ export default function TreeMenu() {
         const targetUser = userMenuData.find((m) => m.menuId === menuItem.id);
 
         // Family 메뉴에서 찾기
-        const targetFamily = familyMenuData.find((m)=>m.menuId == menuItem.id);
+        const targetFamily = familyMenuData.find((m) => m.menuId == menuItem.id);
 
         // CMS 메뉴 또는 User 메뉴 중 하나라도 찾으면 실행
         const menu = targetCMS || targetUser || targetFamily;
@@ -420,9 +428,11 @@ export default function TreeMenu() {
 
         try {
             // `cmsMenuData` 또는 `userMenuData`에서 같은 부모를 가진 형제 메뉴 찾기
-            let siblings = targetCMS ? cmsMenuData.filter((m) => m.upMenuId === menu.upMenuId) : 
-            targetFamily?  familyMenuData.filter((m) => m.upMenuId === menu.upMenuId) : 
-            userMenuData.filter((m) => m.upMenuId === menu.upMenuId);
+            let siblings = targetCMS
+                ? cmsMenuData.filter((m) => m.upMenuId === menu.upMenuId)
+                : targetFamily
+                ? familyMenuData.filter((m) => m.upMenuId === menu.upMenuId)
+                : userMenuData.filter((m) => m.upMenuId === menu.upMenuId);
 
             if (siblings.length <= 1) {
                 return;
@@ -632,11 +642,24 @@ export default function TreeMenu() {
         return (
             <>
                 {mappedMenuData.map((item) => (
-                    <MenuList key={item.id} item={item} menuData={mappedMenuData} isLineTitle={false} isMainListBackground={true} isUpDownButton={true} handleOnclick={handleOnclick} handleUpdateDisplayOrder={handleUpdateDisplayOrder} isAllOpen={isAllOpen} selectedMenuId={selectedMenuId} verticalViews={[]} isLastChild={false} />
+                    <MenuList
+                        key={item.id}
+                        item={item}
+                        menuData={mappedMenuData}
+                        isLineTitle={false}
+                        isMainListBackground={true}
+                        isUpDownButton={true}
+                        handleOnclick={handleOnclick}
+                        handleUpdateDisplayOrder={handleUpdateDisplayOrder}
+                        isAllOpen={isAllOpen}
+                        selectedMenuId={selectedMenuId}
+                        verticalViews={[]}
+                        isLastChild={false}
+                    />
                 ))}
             </>
         );
-    }
+    };
 
     // const renderUserMenuOld = (menus: User_Menu[]) =>
     //     menus.map((menu) => (
@@ -713,12 +736,12 @@ export default function TreeMenu() {
         <div className="panel mt-0">
             <>
                 <div className="flex h-[calc(100vh-160px)]">
-                    <div className="flex w-[440px] flex-col border-r border-gray-300 pr-6 h-full overflow-y-auto">
+                    <div className="flex h-full w-[440px] flex-col overflow-y-auto border-r border-gray-300 pr-6">
                         <div className="flex items-center justify-end pb-4 ">
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
 
-                        <div className="h-full overflow-y-auto flex flex-col gap-2">
+                        <div className="flex h-full flex-col gap-2 overflow-y-auto">
                             {/* CMS 메뉴 */}
                             {/* <ul className="max-h-full list-none overflow-hidden text-sm">{renderCmsMenu(cmsMenuTreeData)}</ul> */}
                             <ul className="list-none  text-sm">{renderCmsMenu()}</ul>
@@ -807,6 +830,10 @@ export default function TreeMenu() {
                                         />
                                     </div>
 
+                                    <div className="mb-4 flex items-center">
+                                        <FormField.Input label="전문위원회 관리" name="activeExp" value={activeExp || ''} onChange={(e) => setActiveExp(e.target.value)} count={false} />
+                                    </div>
+
                                     {hasContentFlag === 'Y' && (
                                         <FormField.WebEditor
                                             label="내용"
@@ -828,7 +855,9 @@ export default function TreeMenu() {
                                         onClick={() => {
                                             setIsDeleteModalOpen(true);
                                         }}
-                                        disabled={cmsMenuDataOriginal.some(menu => menu.upMenuId === selectedMenu?.menuId) || userMenuDataOriginal.some(menu => menu.upMenuId === selectedMenu?.menuId)}
+                                        disabled={
+                                            cmsMenuDataOriginal.some((menu) => menu.upMenuId === selectedMenu?.menuId) || userMenuDataOriginal.some((menu) => menu.upMenuId === selectedMenu?.menuId)
+                                        }
                                     />
                                     <UpdateFormButton
                                         text="수정"
@@ -929,6 +958,8 @@ export default function TreeMenu() {
                                                 value={createFormData.hasContentFlag as ActiveFlagType}
                                                 onChange={(value) => setCreateFormData({ ...createFormData, hasContentFlag: value as ActiveFlagType })}
                                             />
+
+                                            <FormField.Input label="전문위원회 관리" name="activeExp" value={activeExp || ''} onChange={(e) => setActiveExp(e.target.value)} count={false} />
 
                                             {createFormData.hasContentFlag === 'Y' && (
                                                 <FormField.WebEditor

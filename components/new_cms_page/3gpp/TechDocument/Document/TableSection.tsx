@@ -1,10 +1,13 @@
 'use client';
 import NewCmsIconXml from '@/components/icon/new_cms/icon-xml';
 import NewCmsIconZip from '@/components/icon/new_cms/icon-zip';
+import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import UploadHuge from '@/components/new_cms_page/3gpp/TechDocument/Document/UploadHuge';
 import Button from '@/components/ui/new-cms/Button';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
 const baseData = {
     id: '00',
@@ -47,6 +50,15 @@ interface Props {
 
 const TableSection = ({ totalCount, listData = mockData }: Props) => {
     const path = usePathname();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedData, setSelectedData] = useState<any>(null);
+    const [modalTitle, setModalTitle] = useState<string>();
+
+    const handleCancel = () => {
+        setSelectedData(null);
+        setIsModalOpen(false);
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -54,10 +66,26 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                     총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <div className="flex gap-[10px]">
-                    <Button leftIcon={<NewCmsIconZip />} width="w-[140px]" fontWeight="bold">
+                    <Button
+                        leftIcon={<NewCmsIconZip />}
+                        width="w-[140px]"
+                        fontWeight="bold"
+                        onClick={() => {
+                            setModalTitle('압축파일 등록');
+                            setIsModalOpen(true);
+                        }}
+                    >
                         압축파일 등록
                     </Button>
-                    <Button leftIcon={<NewCmsIconXml />} width="w-[140px]" fontWeight="bold">
+                    <Button
+                        leftIcon={<NewCmsIconXml />}
+                        width="w-[140px]"
+                        fontWeight="bold"
+                        onClick={() => {
+                            setModalTitle('XML파일 등록');
+                            setIsModalOpen(true);
+                        }}
+                    >
                         XML 파일 등록
                     </Button>
                 </div>
@@ -78,6 +106,9 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                     ))}
                 </tbody>
             </table>
+            <ModalLayout isOpen={isModalOpen} onClose={() => handleCancel()} title={modalTitle} width={'w-750px'}>
+                <UploadHuge onClose={() => handleCancel()} />
+            </ModalLayout>
         </section>
     );
 };

@@ -124,7 +124,7 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData = mo
                     총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <LinkButton
-                    leftIcon={<Image src="/assets/newIcon/viewChart.svg" alt="viewChart" width={20} height={20} className="aspect-square" />}
+                    leftIcon={<Image src="/cms/assets/newIcon/viewChart.svg" alt="viewChart" width={20} height={20} className="aspect-square" />}
                     width="w-[164px]"
                     fontWeight="bold"
                     href={`${usePath}/statistical`}

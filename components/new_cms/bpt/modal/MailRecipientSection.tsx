@@ -1,11 +1,9 @@
-import React from 'react';
-
-import { useState } from 'react';
+import React, { useState } from 'react';
+import Button from '../../common/form/Button';
 
 import Input from '../../common/form/Input';
 import Label from '../../common/form/Label';
-import Button from '../../common/form/Button';
-import Checkbox from '../../common/form/Checkbox';
+// import Checkbox from '../../common/form/Checkbox';
 import { FormData } from './EmailModal';
 
 interface Props {
@@ -77,13 +75,13 @@ const MailRecipientSection = ({ recipient, setRecipient }: Props) => {
                         </p>
                     ))}
                 </div>
-                <Checkbox
-                    label="개별 발송"
-                    isChecked={recipient.isChecked}
-                    setIsChecked={() => {
-                        handleCheckbox;
-                    }}
-                />
+                {/*<Checkbox*/}
+                {/*    label="개별 발송"*/}
+                {/*    isChecked={recipient.isChecked}*/}
+                {/*    setIsChecked={() => {*/}
+                {/*        handleCheckbox;*/}
+                {/*    }}*/}
+                {/*/>*/}
             </div>
         </div>
     );

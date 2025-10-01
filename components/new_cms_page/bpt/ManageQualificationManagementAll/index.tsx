@@ -83,7 +83,7 @@ const ManageQualificationManagementAll = () => {
         if (!rawData) return [];
         return rawData.participants.map((item: any, index: number) => ({
             ...item,
-            id: rawData.totalCount - pageSize * (currentPage - 1) - index,
+            id: item.id,
             participationClassification: item.participationType,
             datePaymentMembershipFee: dayjs(item.paidDate).format('YYYY-MM-DD'),
             termOfValidity: 'YYYY-MM-DD',

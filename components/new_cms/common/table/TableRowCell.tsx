@@ -1,10 +1,10 @@
-import Link from 'next/link';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import CheckBox from '@/components/new_cms/common/CheckBox';
+import Button from '@/components/ui/new-cms/Button';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import Button from '@/components/ui/new-cms/Button';
-import CheckBox from '@/components/new_cms/common/CheckBox';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface TableRowDataType {
     id: string | number;
@@ -115,7 +115,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             case 'dragId':
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
-                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                        <Image src="/cms/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
                     </div>
                 );
             case 'resultView':

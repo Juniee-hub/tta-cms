@@ -1,8 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import LoadingDialog from '@/components/common/form/Loading';
 import FormField from '@/components/new_cms/common/form/FormField';
-import FilePicker from '@/components/new_cms/common/FilePicker';
+import Button from '@/components/ui/new-cms/Button';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import { usePathname } from 'next/navigation';
+import React, { useState } from 'react';
 import CommitteeAuthorization from './CommitteeAuthorization';
 import ExpertCommitteeHistory from './ExpertCommitteeHistory';
 
@@ -11,36 +15,25 @@ interface Props {
     state: string;
 }
 
-const mockData = {
-    state: '미승인',
-    id: '아이디명',
-    nameKo: '위원명',
-    nameEn: '위원명',
-    organization: '소속명',
-    organizationField: '소속분야명',
-    memberType: '회원 구분명',
-    position: '직위명',
-    phone: '연락처',
-    email: '이메일(수정불가)',
-    file: new File([], '첨부파일.pdf'),
-};
-
-const keyMapping = {
-    state: '처리상태',
-    id: '아이디',
-    nameKo: '위원명(한글)',
-    nameEn: '위원명(영문)',
-    organization: '소속',
-    organizationField: '소속분야',
-    memberType: '회원 구분',
-    position: '직위',
-    phone: '연락처',
-    email: '이메일',
-    file: '이력사항',
-};
-
 const FormSection = ({ children, state }: Props) => {
     const [isApproved, isUnApproved, isReject] = [state === '승인', state === '미승인', state === '반려'];
+    const usePath = usePathname();
+    const id = usePath?.split('/').slice(-1)[0];
+    // 데이터 조회 ----------------------------------------------------
+    const dataFetchEnable = !!id && !isNaN(Number(id));
+    const { data: rawData, isLoading } = useQuery({
+        queryKey: ['iso-member', 'detail', id],
+        queryFn: async () => {
+            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_ISO_API_URL}/memberManage/GetMemberDetails`, {
+                params: {
+                    no: id,
+                },
+            });
+            return data.result as any;
+        },
+        enabled: dataFetchEnable,
+    });
+
     const [committeeAuthorizationItems, setCommitteeAuthorizationItems] = useState([
         {
             id: 1,
@@ -60,19 +53,44 @@ const FormSection = ({ children, state }: Props) => {
         console.log('FormData:', Object.fromEntries(formData));
     };
 
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
-            {Object.entries(mockData).map(([key, value]) =>
-                key === 'file' ? (
-                    <FormField key={key} label={keyMapping[key as keyof typeof keyMapping]} labelColor="bg-[#ECF2FE]">
-                        <FilePicker name={key} hasPickerButton={false} selectedFiles={[value as File]} isDownloadOnly isDownload />
-                    </FormField>
-                ) : (
-                    <FormField key={key} label={keyMapping[key as keyof typeof keyMapping]} labelColor="bg-[#ECF2FE]">
-                        {value.toString()}
-                    </FormField>
-                )
-            )}
+            <FormField label={'처리상태'} labelColor="bg-[#ECF2FE]">
+                {rawData.useAt}
+            </FormField>
+            <FormField label={'아이디'} labelColor="bg-[#ECF2FE]">
+                {rawData.id}
+            </FormField>
+            <FormField label={'위원명(한글)'} labelColor="bg-[#ECF2FE]">
+                {rawData.departmentKor}
+            </FormField>
+            <FormField label={'위원명(영문)'} labelColor="bg-[#ECF2FE]">
+                {rawData.departmentEng}
+            </FormField>
+            <FormField label={'소속'} labelColor="bg-[#ECF2FE]">
+                {rawData.departmentKor}
+            </FormField>
+            <FormField label={'소속분야'} labelColor="bg-[#ECF2FE]">
+                {rawData.teamFieldRef}
+            </FormField>
+            <FormField label={'회원 구분'} labelColor="bg-[#ECF2FE]"></FormField>
+            <FormField label={'직위'} labelColor="bg-[#ECF2FE]">
+                {rawData.jobPosition}
+            </FormField>
+            <FormField label={'연락처'} labelColor="bg-[#ECF2FE]">
+                {rawData.contact}
+            </FormField>
+            <FormField label={'이메일'} labelColor="bg-[#ECF2FE]">
+                {rawData.repEmail}
+            </FormField>
+            <FormField label={'이력사항'} labelColor="bg-[#ECF2FE]">
+                <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
+                    파일 선택
+                </Button>
+            </FormField>
+
             {isReject && (
                 <FormField label="반려 사유" labelColor="bg-[#ECF2FE]" className="h-48">
                     반려 사유

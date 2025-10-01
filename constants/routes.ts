@@ -4,6 +4,8 @@ const BASE_PATH = {
     THREE_GPP: '/3gpp',
     TDC: '/tdc',
     ISO: '/iso',
+    ISE: '/ise',
+    STC: '/stc',
 } as const;
 
 export const FFW = {
@@ -206,4 +208,102 @@ export const ISO = {
         TEMPLATE_MANAGEMENT_CREATE: `${BASE_PATH.ISO}/mail-sender/template-management/create`,
     },
     PRIVACY_HISTORY: `${BASE_PATH.ISO}/privacy-history`,
+};
+
+export const ISE = {
+    MEMBER: {
+        EXPERT: `${BASE_PATH.ISE}/member/expert`,
+        ADMIN: `${BASE_PATH.ISE}/member/admin`,
+    },
+    CATEGORY: {
+        EXPENSE_PAYMENT_STANDARD: `${BASE_PATH.ISE}/category/expense-payment-standard`,
+        CODE_GROUP: `${BASE_PATH.ISE}/category/code-group`,
+        CODE_GROUP_CREATE: `${BASE_PATH.ISE}/category/code-group/create`,
+        CODE_DETAIL: `${BASE_PATH.ISE}/category/code-detail`,
+        ACTIVITY_STANDARD_ORG: `${BASE_PATH.ISE}/category/activity-standard`,
+    },
+};
+
+export const STC = {
+    STANDARDIZATION_DRIVE: {
+        DEFAULT: `${BASE_PATH.STC}/standardizationDrive`,
+        ACCEPTANCE_ASSIGNMENT_PROPOSALS: `${BASE_PATH.STC}/standardizationDrive/acceptanceAssignmentProposals`,
+        PROCESS_TASK_PROPOSAL_REVIEW: `${BASE_PATH.STC}/standardizationDrive/processTaskProposalReview`,
+        DEALING_TASK_ADOPTION: `${BASE_PATH.STC}/standardizationDrive/dealingTaskAdoption`,
+        DRAFTING_STANDARDS: `${BASE_PATH.STC}/standardizationDrive/draftingStandards`,
+        STANDARD_DRAFT_COMPLETION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardDraftCompletionProcessing`,
+        COLLECTIVE_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/collectiveProcessing`,
+        STANDARD_DRAFT_ADOPTION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardDraftAdoptionProcessing`,
+        DELIBERATION_COLLECTIVE_STANDARDS: `${BASE_PATH.STC}/standardizationDrive/deliberationCollectiveStandards`,
+        STANDARD_ADOPTION_PROCESSING: `${BASE_PATH.STC}/standardizationDrive/standardAdoptionProcessing`,
+        TASK_HANDLING: `${BASE_PATH.STC}/standardizationDrive/taskHandling`,
+        MANAGE_TASK_STATUS: `${BASE_PATH.STC}/standardizationDrive/manageTaskStatus`,
+        STANDARDS_INFORMATION_COMMUNICATION_ORGANIZATIONS: `${BASE_PATH.STC}/standardizationDrive/standardsInformationCommunicationOrganizations`,
+        STANDARDS_STATISTICS: `${BASE_PATH.STC}/standardizationDrive/standardStatistics`,
+        MAINTENANCE_DEFAULT: `${BASE_PATH.STC}/standardizationDrive/maintenanceDefault`,
+        MAINTENANCE_RESULT: `${BASE_PATH.STC}/standardizationDrive/maintenanceResult`,
+        MAINTENANCE_REVIEW_YEAR: `${BASE_PATH.STC}/standardizationDrive/maintenanceReviewYear`,
+    },
+    IPR_PROCESSING: {
+        DEFAULT: `${BASE_PATH.STC}/iprProcessing`,
+        WRITTEN_COMMITMENT: `${BASE_PATH.STC}/iprProcessing/writtenCommitment`,
+        WRITTEN_MANAGE_SUBMISSIONS: `${BASE_PATH.STC}/iprProcessing/writtenManageSubmissions`,
+        NOTICE_RECOGNITION: `${BASE_PATH.STC}/iprProcessing/noticeRecognition`,
+    },
+    COMMITTEE_MEETING: {
+        DEFAULT: `${BASE_PATH.STC}/committeeMeeting`,
+        REGISTER_MEETING_SCHEDULE: `${BASE_PATH.STC}/committeeMeeting/registerMeetingSchedule`,
+        ENTER_PARTICIPANTS: `${BASE_PATH.STC}/committeeMeeting/enterParticipants`,
+    },
+    COMMITTEE_MEMBER: {
+        DEFAULT: `${BASE_PATH.STC}/committeeMember`,
+        REGISTER_NEW_COMMITTEE: `${BASE_PATH.STC}/committeeMember/registerNewCommittee`,
+        MODIFY_COMMITTEE: `${BASE_PATH.STC}/committeeMember/modifyCommittee`,
+        MANAGE_COMMITTEE_HISTORY: `${BASE_PATH.STC}/committeeMember/manageCommitteeHistory`,
+        REGISTER_NEW_MEMBER: `${BASE_PATH.STC}/committeeMember/registerNewMember`,
+    },
+    MEMBER_APPROVAL: {
+        DEFAULT: `${BASE_PATH.STC}/memberApproval`,
+        MEMBER_APPLICATION_LIST: `${BASE_PATH.STC}/memberApproval/memberApplicationList`,
+        NON_PROCESSED_DOCUMENT: `${BASE_PATH.STC}/memberApproval/nonProcessedDocument`,
+    },
+    MANAGE_PERSONAL_HISTORY: {
+        DEFAULT: `${BASE_PATH.STC}/managePersonalHistory`,
+    },
+    REPORT: {
+        DEFAULT: `${BASE_PATH.STC}/report`,
+        //
+        STANDARDIZATION_TASKS: `${BASE_PATH.STC}/report/standardizationTasks`,
+        YEARLY_CURRENT: `${BASE_PATH.STC}/report/standardizationTasks/yearlyCurrent`,
+        CURRENT: `${BASE_PATH.STC}/report/standardizationTasks/current`,
+        PG_CURRENT: `${BASE_PATH.STC}/report/standardizationTasks/pgCurrent`,
+        REVIEW_TASKS: `${BASE_PATH.STC}/report/standardizationTasks/reviewTasks`,
+        //
+        STANDARD: `${BASE_PATH.STC}/report/standard`,
+        STANDARD_LIST: `${BASE_PATH.STC}/report/standard/standardList`,
+        TASKS: `${BASE_PATH.STC}/report/standard/tasks`,
+        SUMMARY_LIST: `${BASE_PATH.STC}/report/standard/summaryList`,
+        APPLICATION: `${BASE_PATH.STC}/report/standard/application`,
+        //
+        COMMITTEE: `${BASE_PATH.STC}/report/committee`,
+        CURRENT_PARTICIPATION: `${BASE_PATH.STC}/report/committee/currentParticipation`,
+        CURRENT_ACTIVATION: `${BASE_PATH.STC}/report/committee/currentActivation`,
+        TOR: `${BASE_PATH.STC}/report/committee/tor`,
+        //
+        MEMBER: `${BASE_PATH.STC}/report/member`,
+        COMMITTEE_MEMBER_LIST: `${BASE_PATH.STC}/report/member/committeeMemberList`,
+        ATTENDANCE_LIST: `${BASE_PATH.STC}/report/member/attendanceList`,
+        CHAIRMAN_LIST: `${BASE_PATH.STC}/report/member/chairmanList`,
+        SECRETARIAT_LIST: `${BASE_PATH.STC}/report/member/secretariatList`,
+        ACTIVATE_MEMBER_LIST: `${BASE_PATH.STC}/report/member/activateMemberList`,
+        INCLUDE_COMMITTEE: `${BASE_PATH.STC}/report/member/includeCommittee`,
+        CURRENT_PARTICIPANT: `${BASE_PATH.STC}/report/member/currentParticipant`,
+        BUSINESS_MEMBER_LIST: `${BASE_PATH.STC}/report/member/businessMemberList`,
+        //
+        BUSINESS_PARTICIPANTS: `${BASE_PATH.STC}/report/businessParticipants`,
+        LIST: `${BASE_PATH.STC}/report/businessParticipants/list`,
+        CLASSIFICATION_CURRENT_PARTICIPANT: `${BASE_PATH.STC}/report/businessParticipants/classificationCurrentParticipant`,
+        ADDRESS: `${BASE_PATH.STC}/report/businessParticipants/address`,
+        COMPANY: `${BASE_PATH.STC}/report/businessParticipants/company`,
+    },
 };

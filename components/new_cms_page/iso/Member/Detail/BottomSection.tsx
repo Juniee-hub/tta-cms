@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { useRouter } from 'next/navigation';
 import { ISO } from '@/constants/routes';
-import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 interface Props {
     state: string;
@@ -77,7 +77,7 @@ const BottomSection = ({ state }: Props) => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="flex gap-3">
-                <LinkButton width="w-[120px]" fontWeight="bold" href={ISO.MEMBER}>
+                <LinkButton width="w-[120px]" fontWeight="bold" href={'#'} onClick={() => router.back()}>
                     목록
                 </LinkButton>
             </div>

@@ -1,19 +1,19 @@
-import Select from 'react-select';
-import { InputHTMLAttributes, TextareaHTMLAttributes, useState, useRef, useEffect } from 'react';
-import { getOracleLength, truncateByteLength } from '@/utils/string';
-import IconPdf from '@/components/icon/icon-pdf';
-import IconX from '@/components/icon/icon-x';
-import { DEXT5Editor } from 'dext5editor-react';
-import DatePicker from '@/components/common/datepicker/date-picker';
-import Image from 'next/image';
-import { ChangeEvent } from 'react';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
-import { UseFormSetValue } from 'react-hook-form';
-import { OptionSelectItem, selectStyles } from '@/utils/select';
-import { removeHtmlTags } from '@/lib/utils';
+'use client';
+import { FileAttachmentButton } from '@/components/common/button/file';
 import { FormColor } from '@/components/common/color/form-color';
+import DatePicker from '@/components/common/datepicker/date-picker';
 import { IconSelector } from '@/components/common/icon/icon-selector';
 import { PreviewModal } from '@/components/common/modal/PreviewModal';
+import IconPdf from '@/components/icon/icon-pdf';
+import IconX from '@/components/icon/icon-x';
+import { removeHtmlTags } from '@/lib/utils';
+import { OptionSelectItem, selectStyles } from '@/utils/select';
+import { getOracleLength, truncateByteLength } from '@/utils/string';
+import { DEXT5Editor } from 'dext5editor-react';
+import Image from 'next/image';
+import { ChangeEvent, InputHTMLAttributes, TextareaHTMLAttributes, useEffect, useRef, useState } from 'react';
+import { UseFormSetValue } from 'react-hook-form';
+import Select from 'react-select';
 import PDFViewerCommon from '../PDFController/PDFControllerCommon';
 
 export const FormLabel = 'font-medium shrink-0 md:pt-2';
@@ -469,7 +469,7 @@ export const FormField = {
                 {files.length > 0 && (
                     <div className={`mb-4 items-start gap-4 text-sm sm:flex ${className}`}>
                         {/* <div className={`${minWidth} shrink-0 md:pt-2`}></div> */}
-                        // {/* <div className={`${minWidth} font-semibold shrink-0 md:pt-2`}></div> */}
+                        {/* <div className={`${minWidth} font-semibold shrink-0 md:pt-2`}></div> */}
                         <div className="flex flex-wrap items-center gap-2">
                             {files.map((file, index) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">

@@ -1,13 +1,15 @@
-import { useState } from 'react';
+'use client';
+import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
+import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
-import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
-import { ISO } from '@/constants/routes';
-import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
 interface Props {
     totalCount: number;
+    listData: any;
 }
 
 const baseMockData = {
@@ -32,7 +34,7 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 }));
 
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[180px]' },
+    { key: 'id', label: 'No', width: 'w-[80px]' },
     { key: 'member_type', label: '구분(회원)', width: 'flex-[1_0_0]' },
     { key: 'user_id', label: '아이디', width: 'flex-[1_0_0]' },
     { key: 'name', label: '위원명', width: 'flex-[1_0_0]' },
@@ -45,8 +47,9 @@ const columns = [
     { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData = mockData }: Props) => {
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
+    const path = usePathname();
 
     const onDownload = () => {
         const confirmed = window.confirm('제출 하시겠습니까?');
@@ -60,7 +63,7 @@ const TableSection = ({ totalCount }: Props) => {
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <Button width="w-[120px]" fontWeight="bold" leftIcon={<NewCmsIconExcel />} onClick={() => setIsDownloadModalOpen(true)}>
                     엑셀 저장
@@ -77,8 +80,8 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.MEMBER}/${data.id}?state=${data.state}`} />
+                    {listData.map((data) => (
+                        <TableRowCell key={data.uniqId} data={data} columns={columns} redirectUrl={`${path}/${data.uniqId}?state=${data.state}`} />
                     ))}
                 </tbody>
             </table>

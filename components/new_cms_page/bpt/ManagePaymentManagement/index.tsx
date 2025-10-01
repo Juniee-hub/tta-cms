@@ -45,7 +45,7 @@ const ManagePaymentManagement = () => {
         return rawData.participants.map((item: any, index: number) => {
             return {
                 ...item,
-                id: rawData.totalCount - pageSize * (currentPage - 1) - index,
+                id: item.id,
                 link: { data: item.name, link: `${path}/detail/${rawData.totalCount - pageSize * (currentPage - 1) - index}` },
                 participationClassification: item.participationType,
                 datePaymentMembershipFee: dayjs(item.datePaymentMembershipFee).format('YYYY-MM-DD'),

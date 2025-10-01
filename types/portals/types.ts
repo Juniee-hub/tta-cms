@@ -460,7 +460,6 @@ export interface PublicationDeleteRequestDTO {
     publicationId: number;
 }
 
-
 export interface GetPublicationStatsRequest {
     mainSectionId: number;
     subSectionId: number;
@@ -817,6 +816,7 @@ export interface CreateMenuAuthRequest {
     accessAuthedFlag: string;
     menuUrl: string | null;
     content: string | null;
+    TB_EXP_CMT_REF?: string;
 }
 
 export interface UpdateMenuAuthRequest {
@@ -861,17 +861,17 @@ export interface GetSystemStatusResponse {
         total: number;
         usage: number;
         unit: string;
-    },
+    };
     memory: {
         total: number;
         usage: number;
         unit: string;
-    },
+    };
     disk: {
         total: number;
         usage: number;
         unit: string;
-    }
+    };
 }
 
 export interface GetLoginLogsResponse {

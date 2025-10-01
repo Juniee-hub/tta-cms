@@ -1,21 +1,34 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import TableSection from './TableSection';
+import { ISO } from '@/constants/routes';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
-import { TDC } from '@/constants/routes';
+import TableSection from './TableSection';
+import TabSection from './TabSection';
 
 export interface SearchType {
     searchValue: string;
 }
 
-const AdminMailReceive = () => {
+export type TapType = '전체' | '전문가' | '명장' | '준명장';
+
+const AdminManagement = () => {
+    const [currentTap, setCurrentTap] = useState<TapType>('전체');
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
+
+    const searchParams = useSearchParams();
+    const currentPage = Number(searchParams?.get('page')) || 1;
+    const router = useRouter();
+    const [selectedRows, setSelectedRows] = useState<string[]>([]);
+
+    const handleRowSelect = (id: string) => {
+        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
+    };
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -24,12 +37,8 @@ const AdminMailReceive = () => {
         }));
     };
 
-    const searchParams = useSearchParams();
-    const currentPage = Number(searchParams?.get('page')) || 1;
-    const router = useRouter();
-
     const onPageChange = (pageNumber: number) => {
-        router.push(`${TDC.MAIL.ADMIN_MAIL_RECEIVE}?page=${pageNumber}`);
+        router.push(`${ISO.SPECIALIZED_COMMITTEE}?page=${pageNumber}`);
     };
 
     // TODO: 추후 검색 기능 추가 시 사용
@@ -39,12 +48,13 @@ const AdminMailReceive = () => {
 
     return (
         <>
-            <Title>메일 관리</Title>
+            <Title>전문가 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
+            <TableSection totalCount={10} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} currentTap={currentTap} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} selectedRows={selectedRows} setSelectedRows={setSelectedRows} />
         </>
     );
 };
 
-export default AdminMailReceive;
+export default AdminManagement;
