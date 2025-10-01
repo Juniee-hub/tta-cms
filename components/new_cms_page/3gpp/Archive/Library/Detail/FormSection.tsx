@@ -68,7 +68,6 @@ const FormSection = ({ children, state }: Props) => {
         formState: { errors },
         reset,
         setValue,
-        watch,
     } = useForm<FormData>({
         defaultValues: {
             simulatorSeq: 0,
@@ -140,8 +139,6 @@ const FormSection = ({ children, state }: Props) => {
     }, [dataFetchEnable, isSimulatorLoading, reset, simulatorApiResponse, fileBaseUrl]);
 
     const onSubmit = async (data: FormData) => {
-        console.log('onSubmit');
-        console.log('data: ', data);
         const formData = new FormData();
         const reqDTO = {
             simulatorSeq: data.simulatorSeq,
@@ -213,7 +210,6 @@ const FormSection = ({ children, state }: Props) => {
                 duration: 0,
             });
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/simulators/delete`;
-            console.log('apiUrl: ', apiUrl);
             await axios.post(apiUrl, {
                 simulatorSeq: simulatorSeq,
             });
@@ -279,7 +275,6 @@ const FormSection = ({ children, state }: Props) => {
                                 } else {
                                     setShowPatchNote(true);
                                 }
-                                console.log('categorySeq: ', value);
                             }}
                         />
                     )}
