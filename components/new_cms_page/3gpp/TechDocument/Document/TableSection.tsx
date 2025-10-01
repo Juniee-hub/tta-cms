@@ -101,7 +101,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {listData.map((data) => (
+                    {listData?.map((data) => (
                         <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.docSeq}`} />
                     ))}
                 </tbody>

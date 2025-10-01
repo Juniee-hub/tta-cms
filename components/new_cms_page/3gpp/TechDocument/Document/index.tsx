@@ -6,7 +6,6 @@ import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import { ceil } from 'lodash';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import BottomSection from './BottomSection';
@@ -120,8 +119,6 @@ const TechDocument = () => {
 
         // @ts-ignore
         submittedKeyword.current = { ...formattedData };
-        console.log('제출된 검색 조건:', formattedData);
-        // API 호출 등 처리
         await refetch();
     };
 
@@ -140,8 +137,8 @@ const TechDocument = () => {
         <>
             <Title>3GPP 기술문서</Title>
             <SearchSection onSubmit={onSubmit} {...submittedKeyword.current} />
-            <TableSection totalCount={rawData.totalElements} listData={transformedData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData.totalElements / pageSize)} />
+            <TableSection totalCount={rawData?.totalElements} listData={transformedData} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={rawData?.totalPages} />
         </>
     );
 };
