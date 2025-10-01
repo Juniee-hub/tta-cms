@@ -113,7 +113,6 @@ const FormSection = ({ children, state }: Props) => {
                 }
             });
         }
-        // console.log('paperApiResponse', paperApiResponse);
         reset({
             wnSeq: paperApiResponse?.wnSeq,
             title: paperApiResponse?.title,
@@ -130,14 +129,11 @@ const FormSection = ({ children, state }: Props) => {
             isImageChanged: 'N',
             isFileChanged: 'N',
         });
-        // console.log('form values : ', getValues());
     }, [dataFetchEnable, getValues, isLoading, paperApiResponse, reset, fileBaseUrl]);
 
     const isUpdate = state === 'update';
 
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const onSubmit = async (data: FormData) => {
-        console.log('onSubmit');
         const formData = new FormData();
 
         const reqDTO = {

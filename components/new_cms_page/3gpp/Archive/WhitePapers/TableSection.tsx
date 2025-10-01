@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[60px]' },
-    { key: 'dataType', label: '구분', width: 'w-[140px]' },
+    { key: 'dataTypeLabel', label: '구분', width: 'w-[140px]' },
     { key: 'title', label: '제목', width: 'w-full' },
     { key: 'publisher', label: '저자/출판사', width: 'w-[140px]' },
     { key: 'publishedDt', label: '출판일', width: 'w-[200px]' },

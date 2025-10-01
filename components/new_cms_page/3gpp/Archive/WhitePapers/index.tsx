@@ -11,11 +11,6 @@ import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
 
-export interface SearchType {
-    classification: string;
-    searchValue: string;
-}
-
 export type SearchCondition = {
     keyword: string; // 검색어
     dataType: string;
@@ -32,10 +27,8 @@ const ArchiveWhitePapers = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    // Search Condition
     const submittedCondition = useRef<Partial<SearchCondition>>({});
 
-    // Data Fetching
     const {
         data: papersApiResponse,
         isLoading,
@@ -61,6 +54,20 @@ const ArchiveWhitePapers = () => {
         select: (data) => data.data.dataList,
     });
 
+    const handleDataTypeLabel = (dataType: string) => {
+        let dataTypeLabel = '';
+        switch (dataType) {
+            case 'FILE':
+                dataTypeLabel = 'File';
+                break;
+            case 'LINK':
+                dataTypeLabel = 'Link';
+                break;
+            default:
+        }
+        return dataTypeLabel;
+    };
+
     const paperList = useMemo(
         () =>
             papersApiResponse?.content.map((item) => ({
@@ -71,6 +78,7 @@ const ArchiveWhitePapers = () => {
                 publisher: item.publisher,
                 publishedDt: item.publishedDt,
                 dataType: item.dataType,
+                dataTypeLabel: handleDataTypeLabel(item.dataType),
                 isUsed: item.isUsed,
                 createdDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
             })),
@@ -78,14 +86,11 @@ const ArchiveWhitePapers = () => {
     );
 
     const onSubmit = async (data: SearchCondition) => {
-        console.log('onSubmit');
-        console.log('data: ', data);
         const formattedData = {
             ...data,
             startDate: data.startDate ? dayjs(data.startDate).format('YYYY-MM-DD') : '',
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : '',
         };
-        console.log('formattedData: ', formattedData);
         submittedCondition.current = { ...formattedData };
         await refetch();
     };
