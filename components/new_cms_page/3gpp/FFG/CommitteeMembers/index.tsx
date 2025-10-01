@@ -10,7 +10,6 @@ import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
 import dayjs from 'dayjs';
-import { ceil } from 'lodash';
 
 export type SearchCondition = {
     keyword: string; // 검색어
@@ -55,7 +54,6 @@ const CommitteeMembers = () => {
         },
         select: (data) => data.data.memberList,
     });
-    console.log('ffgMemberApiResponse', ffgMemberApiResponse);
 
     const ffgMemberList = useMemo(() => {
         return ffgMemberApiResponse?.content.map((member) => ({
@@ -69,16 +67,12 @@ const CommitteeMembers = () => {
         }));
     }, [ffgMemberApiResponse]);
 
-    // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = async (data: SearchCondition) => {
-        console.log('검색 시작');
-        console.log('data: ', data);
         const formattedData = {
             ...data,
             startDate: data.startDate ? dayjs(data.startDate).format('YYYY-MM-DD') : '',
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : '',
         };
-        console.log('formattedData: ', formattedData);
         submittedCondition.current = { ...formattedData };
         await refetch();
     };
@@ -93,7 +87,7 @@ const CommitteeMembers = () => {
             <Title>TTA FFG</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             <TableSection totalCount={ffgMemberApiResponse?.totalElements} listData={ffgMemberList} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(ffgMemberApiResponse.totalElements / pageSize)} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ffgMemberApiResponse.totalPages} />
         </>
     );
 };
