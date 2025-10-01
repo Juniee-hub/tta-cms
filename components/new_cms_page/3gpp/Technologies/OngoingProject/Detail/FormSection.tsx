@@ -81,8 +81,6 @@ const FormSection = ({ children }: Props) => {
     const {
         handleSubmit,
         control,
-        register,
-        setValue,
         getValues,
         formState: { errors },
         setError,
@@ -123,7 +121,6 @@ const FormSection = ({ children }: Props) => {
         }
     };
 
-    // create,update 확인하여 react-query enable 처리
     const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
     const { data: rawData, isLoading } = useQuery({
         queryKey: ['ongoing-projects', 'detail', releaseId],
@@ -201,7 +198,6 @@ const FormSection = ({ children }: Props) => {
 
         console.log('제출된 데이터:', submitData);
 
-        //data Submit
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/ongoing-projects/${dataFetchEnable ? 'update' : 'create'}`;
 
         try {

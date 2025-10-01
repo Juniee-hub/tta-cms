@@ -5,7 +5,6 @@ import Title from '@/components/ui/new-cms/Title';
 import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { ceil } from 'lodash';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import BottomSection from './BottomSection';
@@ -48,7 +47,6 @@ const TechnologiesOngoingProject = () => {
         },
     });
 
-    // 변환된 데이터: select 기능을 useMemo로 대체
     const transformedData = useMemo(() => {
         if (!rawData || !rawData.content) return [];
 
@@ -58,7 +56,6 @@ const TechnologiesOngoingProject = () => {
             projectSeq: item.projectSeq,
             title: item.projectName,
             order: item.exposureSeq,
-            // category: item.releaseNameList.join('\n'),
             useStatus: item.isUsed === 'Y' ? '사용' : '미사용',
             registerDate: dayjs(item.createdDate).format('YYYY-MM-DD HH:mm:ss'),
         }));
@@ -71,7 +68,6 @@ const TechnologiesOngoingProject = () => {
         }));
     };
 
-    // 검색 기능 추가
     const onSubmit = () => {
         setSubmittedKeyword(searchState.searchValue);
     };
@@ -80,19 +76,14 @@ const TechnologiesOngoingProject = () => {
         router.push(`${path}?page=${pageNumber}`);
     };
 
-    if (isLoading)
-        return (
-            <>
-                <LoadingDialog isLoading={true} />
-            </>
-        );
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>Technologies</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={rawData.totalElements} listData={transformedData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(rawData.totalElements / pageSize)} />
+            <TableSection totalCount={rawData?.totalElements} listData={transformedData} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={rawData?.totalPages} />
         </>
     );
 };
