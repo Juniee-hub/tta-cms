@@ -11,7 +11,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
-import { ceil } from 'lodash';
 import ReasonInputModalFor3GPP from '@/components/new_cms/common/modal/ReasonInputModalFor3GPP';
 
 export type SearchCondition = {
@@ -63,7 +62,6 @@ const CommitteeMemberManagement = () => {
         },
         select: (data) => data.data.applyList,
     });
-    console.log('ffgApplyApiResponse : ', ffgApplyApiResponse);
 
     const statusMapper = (status: string) => {
         let statusNm = '';
@@ -103,14 +101,11 @@ const CommitteeMemberManagement = () => {
         }));
     }, [ffgApplyApiResponse]);
 
-    //OLD
     const handleRowSelect = (applySeq: number) => {
         setSelectedRows((prev) => (prev.includes(applySeq) ? prev.filter((seq) => seq !== applySeq) : [...prev, applySeq]));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = async (data: SearchCondition) => {
-        console.log('data :', data);
         submittedCondition.current = { ...data };
         await refetch();
     };
@@ -186,7 +181,6 @@ const CommitteeMemberManagement = () => {
             });
             return;
         }
-        // TODO: 승인 api 로직 추가
 
         try {
             messageApi.open({
@@ -232,12 +226,12 @@ const CommitteeMemberManagement = () => {
             {contextHolder}
             <Title>TTA FFG</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={ffgApplyApiResponse.totalElements} listData={memberApplyList} messageApi={messageApi} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={ffgApplyApiResponse?.totalElements} listData={memberApplyList} messageApi={messageApi} />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
                 renderCount={blockSize}
-                totalCount={ceil(ffgApplyApiResponse.totalElements / pageSize)}
+                totalCount={ffgApplyApiResponse?.totalPages}
                 onReject={handleReject}
                 onApprove={handleApprove}
             />
