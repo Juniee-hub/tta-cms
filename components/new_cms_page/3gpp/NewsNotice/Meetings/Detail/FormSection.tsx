@@ -19,15 +19,10 @@ import LoadingDialog from '@/components/common/form/Loading';
 interface Props {
     children: React.ReactNode;
     state?: string;
-    defaultClassification?: string | null;
 }
 enum ERROR_MESSAGE {
     REQUIRED = '필수값입니다.',
 }
-const MEETING_STATE = {
-    title: '일정 상태',
-    data: ['예정', '진행중', '종료', '취소'],
-};
 
 const CLASSIFICATION = {
     title: '미팅구분',
@@ -61,7 +56,7 @@ type FormData = {
     updatedDate: string;
 };
 
-const FormSection = ({ children, state, defaultClassification }: Props) => {
+const FormSection = ({ children, state }: Props) => {
     // 조회
     const usePath = usePathname();
     const stdScheduleId = usePath?.split('/').slice(-1)[0];
@@ -78,7 +73,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         setError,
         formState: { errors },
         getValues,
-        trigger
+        trigger,
     } = useForm<FormData>({
         defaultValues: {
             stdScheduleId: stdScheduleId === 'create' ? null : Number(stdScheduleId),
@@ -105,7 +100,6 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
         },
     });
     // Data Fetch
-    // 1. WG Dropdown
     const { data: wgApiResponse, isLoading: isWgLoading } = useQuery({
         queryKey: ['workingGroupApiResponse'],
         queryFn: async () => {
@@ -223,7 +217,7 @@ const FormSection = ({ children, state, defaultClassification }: Props) => {
             groupSeq: data.workingGroup,
             title: data.title,
             type: data.classification,
-            startDate: dayjs(`${data.startDate} ${data.startDateHour}:${data.startDateMinute}`), // TODO :  타임존 문제 해결필요, 현재 19시로 입력이 들어오면 백엔드에서 처리를 10시로 처리함 : 9시간 차이 -> UTC 차이
+            startDate: dayjs(`${data.startDate} ${data.startDateHour}:${data.startDateMinute}`), // TODO : 타임존 문제 해결필요, 현재 19시로 입력이 들어오면 백엔드에서 처리를 10시로 처리함 : 9시간 차이 -> UTC 차이
             endDate: dayjs(`${data.endDate} ${data.endDateHour}:${data.endDateMinute}`),
             location: data.place,
             url: data.url,
