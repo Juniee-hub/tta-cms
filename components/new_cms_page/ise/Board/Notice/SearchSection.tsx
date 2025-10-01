@@ -40,7 +40,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Dropdown
                     label={dropdownItems.sortType}
                     width="w-[160px]"
-                    items={BOARD.NOTICE.SORT_TYPE}
+                    items={BOARD.SORT_TYPE}
                     currentValue={dropdownItems.sortType}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
                 />
@@ -60,7 +60,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Dropdown
                     label={dropdownItems.type}
                     width="w-[160px]"
-                    items={BOARD.NOTICE.TYPE}
+                    items={BOARD.TYPE}
                     currentValue={dropdownItems.type}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, type: value })}
                 />

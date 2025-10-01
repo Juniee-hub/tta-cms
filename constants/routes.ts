@@ -253,7 +253,9 @@ export const ISE = {
         NOTICE_CREATE: `${BASE_PATH.ISE}/board/notice/create`,
         QNA: `${BASE_PATH.ISE}/board/qna`,
         FAQ: `${BASE_PATH.ISE}/board/faq`,
+        FAQ_CREATE: `${BASE_PATH.ISE}/board/faq/create`,
         PUBLICATIONS: `${BASE_PATH.ISE}/board/publications`,
+        PUBLICATIONS_CREATE: `${BASE_PATH.ISE}/board/publications/create`,
         CERTIFICATES: `${BASE_PATH.ISE}/board/certificates`,
     },
 };
