@@ -13,8 +13,6 @@ interface Props {
     handleReasonChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-//TODO: 저장시 각 사용처에 따른 api 호출 필요
-
 const reasonType = {
     reject: {
         title: '반려 사유',
@@ -40,7 +38,6 @@ const ReasonInputModalFor3GPP = ({ type = 'reject', isOpen, onSave, onClose, wid
                 className={`h-[240px] p-1`}
                 onChange={(e) => {
                     handleReasonChange(e);
-                    console.log('rejectReason : ', e.target.value);
                 }}
             />
             <div className="flex justify-center gap-[10px] pt-6">

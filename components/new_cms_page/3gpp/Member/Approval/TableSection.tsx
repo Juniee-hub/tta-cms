@@ -2,23 +2,9 @@
 
 import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
-import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import ApprovalModalContent from './ApprovalModalContent';
-
-export interface TableRowDataType {
-    id: string;
-    adminId: string;
-    name: string;
-    email: string;
-    affiliation: string;
-    department: string;
-    position: string;
-    lastLoginDate: string;
-    historyCheck: string;
-    BusinessRegistrationNumber: string;
-    state: string;
-}
+import TableRowCellFor3GPP from '@/components/new_cms/common/table/TableRowCellFor3GPP';
 
 interface Props {
     selectedRows: number[];
@@ -29,20 +15,6 @@ interface Props {
         [key: string]: any;
     }>;
 }
-
-const baseMockData = {
-    id: '000',
-    adminId: '아이디명',
-    name: '이름',
-    email: '이메일',
-    affiliation: '소속명',
-    department: '부서명',
-    position: '직위명',
-    lastLoginDate: 'YYYY-MM-DD \n HH:MM:SS',
-    historyCheck: 'YYYY-MM-DD \n HH:MM:SS',
-    BusinessRegistrationNumber: '000-00-00000',
-    state: '대기',
-};
 
 const columns = [
     { key: 'checkbox', label: '', width: 'w-[50px]' },
@@ -87,13 +59,14 @@ const TableSection = ({ selectedRows, handleRowSelect, totalCount, listData }: P
                 </thead>
                 <tbody>
                     {listData?.map((data) => (
-                        <TableRowCell
+                        <TableRowCellFor3GPP
                             key={data.id}
                             data={data}
                             isSelected={selectedRows.includes(data.applySeq)}
                             onSelect={(id: string | number) => handleRowSelect(data.applySeq)}
                             columns={columns}
                             onClick={() => handleSelectRowData(data.applySeq)}
+                            checkable={data.stateCd === 'M1'}
                         />
                     ))}
                 </tbody>

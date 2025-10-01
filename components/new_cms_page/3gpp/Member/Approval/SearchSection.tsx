@@ -10,11 +10,7 @@ interface Props {
 }
 
 const SearchSection = ({ onSubmit, status, keyword }: Props) => {
-    const {
-        handleSubmit,
-        control,
-        formState: { errors },
-    } = useForm<SearchCondition>({
+    const { handleSubmit, control } = useForm<SearchCondition>({
         defaultValues: {
             status,
             keyword,

@@ -10,7 +10,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 import LoadingDialog from '@/components/common/form/Loading';
-import { ceil } from 'lodash';
 import { message } from 'antd';
 import ReasonInputModalFor3GPP from '@/components/new_cms/common/modal/ReasonInputModalFor3GPP';
 
@@ -20,8 +19,7 @@ export type SearchCondition = {
 };
 
 const MemberApproval = () => {
-    // NEW
-    const [selectedRows, setSelectedRows] = useState<number[]>([]); // Apply Seq : number 타입
+    const [selectedRows, setSelectedRows] = useState<number[]>([]);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [reason, setReason] = useState<string>('');
     const handleReasonChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,7 +100,6 @@ const MemberApproval = () => {
     };
 
     const onSubmit = async (data: SearchCondition) => {
-        console.log('data :', data);
         submittedCondition.current = { ...data };
         await refetch();
     };
@@ -178,7 +175,6 @@ const MemberApproval = () => {
             });
             return;
         }
-        // TODO: 승인 api 로직 추가
 
         try {
             messageApi.open({
@@ -224,12 +220,12 @@ const MemberApproval = () => {
             {contextHolder}
             <Title>3GPP 회원 관리</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
-            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse.totalElements} listData={memberApplyList} />
+            <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={memberApplyApiResponse?.totalElements} listData={memberApplyList} />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
                 renderCount={blockSize}
-                totalCount={ceil(memberApplyApiResponse.totalElements / pageSize)}
+                totalCount={memberApplyApiResponse?.totalPages}
                 onReject={handleReject}
                 onApprove={handleApprove}
             />
