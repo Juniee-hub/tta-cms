@@ -1,9 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import { Controller, useForm } from 'react-hook-form';
 import dayjs from 'dayjs';
 import { message, Select } from 'antd';
@@ -11,6 +10,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
+import { uniqId } from '@/lib/functions';
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
 
 interface Props {
     children: React.ReactNode;
@@ -34,13 +35,17 @@ type FormData = {
 };
 
 const FormSection = ({ children, state }: Props) => {
-    // 조회
     const usePath = usePathname();
     const stdScheduleId = usePath?.split('/').slice(-1)[0];
 
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const queryClient = useQueryClient();
+
+    // 웹 에디터
+    const [editorLoad, setEditorLoad] = useState(false);
+    const [isContentSet, setIsContentSet] = useState(false);
+    const editorIdRef = useRef(`dext5-editor_ffgMeetingForm${uniqId()}`);
 
     const {
         handleSubmit,
@@ -100,7 +105,40 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [apiResponse, dataFetchEnable, isLoading, reset]);
 
+    useEffect(() => {
+        //DEXT5Editor Content 내용 추가하기
+        if (editorLoad && apiResponse?.summary && !isContentSet) {
+            // DEXT5Editor Load 여부 지속적으로 체크
+            const interval = setInterval(() => {
+                const DEXT5 = (window as any).DEXT5;
+
+                if (DEXT5?.SetBodyValue) {
+                    // DEXT5Editor Load 되었으면 값 세팅
+                    DEXT5.SetBodyValue(apiResponse?.summary, editorIdRef.current);
+                    setIsContentSet(true);
+                    clearInterval(interval);
+                }
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 5000);
+
+            return () => clearInterval(interval);
+        }
+    }, [editorLoad, apiResponse, isContentSet]);
+
+    const config = {
+        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
+        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        Width: '100%',
+        Height: '500px',
+    };
+
     const onSubmit = async (data: FormData) => {
+        // 1. DEXT5Editor의 값 수동으로 가져오기
+        const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
+
         const reqDTO = {
             stdScheduleId: isNaN(Number(stdScheduleId)) ? null : stdScheduleId,
             sessionSeq: Number(data.sessionSeq),
@@ -108,8 +146,9 @@ const FormSection = ({ children, state }: Props) => {
             startDate: `${dayjs(data.startDate).format('YYYY-MM-DD')}T${data.startDateHour}:${data.startDateMinute}:00`,
             endDate: `${dayjs(data.endDate).format('YYYY-MM-DD')}T${data.endDateHour}:${data.endDateMinute}:00`,
             location: data.location,
-            summary: data.summary,
+            summary: editorValue,
         };
+
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/ffg/${state === 'create' ? 'create' : 'update'}`;
         try {
             messageApi.open({
@@ -470,27 +509,19 @@ const FormSection = ({ children, state }: Props) => {
             <FormField label="회의안건" isRequired>
                 <Controller
                     render={({ field }) => (
-                        <Textarea
-                            name={'summary'}
-                            value={field.value}
-                            placeholder={'회의 안건을 입력해주세요. 웹 에디터 영역'}
-                            className="w-[520px]"
-                            height="h-[210px]"
-                            onChange={(e) => {
-                                field.onChange(e.target.value);
-                                console.log('value : ', e.target.value);
-                            }}
-                        />
+                        <div className={'w-2/3'}>
+                            <DEXT5Editor
+                                id={editorIdRef.current}
+                                config={config}
+                                readOnly={false}
+                                onLoaded={() => {
+                                    setEditorLoad(true);
+                                }}
+                            />
+                        </div>
                     )}
                     name={'summary'}
                     control={control}
-                    rules={{
-                        required: '안건을 입력해주세요.',
-                        validate: (summary) => {
-                            if (summary.length > 1300) return '1300자를 넘어서는 안됩니다.';
-                            return true;
-                        },
-                    }}
                 />
                 {errors.summary?.message && <span className="p-[10px] text-sm text-red-500">{errors.summary.message}</span>}
             </FormField>
