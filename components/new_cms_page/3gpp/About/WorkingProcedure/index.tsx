@@ -15,25 +15,19 @@ const CONNECTION_MENU_ID = 250;
 
 const WorkingProcedure = () => {
     const [messageApi, contextHolder] = message.useMessage();
-    const router = useRouter();
-    const usePath = usePathname();
-    const releaseId = usePath?.split('/').slice(-1)[0];
     const queryClient = useQueryClient();
     const [editorLoad, setEditorLoad] = useState(false);
     const [isContentSet, setIsContentSet] = useState(false);
 
-    const { handleSubmit, control, register, setValue, getValues, reset } = useForm({
+    const { handleSubmit, control } = useForm({
         defaultValues: {
             title: '',
             content: '',
         },
     });
 
-    // create,update 확인하여 react-query enable 처리
-    const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
-
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['About 3gpp', 'workingProcedure', releaseId],
+        queryKey: ['About 3gpp', 'workingProcedure', CONNECTION_MENU_ID],
         queryFn: async () => {
             try {
                 const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/menus/${CONNECTION_MENU_ID}/content`);
@@ -43,7 +37,6 @@ const WorkingProcedure = () => {
                 throw error;
             }
         },
-        // enabled: dataFetchEnable,
     });
 
     const editorIdRef = useRef(`dext5-editor_workingProcedure${uniqId()}`);
@@ -71,17 +64,6 @@ const WorkingProcedure = () => {
         }
     }, [editorLoad, rawData, isContentSet]);
 
-    const onRedirect = () => {
-        router.push(THREE_GPP.ABOUT.INTRODUCTION);
-    };
-
-    //TODO: 저장 기능 추가 시 사용
-    const onSave = () => {
-        if (window.confirm('저장하시겠습니까?')) {
-            onRedirect();
-        }
-    };
-
     const config = {
         HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
         ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
@@ -93,13 +75,10 @@ const WorkingProcedure = () => {
         // 1. DEXT5Editor의 값 수동으로 가져오기
         const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
 
-        const submitData =
-            releaseId && !isNaN(Number(releaseId))
-                ? {
-                      ...{ content: editorValue, menuId: CONNECTION_MENU_ID },
-                      releaseId: parseInt(releaseId),
-                  }
-                : { content: editorValue, menuId: CONNECTION_MENU_ID };
+        const submitData = {
+            content: editorValue,
+            menuId: CONNECTION_MENU_ID,
+        };
 
         //data Submit
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/menus/update-content`;
@@ -120,7 +99,6 @@ const WorkingProcedure = () => {
                 onClose: () => {
                     // @ts-ignore
                     queryClient.invalidateQueries(['About 3gpp']);
-                    // router.back();
                 },
             });
         } catch (error) {
