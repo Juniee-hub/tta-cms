@@ -155,6 +155,37 @@ const menuData: MenuItem[] = [
         label: '게시판 관리 - 증명서 발급 관리',
         href: ISE.BOARD.CERTIFICATES,
     },
+    {
+        id: '30',
+        label: '통계 관리 - 전문가',
+        href: ISE.STATISTICS.EXPERT,
+    },
+
+    {
+        id: '31',
+        label: '통계 관리 - 전문가 지원',
+        href: ISE.STATISTICS.EXPERT_SUPPORT,
+    },
+    {
+        id: '32',
+        label: '통계 관리 - 수요조사',
+        href: ISE.STATISTICS.DEMAND_SURVEY,
+    },
+    {
+        id: '33',
+        label: '통계 관리 - 출장경비 사전사후',
+        href: ISE.STATISTICS.BUSINESS_TRIP_EXPENSES,
+    },
+    {
+        id: '34',
+        label: '통계 관리 - 결과 보고서',
+        href: ISE.STATISTICS.RESULT_REPORT,
+    },
+    {
+        id: '35',
+        label: '통계 관리 - 멘토링',
+        href: ISE.STATISTICS.MENTORING,
+    },
 ];
 
 const Sidebar = () => {

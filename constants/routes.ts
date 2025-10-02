@@ -258,6 +258,14 @@ export const ISE = {
         PUBLICATIONS_CREATE: `${BASE_PATH.ISE}/board/publications/create`,
         CERTIFICATES: `${BASE_PATH.ISE}/board/certificates`,
     },
+    STATISTICS: {
+        EXPERT: `${BASE_PATH.ISE}/statistics/expert`,
+        EXPERT_SUPPORT: `${BASE_PATH.ISE}/statistics/expert-support`,
+        DEMAND_SURVEY: `${BASE_PATH.ISE}/statistics/demand-survey`,
+        BUSINESS_TRIP_EXPENSES: `${BASE_PATH.ISE}/statistics/business-trip-expenses`,
+        RESULT_REPORT: `${BASE_PATH.ISE}/statistics/result-report`,
+        MENTORING: `${BASE_PATH.ISE}/statistics/mentoring`,
+    },
 };
 
 export const STC = {
