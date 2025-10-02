@@ -63,8 +63,6 @@ const FormSection = ({ children, state }: Props) => {
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
 
-    console.log('bannerId', bannerId);
-
     const {
         handleSubmit,
         control,
@@ -158,7 +156,6 @@ const FormSection = ({ children, state }: Props) => {
     const isUpdate = state === 'update';
 
     const onSubmit = async (data: FormData) => {
-        console.log('onSubmit: ', data);
         const formData = new FormData();
         const reqDTO = {
             bannerId: bannerId,
@@ -220,7 +217,6 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const handleDelete = async () => {
-        console.log('handleDelete: ', bannerId);
         if (!bannerId) return;
 
         try {
@@ -231,7 +227,6 @@ const FormSection = ({ children, state }: Props) => {
                 duration: 0,
             });
             const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/banners/delete`;
-            console.log('apiUrl: ', apiUrl);
             await axios.post(apiUrl, {
                 bannerId: bannerId,
             });
