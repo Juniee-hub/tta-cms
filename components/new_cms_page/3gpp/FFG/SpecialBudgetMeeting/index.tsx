@@ -26,7 +26,7 @@ const SpecialBudgetMeeting = () => {
     });
 
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['About 3gpp', 'specialBudgetMeeting', CONNECTION_MENU_ID],
+        queryKey: ['TTA FFG', 'specialBudgetMeeting', CONNECTION_MENU_ID],
         queryFn: async () => {
             try {
                 const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/menus/${CONNECTION_MENU_ID}/content`);
@@ -97,7 +97,7 @@ const SpecialBudgetMeeting = () => {
                 duration: 1,
                 onClose: () => {
                     // @ts-ignore
-                    queryClient.invalidateQueries(['About 3gpp']);
+                    queryClient.invalidateQueries(['TTA FFG', 'specialBudgetMeeting']);
                 },
             });
         } catch (error) {

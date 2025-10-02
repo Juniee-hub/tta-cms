@@ -2,12 +2,10 @@
 
 import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import Button from '@/components/ui/new-cms/Button';
-import { THREE_GPP } from '@/constants/routes';
 import axios from '@/lib/axios';
 import { uniqId } from '@/lib/functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
-import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import LoadingDialog from '@/components/common/form/Loading';
@@ -28,7 +26,7 @@ const Join = () => {
     });
 
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['About 3gpp', 'join', CONNECTION_MENU_ID],
+        queryKey: ['3GPP Members', 'join', CONNECTION_MENU_ID],
         queryFn: async () => {
             try {
                 const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/menus/${CONNECTION_MENU_ID}/content`);
@@ -99,7 +97,7 @@ const Join = () => {
                 duration: 1,
                 onClose: () => {
                     // @ts-ignore
-                    queryClient.invalidateQueries(['About 3gpp']);
+                    queryClient.invalidateQueries(['3GPP Members', 'join']);
                 },
             });
         } catch (error) {

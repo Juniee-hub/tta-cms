@@ -26,7 +26,7 @@ const TechnologiesOverview = () => {
     });
 
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['About 3gpp', 'overview', CONNECTION_MENU_ID],
+        queryKey: ['Technologies', 'overview', CONNECTION_MENU_ID],
         queryFn: async () => {
             try {
                 const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/menus/${CONNECTION_MENU_ID}/content`);
@@ -97,7 +97,7 @@ const TechnologiesOverview = () => {
                 duration: 1,
                 onClose: () => {
                     // @ts-ignore
-                    queryClient.invalidateQueries(['About 3gpp']);
+                    queryClient.invalidateQueries(['Technologies', 'overview']);
                 },
             });
         } catch (error) {

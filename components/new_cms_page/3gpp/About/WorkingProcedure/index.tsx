@@ -2,14 +2,13 @@
 
 import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import Button from '@/components/ui/new-cms/Button';
-import { THREE_GPP } from '@/constants/routes';
 import axios from '@/lib/axios';
 import { uniqId } from '@/lib/functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
-import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const CONNECTION_MENU_ID = 250;
 
@@ -98,7 +97,7 @@ const WorkingProcedure = () => {
                 duration: 1,
                 onClose: () => {
                     // @ts-ignore
-                    queryClient.invalidateQueries(['About 3gpp']);
+                    queryClient.invalidateQueries(['About 3gpp', 'workingProcedure']);
                 },
             });
         } catch (error) {
@@ -111,6 +110,8 @@ const WorkingProcedure = () => {
             throw error;
         }
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <form className="mt-5 flex flex-wrap justify-end gap-4 border-t border-[#052561] text-[15px]" id={'release-form'} onSubmit={handleSubmit(onSubmit)}>
