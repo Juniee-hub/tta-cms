@@ -9,10 +9,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import dayjs from 'dayjs';
 import axios from '@/lib/axios';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import LoadingDialog from '@/components/common/form/Loading';
 import Button from '@/components/ui/new-cms/Button';
-import Textarea from '@/components/ui/new-cms/Textarea';
+import { uniqId } from '@/lib/functions';
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
 
 interface Props {
     children: React.ReactNode;
@@ -40,6 +41,11 @@ const FormSection = ({ children, state }: Props) => {
     const queryClient = useQueryClient();
     const [showPatchNote, setShowPatchNote] = useState(true);
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+
+    // 웹 에디터
+    const [editorLoad, setEditorLoad] = useState(false);
+    const [isContentSet, setIsContentSet] = useState(false);
+    const editorIdRef = useRef(`dext5-editor_libraryForm${uniqId()}`);
 
     const { data: dropdownApiResponse, isLoading: isDropdownLoading } = useQuery({
         queryKey: ['simulator-category'],
@@ -138,8 +144,41 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [dataFetchEnable, isSimulatorLoading, reset, simulatorApiResponse, fileBaseUrl]);
 
+    useEffect(() => {
+        //DEXT5Editor Content 내용 추가하기
+        if (editorLoad && simulatorApiResponse?.patchNote && !isContentSet) {
+            // DEXT5Editor Load 여부 지속적으로 체크
+            const interval = setInterval(() => {
+                const DEXT5 = (window as any).DEXT5;
+
+                if (DEXT5?.SetBodyValue) {
+                    // DEXT5Editor Load 되었으면 값 세팅
+                    DEXT5.SetBodyValue(simulatorApiResponse?.patchNote, editorIdRef.current);
+                    setIsContentSet(true);
+                    clearInterval(interval);
+                }
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 5000);
+
+            return () => clearInterval(interval);
+        }
+    }, [editorLoad, simulatorApiResponse, isContentSet]);
+
+    const config = {
+        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
+        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        Width: '100%',
+        Height: '500px',
+    };
+
     const onSubmit = async (data: FormData) => {
         const formData = new FormData();
+
+        const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
+
         const reqDTO = {
             simulatorSeq: data.simulatorSeq,
             categorySeq: data.categorySeq,
@@ -147,19 +186,23 @@ const FormSection = ({ children, state }: Props) => {
             version: data.version,
             releasedAt: data.releasedAt,
             isUsed: data.isUsed,
-            patchNote: showPatchNote ? data.patchNote : '',
+            patchNote: showPatchNote ? editorValue : '',
             isFileChanged: data.isFileChanged,
         };
 
         const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
         formData.append('reqDTO', reqDTOBlob);
-        data.attachmentFiles?.forEach((file: UploadFile) => {
-            if (file.originFileObj) {
-                formData.append('files', file.originFileObj);
-            } else {
-                formData.append('files', new File([], ''));
-            }
-        });
+
+        const files = data.attachmentFiles?.filter((file) => file.originFileObj);
+        if (files && files.length > 0) {
+            files?.forEach((file: UploadFile) => {
+                if (file.originFileObj) {
+                    formData.append('files', file.originFileObj);
+                }
+            });
+        } else {
+            formData.append('files', new File([], '')); // 아무런 파일을 등록하지 않은 경우
+        }
 
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/simulators/${simulatorSeq !== 'create' ? 'update' : 'create'}`;
 
@@ -382,15 +425,16 @@ const FormSection = ({ children, state }: Props) => {
                 <FormField label="Patch Note">
                     <Controller
                         render={({ field }) => (
-                            <Textarea
-                                name="patchNote"
-                                value={field.value}
-                                placeholder="웹 에디터 영역"
-                                className="w-[520px]"
-                                onChange={(e) => {
-                                    field.onChange(e.target.value);
-                                }}
-                            />
+                            <div className={'w-2/3'}>
+                                <DEXT5Editor
+                                    id={editorIdRef.current}
+                                    config={config}
+                                    readOnly={false}
+                                    onLoaded={() => {
+                                        setEditorLoad(true);
+                                    }}
+                                />
+                            </div>
                         )}
                         name={'patchNote'}
                         control={control}
