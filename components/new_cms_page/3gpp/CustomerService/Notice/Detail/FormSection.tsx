@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import { Controller, useForm } from 'react-hook-form';
 import { message, Radio, Upload, UploadFile } from 'antd';
 import dayjs from 'dayjs';
@@ -12,6 +11,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '@/components/ui/new-cms/Button';
 import axios from '@/lib/axios';
+import { uniqId } from '@/lib/functions';
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
 
 interface Props {
     children: React.ReactNode;
@@ -43,6 +44,11 @@ const FormSection = ({ children, state }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+
+    // 웹 에디터
+    const [editorLoad, setEditorLoad] = useState(false);
+    const [isContentSet, setIsContentSet] = useState(false);
+    const editorIdRef = useRef(`dext5-editor_noticeForm${uniqId()}`);
 
     const {
         handleSubmit,
@@ -114,8 +120,39 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [dataFetchEnable, detailApiResponse, fileBaseUrl, isLoading, reset]);
 
+    useEffect(() => {
+        //DEXT5Editor Content 내용 추가하기
+        if (editorLoad && detailApiResponse?.content && !isContentSet) {
+            // DEXT5Editor Load 여부 지속적으로 체크
+            const interval = setInterval(() => {
+                const DEXT5 = (window as any).DEXT5;
+
+                if (DEXT5?.SetBodyValue) {
+                    // DEXT5Editor Load 되었으면 값 세팅
+                    DEXT5.SetBodyValue(detailApiResponse?.content, editorIdRef.current);
+                    setIsContentSet(true);
+                    clearInterval(interval);
+                }
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 5000);
+
+            return () => clearInterval(interval);
+        }
+    }, [editorLoad, detailApiResponse, isContentSet]);
+
+    const config = {
+        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
+        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        Width: '100%',
+        Height: '500px',
+    };
+
     const onSubmit = async (data: FormData) => {
         const formData = new FormData();
+        const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
 
         const reqDTO = {
             boardId: boardId,
@@ -123,7 +160,7 @@ const FormSection = ({ children, state }: Props) => {
             secretFlag: data.secretFlag,
             potShowFlag: data.potShowFlag,
             publishedDate: data.publishedDate + 'T00:00:00',
-            content: data.content,
+            content: editorValue,
             isFileChanged: data.isFileChanged,
             siteCodeId: 1000000322,
             boardType: 12,
@@ -331,15 +368,16 @@ const FormSection = ({ children, state }: Props) => {
             <FormField label="내용">
                 <Controller
                     render={({ field }) => (
-                        <Textarea
-                            name="content"
-                            value={field.value}
-                            placeholder="웹 에디터 영역"
-                            className="w-[520px]"
-                            onChange={(e) => {
-                                field.onChange(e.target.value);
-                            }}
-                        />
+                        <div className={'w-2/3'}>
+                            <DEXT5Editor
+                                id={editorIdRef.current}
+                                config={config}
+                                readOnly={false}
+                                onLoaded={() => {
+                                    setEditorLoad(true);
+                                }}
+                            />
+                        </div>
                     )}
                     name={'content'}
                     control={control}
