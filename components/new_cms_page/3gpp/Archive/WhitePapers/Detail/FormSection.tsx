@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import { usePathname, useRouter } from 'next/navigation';
 import { message, Radio, Upload, UploadFile } from 'antd';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +13,8 @@ import dayjs from 'dayjs';
 import axios from '@/lib/axios';
 import Button from '@/components/ui/new-cms/Button';
 import LoadingDialog from '@/components/common/form/Loading';
+import { uniqId } from '@/lib/functions';
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
 
 interface Props {
     children: React.ReactNode;
@@ -44,6 +45,11 @@ const FormSection = ({ children, state }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+
+    // 웹 에디터
+    const [editorLoad, setEditorLoad] = useState(false);
+    const [isContentSet, setIsContentSet] = useState(false);
+    const editorIdRef = useRef(`dext5-editor_whitePaperForm${uniqId()}`);
 
     const {
         handleSubmit,
@@ -131,10 +137,43 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [dataFetchEnable, getValues, isLoading, paperApiResponse, reset, fileBaseUrl]);
 
+    useEffect(() => {
+        //DEXT5Editor Content 내용 추가하기
+        if (editorLoad && paperApiResponse?.contentHtml && !isContentSet) {
+            // DEXT5Editor Load 여부 지속적으로 체크
+            const interval = setInterval(() => {
+                const DEXT5 = (window as any).DEXT5;
+
+                if (DEXT5?.SetBodyValue) {
+                    // DEXT5Editor Load 되었으면 값 세팅
+                    DEXT5.SetBodyValue(paperApiResponse?.contentHtml, editorIdRef.current);
+                    setIsContentSet(true);
+                    clearInterval(interval);
+                }
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 5000);
+
+            return () => clearInterval(interval);
+        }
+    }, [editorLoad, paperApiResponse, isContentSet]);
+
+    const config = {
+        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
+        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        Width: '100%',
+        Height: '500px',
+    };
+
     const isUpdate = state === 'update';
 
     const onSubmit = async (data: FormData) => {
         const formData = new FormData();
+
+        // 1. DEXT5Editor의 값 수동으로 가져오기
+        const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
 
         const reqDTO = {
             wnSeq: data.wnSeq,
@@ -145,7 +184,7 @@ const FormSection = ({ children, state }: Props) => {
             isUsed: data.isUsed,
             dataType: data.dataType,
             linkUrl: data.dataType === 'LINK' ? data.linkUrl : '',
-            contentHtml: data.contentHtml,
+            contentHtml: editorValue,
             isImageChanged: data.isImageChanged,
             isFileChanged: data.isFileChanged,
         };
@@ -161,14 +200,15 @@ const FormSection = ({ children, state }: Props) => {
             }
         });
 
-        if (data.dataType === 'FILE' && data.attachmentFiles && data.attachmentFiles.length > 0) {
-            data.attachmentFiles?.forEach((file: UploadFile) => {
+        const files = data.attachmentFiles?.filter((file) => file.originFileObj);
+        if (data.dataType === 'FILE' && files && files.length > 0) {
+            files?.forEach((file: UploadFile) => {
                 if (file.originFileObj) {
                     formData.append('files', file.originFileObj);
                 }
             });
         } else {
-            formData.append('files', new File([], ''));
+            formData.append('files', new File([], '')); // 아무런 파일을 등록하지 않은 경우
         }
 
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/white-newss/${wnSeq !== 'create' ? 'update' : 'create'}`;
@@ -417,15 +457,16 @@ const FormSection = ({ children, state }: Props) => {
             <FormField label="설명" isRequired>
                 <Controller
                     render={({ field }) => (
-                        <Textarea
-                            name="contentHtml"
-                            value={field.value}
-                            placeholder="웹 에디터 영역"
-                            className="w-[520px]"
-                            onChange={(e) => {
-                                field.onChange(e.target.value);
-                            }}
-                        />
+                        <div className={'w-2/3'}>
+                            <DEXT5Editor
+                                id={editorIdRef.current}
+                                config={config}
+                                readOnly={false}
+                                onLoaded={() => {
+                                    setEditorLoad(true);
+                                }}
+                            />
+                        </div>
                     )}
                     name={'contentHtml'}
                     control={control}
