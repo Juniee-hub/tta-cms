@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import { Controller, useForm } from 'react-hook-form';
 import { message, Radio, Select, Upload, UploadFile } from 'antd';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 import dayjs from 'dayjs';
@@ -33,6 +33,10 @@ interface Props {
     state?: string;
 }
 
+const VALIDATION_MESSAGE = {
+    REQUIRED: '필수값입니다.',
+};
+
 const FormSection = ({ children, state }: Props) => {
     // 조회
     const usePath = usePathname();
@@ -41,6 +45,10 @@ const FormSection = ({ children, state }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+    const [isImageMissing, setIsImageMissing] = useState<boolean>(false);
+    const [isFileMissing, setIsFileMissing] = useState<boolean>(false);
+    const [isLinkMissing, setIsLinkMissing] = useState<boolean>(false);
+    const [isYoutubeMissing, setIsYoutubeMissing] = useState<boolean>(false);
 
     const {
         handleSubmit,
@@ -64,6 +72,7 @@ const FormSection = ({ children, state }: Props) => {
             imageFileDeleteYn: 'N',
             deleteAttachmentFileSeqs: [],
         },
+        mode: 'onChange',
     });
 
     const contentsTypeWatch = watch('contentsType');
@@ -199,6 +208,24 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const onSubmit = async (data: any) => {
+        console.log('data: ', data);
+        if (data.imageFile.length === 0) {
+            setIsImageMissing(true);
+            return;
+        }
+        if (data.contentsType === 'FILE' && data.attachmentFiles.length === 0) {
+            setIsFileMissing(true);
+            return;
+        }
+        if (data.contentsType === 'LINK' && data.linkUrl === '') {
+            console.log('check');
+            setIsLinkMissing(true);
+            return;
+        }
+        if (data.contentsType === 'YOUTUBE' && data.youtubeLinkUrl === '') {
+            setIsYoutubeMissing(true);
+            return;
+        }
         const reqDTO = {
             mainContentsSeq: mainContentsSeq !== 'create' ? mainContentsSeq : null,
             title: data.title,
@@ -285,7 +312,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'title'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -297,6 +324,7 @@ const FormSection = ({ children, state }: Props) => {
                         />
                     )}
                 />
+                {errors.title?.message && <span className="p-[10px] text-sm text-red-500">{errors.title.message}</span>}
             </FormField>
 
             <FormField label="컨텐츠 분류" isRequired>
@@ -306,7 +334,7 @@ const FormSection = ({ children, state }: Props) => {
                     render={({ field }) => (
                         <Select
                             {...field}
-                            className={'w-1/2'}
+                            className={'h-[40px] w-1/2'}
                             placeholder={'선택'}
                             options={!isCategoryLoading ? categoryDropdown : []}
                             onChange={(value) => {
@@ -314,13 +342,15 @@ const FormSection = ({ children, state }: Props) => {
                             }}
                         />
                     )}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                 />
+                {errors.categorySeq?.message && <span className="p-[10px] text-sm text-red-500">{errors.categorySeq.message}</span>}
             </FormField>
             <FormField label="노출 여부">
                 <Controller
                     name={'isUsed'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -342,7 +372,20 @@ const FormSection = ({ children, state }: Props) => {
                     render={({ field }) => (
                         <div className="flex w-full flex-col gap-[10px] pl-[10px] *:flex *:items-center *:gap-[60px]">
                             <div>
-                                <CheckBox id="FILE" name={'contentsType'} onChange={field.onChange} isSelected={field.value === 'FILE'} content="File" type="radio" width="w-[90px]" />
+                                <CheckBox
+                                    id="FILE"
+                                    name={'contentsType'}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        setIsLinkMissing(false);
+                                        setIsYoutubeMissing(false);
+                                        setIsFileMissing(false);
+                                    }}
+                                    isSelected={field.value === 'FILE'}
+                                    content="File"
+                                    type="radio"
+                                    width="w-[90px]"
+                                />
                                 <Controller
                                     name={'attachmentFiles'}
                                     control={control}
@@ -366,9 +409,23 @@ const FormSection = ({ children, state }: Props) => {
                                         </Upload>
                                     )}
                                 />
+                                {isFileMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
                             </div>
                             <div>
-                                <CheckBox id="LINK" name={'contentsType'} onChange={field.onChange} isSelected={field.value === 'LINK'} content="Link" type="radio" width="w-[100px]" />
+                                <CheckBox
+                                    id="LINK"
+                                    name={'contentsType'}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        setIsLinkMissing(false);
+                                        setIsYoutubeMissing(false);
+                                        setIsFileMissing(false);
+                                    }}
+                                    isSelected={field.value === 'LINK'}
+                                    content="Link"
+                                    type="radio"
+                                    width="w-[100px]"
+                                />
                                 <Controller
                                     name={'linkUrl'}
                                     control={control}
@@ -384,9 +441,23 @@ const FormSection = ({ children, state }: Props) => {
                                         />
                                     )}
                                 />
+                                {isLinkMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
                             </div>
                             <div>
-                                <CheckBox id="YOUTUBE" name={'contentsType'} onChange={field.onChange} isSelected={field.value === 'YOUTUBE'} content="Youtube" type="radio" width="w-[100px]" />
+                                <CheckBox
+                                    id="YOUTUBE"
+                                    name={'contentsType'}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        setIsLinkMissing(false);
+                                        setIsYoutubeMissing(false);
+                                        setIsFileMissing(false);
+                                    }}
+                                    isSelected={field.value === 'YOUTUBE'}
+                                    content="Youtube"
+                                    type="radio"
+                                    width="w-[100px]"
+                                />
                                 <Controller
                                     name={'youtubeLinkUrl'}
                                     control={control}
@@ -402,13 +473,14 @@ const FormSection = ({ children, state }: Props) => {
                                         />
                                     )}
                                 />
+                                {isYoutubeMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
                             </div>
                         </div>
                     )}
                 />
             </FormField>
 
-            <FormField label="이미지">
+            <FormField label="이미지" isRequired>
                 <div className="pl-[10px]">
                     <Controller
                         name={'imageFile'}
@@ -420,10 +492,12 @@ const FormSection = ({ children, state }: Props) => {
                                 onChange={({ file, fileList }) => {
                                     field.onChange(fileList);
                                     handleNewImageFile(file);
+                                    setIsImageMissing(false);
                                 }}
                                 fileList={field.value || []}
                                 onRemove={(file) => {
                                     handleDeleteImageFile(file);
+                                    setIsImageMissing(true);
                                 }}
                             >
                                 <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
@@ -433,6 +507,7 @@ const FormSection = ({ children, state }: Props) => {
                         )}
                     />
                 </div>
+                {isImageMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
             {state === 'update' && (
                 <>
