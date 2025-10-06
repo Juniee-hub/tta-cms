@@ -25,7 +25,10 @@ const MemberApproval = () => {
     const handleReasonChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setReason(e.target.value);
     };
-
+    const [isReasonMissing, setIsReasonMissing] = useState<boolean>(false);
+    const handleReasonMissingChange = (flag: boolean) => {
+        setIsReasonMissing(flag);
+    };
     const path = usePathname();
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -123,6 +126,10 @@ const MemberApproval = () => {
     };
 
     const onReject = async () => {
+        if (!reason) {
+            setIsReasonMissing(true);
+            return;
+        }
         try {
             messageApi.open({
                 type: 'loading',
@@ -230,7 +237,18 @@ const MemberApproval = () => {
                 onApprove={handleApprove}
             />
             {isRejectModalOpen && (
-                <ReasonInputModalFor3GPP isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={onReject} reason={reason} handleReasonChange={handleReasonChange} />
+                <ReasonInputModalFor3GPP
+                    isOpen={isRejectModalOpen}
+                    onClose={() => {
+                        setIsRejectModalOpen(false);
+                        setIsReasonMissing(false);
+                    }}
+                    onSave={onReject}
+                    reason={reason}
+                    handleReasonChange={handleReasonChange}
+                    isError={isReasonMissing}
+                    setIsError={handleReasonMissingChange}
+                />
             )}
         </>
     );

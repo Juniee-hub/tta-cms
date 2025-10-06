@@ -11,6 +11,8 @@ interface Props {
     onSave?: () => void;
     reason: string;
     handleReasonChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    isError: boolean;
+    setIsError: (flag: boolean) => void;
 }
 
 const reasonType = {
@@ -26,20 +28,26 @@ const reasonType = {
     },
 };
 
-const ReasonInputModalFor3GPP = ({ type = 'reject', isOpen, onSave, onClose, width = 'w-[750px]', reason, handleReasonChange }: Props) => {
+const ReasonInputModalFor3GPP = ({ type = 'reject', isOpen, onSave, onClose, width = 'w-[750px]', reason, handleReasonChange, isError, setIsError }: Props) => {
     const { title, placeholder, accessButtonText } = reasonType[type];
 
     return (
         <ModalLayout isOpen={isOpen} onClose={onClose} title={title} width={width}>
-            <Input
-                name={'reason'}
-                value={reason}
-                placeholder={placeholder}
-                className={`h-[240px] p-1`}
-                onChange={(e) => {
-                    handleReasonChange(e);
-                }}
-            />
+            <div className={'flex flex-col gap-[10px]'}>
+                <Input
+                    name={'reason'}
+                    value={reason}
+                    placeholder={placeholder}
+                    className={`h-[240px] p-1`}
+                    onChange={(e) => {
+                        handleReasonChange(e);
+                        if (e.target.value.length > 0) {
+                            setIsError(false);
+                        }
+                    }}
+                />
+                {isError && <span className="p-[10px] text-sm text-red-500">반려 사유를 입력하세요.</span>}
+            </div>
             <div className="flex justify-center gap-[10px] pt-6">
                 <Button width="w-[108px]" fontWeight="bold" variant="default" onClick={onClose}>
                     닫기
