@@ -13,7 +13,7 @@ import { message } from 'antd';
 const mockData = [
     {
         id: 1,
-        op: 'Sample Op Name',
+        op: 'Sample Op',
         imCount: 31,
     },
 ];
@@ -128,7 +128,7 @@ const IndividualMemberSection = () => {
                 ...tableData,
                 {
                     id: tableData.length + 1,
-                    op: '',
+                    op: 'Sample Op',
                     imCount: 0,
                 },
             ]);
