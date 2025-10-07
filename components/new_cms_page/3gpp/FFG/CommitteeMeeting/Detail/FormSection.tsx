@@ -5,7 +5,7 @@ import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import { Controller, useForm } from 'react-hook-form';
 import dayjs from 'dayjs';
-import { message, Select } from 'antd';
+import { InputNumber, message, Select } from 'antd';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from '@/lib/axios';
@@ -23,7 +23,7 @@ const DATE_MINUTE_OPTIONS = ['00', '10', '20', '30', '40', '50'];
 
 type FormData = {
     title: string;
-    sessionSeq: string;
+    sessionSeq: number;
     startDate: string;
     startDateHour: string;
     startDateMinute: string;
@@ -32,6 +32,9 @@ type FormData = {
     endDateMinute: string;
     location: string;
     summary: string;
+};
+const VALIDATION_MESSAGE = {
+    REQUIRED: '필수값입니다.',
 };
 
 const FormSection = ({ children, state }: Props) => {
@@ -46,6 +49,7 @@ const FormSection = ({ children, state }: Props) => {
     const [editorLoad, setEditorLoad] = useState(false);
     const [isContentSet, setIsContentSet] = useState(false);
     const editorIdRef = useRef(`dext5-editor_ffgMeetingForm${uniqId()}`);
+    const [isEditorMissing, setIsEditorMissing] = useState(false);
 
     const {
         handleSubmit,
@@ -57,7 +61,7 @@ const FormSection = ({ children, state }: Props) => {
     } = useForm<FormData>({
         defaultValues: {
             title: '',
-            sessionSeq: '',
+            sessionSeq: 1,
             startDate: dayjs().format('YYYY-MM-DD'),
             startDateHour: '00',
             startDateMinute: '00',
@@ -138,10 +142,15 @@ const FormSection = ({ children, state }: Props) => {
     const onSubmit = async (data: FormData) => {
         // 1. DEXT5Editor의 값 수동으로 가져오기
         const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
+        if (editorValue === '<p>&nbsp;</p>') {
+            // 에디터에 아무값도 입력하지 않은 경우
+            setIsEditorMissing(true);
+            return;
+        }
 
         const reqDTO = {
             stdScheduleId: isNaN(Number(stdScheduleId)) ? null : stdScheduleId,
-            sessionSeq: Number(data.sessionSeq),
+            sessionSeq: data.sessionSeq,
             title: data.title,
             startDate: `${dayjs(data.startDate).format('YYYY-MM-DD')}T${data.startDateHour}:${data.startDateMinute}:00`,
             endDate: `${dayjs(data.endDate).format('YYYY-MM-DD')}T${data.endDateHour}:${data.endDateMinute}:00`,
@@ -262,29 +271,10 @@ const FormSection = ({ children, state }: Props) => {
             {contextHolder}
             <FormField label="회차수" isRequired>
                 <Controller
-                    render={({ field }) => (
-                        <Input
-                            name={'sessionSeq'}
-                            value={field.value}
-                            placeholder={'회차수를 입력해주세요.'}
-                            className="w-[520px]"
-                            onChange={(e) => {
-                                field.onChange(e.target.value);
-                                console.log('value : ', e.target.value);
-                            }}
-                        />
-                    )}
+                    render={({ field }) => <InputNumber {...field} value={field.value} name={'sessionSeq'} onChange={(value) => field.onChange(value)} min={1} max={1000} className="h-[40px]" />}
                     name={'sessionSeq'}
                     control={control}
-                    rules={{
-                        required: '숫자를 입력해주세요.',
-                        validate: (sessionSeq) => {
-                            if (isNaN(Number(sessionSeq))) return '숫자를 입력해주세요.';
-                            return true;
-                        },
-                    }}
                 />
-                {errors.sessionSeq?.message && <span className="p-[10px] text-sm text-red-500">{errors.sessionSeq.message}</span>}
             </FormField>
             <FormField label="일정명" isRequired>
                 <Controller
@@ -523,7 +513,7 @@ const FormSection = ({ children, state }: Props) => {
                     name={'summary'}
                     control={control}
                 />
-                {errors.summary?.message && <span className="p-[10px] text-sm text-red-500">{errors.summary.message}</span>}
+                {isEditorMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
             {children && React.isValidElement(children)
                 ? React.cloneElement(children, {
