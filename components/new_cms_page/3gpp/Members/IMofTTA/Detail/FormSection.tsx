@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import { usePathname, useRouter } from 'next/navigation';
@@ -51,7 +51,6 @@ type ApiResponseData = {
 };
 
 const FormSection = ({ children, state }: Props) => {
-    // NEW
     const usePath = usePathname();
     const memberSeq = usePath?.split('/').slice(-1)[0];
     console.log('memberSeq: ', memberSeq);
@@ -59,12 +58,11 @@ const FormSection = ({ children, state }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+    const [isImageMissing, setIsImageMissing] = useState(false);
 
-    // React Hook Form Section
     const {
         control,
         reset,
-        watch,
         handleSubmit,
         setError,
         setValue,
@@ -84,6 +82,7 @@ const FormSection = ({ children, state }: Props) => {
             imageFile: [],
             isFileChanged: 'N',
         },
+        mode: 'onChange',
     });
 
     const dataFetchEnable = !!memberSeq && !isNaN(Number(memberSeq));
@@ -104,7 +103,6 @@ const FormSection = ({ children, state }: Props) => {
         enabled: dataFetchEnable,
         select: (data) => data.data as ApiResponseData,
     });
-    console.log('memberDetail: ', memberDetail);
 
     useEffect(() => {
         if (!dataFetchEnable || isLoading) return;
@@ -135,13 +133,13 @@ const FormSection = ({ children, state }: Props) => {
         });
     }, [dataFetchEnable, isLoading, memberDetail, memberSeq, reset, fileBaseUrl]);
 
-    //OLD
     const isUpdate = state === 'update';
 
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
     const onSubmit = async (data: FormData) => {
-        console.log('data : ', data);
-
+        if (data.imageFile.length === 0) {
+            setIsImageMissing(true);
+            return;
+        }
         const reqDTO = {
             memberSeq: data.memberSeq,
             name: data.name,
@@ -297,6 +295,7 @@ const FormSection = ({ children, state }: Props) => {
                     control={control}
                     rules={{ required: ERROR_MESSAGE.REQUIRED }}
                 />
+                {errors.linkUrl && <span className="p-[10px] text-sm text-red-500">{errors.linkUrl.message}</span>}
             </FormField>
             <FormField label="구분" isRequired>
                 <Controller
@@ -333,11 +332,13 @@ const FormSection = ({ children, state }: Props) => {
                                         if (fileList.length > 0) {
                                             setValue('isFileChanged', 'Y');
                                         }
+                                        setIsImageMissing(false);
                                     }}
                                     fileList={field.value || []}
                                     onRemove={() => {
                                         field.onChange([]);
                                         setValue('isFileChanged', 'Y');
+                                        setIsImageMissing(true);
                                     }}
                                 >
                                     <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
@@ -348,6 +349,7 @@ const FormSection = ({ children, state }: Props) => {
                         )}
                     />
                 </div>
+                {isImageMissing && <span className="p-[10px] text-sm text-red-500">{ERROR_MESSAGE.REQUIRED}</span>}
             </FormField>
 
             {isUpdate && (
