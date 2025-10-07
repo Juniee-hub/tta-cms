@@ -208,7 +208,6 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const onSubmit = async (data: any) => {
-        console.log('data: ', data);
         if (data.imageFile.length === 0) {
             setIsImageMissing(true);
             return;
@@ -218,7 +217,6 @@ const FormSection = ({ children, state }: Props) => {
             return;
         }
         if (data.contentsType === 'LINK' && data.linkUrl === '') {
-            console.log('check');
             setIsLinkMissing(true);
             return;
         }

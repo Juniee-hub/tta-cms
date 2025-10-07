@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,10 +15,6 @@ interface Props {
     children: React.ReactNode;
     state?: string;
 }
-
-const VALIDATION_MESSAGE = {
-    required: '필수값입니다.',
-};
 
 type BannerApiResponse = {
     siteCodeId: number;
@@ -54,6 +50,9 @@ type FormData = {
     createdDate: string;
     updatedDate: string;
 };
+const VALIDATION_MESSAGE = {
+    REQUIRED: '필수값입니다.',
+};
 
 const FormSection = ({ children, state }: Props) => {
     const usePath = usePathname();
@@ -62,6 +61,7 @@ const FormSection = ({ children, state }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');
+    const [isImageMissing, setIsImageMissing] = useState<boolean>(false);
 
     const {
         handleSubmit,
@@ -156,6 +156,10 @@ const FormSection = ({ children, state }: Props) => {
     const isUpdate = state === 'update';
 
     const onSubmit = async (data: FormData) => {
+        if (!data.imageFile || data.imageFile.length === 0) {
+            setIsImageMissing(true);
+            return;
+        }
         const formData = new FormData();
         const reqDTO = {
             bannerId: bannerId,
@@ -260,7 +264,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'title'}
                     control={control}
-                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -278,7 +282,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'activeFlag'}
                     control={control}
-                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -297,7 +301,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'displayOrder'}
                     control={control}
-                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => <InputNumber {...field} value={field.value} name={'displayOrder'} min={1} max={100} className={'h-[40px] justify-center'} />}
                 />
                 {errors.displayOrder?.message && <span className="p-[10px] text-sm text-red-500">{errors.displayOrder.message}</span>}
@@ -306,7 +310,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'url'}
                     control={control}
-                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -326,7 +330,7 @@ const FormSection = ({ children, state }: Props) => {
                         <Controller
                             name={'content1'}
                             control={control}
-                            rules={{ required: VALIDATION_MESSAGE.required }}
+                            rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                             render={({ field }) => (
                                 <Input
                                     {...field}
@@ -390,21 +394,23 @@ const FormSection = ({ children, state }: Props) => {
                                     if (fileList.length > 0) {
                                         setValue('isImageChanged', 'Y');
                                     }
+                                    setIsImageMissing(false);
                                 }}
                                 fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
                                 onRemove={() => {
                                     field.onChange([]);
                                     setValue('isImageChanged', 'Y');
+                                    setIsImageMissing(true);
                                 }}
                             >
                                 <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
                                     파일 선택
                                 </Button>
-                                {/*)}*/}
                             </Upload>
                         )}
                     />
                 </div>
+                {isImageMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
             {isUpdate && (
                 <>
