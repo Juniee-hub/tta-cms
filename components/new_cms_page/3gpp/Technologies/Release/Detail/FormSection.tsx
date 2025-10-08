@@ -14,7 +14,9 @@ import { Controller, useForm } from 'react-hook-form';
 interface Props {
     children: React.ReactNode;
 }
-
+const VALIDATION_MESSAGE = {
+    REQUIRED: '필수값입니다.',
+};
 const FormSection = ({ children }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const usePath = usePathname();
@@ -23,12 +25,19 @@ const FormSection = ({ children }: Props) => {
     const queryClient = useQueryClient();
     const [editorLoad, setEditorLoad] = useState(false);
     const [isContentSet, setIsContentSet] = useState(false);
+    const [isEditorMissing, setIsEditorMissing] = useState(false);
 
-    const { handleSubmit, control, register, setValue, getValues, reset } = useForm({
+    const {
+        handleSubmit,
+        control,
+        reset,
+        formState: { errors },
+    } = useForm({
         defaultValues: {
             title: '',
             content: '',
         },
+        mode: 'onChange',
     });
 
     const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
@@ -83,6 +92,10 @@ const FormSection = ({ children }: Props) => {
     const onSubmit = async (data: any) => {
         // 1. DEXT5Editor의 값 수동으로 가져오기
         const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
+        if (editorValue === '<p>&nbsp;</p>') {
+            setIsEditorMissing(true);
+            return;
+        }
 
         const submitData =
             releaseId && !isNaN(Number(releaseId))
@@ -173,11 +186,17 @@ const FormSection = ({ children }: Props) => {
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id={'release-form'} onSubmit={handleSubmit(onSubmit)}>
             {contextHolder}
-            <FormField label="제목">
-                <Controller name="title" control={control} render={({ field }) => <Input {...field} name="title" placeholder="제목 입력란입니다." />} />
+            <FormField label="제목" isRequired>
+                <Controller
+                    name="title"
+                    control={control}
+                    render={({ field }) => <Input {...field} name="title" placeholder="제목 입력란입니다." className={'w-[520px]'} />}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
+                />
+                {errors.title?.message && <span className="p-[10px] text-sm text-red-500">{errors.title.message}</span>}
             </FormField>
 
-            <FormField label="내용">
+            <FormField label="내용" isRequired>
                 <div className="w-full">
                     <Controller
                         name="content"
@@ -194,6 +213,7 @@ const FormSection = ({ children }: Props) => {
                         )}
                     />
                 </div>
+                {isEditorMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
 
             {children && React.isValidElement(children)
