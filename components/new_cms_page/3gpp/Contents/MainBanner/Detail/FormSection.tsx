@@ -10,6 +10,7 @@ import LoadingDialog from '@/components/common/form/Loading';
 import { Controller, useForm } from 'react-hook-form';
 import { InputNumber, message, Radio, Upload, UploadFile } from 'antd';
 import Button from '@/components/ui/new-cms/Button';
+import dayjs from 'dayjs';
 
 interface Props {
     children: React.ReactNode;
@@ -149,8 +150,8 @@ const FormSection = ({ children, state }: Props) => {
             content2: content2,
             content3: content3,
             imageFile: imageFile,
-            createdDate: bannerApiResponse?.createdDate,
-            updatedDate: bannerApiResponse?.updatedDate,
+            createdDate: dayjs(bannerApiResponse?.createdDate).format('YYYY-MM-DD HH:mm:ss'),
+            updatedDate: dayjs(bannerApiResponse?.updatedDate).format('YYYY-MM-DD HH:mm:ss'),
         });
     }, [bannerApiResponse, isLoading, dataFetchEnable, reset, fileBaseUrl]);
     const isUpdate = state === 'update';
