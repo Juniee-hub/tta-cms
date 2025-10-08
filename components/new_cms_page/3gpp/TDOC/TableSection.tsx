@@ -48,7 +48,6 @@ const TableSection = ({ listData }: Props) => {
                             data={data}
                             columns={columns}
                             onClick={() => {
-                                console.log('click! : ', data);
                                 setIsModalOpen(true);
                                 setSelectedData(data);
                             }}

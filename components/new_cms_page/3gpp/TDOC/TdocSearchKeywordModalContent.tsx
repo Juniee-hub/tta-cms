@@ -17,6 +17,11 @@ type FormData = {
     title: string;
     isUsed: string;
 };
+
+enum VALIDATION_MESSAGE {
+    REQUIRED = '필수값입니다.',
+}
+
 const TdocSearchKeywordModalContent = ({ data, handleCancel }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const queryClient = useQueryClient();
@@ -35,8 +40,6 @@ const TdocSearchKeywordModalContent = ({ data, handleCancel }: Props) => {
     });
 
     const onSubmit = async (data: FormData) => {
-        console.log('onSubmit');
-        console.log('data: ', data);
         if (isNaN(data.keywordId)) return;
 
         const reqDTO = {
@@ -79,7 +82,7 @@ const TdocSearchKeywordModalContent = ({ data, handleCancel }: Props) => {
                 <Controller
                     control={control}
                     name={'title'}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             name="title"
@@ -98,7 +101,7 @@ const TdocSearchKeywordModalContent = ({ data, handleCancel }: Props) => {
                 <Controller
                     control={control}
                     name={'isUsed'}
-                    rules={{ required: '필수값 입니다' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className={`flex gap-20 p-[10px]`}>
                             <Radio.Group

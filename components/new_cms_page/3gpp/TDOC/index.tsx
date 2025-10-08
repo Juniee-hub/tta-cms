@@ -31,7 +31,6 @@ const TDOC = () => {
             })),
         [keywordApiResponse]
     );
-    console.log('keywordList', keywordList);
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
