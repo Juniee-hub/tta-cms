@@ -9,7 +9,6 @@ import BottomSection from './BottomSection';
 import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
-import { ceil } from 'lodash';
 import LoadingDialog from '@/components/common/form/Loading';
 
 export type SearchCondition = {
@@ -95,7 +94,7 @@ const CommitteeMeeting = () => {
             <Title>TTA FFG</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             <TableSection totalCount={ffgScheduleApiResponse?.totalElements} listData={ffgScheduleList} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(ffgScheduleApiResponse?.totalElements / pageSize)} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ffgScheduleApiResponse?.totalPages} />
         </>
     );
 };
