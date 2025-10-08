@@ -72,6 +72,10 @@ const isValidDateRange = (firstYear: string | null, firstQuarter: string | null,
     return start <= end;
 };
 
+const VALIDATION_MESSAGE = {
+    REQUIRED: '필수값입니다.',
+};
+
 const FormSection = ({ children }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const usePath = usePathname();
@@ -101,6 +105,7 @@ const FormSection = ({ children }: Props) => {
                 },
             ],
         },
+        mode: 'onChange',
     });
 
     const { fields, append, remove } = useFieldArray({
@@ -276,7 +281,7 @@ const FormSection = ({ children }: Props) => {
                 <Controller
                     control={control}
                     name={'isUsed'}
-                    rules={{ required: '필수값 입니다' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -296,17 +301,17 @@ const FormSection = ({ children }: Props) => {
                 <Controller
                     control={control}
                     name={'exposureSeq'}
-                    rules={{ required: '숫자를 입력해주세요.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => <InputNumber {...field} max={99999} min={0} className={'w-1/2'} placeholder="*숫자가 가장 적을수록 상위에 노출됩니다." />}
                 />
                 {errors.exposureSeq?.message && <span className="p-[10px] text-sm text-red-500">{errors.exposureSeq.message}</span>}
             </FormField>
 
-            <FormField label="제목">
+            <FormField label="제목" isRequired>
                 <Controller
                     control={control}
                     name={'projectName'}
-                    rules={{ required: '필수 값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => <Input {...field} className={'w-2/3'} placeholder={'제목을 입력해주세요'} />}
                 />
                 {errors.projectName?.message && <span className="p-[10px] text-sm text-red-500">{errors.projectName.message}</span>}
@@ -340,8 +345,8 @@ const FormSection = ({ children }: Props) => {
                                     <Controller
                                         control={control}
                                         name={`datas.${index}.dataName`}
-                                        rules={{ required: '필수 값 입니다.' }}
-                                        render={({ field }) => <Input {...field} className={'w-2/3'} placeholder="입력란입니다." />}
+                                        rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
+                                        render={({ field }) => <Input {...field} className={'w-2/3'} placeholder="내용 입력란입니다." />}
                                     />
                                     {errors.datas?.[index]?.dataName?.message && <span className="mt-1 text-sm text-red-500">{errors.datas[index].dataName?.message}</span>}
                                 </FormSubField>
@@ -353,7 +358,7 @@ const FormSection = ({ children }: Props) => {
                                                 <Controller
                                                     key={fieldName}
                                                     name={`datas.${index}.${fieldName}` as const}
-                                                    rules={{ required: '날짜는 필수 값 입니다.' }}
+                                                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                                                     control={control}
                                                     render={({ field }) => (
                                                         <Select
