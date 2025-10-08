@@ -72,6 +72,9 @@ const quarterToMonth = (q: string) => {
             return 0;
     }
 };
+const VALIDATION_MESSAGE = {
+    REQUIRED: '필수값입니다.',
+};
 
 const FormSection = ({ children }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
@@ -103,6 +106,7 @@ const FormSection = ({ children }: Props) => {
                 },
             ],
         },
+        mode: 'onChange',
     });
 
     const { fields, append, remove } = useFieldArray({
@@ -113,8 +117,6 @@ const FormSection = ({ children }: Props) => {
     const validateDateRange = (index: number) => {
         const values = getValues(`datas.${index}`);
         const valid = isValidDateRange(String(values.firstYear), values.firstQuarter, values.secondYear, values.secondQuarter);
-        console.log('values:', values);
-        console.log('valid:', valid);
         if (!valid) {
             setError(`datas.${index}.secondQuarter`, {
                 type: 'manual',
@@ -131,10 +133,7 @@ const FormSection = ({ children }: Props) => {
         queryFn: async () => {
             try {
                 const response = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/ongoing-projects/${releaseId}`);
-                const result = await response.data.data;
-                console.log('result:', result);
-                return result;
-                // return await response.data.data;
+                return await response.data.data;
             } catch (error) {
                 console.error(error);
                 throw error;
@@ -203,7 +202,6 @@ const FormSection = ({ children }: Props) => {
                 };
             }),
         };
-        console.log('제출된 데이터: ', submitData);
 
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/ongoing-projects/${dataFetchEnable ? 'update' : 'create'}`;
         try {
@@ -281,7 +279,7 @@ const FormSection = ({ children }: Props) => {
                 <Controller
                     name={'isUsed'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -301,17 +299,17 @@ const FormSection = ({ children }: Props) => {
                 <Controller
                     name={'exposureSeq'}
                     control={control}
-                    rules={{ required: '숫자를 입력해주세요.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => <InputNumber {...field} max={99999} min={0} className={'w-1/2'} placeholder="*숫자가 가장 적을수록 상위에 노출됩니다." />}
                 />
                 {errors.exposureSeq?.message && <span className="p-[10px] text-sm text-red-500">{errors.exposureSeq.message}</span>}
             </FormField>
 
-            <FormField label="제목">
+            <FormField label="제목" isRequired>
                 <Controller
                     name={'projectName'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => <Input {...field} className={'w-2/3'} placeholder={'제목을 입력해주세요'} />}
                 />
                 {errors.projectName?.message && <span className="p-[10px] text-sm text-red-500">{errors.projectName.message}</span>}
@@ -345,7 +343,7 @@ const FormSection = ({ children }: Props) => {
                                     <Controller
                                         name={`datas.${index}.dataName`}
                                         control={control}
-                                        rules={{ required: '필수값 입니다.' }}
+                                        rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                                         render={({ field }) => <Input {...field} className={'w-2/3'} placeholder={'입력란입니다.'} />}
                                     />
                                     {errors.datas?.[index]?.dataName?.message && <span className="p-[10px] text-sm text-red-500">{errors.datas?.[index]?.dataName?.message}</span>}
@@ -359,7 +357,7 @@ const FormSection = ({ children }: Props) => {
                                                     key={fieldName}
                                                     name={`datas.${index}.${fieldName}` as const}
                                                     control={control}
-                                                    rules={{ required: '날짜는 필수값 입니다.' }}
+                                                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                                                     render={({ field }) => (
                                                         <Select
                                                             {...field}
