@@ -394,6 +394,7 @@ const FormSection = ({ children, state }: Props) => {
                                             onChange={({ fileList }) => {
                                                 // 파일 목록이 변경될 때마다 react-hook-form 상태 업데이트
                                                 field.onChange(fileList);
+                                                setIsFileMissing(false);
                                             }}
                                             fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
                                             onRemove={(file) => {
