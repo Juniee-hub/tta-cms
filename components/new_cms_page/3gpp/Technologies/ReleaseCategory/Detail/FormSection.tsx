@@ -40,6 +40,7 @@ const FormSection = ({ children }: Props) => {
             content: '',
             releases: [{ release: '선택' }],
         },
+        mode: 'onChange',
     });
 
     const { fields, append, remove } = useFieldArray({
@@ -256,7 +257,7 @@ const FormSection = ({ children }: Props) => {
                                                     setValue(`releases.${index}.release`, previousValuesRef.current[index]);
                                                 }
                                             }}
-                                            className="w-[520px]"
+                                            className="h-[40px] w-[520px]"
                                             placeholder="선택해주세요"
                                             options={dropDownList}
                                         />
