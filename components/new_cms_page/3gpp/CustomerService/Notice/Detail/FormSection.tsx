@@ -19,10 +19,6 @@ interface Props {
     state?: string;
 }
 
-const VALIDATION_MESSAGE = {
-    required: '필수값입니다.',
-};
-
 type FormData = {
     title: string;
     secretFlag: string;
@@ -31,9 +27,12 @@ type FormData = {
     content: string;
     createdDate: string;
     updatedDate: string;
-    attachmentFiles: UploadFile[] | null;
+    attachmentFiles: UploadFile[];
     isFileChanged: string;
 };
+enum VALIDATION_MESSAGE {
+    REQUIRED = '필수값입니다.',
+}
 
 const FormSection = ({ children, state }: Props) => {
     const usePath = usePathname();
@@ -50,6 +49,7 @@ const FormSection = ({ children, state }: Props) => {
     const [isContentSet, setIsContentSet] = useState(false);
     const editorIdRef = useRef(`dext5-editor_noticeForm${uniqId()}`);
 
+    const [isEditorMissing, setIsEditorMissing] = useState<boolean>(false);
     const {
         handleSubmit,
         control,
@@ -151,8 +151,12 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const onSubmit = async (data: FormData) => {
-        const formData = new FormData();
         const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
+        if (editorValue === '<p>&nbsp;</p>') {
+            setIsEditorMissing(true);
+            return;
+        }
+        const formData = new FormData();
 
         const reqDTO = {
             boardId: boardId,
@@ -262,7 +266,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'title'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -281,7 +285,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'secretFlag'}
                     control={control}
-                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -301,7 +305,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'potShowFlag'}
                     control={control}
-                    rules={{ required: VALIDATION_MESSAGE.required }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -365,7 +369,7 @@ const FormSection = ({ children, state }: Props) => {
                 />
             </FormField>
 
-            <FormField label="내용">
+            <FormField label="내용" isRequired>
                 <Controller
                     render={({ field }) => (
                         <div className={'w-2/3'}>
@@ -382,6 +386,7 @@ const FormSection = ({ children, state }: Props) => {
                     name={'content'}
                     control={control}
                 />
+                {isEditorMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
 
             {isUpdate && (
