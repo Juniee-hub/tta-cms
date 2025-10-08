@@ -57,7 +57,6 @@ type FormData = {
 };
 
 const FormSection = ({ children, state }: Props) => {
-    // 조회
     const usePath = usePathname();
     const stdScheduleId = usePath?.split('/').slice(-1)[0];
 
@@ -65,7 +64,6 @@ const FormSection = ({ children, state }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
 
-    // React Hook Form Section
     const {
         control,
         reset,
@@ -98,6 +96,7 @@ const FormSection = ({ children, state }: Props) => {
             registerDate: '',
             updatedDate: '',
         },
+        mode: 'onChange',
     });
     // Data Fetch
     const { data: wgApiResponse, isLoading: isWgLoading } = useQuery({
