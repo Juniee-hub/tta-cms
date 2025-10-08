@@ -28,10 +28,13 @@ type FormData = {
     isUsed: string;
     patchNote: string;
     createdDate: string;
-    attachmentFiles: UploadFile[] | null;
+    attachmentFiles: UploadFile[];
     isFileChanged: string;
 };
-
+enum VALIDATION_MESSAGE {
+    REQUIRED = '필수값입니다.',
+    VERSION = '버전 형식이 올바르지 않습니다. (예: 19.0)',
+}
 const FormSection = ({ children, state }: Props) => {
     const usePath = usePathname();
     const simulatorSeq = usePath.split('/').pop();
@@ -46,6 +49,8 @@ const FormSection = ({ children, state }: Props) => {
     const [editorLoad, setEditorLoad] = useState(false);
     const [isContentSet, setIsContentSet] = useState(false);
     const editorIdRef = useRef(`dext5-editor_libraryForm${uniqId()}`);
+
+    const [isFileMissing, setIsFileMissing] = useState<boolean>(false);
 
     const { data: dropdownApiResponse, isLoading: isDropdownLoading } = useQuery({
         queryKey: ['simulator-category'],
@@ -87,6 +92,7 @@ const FormSection = ({ children, state }: Props) => {
             attachmentFiles: [],
             isFileChanged: 'N',
         },
+        mode: 'onChange',
     });
 
     useEffect(() => {
@@ -175,10 +181,13 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const onSubmit = async (data: FormData) => {
-        const formData = new FormData();
-
+        if (data.attachmentFiles.length === 0) {
+            setIsFileMissing(true);
+            return;
+        }
         const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
 
+        const formData = new FormData();
         const reqDTO = {
             simulatorSeq: data.simulatorSeq,
             categorySeq: data.categorySeq,
@@ -286,7 +295,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'name'}
                     control={control}
-                    rules={{ required: '필수 입력 항목입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -321,7 +330,7 @@ const FormSection = ({ children, state }: Props) => {
                             }}
                         />
                     )}
-                    rules={{ required: '필수 입력 항목입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                 />
                 {errors.categorySeq?.message && <span className="p-[10px] text-sm text-red-500">{errors.categorySeq.message}</span>}
             </FormField>
@@ -330,11 +339,11 @@ const FormSection = ({ children, state }: Props) => {
                     name={'version'}
                     control={control}
                     rules={{
-                        required: '필수 입력 항목입니다.',
+                        required: VALIDATION_MESSAGE.REQUIRED,
                         validate: (value) => {
                             const regex = /^\d{1,2}\.\d{1,2}$/;
                             if (!regex.test(value)) {
-                                return '버전 형식이 올바르지 않습니다. (예: 19.0)';
+                                return VALIDATION_MESSAGE.VERSION;
                             }
                             return true;
                         },
@@ -366,7 +375,7 @@ const FormSection = ({ children, state }: Props) => {
                     )}
                     name={'releasedAt'}
                     control={control}
-                    rules={{ required: '필수 입력 항목입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                 />
             </FormField>
 
@@ -374,7 +383,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'isUsed'}
                     control={control}
-                    rules={{ required: '필수 입력 항목입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -419,6 +428,7 @@ const FormSection = ({ children, state }: Props) => {
                         </Upload>
                     )}
                 />
+                {isFileMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
 
             {showPatchNote && (
