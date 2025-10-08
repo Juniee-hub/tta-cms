@@ -32,11 +32,16 @@ type FormData = {
     contentHtml: string;
     createdDate: string;
     updatedDate: string;
-    attachmentFiles: UploadFile[] | null;
-    imageFile: UploadFile[] | null;
+    attachmentFiles: UploadFile[];
+    imageFile: UploadFile[];
     isImageChanged: string;
     isFileChanged: string;
 };
+
+enum VALIDATION_MESSAGE {
+    REQUIRED = '필수값입니다.',
+}
+
 const FormSection = ({ children, state }: Props) => {
     const usePath = usePathname();
     const wnSeq = usePath.split('/').pop(); // wnSeq 는 id 또는 create
@@ -50,6 +55,11 @@ const FormSection = ({ children, state }: Props) => {
     const [editorLoad, setEditorLoad] = useState(false);
     const [isContentSet, setIsContentSet] = useState(false);
     const editorIdRef = useRef(`dext5-editor_whitePaperForm${uniqId()}`);
+
+    const [isImageMissing, setIsImageMissing] = useState<boolean>(false);
+    const [isFileMissing, setIsFileMissing] = useState<boolean>(false);
+    const [isLinkMissing, setIsLinkMissing] = useState<boolean>(false);
+    const [isEditorMissing, setIsEditorMissing] = useState<boolean>(false);
 
     const {
         handleSubmit,
@@ -170,11 +180,26 @@ const FormSection = ({ children, state }: Props) => {
     const isUpdate = state === 'update';
 
     const onSubmit = async (data: FormData) => {
-        const formData = new FormData();
-
-        // 1. DEXT5Editor의 값 수동으로 가져오기
+        if (data.imageFile.length === 0) {
+            setIsImageMissing(true);
+            return;
+        }
+        if (data.dataType === 'FILE' && data.attachmentFiles.length === 0) {
+            setIsFileMissing(true);
+            return;
+        }
+        if (data.dataType === 'LINK' && data.linkUrl === '') {
+            setIsLinkMissing(true);
+            return;
+        }
         const editorValue = (window as any).DEXT5?.getBodyValue(editorIdRef.current);
+        if (editorValue === '<p>&nbsp;</p>') {
+            // 에디터에 아무값도 입력하지 않은 경우
+            setIsEditorMissing(true);
+            return;
+        }
 
+        const formData = new FormData();
         const reqDTO = {
             wnSeq: data.wnSeq,
             wnType: 'W',
@@ -295,7 +320,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'title'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -307,13 +332,14 @@ const FormSection = ({ children, state }: Props) => {
                         />
                     )}
                 />
+                {errors.title?.message && <span className="p-[10px] text-sm text-red-500">{errors.title.message}</span>}
             </FormField>
 
             <FormField label="저자/출판사" isRequired>
                 <Controller
                     name={'publisher'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <Input
                             {...field}
@@ -325,6 +351,7 @@ const FormSection = ({ children, state }: Props) => {
                         />
                     )}
                 />
+                {errors.publisher?.message && <span className="p-[10px] text-sm text-red-500">{errors.publisher.message}</span>}
             </FormField>
 
             <FormField label="출판일">
@@ -348,7 +375,7 @@ const FormSection = ({ children, state }: Props) => {
                 <Controller
                     name={'isUsed'}
                     control={control}
-                    rules={{ required: '필수값 입니다.' }}
+                    rules={{ required: VALIDATION_MESSAGE.REQUIRED }}
                     render={({ field }) => (
                         <div className="flex gap-20 p-[10px]">
                             <Radio.Group
@@ -371,7 +398,19 @@ const FormSection = ({ children, state }: Props) => {
                     render={({ field }) => (
                         <div className="flex w-full flex-col gap-[10px] pl-[10px] *:flex *:items-center *:gap-[60px]">
                             <div>
-                                <CheckBox id="FILE" name={'dataType'} onChange={field.onChange} isSelected={field.value === 'FILE'} content="File" type="radio" width="w-[100px]" />
+                                <CheckBox
+                                    id="FILE"
+                                    name={'dataType'}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        setIsLinkMissing(false);
+                                        setIsFileMissing(false);
+                                    }}
+                                    isSelected={field.value === 'FILE'}
+                                    content="File"
+                                    type="radio"
+                                    width="w-[100px]"
+                                />
                                 <Controller
                                     name={'attachmentFiles'}
                                     control={control}
@@ -385,6 +424,7 @@ const FormSection = ({ children, state }: Props) => {
                                                 // 새로운 파일이 추가되었을 때만 'isFileChanged' 상태를 'Y'로 변경
                                                 if (fileList.length > 0) {
                                                     setValue('isFileChanged', 'Y');
+                                                    setIsFileMissing(false);
                                                 }
                                             }}
                                             fileList={field.value || []} // react-hook-form의 값으로 파일 목록을 설정
@@ -400,9 +440,22 @@ const FormSection = ({ children, state }: Props) => {
                                         </Upload>
                                     )}
                                 />
+                                {isFileMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
                             </div>
                             <div>
-                                <CheckBox id="LINK" name={'dataType'} onChange={field.onChange} isSelected={field.value === 'LINK'} content="Link" type="radio" width="w-[100px]" />
+                                <CheckBox
+                                    id="LINK"
+                                    name={'dataType'}
+                                    onChange={(value) => {
+                                        field.onChange(value);
+                                        setIsLinkMissing(false);
+                                        setIsFileMissing(false);
+                                    }}
+                                    isSelected={field.value === 'LINK'}
+                                    content="Link"
+                                    type="radio"
+                                    width="w-[100px]"
+                                />
                                 <Controller
                                     name={'linkUrl'}
                                     control={control}
@@ -413,11 +466,13 @@ const FormSection = ({ children, state }: Props) => {
                                             value={field.value}
                                             onChange={(e) => {
                                                 field.onChange(e.target.value);
+                                                setIsLinkMissing(false);
                                             }}
                                             disabled={getValues('dataType') !== 'LINK'}
                                         />
                                     )}
                                 />
+                                {isLinkMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
                             </div>
                         </div>
                     )}
@@ -437,12 +492,14 @@ const FormSection = ({ children, state }: Props) => {
                                     field.onChange(fileList);
                                     if (fileList.length > 0) {
                                         setValue('isImageChanged', 'Y');
+                                        setIsImageMissing(false);
                                     }
                                 }}
                                 fileList={field.value || []}
                                 onRemove={() => {
                                     field.onChange([]);
                                     setValue('isImageChanged', 'Y');
+                                    setIsImageMissing(true);
                                 }}
                             >
                                 <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className={'cursor-pointer'}>
@@ -452,6 +509,7 @@ const FormSection = ({ children, state }: Props) => {
                         )}
                     />
                 </div>
+                {isImageMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
 
             <FormField label="설명" isRequired>
@@ -471,6 +529,7 @@ const FormSection = ({ children, state }: Props) => {
                     name={'contentHtml'}
                     control={control}
                 />
+                {isEditorMissing && <span className="p-[10px] text-sm text-red-500">{VALIDATION_MESSAGE.REQUIRED}</span>}
             </FormField>
 
             {isUpdate && (
