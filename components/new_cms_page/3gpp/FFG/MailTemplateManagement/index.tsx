@@ -25,7 +25,11 @@ const MailTemplateManagement = () => {
     const pageSize = 10;
     const blockSize = 10;
 
-    const { data: rawData, isLoading } = useQuery({
+    const {
+        data: rawData,
+        isLoading,
+        isFetching,
+    } = useQuery({
         // ✅ 적용된 검색값과 페이지가 바뀔 때만 재요청
         queryKey: ['mail-template', currentPage],
         queryFn: async () => {
@@ -42,15 +46,25 @@ const MailTemplateManagement = () => {
     });
 
     const listData = useMemo(() => {
-        if (!rawData) return [];
-        return rawData?.templates?.map((item: any, index: number) => ({
-            ...item,
-            id: item.id,
-            linkText: { data: item.name, link: `${path}/detail/${item.id}` },
-            registerDay: dayjs(item.createdAt).format('YYYY-MM-DD'),
-            writer: item.authorId,
-        }));
-    }, [path, rawData]);
+        if (isFetching || !rawData) {
+            return [];
+        }
+        const totalCount = rawData?.totalCount || 0;
+
+        return rawData?.templates?.map((item: any, index: number) => {
+            const baseOffset = (currentPage - 1) * pageSize;
+            const rowNum = totalCount - baseOffset - index;
+
+            return {
+                // ...item,
+                // id: String(item.id).padStart(2, '0'),
+                id: rowNum,
+                linkText: { data: item.name, link: `${path}/detail/${item.id}` },
+                registerDay: dayjs(item.createdAt).format('YYYY-MM-DD'),
+                writer: item.authorId,
+            };
+        });
+    }, [currentPage, isFetching, path, rawData]);
 
     const handleRowSelect = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
