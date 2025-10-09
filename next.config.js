@@ -5,6 +5,9 @@ const advisorySystemUrl = new URL(process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL);
 const nextConfig = {
     reactStrictMode: true,
     swcMinify: true,
+    compiler: {
+        removeConsole: process.env.NODE_ENV === 'production',
+    },
     eslint: {
         ignoreDuringBuilds: true,
     },

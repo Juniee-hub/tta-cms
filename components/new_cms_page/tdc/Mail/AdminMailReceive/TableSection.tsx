@@ -1,11 +1,9 @@
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCellDetail from '@/components/new_cms/common/table/TableRowCellDetail';
 import Button from '@/components/ui/new-cms/Button';
-import { MEMBER } from '@/lib/data/ise/dropdown';
 import { useEffect, useState } from 'react';
 import { TapType } from '.';
 
@@ -98,7 +96,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                             if (column.key === 'checkbox') {
                                 return (
                                     <TableHeaderCell key={column.key} width={column.width}>
-                                        <CheckBox isSelected={isAllSelected} id={0} onChange={handleSelectAll} className="w-full" />
+                                        <CheckBox isSelected={isAllSelected} id={0} onChange={handleSelectAll} className="w-full" content={''} />
                                     </TableHeaderCell>
                                 );
                             }
@@ -118,25 +116,32 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                                     if (column.key === 'checkbox') {
                                         return (
                                             <TableRowCellDetail key={column.key} width={column.width}>
-                                                <CheckBox isSelected={selectedRows.includes(data.id.toString())} id={data.id} onChange={() => handleRowSelect(data.id.toString())} className="w-full" />
+                                                <CheckBox
+                                                    isSelected={selectedRows.includes(data.id.toString())}
+                                                    id={data.id}
+                                                    onChange={() => handleRowSelect(data.id.toString())}
+                                                    className="w-full"
+                                                    content={''}
+                                                />
                                             </TableRowCellDetail>
                                         );
                                     }
                                     if (column.key === 'type' && data.type !== '-') {
                                         return (
-                                            <TableRowCellDetail key={column.key} width={column.width}>
-                                                <Dropdown
-                                                    label={data.type}
-                                                    items={MEMBER.MEMBER_TYPE.slice(1)}
-                                                    currentValue={data.type}
-                                                    onChangeValue={(value) => {
-                                                        const newData = [...filteredData];
-                                                        newData[index].type = value;
-                                                        setFilteredData(newData);
-                                                    }}
-                                                    className="h-10 w-full !px-3"
-                                                />
-                                            </TableRowCellDetail>
+                                            <></>
+                                            // <TableRowCellDetail key={column.key} width={column.width}>
+                                            //     <Dropdown
+                                            //         label={data.type}
+                                            //         items={MEMBER.MEMBER_TYPE.slice(1)}
+                                            //         currentValue={data.type}
+                                            //         onChangeValue={(value) => {
+                                            //             const newData = [...filteredData];
+                                            //             newData[index].type = value;
+                                            //             setFilteredData(newData);
+                                            //         }}
+                                            //         className="h-10 w-full !px-3"
+                                            //     />
+                                            // </TableRowCellDetail>
                                         );
                                     }
                                     if (column.key === 'historyManagement') {
