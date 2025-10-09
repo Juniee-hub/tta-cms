@@ -106,7 +106,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                     ))}
                 </tbody>
             </table>
-            <ModalLayout isOpen={isModalOpen} onClose={() => handleCancel()} title={modalTitle} width={'w-750px'}>
+            <ModalLayout isOpen={isModalOpen} onClose={() => handleCancel()} title={modalTitle}>
                 <UploadHuge onClose={() => handleCancel()} />
             </ModalLayout>
         </section>
