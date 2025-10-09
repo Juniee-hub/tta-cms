@@ -67,10 +67,16 @@ type Row = {
     failureFileName?: string;
 };
 
-// 컴포넌트 내부 어딘가(예: columns 위)에 헬퍼 추가
+const BASE = process.env.NEXT_PUBLIC_3GPP_API_URL as string;
+const UPLOAD_URL = `${BASE}/documents/kipo/create`;
+const LIST_URL = `${BASE}/documents/kipo`;
+const EXTRACT_URL = `${BASE}/documents/kipo/extract`;
+
+const PAGE_SIZE_DEFAULT = 10;
+
 const getFilenameFromDisposition = (cd?: string) => {
     if (!cd) return undefined;
-    // content-disposition: attachment; filename="foo.zip"; filename*=UTF-8''foo.zip
+
     const utf8 = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd);
     if (utf8?.[1]) return decodeURIComponent(utf8[1]);
     const ascii = /filename\s*=\s*"([^"]+)"/i.exec(cd) || /filename\s*=\s*([^;]+)/i.exec(cd);
@@ -84,14 +90,13 @@ const downloadFailureZip = async (row: Row) => {
     }
 
     try {
-        const token = localStorage.getItem('token');
+        message.info('파일 다운로드 중입니다...');
 
-        const url = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/download?path=${encodeURIComponent(row.failureFileName)}`;
+        const url = `${BASE}/download?path=${encodeURIComponent(row.failureFileName)}`;
 
         const res = await axios.get(url, {
             responseType: 'blob',
             headers: {
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
                 Accept: 'application/zip,application/octet-stream',
             },
             // 필요 시 withCredentials: true,
@@ -133,13 +138,6 @@ const downloadFailureZip = async (row: Row) => {
         }
     }
 };
-
-const BASE = process.env.NEXT_PUBLIC_3GPP_API_URL as string;
-const UPLOAD_URL = `${BASE}/documents/kipo/create`;
-const LIST_URL = `${BASE}/documents/kipo`;
-const EXTRACT_URL = `${BASE}/documents/kipo/extract`;
-
-const PAGE_SIZE_DEFAULT = 10;
 
 const UploadHuge = ({ onClose }: Props) => {
     const [fileList, setFileList] = useState<UploadFile[]>([]);
