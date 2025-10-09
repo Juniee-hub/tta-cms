@@ -17,7 +17,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, isS
     const router = useRouter();
     const path = usePathname();
     const onDeleteSelected = () => {
-        //TODO: 삭제 이벤트 추가
+        //console.log(onDeleteSelected);
     };
     const onMoveRegister = () => {
         router.push(`${path}/detail`);
