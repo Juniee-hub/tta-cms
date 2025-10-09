@@ -1,49 +1,81 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useMemo } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { THREE_GPP } from '@/constants/routes';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import dayjs from 'dayjs';
+import LoadingDialog from '@/components/common/form/Loading';
+import { ceil } from 'lodash';
 
 export interface SearchType {
     searchValue: string;
 }
 
 const SendEmail = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        searchValue: '',
-    });
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
+    const path = usePathname();
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
+    const pageSize = 10;
+    const blockSize = 10;
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
-    };
+    // Data Fetching
+    const { data: mailApiResponse, isLoading } = useQuery({
+        queryKey: ['mails', currentPage],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_BPT_API_URL}/mail/send-history`;
+            const response = await axios.get(apiUrl, {
+                params: {
+                    page: currentPage - 1,
+                    limit: pageSize,
+                    siteCode: 1000000322,
+                },
+            });
+
+            return response.data;
+        },
+        select: (data) => data.result,
+    });
+
+    const mailList = useMemo(() => {
+        const totalCount = mailApiResponse?.totalCount || 0;
+        if (!mailApiResponse?.histories || mailApiResponse?.histories.length === 0) return [];
+
+        return mailApiResponse?.histories.map((item, index) => {
+            const baseOffset = (currentPage - 1) * pageSize;
+            const rowNum = totalCount - baseOffset - index;
+
+            return {
+                id: rowNum,
+                mailId: item.id,
+                sender: item.sessionSeq,
+                recipient: item.recipient,
+                subject: item.subject,
+                body: item.body,
+                result: item.result,
+                sendAt: dayjs(item.sendAt).format('YYYY-MM-DD HH:mm:ss'),
+                attachmentNames: item.attachmentNames,
+            };
+        });
+    }, [currentPage, mailApiResponse]);
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${THREE_GPP.FFG.SEND_EMAIL}?page=${pageNumber}`);
+        router.push(`${path}?page=${pageNumber}`);
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>TTA FFG</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onStartDateChange={setStartDate} onEndDateChange={setEndDate} onSubmit={onSubmit} />
-            <TableSection totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            {/*<SearchSection searchState={searchState} onSearchChange={handleSearchChange} onStartDateChange={setStartDate} onEndDateChange={setEndDate} onSubmit={onSubmit} />*/}
+            <TableSection totalCount={mailApiResponse?.totalCount} listData={mailList} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(mailApiResponse?.totalCount / pageSize)} />
         </>
     );
 };
