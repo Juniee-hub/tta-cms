@@ -10,6 +10,7 @@ import type { UploadFile } from 'antd/es/upload/interface';
 import { usePathname } from 'next/navigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import dayjs from 'dayjs';
 
 export type MailTemplateForm = {
     title: string;
@@ -28,6 +29,7 @@ type MailTemplate = {
     name: string;
     body: string;
     writer: string;
+    authorId: string;
     createdAt: string;
     attachmentsIdAndName: { id: number; url: string; filename: string }[];
 };
@@ -161,7 +163,7 @@ const TableSection = ({ bindSubmit, formRef }: Props) => {
             const formData = new FormData();
             formData.append('name', data.title);
             formData.append('body', (window as any).DEXT5?.getBodyValue(editorTemplateRef.current) || '');
-
+            formData.append('siteCode', '5');
             // Antd Upload 파일 처리: 새로 추가된 파일은 originFileObj를 사용
             (data.files || []).forEach((file) => {
                 if (file.originFileObj) {
@@ -245,13 +247,13 @@ const TableSection = ({ bindSubmit, formRef }: Props) => {
                         <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">작성자</p>
                     </div>
                     <div className="flex w-[580px] grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                        <p className="text-[15px] font-medium text-[#1e2124]">{rawData?.writer ?? '—'}</p>
+                        <p className="text-[15px] font-medium text-[#1e2124]">{rawData?.authorId ?? '—'}</p>
                     </div>
                     <div className="flex h-16 w-[210px] items-center border-solid border-[#cdd1d0] bg-[#f4f5f6] pl-6">
                         <p className="text-[15px] font-semibold leading-[10%] text-[#131416]">등록일</p>
                     </div>
                     <div className="flex w-[580px] grow items-center gap-2.5 border-solid border-[#cdd1d0] bg-white p-2.5">
-                        <p className="text-[15px] font-medium text-[#1e2124]">{rawData?.createdAt ?? '—'}</p>
+                        <p className="text-[15px] font-medium text-[#1e2124]">{dayjs(rawData?.createdAt).format('YYYY-MM-DD HH:mm:ss') ?? '—'}</p>
                     </div>
                 </div>
 
