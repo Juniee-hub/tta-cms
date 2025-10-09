@@ -25,15 +25,20 @@ const MailShipmentHistory = () => {
     const pageSize = 10;
     const blockSize = 10;
 
-    const { data: rawData, isLoading } = useQuery({
+    const {
+        data: rawData,
+        isLoading,
+        isFetching,
+    } = useQuery({
         // ✅ 적용된 검색값과 페이지가 바뀔 때만 재요청
-        queryKey: ['mail', 'template', currentPage],
+        queryKey: ['mail', 'history', currentPage],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_BPT_API_URL}/mail/send-history`;
             const params: Record<string, string | number> = {};
             // 서버가 페이지/사이즈를 받는다면 함께 넘기세요
             params.page = currentPage;
             params.limit = pageSize;
+            params.siteCode = 5;
 
             const { data } = await axios.get(apiUrl, { params });
             return data.result;
@@ -41,17 +46,27 @@ const MailShipmentHistory = () => {
     });
 
     const listData = useMemo(() => {
-        if (!rawData) return [];
-        return rawData?.histories?.map((item: any, index: number) => ({
-            ...item,
-            id: String(item.id).padStart(2, '0'),
-            title: item.subject,
-            // companyName: '한국정보통신기술협회',
-            email: item.recipient,
-            currentStatus: item.result === 'SUCCESS' ? '성공' : '오류',
-            shipmentDay: dayjs(item.sendAt).format('YYYY-MM-DD'),
-        }));
-    }, [rawData]);
+        if (isFetching || !rawData) {
+            return [];
+        }
+        const totalCount = rawData?.totalCount || 0;
+
+        return rawData?.histories?.map((item: any, index: number) => {
+            const baseOffset = (currentPage - 1) * pageSize;
+            const rowNum = totalCount - baseOffset - index;
+
+            return {
+                // ...item,
+                // id: String(item.id).padStart(2, '0'),
+                id: rowNum,
+                title: item.subject,
+                // companyName: '한국정보통신기술협회',
+                email: item.recipient,
+                currentStatus: item.result === 'SUCCESS' ? '성공' : '오류',
+                shipmentDay: dayjs(item.sendAt).format('YYYY-MM-DD'),
+            };
+        });
+    }, [currentPage, rawData, isFetching]);
 
     const handleRowSelect = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
