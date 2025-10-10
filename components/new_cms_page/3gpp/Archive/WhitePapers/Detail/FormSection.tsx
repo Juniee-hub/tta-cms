@@ -416,7 +416,8 @@ const FormSection = ({ children, state }: Props) => {
                                     control={control}
                                     render={({ field }) => (
                                         <Upload
-                                            multiple={true}
+                                            // multiple={true}
+                                            maxCount={1}
                                             beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
                                             onChange={({ fileList }) => {
                                                 const newFileList: UploadFile[] = fileList.filter((file) => file.originFileObj);
