@@ -273,10 +273,8 @@
         <server_domain url=""></server_domain>
         <to_save_path_url></to_save_path_url>
         <to_save_file_path_url></to_save_file_path_url>
-        <save_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/
-        </save_foldername_rule>
-        <save_file_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/
-        </save_file_foldername_rule>
+        <save_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/</save_foldername_rule>
+        <save_file_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/</save_file_foldername_rule>
         <save_filename_rule desc="Reserved Field"></save_filename_rule>
         <image_convert_format desc="jpg or empty"></image_convert_format>
         <image_convert_width>0</image_convert_width>
