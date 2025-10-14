@@ -489,8 +489,6 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         };
     }, []);
 
-    console.log('filteredMenuData', filteredMenuData);
-
     return (
         <div className={`${semidark ? 'dark' : ''} z-10000`}>
             <nav className="sidebar fixed bottom-0 top-0 z-50 w-[260px] bg-blue-900 shadow-lg transition-all duration-300 dark:bg-black">

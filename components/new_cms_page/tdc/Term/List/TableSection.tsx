@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
+import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
+import CheckBox from '@/components/new_cms/common/CheckBox';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
-import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
-import CheckBox from '@/components/new_cms/common/CheckBox';
-import TermInfoModalContent from './TermInfoModalContent';
 import { TDC } from '@/constants/routes';
+import { useState } from 'react';
+import TermInfoModalContent from './TermInfoModalContent';
 
 const mockData = [
     {
@@ -137,12 +137,13 @@ interface Props {
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
+    listData?: any;
 }
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows, listData = mockData }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]' },
-        { key: 'id', label: 'No', width: 'w-[60px]' },
+        { key: 'id', label: 'No', width: 'w-[100px]' },
         { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
         { key: 'koTitle', label: '국문 표제어', width: 'flex-[1_0_0]', className: 'text-[#0B50D0] underline cursor-pointer', onClick: () => setIsTermInfoModal(true) },
         { key: 'enTitle', label: '영문 표제어', width: 'flex-[1_0_0]' },
@@ -175,7 +176,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <div className="flex gap-3">
                     <Button leftIcon={<NewCmsIconDownload />} width="w-[148px]" fontWeight="bold">
@@ -209,7 +210,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
+                    {listData.map((data) => (
                         <TableRowCell
                             key={data.id}
                             data={data}
