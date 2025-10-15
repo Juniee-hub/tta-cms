@@ -38,6 +38,7 @@ export default function SideTableSection() {
                 <TableContainer
                     variant="titleTop"
                     className="mt-0"
+                    top={false}
                     theadClassName="border-none"
                     columns={columns.map((column) => {
                         return (

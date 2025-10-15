@@ -39,77 +39,90 @@ const WrittenManageSubmissions = () => {
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/iprProcessing/writtenManageSubmissions?page=${pageNumber}`);
     };
+    function onMoveDetail() {
+        router.push('/stc/iprProcessing/writtenManageSubmissions/detail');
+    }
 
     const mockData = [
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '한국전자기술연구원',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '㈜위니텍',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '한국전자기술연구원',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '전승주',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '세종대학교산학협력단',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '한국전자기술연구원',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '한국전자기술연구원',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '한국전자기술연구원',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '서울외국어대학원대학교 산학협력단',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
         {
             '관련 번호': '0000-0000',
-            linkText: { link: `/stc/iprProcessing/writtenManageSubmissions/detail`, data: '표준명' },
+            '관련 표준명': '표준명',
             지식재산권자: '한국전자기술연구원',
             '건 수': `00`,
             제출일: `YYYY-MM-DD`,
+            onClick: onMoveDetail,
         },
     ];
 

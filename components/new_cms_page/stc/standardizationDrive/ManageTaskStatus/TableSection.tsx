@@ -19,7 +19,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
         { key: 'taskNum', label: '과제번호', width: 'w-[160px]', className: `text-center` },
         { key: 'standardSort', label: '표준종류', width: 'w-[120px]', className: `text-center` },
         { key: 'taskClassification', label: '과제구분', width: 'w-[120px]', className: `text-center` },
-        { key: 'linkText', label: '국문과제명', width: 'w-full', className: `text-center` },
+        { key: '국문과제명', label: '국문과제명', width: 'w-full', className: `text-center` },
         { key: 'draftName', label: '국문초안명', width: 'w-full', className: `text-center` },
         { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'contact', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
@@ -91,7 +91,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                     </thead>
                     <tbody>
                         {mockData.map((data, idx) => {
-                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} />;
                         })}
                     </tbody>
                 </table>

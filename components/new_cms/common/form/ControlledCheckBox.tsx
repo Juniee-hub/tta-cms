@@ -39,7 +39,7 @@ const ControlledCheckBox = ({ label, checked, defaultChecked = false, onCheckedC
     };
 
     return (
-        <div className={cn('flex items-center gap-3', className)}>
+        <div className={cn('flex items-center gap-3', className, 'cursor-pointer')}>
             <button
                 type="button"
                 onClick={toggle}
@@ -58,10 +58,7 @@ const ControlledCheckBox = ({ label, checked, defaultChecked = false, onCheckedC
             </button>
 
             {label && (
-                <label
-                    onClick={labelToggle && !disabled ? toggle : undefined}
-                    className={cn('text-[15px] font-medium leading-[10%] text-[#1e2124]', disabled ? 'cursor-default' : labelToggle ? 'cursor-pointer' : 'cursor-default')}
-                >
+                <label onClick={labelToggle && !disabled ? toggle : undefined} className={cn('text-[15px] font-medium leading-[10%] text-[#1e2124]', 'cursor-pointer')}>
                     {label}
                 </label>
             )}

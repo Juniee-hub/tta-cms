@@ -19,7 +19,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'taskClassification', label: '과제구분', width: 'w-[100px]', className: `text-center` },
         { key: 'standardSort', label: '표준종류', width: 'w-[100px]', className: `text-center` },
         { key: 'taskNum', label: '과제번호', width: 'w-[130px]', className: `text-center` },
-        { key: 'linkText', label: '표준명', width: 'w-full', className: `text-center` },
+        { key: '표준명', label: '표준명', width: 'w-full', className: `text-center` },
         { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'status', label: '처리단계', width: 'w-[140px]', className: `text-center` },
         { key: 'dateRange', label: '의견수렴기간', width: 'w-[360px]', className: `text-center` },
@@ -98,6 +98,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
+                                onClick={data.onClick}
                             />
                         );
                     })}

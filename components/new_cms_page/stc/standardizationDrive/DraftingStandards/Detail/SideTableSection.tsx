@@ -48,7 +48,7 @@ export default function SideTableSection() {
                 title: { width: 'w-[158px] shrink-0 min-w-[158px]', title: `초안파일` },
                 content: (
                     <>
-                        <SingleFileInput height="h-[44px]" />
+                        <SingleFileInput height="min-h-[44px]" />
                     </>
                 ),
             },

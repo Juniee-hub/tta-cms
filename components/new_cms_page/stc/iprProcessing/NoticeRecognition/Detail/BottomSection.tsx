@@ -7,7 +7,7 @@ import { BottomContainer } from '@/components/new_cms/stc/container';
 export default function BottomSection() {
     const router = useRouter();
     const onClickListButton = () => {
-        router.push('/stc/iprProcessing/writtenCommitment');
+        router.push('/stc/iprProcessing/noticeRecognition');
     };
 
     const onClickSaveButton = () => {

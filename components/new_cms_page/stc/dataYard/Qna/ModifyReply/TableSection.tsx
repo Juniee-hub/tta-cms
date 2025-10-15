@@ -15,11 +15,11 @@ export default function TableSection() {
         },
         [
             {
-                title: { width: 'w-[210px]', title: `작성자 ID`, className: `font-semibold`, isRedSub: true },
+                title: { width: 'w-[210px]', title: `작성자 ID`, className: `font-semibold`, isRedSub: false },
                 content: <DataContent>작성자 ID</DataContent>,
             },
             {
-                title: { width: 'w-[210px]', title: `이메일`, className: `font-semibold`, isRedSub: true },
+                title: { width: 'w-[210px]', title: `이메일`, className: `font-semibold`, isRedSub: false },
                 content: <DataContent>이메일</DataContent>,
             },
         ],

@@ -53,7 +53,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '제정',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
             status: `보완요청`,
@@ -61,7 +61,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '개정',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
 
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -70,7 +70,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '폐지',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
 
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -79,7 +79,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '제정',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
 
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -88,7 +88,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '개정',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
 
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -97,7 +97,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '폐지',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
             status: `보완요청`,
@@ -105,7 +105,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '제정',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
 
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -114,7 +114,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '개정',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
 
             org: `관련 표준화위원회`,
             name: `홍길동`,
@@ -123,7 +123,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '폐지',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             name: `홍길동`,
             status: `보완요청`,
@@ -131,7 +131,7 @@ const DealingTaskAdoption = () => {
         {
             num: '00000000',
             sort: '제정',
-            linkText: { link: `/stc/standardizationDrive/dealingTaskAdoption/detail`, data: `제안표준명 00` },
+            제안표준명: `제안표준명 00`,
 
             org: `관련 표준화위원회`,
             name: `홍길동`,

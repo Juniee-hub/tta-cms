@@ -47,7 +47,7 @@ export default function GeneralMattersSection() {
         {
             title: {
                 width: 'w-[210px]',
-                title: `표준구현 제품/서비스명\n(회사명 및 서비스명을 구체\n적으로 기재)주소`,
+                title: `표준구현 제품/서비스명\n(회사명 및 서비스명을 구체\n적으로 기재)`,
             },
             content: <DataContent>해당 없음</DataContent>,
         },

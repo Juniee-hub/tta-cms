@@ -59,7 +59,12 @@ export default function SearchRelatedCommitteeModal({ onBack, onSave, onClose }:
 
     const Content = () => {
         return (
-            <div className="flex flex-col gap-[24px]">
+            <div className="flex flex-col gap-[15px]">
+                <div className="flex items-end justify-between self-stretch text-[15px]">
+                    <h3 className="font-medium text-[#6D7882]">
+                        총 <span className="font-bold text-[#0B50D0]">03</span>개
+                    </h3>
+                </div>
                 <table className="w-full table-fixed">
                     <thead className="h-12 border-t border-[#052561]">
                         <tr>

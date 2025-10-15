@@ -1,8 +1,7 @@
-import React, { SetStateAction, useState } from 'react';
+import React, { SetStateAction } from 'react';
 import { cn } from '@/lib/utils';
 import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
-import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;

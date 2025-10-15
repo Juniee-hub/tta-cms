@@ -1,9 +1,10 @@
 'use client';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import { DateRangePicker } from '@/components/new_cms/stc/input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
 export default function DetailTableSection() {
     //TODO: 담당위원회를 드롭으로 선택, 선택 시 해당하는 하위에 제안표준 리스트 표출
@@ -34,7 +35,13 @@ export default function DetailTableSection() {
         ],
         {
             title: { width: 'w-[210px]', title: `의견수렴 시작일/종료일`, className: `font-semibold` },
-            content: <DateRangePicker />,
+            content: (
+                <div className={cn('flex items-center justify-center gap-[10px]')}>
+                    <FormInputCalendar name="표준개정일-시작일" width="w-[265px]" />
+                    <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
+                    <FormInputCalendar name="표준개정일-종료일" width="w-[265px]" />
+                </div>
+            ),
             contentClassName: `items-start`,
         },
         [

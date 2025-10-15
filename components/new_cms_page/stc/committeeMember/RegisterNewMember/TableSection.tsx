@@ -11,6 +11,7 @@ import { SectionTitle } from '@/components/new_cms/stc/text';
 export default function TableSection() {
     const DROPDOWN_ITEMS = ['소속업체명'];
     const [name, setName] = useState('홍길동');
+    const [email, setEmail] = useState('email@email.com');
     const [orgName, setOrgName] = useState(``);
 
     function onChangeDropdownLabel(label: string, value: string): string {
@@ -37,7 +38,7 @@ export default function TableSection() {
         },
         {
             title: { width: 'w-[210px]', title: `E-mail`, className: `font-semibold`, isRedSub: true },
-            content: <Input name="E-mail" className="max-w-[560px]" value={name} onChange={(e) => setName(e.currentTarget.value)} />,
+            content: <Input name="E-mail" className="max-w-[560px]" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `소속업체명`, className: `font-semibold`, isRedSub: true },
@@ -118,19 +119,19 @@ export default function TableSection() {
     ];
     const optional_table_data = [
         {
-            title: { width: 'w-[210px]', title: `성명(영문)`, className: `font-semibold`, isRedSub: true },
+            title: { width: 'w-[210px]', title: `성명(영문)`, className: `font-semibold` },
             content: <Input name="성명(영문)" />,
         },
         {
-            title: { width: 'w-[210px]', title: `전화번호`, className: `font-semibold`, isRedSub: true },
+            title: { width: 'w-[210px]', title: `전화번호`, className: `font-semibold` },
             content: <Input name="전화번호" />,
         },
         {
-            title: { width: 'w-[210px]', title: `내선번호`, className: `font-semibold`, isRedSub: true },
+            title: { width: 'w-[210px]', title: `내선번호`, className: `font-semibold` },
             content: <Input name="내선번호" />,
         },
         {
-            title: { width: 'w-[210px]', title: `의장 사진 파일첨부`, className: `font-semibold`, isRedSub: true },
+            title: { width: 'w-[210px]', title: `의장 사진 파일첨부`, className: `font-semibold` },
             content: <SingleFileInput height="h-[44px]" />,
         },
     ];

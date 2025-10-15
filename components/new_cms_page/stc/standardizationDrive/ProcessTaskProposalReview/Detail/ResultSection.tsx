@@ -146,7 +146,7 @@ export default function ResultSection({ propel }: Props) {
     ];
     const onChangeTableData = () => {
         let arr: any[] = [...TABLE_DATA_DEFAULT];
-        if (propel === 'true') {
+        if (propel === '추진필요') {
             arr.push(...TABLE_DATA_ATTACH);
         } else {
             arr.push(TABLE_DATA_PROPEL, ...TABLE_DATA_ATTACH);

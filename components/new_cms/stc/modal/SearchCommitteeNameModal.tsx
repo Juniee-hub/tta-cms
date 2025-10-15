@@ -13,7 +13,7 @@ interface Props {
 export default function SearchCommitteeNameModal({ onClose, onSearch }: Props) {
     const table_title_data = [
         {
-            title: { width: 'w-[210px]', title: `검색항목`, className: `font-semibold items-start`, innerClassName: `items-start justify-start` },
+            title: { width: 'w-[210px]', title: `검색항목`, className: ` font-semibold items-start`, innerClassName: `items-start justify-start` },
             content: `검색어`,
             contentClassName: `font-semibold gap-[10px] bg-[#e6e8ea]`,
             className: `h-[48px]`,

@@ -15,16 +15,21 @@ interface Props {
 
 const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const router = useRouter();
+
+    const onMoveDetail = () => {
+        router.push('/stc/standardizationDrive/acceptanceAssignmentProposals/detail');
+    };
+
     const columns = [
-        { key: 'checkbox', label: '', width: 'w-[60px]' },
-        { key: 'id', label: 'No.', width: 'w-[100px]' },
-        { key: 'num', label: '제안번호', width: 'w-[200px]' },
-        { key: 'sort', label: '표준종류', width: 'w-[130px]' },
-        { key: 'linkText', label: '제안표준명', width: 'w-[400px]' },
-        { key: 'date', label: '제안일자', width: 'w-full', className: `text-center` },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+        { key: 'checkbox', label: '', width: 'w-[60px]', onClick: onMoveDetail },
+        { key: 'id', label: 'No.', width: 'w-[100px]', onClick: onMoveDetail },
+        { key: 'num', label: '제안번호', width: 'w-[200px]', onClick: onMoveDetail },
+        { key: 'sort', label: '표준종류', width: 'w-[130px]', onClick: onMoveDetail },
+        { key: 'linkText', label: '제안표준명', width: 'w-[400px]', onClick: onMoveDetail },
+        { key: 'date', label: '제안일자', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
     ];
 
     const onClickUploadAllButton = () => {
@@ -81,7 +86,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                 </div>
             </div>
             <table className="w-full table-fixed">
-                <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                <thead className="h-12 border-t border-[#052561] ">
                     <tr>
                         {columns.map((column) => {
                             if (column.key === 'checkbox') {

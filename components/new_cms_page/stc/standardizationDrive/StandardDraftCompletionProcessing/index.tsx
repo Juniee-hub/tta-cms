@@ -51,8 +51,7 @@ const StandardDraftCompletionProcessing = () => {
     const mockData = [
         {
             taskNum: '00000000',
-
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -60,7 +59,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -68,7 +67,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -76,7 +75,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -84,7 +83,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -92,7 +91,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -100,7 +99,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -108,7 +107,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -116,7 +115,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,
@@ -124,7 +123,7 @@ const StandardDraftCompletionProcessing = () => {
         {
             taskNum: '00000000',
 
-            linkText: { link: `/stc/standardizationDrive/standardDraftCompletionProcessing/detail`, data: `제안표준명 00` },
+            초안명: `제안표준명 00`,
             org: `관련 표준화위원회`,
             editor: `홍길동`,
             status: `초안작성중`,

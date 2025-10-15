@@ -90,7 +90,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                             {data[key].map((item, idx) => (
                                 <div
                                     key={idx + id + `committeeNames`}
-                                    className={cn('flex items-center  justify-center bg-white py-[12.5px]', idx < data[key].length - 1 && ` border-b-[1px] border-[#e6e8ea]`)}
+                                    className={cn('flex items-center  justify-start bg-white px-[20px] py-[12.5px]', idx < data[key].length - 1 && ` border-b-[1px] border-[#e6e8ea]`)}
                                 >
                                     {item}
                                 </div>
@@ -201,15 +201,21 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                             <div className="flex items-center justify-center gap-[6px]" onClick={(e) => e.stopPropagation()}>
                                 <label className="hidden"></label>
                                 <ControlledCheckBox checked={rowChecked} onCheckedChange={(next) => data[key].onClick(next)} />
-                                <p className="text-center text-[15px] font-normal leading-[10%] text-[#1e2124]">{data[key]?.idx}</p>
+                                <p
+                                    className="text-center text-[15px] font-normal leading-[10%] text-[#1e2124]"
+                                    onClick={() => {
+                                        data[key].onClick(!rowChecked);
+                                    }}
+                                >
+                                    {data[key]?.idx}
+                                </p>
                             </div>
                         );
                     } else {
                         return (
                             <div className="flex items-center justify-center gap-[6px]" onClick={(e) => e.stopPropagation()}>
                                 <label className="hidden"></label>
-                                <ControlledCheckBox />
-                                <p className="text-center text-[15px] font-normal leading-[10%] text-[#1e2124]">{data[key]?.idx}</p>
+                                <ControlledCheckBox label={data[key]?.idx as string} />
                             </div>
                         );
                     }
@@ -441,7 +447,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     if (data[key]?.link !== undefined) {
                         return (
                             <Link href={{ pathname: data[key]?.link as string, query: query }} className="group w-[auto]">
-                                <p className=" duration-1 text-[15px]  font-normal text-[#1e2124] transition-all group-hover:text-[#0b50d0]">{data[key]?.data}</p>
+                                <p className=" duration-1 text-[15px]  font-normal text-[#1e2124]">{data[key]?.data}</p>
                             </Link>
                         );
                     } else {
@@ -596,7 +602,8 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                         `${column.width} ${isCenter(column.width)} ${
                             isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : ''
                         } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`,
-                        className
+                        className,
+                        (column?.onClick !== undefined || onClick !== undefined) && 'cursor-pointer'
                     )}
                 >
                     {variantHandler(column.key)}

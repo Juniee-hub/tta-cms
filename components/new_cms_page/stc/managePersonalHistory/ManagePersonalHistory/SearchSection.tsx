@@ -5,6 +5,7 @@ import Button from '@/components/ui/new-cms/Button';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { ControlDateRangePicker } from '@/components/new_cms/stc/input';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -57,17 +58,17 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                             className="w-[300px]"
                         />
                     </div>
-                    <div className={cn(styles.flexRowGap20)}>
+                    <div className={cn(styles.flexRowGap10)}>
                         <Label text="위원회코드" className="font-bold" width="min-w-[65px]" />
                         <Dropdown
                             label={onChangeDropdownLabel('선택', searchState.orgCodeCate)}
                             items={['위원회 코드']}
                             currentValue={searchState.orgCodeCate}
                             onChangeValue={(value) => onSearchChange('orgCodeCate', value)}
-                            className="h-[44px] w-[180px]"
+                            className="h-[44px] min-w-[180px]"
                         />
-                        <Input name="위원회코드" value={searchState.orgCodeSearchValue} onChange={(e) => onSearchChange('orgCodeSearchValue', e.currentTarget.value)} className="w-[284px]" />
-                        <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={onClickSearchOrgCodeButton}>
+                        <Input name="위원회코드" className="min-w-[284px]" value={searchState.orgCodeSearchValue} onChange={(e) => onSearchChange('orgCodeSearchValue', e.currentTarget.value)} />
+                        <Button width="min-w-[86px] w-[86px]" fontWeight="bold" variant="navy" onClick={onClickSearchOrgCodeButton}>
                             검색
                         </Button>
                     </div>
@@ -145,13 +146,21 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                 <div className={cn(styles.flexRowGap20, styles.borderBottom, styles.pb)}>
                     <div className={cn(styles.flexRowGap20)}>
                         <Label text="활동기간" className="font-bold" width="min-w-[55px] whitespace-nowrap" />
-                        <ControlDateRangePicker
-                            startDate={searchState.activityPeriodStart}
-                            setStartDate={(value) => onSearchChange('activityPeriodStart', value)}
-                            endDate={searchState.activityPeriodEnd}
-                            setEndDate={(value) => onSearchChange('activityPeriodEnd', value)}
-                            datePickerClassName="w-[300px]"
-                        />
+                        <div className={cn('flex items-center justify-center gap-[10px]')}>
+                            <FormInputCalendar
+                                name="표준개정일-시작일"
+                                defaultValue={searchState.activityPeriodStart?.toString()}
+                                onChange={(value) => onSearchChange('activityPeriodStart', value)}
+                                width="w-[300px]"
+                            />
+                            <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
+                            <FormInputCalendar
+                                name="표준개정일-종료일"
+                                defaultValue={searchState.activityPeriodEnd?.toString()}
+                                onChange={(value) => onSearchChange('activityPeriodEnd', value)}
+                                width="w-[300px]"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>

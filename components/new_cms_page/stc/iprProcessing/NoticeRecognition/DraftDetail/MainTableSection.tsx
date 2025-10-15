@@ -62,28 +62,34 @@ export default function MainTableSection() {
             {
                 title: { width: 'w-[210px]', title: `국문과제명`, className: `font-semibold` },
                 content: <DataContent>지원 제한적 노트 네트워크 기반</DataContent>,
+                contentClassName: `px-2.5`,
             },
             {
                 title: { width: 'w-[210px]', title: `영문과제명`, className: `font-semibold` },
                 content: <DataContent>IPv6 over Constrained Note</DataContent>,
+                contentClassName: `px-2.5`,
             },
             {
                 title: { width: 'w-[210px]', title: `국문초안제목`, className: `font-semibold` },
                 content: <DataContent>지원 제한적 노트 네트워크 기반</DataContent>,
+                contentClassName: `px-2.5`,
             },
             {
                 title: { width: 'w-[210px]', title: `영문초안제목`, className: `font-semibold` },
                 content: <DataContent>IPv6 over Constrained Note</DataContent>,
+                contentClassName: `px-2.5`,
             },
 
             [
                 {
                     title: { width: 'w-[210px]', title: `처리단계`, className: `font-semibold` },
-                    content: <DataContent>단체표준안심의</DataContent>,
+                    content: <DataContent>표준공고</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
                 {
                     title: { width: 'w-[210px]', title: `처리일`, className: `font-semibold` },
                     content: <DataContent>YYYY-MM-DD</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
             ],
             [
@@ -141,39 +147,47 @@ export default function MainTableSection() {
                 {
                     title: { width: 'w-[210px]', title: `개인 단체 또는 개인 명칭`, className: `font-semibold` },
                     content: <DataContent>한국정보통신기술협회</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
                 {
                     title: { width: 'w-[210px]', title: `준용표준(주)`, className: `font-semibold` },
                     content: <DataContent>-</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
             ],
             [
                 {
                     title: { width: 'w-[210px]', title: `연락책임자`, className: `font-semibold` },
                     content: <DataContent>홍길동</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
                 {
                     title: { width: 'w-[210px]', title: `준용표준(부)`, className: `font-semibold` },
                     content: <DataContent>-</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
             ],
             [
                 {
                     title: { width: 'w-[210px]', title: `준용구분`, className: `font-semibold` },
                     content: <DataContent>국외표준준용</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
                 {
                     title: { width: 'w-[210px]', title: `국문/영문`, className: `font-semibold` },
                     content: <DataContent>국문</DataContent>,
+                    contentClassName: `px-2.5`,
                 },
             ],
             {
                 title: { width: 'w-[210px]', title: `준용표준의 종류`, className: `font-semibold` },
                 content: <DataContent>국제표준</DataContent>,
+                contentClassName: `px-2.5`,
             },
             {
                 title: { width: 'w-[210px]', title: `구분`, className: `font-semibold` },
                 content: <DataContent>기술규격</DataContent>,
+                contentClassName: `px-2.5`,
             },
         ];
 

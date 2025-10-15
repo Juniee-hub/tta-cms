@@ -10,7 +10,7 @@ const TableSection = ({ mockData }: Props) => {
         { key: 'id', label: 'No', width: 'w-[150px]', className: `text-center !px-[6px]  ` },
         { key: '회사명', label: '회사명', width: 'w-[100%]', className: `text-left !px-[20px]` },
         { key: 'positions', label: '직책', width: 'w-[100%]', className: `text-center !px-0 !py-0` },
-        { key: 'committeeNames', label: '위원회명', width: 'w-[100%]', className: `text-left !px-0 !py-0` },
+        { key: 'committeeNames', label: '위원회명', width: 'w-[100%]', className: `!text-left !px-0 !py-0`, innerClassName: `justify-start` },
     ];
     const TITLE = `회사별 참여위원회`;
 

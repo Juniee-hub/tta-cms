@@ -8,7 +8,7 @@ interface Props {
 
 const TableSection = ({ mockData, totalCount }: Props) => {
     const columns = [
-        { key: 'linkText', label: '회의번호', width: 'w-[150px]', className: `text-center` },
+        { key: '회의번호', label: '회의번호', width: 'w-[150px]', className: `text-center` },
         { key: '차수', label: '차수', width: 'w-[120px]', className: `text-center` },
         { key: '회의기간', label: '회의기간', width: 'w-[596px]', className: `text-center` },
         { key: '회의종류', label: '회의종류', width: 'w-[150px]', className: `text-center` },
@@ -29,7 +29,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                     );
                 })}
                 rows={mockData.map((data, idx) => {
-                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} />;
                 })}
             />
         </>

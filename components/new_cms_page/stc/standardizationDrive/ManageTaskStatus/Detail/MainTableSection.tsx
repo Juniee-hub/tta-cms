@@ -186,13 +186,11 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `TC코드` },
-                    content: <Input name="TC코드" value={tcCode} onChange={(e) => setTcCode(e.currentTarget.value)} />,
-                    contentClassName: `w-[502.8px]`,
+                    content: <Input name="TC코드" className="w-full" value={tcCode} onChange={(e) => setTcCode(e.currentTarget.value)} />,
                 },
                 {
-                    title: { width: 'w-[167px]', title: `PG코드` },
-                    content: <Input name="PG코드" value={pgCode} onChange={(e) => setPgCode(e.currentTarget.value)} />,
-                    contentClassName: `max-w-[167px] min-w-[167px]`,
+                    title: { width: 'w-[210px]', title: `PG코드` },
+                    content: <Input name="PG코드" className="w-full" value={pgCode} onChange={(e) => setPgCode(e.currentTarget.value)} />,
                 },
             ],
             {
@@ -662,12 +660,6 @@ export default function MainTableSection() {
                                     인증명
                                 </label>
                                 <Input name="민간임의인증-인증명" className="w-[162px]" />
-                            </div>
-                            <div className="flex items-center gap-[12px]">
-                                <label htmlFor="민간임의인증-관련범령(고시 등)" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
-                                    관련범령(고시 등)
-                                </label>
-                                <Input name="민간임의인증-관련범령(고시 등)" className="w-[162px]" />
                             </div>
                         </div>
                         <div className="flex items-center gap-5">

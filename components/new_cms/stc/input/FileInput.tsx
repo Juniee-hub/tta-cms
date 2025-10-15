@@ -161,7 +161,7 @@ export const SingleFileInput = ({ height }: Props) => {
             <div className="relative">
                 <button
                     type="button"
-                    className={`${height} flex h-[44px] items-center gap-5 rounded-[5px] border border-solid border-[#C4D8FC] bg-[#ecf2fe] px-6 text-center text-[15px]  font-bold text-[#0b50d0]`}
+                    className={`${height} flex h-[44px] items-center gap-5 whitespace-nowrap rounded-[5px] border border-solid border-[#C4D8FC] bg-[#ecf2fe] px-6 text-center text-[15px]  font-bold text-[#0b50d0]`}
                     onClick={() => inputRef.current?.click()}
                 >
                     파일선택
@@ -172,7 +172,7 @@ export const SingleFileInput = ({ height }: Props) => {
             {/* 선택된 파일 표시 + 제거 */}
             {file ? (
                 <div className="flex h-[100%]  items-center gap-2 rounded bg-[#f4f5f6] px-2 py-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="17" viewBox="0 0 20 21" fill="none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="17" viewBox="0 0 20 21" fill="none" className="flex-shrink-0">
                         <path
                             fillRule="evenodd"
                             clipRule="evenodd"
@@ -180,9 +180,11 @@ export const SingleFileInput = ({ height }: Props) => {
                             fill="#256EF4"
                         />
                     </svg>
-                    <p className="overflow-hiddentext-[14px] max-w-[150px] truncate whitespace-nowrap  text-[#1e2124]">{file.name}</p>
+                    {/* <p className="max-w-[150px] overflow-hidden truncate whitespace-nowrap text-[14px]  text-[#1e2124]">{file.name}</p> */}
+                    <p className="max-w-[150px] whitespace-pre-line break-all text-[14px] text-[#1e2124]">{file.name}</p>
+
                     <button onClick={onRemoveFile}>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 24 25" fill="none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 24 25" fill="none" className="flex-shrink-0">
                             <path d="M16 8.5L8 16.5M16 16.5L8 8.5" stroke="#222222" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>
                     </button>

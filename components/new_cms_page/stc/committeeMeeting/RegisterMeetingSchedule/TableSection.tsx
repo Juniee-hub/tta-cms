@@ -13,7 +13,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
     const router = useRouter();
     const columns = [
         { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
-        { key: 'linkText', label: '회의번호', width: 'w-[150px]', className: `text-center` },
+        { key: '회의번호', label: '회의번호', width: 'w-[150px]', className: `text-center` },
         { key: '회의차수', label: '회의차수', width: 'w-[150px]', className: `text-center` },
         { key: '회의기간', label: '회의기간', width: 'w-[560px]', className: `text-center` },
         { key: '회의구분', label: '회의구분', width: 'w-[150px]', className: `text-center` },
@@ -51,7 +51,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                     );
                 })}
                 rows={mockData.map((data, idx) => {
-                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} />;
                 })}
             />
         </>

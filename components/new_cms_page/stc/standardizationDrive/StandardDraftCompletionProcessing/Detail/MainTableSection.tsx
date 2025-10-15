@@ -202,7 +202,7 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `처리단계` },
-                    content: <DataContent>초안작성중</DataContent>,
+                    content: <DataContent>단체표준안심의</DataContent>,
                 },
                 {
                     title: { width: 'w-[210px]', title: `처리일` },
@@ -650,12 +650,6 @@ export default function MainTableSection() {
                                     인증명
                                 </label>
                                 <Input name="민간임의인증-인증명" className="w-[162px]" />
-                            </div>
-                            <div className="flex items-center gap-[12px]">
-                                <label htmlFor="민간임의인증-관련범령(고시 등)" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
-                                    관련범령(고시 등)
-                                </label>
-                                <Input name="민간임의인증-관련범령(고시 등)" className="w-[162px]" />
                             </div>
                         </div>
                         <div className="flex items-center gap-5">

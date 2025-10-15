@@ -36,6 +36,7 @@ export default function MainTableSection() {
                         </RowContainer>
                     </>
                 ),
+                contentClassName: `px-2.5`,
             },
             [
                 {

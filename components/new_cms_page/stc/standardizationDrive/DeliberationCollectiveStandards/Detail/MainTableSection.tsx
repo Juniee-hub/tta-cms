@@ -651,12 +651,6 @@ export default function MainTableSection() {
                                 </label>
                                 <Input name="민간임의인증-인증명" className="w-[162px]" />
                             </div>
-                            <div className="flex items-center gap-[12px]">
-                                <label htmlFor="민간임의인증-관련범령(고시 등)" className="flex w-[105px] items-center text-[15px] font-normal text-[#131416] ">
-                                    관련범령(고시 등)
-                                </label>
-                                <Input name="민간임의인증-관련범령(고시 등)" className="w-[162px]" />
-                            </div>
                         </div>
                         <div className="flex items-center gap-5">
                             <div className="w-[220px]">

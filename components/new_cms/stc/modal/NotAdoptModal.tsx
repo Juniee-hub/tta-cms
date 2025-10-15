@@ -1,6 +1,7 @@
 import React, { SetStateAction } from 'react';
 import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
+import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
@@ -13,7 +14,7 @@ export default function NotAdoptModal({ onClose }: Props) {
     };
 
     const Content = () => {
-        return <textarea className={styles.textarea}></textarea>;
+        return <Textarea className={styles.textarea} name="채택불가 사유"></Textarea>;
     };
 
     const onClickSaveButton = () => {

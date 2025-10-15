@@ -7,7 +7,7 @@ export default function BottomSection() {
     const router = useRouter();
 
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/dealingTaskAdoption');
+        router.push('/stc/standardizationDrive/standardsInformationCommunicationOrganizations');
     };
 
     const onClickSaveButton = () => {

@@ -1,7 +1,7 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 import Label from '@/components/new_cms/common/form/Label';
-import Checkbox from '@/components/new_cms/common/form/Checkbox';
+import Checkbox, { ControlCheckbox } from '@/components/new_cms/common/form/Checkbox';
 import { cn } from '@/lib/utils';
 import Button from '@/components/ui/new-cms/Button';
 import ControlDatePicker from '@/components/new_cms/stc/input/ControlDatePicker';
@@ -68,8 +68,8 @@ const SearchSection = ({ totalNum, searchState, onSearchChange, onSubmit, onRese
                     </div>
                     <span className={cn(styles.horizontalBar)}></span>
                     <div className="flex items-center gap-[12px]">
-                        <Label text="유지보수대상만 검색" width="w-auto" className="whitespace-nowrap font-bold" />
-                        <Checkbox isChecked={searchState.isOnlyMaintenance} setIsChecked={(value) => onSearchChange('isOnlyMaintenance', value)} />
+                        <Label text="유지보수대상만 검색" width="w-auto" className="whitespace-nowrap font-bold" onClick={() => onSearchChange('isOnlyMaintenance', !searchState.isOnlyMaintenance)} />
+                        <ControlCheckbox isChecked={searchState.isOnlyMaintenance} onChange={(value) => onSearchChange('isOnlyMaintenance', value)} />
                     </div>
                     <span className={cn(styles.horizontalBar)}></span>
                     <Label text="최종표준구분" width="w-auto" className="whitespace-nowrap font-bold" />

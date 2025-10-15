@@ -1,3 +1,4 @@
+import { useRouter } from 'next/navigation';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
@@ -13,15 +14,20 @@ interface Props {
 }
 
 const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+    const router = useRouter();
+    function onMoveDetail() {
+        router.push('/stc/standardizationDrive/dealingTaskAdoption/detail');
+    }
+
     const columns = [
-        { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
-        { key: 'num', label: '제안번호', width: 'w-full', className: `text-center` },
-        { key: 'sort', label: '과제구분', width: 'w-full', className: `text-center` },
-        { key: 'linkText', label: '제안표준명', width: 'w-full', className: `text-center` },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+        { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center`, onClick: onMoveDetail },
+        { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center`, onClick: onMoveDetail },
+        { key: 'num', label: '제안번호', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'sort', label: '과제구분', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: '제안표준명', label: '제안표준명', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
     ];
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장

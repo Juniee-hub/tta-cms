@@ -21,7 +21,7 @@ const TitleLeftTableTitleCell = ({ children, minHeight, width, title, isSub = fa
         return (
             <div className={cn(styles.ctn, minHeight, width, variantStyles[variant], className)}>
                 <div className={cn(innerClassName)}>
-                    <p className={cn(variantTextStyles[variant], isLineBreak ? 'whitespace-pre-line' : 'whitespace-nowrap', `font-semibold`)}>
+                    <p className={cn(variantTextStyles[variant], isLineBreak ? 'whitespace-pre-line' : 'whitespace-nowrap', 'font-semibold')}>
                         {isSub && <sub className={cn(variantTextStyles[variant], styles.sub)}>*</sub>}
                         {title}
                         {isRedSub && <sub className={cn(variantTextStyles[variant], styles.redSub)}>&nbsp;*</sub>}
@@ -33,7 +33,7 @@ const TitleLeftTableTitleCell = ({ children, minHeight, width, title, isSub = fa
     } else {
         return (
             <div className={cn(styles.ctn, minHeight, width, variantStyles[variant])}>
-                <p className={(cn(variantTextStyles[variant], isLineBreak ? 'whitespace-pre-line' : 'whitespace-nowrap'), className, `font-semibold`)}>
+                <p className={cn(variantTextStyles[variant], isLineBreak ? 'whitespace-pre-line' : 'whitespace-nowrap', className, 'font-semibold')}>
                     {isSub && <sub className={cn(variantTextStyles[variant], styles.sub)}>*</sub>}
                     {title}
                     {isRedSub && <sub className={cn(variantTextStyles[variant], styles.redSub)}>*</sub>}

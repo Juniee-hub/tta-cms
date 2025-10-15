@@ -197,17 +197,17 @@ export default function TableSection() {
         ],
         [
             {
-                title: { width: 'w-[210px]', title: `관리번호/SEQ` },
+                title: { width: 'min-w-[210px]', title: `관리번호/SEQ` },
                 content: (
-                    <>
-                        <Input name="관리번호" value={manageNum} onChange={(e) => setManageNum(e.currentTarget.value)} />
-                        <Input name="SEQ" value={seq} onChange={(e) => setSeq(e.currentTarget.value)} />
-                    </>
+                    <div className="flex gap-[10px]">
+                        <Input name="관리번호" className="w-[350px]" value={manageNum} onChange={(e) => setManageNum(e.currentTarget.value)} />
+                        <Input name="SEQ" className="w-[200px]" value={seq} onChange={(e) => setSeq(e.currentTarget.value)} />
+                    </div>
                 ),
             },
             {
                 title: { width: 'w-[210px]', title: `MAX 관리번호` },
-                content: <Input name="MAX 관리번호" value={manageMaxNum} onChange={(e) => setManageMaxNum(e.currentTarget.value)} />,
+                content: <DataContent>{manageMaxNum}</DataContent>,
             },
         ],
         [
@@ -465,7 +465,7 @@ export default function TableSection() {
             title: { width: 'min-w-[210px] w-[210px]', title: `표준이력` },
             content: (
                 <>
-                    <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+                    <section className="flex flex-col gap-[15px] self-stretch">
                         <table className="table-fixed">
                             <thead className="h-12 border-t border-[#052561]">
                                 <tr>

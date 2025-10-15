@@ -211,7 +211,7 @@ export default function TableSection() {
                 ),
             },
             {
-                title: { width: `w-[210px]`, title: `추제안초안의 종류\n(중복선택 가능)진경위` },
+                title: { width: `w-[210px]`, title: `제안초안의 종류\n(중복선택 가능)` },
                 content: <DataContent>제안초안01</DataContent>,
             },
             {

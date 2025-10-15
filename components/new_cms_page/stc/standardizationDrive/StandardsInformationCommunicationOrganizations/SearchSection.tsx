@@ -5,8 +5,7 @@ import Button from '@/components/ui/new-cms/Button';
 import { RadioInput } from '@/components/new_cms/stc/input';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
-
-import { ControlDateRangePicker } from '@/components/new_cms/stc/input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import AnimateHeight from 'react-animate-height';
@@ -108,7 +107,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <span className={cn(styles.verticalBar)}></span>
                     <div className={cn(styles.flexColGap20, 'w-[477px]')}>
                         <Label text="과제코드" className="font-bold" width="min-w-[90px]" />
-                        <Input name="과제코드" value={searchState.taskCode} onChange={(e) => onSearchChange('taskCode', e.currentTarget.value)} />
+                        <Input name="과제코드" value={searchState.taskCode} onChange={(e) => onSearchChange('taskCode', e.currentTarget.value)} className="min-w-[387px]" />
                     </div>
                 </div>
                 <div className={cn(styles.flexColGap20, styles.borderBottom, styles.pb)}>
@@ -124,7 +123,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                             items={['재정', '개정']}
                             currentValue={searchState.enactmentRevisionClassification}
                             onChangeValue={(value) => onSearchChange('enactmentRevisionClassification', value)}
-                            className="h-[44px] w-[387px]"
+                            className="h-[44px] min-w-[387px]"
                         />
                     </div>
                 </div>
@@ -136,13 +135,21 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <span className={cn(styles.verticalBar)}></span>{' '}
                     <div className={cn(styles.flexColGap20, 'w-[477px]')}>
                         <Label text="표준개정일" className="font-bold" width="min-w-[90px] whitespace-nowrap" />
-                        <ControlDateRangePicker
-                            startDate={searchState.standardDateRangeStart}
-                            setStartDate={(value) => onSearchChange('standardDateRangeStart', value)}
-                            endDate={searchState.standardDateRangeEnd}
-                            setEndDate={(value) => onSearchChange('standardDateRangeEnd', value)}
-                            datePickerClassName="w-[178.5px]"
-                        />
+                        <div className={cn('flex items-center justify-center gap-[10px]')}>
+                            <FormInputCalendar
+                                name="표준개정일-시작일"
+                                defaultValue={searchState.standardDateRangeStart?.toString()}
+                                onChange={(value) => onSearchChange('standardDateRangeStart', value)}
+                                width="w-[178.5px]"
+                            />
+                            <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
+                            <FormInputCalendar
+                                name="표준개정일-종료일"
+                                defaultValue={searchState.standardDateRangeEnd?.toString()}
+                                onChange={(value) => onSearchChange('standardDateRangeEnd', value)}
+                                width="w-[178.5px]"
+                            />
+                        </div>
                     </div>
                 </div>
                 <div className={cn(styles.flexColGap20, styles.borderBottom, styles.pb)}>
@@ -157,14 +164,14 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                         />
                     </div>
                     <span className={cn(styles.verticalBar)}></span>{' '}
-                    <div className={cn(styles.flexColGap20, 'w-[477px]')}>
+                    <div className={cn(styles.flexColGap20, 'w-[497px]')}>
                         <Label text="폐지구분" className="font-bold" width="min-w-[90px]" />
                         <Dropdown
                             label={onChangeDropdownLabel('선택', searchState.isAbolish)}
                             items={['폐지', '폐지아님']}
                             currentValue={searchState.isAbolish}
                             onChangeValue={(value) => onSearchChange('isAbolish', value)}
-                            className="h-[44px] w-[387px]"
+                            className="h-[44px] min-w-[387px]"
                         />
                     </div>
                     <span className={cn(styles.verticalBar)}></span>{' '}

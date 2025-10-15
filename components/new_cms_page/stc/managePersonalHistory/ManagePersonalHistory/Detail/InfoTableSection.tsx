@@ -10,6 +10,7 @@ import ManagePersonalHistoryModal from '@/components/new_cms/stc/modal/ManagePer
 
 export default function InfoTableSection() {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [name, setName] = useState(`홍길동                                                                                      (00000)`);
     const [businessParticipants, setBusinessParticipants] = useState('                                                                                          (         )');
     const [isIn, setIsIn] = useState('없음');
     const [notMemberCompany, setNotMemberCompany] = useState('데이콤(회사)');
@@ -39,7 +40,7 @@ export default function InfoTableSection() {
                     <div className="flex h-full flex-col justify-start gap-[10px]">
                         <RowContainer className="flex items-center gap-[12px]">
                             <Label text="(한글)" width="w-[47px]" />
-                            <Input name="성명-(한글)" />
+                            <Input name="성명-(한글)" value={name} onChange={(e) => setName(e.currentTarget.value)} />
                         </RowContainer>
                         <RowContainer className="flex items-center gap-[12px]">
                             <Label text="(영문)" width="w-[47px]" />

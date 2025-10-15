@@ -12,7 +12,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
     const columns = [
         { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
         { key: '관련 번호', label: '관련 번호', width: 'w-full', className: `text-center` },
-        { key: 'linkText', label: '관련 표준명', width: 'w-full', className: `text-center` },
+        { key: '관련 표준명', label: '관련 표준명', width: 'w-full', className: `text-center` },
         { key: '지식재산권자', label: '지식재산권자', width: 'w-full', className: `text-center` },
         { key: '건 수', label: '건 수', width: 'w-[100px]', className: `text-center` },
         { key: '제출일', label: '제출일', width: 'w-full', className: `text-center` },
@@ -49,7 +49,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                     );
                 })}
                 rows={mockData.map((data, idx) => {
-                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} />;
                 })}
             />
         </>

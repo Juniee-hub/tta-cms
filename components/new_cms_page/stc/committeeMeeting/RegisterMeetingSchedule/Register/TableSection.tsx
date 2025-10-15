@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Input from '@/components/ui/new-cms/Input';
-import Textarea from '@/components/new_cms/common/form/Textarea';
+import Textarea from '@/components/ui/new-cms/Textarea';
 import { SingleFileInput, DatePicker } from '@/components/new_cms/stc/input';
 
 export default function TableSection() {
@@ -119,7 +119,7 @@ export default function TableSection() {
         },
         {
             title: { width: `w-[210px]`, title: `회의내용` },
-            content: <Textarea className="h-[110px] max-w-[492px]" />,
+            content: <Textarea className="h-[110px] max-w-[492px]" name="회의내용" />,
         },
         {
             title: { width: `w-[210px]`, title: `파일첨부` },

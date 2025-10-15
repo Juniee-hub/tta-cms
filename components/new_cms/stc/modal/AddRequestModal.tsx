@@ -1,6 +1,7 @@
 import React, { SetStateAction } from 'react';
 import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
+import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
@@ -12,7 +13,7 @@ export default function AddRequestModal({ onClose }: Props) {
     };
 
     const Content = () => {
-        return <textarea className={styles.textarea}></textarea>;
+        return <Textarea name="보완요청 사유" className={styles.textarea}></Textarea>;
     };
 
     const onClickSaveButton = () => {

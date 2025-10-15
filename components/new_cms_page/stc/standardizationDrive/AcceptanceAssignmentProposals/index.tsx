@@ -54,7 +54,6 @@ const AcceptanceAssignmentProposals = () => {
             num: '표준',
             sort: '00000000',
             linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-
             date: `YYYY-MM-DD`,
             org: `관련 표준화위원회`,
             name: `홍길동`,

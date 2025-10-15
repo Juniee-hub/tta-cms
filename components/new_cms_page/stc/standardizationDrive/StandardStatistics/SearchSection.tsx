@@ -1,11 +1,11 @@
 'use client';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
-import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
 import Button from '@/components/ui/new-cms/Button';
 import Label from '@/components/new_cms/common/form/Label';
-import Checkbox from '@/components/new_cms/common/form/Checkbox';
+import Checkbox, { ControlCheckbox } from '@/components/new_cms/common/form/Checkbox';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { RadioInput, ControlDateRangePicker } from '@/components/new_cms/stc/input';
 import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import { InformationCommunicationSortModal } from '@/components/new_cms/stc/modal';
@@ -25,13 +25,21 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 title: { width: `w-[210px]`, title: `통계기간` },
                 contentClassName: 'w-[361px]',
                 content: (
-                    <ControlDateRangePicker
-                        startDate={searchState.hiddenStatisticDateRangeStart}
-                        setStartDate={(date) => onSearchChange('hiddenStatisticDateRangeStart', date)}
-                        endDate={searchState.hiddenStatisticDateRangeEnd}
-                        setEndDate={(date) => onSearchChange('hiddenStatisticDateRangeEnd', date)}
-                        datePickerClassName="w-[155.5px]"
-                    />
+                    <div className={cn('flex items-center justify-center gap-[10px]')}>
+                        <FormInputCalendar
+                            name="통계기간-시작일"
+                            defaultValue={searchState.hiddenStatisticDateRangeStart?.toString()}
+                            onChange={(value) => onSearchChange('hiddenStatisticDateRangeStart', value)}
+                            width="w-[155.5px]"
+                        />
+                        <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
+                        <FormInputCalendar
+                            name="통계기간-종료일"
+                            defaultValue={searchState.hiddenStatisticDateRangeEnd?.toString()}
+                            onChange={(value) => onSearchChange('hiddenStatisticDateRangeEnd', value)}
+                            width="w-[155.5px]"
+                        />
+                    </div>
                 ),
             },
             {
@@ -47,6 +55,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                                 { value: '외부', label: '외부' },
                                 { value: '전체', label: '전체' },
                             ]}
+                            optionClassName="w-[86px]"
                         />
                         <RadioInput
                             name="hiddenProposalDraftAllowOverlap"
@@ -56,6 +65,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                                 { value: '중복제외', label: '중복제외' },
                                 { value: '중복', label: '중복' },
                             ]}
+                            optionClassName="w-[86px]"
                         />
                     </>
                 ),
@@ -74,7 +84,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                                 { value: '정보통신국가표준', label: '정보통신국가표준' },
                             ]}
                         />
-                        <Button variant="navy" width="w-[120px]">
+                        <Button variant="navy" width="w-[120px]" fontWeight="bold">
                             통계데이터 생성
                         </Button>
                     </>
@@ -114,7 +124,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                                 { value: '통계구분(전체)', label: '전체' },
                             ]}
                         />
-                        <Button variant="navy" width="w-[120px]">
+                        <Button variant="navy" width="w-[120px]" fontWeight="bold">
                             통계데이터 생성
                         </Button>
                     </div>
@@ -142,8 +152,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 </p>
                 <div className={cn(styles.rightCtn)}>
                     <div className={cn(styles.checkBoxCtn)}>
-                        <Label text="통계기간만 :" />
-                        <Checkbox isChecked={false} setIsChecked={(value) => onSearchChange('hiddenOnlyStatisticRange', value)} />
+                        <Label text="통계기간만 :" onClick={() => onSearchChange('hiddenOnlyStatisticRange', !searchState.hiddenOnlyStatisticRange)} />
+                        <ControlCheckbox isChecked={searchState.hiddenOnlyStatisticRange as boolean} onChange={(value) => onSearchChange('hiddenOnlyStatisticRange', value)} />
                     </div>
                     <div className={cn(styles.checkBoxCtn)}>
                         <Label text="제/개정 :" />

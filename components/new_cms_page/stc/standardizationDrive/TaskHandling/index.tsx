@@ -53,7 +53,7 @@ const TaskHandling = () => {
         {
             standardSort: '표준',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -61,7 +61,7 @@ const TaskHandling = () => {
         {
             standardSort: '기술보고서',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -69,7 +69,7 @@ const TaskHandling = () => {
         {
             standardSort: '기술규격',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -77,7 +77,7 @@ const TaskHandling = () => {
         {
             standardSort: '표준',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -85,7 +85,7 @@ const TaskHandling = () => {
         {
             standardSort: '기술보고서',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -93,7 +93,7 @@ const TaskHandling = () => {
         {
             standardSort: '기술규격',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -101,7 +101,7 @@ const TaskHandling = () => {
         {
             standardSort: '표준',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -109,7 +109,7 @@ const TaskHandling = () => {
         {
             standardSort: '기술보고서',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -117,7 +117,7 @@ const TaskHandling = () => {
         {
             standardSort: '기술규격',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
@@ -125,7 +125,7 @@ const TaskHandling = () => {
         {
             standardSort: '표준',
             taskNum: '0000-0000',
-            linkText: { link: '/stc/standardizationDrive/taskHandling/detail', data: '제안표준명 00' },
+            표준명: '제안표준명 00',
             org: `관련 표준화위원회`,
             status: `의견수렴완료`,
             contact: `홍길동`,
