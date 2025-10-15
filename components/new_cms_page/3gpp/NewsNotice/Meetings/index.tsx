@@ -44,6 +44,24 @@ const Meetings = () => {
 
     const submittedCondition = useRef<Partial<SearchCondition>>({});
 
+    const { data: wgApiResponse, isLoading: isDropdownLoading } = useQuery({
+        queryKey: ['workingGroupApiResponse', 'searchSection'],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/filters`;
+            const response = await axios.get(apiUrl);
+
+            return response.data.data.techGroupList;
+        },
+    });
+
+    const trimmedWgDropdown = wgApiResponse?.map(
+        (wg) => ({
+            value: wg.groupSeq,
+            label: wg.relatedOrg,
+        })) || [];
+
+    const wgDropdown = [{ label: '전체', value: '' }, ...trimmedWgDropdown];
+
     const {
         data: scheduleApiResponse,
         isLoading,
@@ -108,15 +126,15 @@ const Meetings = () => {
         router.push(`${path}?page=${pageNumber}`);
     };
 
-    if (isLoading) return <LoadingDialog isLoading={true} />;
+    if (isLoading || isDropdownLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>News/Notice</Title>
-            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
+            <SearchSection onSubmit={onSubmit} {...submittedCondition.current} wgDropdown={wgDropdown}/>
             {isCalendarView ? (
                 <>
-                    <CalendarSection totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} />
+                    <CalendarSection totalCount={10} handleCalendarView={handleCalendarView} mockData={mockData} wgDropdown={wgDropdown} />
                     <BottomSection isCalendarView={true} />
                 </>
             ) : (

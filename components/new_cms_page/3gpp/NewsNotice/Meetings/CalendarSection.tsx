@@ -20,6 +20,7 @@ interface Props {
     totalCount: number;
     handleCalendarView: () => void;
     mockData: any[];
+    wgDropdown: {label: string, value: number | string}[];
 }
 
 const groupScheduleListByMonth = (scheduleList: any[]) => {
@@ -54,9 +55,8 @@ const getFullCalendarEvents = (groupedSchedules: { [key: string]: any[] }, curre
     return events;
 };
 
-const CalendarSection = ({ totalCount, handleCalendarView, mockData }: Props) => {
+const CalendarSection = ({ totalCount, handleCalendarView, mockData, wgDropdown }: Props) => {
     const path = usePathname();
-    //OLD
     const [view, setView] = useState('Monthly');
     const calendarRef = useRef<FullCalendar>(null);
     const router = useRouter();
@@ -84,7 +84,6 @@ const CalendarSection = ({ totalCount, handleCalendarView, mockData }: Props) =>
         const scheduleList = scheduleApiResponse?.data?.scheduleList || [];
         return groupScheduleListByMonth(scheduleList);
     }, [scheduleApiResponse]);
-    console.log(groupedSchedules);
     // 현재 월의 이벤트 추출
     const currentMonthEvents = useMemo(() => {
         return getFullCalendarEvents(groupedSchedules, currentDate);
