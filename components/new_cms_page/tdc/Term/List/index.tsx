@@ -65,6 +65,8 @@ const TermList = () => {
     const [isComparisonModal, setIsComparisonModal] = useState(false);
     const [isHistoryModal, setIsHistoryModal] = useState(false);
 
+    const [compareTermNumbers, setCompareTermNumbers] = useState<string[]>(['']);
+
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
@@ -178,10 +180,10 @@ const TermList = () => {
                 <ChevronDownIcon className={`${isDetailSearchOpen ? 'rotate-180' : ''} ml-2 size-5 text-black transition-transform duration-150`} />
             </Button>
             {isDetailSearchOpen && <DetailSearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />}
-            <ActionSection selectedRows={selectedRows} setIsComparisonModalOpen={setIsComparisonModal} setIsHistoryModalOpen={setIsHistoryModal} />
+            <ActionSection selectedRows={selectedRows} setIsComparisonModalOpen={setIsComparisonModal} setIsHistoryModalOpen={setIsHistoryModal} setCompareTermNumbers={setCompareTermNumbers} />
             <TableSection totalCount={data.pagination.totalCount} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} listData={listData} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={data.pagination.totalCount} />
-            <TermComparisonModalContent isOpen={isComparisonModal} onClose={() => setIsComparisonModal(false)} />
+            <TermComparisonModalContent isOpen={isComparisonModal} onClose={() => setIsComparisonModal(false)} compareTermNumber={compareTermNumbers} />
             <TermHistoryModalContent isOpen={isHistoryModal} onClose={() => setIsHistoryModal(false)} />
         </>
     );

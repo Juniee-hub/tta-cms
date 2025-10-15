@@ -1,32 +1,56 @@
+'use client';
+
+import LoadingDialog from '@/components/common/form/Loading';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
-import FilePicker from '@/components/new_cms/common/FilePicker';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
+import { useEffect, useMemo } from 'react';
 
 interface Props {
     isOpen: boolean;
     onClose: () => void;
+    compareTermNumber: string[];
 }
 
-// TODO: 실제 사용하는 데이터 연결 필요
-const mockData = {
-    termNumber: '253320-1',
-    state: '제안',
-    lemmaChoice: '국문',
-    koTitle: '기계 판독 가능 문서',
-    enTitle: 'machine-readable document',
-    hanCharacterTitle: '機械判腹可能文書',
-    abbreviation: '',
-    synonym: '기계 판독형 문서, 머신리더블 문서',
-    mainCategory: '용어사전',
-    subCategory: '컴퓨터',
-    content:
-        '기계 판독 가능한 구조화된 문서나 문서 형식의 파일 \n\n 기계 판독 가능 문서는 업무 처리가 가능한 구즈와 국제 표준(130 16489)에 따른 신뢰성, 인성, 무결성, 유용성의 특성을 갖고 있다. 따라 서 문서의 내용을 설명(태그 지정)할 수 있고, 각 요소의 의미와 관계가 지정되어 추론이 가능할 뿐 아니라 이해가 용이하다. \n\n 기계판 가능 문서는 주로 W3C의 확장성 마크업 언어(XML: extonalbio Markup Language), 확장성 마크업 스키마 정의 언어(XSD: XML Schema Definition language), 제이슨(JSON: JavaScript Object Notation) 등의 형식을 사용하여 작성한다. 일반적으로 가장 많이 활용되는 PDF(Portable Document Format) 문서의 경우, XML로 만든 문서는 PDF 문서로 변환할 수 있으나, 대부분의 PDF 규격의 문서는 XML 문서 번 환할 수 없어 기계 판 가능 문서로 활용할 수 없다. 그러나 PDF/A-3 규격의 문서는 변환이 가능하여 기계 만족 가능 문서라 할 수 있다. 수기로 작성한 문서도 광 문자 인식(OCR: Optical Character Recognition)으로 컴퓨터가 읽을 수 있는 텍스트로 변환할 수 있다. 그러나 구조화된 데이터 나서 특성을 포함하는 경우와 그렇지 않은 경우에 따라 기계 판 가능 문서일 수도 그렇지 않을 수도 있다.',
-    image: '',
-    file: '',
-    remarks: '',
-    relatedTerms: '',
-    date: '2024-05-30',
-    committee: 'TTA 용어위원 홍길동 / N·A',
-    registrationDate: '2024-07-03 13:10.0',
+type ApiResult = {
+    wordSeq: string;
+    wordStatusCd?: number;
+    wordStatusCdNm?: string;
+    korSubject?: string | null;
+    engSubject?: string | null;
+    chnSubject?: string | null;
+    shtSubject?: string | null;
+    chSubject?: 'K' | 'E' | 'C' | string;
+    divBigCd?: number;
+    divSmlCd?: number;
+    contents?: string | null;
+    remark?: string | null;
+    setDate?: string | null;
+    memberCd?: number;
+    memberNm?: string | null;
+    sameWord?: string | null;
+    readCnt?: number;
+    isFinish?: 'Y' | 'N';
+    fnlKorSubject?: string | null;
+    fnlEngSubject?: string | null;
+    inputOrd?: number;
+    upWordSeq?: string;
+    isDel?: 'Y' | 'N';
+    regDate?: string | null;
+    regNm?: string | null;
+    item1?: string | null;
+    item2?: string | null;
+    item3?: string | null;
+    item4?: string | null;
+    item5?: string | null;
+    divBigCdNm?: string | null;
+    divSmlCdNm?: string | null;
+    memberCdNm?: string | null;
+    isComplete?: boolean;
+    relatedWords?: Array<any>;
+    attachFiles?: Array<{ fileName?: string; url?: string; fileSize?: number }>;
+    reviews?: Array<any>;
 };
 
 const keyMappingData = {
@@ -48,35 +72,194 @@ const keyMappingData = {
     date: '날짜',
     committee: '위원',
     registrationDate: '등록일',
+} as const;
+
+type DisplayModel = {
+    [K in keyof typeof keyMappingData]: string | number | null | undefined | Array<{ fileName?: string; url?: string; fileSize?: number }>;
 };
 
-const TermComparisonModalContent = ({ isOpen, onClose }: Props) => {
+const lemmaMap: Record<string, string> = { K: '국문', E: '영문', C: '한문' };
+
+function toDisplay(r?: ApiResult | null): DisplayModel {
+    const lemma = r?.chSubject ? lemmaMap[r.chSubject] ?? r.chSubject : '';
+    const ko = r?.fnlKorSubject ?? r?.korSubject ?? '';
+    const en = r?.fnlEngSubject ?? r?.engSubject ?? '';
+    const han = r?.chnSubject ?? '';
+    const abbr = r?.shtSubject ?? '';
+    const synonym = r?.sameWord ?? '';
+    const big = r?.divBigCdNm ?? '';
+    const sml = r?.divSmlCdNm ?? '';
+    const state = r?.wordStatusCdNm ?? (r?.wordStatusCd != null ? String(r.wordStatusCd) : '');
+    const related =
+        Array.isArray(r?.relatedWords) && r!.relatedWords!.length > 0
+            ? r!
+                  .relatedWords!.map((w: any) => {
+                      const nm = w?.fnlKorSubject ?? w?.korSubject ?? w?.name ?? '';
+                      const seq = w?.wordSeq ?? '';
+                      return nm ? (seq ? `${nm}(${seq})` : nm) : '';
+                  })
+                  .filter(Boolean)
+                  .join(', ')
+            : '';
+    const files = Array.isArray(r?.attachFiles) ? r!.attachFiles! : [];
+    const regDt = r?.regDate ? dayjs(r.regDate).format('YYYY-MM-DD HH:mm') : '';
+
+    return {
+        termNumber: r?.wordSeq ?? '',
+        state,
+        lemmaChoice: lemma,
+        koTitle: ko,
+        enTitle: en,
+        hanCharacterTitle: han,
+        abbreviation: abbr,
+        synonym,
+        mainCategory: big,
+        subCategory: sml,
+        content: r?.contents ?? '',
+        image: '', // 서버 이미지가 contents에 <img>로 포함되는 형태라 별도 키는 공란 처리
+        file: files,
+        remarks: r?.remark ?? '',
+        relatedTerms: related,
+        date: r?.setDate ?? '',
+        committee: `${r?.memberNm ?? ''}${r?.memberCdNm ? ` / ${r.memberCdNm}` : ''}`,
+        registrationDate: regDt,
+    };
+}
+
+function isDifferent(a: any, b: any): boolean {
+    if (Array.isArray(a) || Array.isArray(b)) {
+        try {
+            return JSON.stringify(a ?? null) !== JSON.stringify(b ?? null);
+        } catch {
+            return true;
+        }
+    }
+    return String(a ?? '') !== String(b ?? '');
+}
+
+const TermComparisonModalContent = ({ isOpen, onClose, compareTermNumber }: Props) => {
+    // ESC 닫기
+    useEffect(() => {
+        const handler = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', handler);
+        return () => document.removeEventListener('keydown', handler);
+    }, [onClose]);
+
+    const enabled = compareTermNumber.length === 2;
+
+    const { data: firstData, isLoading: firstLoading } = useQuery({
+        queryKey: ['termInfo', compareTermNumber[0]],
+        queryFn: async () => {
+            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_TDC_API_URL}/termList/koreanHeadword/details`, { params: { wordSeq: compareTermNumber[0] } });
+            return data.result as ApiResult;
+        },
+        enabled,
+    });
+
+    const { data: secondData, isLoading: secondLoading } = useQuery({
+        queryKey: ['termInfo', compareTermNumber[1]],
+        queryFn: async () => {
+            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_TDC_API_URL}/termList/koreanHeadword/details`, { params: { wordSeq: compareTermNumber[1] } });
+            return data.result as ApiResult;
+        },
+        enabled,
+    });
+
+    const firstModel = useMemo(() => toDisplay(firstData), [firstData]);
+    const secondModel = useMemo(() => toDisplay(secondData), [secondData]);
+
+    if (!enabled) return null;
+    if (firstLoading || secondLoading) return <LoadingDialog isLoading />;
+
     return (
         <ModalLayout title="용어 비교" isOpen={isOpen} onClose={onClose}>
             <div className="text-[15px]">
-                <div className=" mt-4 border-t border-[#052561]" />
+                <div className="mt-4 border-t border-[#052561]" />
                 <section className="flex max-h-[calc(100vh-200px)] w-[1580px] flex-wrap overflow-y-auto">
-                    {Object.entries(mockData).map(([key, value]) => {
+                    {(Object.keys(keyMappingData) as Array<keyof typeof keyMappingData>).map((key) => {
+                        // 파일(첨부) 특별 처리
                         if (key === 'file') {
+                            const a = (firstModel.file as DisplayModel['file']) || [];
+                            const b = (secondModel.file as DisplayModel['file']) || [];
+                            const diffA = isDifferent(a, b);
+                            const diffB = diffA; // 양쪽 다 하이라이트
+
                             return (
                                 <div className="flex w-[1580px] border-b border-[#CDD1D0] *:whitespace-pre-line *:px-6 *:py-[10px]" key={key}>
-                                    <h3 className="w-[180px] place-content-center bg-[#ECF2FE] font-semibold text-[#052561]">{keyMappingData[key as keyof typeof keyMappingData]}</h3>
-                                    <div className="flex-[1_1_0]">
-                                        <FilePicker name="file" isDisabled isDownload isDownloadOnly />
+                                    <h3 className="w-[180px] place-content-center bg-[#ECF2FE] font-semibold text-[#052561]">{keyMappingData[key]}</h3>
+
+                                    <div className={`flex-[1_1_0] space-y-1 ${diffA ? 'bg-yellow-50' : ''}`}>
+                                        {Array.isArray(a) && a.length > 0 ? (
+                                            a.map((f, i) => (
+                                                <div key={`${f.url ?? f.fileName}-${i}`} className="truncate">
+                                                    {f.url ? (
+                                                        <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline">
+                                                            {f.fileName ?? f.url}
+                                                        </a>
+                                                    ) : (
+                                                        <span>{f.fileName ?? '-'}</span>
+                                                    )}
+                                                    {typeof f.fileSize === 'number' && <span className="ml-2 text-sm text-gray-500">({Math.round(f.fileSize / 1024)} KB)</span>}
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <span className="text-gray-400">-</span>
+                                        )}
                                     </div>
-                                    <div className="flex-[1_1_0]">
-                                        <FilePicker name="file" isDisabled isDownload isDownloadOnly />
+
+                                    <div className={`flex-[1_1_0] space-y-1 ${diffB ? 'bg-yellow-50' : ''}`}>
+                                        {Array.isArray(b) && b.length > 0 ? (
+                                            b.map((f, i) => (
+                                                <div key={`${f.url ?? f.fileName}-${i}`} className="truncate">
+                                                    {f.url ? (
+                                                        <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline">
+                                                            {f.fileName ?? f.url}
+                                                        </a>
+                                                    ) : (
+                                                        <span>{f.fileName ?? '-'}</span>
+                                                    )}
+                                                    {typeof f.fileSize === 'number' && <span className="ml-2 text-sm text-gray-500">({Math.round(f.fileSize / 1024)} KB)</span>}
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <span className="text-gray-400">-</span>
+                                        )}
                                     </div>
                                 </div>
                             );
                         }
+
+                        // 내용(HTML) 특별 처리
+                        if (key === 'content') {
+                            const a = String(firstModel.content ?? '');
+                            const b = String(secondModel.content ?? '');
+                            const diffA = isDifferent(a, b);
+                            const diffB = diffA;
+
+                            return (
+                                <div className="flex w-[1580px] border-b border-[#CDD1D0] *:px-6 *:py-[10px]" key={key}>
+                                    <h3 className="w-[180px] place-content-center bg-[#ECF2FE] font-semibold text-[#052561]">{keyMappingData[key]}</h3>
+                                    <div className={`prose max-w-none flex-[1_1_0] ${diffA ? 'bg-yellow-50' : ''}`} dangerouslySetInnerHTML={{ __html: a }} />
+                                    <div className={`prose max-w-none flex-[1_1_0] ${diffB ? 'bg-yellow-50' : ''}`} dangerouslySetInnerHTML={{ __html: b }} />
+                                </div>
+                            );
+                        }
+
+                        // 기본 문자열 비교
+                        const a = firstModel[key] as string | number | null | undefined;
+                        const b = secondModel[key] as string | number | null | undefined;
+                        const diffA = isDifferent(a, b);
+                        const diffB = diffA;
+
                         return (
                             <div className="flex w-[1580px] border-b border-[#CDD1D0] *:whitespace-pre-line *:px-6 *:py-[10px]" key={key}>
-                                <h3 className="w-[180px] place-content-center bg-[#ECF2FE]  font-semibold text-[#052561]">{keyMappingData[key as keyof typeof keyMappingData]}</h3>
+                                <h3 className="w-[180px] place-content-center bg-[#ECF2FE] font-semibold text-[#052561]">{keyMappingData[key]}</h3>
                                 {/* 비교 대상 첫번째 용어 */}
-                                <p className={`flex-[1_1_0] text-ellipsis font-medium`}>{String(value)}</p>
+                                <p className={`flex-[1_1_0] text-ellipsis font-medium ${diffA ? 'bg-yellow-50' : ''}`}>{String(a ?? '') || <span className="text-gray-400">-</span>}</p>
                                 {/* 비교 대상 두번째 용어 */}
-                                <p className={`flex-[1_1_0] text-ellipsis font-medium`}>{String(value)}</p>
+                                <p className={`flex-[1_1_0] text-ellipsis font-medium ${diffB ? 'bg-yellow-50' : ''}`}>{String(b ?? '') || <span className="text-gray-400">-</span>}</p>
                             </div>
                         );
                     })}

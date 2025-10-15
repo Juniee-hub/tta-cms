@@ -122,8 +122,8 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                             key={row.id} // id 유지
                             data={row}
                             columns={columns}
-                            isSelected={selectedRows.includes(String(row.id))}
-                            onSelect={(id: string | number) => handleRowSelect(String(id))}
+                            isSelected={selectedRows.includes(String(row.wordSeq))}
+                            onSelect={(id: string | number) => handleRowSelect(String(row.wordSeq))}
                             redirectUrl={`${path}/${row.id}`} // 라우팅도 id 유지
                             onClick={(_, key) => {
                                 // ✅ 셀 단위 클릭 이벤트를 key로 구분

@@ -5,9 +5,10 @@ interface Props {
     selectedRows: string[];
     setIsComparisonModalOpen?: (isOpen: boolean) => void;
     setIsHistoryModalOpen?: (isOpen: boolean) => void;
+    setCompareTermNumbers: (setCompareTermNumbers: string[]) => void;
 }
 
-const ActionSection = ({ selectedRows, setIsComparisonModalOpen, setIsHistoryModalOpen }: Props) => {
+const ActionSection = ({ selectedRows, setIsComparisonModalOpen, setIsHistoryModalOpen, setCompareTermNumbers }: Props) => {
     const onConfirm = (message: string) => {
         const confirm = window.confirm(message);
 
@@ -26,6 +27,7 @@ const ActionSection = ({ selectedRows, setIsComparisonModalOpen, setIsHistoryMod
             onClick: () => {
                 if (selectedRows.length === 2) {
                     setIsComparisonModalOpen?.(true);
+                    setCompareTermNumbers(selectedRows);
                 }
                 return;
             },
