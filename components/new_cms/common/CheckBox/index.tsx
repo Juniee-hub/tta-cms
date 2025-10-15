@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 interface Props {
     isSelected?: boolean;
     onChange: (id: string | number) => void;
@@ -12,7 +14,7 @@ interface Props {
 
 const CheckBox = ({ isSelected, onChange, id, content, type = 'checkbox', width, className, name }: Props) => {
     return (
-        <label className={`${width} flex w-full cursor-pointer items-center gap-3 ${className}`}>
+        <label className={ cn('flex w-full cursor-pointer items-center gap-3', width, className)}>
             <input
                 name={name}
                 type={type}
