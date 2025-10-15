@@ -40,7 +40,7 @@ const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
             return;
         }
         // TODO: 추후 redirect 제거 후 submit 처리는 상위 컴포넌트에서 처리
-        onRedirect();
+        // onRedirect();
     };
 
     const eventAction = (message: string) => {
@@ -51,7 +51,7 @@ const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
         }
 
         // TODO: 삭제 등 submit 이 아닌 이벤트 처리 ( api 연동 )
-        onRedirect();
+        // onRedirect();
     };
 
     const UpdateActionButton = () => {

@@ -1,3 +1,5 @@
+'use client';
+
 import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
@@ -6,146 +8,51 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { TDC } from '@/constants/routes';
-import { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
 import TermInfoModalContent from './TermInfoModalContent';
 
-const mockData = [
-    {
-        id: '00',
-        state: '제안',
-        koTitle: '생성형 AI',
-        enTitle: '-',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '자동발굴',
-    },
-    {
-        id: '01',
-        state: '심의채택',
-        koTitle: '사용중인 개별 디바이스',
-        enTitle: '-',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '자동발굴',
-    },
-    {
-        id: '02',
-        state: '제안',
-        koTitle: '크리덴셜',
-        enTitle: 'Credential',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '정보보호/개인정보보호',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '위원회',
-    },
-    {
-        id: '03',
-        state: '심의채택',
-        koTitle: '폐쇄 루프',
-        enTitle: 'Closed Loop',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '통신/전파지원',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '최수한/단국대',
-    },
-    {
-        id: '04',
-        state: '제안',
-        koTitle: '개방 루프',
-        enTitle: 'Open Loop',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '통신/전파지원',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '최수한/단국대',
-    },
-    {
-        id: '05',
-        state: '심의채택',
-        koTitle: '채널 품질 지표',
-        enTitle: 'Channel Quality Indicator',
-        abbreviation: 'CQI',
-        mainCategory: '제안용어',
-        subCategory: '통신/전파지원',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '최수한/단국대',
-    },
-    {
-        id: '06',
-        state: '제안',
-        koTitle: '프리코딩',
-        enTitle: 'Precoding',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '통신/전파지원',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '최수한/단국대',
-    },
-    {
-        id: '07',
-        state: '심의채택',
-        koTitle: '개발 루프 MMO',
-        enTitle: 'Open-loop Multiple Input \n Multiple Output',
-        abbreviation: 'Open-loop MIMO',
-        mainCategory: '제안용어',
-        subCategory: '통신/전파지원',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '최수한/단국대',
-    },
-    {
-        id: '08',
-        state: '심의채택',
-        koTitle: '생성형 AI',
-        enTitle: '-',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '이동통신/IMT',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '',
-    },
-    {
-        id: '09',
-        state: '심의채택',
-        koTitle: '사용중인 개별 디바이스',
-        enTitle: '-',
-        abbreviation: '-',
-        mainCategory: '제안용어',
-        subCategory: '',
-        date: 'YYYY-MM-DD',
-        acceptDate: 'YYYY-MM-DD',
-        committee: '',
-    },
+type Row = {
+    id: string; // 그대로 유지
+    wordSeq?: string | number; // 클릭 시 알고 싶은 값
+    state: string;
+    koTitle: string;
+    enTitle: string;
+    abbreviation: string;
+    mainCategory: string;
+    subCategory: string;
+    date: string;
+    acceptDate: string;
+    committee: string;
+};
+
+const mockData: Row[] = [
+    // 필요 시 wordSeq 채워 사용
 ];
 
 interface Props {
     totalCount: number;
-    selectedRows: string[];
+    selectedRows: string[]; // id 기준 선택 상태
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
-    handleRowSelect: (id: string) => void;
-    listData?: any;
+    handleRowSelect: (id: string) => void; // id 기준
+    listData?: Row[];
 }
 
 const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows, listData = mockData }: Props) => {
+    const path = usePathname();
+    const router = useRouter();
+
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]' },
         { key: 'id', label: 'No', width: 'w-[100px]' },
         { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
-        { key: 'koTitle', label: '국문 표제어', width: 'flex-[1_0_0]', className: 'text-[#0B50D0] underline cursor-pointer', onClick: () => setIsTermInfoModal(true) },
+        {
+            key: 'koTitle',
+            label: '국문 표제어',
+            width: 'flex-[1_0_0]',
+            className: 'text-[#0B50D0] underline cursor-pointer',
+            // ⚠️ 여기 onClick 제거! (행 스코프에서 처리)
+        },
         { key: 'enTitle', label: '영문 표제어', width: 'flex-[1_0_0]' },
         { key: 'abbreviation', label: '약어', width: 'flex-[1_0_0]' },
         { key: 'mainCategory', label: '대분류', width: 'flex-[1_0_0]' },
@@ -157,21 +64,22 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
 
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isTermInfoModal, setIsTermInfoModal] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+
+    // ✅ koTitle 클릭 시 이곳에 wordSeq를 저장
+    const [clickedWordSeq, setClickedWordSeq] = useState<string | null>(null);
+
+    const allRowIds = useMemo(() => listData.map((d) => String(d.id)), [listData]);
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
-
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowIds);
         setIsAllSelected(true);
-        return;
     };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -190,39 +98,61 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </LinkButton>
                 </div>
             </div>
+
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                     <tr>
-                        {columns.map((column) => {
-                            if (column.key === 'checkbox') {
-                                return (
-                                    <TableHeaderCell key={column.key} width={column.width}>
-                                        <CheckBox isSelected={isAllSelected} id={0} content="" onChange={handleSelectAll} className="w-full" />
-                                    </TableHeaderCell>
-                                );
-                            }
-                            return (
+                        {columns.map((column) =>
+                            column.key === 'checkbox' ? (
+                                <TableHeaderCell key={column.key} width={column.width}>
+                                    <CheckBox isSelected={isAllSelected} id={0} content="" onChange={handleSelectAll} className="w-full" />
+                                </TableHeaderCell>
+                            ) : (
                                 <TableHeaderCell key={column.key} width={column.width}>
                                     {column.label}
                                 </TableHeaderCell>
-                            );
-                        })}
+                            )
+                        )}
                     </tr>
                 </thead>
+
                 <tbody>
-                    {listData.map((data) => (
+                    {listData.map((row) => (
                         <TableRowCell
-                            key={data.id}
-                            data={data}
+                            key={row.id} // id 유지
+                            data={row}
                             columns={columns}
-                            isSelected={selectedRows.includes(data.id.toString())}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            redirectUrl={`${TDC.TERM.LIST}/${data.id}`}
+                            isSelected={selectedRows.includes(String(row.id))}
+                            onSelect={(id: string | number) => handleRowSelect(String(id))}
+                            redirectUrl={`${path}/${row.id}`} // 라우팅도 id 유지
+                            onClick={(_, key) => {
+                                // ✅ 셀 단위 클릭 이벤트를 key로 구분
+                                if (key === 'koTitle') {
+                                    if (row.wordSeq != null) {
+                                        setClickedWordSeq(String(row.wordSeq)); // ← 여기서 wordSeq 확보
+                                    } else {
+                                        setClickedWordSeq(null);
+                                    }
+                                    setIsTermInfoModal(true); // 기존 동작(모달 오픈)
+                                } else {
+                                    router.push(`${path}/${row.wordSeq}`);
+                                }
+                            }}
+                            // 하이라이트가 필요하면 wordSeq 기준으로 스타일
+                            className={clickedWordSeq && String(row.wordSeq) === clickedWordSeq ? 'bg-[#F0F6FF]' : ''}
                         />
                     ))}
                 </tbody>
             </table>
-            {isTermInfoModal && <TermInfoModalContent isOpen={isTermInfoModal} onClose={() => setIsTermInfoModal(false)} />}
+
+            {isTermInfoModal && (
+                <TermInfoModalContent
+                    isOpen={isTermInfoModal}
+                    onClose={() => setIsTermInfoModal(false)}
+                    // 모달에 wordSeq 전달
+                    wordSeq={clickedWordSeq as string}
+                />
+            )}
         </section>
     );
 };
