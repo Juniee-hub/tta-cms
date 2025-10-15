@@ -386,7 +386,7 @@ const FormSection = ({ children, state }: Props) => {
                                     isSelected={field.value === 'FILE'}
                                     content="File"
                                     type="radio"
-                                    width="w-[100px]"
+                                    width={'w-[90px] flex-shrink-0'}
                                 />
                                 <Controller
                                     name={'attachmentFiles'}
@@ -432,7 +432,7 @@ const FormSection = ({ children, state }: Props) => {
                                     isSelected={field.value === 'LINK'}
                                     content="Link"
                                     type="radio"
-                                    width="w-[100px]"
+                                    width={'w-[90px] flex-shrink-0'}
                                 />
                                 <Controller
                                     name={'linkUrl'}
