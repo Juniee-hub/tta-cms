@@ -16,7 +16,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     };
 
     return (
-        <SearchContainer>
+        <SearchContainer className="mb-[24px]">
             <SearchInnerContainer>
                 <Dropdown
                     label={onChangeDropdownLabel('선택', searchState.classification)}

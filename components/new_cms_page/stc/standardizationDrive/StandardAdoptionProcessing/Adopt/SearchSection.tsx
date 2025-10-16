@@ -1,10 +1,10 @@
+import { cn } from '@/lib/utils';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Button from '@/components/ui/new-cms/Button';
-import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
-import { ControlDateRangePicker, ControlDatePicker } from '@/components/new_cms/stc/input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
 const DROPDOWN_ITEMS = ['표준총회'];
 
@@ -44,27 +44,35 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         />
                         <div className="block h-[34px] w-[1px] bg-[#D9D9D9]"></div>
                         <Label text="표준 공고일" className="whitespace-nowrap font-semibold" />
-                        <ControlDateRangePicker
-                            datePickerClassName="w-[283.25px]"
-                            startDate={searchState.standardAnnouncementStartDate}
-                            setStartDate={(value) => onSearchChange('standardAnnouncementStartDate', value)}
-                            endDate={searchState.standardAnnouncementEndDate}
-                            setEndDate={(value) => onSearchChange('standardAnnouncementEndDate', value)}
-                            placeholder="0000-00-00"
-                            disabled={true}
-                        />
+                        <div className={cn('flex items-center justify-center gap-[10px]')}>
+                            <FormInputCalendar
+                                name="standardAnnouncementStartDate"
+                                defaultValue={searchState.standardAnnouncementStartDate?.toString()}
+                                onChange={(value) => onSearchChange('standardAnnouncementStartDate', value)}
+                                width="w-[283.25px]"
+                                disabled={true}
+                            />
+                            <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
+                            <FormInputCalendar
+                                name="standardAnnouncementEndDate"
+                                defaultValue={searchState.standardAnnouncementEndDate?.toString()}
+                                onChange={(value) => onSearchChange('standardAnnouncementEndDate', value)}
+                                width="w-[283.25px]"
+                                disabled={true}
+                            />
+                        </div>
                     </div>
                 </div>
                 <div className="block h-[1px] w-[100%] bg-[#D9D9D9]"></div>
                 <div className="flex h-[44px]  items-center  gap-[20px]">
                     <div className="flex items-center gap-[20px]">
                         <Label text="제(개)정일" className="whitespace-nowrap font-semibold" />
-                        <ControlDatePicker
-                            width="w-[360px]"
-                            selected={searchState.enactmentDate}
-                            onSelect={(value) => onSearchChange('enactmentDate', value)}
-                            placeholder="0000-00-00"
+                        <FormInputCalendar
+                            name="enactmentDate"
                             disabled={true}
+                            width="w-[360px]"
+                            defaultValue={searchState.enactmentDate?.toString()}
+                            onChange={(value) => onSearchChange('enactmentDate', value)}
                         />
                         <div className="block h-[34px] w-[1px] bg-[#D9D9D9]"></div>
                         <Label text="공고매체" className="whitespace-nowrap font-semibold" />
@@ -76,11 +84,11 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         />
                         <div className="block h-[34px] w-[1px] bg-[#D9D9D9]"></div>
                         <Label text="매체에 공고한 날짜" className="whitespace-nowrap font-semibold" />
-                        <ControlDatePicker
+                        <FormInputCalendar
+                            name="announcementMediaDate"
+                            defaultValue={searchState.announcementMediaDate?.toString()}
+                            onChange={(value) => onSearchChange('announcementMediaDate', value)}
                             width="w-[312px]"
-                            selected={searchState.announcementMediaDate}
-                            onSelect={(value) => onSearchChange('announcementMediaDate', value)}
-                            placeholder="0000-00-00"
                             disabled={true}
                         />
                     </div>

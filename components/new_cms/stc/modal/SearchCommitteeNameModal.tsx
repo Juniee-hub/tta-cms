@@ -3,7 +3,7 @@ import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
-import DatePicker from '../input/DatePicker';
+import FormInputCalendar from '../../common/form/FormInputCalendar';
 
 interface Props {
     onClose: () => void;
@@ -40,11 +40,11 @@ export default function SearchCommitteeNameModal({ onClose, onSearch }: Props) {
         },
         {
             title: { width: 'w-[210px]', title: `활동시작일`, className: `font-semibold` },
-            content: <DatePicker width="w-full" />,
+            content: <FormInputCalendar name="활동시작일" width="w-full" />,
         },
         {
             title: { width: 'w-[210px]', title: `활동종료일`, className: `font-semibold` },
-            content: <DatePicker width="w-full" />,
+            content: <FormInputCalendar name="활동종료일" width="w-full" />,
         },
     ];
 

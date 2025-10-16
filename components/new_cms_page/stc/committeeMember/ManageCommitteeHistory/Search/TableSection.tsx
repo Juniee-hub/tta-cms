@@ -1,8 +1,7 @@
 import type { SearchState } from '.';
 import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
-import { ControlDatePicker } from '@/components/new_cms/stc/input';
-
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 interface Props {
     searchState: SearchState;
     onChange: (key: string, value: any) => void;
@@ -37,11 +36,11 @@ export default function TableSection({ searchState, onChange }: Props) {
         },
         {
             title: { width: 'w-[210px]', title: `활동시작일`, className: `font-semibold` },
-            content: <ControlDatePicker width="max-w-[492px] w-full" selected={searchState.활동시작일} onSelect={(date) => onChange('활동시작일', date)} />,
+            content: <FormInputCalendar name="활동시작일" width="max-w-[492px] w-full" defaultValue={searchState.활동시작일?.toString()} onChange={(date) => onChange('활동시작일', date)} />,
         },
         {
             title: { width: 'w-[210px]', title: `활동종료일`, className: `font-semibold` },
-            content: <ControlDatePicker width="max-w-[492px] w-full" selected={searchState.활동종료일} onSelect={(date) => onChange('활동종료일', date)} />,
+            content: <FormInputCalendar name="활동종료일" width="max-w-[492px] w-full" defaultValue={searchState.활동종료일?.toString()} onChange={(date) => onChange('활동종료일', date)} />,
         },
     ];
 

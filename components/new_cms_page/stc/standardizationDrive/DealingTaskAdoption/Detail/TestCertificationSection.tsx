@@ -74,7 +74,7 @@ export default function TestCertificationSection() {
     ];
     return (
         <div>
-            <SectionTitle isSub={true}>
+            <SectionTitle isSub={true} isBorder={false} className="mb-[10px]">
                 {TITLE}
                 <span className={cn(styles.innerTitle)}> {INNER_TITLE}</span>
             </SectionTitle>

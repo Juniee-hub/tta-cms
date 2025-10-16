@@ -1,10 +1,10 @@
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
 import Label from '@/components/new_cms/common/form/Label';
-import Checkbox, { ControlCheckbox } from '@/components/new_cms/common/form/Checkbox';
+import { ControlCheckbox } from '@/components/new_cms/common/form/Checkbox';
 import { cn } from '@/lib/utils';
 import Button from '@/components/ui/new-cms/Button';
-import ControlDatePicker from '@/components/new_cms/stc/input/ControlDatePicker';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Input from '@/components/ui/new-cms/Input';
 
 interface Props {
@@ -61,7 +61,8 @@ const SearchSection = ({ totalNum, searchState, onSearchChange, onSubmit, onRese
                             onChangeValue={(value) => onSearchChange('yearCate', value)}
                             className="min-w-[180px] max-w-[180px]"
                         />
-                        <ControlDatePicker width="w-[150px]" selected={searchState.yearDate} onSelect={(value) => onSearchChange('yearDate', value)} />
+                        <FormInputCalendar name="yearDate" defaultValue={searchState.yearDate?.toString()} onChange={(value) => onSearchChange('yearDate', value)} width="w-[150px]" />
+
                         <Button variant="blue" onClick={handleResetYear} width="w-[80px]" fontWeight="bold">
                             초기화
                         </Button>

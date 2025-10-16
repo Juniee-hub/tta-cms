@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
-import WrittenReportModal from '@/components/new_cms/stc/modal/WrittenReportModal';
 
 interface Props {
     mockData: { [key: string]: any }[];
@@ -12,7 +11,6 @@ interface Props {
 }
 
 const TableSection = ({ mockData, totalCount }: Props) => {
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const columns = [
         { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
         { key: 'proposalNum', label: '제안번호', width: 'w-[160px]', className: `text-center` },
@@ -25,9 +23,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
         { key: 'contact', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
         { key: 'status', label: '처리단계', width: 'w-[120px]', className: `text-center` },
     ];
-    const handleReportModalOpen = () => {
-        setIsModalOpen(true);
-    };
+
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
     };
@@ -43,16 +39,6 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                         총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                     </h3>
                     <div className="flex items-center gap-[10px]">
-                        <Button
-                            width="w-[120px]"
-                            fontWeight="bold"
-                            variant="default"
-                            onClick={() => {
-                                handleReportModalOpen();
-                            }}
-                        >
-                            경위서
-                        </Button>
                         <Button
                             width="w-[120px]"
                             fontWeight="bold"
@@ -96,7 +82,6 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                     </tbody>
                 </table>
             </section>
-            {isModalOpen && <WrittenReportModal onClose={setIsModalOpen} />}
         </>
     );
 };

@@ -70,7 +70,9 @@ export default function GeneralMattersSection() {
     ];
     return (
         <div>
-            <SectionTitle isSub={true}>{TITLE}</SectionTitle>
+            <SectionTitle isSub={true} isBorder={false} className="mb-[10px]">
+                {TITLE}
+            </SectionTitle>
             <TitleLeftTable data={TABLE_DATA} />
         </div>
     );

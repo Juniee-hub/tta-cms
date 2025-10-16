@@ -4,7 +4,8 @@ import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Input from '@/components/ui/new-cms/Input';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import { ControlDatePicker, SingleFileInput } from '@/components/new_cms/stc/input';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
 export default function TableSection() {
     const onChangeDropdownLabel = (label: string, currentValue: string) => {
@@ -106,11 +107,11 @@ export default function TableSection() {
         },
         {
             title: { width: `w-[210px]`, title: `회의시작일자` },
-            content: <ControlDatePicker width="w-[492px]" height="h-[44px]" selected={formData.회의시작일자} onSelect={(value) => onChangeFormData('회의시작일자', value)} />,
+            content: <FormInputCalendar name="회의시작일자" defaultValue={formData.회의시작일자?.toString()} onChange={(value) => onChangeFormData('회의시작일자', value)} width="w-[492px]" />,
         },
         {
             title: { width: `w-[210px]`, title: `회의종료일자` },
-            content: <ControlDatePicker width="w-[492px]" height="h-[44px]" selected={formData.회의종료일자} onSelect={(value) => onChangeFormData('회의종료일자', value)} />,
+            content: <FormInputCalendar name="회의종료일자" defaultValue={formData.회의종료일자?.toString()} onChange={(value) => onChangeFormData('회의종료일자', value)} width="w-[492px]" />,
         },
         {
             title: { width: `w-[210px]`, title: `회의시작시간` },

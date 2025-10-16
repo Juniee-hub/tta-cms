@@ -394,7 +394,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                                         e.stopPropagation();
                                         onSelect?.(data.id as string);
                                     }}
-                                    className={`flex h-5 w-5 items-center justify-center border-[0.8px] border-solid border-[#c3c8d1] bg-white`}
+                                    className={`flex h-5 w-5 shrink-0 items-center justify-center border-[0.8px] border-solid border-[#c3c8d1] bg-white`}
                                     aria-pressed={isSelected || isSelected}
                                 >
                                     {isSelected && (
@@ -601,9 +601,10 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     className={cn(
                         `${column.width} ${isCenter(column.width)} ${
                             isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : ''
-                        } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`,
+                        } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA]  text-[15px] last:border-r-0 ${column.className}`,
                         className,
-                        (column?.onClick !== undefined || onClick !== undefined) && 'cursor-pointer'
+                        (column?.onClick !== undefined || onClick !== undefined) && 'cursor-pointer',
+                        'px-5'
                     )}
                 >
                     {variantHandler(column.key)}

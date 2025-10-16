@@ -1,8 +1,9 @@
+import { cn } from '@/lib/utils';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/container';
 import { SearchType } from '.';
 import Button from '@/components/ui/new-cms/Button';
-import { ControlDateRangePicker } from '@/components/new_cms/stc/input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
 const ORG_DROPDOWN_ITEMS = [
     '표준총회(TA)',
@@ -57,13 +58,11 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     onChangeValue={(value) => onSearchChange('org', value)}
                     className="min-w-[250px]"
                 />
-                <ControlDateRangePicker
-                    datePickerClassName="w-[200px]"
-                    startDate={searchState.dateStart}
-                    setStartDate={(value) => onSearchChange('dateStart', value)}
-                    endDate={searchState.dateEnd}
-                    setEndDate={(value) => onSearchChange('dateEnd', value)}
-                />
+                <div className={cn('flex items-center justify-center gap-[10px]')}>
+                    <FormInputCalendar name="dateStart" defaultValue={searchState.dateStart?.toString()} onChange={(value) => onSearchChange('dateStart', value)} width="w-[200px]" />
+                    <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
+                    <FormInputCalendar name="dateEnd" defaultValue={searchState.dateEnd?.toString()} onChange={(value) => onSearchChange('dateEnd', value)} width="w-[200px]" />
+                </div>
                 <Button onClick={onSubmit} variant="navy" width="w-[90px]" fontWeight="bold">
                     검색
                 </Button>

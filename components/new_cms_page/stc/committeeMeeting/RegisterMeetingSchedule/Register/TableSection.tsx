@@ -4,7 +4,8 @@ import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Input from '@/components/ui/new-cms/Input';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import { SingleFileInput, DatePicker } from '@/components/new_cms/stc/input';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
 export default function TableSection() {
     const onChangeDropdownLabel = (label: string, currentValue: string) => {
@@ -99,11 +100,11 @@ export default function TableSection() {
         },
         {
             title: { width: `w-[210px]`, title: `회의시작일자` },
-            content: <DatePicker width="w-[492px]" height="h-[44px]" />,
+            content: <FormInputCalendar width="w-[492px]" name="회의시작일자" />,
         },
         {
             title: { width: `w-[210px]`, title: `회의종료일자` },
-            content: <DatePicker width="w-[492px]" height="h-[44px]" />,
+            content: <FormInputCalendar width="w-[492px]" name="회의종료일자" />,
         },
         {
             title: { width: `w-[210px]`, title: `회의시작시간` },

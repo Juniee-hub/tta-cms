@@ -93,7 +93,6 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
                     ),
                 }}
             />
-            \
         </>
     );
 };

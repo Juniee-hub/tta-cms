@@ -6,7 +6,8 @@ import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Textarea from '@/components/ui/new-cms/Textarea';
-import { SingleFileInput, DatePicker } from '@/components/new_cms/stc/input';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
+import { SingleFileInput } from '@/components/new_cms/stc/input';
 import { InformationCommunicationSortModal } from '@/components/new_cms/stc/modal';
 
 export default function TableSection() {
@@ -109,6 +110,7 @@ export default function TableSection() {
         {
             width: `w-[400px]`,
             variant: `default`,
+            className: `px-2.5`,
             children: (
                 <>
                     <Input value={correctionNum} name="정정번호" onChange={(e) => setCorrectionNum(e.currentTarget.value)} />
@@ -118,6 +120,7 @@ export default function TableSection() {
         {
             width: `w-[400px]`,
             variant: `default`,
+            className: `px-2.5`,
             children: (
                 <div className="flex w-full">
                     <SingleFileInput height="h-[44px]" />
@@ -127,9 +130,10 @@ export default function TableSection() {
         {
             width: `w-[400px]`,
             variant: `default`,
+            className: `px-2.5`,
             children: (
                 <>
-                    <DatePicker width="w-[380px]" />
+                    <FormInputCalendar name="오류정정-채택일" width="w-full" />
                 </>
             ),
         },
@@ -528,7 +532,7 @@ export default function TableSection() {
                     <div className="flex gap-[24px]">
                         <div className="flex w-full items-center gap-2.5 self-stretch ">
                             <DataContent className="w-[150px] min-w-[150px]">제개정일</DataContent>
-                            <DatePicker width="w-[503px]" />
+                            <FormInputCalendar name="오류정정-채택일" width="w-[503px]" />
                         </div>
                         <div className="flex w-full items-center gap-2.5 self-stretch ">
                             <DataContent className="w-[150px] min-w-[150px]">비고</DataContent>

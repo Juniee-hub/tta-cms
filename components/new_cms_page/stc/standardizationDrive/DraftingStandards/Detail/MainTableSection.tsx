@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
-import DatePicker from '@/components/new_cms/common/datepicker/DatePicker';
+import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Textarea from '@/components/ui/new-cms/Textarea';
@@ -162,7 +162,7 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `수정일자` },
-                    content: <DatePicker width="w-full" />,
+                    content: <FormInputCalendar name="수정일자" width="w-full" />,
                     contentClassName: `w-[502.8px]`,
                 },
                 {
@@ -282,7 +282,7 @@ export default function MainTableSection() {
                     <>
                         <RowContainer noBorder={true} className="gap-[12px]">
                             <BlueLabelContent label="기구명" width="w-auto">
-                                <Input name="준용표준(부)-기구명" className="w-[117px]" />
+                                <Input name="준용표준(주)-기구명" className="w-[117px]" />
                                 <Button width="w-[66px]" fontWeight="bold" variant="navy" onClick={onClickSearchOrgButton}>
                                     검색
                                 </Button>
@@ -294,7 +294,7 @@ export default function MainTableSection() {
                                 <Input name="준용표준(주)-표준번호" className="w-[118px]" />
                             </BlueLabelContent>
                             <BlueLabelContent label="제정년월" width="w-auto">
-                                <DatePicker width="w-[118px]" />
+                                <FormInputCalendar name="준용표준(주)-제정년월" width="w-[118px]" />
                             </BlueLabelContent>
                         </RowContainer>
                     </>
@@ -318,7 +318,7 @@ export default function MainTableSection() {
                                 <Input name="준용표준(부)-표준번호" className="w-[118px]" />
                             </BlueLabelContent>
                             <BlueLabelContent label="제정년월" width="w-auto">
-                                <DatePicker width="w-[118px]" />
+                                <FormInputCalendar name="준용표준(부)-제정년월" width="w-[118px]" />
                             </BlueLabelContent>
                         </RowContainer>
                     </>
