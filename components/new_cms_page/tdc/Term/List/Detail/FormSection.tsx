@@ -1,14 +1,16 @@
 'use client';
 
+import DEXT5Editor from '@/components/Dext5EditorWrapper';
 import FormField from '@/components/new_cms/common/form/FormField';
 import axios from '@/lib/axios';
+import { uniqId } from '@/lib/functions';
 import { useQuery } from '@tanstack/react-query';
 import { DatePicker, Input as AntInput, message, Radio, Select, Upload } from 'antd';
 import locale from 'antd/es/date-picker/locale/ko_KR';
 import type { UploadFile } from 'antd/es/upload/interface';
 import dayjs, { Dayjs } from 'dayjs';
 import { useParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import BottomSection from './BottomSection';
 import CommitteeSearchModalContent from './CommitteeSearchModalContent';
@@ -183,6 +185,7 @@ const codeOrEmpty = (v: any) => (v === undefined || v === null || v === '선택'
 const FormSection = ({ state }: Props) => {
     dayjs.locale('ko');
     const { id } = useParams<{ id?: string }>();
+    const editorSiteFormulaRef = useRef(`dext5-editor_site_formula${uniqId()}`);
 
     // === 모달 ===
     const [isCommitteeSearchModalOpen, setIsCommitteeSearchModalOpen] = useState(false);
@@ -194,7 +197,7 @@ const FormSection = ({ state }: Props) => {
         defaultValues: {
             termNumber: '',
 
-            stateSelect: '선택',
+            stateSelect: null,
             mainTitle: '선택',
 
             koTitle: '',
@@ -203,8 +206,8 @@ const FormSection = ({ state }: Props) => {
             abbreviation: '',
             synonym: '',
 
-            mainCategory: '선택',
-            subCategory: '선택',
+            mainCategory: null,
+            subCategory: null,
 
             formula: '',
             files: [],
@@ -370,11 +373,49 @@ const FormSection = ({ state }: Props) => {
         reset(mapped);
     }, [data, reset]);
 
+    // 에디터 초기화
+    const [isContentSet, setIsContentSet] = useState(false);
+    const setEditorContent = (editorRef: React.MutableRefObject<string>, bodyData: string | undefined) => {
+        if (!bodyData || isContentSet) return;
+
+        const trySetBodyValue = () => {
+            const DEXT5 = (window as any).DEXT5;
+
+            // 에디터가 존재하고 준비되었는지 확인
+            const isReady = DEXT5?.SetBodyValue && typeof DEXT5.SetBodyValue === 'function' && document.getElementById(editorRef.current); // DOM 존재 확인도 추가
+
+            if (isReady) {
+                try {
+                    DEXT5.SetBodyValue(bodyData, editorRef.current);
+                    setIsContentSet(true);
+                    return true;
+                } catch (e) {
+                    console.warn('SetBodyValue 실패:', e);
+                }
+            }
+
+            return false;
+        };
+
+        let attempts = 0;
+        const maxAttempts = 20; // 6초 정도
+        const interval = setInterval(() => {
+            if (attempts > maxAttempts || trySetBodyValue()) {
+                clearInterval(interval);
+            }
+            attempts++;
+        }, 300);
+    };
+
+    useEffect(() => {
+        setEditorContent(editorSiteFormulaRef, data?.contents);
+    }, [data, isContentSet, setEditorContent]);
+
     // ====== SUBMIT: payload 매핑 + multipart/form-data 전송 ======
     const onSubmit = handleSubmit(async (values) => {
         try {
             const { newFiles, keepFiles } = splitUploadFileList(values.files || []);
-
+            const editorValue = (window as any).DEXT5?.getBodyValue(editorSiteFormulaRef.current);
             // 서버 규격에 맞춘 필드 매핑
             const payload = {
                 // ---- 필수 (주석은 추정/의미) ----
@@ -384,7 +425,7 @@ const FormSection = ({ state }: Props) => {
                 engSubject: s(values.enTitle), // 영문 표제어
                 chSubject: mapMainTitleToChSubject(values.mainTitle), // 대표 표제어 코드 K/E/C/A
                 divBigCd: codeOrEmpty(values.mainCategory), // 대분류 코드
-                contents: '', // 본문/설명(없어 빈값)
+                contents: editorValue, // 수식입력 에디터
                 setDate: values.date ? values.date.format('YYYY-MM-DD') : '', // 날짜
                 memberCd: codeOrEmpty(values.committeeSelect), // 위원 코드
                 memberNm: s(values.committeeSearch), // 위원명
@@ -397,7 +438,8 @@ const FormSection = ({ state }: Props) => {
                 sameWord: s(values.synonym), // 동의어
                 remark: s(values.note), // 비고
                 review: s(values.opinion), // 의견
-                arrayRefSeq: values.relatedTerms?.length ? values.relatedTerms.join(',') : '', // 관련어 ID/텍스트(서버 규격대로)
+                // arrayRefSeq: values.relatedTerms?.length ? values.relatedTerms.join(',') : '', // 관련어 ID/텍스트(서버 규격대로)
+                arrayRefSeq: values.relatedTerms?.length ? values.relatedTerms : [], // 관련어 ID/텍스트(서버 규격대로)
                 item1: s(values.source), // 출처 텍스트
                 item2: s(values.termReview), // 용어심의(원문 유지)
                 item4: values.newNotice === '예' ? 'Y' : values.newNotice === '아니오' ? 'N' : '', // 신규공지
@@ -411,7 +453,7 @@ const FormSection = ({ state }: Props) => {
             };
 
             console.log('payload--->', payload);
-            return;
+            // return;
 
             // FormData 조립
             const fd = new FormData();
@@ -424,7 +466,7 @@ const FormSection = ({ state }: Props) => {
 
             // 2) 신규 업로드 파일
             newFiles.forEach((file) => {
-                fd.append('files', file, (file as File).name);
+                fd.append('attachFiles', file, (file as File).name);
             });
 
             // 3) 유지할 파일 목록(서버가 받도록 가정) - JSON 문자열로
@@ -437,7 +479,7 @@ const FormSection = ({ state }: Props) => {
 
             const apiUrl = `${process.env.NEXT_PUBLIC_TDC_API_URL}/termList/write/${state}`;
             // axios는 FormData 전달 시 Content-Type을 자동으로 multipart/form-data로 설정( boundary 포함 )
-            // await axios.post(apiUrl, fd);
+            await axios.post(apiUrl, fd);
 
             message.success('등록/수정이 완료되었습니다.');
         } catch (err) {
@@ -451,20 +493,55 @@ const FormSection = ({ state }: Props) => {
     const setFormulaFromModal = (val: string) => setValue('formula', val ?? '');
     const setRelatedTermsFromModal = (vals: string[]) => setValue('relatedTerms', vals ?? []);
 
+    const config = {
+        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/web-editor',
+        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        Width: '100%',
+        Height: '500px',
+        FocusInitObjId: 'editor-focus-guard',
+    };
+
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={onSubmit}>
             {/* 용어번호 */}
             <FormField label="용어번호" isFullWidth={false} isRequired>
-                <Controller control={control} name="termNumber" render={({ field }) => <AntInput {...field} className="h-[44px]" placeholder="용어번호를 입력해주세요." readOnly />} />
+                <Controller
+                    control={control}
+                    name="termNumber"
+                    rules={{
+                        required: '필수값 입니다',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className={'flex w-full flex-col'}>
+                            <AntInput {...field} className="h-[44px] w-full" placeholder="용어번호를 입력해주세요." readOnly={state === 'update'} status={error ? 'error' : ''} />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
+                    )}
+                />
             </FormField>
 
             {/* 상태 */}
-            <FormField label="상태" isFullWidth={false}>
+            <FormField label="상태" isFullWidth={false} isRequired>
                 <Controller
                     control={control}
                     name="stateSelect"
-                    render={({ field }) => (
-                        <Select {...field} options={wordStatus} placeholder="선택" className="h-[44px] w-[250px]" onChange={(v) => field.onChange(v)} value={field.value ?? undefined} allowClear />
+                    rules={{
+                        required: '상태를 선택해주세요.',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className="flex flex-col">
+                            <Select
+                                {...field}
+                                options={wordStatus}
+                                placeholder="선택"
+                                className="h-[44px] w-[250px]"
+                                onChange={(v) => field.onChange(v)}
+                                value={field.value ?? undefined}
+                                allowClear
+                                status={error ? 'error' : ''}
+                            />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
                     )}
                 />
             </FormField>
@@ -482,23 +559,83 @@ const FormSection = ({ state }: Props) => {
 
             {/* 표제어들 */}
             <FormField label="국문 표제어" isRequired>
-                <Controller control={control} name="koTitle" render={({ field }) => <AntInput {...field} className="h-[44px]" placeholder="국문 표제어를 입력해주세요." />} />
+                <Controller
+                    control={control}
+                    name="koTitle"
+                    rules={{
+                        required: '국문 표제어를 입력해주세요.',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className="flex w-full flex-col">
+                            <AntInput {...field} className="h-[44px]" placeholder="국문 표제어를 입력해주세요." status={error ? 'error' : ''} />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
+                    )}
+                />
             </FormField>
 
             <FormField label="한문 표제어" isRequired>
-                <Controller control={control} name="hanCharacterTitle" render={({ field }) => <AntInput {...field} className="h-[44px]" placeholder="한문 표제어를 입력해주세요." />} />
+                <Controller
+                    control={control}
+                    name="hanCharacterTitle"
+                    rules={{
+                        required: '한문 표제어를 입력해주세요.',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className="flex w-full flex-col">
+                            <AntInput {...field} className="h-[44px]" placeholder="한문 표제어를 입력해주세요." status={error ? 'error' : ''} />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
+                    )}
+                />
             </FormField>
 
             <FormField label="영문 표제어" isRequired>
-                <Controller control={control} name="enTitle" render={({ field }) => <AntInput {...field} className="h-[44px]" placeholder="영문 표제어를 입력해주세요." />} />
+                <Controller
+                    control={control}
+                    name="enTitle"
+                    rules={{
+                        required: '영문 표제어를 입력해주세요.',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className="flex w-full flex-col">
+                            <AntInput {...field} className="h-[44px]" placeholder="영문 표제어를 입력해주세요." status={error ? 'error' : ''} />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
+                    )}
+                />
             </FormField>
 
             <FormField label="약어" isRequired>
-                <Controller control={control} name="abbreviation" render={({ field }) => <AntInput {...field} className="h-[44px]" placeholder="약어를 입력해주세요." />} />
+                <Controller
+                    control={control}
+                    name="abbreviation"
+                    rules={{
+                        required: '약어를 입력해주세요.',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className="flex w-full flex-col">
+                            <AntInput {...field} className="h-[44px]" placeholder="약어를 입력해주세요." status={error ? 'error' : ''} />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
+                    )}
+                />
             </FormField>
 
             <FormField label="동의어" isRequired>
-                <Controller control={control} name="synonym" render={({ field }) => <AntInput {...field} className="h-[44px]" placeholder="동의어를 입력해주세요." />} />
+                <Controller
+                    control={control}
+                    name="synonym"
+                    rules={{
+                        required: '동의어를 입력해주세요.',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className="flex w-full flex-col">
+                            <AntInput {...field} className="h-[44px]" placeholder="동의어를 입력해주세요." status={error ? 'error' : ''} />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
+                    )}
+                />
             </FormField>
 
             {/* 분류 */}
@@ -506,19 +643,26 @@ const FormSection = ({ state }: Props) => {
                 <Controller
                     control={control}
                     name="mainCategory"
-                    render={({ field }) => (
-                        <Select
-                            {...field}
-                            options={bigCategoryList}
-                            placeholder="선택"
-                            className="h-[44px] w-[250px]"
-                            value={field.value ?? undefined}
-                            onChange={(v) => {
-                                if (v !== field.value) setValue('subCategory', undefined);
-                                field.onChange(v);
-                            }}
-                            allowClear
-                        />
+                    rules={{
+                        required: '대분류를 선택해주세요.',
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                        <div className="flex flex-col">
+                            <Select
+                                {...field}
+                                options={bigCategoryList}
+                                placeholder="선택"
+                                className="h-[44px] w-[250px]"
+                                value={field.value ?? undefined}
+                                onChange={(v) => {
+                                    if (v !== field.value) setValue('subCategory', undefined);
+                                    field.onChange(v);
+                                }}
+                                allowClear
+                                status={error ? 'error' : ''}
+                            />
+                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
+                        </div>
                     )}
                 />
             </FormField>
@@ -544,7 +688,8 @@ const FormSection = ({ state }: Props) => {
             {/* 수식 입력 */}
             <FormField label="수식입력">
                 <div className="flex w-full flex-col gap-[10px]">
-                    <Controller control={control} name="formula" render={({ field }) => <AntInput.TextArea {...field} placeholder="웹 에디터 영역" autoSize={{ minRows: 4, maxRows: 10 }} />} />
+                    {/*<Controller control={control} name="formula" render={({ field }) => <AntInput.TextArea {...field} placeholder="웹 에디터 영역" autoSize={{ minRows: 4, maxRows: 10 }} />} />*/}
+                    <DEXT5Editor id={editorSiteFormulaRef.current} config={config} readOnly={false} onLoaded={() => {}} />
                     <button
                         type="button"
                         className="flex h-11 w-[139px] items-center justify-center gap-[6px] self-end rounded-[5px] border border-[#256EF4] bg-white text-[15px] font-bold text-[#256EF4] focus:outline-none focus:ring-0"
@@ -710,33 +855,41 @@ const FormSection = ({ state }: Props) => {
             <BottomSection state={state} setIsPreviewModalOpen={setIsPreviewModalOpen} />
 
             {/* ===== 모달들 ===== */}
-            <CommitteeSearchModalContent
-                isOpen={isCommitteeSearchModalOpen}
-                onClose={() => setIsCommitteeSearchModalOpen(false)}
-                setCommittee={(val) => {
-                    //@ts-ignore
-                    setCommitteeFromModal(val);
-                    message.success('위원 검색값이 적용되었습니다.');
-                }}
-            />
-            <FormulaCreateModalContent
-                isOpen={isFormulaCreateModalOpen}
-                onClose={() => setIsFormulaCreateModalOpen(false)}
-                setFormula={(val) => {
-                    //@ts-ignore
-                    setFormulaFromModal(val);
-                    message.success('수식이 적용되었습니다.');
-                }}
-            />
-            <RelatedTermModalContent
-                isOpen={isRelatedTermModalOpen}
-                onClose={() => setIsRelatedTermModalOpen(false)}
-                setRelatedTerms={(vals) => {
-                    //@ts-ignore
-                    setRelatedTermsFromModal(vals);
-                    message.success('관련어가 적용되었습니다.');
-                }}
-            />
+            {isCommitteeSearchModalOpen && (
+                <CommitteeSearchModalContent
+                    isOpen={isCommitteeSearchModalOpen}
+                    onClose={() => setIsCommitteeSearchModalOpen(false)}
+                    setCommittee={(val) => {
+                        //@ts-ignore
+                        setCommitteeFromModal(val);
+                        message.success('위원 검색값이 적용되었습니다.');
+                    }}
+                />
+            )}
+
+            {isFormulaCreateModalOpen && (
+                <FormulaCreateModalContent
+                    isOpen={isFormulaCreateModalOpen}
+                    onClose={() => setIsFormulaCreateModalOpen(false)}
+                    setFormula={(val) => {
+                        //@ts-ignore
+                        setFormulaFromModal(val);
+                        message.success('수식이 적용되었습니다.');
+                    }}
+                />
+            )}
+
+            {isRelatedTermModalOpen && (
+                <RelatedTermModalContent
+                    isOpen={isRelatedTermModalOpen}
+                    onClose={() => setIsRelatedTermModalOpen(false)}
+                    setRelatedTerms={(vals) => {
+                        //@ts-ignore
+                        setRelatedTermsFromModal(vals);
+                        message.success('관련어가 적용되었습니다.');
+                    }}
+                />
+            )}
             <PreviewModalContent isOpen={isPreviewModalOpen} onClose={() => setIsPreviewModalOpen(false)} />
         </form>
     );

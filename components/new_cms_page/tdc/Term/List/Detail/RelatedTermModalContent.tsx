@@ -189,7 +189,7 @@ const RelatedTermModalContent = ({ isOpen, onClose, setRelatedTerms }: Props) =>
                             rows.length > 0 &&
                             rows.map((data) => (
                                 <TableRowCell
-                                    key={String((data as any).id ?? data.termNumber)}
+                                    key={String((data as any).id ?? data.wordSeq)}
                                     data={{
                                         // TableRowCell에서 참조하는 키가 columns와 맞아야 합니다.
                                         id: String((data as any).id ?? data.wordSeq),

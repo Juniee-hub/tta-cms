@@ -1,9 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import { ButtonVariantType } from '@/lib/buttonClass';
-import { TDC } from '@/constants/routes';
+import { useRouter } from 'next/navigation';
 
 const BottomSection = () => {
     const router = useRouter();
@@ -13,7 +12,7 @@ const BottomSection = () => {
             label: '취소',
             variant: 'default',
             onClick: () => {
-                router.push(TDC.TERM.LIST);
+                router.back();
             },
         },
         save: {
@@ -24,7 +23,7 @@ const BottomSection = () => {
 
                 if (confirm) {
                     //TODO: 저장 로직 추가 필요
-                    router.push(TDC.TERM.LIST);
+                    // router.push(TDC.TERM.LIST);
                 }
 
                 return;

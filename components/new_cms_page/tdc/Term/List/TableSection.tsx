@@ -7,7 +7,6 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { TDC } from '@/constants/routes';
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import TermInfoModalContent from './TermInfoModalContent';
@@ -68,7 +67,7 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
     // ✅ koTitle 클릭 시 이곳에 wordSeq를 저장
     const [clickedWordSeq, setClickedWordSeq] = useState<string | null>(null);
 
-    const allRowIds = useMemo(() => listData.map((d) => String(d.id)), [listData]);
+    const allRowIds = useMemo(() => listData.map((d) => String(d.wordSeq)), [listData]);
 
     const handleSelectAll = () => {
         if (isAllSelected) {
@@ -93,7 +92,16 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     <Button leftIcon={<NewCmsIconDownload isSelectDownload />} width="w-[148px]" fontWeight="bold">
                         선택 다운로드
                     </Button>
-                    <LinkButton leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold" href={TDC.TERM.LIST_FILE_UPLOAD}>
+                    <LinkButton
+                        leftIcon={<NewCmsIconExcel />}
+                        width="w-[133px]"
+                        fontWeight="bold"
+                        href={'#'}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            router.push(`${path}/file-upload`);
+                        }}
+                    >
                         엑셀 업로드
                     </LinkButton>
                 </div>
