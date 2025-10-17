@@ -7,6 +7,7 @@ import axios from '@/lib/axios';
 import { ChevronDownIcon } from '@radix-ui/react-icons';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
+import { ceil } from 'lodash';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import ActionSection from './ActionSection';
@@ -189,7 +190,7 @@ const TermList = () => {
                 setHistoryTermNumber={setHistoryTermNumber}
             />
             <TableSection totalCount={data.pagination.totalCount} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} listData={listData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={data.pagination.totalCount} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(data.pagination.totalCount / pageSize)} />
             {isComparisonModal && <TermComparisonModalContent isOpen={isComparisonModal} onClose={() => setIsComparisonModal(false)} compareTermNumber={compareTermNumbers} />}
             {isHistoryModal && <TermHistoryModalContent isOpen={isHistoryModal} onClose={() => setIsHistoryModal(false)} historyTermNumber={historyTermNumber} />}
         </>

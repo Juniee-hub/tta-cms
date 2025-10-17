@@ -7,6 +7,7 @@ import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
 import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
+import { ceil } from 'lodash';
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
@@ -229,7 +230,7 @@ const RelatedTermModalContent = ({ isOpen, onClose, setRelatedTerms }: Props) =>
                     선택
                 </Button>
 
-                <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+                <Pagination totalPage={ceil(totalCount / renderCount)} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
 
                 <div className="w-[120px]" />
             </section>
