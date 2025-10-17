@@ -210,6 +210,64 @@ export const ISO = {
     PRIVACY_HISTORY: `${BASE_PATH.ISO}/privacy-history`,
 };
 
+export const ISE = {
+    MEMBER: {
+        EXPERT: `${BASE_PATH.ISE}/member/expert`,
+        ADMIN: `${BASE_PATH.ISE}/member/admin`,
+    },
+    CATEGORY: {
+        EXPENSE_PAYMENT_STANDARD: `${BASE_PATH.ISE}/category/expense-payment-standard`,
+        CODE_GROUP: `${BASE_PATH.ISE}/category/code-group`,
+        CODE_GROUP_CREATE: `${BASE_PATH.ISE}/category/code-group/create`,
+        CODE_DETAIL: `${BASE_PATH.ISE}/category/code-detail`,
+        ACTIVITY_STANDARD_ORG: `${BASE_PATH.ISE}/category/activity-standard-org`,
+    },
+    STANDARDIZATION_EXPERT_ACTIVITIES: {
+        ANNUAL_APPLICATION_PERIOD: `${BASE_PATH.ISE}/standardization-expert-activities/annual-application-period`,
+        EXPERT_ORG: `${BASE_PATH.ISE}/standardization-expert-activities/expert-org`,
+        ANNUAL_ACTIVITY_PLAN: `${BASE_PATH.ISE}/standardization-expert-activities/annual-activity-plan`,
+        QUARTERLY_DEMAND_SURVEY_SCHEDULE: `${BASE_PATH.ISE}/standardization-expert-activities/quarterly-demand-survey-schedule`,
+        QUARTERLY_DEMAND_SURVEY_SCHEDULE_CREATE: `${BASE_PATH.ISE}/standardization-expert-activities/quarterly-demand-survey-schedule/create`,
+        BUSINESS_TRIP_ACTIVITY_APPLICATION: `${BASE_PATH.ISE}/standardization-expert-activities/business-trip-activity-application`,
+        PARTICIPATION_EXPENSE_REQUEST: `${BASE_PATH.ISE}/standardization-expert-activities/participation-expense-request`,
+        BUSINESS_TRIP_CHANGE_REQUEST: `${BASE_PATH.ISE}/standardization-expert-activities/business-trip-change-request`,
+        ACTIVITY_REPORT: `${BASE_PATH.ISE}/standardization-expert-activities/activity-report`,
+        ACTIVITY_SUSPENSION: `${BASE_PATH.ISE}/standardization-expert-activities/activity-suspension`,
+        PERFORMANCE_RECORDS: `${BASE_PATH.ISE}/standardization-expert-activities/performance-records`,
+    },
+    MENTORING: {
+        APPLY: `${BASE_PATH.ISE}/mentoring/apply`,
+        PLAN: `${BASE_PATH.ISE}/mentoring/plan`,
+        MEETING: `${BASE_PATH.ISE}/mentoring/meeting`,
+        RESULT: `${BASE_PATH.ISE}/mentoring/result`,
+    },
+    MAIL: {
+        SEND: `${BASE_PATH.ISE}/mail/send`,
+        SEND_MANAGEMENT: `${BASE_PATH.ISE}/mail/send-management`,
+        SEND_RESERVATION_MANAGEMENT: `${BASE_PATH.ISE}/mail/send-reservation-management`,
+        SEND_FORM_MANAGEMENT: `${BASE_PATH.ISE}/mail/send-form-management`,
+        SEND_FORM_MANAGEMENT_CREATE: `${BASE_PATH.ISE}/mail/send-form-management/create`,
+    },
+    BOARD: {
+        NOTICE: `${BASE_PATH.ISE}/board/notice`,
+        NOTICE_CREATE: `${BASE_PATH.ISE}/board/notice/create`,
+        QNA: `${BASE_PATH.ISE}/board/qna`,
+        FAQ: `${BASE_PATH.ISE}/board/faq`,
+        FAQ_CREATE: `${BASE_PATH.ISE}/board/faq/create`,
+        PUBLICATIONS: `${BASE_PATH.ISE}/board/publications`,
+        PUBLICATIONS_CREATE: `${BASE_PATH.ISE}/board/publications/create`,
+        CERTIFICATES: `${BASE_PATH.ISE}/board/certificates`,
+    },
+    STATISTICS: {
+        EXPERT: `${BASE_PATH.ISE}/statistics/expert`,
+        EXPERT_SUPPORT: `${BASE_PATH.ISE}/statistics/expert-support`,
+        DEMAND_SURVEY: `${BASE_PATH.ISE}/statistics/demand-survey`,
+        BUSINESS_TRIP_EXPENSES: `${BASE_PATH.ISE}/statistics/business-trip-expenses`,
+        RESULT_REPORT: `${BASE_PATH.ISE}/statistics/result-report`,
+        MENTORING: `${BASE_PATH.ISE}/statistics/mentoring`,
+    },
+};
+
 export const STC = {
     STANDARDIZATION_DRIVE: {
         DEFAULT: `${BASE_PATH.STC}/standardizationDrive`,
