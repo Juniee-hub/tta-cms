@@ -678,47 +678,82 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                                                           <ul className="border-l border-white/20 pl-4 ">
                                                                                                                               {sub2item.sub3Submenu?.map((sub3item, sub3Index) => (
                                                                                                                                   <li key={sub3Index}>
-                                                                                                                                      <Link
-                                                                                                                                          href={sub3item.href}
-                                                                                                                                          onClick={() =>
-                                                                                                                                              updateBreadcrumbs(sub3item.label, [
-                                                                                                                                                  item.label,
-                                                                                                                                                  subitem.label,
-                                                                                                                                                  subsubitem.label,
-                                                                                                                                                  sub2item.label,
-                                                                                                                                              ])
-                                                                                                                                          }
-                                                                                                                                          className={`nav-link${
-                                                                                                                                              pathName === sub3item.href
-                                                                                                                                                  ? '!bg-blue-light font-semibold text-blue-300 '
-                                                                                                                                                  : 'text-white hover:!bg-gray-50/50'
-                                                                                                                                          }`}
-                                                                                                                                      >
-                                                                                                                                          {sub3item.label}
-                                                                                                                                      </Link>
+                                                                                                                                      {sub3item.href ? (
+                                                                                                                                          <Link
+                                                                                                                                              href={sub3item.href}
+                                                                                                                                              onClick={() =>
+                                                                                                                                                  updateBreadcrumbs(sub3item.label, [
+                                                                                                                                                      item.label,
+                                                                                                                                                      subitem.label,
+                                                                                                                                                      subsubitem.label,
+                                                                                                                                                      sub2item.label,
+                                                                                                                                                  ])
+                                                                                                                                              }
+                                                                                                                                              className={`nav-link${
+                                                                                                                                                  pathName === sub3item.href
+                                                                                                                                                      ? '!bg-blue-light font-semibold text-blue-300 '
+                                                                                                                                                      : 'text-white hover:!bg-gray-50/50'
+                                                                                                                                              }`}
+                                                                                                                                          >
+                                                                                                                                              {sub3item.label}
+                                                                                                                                          </Link>
+                                                                                                                                      ) : (
+                                                                                                                                          <button
+                                                                                                                                              type="button"
+                                                                                                                                              onClick={() =>
+                                                                                                                                                  updateBreadcrumbs(sub3item.label, [
+                                                                                                                                                      item.label,
+                                                                                                                                                      subitem.label,
+                                                                                                                                                      subsubitem.label,
+                                                                                                                                                      sub2item.label,
+                                                                                                                                                  ])
+                                                                                                                                              }
+                                                                                                                                              className="nav-link text-white hover:!bg-gray-50/50"
+                                                                                                                                          >
+                                                                                                                                              {sub3item.label}
+                                                                                                                                          </button>
+                                                                                                                                      )}
                                                                                                                                   </li>
                                                                                                                               ))}
                                                                                                                           </ul>
                                                                                                                       </AnimateHeight>
                                                                                                                   </>
                                                                                                               ) : (
-                                                                                                                  <Link
-                                                                                                                      href={sub2item.href}
-                                                                                                                      onClick={() =>
-                                                                                                                          updateBreadcrumbs(sub2item.label, [
-                                                                                                                              item.label,
-                                                                                                                              subitem.label,
-                                                                                                                              subsubitem.label,
-                                                                                                                          ])
-                                                                                                                      }
-                                                                                                                      className={`nav-link rounded-md ${
-                                                                                                                          pathName === sub2item.href
-                                                                                                                              ? '!bg-blue-light font-semibold text-blue-300'
-                                                                                                                              : 'text-white hover:!bg-gray-50/50'
-                                                                                                                      }`}
-                                                                                                                  >
-                                                                                                                      {sub2item.label}
-                                                                                                                  </Link>
+                                                                                                                  <>
+                                                                                                                      {sub2item.href ? (
+                                                                                                                          <Link
+                                                                                                                              href={sub2item.href}
+                                                                                                                              onClick={() =>
+                                                                                                                                  updateBreadcrumbs(sub2item.label, [
+                                                                                                                                      item.label,
+                                                                                                                                      subitem.label,
+                                                                                                                                      subsubitem.label,
+                                                                                                                                  ])
+                                                                                                                              }
+                                                                                                                              className={`nav-link rounded-md ${
+                                                                                                                                  pathName === sub2item.href
+                                                                                                                                      ? '!bg-blue-light font-semibold text-blue-300'
+                                                                                                                                      : 'text-white hover:!bg-gray-50/50'
+                                                                                                                              }`}
+                                                                                                                          >
+                                                                                                                              {sub2item.label}
+                                                                                                                          </Link>
+                                                                                                                      ) : (
+                                                                                                                          <button
+                                                                                                                              type="button"
+                                                                                                                              onClick={() =>
+                                                                                                                                  updateBreadcrumbs(sub2item.label, [
+                                                                                                                                      item.label,
+                                                                                                                                      subitem.label,
+                                                                                                                                      subsubitem.label,
+                                                                                                                                  ])
+                                                                                                                              }
+                                                                                                                              className="nav-link rounded-md text-white hover:!bg-gray-50/50"
+                                                                                                                          >
+                                                                                                                              {sub2item.label}
+                                                                                                                          </button>
+                                                                                                                      )}
+                                                                                                                  </>
                                                                                                               )}
                                                                                                           </li>
                                                                                                       ))}

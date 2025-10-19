@@ -5,7 +5,7 @@ type LinkTargetType = '_blank' | '_self';
 
 interface Props extends React.LinkHTMLAttributes<HTMLLinkElement> {
     width: string;
-    href: string;
+    href?: string;
     children?: React.ReactNode;
     variant?: ButtonVariantType;
     fontWeight?: FontWeightType;
