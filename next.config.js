@@ -13,6 +13,7 @@ const nextConfig = {
     },
     basePath: process.env.NEXT_PRE_FIX,
     assetPrefix: process.env.NEXT_PRE_FIX,
+    distDir: 'build_cache', 
     async redirects() {
         return [
             {
