@@ -118,7 +118,9 @@ const SettingsTermState = () => {
                 formData.append('cd', rowId);
                 formData.append('isDel', 'Y');
                 await axios.post(apiUrl, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
                 });
             });
             await Promise.all(apiListen);

@@ -1,7 +1,6 @@
 import Pagination from '@/components/new_cms/common/Pagination';
 import Button from '@/components/ui/new-cms/Button';
-import { useRouter } from 'next/navigation';
-import { TDC } from '@/constants/routes';
+import { usePathname, useRouter } from 'next/navigation';
 
 interface Props {
     totalCount: number;
@@ -9,36 +8,36 @@ interface Props {
     onPageChange: (page: number) => void;
     renderCount: number;
     selectedRows: string[];
+    onSortSave: () => void;
+    onDelete: () => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, onSortSave, onDelete }: Props) => {
     const router = useRouter();
+    const path = usePathname();
     const onConfirm = (message: string) => {
         if (!selectedRows.length) return;
 
-        const confirm = window.confirm(message);
-
-        if (confirm) {
-            return;
-        }
-
-        return;
+        return window.confirm(message);
     };
 
     const actions = {
         delete: {
             onClick: () => {
-                onConfirm('선택한 코드를 삭제하시겠습니까?');
+                const confirmed = onConfirm('선택한 코드를 삭제하시겠습니까?');
+                if (!confirmed) return;
+                onDelete();
             },
         },
         sort: {
             onClick: () => {
+                onSortSave();
                 return;
             },
         },
         create: {
             onClick: () => {
-                router.push(TDC.SETTINGS.TERM_MAIN_CATEGORY_CREATE);
+                router.push(`${path}/create`);
                 return;
             },
         },
