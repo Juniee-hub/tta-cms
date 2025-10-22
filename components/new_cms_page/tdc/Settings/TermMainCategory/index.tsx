@@ -32,7 +32,6 @@ const SettingsTermMainCategory = () => {
     const { data, isLoading } = useQuery({
         queryKey: ['termBigCategory', currentPage, pageSize, searchParams],
         queryFn: async () => {
-            //TODO: URL 주소 변경필요
             const { data } = await axios.get(`${process.env.NEXT_PUBLIC_TDC_API_URL}/common/pagingBigList`, {
                 params: {
                     page: currentPage,

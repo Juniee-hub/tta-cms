@@ -40,7 +40,7 @@ const columns = [
 
 const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows, listData = mockData, changeItems, items }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = items.map((data) => data.cd);
+    const allRowIds = items.map((data) => data.code);
     const path = usePathname();
 
     const handleSelectAll = () => {
