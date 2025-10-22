@@ -1,14 +1,16 @@
-import { useState } from 'react';
-import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+'use client';
+
+import CheckBox from '@/components/new_cms/common/CheckBox';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import CheckBox from '@/components/new_cms/common/CheckBox';
-import { TDC } from '@/constants/routes';
+import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
 const baseMockData = {
     id: '0',
-    title: '분류명',
+    title: '코드명',
     useType: 'Y',
     usageCount: 'N',
 };
@@ -23,21 +25,22 @@ interface Props {
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
+    listData: any;
+    changeItems: (items: any[]) => void;
+    items: any[];
 }
-
-const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows }: Props) => {
-    const columns = [
-        { key: 'checkbox', label: '', width: 'w-[50px]' },
-        { key: 'id', label: 'No', width: 'w-[120px]' },
-        { key: 'title', label: '분류명', width: 'flex-[1_0_0]' },
-        { key: 'useType', label: '사용여부', width: 'flex-[1_0_0]' },
-        { key: 'usageCount', label: '빈도수', width: 'flex-[1_0_0]' },
-        { key: 'dragId', label: '순서', width: 'w-[120px]' },
-    ];
-
+const columns = [
+    { key: 'checkbox', label: '', width: 'w-[50px]' },
+    { key: 'idx', label: 'No', width: 'w-[120px]' },
+    { key: 'title', label: '코드명', width: 'flex-[1_0_0]' },
+    { key: 'useType', label: '사용여부', width: 'flex-[1_0_0]' },
+    { key: 'usageCount', label: '빈도수', width: 'flex-[1_0_0]' },
+    { key: 'dragId', label: '순서', width: 'w-[120px]' },
+];
+const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows, listData = mockData, changeItems, items }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
-    const [items, setItems] = useState(mockData);
+    const allRowIds = items.map((data) => data.cd);
+    const path = usePathname();
 
     const handleSelectAll = () => {
         const allRowIdsString = allRowIds.map((id) => id.toString());
@@ -58,7 +61,7 @@ const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows }: Props)
         if (active.id !== over?.id) {
             const oldIndex = items.findIndex((item) => item.id === active.id);
             const newIndex = items.findIndex((item) => item.id === over?.id);
-            setItems(arrayMove(items, oldIndex, newIndex));
+            changeItems(arrayMove(items, oldIndex, newIndex));
         }
     };
 
@@ -91,9 +94,9 @@ const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows }: Props)
                                     key={data.id}
                                     data={data}
                                     columns={columns}
-                                    isSelected={selectedRows.includes(data.id.toString())}
+                                    isSelected={selectedRows.includes(data.cd.toString())}
                                     onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                                    redirectUrl={`${TDC.SETTINGS.USER_CATEGORY_CODE}/${data.id}`}
+                                    redirectUrl={`${path}/${data.id}`}
                                 />
                             ))}
                         </tbody>
