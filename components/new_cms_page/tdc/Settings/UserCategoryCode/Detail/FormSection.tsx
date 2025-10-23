@@ -53,7 +53,6 @@ const FormSection = ({ children }: Props) => {
         }
         fd.append('isUse', use_yn === '사용' ? 'Y' : 'N');
 
-        // const apiUrl = `${process.env.NEXT_PUBLIC_TDC_API_URL}/settings/termStatusCreate`;
         const apiUrl = `${process.env.NEXT_PUBLIC_TDC_API_URL}/settings/${data?.cd ? 'userCodeUpdate' : 'userCodeCreate'}`;
         messageApi.open({
             type: 'loading',

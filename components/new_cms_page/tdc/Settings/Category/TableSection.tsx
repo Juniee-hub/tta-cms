@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import CheckBox from '@/components/new_cms/common/CheckBox';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import CheckBox from '@/components/new_cms/common/CheckBox';
-import { TDC } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
 const baseMockData = {
     id: '0',
@@ -19,19 +19,20 @@ interface Props {
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
+    listData: any;
 }
+const columns = [
+    { key: 'checkbox', label: '', width: 'w-[50px]' },
+    { key: 'idx', label: 'No', width: 'w-[120px]' },
+    { key: 'title', label: '카테고리명', width: 'flex-[1_0_0]' },
+    { key: 'usageCount', label: '빈도수', width: 'flex-[1_0_0]' },
+];
 
-const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows }: Props) => {
-    const columns = [
-        { key: 'checkbox', label: '', width: 'w-[50px]' },
-        { key: 'id', label: 'No', width: 'w-[120px]' },
-        { key: 'title', label: '카테고리명', width: 'flex-[1_0_0]' },
-        { key: 'usageCount', label: '빈도수', width: 'flex-[1_0_0]' },
-    ];
-
+const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows, listData = mockData }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
-    const [items, setItems] = useState(mockData);
+    const allRowIds = listData.map((data) => data.id);
+    // const [items, setItems] = useState(listData);
+    const path = usePathname();
 
     const handleSelectAll = () => {
         const allRowIdsString = allRowIds.map((id) => id.toString());
@@ -69,14 +70,14 @@ const TableSection = ({ selectedRows, handleRowSelect, setSelectedRows }: Props)
                     </tr>
                 </thead>
                 <tbody>
-                    {items.map((data) => (
+                    {listData.map((data) => (
                         <TableRowCell
                             key={data.id}
                             data={data}
                             columns={columns}
-                            isSelected={selectedRows.includes(data.id.toString())}
+                            isSelected={selectedRows.includes(data.cd.toString())}
                             onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            redirectUrl={`${TDC.SETTINGS.CATEGORY}/${data.id}`}
+                            redirectUrl={`${path}/${data.id}`}
                         />
                     ))}
                 </tbody>
