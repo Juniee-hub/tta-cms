@@ -114,7 +114,7 @@ const TermDiscover = () => {
                 idx: data.pagination.totalCount - ((currentPage - 1) * pageSize + index),
                 id: item.discId,
                 title: item.newWord,
-                content: '용례 내용',
+                content: item.contents,
                 discoverDate: item.deleteDate ? dayjs(item.deleteDate).format('YYYY-MM-DD') : '-',
                 count: item.exmpCnt,
                 state: transStatusKor(item.status as Status),
