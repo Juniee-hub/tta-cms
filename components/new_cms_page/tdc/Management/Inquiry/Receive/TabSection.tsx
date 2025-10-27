@@ -1,23 +1,24 @@
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { TDC } from '@/constants/routes';
 
-type TapType = '서비스 사용법 문의' | '용어 제안' | '수정 문의' | '공지사항 문의';
+export type TapType = '서비스 사용법 문의' | '용어 제안' | '수정 문의' | '공지사항 문의';
 
 interface Props {
     currentTap: TapType;
+    seTab?: (tap: TapType) => void;
 }
 
 interface TabCellProps {
     label: string;
     currentTap: TapType;
+    onClick?: () => void;
 }
 
-const TabCell = ({ label, currentTap }: TabCellProps) => {
+const TabCell = ({ label, currentTap, onClick }: TabCellProps) => {
     const href = {
-        '서비스 사용법 문의': TDC.MANAGEMENT.INQUIRY.RECEIVE.SERVICE,
-        '용어 제안': TDC.MANAGEMENT.INQUIRY.RECEIVE.TERM_SUGGESTIONS,
-        '수정 문의': TDC.MANAGEMENT.INQUIRY.RECEIVE.EDIT,
-        '공지사항 문의': TDC.MANAGEMENT.INQUIRY.RECEIVE.NOTICE,
+        '서비스 사용법 문의': '/apps/TDC/management/inquiry/receive/service',
+        '용어 제안': '/apps/TDC/management/inquiry/receive/term-suggestions',
+        '수정 문의': '/apps/TDC/management/inquiry/receive/edit',
+        '공지사항 문의': '/apps/TDC/management/inquiry/receive/notice',
     };
     return (
         <LinkButton
