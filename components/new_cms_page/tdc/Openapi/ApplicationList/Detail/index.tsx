@@ -1,9 +1,9 @@
 'use client';
 
 import Title from '@/components/ui/new-cms/Title';
-import FormSection from './FormSection';
-import BottomSection from './BottomSection';
 import { useSearchParams } from 'next/navigation';
+import BottomSection from './BottomSection';
+import FormSection from './FormSection';
 
 const OpenapiApplicationDetail = () => {
     const searchParams = useSearchParams();
@@ -12,8 +12,9 @@ const OpenapiApplicationDetail = () => {
     return (
         <>
             <Title>신청 목록</Title>
-            <FormSection currentState={currentState} />
-            <BottomSection currentState={currentState} />
+            <FormSection currentState={currentState}>
+                <BottomSection currentState={currentState} />
+            </FormSection>
         </>
     );
 };
