@@ -72,15 +72,19 @@ const BoardNotice = () => {
     }, [currentPage, data]);
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
+        setDraftSearch((prev) => ({
             ...prev,
             [key]: value,
         }));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
+    /** 검색 실행: draft → applied로 복사 후 페이지 1로 이동 */
     const onSubmit = () => {
-        //console.log(searchState);
+        // 페이지를 1로 초기화하면서 쿼리가 바뀌도록 함
+        if (currentPage !== 1) {
+            router.push(`?page=1`);
+        }
+        setAppliedSearch(draftSearch);
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -90,7 +94,7 @@ const BoardNotice = () => {
     return (
         <>
             <Title>공지사항</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={draftSearch} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection totalCount={data?.pagination?.totalCount ?? 0} listData={listData} />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil((data?.pagination?.totalCount ?? 0) / pageSize)} />
         </>

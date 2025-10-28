@@ -49,9 +49,6 @@ const BottomSection = ({ state }: Props) => {
         if (!confirmed) {
             return;
         }
-
-        // TODO: 삭제 등 submit 이 아닌 이벤트 처리 ( api 연동 )
-        onRedirect();
     };
 
     const UpdateActionButton = () => {
