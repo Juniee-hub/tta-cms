@@ -79,8 +79,14 @@ const CommitteeMeeting = () => {
             cEndDate: data.cEndDate ? dayjs(data.cEndDate).format('YYYY-MM-DD') : '',
         };
         submittedCondition.current = { ...formattedData };
+        const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
+        const cStartDateQuery = submittedCondition.current.cStartDate ? `&cStartDate=${encodeURIComponent(submittedCondition.current.cStartDate)}` : "";
+        const cEndDateQuery = submittedCondition.current.cEndDate ? `&cEndDate=${encodeURIComponent(submittedCondition.current.cEndDate)}` : "";
+        const mStartDateQuery = submittedCondition.current.mStartDate ? `&mStartDate=${encodeURIComponent(submittedCondition.current.mStartDate)}` : "";
+        const mEndDateQuery = submittedCondition.current.mEndDate ? `&mEndDate=${encodeURIComponent(submittedCondition.current.mEndDate)}` : "";
+        const newUrl = `${path}?page=1${keywordQuery}${cStartDateQuery}${cEndDateQuery}${mStartDateQuery}${mEndDateQuery}`;
 
-        await refetch();
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {
