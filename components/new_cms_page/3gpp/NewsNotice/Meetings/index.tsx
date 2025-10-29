@@ -119,7 +119,16 @@ const Meetings = () => {
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : null,
         };
         submittedCondition.current = { ...formattedData };
-        await refetch();
+        const stateQuery = submittedCondition.current.state ? `&state=${encodeURIComponent(submittedCondition.current.state)}` : "";
+        const groupSeqQuery = submittedCondition.current.groupSeq ? `&groupSeq=${encodeURIComponent(submittedCondition.current.groupSeq)}` : "";
+        const startDateQuery = submittedCondition.current.startDate ? `&startDate=${encodeURIComponent(submittedCondition.current.startDate)}` : "";
+        const endDateQuery = submittedCondition.current.endDate ? `&endDate=${encodeURIComponent(submittedCondition.current.endDate)}` : "";
+        const typeQuery = submittedCondition.current.type ? `&type=${encodeURIComponent(submittedCondition.current.type)}` : "";
+        const isHostedByTtaQuery = submittedCondition.current.isHostedByTta ? `&isHostedByTta=${encodeURIComponent(submittedCondition.current.isHostedByTta)}` : "";
+        const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
+        const newUrl = `${path}?page=1${stateQuery}${groupSeqQuery}${startDateQuery}${endDateQuery}${typeQuery}${isHostedByTtaQuery}${keywordQuery}`;
+
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {

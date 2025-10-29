@@ -30,7 +30,7 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
 
     const classificationDropdown = [
         { label: '전체', value: '' },
-        { label: 'Face To Face', value: 'Face To Face' },
+        { label: 'Face to Face', value: 'Face to Face' },
         { label: 'Online', value: 'Online' },
     ];
     // Search Form By React Hook Form
