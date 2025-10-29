@@ -19,7 +19,7 @@ export type SearchCondition = {
 
 const CustomerServiceFAQ = () => {
     const path = usePathname();
-    const pageSize = 10;
+    const pageSize = 2;
     const blockSize = 10;
 
     const searchParams = useSearchParams();
@@ -78,8 +78,12 @@ const CustomerServiceFAQ = () => {
         };
 
         submittedCondition.current = { ...formattedData };
+        const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : '';
+        const startDateQuery = submittedCondition.current.startDate ? `&startDate=${encodeURIComponent(submittedCondition.current.startDate)}` : '';
+        const endDateQuery = submittedCondition.current.endDate ? `&endDate=${encodeURIComponent(submittedCondition.current.endDate)}` : '';
+        const newUrl = `${path}?page=1${startDateQuery}${endDateQuery}${keywordQuery}`;
 
-        await refetch();
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {
