@@ -70,8 +70,11 @@ const MemberList = () => {
 
     const onSubmit = async (data: SearchCondition) => {
         submittedCondition.current = { ...data };
+        const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
+        const statusQuery = submittedCondition.current.status ? `&status=${encodeURIComponent(submittedCondition.current.status)}` : "";
+        const newUrl = `${path}?page=1${keywordQuery}${statusQuery}`;
 
-        await refetch();
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {
