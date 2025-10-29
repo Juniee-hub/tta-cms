@@ -20,7 +20,7 @@ export type SearchCondition = {
 
 const ArchiveWhitePapers = () => {
     const path = usePathname();
-    const pageSize = 10;
+    const pageSize = 2;
     const blockSize = 10;
 
     const searchParams = useSearchParams();
@@ -92,7 +92,13 @@ const ArchiveWhitePapers = () => {
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : '',
         };
         submittedCondition.current = { ...formattedData };
-        await refetch();
+        const dataTypeQuery = submittedCondition.current.dataType ? `&dataType=${encodeURIComponent(submittedCondition.current.dataType)}` : "";
+        const startDateQuery = submittedCondition.current.startDate ? `&startDate=${encodeURIComponent(submittedCondition.current.startDate)}` : "";
+        const endDateQuery = submittedCondition.current.endDate ? `&endDate=${encodeURIComponent(submittedCondition.current.endDate)}` : "";
+        const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
+        const newUrl = `${path}?page=1${dataTypeQuery}${startDateQuery}${endDateQuery}${keywordQuery}`;
+
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {
