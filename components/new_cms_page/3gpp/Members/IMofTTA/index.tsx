@@ -76,7 +76,7 @@ const IMofTTA = () => {
         submittedCondition.current = { ...formattedData };
         const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
         const startDateQuery = submittedCondition.current.startDate ? `&startDate=${encodeURIComponent(submittedCondition.current.startDate)}` : "";
-        const endDateQuery = submittedCondition.current.endDate ? `&startDate=${encodeURIComponent(submittedCondition.current.endDate)}` : "";
+        const endDateQuery = submittedCondition.current.endDate ? `&endDate=${encodeURIComponent(submittedCondition.current.endDate)}` : "";
         const newUrl = `${path}?page=1${keywordQuery}${startDateQuery}${endDateQuery}`;
         router.push(newUrl);
     };
