@@ -70,6 +70,9 @@ const TechnologiesOngoingProject = () => {
 
     const onSubmit = () => {
         setSubmittedKeyword(searchState.searchValue);
+        const keywordQuery = searchState.searchValue ? `&keyword=${encodeURIComponent(searchState.searchValue)}` : "";
+        const newUrl = `${path}?page=1${keywordQuery}`;
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {
