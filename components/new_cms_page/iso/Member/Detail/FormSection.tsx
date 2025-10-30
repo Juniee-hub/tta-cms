@@ -24,7 +24,8 @@ const FormSection = ({ children, state }: Props) => {
     const { data: rawData, isLoading } = useQuery({
         queryKey: ['iso-member', 'detail', id],
         queryFn: async () => {
-            const { data } = await axios.get(`${process.env.NEXT_PUBLIC_ISO_API_URL}/memberManage/GetMemberDetails`, {
+            // CORS 문제 해결을 위해 Next.js 프록시 사용
+            const { data } = await axios.get(`/api/iso/memberManage/GetMemberDetails`, {
                 params: {
                     no: id,
                 },

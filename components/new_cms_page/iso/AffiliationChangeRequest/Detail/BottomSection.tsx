@@ -3,52 +3,130 @@
 import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { ISO } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
+import { updateAffiliationChangeRequest, AffiliationChangeRequestDetail } from '../api';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface Props {
-    state: string;
+    status: string;
+    data: AffiliationChangeRequestDetail | null | undefined;
 }
 
-const BottomSection = ({ state }: Props) => {
-    const isUnApproved = state === '미승인';
+// 상태 코드를 텍스트로 변환
+const getStatusText = (status: string) => {
+    const statusMap: { [key: string]: string } = {
+        '0': '승인대기',
+        '1': '승인',
+        '2': '미승인',
+        '3': '반려',
+        '4': '탈퇴',
+        '5': '정지',
+    };
+    return statusMap[status] || status;
+};
+
+const BottomSection = ({ status, data }: Props) => {
+    const statusText = getStatusText(status);
+    const isUnApproved = statusText === '미승인';
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
+    const params = useParams();
+    const userId = params?.id as string;
+    const queryClient = useQueryClient();
 
     const onRedirect = () => {
         router.push(ISO.AFFILIATION_CHANGE_REQUEST);
     };
 
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
+    // 승인 처리
+    const handleApprove = async () => {
+        if (!window.confirm('승인하시겠습니까?')) {
+            return;
         }
 
-        return;
-    };
+        if (!data) {
+            alert('데이터를 불러오는 중입니다.');
+            return;
+        }
 
-    const actions = {
-        onApprove: () => {
-            onConfirm('승인 하시겠습니까?', onRedirect);
-        },
-        onReject: () => {
-            onConfirm('저장 하시겠습니까?', () => {
-                setIsRejectModalOpen(false);
+        setIsLoading(true);
+        try {
+            const response = await updateAffiliationChangeRequest({
+                userId: userId,
+                contact: data.afterContact,
+                repEmail: data.afterRepEmail,
+                status: '1', // 승인
             });
-        },
+
+            if (response.status === 200) {
+                alert(response.result.resultMsg || '승인이 완료되었습니다.');
+                // 캐시 무효화 및 목록으로 이동
+                queryClient.invalidateQueries({ queryKey: ['AffiliationChangeRequestList'] });
+                queryClient.invalidateQueries({ queryKey: ['AffiliationChangeRequestDetail', userId] });
+                onRedirect();
+            } else {
+                alert(response.result.resultMsg || '승인 처리 중 오류가 발생했습니다.');
+            }
+        } catch (error) {
+            console.error('승인 처리 오류:', error);
+            alert('승인 처리 중 오류가 발생했습니다.');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
-    const randerComponents = () => {
+    // 반려 처리
+    const handleReject = async (rejectReason: string) => {
+        if (!rejectReason.trim()) {
+            alert('반려사유를 입력해주세요.');
+            return;
+        }
+
+        if (!data) {
+            alert('데이터를 불러오는 중입니다.');
+            return;
+        }
+
+        setIsLoading(true);
+        try {
+            const response = await updateAffiliationChangeRequest({
+                userId: userId,
+                contact: data.afterContact,
+                repEmail: data.afterRepEmail,
+                status: '3', // 반려
+                rejectReason: rejectReason,
+            });
+
+            if (response.status === 200) {
+                alert(response.result.resultMsg || '반려 처리가 완료되었습니다.');
+                setIsRejectModalOpen(false);
+                // 캐시 무효화 및 목록으로 이동
+                queryClient.invalidateQueries({ queryKey: ['AffiliationChangeRequestList'] });
+                queryClient.invalidateQueries({ queryKey: ['AffiliationChangeRequestDetail', userId] });
+                onRedirect();
+            } else {
+                alert(response.result.resultMsg || '반려 처리 중 오류가 발생했습니다.');
+            }
+        } catch (error) {
+            console.error('반려 처리 오류:', error);
+            alert('반려 처리 중 오류가 발생했습니다.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const renderButtons = () => {
         if (isUnApproved) {
             return (
                 <div className="flex gap-3">
-                    <Button width="w-[120px]" fontWeight="bold" onClick={() => setIsRejectModalOpen(true)}>
+                    <Button width="w-[120px]" fontWeight="bold" onClick={() => setIsRejectModalOpen(true)} disabled={isLoading}>
                         반려
                     </Button>
-                    <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onApprove}>
-                        승인
+                    <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleApprove} disabled={isLoading}>
+                        {isLoading ? '처리중...' : '승인'}
                     </Button>
                 </div>
             );
@@ -62,8 +140,8 @@ const BottomSection = ({ state }: Props) => {
                     목록
                 </LinkButton>
             </div>
-            {randerComponents()}
-            <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={actions.onReject} />
+            {renderButtons()}
+            <ReasonInputModal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} onSave={handleReject} />
         </section>
     );
 };

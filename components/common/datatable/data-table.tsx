@@ -13,6 +13,7 @@ interface DataTableWrapperProps<T> {
     noRecordsText?: string;
     div_classname?: string;
     div_style?: React.CSSProperties;
+    idAccessor?: keyof T | string;
 }
 
 const DataTableWrapper = <T extends object>({
@@ -26,6 +27,7 @@ const DataTableWrapper = <T extends object>({
     noRecordsText = '등록된 데이터가 없습니다.',
     div_classname,
     div_style,
+    idAccessor,
 }: DataTableWrapperProps<T>) => {
     useEffect(() => {
         if (data?.length === 0 && page && page > 1 && onPageChange) {
@@ -45,6 +47,7 @@ const DataTableWrapper = <T extends object>({
                         records={data}
                         columns={columns}
                         minHeight={170}
+                        idAccessor={idAccessor}
                     />
                     {paginationBool && (
                         <div className="flex justify-center mt-4">

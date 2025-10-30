@@ -1,37 +1,27 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { ISO } from '@/constants/routes';
+import { OverviewItem } from './api';
 
 interface Props {
+    data: OverviewItem[];
     totalCount: number;
+    isLoading?: boolean;
+    isError?: boolean;
 }
 
-const baseMockData = {
-    id: '0',
-    type: '',
-    content: 'ISO/IEC JTC 1(Joint Technical Committee 1)은 ISO(International Organization for',
-};
-
-const mockTypeData = ['JTC1', 'WG11', 'WG12', 'SC2', 'SC6', 'SC7', 'SC22', 'SC24', 'SC27', 'SC29'];
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `0${i}`,
-    type: mockTypeData[i],
-}));
-
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[180px]' },
-    { key: 'type', label: 'TC/SC', width: 'w-[250px]' },
+    { key: 'no', label: 'No', width: 'w-[180px]' },
+    { key: 'cmtName', label: 'TC/SC', width: 'w-[250px]' },
     { key: 'content', label: '개요내용', width: 'w-full' },
 ];
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ data, totalCount, isLoading, isError }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toString().padStart(2, '0')}</span>개
                 </h3>
             </div>
             <table className="w-full table-fixed">
@@ -45,9 +35,51 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.OUTLINE}/${data.id}`} />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center">
+                                <div className="flex items-center justify-center">
+                                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#0B50D0] border-t-transparent"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    ) : isError ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
+                                데이터를 불러오는 중 오류가 발생했습니다.
+                            </td>
+                        </tr>
+                    ) : data.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
+                                조회된 데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        data.map((item) => {
+                            // cmtName에서 숫자 추출 (예: "SC 2" → "2", "WG11" → "11")
+                            const extractNumber = (name: string) => {
+                                const match = name.match(/\d+/);
+                                return match ? match[0] : item.no.toString();
+                            };
+                            
+                            const tbExpCmtRef = extractNumber(item.cmtName);
+                            
+                            return (
+                                <TableRowCell 
+                                    key={item.no} 
+                                    data={{
+                                        id: item.no,
+                                        no: item.no.toString().padStart(3, '0'),
+                                        cmtName: item.cmtName,
+                                        content: item.content || '-',
+                                    }} 
+                                    columns={columns} 
+                                    redirectUrl={`${ISO.OUTLINE}/${tbExpCmtRef}`} 
+                                />
+                            );
+                        })
+                    )}
                 </tbody>
             </table>
         </section>

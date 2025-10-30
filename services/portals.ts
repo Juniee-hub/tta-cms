@@ -290,24 +290,20 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/schedules/update-std-schedule', data);
     };
 
-    
     const postCreateStdSchedule = async (data: CreateStdScheduleRequest): Promise<any> => {
         const url = `/api/v1/portal/cms/schedules/create-std-schedule`;
         return postData<any>(url, data);
     };
-    
+
     const postUpdateStdScheduleDetail = async (data: UpdateStdScheduleDetailRequest): Promise<any> => {
-        const url = `/api/v1/portal/cms/schedules/update-std-schedule-detail`
+        const url = `/api/v1/portal/cms/schedules/update-std-schedule-detail`;
         return postData<any>(url, data);
     };
-    
+
     const postDeleteStdScheduleDetail = async (data: DeleteStdScheduleRequest): Promise<any> => {
-        const url = `/api/v1/portal/cms/schedules/delete-std-schedule`
+        const url = `/api/v1/portal/cms/schedules/delete-std-schedule`;
         return postData<any>(url, data);
     };
-    
-
-
 
     // postGetContentCurrent
     const postGetContentCurrent = async (data: GetContentCurrentRequest): Promise<GetContentCurrentResponse> => {
@@ -341,34 +337,32 @@ export const useApiPortals = () => {
     게시판 수정 :      /api/v1/portal/cms/contents/board/update-content                    
     게시판 삭제 :      /api/v1/portal/cms/contents/board/delete-content     
     */
-   const postGetContents = async (data: GetContentsRequest): Promise<GetContentsResponse> => {
-    const url = `/api/v1/portal/cms/contents/board/get-contents?page=${data.page}&size=${data.size}`;
-    return postData<GetContentsResponse>(url, {contentType:data.contentType});
-   };
+    const postGetContents = async (data: GetContentsRequest): Promise<GetContentsResponse> => {
+        const url = `/api/v1/portal/cms/contents/board/get-contents?page=${data.page}&size=${data.size}`;
+        return postData<GetContentsResponse>(url, { contentType: data.contentType });
+    };
 
-   const getContent = async (data: {contentId:number}): Promise<GetContentResponse> => {
-    const url = `/api/v1/portal/cms/contents/board/get-content`;
-    return postData<GetContentResponse>(url, data);
-   };
+    const getContent = async (data: { contentId: number }): Promise<GetContentResponse> => {
+        const url = `/api/v1/portal/cms/contents/board/get-content`;
+        return postData<GetContentResponse>(url, data);
+    };
 
-   const deleteContent = async (data: {contentId:number}): Promise<any> => {
-    const url = `/api/v1/portal/cms/contents/board/delete-content`;
-    return postData<any>(url, data);
-   };
+    const deleteContent = async (data: { contentId: number }): Promise<any> => {
+        const url = `/api/v1/portal/cms/contents/board/delete-content`;
+        return postData<any>(url, data);
+    };
 
-//    /api/v1/portal/cms/contents/board/update-content
+    //    /api/v1/portal/cms/contents/board/update-content
 
-   const updateContent = async (data: UpdateContent2Request): Promise<any> => {
-    const url = `/api/v1/portal/cms/contents/board/update-content`;
-    return postData<any>(url, {
-        contentType: data.contentType,
-        content: data.content,
-        contentId: data.contentId,
-        contentName: data.contentTypeName
-    });
-   };
-
-
+    const updateContent = async (data: UpdateContent2Request): Promise<any> => {
+        const url = `/api/v1/portal/cms/contents/board/update-content`;
+        return postData<any>(url, {
+            contentType: data.contentType,
+            content: data.content,
+            contentId: data.contentId,
+            contentName: data.contentTypeName,
+        });
+    };
 
     //postGetContentCodes
     const postGetContentCodes = async (): Promise<ContentCode[]> => {
@@ -411,12 +405,10 @@ export const useApiPortals = () => {
         return postData<Publication>('/api/v1/portal/cms/publications/get-publication', data);
     };
 
-    
     //postGetPublicationCategory
     const postGetPublicationCategory = async (data: PublicationCategoryRequest): Promise<PublicationCategory[]> => {
         return postData<PublicationCategory[]>('/api/v1/portal/cms/publications/get-publication-category', data);
     };
-
 
     const createFormData = (file: File | File[] | null, reqDTO: any, paramName: string = 'files'): FormData => {
         const formData = new FormData();
@@ -502,7 +494,7 @@ export const useApiPortals = () => {
     const postUpdateVideo = async (data: UpdateVideoRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/videos/update-video', data);
     };
-    
+
     /* Deprecated API */
     // //postGetNoticeSiteShows
     // const postGetNoticeSiteShows = async (): Promise<NoticeSiteShow[]> => {
@@ -599,16 +591,9 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/boards/create-qna-answer', formData, 'multipart/form-data');
     };
 
-
     const postUpdateBoardShowFlag = async (data: UpdateBoardShowFlagRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/boards/update-board-show-flag', data);
     };
-
-
-
-
-
-
 
     //postUserInfos
     const postUserInfos = async (data: GetUserInfosRequest, page = 0, size = 20): Promise<GetUserInfosResponse> => {
@@ -637,7 +622,7 @@ export const useApiPortals = () => {
     };
 
     const postUserCreate = async (data: UserCreateRequest[]): Promise<any> => {
-        const url = `/api/v1/portal/cms/users/create-tta-staffs`
+        const url = `/api/v1/portal/cms/users/create-tta-staffs`;
         return postData<any>(url, data);
     };
 
@@ -747,7 +732,6 @@ export const useApiPortals = () => {
         return postData<GetMenuAuthResponse>('/api/v1/portal/cms/menus/auth/get-menus', params);
     };
 
-
     // 메뉴 관리
     const postGetCmsMenus = async (params: {}): Promise<GetMenusResponse> => {
         return postData<GetMenusResponse>('/api/v1/cms/menus/get-cms-menus', params);
@@ -769,11 +753,11 @@ export const useApiPortals = () => {
     const postCreateMenuAuth = async (params: CreateMenuAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/create-menu', params);
     };
-    
+
     const postUpdateMenuAuth = async (params: UpdateMenuAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/update-menu', params);
     };
-    
+
     const postUpdateMenuDisplayOrderAuth = async (params: UpdateMenuDisplayOrderAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/update-menu-display-order', params);
     };
@@ -785,147 +769,156 @@ export const useApiPortals = () => {
     const postDeleteMenuAuth = async (params: DeleteMenuAuthRequest): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/delete-menu', params);
     };
-    
+
     // 대시보드
     // 접속자 통계
     const postGetVisitorStatsDaily = async (params: {}): Promise<GetVisitorStatsResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily`
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily`;
         return postData<GetVisitorStatsResponse>(url, params);
     };
 
     const postGetVisitorStatsWeekly = async (params: {}): Promise<GetVisitorStatsResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/weekly`
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/weekly`;
         return postData<GetVisitorStatsResponse>(url, params);
     };
 
     const postGetVisitorStatsMonthly = async (params: {}): Promise<GetVisitorStatsResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/monthly`
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/monthly`;
         return postData<GetVisitorStatsResponse>(url, params);
     };
 
-
     // 접속자 통계 csv 다운로드
     const postGetVisitorStatsDailyCsv = async (): Promise<CSVResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily/csv`
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily/csv`;
         return getCSVData<CSVResponse>(url);
     };
 
     const postGetVisitorStatsWeeklyCsv = async (): Promise<CSVResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/weekly/csv`
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/weekly/csv`;
         return getCSVData<CSVResponse>(url);
     };
 
     const postGetVisitorStatsMonthlyCsv = async (): Promise<CSVResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/monthly/csv`
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/monthly/csv`;
         return getCSVData<CSVResponse>(url);
     };
 
     // 정보성 데이터 카드 뷰
 
     const postGetOsStats = async (params: {}): Promise<GetOsStatsResponse[]> => {
-        const url = `api/v1/portal/cms/dashboards/get-os-stats`
+        const url = `api/v1/portal/cms/dashboards/get-os-stats`;
         return postData<GetOsStatsResponse[]>(url, params);
     };
 
     const postGetBrowserStats = async (params: {}): Promise<GetBrowserStatsResponse[]> => {
-        const url = `api/v1/portal/cms/dashboards/get-browser-stats`
+        const url = `api/v1/portal/cms/dashboards/get-browser-stats`;
         return postData<GetBrowserStatsResponse[]>(url, params);
     };
 
     const postGetSystemStatus = async (params: {}): Promise<GetSystemStatusResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-system-status`
+        const url = `api/v1/portal/cms/dashboards/get-system-status`;
         return postData<GetSystemStatusResponse>(url, params);
     };
-    
+
     // 로그인 이력
     const postGetLoginLogs = async (data: GetLoginLogsRequest | {}, page: number = 0, size: number = 10): Promise<GetLoginLogsResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-login-logs?page=${page}&size=${size}`
+        const url = `api/v1/portal/cms/dashboards/get-login-logs?page=${page}&size=${size}`;
         return postData<GetLoginLogsResponse>(url, data);
     };
 
-    // 시스템 에러  
+    // 시스템 에러
     const postGetErrorLogs = async (data: GetSystemErrorLogsRequest | {}, page: number = 0, size: number = 10): Promise<GetSystemErrorLogsResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-error-logs?page=${page}&size=${size}`
+        const url = `api/v1/portal/cms/dashboards/get-error-logs?page=${page}&size=${size}`;
         return postData<GetSystemErrorLogsResponse>(url, data);
     };
 
     const postGetErrorLog = async (data: GetSystemErrorLogRequest): Promise<GetSystemErrorLogResponse> => {
-        const url = `api/v1/portal/cms/dashboards/get-error-log`
+        const url = `api/v1/portal/cms/dashboards/get-error-log`;
         return postData<GetSystemErrorLogResponse>(url, data);
     };
 
     // 발간물 통계 관련
     const postGetPublicationStatsDaily = async (data: GetPublicationStatsRequest): Promise<GetPublicationStatsResponse> => {
-        const url = `/api/v1/portal/cms/publications/statistic/daily`
+        const url = `/api/v1/portal/cms/publications/statistic/daily`;
         return postData<GetPublicationStatsResponse>(url, data);
     };
 
     const postGetPublicationStatsWeekly = async (data: GetPublicationStatsRequest): Promise<GetPublicationStatsResponse> => {
-        const url = `/api/v1/portal/cms/publications/statistic/weekly`
+        const url = `/api/v1/portal/cms/publications/statistic/weekly`;
         return postData<GetPublicationStatsResponse>(url, data);
     };
 
     const postGetPublicationStatsMonthly = async (data: GetPublicationStatsRequest): Promise<GetPublicationStatsResponse> => {
-        const url = `/api/v1/portal/cms/publications/statistic/monthly`
+        const url = `/api/v1/portal/cms/publications/statistic/monthly`;
         return postData<GetPublicationStatsResponse>(url, data);
     };
 
     const postGetPublicationStatsDailyCsv = async (data: GetPublicationStatsRequest): Promise<CSVResponse> => {
-        const url = `/api/v1/portal/cms/publications/statistic/daily/csv`
+        const url = `/api/v1/portal/cms/publications/statistic/daily/csv`;
         return postCSVData<CSVResponse>(url, data);
     };
 
     const postGetPublicationStatsWeeklyCsv = async (data: GetPublicationStatsRequest): Promise<CSVResponse> => {
-        const url = `/api/v1/portal/cms/publications/statistic/weekly/csv`
+        const url = `/api/v1/portal/cms/publications/statistic/weekly/csv`;
         return postCSVData<CSVResponse>(url, data);
     };
 
     const postGetPublicationStatsMonthlyCsv = async (data: GetPublicationStatsRequest): Promise<CSVResponse> => {
-        const url = `/api/v1/portal/cms/publications/statistic/monthly/csv`
+        const url = `/api/v1/portal/cms/publications/statistic/monthly/csv`;
         return postCSVData<CSVResponse>(url, data);
     };
 
-
     // 코드관리
     const postGetCodes = async (data: GetCodesRequest): Promise<Codes[]> => {
-        const url = `/api/v1/portal/cms/codes/get-codes`
+        const url = `/api/v1/portal/cms/codes/get-codes`;
         return postData<Codes[]>(url, data);
     };
 
     const postGetCode = async (data: GetCodeRequest): Promise<Code> => {
-        const url = `/api/v1/portal/cms/codes/get-code`
+        const url = `/api/v1/portal/cms/codes/get-code`;
         return postData<Code>(url, data);
     };
 
     const postCreateCode = async (data: CreateCodeRequest): Promise<any> => {
-        const url = `/api/v1/portal/cms/codes/create-code`
+        const url = `/api/v1/portal/cms/codes/create-code`;
         return postData<any>(url, data);
     };
 
     const postUpdateCode = async (data: UpdateCodeRequest): Promise<any> => {
-        const url = `/api/v1/portal/cms/codes/update-code`
-        return postData<any>(url, data);
-    };
-    
-    const postDeleteCode = async (data: DeleteCodeRequest): Promise<any> => {
-        const url = `/api/v1/portal/cms/codes/delete-code`
-        return postData<any>(url, data);
-    };
-    
-    const postUpdateCodeDisplayOrder = async (data: UpdateCodeDisplayOrderRequest[]): Promise<any> => {
-        const url = `/api/v1/portal/cms/codes/update-code-display-order`
+        const url = `/api/v1/portal/cms/codes/update-code`;
         return postData<any>(url, data);
     };
 
- //refeshToken
- const postRefreshToken = async () => {
-    const url = "/api/v1/portal/cms/users/refresh-token"
-    return await postData<{
-      token: string;
-      isRefresh: "Y" | "N";
-      message: string;
-    }>(url, {});
-  }    
+    const postDeleteCode = async (data: DeleteCodeRequest): Promise<any> => {
+        const url = `/api/v1/portal/cms/codes/delete-code`;
+        return postData<any>(url, data);
+    };
+
+    // 코드상세 전용 API (ISO)
+    const postUpdateCodeDetail = async (data: UpdateCodeRequest): Promise<any> => {
+        const url = `/api/v1/ISO/cms/codeManagement/UpdateCode`;
+        return postData<any>(url, data);
+    };
+
+    const postDeleteCodeDetail = async (data: DeleteCodeRequest): Promise<any> => {
+        const url = `/api/v1/ISO/cms/codeManagement/DeleteCode`;
+        return postData<any>(url, data);
+    };
+
+    const postUpdateCodeDisplayOrder = async (data: UpdateCodeDisplayOrderRequest[]): Promise<any> => {
+        const url = `/api/v1/portal/cms/codes/update-code-display-order`;
+        return postData<any>(url, data);
+    };
+
+    //refeshToken
+    const postRefreshToken = async () => {
+        const url = '/api/v1/portal/cms/users/refresh-token';
+        return await postData<{
+            token: string;
+            isRefresh: 'Y' | 'N';
+            message: string;
+        }>(url, {});
+    };
     return {
         postBanners,
         postBanner,
@@ -1057,6 +1050,6 @@ export const useApiPortals = () => {
         getContent,
         deleteContent,
         postGetFamilySites,
-        updateContent
+        updateContent,
     };
 };

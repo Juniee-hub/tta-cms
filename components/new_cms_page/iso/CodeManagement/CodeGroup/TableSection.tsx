@@ -1,64 +1,83 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import { ISO } from '@/constants/routes';
-
-const baseMockData = {
-    id: '00',
-    name: '코드그룹명',
-    state: '',
-    registerDate: 'YYYY-MM-DD',
-};
-
-const mockData = Array.from({ length: 10 }, (_, index) => ({
-    ...baseMockData,
-    id: `${baseMockData.id}${index}`,
-    state: index > 5 ? '미사용' : '사용',
-}));
+import { GroupCodeItem } from '../api';
 
 interface Props {
+    groupCodeList: GroupCodeItem[];
     totalCount: number;
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
+    isLoading?: boolean;
 }
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const TableSection = ({ groupCodeList, totalCount, selectedRows, handleRowSelect, setSelectedRows, isLoading }: Props) => {
     const router = useRouter();
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]' },
-        { key: 'id', label: 'No', width: 'w-[100px]' },
-        { key: 'name', label: '코드그룹명', width: 'flex-[1_0_0]', className: 'text-[#0B50D0] underline cursor-pointer' },
-        { key: 'state', label: '사용여부', width: 'w-[180px]' },
-        { key: 'registerDate', label: '등록일', width: 'w-[500px]' },
+        { key: 'no', label: 'No', width: 'w-[100px]' },
+        { key: 'groupName', label: '코드그룹명', width: 'flex-[1_0_0]', className: 'text-[#0B50D0] underline cursor-pointer' },
+        { key: 'useYn', label: '사용여부', width: 'w-[180px]' },
+        { key: 'regDate', label: '등록일', width: 'w-[500px]' },
     ];
 
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+    const allRowIds = groupCodeList.map((data) => data.groupCode);
+
+    useEffect(() => {
+        // 모든 행이 선택되었는지 확인
+        if (allRowIds.length > 0 && allRowIds.every((id) => selectedRows.includes(id))) {
+            setIsAllSelected(true);
+        } else {
+            setIsAllSelected(false);
+        }
+    }, [selectedRows, allRowIds]);
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
 
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowIds);
         setIsAllSelected(true);
         return;
     };
 
     const onCellClick = (id?: string | number, key?: string) => {
-        if (key === 'name') {
+        if (key === 'groupName') {
             router.push(`${ISO.CODE_MANAGEMENT.CODE_GROUP}/${id}`);
         }
     };
+
+    // API 데이터를 테이블 형식으로 변환
+    const tableData = groupCodeList.map((item, index) => {
+        // 등록일 포맷: YYYY-MM-DD HH:MM:SS
+        const date = new Date(item.regDate);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        const formattedDate = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
+        return {
+            id: item.groupCode, // 클릭/선택을 위한 고유 ID
+            no: index + 1, // 순번 (1, 2, 3, ...)
+            groupCode: item.groupCode, // 실제 groupCode (숨김 또는 내부 사용)
+            groupName: item.groupName,
+            useYn: item.useYn === 'Y' ? '사용' : '미사용',
+            regDate: formattedDate,
+        };
+    });
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -87,17 +106,31 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            columns={columns}
-                            isSelected={selectedRows.includes(data.id.toString())}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            isUnClickable
-                            onClick={onCellClick}
-                        />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-32 text-center text-[#6D7882]">
+                                로딩 중...
+                            </td>
+                        </tr>
+                    ) : tableData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-32 text-center text-[#6D7882]">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        tableData.map((data) => (
+                            <TableRowCell
+                                key={data.id}
+                                data={data}
+                                columns={columns}
+                                isSelected={selectedRows.includes(data.id.toString())}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                isUnClickable
+                                onClick={onCellClick}
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

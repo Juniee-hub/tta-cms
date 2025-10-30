@@ -55,7 +55,6 @@ const BasicInfoFormSection = ({ children, isCreate }: Props) => {
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
     };
 
     return (

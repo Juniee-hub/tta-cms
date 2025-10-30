@@ -4,18 +4,16 @@ import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
+import LoadingDialog from '@/components/common/form/Loading';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { useInsertDownloadReason, useMemberList } from './hooks/useMember';
+import { useInsertDownloadReason } from './hooks/useMember';
+import { MemberItem } from './api/member';
 
 interface Props {
-    searchParams?: {
-        pageNumber?: number;
-        pageSize?: number;
-        searchKeyword?: string;
-        memberType?: string;
-        state?: string;
-    };
+    listData: MemberItem[];
+    totalCount: number;
+    isLoading: boolean;
 }
 
 const columns = [
@@ -31,33 +29,29 @@ const columns = [
     { key: 'useAt', label: '상태', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ searchParams }: Props) => {
+const TableSection = ({ listData, totalCount, isLoading }: Props) => {
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
     const path = usePathname();
 
-    // 회원 목록 조회 API 호출
-    const { data: memberData, isLoading } = useMemberList(searchParams);
     const { mutate: insertDownloadReason, isPending } = useInsertDownloadReason();
-
-    console.log('memberData:', memberData);
-    console.log('isLoading:', isLoading);
-
-    // API 응답에서 데이터 추출
-    const listData = memberData?.list || [];
-    const totalCount = memberData?.totalCount || 0;
 
     // Excel 다운로드 함수
     const downloadExcel = () => {
         const headers = columns.map((col) => col.label);
         const rows = listData.map((item: any) => columns.map((col) => item[col.key] || ''));
 
-        const csvContent = [headers.join(','), ...rows.map((row: any[]) => row.map((cell) => `"${cell}"`).join(','))].join('\n');
+        const csvContent = [
+            headers.join(','), 
+            ...rows.map((row: any[]) => row.map((cell) => `"${cell}"`).join(','))
+        ].join('\n');
 
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        // UTF-8 BOM 추가 (Excel에서 한글 깨짐 방지)
+        const BOM = '\uFEFF';
+        const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.setAttribute('href', url);
-        link.setAttribute('download', `members_${new Date().getTime()}.csv`);
+        link.setAttribute('download', `회원목록_${new Date().toISOString().split('T')[0]}.csv`);
         link.style.visibility = 'hidden';
         document.body.appendChild(link);
         link.click();
@@ -66,9 +60,14 @@ const TableSection = ({ searchParams }: Props) => {
     };
 
     // 다운로드 처리
-    const handleDownloadWithReason = () => {
+    const handleDownloadWithReason = (reason: string) => {
+        if (!reason.trim()) {
+            alert('다운로드 사유를 입력해주세요.');
+            return;
+        }
+
         insertDownloadReason(
-            { reason: 'Excel 다운로드' },
+            { reason },
             {
                 onSuccess: () => {
                     downloadExcel();
@@ -82,16 +81,25 @@ const TableSection = ({ searchParams }: Props) => {
         );
     };
 
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
-                <Button width="w-[120px]" fontWeight="bold" leftIcon={<NewCmsIconExcel />} onClick={() => setIsDownloadModalOpen(true)} disabled={isPending}>
+                <Button 
+                    width="w-[120px]" 
+                    fontWeight="bold" 
+                    leftIcon={<NewCmsIconExcel />} 
+                    onClick={() => setIsDownloadModalOpen(true)} 
+                    disabled={isPending || listData.length === 0}
+                >
                     {isPending ? '처리중...' : '엑셀 저장'}
                 </Button>
             </div>
+            
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                     <tr>
@@ -103,13 +111,31 @@ const TableSection = ({ searchParams }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {listData.map((data) => (
-                        <TableRowCell key={data.no} data={data} columns={columns} redirectUrl={`${path}/${data.no}?state=${data.useAt}`} />
-                    ))}
+                    {listData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                검색 결과가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        listData.map((data) => (
+                            <TableRowCell 
+                                key={data.no} 
+                                data={data} 
+                                columns={columns} 
+                                redirectUrl={`${path}/${data.no}?state=${data.useAt}`} 
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
 
-            <ReasonInputModal type="download" isOpen={isDownloadModalOpen} onClose={() => setIsDownloadModalOpen(false)} onSave={() => handleDownloadWithReason()} />
+            <ReasonInputModal 
+                type="download" 
+                isOpen={isDownloadModalOpen} 
+                onClose={() => setIsDownloadModalOpen(false)} 
+                onSave={handleDownloadWithReason} 
+            />
         </section>
     );
 };

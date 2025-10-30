@@ -11,48 +11,44 @@ interface Props {
     renderCount: number;
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     selectedRows: string[];
+    onBulkUpdateUseYn?: (useYn: 'Y' | 'N') => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, setSelectedRows, selectedRows }: Props) => {
-    const onConfirm = (message: string, callback: () => void) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, setSelectedRows, selectedRows, onBulkUpdateUseYn }: Props) => {
+    const handleUnuse = () => {
         if (selectedRows.length === 0) {
+            alert('미사용 처리할 항목을 선택해주세요.');
             return;
         }
 
-        const confirm = window.confirm(message);
-        if (confirm) {
-            setSelectedRows([]);
-            return;
+        const confirmed = window.confirm(`선택한 ${selectedRows.length}개 항목을 미사용으로 변경하시겠습니까?`);
+        if (confirmed && onBulkUpdateUseYn) {
+            onBulkUpdateUseYn('N');
         }
-
-        return;
     };
 
-    const actions = {
-        delete: () => {
-            onConfirm('선택한 코드 그룹을 삭제하시겠습니까?', () => {});
-        },
-        unuse: () => {
-            //TODO: selectedRows id를 기반으로 미사용, 사용 api 처리 필요
-            onConfirm('선택한 코드 그룹을 미사용 상태로 변경하시겠습니까?', () => {});
-        },
-        use: () => {
-            onConfirm('선택한 코드 그룹을 사용 상태로 변경하시겠습니까?', () => {});
-        },
+    const handleUse = () => {
+        if (selectedRows.length === 0) {
+            alert('사용 처리할 항목을 선택해주세요.');
+            return;
+        }
+
+        const confirmed = window.confirm(`선택한 ${selectedRows.length}개 항목을 사용으로 변경하시겠습니까?`);
+        if (confirmed && onBulkUpdateUseYn) {
+            onBulkUpdateUseYn('Y');
+        }
     };
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
             <div className="flex w-96 gap-3">
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.delete}>
-                    삭제
-                </Button>
+                {/* 일괄 삭제 기능 제거 */}
             </div>
             <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
             <div className="flex w-96 gap-3">
-                <Button width="w-[120px]" fontWeight="bold" onClick={actions.unuse}>
+                <Button width="w-[120px]" fontWeight="bold" onClick={handleUnuse}>
                     미사용
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="deepBlue" onClick={actions.use}>
+                <Button width="w-[120px]" fontWeight="bold" variant="deepBlue" onClick={handleUse}>
                     사용
                 </Button>
                 <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon />} href={ISO.CODE_MANAGEMENT.CODE_DETAIL_CREATE}>

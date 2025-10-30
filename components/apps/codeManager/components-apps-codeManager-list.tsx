@@ -86,8 +86,8 @@ export default function CodeManagerListTable() {
 
         // 각 코드를 순회하며 부모 코드에 subCodes로 추가합니다.
         codes.forEach((code) => {
-            if (code.upCodeId !== null && codeMap[code.upCodeId]) {
-                codeMap[code.upCodeId].subCodes.push(codeMap[code.codeId]);
+            if (code.upCodeId !== null && code.upCodeId !== undefined && codeMap[code.upCodeId]) {
+                codeMap[code.upCodeId].subCodes?.push(codeMap[code.codeId]);
             } else {
                 rootCodes.push(codeMap[code.codeId]);
             }
@@ -114,9 +114,35 @@ export default function CodeManagerListTable() {
 
         try {
             const response = await postGetCodes(request);
-            const treeStructure = buildTreeStructure(response);
+
+            // API 응답을 컴포넌트의 Code 타입으로 변환
+            const convertedCodes: Code[] = response.map((code) => ({
+                codeId: code.codeId,
+                upCodeId: code.upCodeId || null,
+                upCodeName: null, // API에서 제공하지 않으므로 null
+                codeName: code.codeName,
+                displayOrder: code.displayOrder,
+                activeFlag: code.activeFlag,
+                codeLevel: String(code.codeLevel),
+                subCodes: [],
+            }));
+
+            // upCodeName을 채우기 위한 맵 생성
+            const codeNameMap: Record<number, string> = {};
+            convertedCodes.forEach((code) => {
+                codeNameMap[code.codeId] = code.codeName;
+            });
+
+            // upCodeName 설정
+            convertedCodes.forEach((code) => {
+                if (code.upCodeId !== null && codeNameMap[code.upCodeId]) {
+                    code.upCodeName = codeNameMap[code.upCodeId];
+                }
+            });
+
+            const treeStructure = buildTreeStructure(convertedCodes);
             setMenuData(treeStructure);
-            setMenuDataOriginal(response);
+            setMenuDataOriginal(convertedCodes);
         } catch (error) {
             console.log('Error fetching menu data:', error);
         }
@@ -173,11 +199,9 @@ export default function CodeManagerListTable() {
 
         try {
             const payload = {
-                codeId: parseInt(codeId),
-                // upCodeId: upCodeId ? parseInt(upCodeId) : 0,
-                codeNameKr: codeName,
-                activeFlag: activeFlag,
-                // displayOrder: parseInt(displayOrder),
+                noList: codeId,
+                dataName: codeName,
+                useYn: activeFlag,
             };
 
             const response = await postUpdateCode(payload);
@@ -197,7 +221,7 @@ export default function CodeManagerListTable() {
 
         try {
             const payload = {
-                codeId: selectedMenu?.codeId || 0,
+                no: selectedMenu?.codeId || 0,
             };
 
             const response = await postDeleteCode(payload);
@@ -332,7 +356,7 @@ export default function CodeManagerListTable() {
                             <StatisticsTableButton text="전체" onClick={toggleAll} show={isAllOpen} />
                         </div>
                         <div className="h-full overflow-hidden overflow-y-auto">
-                            <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
+                            <ul className="list-none text-sm">{renderMenu()}</ul>
                         </div>
                     </div>
 
@@ -389,7 +413,7 @@ export default function CodeManagerListTable() {
                                         onClick={() => {
                                             setIsDeleteModalOpen(true);
                                         }}
-                                        disabled={menuDataOriginal.some(menu => menu.upCodeId === selectedMenu?.codeId)}
+                                        disabled={menuDataOriginal.some((menu) => menu.upCodeId === selectedMenu?.codeId)}
                                     />
                                     <UpdateFormButton
                                         text="저장"

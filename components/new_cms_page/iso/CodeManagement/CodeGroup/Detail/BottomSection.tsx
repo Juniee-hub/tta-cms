@@ -5,34 +5,27 @@ import { ISO } from '@/constants/routes';
 
 interface Props {
     isCreate: boolean;
+    onCreate?: () => void;
+    onUpdate?: () => void;
+    onDelete?: () => void;
 }
 
-const BottomSection = ({ isCreate }: Props) => {
+const BottomSection = ({ isCreate, onCreate, onUpdate, onDelete }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
         router.push(ISO.CODE_MANAGEMENT.CODE_GROUP);
     };
 
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
+    const handleCreate = () => {
+        if (onCreate) {
+            onCreate();
+        } else {
+            const confirmed = window.confirm('등록 하시겠습니까?');
+            if (confirmed) {
+                onRedirect();
+            }
         }
-
-        return;
-    };
-
-    const actions = {
-        onCreate: () => {
-            onConfirm('등록 하시겠습니까?', onRedirect);
-        },
-        onUpdate: () => {
-            onConfirm('수정 하시겠습니까?', onRedirect);
-        },
-        onDelete: () => {
-            onConfirm('삭제 하시겠습니까?', onRedirect);
-        },
     };
 
     if (isCreate) {
@@ -41,7 +34,7 @@ const BottomSection = ({ isCreate }: Props) => {
                 <Button width="w-[120px]" fontWeight="bold" onClick={onRedirect}>
                     취소
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onCreate}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleCreate}>
                     등록
                 </Button>
             </section>
@@ -54,10 +47,10 @@ const BottomSection = ({ isCreate }: Props) => {
                 목록
             </LinkButton>
             <div className="flex gap-3">
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onDelete}>
+                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={onDelete}>
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onUpdate}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onUpdate}>
                     수정
                 </Button>
             </div>

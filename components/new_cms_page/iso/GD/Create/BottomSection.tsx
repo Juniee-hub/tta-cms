@@ -2,35 +2,25 @@ import Button from '@/components/ui/new-cms/Button';
 import { useRouter } from 'next/navigation';
 import { ISO } from '@/constants/routes';
 
-const BottomSection = () => {
+interface Props {
+    onSubmit: () => void;
+    isSubmitting?: boolean;
+}
+
+const BottomSection = ({ onSubmit, isSubmitting = false }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
         router.push(ISO.GD);
     };
 
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
-        }
-
-        return;
-    };
-
-    const actions = {
-        onCreate: () => {
-            onConfirm('GD 임명 하시겠습니까?', onRedirect);
-        },
-    };
-
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
-            <Button width="w-[120px]" fontWeight="bold" onClick={onRedirect}>
+            <Button width="w-[120px]" fontWeight="bold" onClick={onRedirect} type="button" disabled={isSubmitting}>
                 목록
             </Button>
-            <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onCreate}>
-                GD임명
+            <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={onSubmit} type="button" disabled={isSubmitting}>
+                {isSubmitting ? '처리중...' : 'GD임명'}
             </Button>
         </section>
     );

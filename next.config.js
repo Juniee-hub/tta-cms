@@ -4,16 +4,11 @@ const advisorySystemUrl = new URL(process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL);
 
 const nextConfig = {
     reactStrictMode: true,
-    swcMinify: true,
-    compiler: {
-        removeConsole: process.env.NODE_ENV === 'production',
-    },
     eslint: {
         ignoreDuringBuilds: true,
     },
     basePath: process.env.NEXT_PRE_FIX,
     assetPrefix: process.env.NEXT_PRE_FIX,
-    distDir: 'build_cache', 
     async redirects() {
         return [
             {
@@ -24,9 +19,26 @@ const nextConfig = {
             },
         ];
     },
-    webpack: (config) => {
-        config.cache = false; // Disable caching
-        return config;
+    async rewrites() {
+        return {
+            beforeFiles: [
+                {
+                    source: '/api/proxy/:path*',
+                    destination: `${process.env.NEXT_PUBLIC_BASE_URL}/api/:path*`,
+                    basePath: false,
+                },
+                {
+                    source: '/api/iso/:path*',
+                    destination: `${process.env.NEXT_PUBLIC_ISO_API_URL}/api/v1/ISO/cms/:path*`,
+                    basePath: false,
+                },
+                {
+                    source: '/api/advisory/:path*',
+                    destination: `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/:path*`,
+                    basePath: false,
+                },
+            ],
+        };
     },
     typescript: {
         ignoreBuildErrors: true, // Ignores TypeScript errors during build

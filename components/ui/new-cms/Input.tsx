@@ -9,9 +9,11 @@ interface Props {
     disabled?: boolean;
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onClick?: (e: React.MouseEvent<HTMLInputElement>) => void;
+    onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+    readOnly?: boolean;
 }
 
-const Input = ({ name, placeholder, value, defaultValue, className, disabled, onChange, onClick }: Props) => {
+const Input = ({ name, placeholder, value, defaultValue, className, disabled, onChange, onClick, onKeyDown, readOnly = false }: Props) => {
     return (
         <input
             type="text"
@@ -28,55 +30,10 @@ const Input = ({ name, placeholder, value, defaultValue, className, disabled, on
             onChange={onChange}
             autoComplete={onClick ? 'off' : 'on'}
             onClick={onClick}
+            onKeyDown={onKeyDown}
+            readOnly={readOnly}
         />
     );
 };
 
 export default Input;
-
-type CounterProps = Props & {
-    maxLength: number;
-    counterClassName?: string;
-    onExceed?: (attemptValue: string) => void;
-};
-
-export const InputWithCounter: React.FC<CounterProps> = ({ maxLength, value, onChange, className, counterClassName, disabled, onClick, name, placeholder, onExceed }) => {
-    const raw = value ?? '';
-    const clamped = raw.length > maxLength ? raw.slice(0, maxLength) : raw;
-    const length = clamped.length;
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const nextRaw = e.target.value ?? '';
-        const next = nextRaw.slice(0, maxLength);
-
-        if (nextRaw.length > maxLength && onExceed) {
-            onExceed(nextRaw);
-        }
-
-        if (onChange) {
-            const synthetic = {
-                ...e,
-                target: { ...e.target, value: next },
-                currentTarget: { ...e.currentTarget, value: next },
-            } as React.ChangeEvent<HTMLInputElement>;
-            onChange(synthetic);
-        }
-    };
-
-    return (
-        <div className="relative">
-            <Input name={name} placeholder={placeholder} value={clamped} disabled={disabled} onChange={handleChange} onClick={onClick} className={cn('pr-[72px]', className)} />
-
-            <span
-                aria-hidden
-                className={cn(
-                    'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 select-none text-[15px] font-medium',
-                    disabled ? 'text-[#9AA4AE]' : length >= maxLength ? 'text-[#E84D3D]' : 'text-[#8a949e]',
-                    counterClassName
-                )}
-            >
-                {length}/{maxLength}자
-            </span>
-        </div>
-    );
-};

@@ -19,6 +19,12 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
         return <div className="w-full border-t bg-[#CDD1D0]" />;
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            onSubmit();
+        }
+    };
+
     return (
         <>
             <section className="mt-5 flex flex-col gap-2 bg-[#ECF2FE] p-[16px_34px] text-[15px] font-bold *:gap-[10px]">
@@ -58,7 +64,14 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         onChangeValue={(value) => onSearchChange('searchOption', value)}
                         width="w-[250px]"
                     />
-                    <Input name="search" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" />
+                    <Input 
+                        name="search" 
+                        placeholder="검색어를 입력하세요." 
+                        className="flex-[1_0_0]"
+                        value={searchState.searchKeyword}
+                        onChange={(e) => onSearchChange('searchKeyword', e.target.value)}
+                        onKeyDown={handleKeyDown}
+                    />
                     <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                         검색
                     </Button>
