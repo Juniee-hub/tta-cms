@@ -386,14 +386,15 @@ const FormSection = ({ children, state }: Props) => {
                                     isSelected={field.value === 'FILE'}
                                     content="File"
                                     type="radio"
-                                    width="w-[100px]"
+                                    width={'w-[90px] flex-shrink-0'}
                                 />
                                 <Controller
                                     name={'attachmentFiles'}
                                     control={control}
                                     render={({ field }) => (
                                         <Upload
-                                            multiple={true}
+                                            // multiple={true}
+                                            maxCount={1}
                                             beforeUpload={() => false} // 파일이 자동으로 업로드되는 것을 막음
                                             onChange={({ fileList }) => {
                                                 const newFileList: UploadFile[] = fileList.filter((file) => file.originFileObj);
@@ -431,7 +432,7 @@ const FormSection = ({ children, state }: Props) => {
                                     isSelected={field.value === 'LINK'}
                                     content="Link"
                                     type="radio"
-                                    width="w-[100px]"
+                                    width={'w-[90px] flex-shrink-0'}
                                 />
                                 <Controller
                                     name={'linkUrl'}

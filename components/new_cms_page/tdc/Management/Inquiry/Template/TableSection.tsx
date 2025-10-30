@@ -1,6 +1,8 @@
+'use client';
+
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { TDC } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 
 const mockData = [
     { title: '용어제안 답변 템플릿', id: 11 },
@@ -21,7 +23,12 @@ const columns = [
     { key: 'title', label: '제목', width: 'w-full' },
 ];
 
-const TableSection = () => {
+interface Props {
+    listData: any;
+}
+
+const TableSection = ({ listData = mockData }: Props) => {
+    const path = usePathname();
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <table className="w-full table-fixed">
@@ -35,8 +42,8 @@ const TableSection = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${TDC.MANAGEMENT.INQUIRY.TEMPLATE}/${data.id}`} />
+                    {listData.map((data) => (
+                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.id}`} />
                     ))}
                 </tbody>
             </table>

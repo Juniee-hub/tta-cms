@@ -2,8 +2,8 @@
 
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { useRouter } from 'next/navigation';
 import { TDC } from '@/constants/routes';
+import { useRouter } from 'next/navigation';
 
 const ALERT_MESSAGE = {
     create: '등록 하시겠습니까?',
@@ -40,8 +40,6 @@ const BottomSection = ({ state }: Props) => {
             e.preventDefault();
             return;
         }
-        // TODO: 추후 redirect 제거 후 submit 처리는 상위 컴포넌트에서 처리
-        onRedirect();
     };
 
     const eventAction = (message: string) => {
@@ -59,7 +57,15 @@ const BottomSection = ({ state }: Props) => {
         return (
             <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
                 <div className="flex gap-3">
-                    <LinkButton width="w-[120px]" fontWeight="bold" href={TDC.SETTINGS.TERM_SUB_CATEGORY}>
+                    <LinkButton
+                        width="w-[120px]"
+                        fontWeight="bold"
+                        href={'#'}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            router.back();
+                        }}
+                    >
                         목록
                     </LinkButton>
                 </div>
@@ -80,7 +86,15 @@ const BottomSection = ({ state }: Props) => {
             <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
                 <div className="flex gap-3" />
                 <div className="flex gap-3">
-                    <LinkButton width="w-[120px]" fontWeight="bold" href={TDC.SETTINGS.TERM_SUB_CATEGORY}>
+                    <LinkButton
+                        width="w-[120px]"
+                        fontWeight="bold"
+                        href={'#'}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            router.back();
+                        }}
+                    >
                         취소
                     </LinkButton>
                     <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit" onClick={(e) => handleButtonClick('create', e)}>

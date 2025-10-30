@@ -73,8 +73,12 @@ const ArchiveLibrary = () => {
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : '',
         };
         submittedCondition.current = { ...formattedData };
+        const startDateQuery = submittedCondition.current.startDate ? `&startDate=${encodeURIComponent(submittedCondition.current.startDate)}` : "";
+        const endDateQuery = submittedCondition.current.endDate ? `&endDate=${encodeURIComponent(submittedCondition.current.endDate)}` : "";
+        const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
+        const newUrl = `${path}?page=1${startDateQuery}${endDateQuery}${keywordQuery}`;
 
-        await refetch();
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {

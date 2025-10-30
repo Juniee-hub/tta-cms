@@ -43,7 +43,6 @@ type Data = {
 const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
 const files = [mockFile, mockFile, mockFile];
 
-// TODO: 현재는 대시보드와 데이터가 달라 임시로 데이터를 추가해놨지만 추후 데이터 조회 api 연결 후 데이터 변경 필요  ex ) 라벨, 변경 전, 변경 후 등
 const AffiliationChangeModalContent = ({ applySeq, onClose }: Props) => {
     //NEW
     const fileBaseUrl = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace('/api/v1/cms', '');

@@ -1,0 +1,67 @@
+import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
+
+interface Props {
+    mockData: { [key: string]: any }[];
+    ids: string[];
+    selectedRows: string[];
+    onClickRowSelectButton: (id: string) => void;
+    onClickSelectAllButton: (id: string[]) => void;
+    onClickUnSelectAllButton: () => void;
+    totalCount: number;
+}
+
+const ListTableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+    const columns = [
+        { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
+        { key: 'id', label: 'No.', width: 'w-[120px]', className: `text-center` },
+        { key: 'num', label: '제안번호', width: 'w-full', className: `text-center` },
+        { key: 'standardName', label: '제안표준명', width: 'w-[347px]', className: `text-center` },
+        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: 'contacter', label: '연락책임자', width: 'w-full', className: `text-center` },
+        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+    ];
+
+    return (
+        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+            <table className="w-full table-fixed">
+                <thead className="h-12 border-t border-[#052561] ">
+                    <tr>
+                        {columns.map((column) => {
+                            if (column.key === 'checkbox') {
+                                return (
+                                    <TitleTopHeadTableCell
+                                        key={column.key}
+                                        checkBox={{ ids: ids, selectedRows: selectedRows, onClickSelectAllButton: onClickSelectAllButton, onClickUnSelectAllButton: onClickUnSelectAllButton }}
+                                        keyName={column.key}
+                                        width={column.width}
+                                    ></TitleTopHeadTableCell>
+                                );
+                            } else {
+                                return (
+                                    <TitleTopHeadTableCell key={column.key} keyName={column.key} width={column.width}>
+                                        {column.label}
+                                    </TitleTopHeadTableCell>
+                                );
+                            }
+                        })}
+                    </tr>
+                </thead>
+                <tbody>
+                    {mockData.map((data, idx) => {
+                        return (
+                            <TitleTopTableRowCell
+                                key={data.id + idx}
+                                data={data}
+                                isSelected={selectedRows.includes(String(data.id))}
+                                onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
+                                columns={columns}
+                            />
+                        );
+                    })}
+                </tbody>
+            </table>
+        </section>
+    );
+};
+
+export default ListTableSection;

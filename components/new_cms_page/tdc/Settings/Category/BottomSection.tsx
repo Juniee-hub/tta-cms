@@ -1,7 +1,5 @@
-import Pagination from '@/components/new_cms/common/Pagination';
 import Button from '@/components/ui/new-cms/Button';
-import { useRouter } from 'next/navigation';
-import { TDC } from '@/constants/routes';
+import { usePathname, useRouter } from 'next/navigation';
 
 interface Props {
     totalCount: number;
@@ -9,31 +7,29 @@ interface Props {
     onPageChange: (page: number) => void;
     renderCount: number;
     selectedRows: string[];
+    onDelete: () => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, onDelete }: Props) => {
     const router = useRouter();
+    const path = usePathname();
     const onConfirm = (message: string) => {
         if (!selectedRows.length) return;
 
-        const confirm = window.confirm(message);
-
-        if (confirm) {
-            return;
-        }
-
-        return;
+        return window.confirm(message);
     };
 
     const actions = {
         delete: {
             onClick: () => {
-                onConfirm('선택한 코드를 삭제하시겠습니까?');
+                const confirmed = onConfirm('선택한 코드를 삭제하시겠습니까?');
+                if (!confirmed) return;
+                onDelete();
             },
         },
         create: {
             onClick: () => {
-                router.push(TDC.SETTINGS.CATEGORY_CREATE);
+                router.push(`${path}/create`);
                 return;
             },
         },
@@ -42,7 +38,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
             <div className="w-60" />
-            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            {/*<Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />*/}
             <div className="flex gap-3">
                 <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.delete.onClick}>
                     삭제

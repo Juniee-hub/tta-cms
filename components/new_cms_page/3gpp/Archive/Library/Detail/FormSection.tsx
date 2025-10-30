@@ -21,7 +21,7 @@ interface Props {
 }
 type FormData = {
     simulatorSeq: number;
-    categorySeq: number;
+    categorySeq: number | null;
     name: string;
     version: string;
     releasedAt: string;
@@ -82,7 +82,7 @@ const FormSection = ({ children, state }: Props) => {
     } = useForm<FormData>({
         defaultValues: {
             simulatorSeq: 0,
-            categorySeq: 0,
+            categorySeq: null,
             name: '',
             version: '',
             releasedAt: dayjs().format('YYYY-MM-DD'),
@@ -94,12 +94,6 @@ const FormSection = ({ children, state }: Props) => {
         },
         mode: 'onChange',
     });
-
-    useEffect(() => {
-        if (dropdownItems?.length > 0) {
-            setValue('categorySeq', dropdownItems[0].value);
-        }
-    }, [dropdownItems, setValue]);
 
     const dataFetchEnable = !!simulatorSeq && !isNaN(Number(simulatorSeq));
     const { data: simulatorApiResponse, isLoading: isSimulatorLoading } = useQuery({
@@ -319,6 +313,7 @@ const FormSection = ({ children, state }: Props) => {
                             {...field}
                             className={'h-[45px] w-[520px]'}
                             placeholder={'선택'}
+                            value={field.value}
                             options={!isDropdownLoading ? dropdownItems : []}
                             onChange={(value) => {
                                 field.onChange(value);

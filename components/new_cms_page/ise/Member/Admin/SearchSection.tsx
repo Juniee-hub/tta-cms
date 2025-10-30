@@ -1,9 +1,9 @@
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import Button from '@/components/ui/new-cms/Button';
-import Input from '@/components/ui/new-cms/Input';
-import { MEMBER } from '@/lib/data/ise/dropdown';
 import { useState } from 'react';
+import Input from '@/components/ui/new-cms/Input';
+import Button from '@/components/ui/new-cms/Button';
+import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
+import { MEMBER } from '@/lib/data/ise/dropdown';
 
 interface Props {
     searchState: SearchType;
@@ -15,7 +15,7 @@ type DropdownItemType = {
     sortCount: string;
     sortType: string;
     sortOption: string;
-    memberType: string;
+    adminRole: string;
     state: string;
     type: string;
 };
@@ -23,9 +23,9 @@ type DropdownItemType = {
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
         sortCount: '10개',
-        sortType: '이름',
+        sortType: '등록일시',
         sortOption: '내림차순',
-        memberType: '전체',
+        adminRole: '역할',
         state: '상태',
         type: '전체',
     });
@@ -44,7 +44,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Dropdown
                     label={dropdownItems.sortType}
                     width="w-[160px]"
-                    items={MEMBER.SORT_TYPE}
+                    items={MEMBER.SORT_ADMIN_TYPE}
                     currentValue={dropdownItems.sortType}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
                 />
@@ -55,19 +55,19 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     currentValue={dropdownItems.sortOption}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
                 />
-                <Dropdown
-                    label={dropdownItems.memberType}
-                    width="w-[160px]"
-                    items={MEMBER.MEMBER_TYPE}
-                    currentValue={dropdownItems.memberType}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, memberType: value })}
-                />
             </div>
 
             <div className="w-full border-t bg-[#CDD1D0]" />
 
             <div className="flex w-full gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색조건</h3>
+                <Dropdown
+                    label={dropdownItems.adminRole}
+                    width="w-[160px]"
+                    items={MEMBER.ADMIN_ROLE}
+                    currentValue={dropdownItems.adminRole}
+                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, adminRole: value })}
+                />
                 <Dropdown
                     label={dropdownItems.state}
                     width="w-[160px]"

@@ -2,111 +2,15 @@
 
 import React from 'react';
 import { useEffect, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { ReadonlyURLSearchParams, usePathname, useSearchParams } from 'next/navigation';
+import type { BreadcrumbNode } from '@/constants/breadCrumble';
 
-interface BreadcrumbDepth3Item {
-    segment: string;
-    label: string;
+interface Props {
+    data: BreadcrumbNode[];
+    domain: string;
 }
 
-interface BreadcrumbDepth2Item {
-    segment: string;
-    label: string;
-    filter?: { [key: string]: string }[];
-    depth3?: BreadcrumbDepth3Item[];
-}
-
-interface BreadcrumbMapItem {
-    depth1: {
-        segment: string;
-        label: string;
-    };
-    depth2?: BreadcrumbDepth2Item[];
-}
-
-const breadcrumbMap: BreadcrumbMapItem[] = [
-    {
-        depth1: {
-            segment: 'manage',
-            label: '사업참가자 관리',
-        },
-        depth2: [
-            {
-                segment: 'current-situation',
-                label: '사업참가자현황',
-                depth3: [
-                    { segment: 'list', label: '목록' },
-                    { segment: 'detail', label: '상세' },
-                ],
-            },
-            {
-                segment: 'list-of-applications',
-                label: '사업참가자 신청목록',
-                depth3: [{ segment: 'application', label: '사업참가신청서_신청' }],
-            },
-            {
-                segment: 'payment-management',
-                label: '납입관리',
-                depth3: [{ segment: 'detail', label: '상세(회원사 관리)' }],
-            },
-            {
-                segment: 'qualification-management',
-                label: '자격관리',
-                filter: [{ all: '전체 회원 현황' }, { regular: '정회원' }, { associate: '준회원' }, { cooperation: '협력회원' }],
-                depth3: [{ segment: 'member-company-management', label: '회원사 관리' }],
-            },
-        ],
-    },
-    {
-        depth1: {
-            segment: 'contents',
-            label: '컨텐츠',
-        },
-        depth2: [
-            { segment: 'site-introduce', label: '사이트 소개' },
-            { segment: 'subscription-guide', label: '사업참가 가입안내' },
-            { segment: 'organization-chart-of-tandardization-committee', label: '표준화위원회 조직도' },
-            {
-                segment: 'terms-conditions-management',
-                label: '약관관리(개인정보 처리방침)',
-            },
-        ],
-    },
-    {
-        depth1: {
-            segment: 'reference',
-            label: '자료실',
-        },
-        depth2: [
-            { segment: 'post-register', label: '게시글 등록' },
-            { segment: 'post-detail', label: '게시글 상세(수정)' },
-        ],
-    },
-    {
-        depth1: {
-            segment: 'mail',
-            label: '메일',
-        },
-        depth2: [
-            { segment: 'shipment-history', label: '발송이력' },
-            {
-                segment: 'template-management',
-                label: '템플릿 관리',
-                depth3: [
-                    { segment: 'register', label: '등록' },
-                    { segment: 'detail', label: '상세(수정)' },
-                ],
-            },
-        ],
-    },
-    {
-        depth1: {
-            segment: 'personal-information-inquiry-history',
-            label: '개인정보조회이력',
-        },
-    },
-];
-const BreadCrumble = () => {
+const BreadCrumble = ({ data, domain }: Props) => {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const [filter, setFilter] = useState<string | null>(null);
@@ -116,36 +20,64 @@ const BreadCrumble = () => {
     }, [searchParams]);
 
     const segments = pathname.split('/').filter(Boolean);
-    if (segments.length === 0) return null;
+    const routeSegments = segments[0] === domain ? segments.slice(1) : segments;
+    function getAllQueryValues(params: ReadonlyURLSearchParams, excludeKeys: string[] = []): string | null {
+        const values: string[] = [];
 
-    const [depth1Seg, depth2Seg, depth3Seg] = segments;
+        for (const [key, value] of Array.from(params.entries())) {
+            if (excludeKeys.includes(key)) continue;
 
-    const mapItem = breadcrumbMap.find((item) => item.depth1.segment === depth1Seg);
-    if (!mapItem) return null;
+            if (key.startsWith('hidden')) continue;
+
+            if (key.startsWith('page')) continue;
+
+            if (value == null || value === '') continue;
+
+            values.push(value);
+        }
+
+        return values.length > 0 ? values.join('_') : null;
+    }
 
     const crumbs: string[] = [];
-    crumbs.push(mapItem.depth1.label);
 
-    const depth2Item = mapItem.depth2?.find((d2) => d2.segment === depth2Seg);
-    if (depth2Item) {
-        crumbs.push(depth2Item.label);
+    let currentNodes: BreadcrumbNode[] | undefined = data;
 
-        // filter 처리
-        if (depth3Seg && depth2Item.filter) {
-            const filterMatch = depth2Item.filter.find((f) => Object.keys(f)[0] === depth3Seg);
-            if (filterMatch) {
-                let label = filterMatch[depth3Seg];
+    const depth1Seg = routeSegments[0];
+    const depth1Node = currentNodes?.find((n) => n.segment === depth1Seg);
+    if (!depth1Node) return null;
+
+    crumbs.push(depth1Node.label);
+    currentNodes = depth1Node.children;
+
+    for (let i = 1; i < routeSegments.length; i++) {
+        const seg = routeSegments[i];
+
+        const filterNode = currentNodes?.find((n) => Array.isArray(n.filter) && n.filter.length > 0);
+        if (filterNode && seg) {
+            const match = filterNode.filter!.find((f) => Object.prototype.hasOwnProperty.call(f, seg));
+            if (match) {
+                let label = match[seg];
                 if (filter) label += `_${filter}`;
                 crumbs.push(label);
-                return renderCrumbs(crumbs); // filter와 depth3 충돌 방지
+                currentNodes = undefined;
+                break;
             }
         }
 
-        // depth3 처리
-        if (depth3Seg && depth2Item.depth3) {
-            const depth3Item = depth2Item.depth3.find((d3) => d3.segment === depth3Seg);
-            if (depth3Item) {
-                crumbs.push(depth3Item.label);
+        const node = currentNodes?.find((n) => n.segment === seg);
+        if (!node) break;
+
+        crumbs.push(node.label);
+        currentNodes = node.children;
+    }
+
+    if (routeSegments.length >= 2) {
+        const suffix = getAllQueryValues(searchParams, ['filter']);
+        if (suffix) {
+            const lastIdx = crumbs.length - 1;
+            if (lastIdx >= 1) {
+                crumbs[lastIdx] = `${crumbs[lastIdx]}_${suffix}`;
             }
         }
     }
@@ -154,7 +86,7 @@ const BreadCrumble = () => {
 };
 
 const renderCrumbs = (crumbs: string[]) => (
-    <div className="flex h-[47px] w-full gap-2.5 self-stretch border-solid border-[#dddddd] bg-white">
+    <div className="flex h-[47px] w-full gap-2.5 self-stretch border-b border-solid border-[#dddddd] bg-white">
         <div className="flex items-center justify-center gap-1.5 border-r border-[#cdd1d0] px-5 py-3">
             {crumbs.map((text, index) => (
                 <React.Fragment key={index}>

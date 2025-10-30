@@ -3,7 +3,7 @@
     <license>
         <product_key>4OPQ-4Q7Y-W86F-B64Q</product_key>
         <license_key>
-            BaRxLuUxyeeG3wbE3OSc3wmxMJ8KYJ8erHUeBfe6PjQ6PjxWPjMUJgtVQTerQjxWPjM6QS0UIWxZQTe0Pjv1Pje0QV0VQfMZQjeUPjM7QV0VIferQjE2ITctQStVQTerQjxWPjM6QS0VIWo7QfcVPfMUQS0VITQrQjLUPjM9JjxtQfkZE9RkPnR6vS1sEi1YEiUqD8IhPnR6vS1sEi1YEiUWFbLrFHRhPm5VPmqVP8IqE9tVQfM7PTetPTe0Bfd4Ie5LxS66xTFwPyE0IkvqLjv6xuttQfdaPfc1QTGZQHt=
+            BaRxLuUxyeeG3wbE3OSc3wmxMJ8KYJ8erHUeBfe6PjQ6PjxWPjMUJgtVQTerQjxWPjM6QS0UIWxZQTe0Pjv1Pje0QV0VQfMZQjeUPjM7QV0VIferQjE2ITctQStVQTerQjxWPjM6QS0VIWo7QfcVPfMUQS0VITQrQjLUPjM9JjxtQfkZE9RkPnR6vS1sEi1YEiUqD8IhPnR6vS1sEi1YEiUWFbLrFHRhPm5VPmqVP8IqE9tVQfM7PTeUPTMWBfd4Ie5LxS66xTFwPyE0IkvqLjv6xuttQfdaPfetQjQZQHt=
         </license_key>
         <mime_use mimeCharset="utf-8">0</mime_use>
         <print_preview></print_preview>
@@ -273,10 +273,8 @@
         <server_domain url=""></server_domain>
         <to_save_path_url></to_save_path_url>
         <to_save_file_path_url></to_save_file_path_url>
-        <save_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/
-        </save_foldername_rule>
-        <save_file_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/
-        </save_file_foldername_rule>
+        <save_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/</save_foldername_rule>
+        <save_file_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/</save_file_foldername_rule>
         <save_filename_rule desc="Reserved Field"></save_filename_rule>
         <image_convert_format desc="jpg or empty"></image_convert_format>
         <image_convert_width>0</image_convert_width>

@@ -1,7 +1,9 @@
 import Pagination from '@/components/new_cms/common/Pagination';
+import { SearchType } from '@/components/new_cms_page/tdc/Settings/TermSubCategory/index';
 import Button from '@/components/ui/new-cms/Button';
-import { useRouter } from 'next/navigation';
-import { TDC } from '@/constants/routes';
+import { Empty } from 'antd';
+import _ from 'lodash';
+import { usePathname, useRouter } from 'next/navigation';
 
 interface Props {
     totalCount: number;
@@ -10,36 +12,37 @@ interface Props {
     renderCount: number;
     selectedRows: string[];
     setIsListAllModalOpen: (isOpen: boolean) => void;
+    onSortSave: () => void;
+    onDelete: () => void;
+    searchState: SearchType;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setIsListAllModalOpen }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setIsListAllModalOpen, onSortSave, onDelete, searchState }: Props) => {
     const router = useRouter();
+    const path = usePathname();
     const onConfirm = (message: string) => {
         if (!selectedRows.length) return;
 
-        const confirm = window.confirm(message);
-
-        if (confirm) {
-            return;
-        }
-
-        return;
+        return window.confirm(message);
     };
 
     const actions = {
         delete: {
             onClick: () => {
-                onConfirm('선택한 코드를 삭제하시겠습니까?');
+                const confirmed = onConfirm('선택한 코드를 삭제하시겠습니까?');
+                if (!confirmed) return;
+                onDelete();
             },
         },
         sort: {
             onClick: () => {
+                onSortSave();
                 return;
             },
         },
         create: {
             onClick: () => {
-                router.push(TDC.SETTINGS.TERM_SUB_CATEGORY_CREATE);
+                router.push(`${path}/create`);
                 return;
             },
         },
@@ -54,18 +57,23 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
             <div className="w-96">
-                <Button width="w-[120px]" fontWeight="bold" onClick={actions.listAll.onClick}>
-                    전체조회
-                </Button>
+                {/*    <Button width="w-[120px]" fontWeight="bold" onClick={actions.listAll.onClick}>*/}
+                {/*        전체조회*/}
+                {/*    </Button>*/}
             </div>
-            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            {totalCount > 0 && <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />}
+            {totalCount < 1 && <Empty />}
+
             <div className="flex gap-3">
                 <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.delete.onClick}>
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={actions.sort.onClick}>
-                    정렬 저장
-                </Button>
+                {!_.isEmpty(searchState.category) && (
+                    <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={actions.sort.onClick}>
+                        정렬 저장
+                    </Button>
+                )}
+
                 <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.create.onClick}>
                     등록
                 </Button>

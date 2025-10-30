@@ -106,6 +106,14 @@ const MainContent = () => {
         submittedCondition.current = { ...formattedData };
 
         await refetch();
+        const keywordQuery = submittedCondition.current.searchValue ? `&keyword=${encodeURIComponent(submittedCondition.current.searchValue)}` : "";
+        const categoryQuery = submittedCondition.current.category ? `&category=${encodeURIComponent(submittedCondition.current.category)}` : "";
+        const contentsTypeQuery = submittedCondition.current.contentsType ? `&contentsType=${encodeURIComponent(submittedCondition.current.contentsType)}` : "";
+        const startDateQuery = submittedCondition.current.startDate ? `&startDate=${encodeURIComponent(submittedCondition.current.startDate)}` : "";
+        const endDateQuery = submittedCondition.current.endDate ? `&endDate=${encodeURIComponent(submittedCondition.current.endDate)}` : "";
+        const newUrl = `${path}?page=1${keywordQuery}${categoryQuery}${contentsTypeQuery}${startDateQuery}${endDateQuery}`;
+
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {

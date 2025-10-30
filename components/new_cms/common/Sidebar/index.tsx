@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { FFW, ISO, TDC, THREE_GPP } from '@/constants/routes';
+import { FFW, ISO, TDC, THREE_GPP, ISE } from '@/constants/routes';
 
 interface MenuItem {
     id: string;
@@ -12,103 +12,179 @@ interface MenuItem {
 const menuData: MenuItem[] = [
     {
         id: '1',
-        label: '회원 관리',
-        href: ISO.MEMBER,
+        label: '회원관리 - 전문가 관리',
+        href: ISE.MEMBER.EXPERT,
     },
     {
         id: '2',
-        label: '소속기관변경신청 관리',
-        href: ISO.AFFILIATION_CHANGE_REQUEST,
+        label: '회원관리 - 관리자 관리',
+        href: ISE.MEMBER.ADMIN,
     },
     {
         id: '3',
-        label: '전문위원회 관리',
-        href: ISO.SPECIALIZED_COMMITTEE,
+        label: '카테고리관리 - 체제비 지급기준',
+        href: ISE.CATEGORY.EXPENSE_PAYMENT_STANDARD,
     },
     {
         id: '4',
-        label: 'GD 관리',
-        href: ISO.GD,
+        label: '카테고리관리 - 코드그룹',
+        href: ISE.CATEGORY.CODE_GROUP,
     },
     {
         id: '5',
-        label: '개요 관리',
-        href: ISO.OUTLINE,
+        label: '카테고리관리 - 코드상세',
+        href: ISE.CATEGORY.CODE_DETAIL,
     },
     {
         id: '6',
-        label: '전체 국내회의',
-        href: ISO.DOMESTIC_CONFERENCE,
+        label: '카테고리관리 - 활동표준화기구',
+        href: ISE.CATEGORY.ACTIVITY_STANDARD_ORG,
     },
     {
         id: '7',
-        label: '전체 국제회의',
-        href: ISO.INTERNATIONAL_CONFERENCE,
+        label: '연간 접수기간 설정',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_APPLICATION_PERIOD,
     },
     {
         id: '8',
-        label: '국내표준관리',
-        href: ISO.DOMESTIC_STANDARD,
+        label: '전문가 소속기관 관리',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.EXPERT_ORG,
     },
     {
         id: '9',
-        label: '통계 관리',
-        href: ISO.STATISTICS,
+        label: '연간 활동 계획서',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_ACTIVITY_PLAN,
     },
     {
         id: '10',
-        label: '사이트 관리',
-        href: ISO.SITE_MANAGEMENT.CAROUSEL_TEXT,
+        label: '분기별 수요조사 일정관리',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.QUARTERLY_DEMAND_SURVEY_SCHEDULE,
     },
     {
         id: '11',
-        label: '위원회 소개 관리',
-        href: ISO.COMMITTEE_INTRODUCTION,
+        label: '출장신청 수요조사 활동신청',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.BUSINESS_TRIP_ACTIVITY_APPLICATION,
     },
     {
         id: '12',
-        label: '알림마당-공지사항',
-        href: ISO.NOTIFICATION_CENTER.NOTICE,
+        label: '참가경비 신청서',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.PARTICIPATION_EXPENSE_REQUEST,
     },
     {
         id: '13',
-        label: '알림마당-보도자료/행사',
-        href: ISO.NOTIFICATION_CENTER.PRESS_RELEASE,
+        label: '출장변경 신청서',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.BUSINESS_TRIP_CHANGE_REQUEST,
     },
     {
         id: '14',
-        label: '알림마당-자료실',
-        href: ISO.NOTIFICATION_CENTER.LIBRARY,
+        label: '활동결과 보고',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_REPORT,
     },
     {
         id: '15',
-        label: '알림마당-FAQ',
-        href: ISO.NOTIFICATION_CENTER.FAQ,
+        label: '활동 중지',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_SUSPENSION,
     },
     {
         id: '16',
-        label: '알림마당-Q&A',
-        href: ISO.NOTIFICATION_CENTER.QNA,
+        label: '수임실적',
+        href: ISE.STANDARDIZATION_EXPERT_ACTIVITIES.PERFORMANCE_RECORDS,
     },
     {
         id: '17',
-        label: '관리자 관리',
-        href: ISO.ADMIN_MANAGEMENT,
+        label: '멘토링 신청 관리',
+        href: ISE.MENTORING.APPLY,
     },
     {
         id: '18',
-        label: '코드 관리',
-        href: ISO.CODE_MANAGEMENT.CODE_GROUP,
+        label: '멘토링 계획 관리',
+        href: ISE.MENTORING.PLAN,
     },
     {
         id: '19',
-        label: '메일 발송',
-        href: ISO.MAIL_SENDER.SENT_HISTORY,
+        label: '멘토링 회의 현황 관리',
+        href: ISE.MENTORING.MEETING,
     },
     {
         id: '20',
-        label: '개인정보조회 이력',
-        href: ISO.PRIVACY_HISTORY,
+        label: '결과 관리',
+        href: ISE.MENTORING.RESULT,
+    },
+    {
+        id: '21',
+        label: '메일발송',
+        href: ISE.MAIL.SEND,
+    },
+    {
+        id: '22',
+        label: '메일발송 관리',
+        href: ISE.MAIL.SEND_MANAGEMENT,
+    },
+    {
+        id: '23',
+        label: '메일발송 예약 관리',
+        href: ISE.MAIL.SEND_RESERVATION_MANAGEMENT,
+    },
+    {
+        id: '24',
+        label: '메일발송 폼 관리',
+        href: ISE.MAIL.SEND_FORM_MANAGEMENT,
+    },
+    {
+        id: '25',
+        label: '게시판 관리 - 공지사항 관리',
+        href: ISE.BOARD.NOTICE,
+    },
+    {
+        id: '26',
+        label: '게시판 관리 - Q&A 관리',
+        href: ISE.BOARD.QNA,
+    },
+    {
+        id: '27',
+        label: '게시판 관리 - FAQ 관리',
+        href: ISE.BOARD.FAQ,
+    },
+    {
+        id: '28',
+        label: '게시판 관리 - 발간물 관리',
+        href: ISE.BOARD.PUBLICATIONS,
+    },
+    {
+        id: '29',
+        label: '게시판 관리 - 증명서 발급 관리',
+        href: ISE.BOARD.CERTIFICATES,
+    },
+    {
+        id: '30',
+        label: '통계 관리 - 전문가',
+        href: ISE.STATISTICS.EXPERT,
+    },
+
+    {
+        id: '31',
+        label: '통계 관리 - 전문가 지원',
+        href: ISE.STATISTICS.EXPERT_SUPPORT,
+    },
+    {
+        id: '32',
+        label: '통계 관리 - 수요조사',
+        href: ISE.STATISTICS.DEMAND_SURVEY,
+    },
+    {
+        id: '33',
+        label: '통계 관리 - 출장경비 사전사후',
+        href: ISE.STATISTICS.BUSINESS_TRIP_EXPENSES,
+    },
+    {
+        id: '34',
+        label: '통계 관리 - 결과 보고서',
+        href: ISE.STATISTICS.RESULT_REPORT,
+    },
+    {
+        id: '35',
+        label: '통계 관리 - 멘토링',
+        href: ISE.STATISTICS.MENTORING,
     },
 ];
 
@@ -462,9 +538,104 @@ export default Sidebar;
     */
 
 /* ISO
-    {
+ {
         id: '1',
         label: '회원 관리',
-        href: ISO.MEMBER.LIST,
+        href: ISO.MEMBER,
+    },
+    {
+        id: '2',
+        label: '소속기관변경신청 관리',
+        href: ISO.AFFILIATION_CHANGE_REQUEST,
+    },
+    {
+        id: '3',
+        label: '전문위원회 관리',
+        href: ISO.SPECIALIZED_COMMITTEE,
+    },
+    {
+        id: '4',
+        label: 'GD 관리',
+        href: ISO.GD,
+    },
+    {
+        id: '5',
+        label: '개요 관리',
+        href: ISO.OUTLINE,
+    },
+    {
+        id: '6',
+        label: '전체 국내회의',
+        href: ISO.DOMESTIC_CONFERENCE,
+    },
+    {
+        id: '7',
+        label: '전체 국제회의',
+        href: ISO.INTERNATIONAL_CONFERENCE,
+    },
+    {
+        id: '8',
+        label: '국내표준관리',
+        href: ISO.DOMESTIC_STANDARD,
+    },
+    {
+        id: '9',
+        label: '통계 관리',
+        href: ISO.STATISTICS,
+    },
+    {
+        id: '10',
+        label: '사이트 관리',
+        href: ISO.SITE_MANAGEMENT.CAROUSEL_TEXT,
+    },
+    {
+        id: '11',
+        label: '위원회 소개 관리',
+        href: ISO.COMMITTEE_INTRODUCTION,
+    },
+    {
+        id: '12',
+        label: '알림마당-공지사항',
+        href: ISO.NOTIFICATION_CENTER.NOTICE,
+    },
+    {
+        id: '13',
+        label: '알림마당-보도자료/행사',
+        href: ISO.NOTIFICATION_CENTER.PRESS_RELEASE,
+    },
+    {
+        id: '14',
+        label: '알림마당-자료실',
+        href: ISO.NOTIFICATION_CENTER.LIBRARY,
+    },
+    {
+        id: '15',
+        label: '알림마당-FAQ',
+        href: ISO.NOTIFICATION_CENTER.FAQ,
+    },
+    {
+        id: '16',
+        label: '알림마당-Q&A',
+        href: ISO.NOTIFICATION_CENTER.QNA,
+    },
+    {
+        id: '17',
+        label: '관리자 관리',
+        href: ISO.ADMIN_MANAGEMENT,
+    },
+    {
+        id: '18',
+        label: '코드 관리',
+        href: ISO.CODE_MANAGEMENT.CODE_GROUP,
+    },
+    {
+        id: '19',
+        label: '메일 발송',
+        href: ISO.MAIL_SENDER.SENT_HISTORY,
+    },
+    {
+        id: '20',
+        label: '개인정보조회 이력',
+        href: ISO.PRIVACY_HISTORY,
     },
 */

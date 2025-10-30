@@ -74,7 +74,11 @@ const CommitteeMembers = () => {
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : '',
         };
         submittedCondition.current = { ...formattedData };
-        await refetch();
+        const keywordQuery =  submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
+        const startDateQuery =  submittedCondition.current.startDate ? `&startDate=${encodeURIComponent(submittedCondition.current.startDate)}` : "";
+        const endDateQuery =  submittedCondition.current.endDate ? `&endDate=${encodeURIComponent(submittedCondition.current.endDate)}` : "";
+        const newUrl = `${path}?page=1${keywordQuery}${startDateQuery}${endDateQuery}`;
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -87,7 +91,7 @@ const CommitteeMembers = () => {
             <Title>TTA FFG</Title>
             <SearchSection onSubmit={onSubmit} {...submittedCondition.current} />
             <TableSection totalCount={ffgMemberApiResponse?.totalElements} listData={ffgMemberList} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ffgMemberApiResponse.totalPages} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ffgMemberApiResponse?.totalPages} />
         </>
     );
 };

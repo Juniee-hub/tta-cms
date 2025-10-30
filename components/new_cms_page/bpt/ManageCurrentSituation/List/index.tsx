@@ -5,6 +5,7 @@ import Title from '@/components/ui/new-cms/Title';
 import axios from '@/lib/axios';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
+import { ceil } from 'lodash';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import BottomSection from './BottomSection';
@@ -19,6 +20,7 @@ const ManageCurrentSituationList = () => {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
+    const pageSize = 10;
     const blockSize = 10;
     const router = useRouter();
 
@@ -91,7 +93,7 @@ const ManageCurrentSituationList = () => {
             <SearchSection onSubmit={onSubmit} />
             <TableInfoSection />
             <TableSection selectedRows={selectedRows} handleRowSelect={handleRowSelect} totalCount={rawData.totalCount} listData={listData} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={rawData.totalCount} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={ceil(rawData.totalCount / pageSize)} />
         </>
     );
 };

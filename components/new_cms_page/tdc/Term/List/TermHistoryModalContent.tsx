@@ -1,25 +1,17 @@
+'use client';
+import LoadingDialog from '@/components/common/form/Loading';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
+import axios from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
+import _ from 'lodash';
+import { useEffect } from 'react';
 
 interface Props {
     isOpen: boolean;
     onClose: () => void;
+    historyTermNumber: string;
 }
-
-const baseMockData = {
-    termNumber: '252693-1',
-    state: '완료',
-    koTitle: '기계 판독 가능 문서',
-    enTitle: 'machine-readable data',
-    abbreviation: '',
-    mainCategory: '용어사전',
-    date: '2024-05-30',
-    committee: '이현중/N·A',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...(i === 0 ? { ...baseMockData, termNumber: '252694-1', enTitle: 'machine-readable document' } : baseMockData),
-}));
-
 const keyMappingData = {
     termNumber: { title: '번호', width: 'w-[132px]' },
     state: { title: '상태', width: 'w-[120px]' },
@@ -31,7 +23,47 @@ const keyMappingData = {
     committee: { title: '위원', width: 'w-[132px]' },
 };
 
-const TermHistoryModalContent = ({ isOpen, onClose }: Props) => {
+const TermHistoryModalContent = ({ isOpen, onClose, historyTermNumber }: Props) => {
+    const enabled = !_.isEmpty(historyTermNumber);
+
+    const { data: historyData, isLoading } = useQuery({
+        queryKey: ['termHistory', historyTermNumber],
+        queryFn: async () => {
+            const { data } = await axios(`${process.env.NEXT_PUBLIC_TDC_API_URL}/termList/history/details`, {
+                params: {
+                    wordSeqs: historyTermNumber,
+                },
+            });
+            return data.result.items;
+        },
+        select: (data) => {
+            return data.map((item) => {
+                return {
+                    termNumber: item.wordSeq,
+                    state: item.wordStatusCdNm,
+                    koTitle: item.korSubject,
+                    enTitle: item.engSubject,
+                    abbreviation: item.shtSubject,
+                    mainCategory: item.divBigCdNm,
+                    date: dayjs(item.setDate).format('YYYY-MM-DD'),
+                    committee: item.memberNm,
+                };
+            });
+        },
+        enabled,
+        refetchOnWindowFocus: false,
+        refetchOnMount: true,
+    });
+
+    useEffect(() => {
+        const handler = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', handler);
+        return () => document.removeEventListener('keydown', handler);
+    }, [onClose]);
+
+    if (enabled && isLoading) return <LoadingDialog isLoading={true} />;
     return (
         <ModalLayout isOpen={isOpen} onClose={onClose} title="이력조회">
             <div className="border-t border-[#052561]" />
@@ -46,15 +78,19 @@ const TermHistoryModalContent = ({ isOpen, onClose }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <tr key={data.termNumber}>
-                            {Object.entries(data).map(([key, value]) => (
-                                <td key={key} className="border-r border-[#E6E8EA] px-5 py-[10px] text-center text-[15px]">
-                                    {value}
-                                </td>
-                            ))}
-                        </tr>
-                    ))}
+                    {historyData &&
+                        historyData.length > 0 &&
+                        historyData?.map((data) => (
+                            <tr key={data.termNumber}>
+                                {Object.entries(data).map(([key, value]) => {
+                                    return (
+                                        <td key={key} className="border-r border-[#E6E8EA] px-5 py-[10px] text-center text-[15px]">
+                                            {value?.toString()}
+                                        </td>
+                                    );
+                                })}
+                            </tr>
+                        ))}
                 </tbody>
             </table>
         </ModalLayout>

@@ -1,10 +1,10 @@
-import CheckBox from '@/components/new_cms/common/CheckBox';
-import Button from '@/components/ui/new-cms/Button';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Button from '@/components/ui/new-cms/Button';
+import CheckBox from '@/components/new_cms/common/CheckBox';
 
 interface TableRowDataType {
     id: string | number;
@@ -34,9 +34,10 @@ interface Props {
     isUnClickable?: boolean;
     className?: string;
     children?: React.ReactNode;
+    customVariantHandler?: (key: string) => React.ReactNode;
 }
 
-const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children }: Props) => {
+const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, redirectUrl, isUnClickable = false, onClick, children, customVariantHandler }: Props) => {
     const isCenter = (width: string) => {
         return width === 'w-full' ? 'text-left' : 'text-center';
     };
@@ -54,6 +55,34 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
 
     const variantHandler = (key: string) => {
         switch (key) {
+            case 'manage':
+                return (
+                    <div className="flex items-center gap-[6px]">
+                        <Button
+                            variant="red"
+                            width="w-[66px]"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                data[key].onClickDeleteButton();
+                            }}
+                            className="cursor-pointer place-self-center p-0"
+                            fontWeight="bold"
+                        >
+                            삭제
+                        </Button>
+                        <Button
+                            width="w-[66px]"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                data[key].onClickModifyButton();
+                            }}
+                            className="cursor-pointer place-self-center p-0"
+                            fontWeight="bold"
+                        >
+                            수정
+                        </Button>
+                    </div>
+                );
             case 'checkbox':
                 return <CheckBox isSelected={isSelected} id={data.id} content="" onChange={() => onSelect?.(data.id)} type="checkbox" />;
             case 'payMoney':
@@ -115,7 +144,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             case 'dragId':
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
-                        <Image src="/cms/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
                     </div>
                 );
             case 'resultView':
@@ -170,6 +199,8 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                 );
             case 'action':
                 return children;
+            case 'custom':
+                return children;
             default:
                 return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
         }
@@ -205,7 +236,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                         isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
                     } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`}
                 >
-                    {variantHandler(column.key)}
+                    {customVariantHandler ? customVariantHandler(column.key) : variantHandler(column.key)}
                 </td>
             ))}
         </tr>

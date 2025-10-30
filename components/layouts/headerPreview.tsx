@@ -37,12 +37,12 @@ const HeaderPreview = ({ menuItems, bgColor, className }: HeaderProps) => {
                         <li className="flex items-center gap-1">
                             <svg className="text-gray-600" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g>
-                                    <rect x="2.7" y="2.7" width="12.6" height="12.6" rx="6.3" stroke="#2D2D2D" stroke-width="1.4"></rect>
-                                    <rect x="2.7" y="2.7" width="12.6" height="12.6" rx="6.3" stroke="black" stroke-opacity="0.2" stroke-width="1.4"></rect>
-                                    <rect x="2.7" y="2.7" width="12.6" height="12.6" rx="6.3" stroke="black" stroke-opacity="0.2" stroke-width="1.4"></rect>
-                                    <path d="M13.4609 13.458L16.9965 16.9935" stroke="#2D2D2D" stroke-width="1.4" stroke-linecap="square"></path>
-                                    <path d="M13.4609 13.458L16.9965 16.9935" stroke="black" stroke-opacity="0.2" stroke-width="1.4" stroke-linecap="square"></path>
-                                    <path d="M13.4609 13.458L16.9965 16.9935" stroke="black" stroke-opacity="0.2" stroke-width="1.4" stroke-linecap="square"></path>
+                                    <rect x="2.7" y="2.7" width="12.6" height="12.6" rx="6.3" stroke="#2D2D2D" strokeWidth="1.4"></rect>
+                                    <rect x="2.7" y="2.7" width="12.6" height="12.6" rx="6.3" stroke="black" stroke-opacity="0.2" strokeWidth="1.4"></rect>
+                                    <rect x="2.7" y="2.7" width="12.6" height="12.6" rx="6.3" stroke="black" stroke-opacity="0.2" strokeWidth="1.4"></rect>
+                                    <path d="M13.4609 13.458L16.9965 16.9935" stroke="#2D2D2D" strokeWidth="1.4" stroke-linecap="square"></path>
+                                    <path d="M13.4609 13.458L16.9965 16.9935" stroke="black" stroke-opacity="0.2" strokeWidth="1.4" stroke-linecap="square"></path>
+                                    <path d="M13.4609 13.458L16.9965 16.9935" stroke="black" stroke-opacity="0.2" strokeWidth="1.4" stroke-linecap="square"></path>
                                 </g>
                             </svg>
                             <span>통합검색</span>
@@ -50,8 +50,8 @@ const HeaderPreview = ({ menuItems, bgColor, className }: HeaderProps) => {
                         <li className="flex items-center gap-1">
                             <svg className="text-gray-600" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g>
-                                    <path fill-rule="evenodd" d="M14 4H19C19.5523 4 20 4.44772 20 5V19C20 19.5523 19.5523 20 19 20H14V18H18V6H14V4Z" fill="currentColor"></path>
-                                    <path d="M4 12H14M14 12L11 9M14 12L11 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    <path fillRule="evenodd" d="M14 4H19C19.5523 4 20 4.44772 20 5V19C20 19.5523 19.5523 20 19 20H14V18H18V6H14V4Z" fill="currentColor"></path>
+                                    <path d="M4 12H14M14 12L11 9M14 12L11 15" stroke="currentColor" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
                                 </g>
                             </svg>
                             <span>로그인</span>
@@ -77,7 +77,7 @@ const HeaderPreview = ({ menuItems, bgColor, className }: HeaderProps) => {
                                                 xmlns="http://www.w3.org/2000/svg"
                                             >
                                                 <g>
-                                                    <path d="M18.5 9L12 15.5L5.5 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M18.5 9L12 15.5L5.5 9" stroke="currentColor" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round"></path>
                                                 </g>
                                             </svg>
                                         </span>

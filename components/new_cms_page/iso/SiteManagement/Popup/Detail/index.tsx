@@ -7,13 +7,15 @@ import Input from '@/components/ui/new-cms/Input';
 import BottomSection from './BottomSection';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
-import Textarea from '@/components/ui/new-cms/Textarea';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
+import { FormField as ExistingFormField } from '@/components/common/form/FormField';
 
 const PopupDetail = () => {
     const pathname = usePathname();
     const isCreate = pathname?.split('/').pop() === 'create';
-
+    const editFormData = {
+        content: '',
+    };
     const [radioItems, setRadioItems] = useState({
         state: '',
     });
@@ -33,7 +35,20 @@ const PopupDetail = () => {
                     <Input name="title" placeholder="제목 입력란입니다." />
                 </FormField>
                 <FormField label="내용">
-                    <Textarea name="content" placeholder="웹 에디터 적용구역" height="h-[200px]" />
+                <ExistingFormField.WebEditor
+                        label=""
+                        site="newCms"
+                        minWidth=""
+                        value={editFormData.content || ''}
+                        editorConfig={{
+                            id: 'PopupDetailContent',
+                            initData: editFormData.content || '',
+                        }}
+                        newCmsConfig={{
+                            Height: '250px',
+                        }}
+                        className="w-full"
+                    />
                 </FormField>
                 <FormField label="팝업창 규격">
                     <div className="flex w-full flex-col gap-[10px] *:h-11">

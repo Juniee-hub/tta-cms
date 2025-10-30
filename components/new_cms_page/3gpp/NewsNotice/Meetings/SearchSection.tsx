@@ -2,9 +2,6 @@
 
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import { SearchCondition } from '.';
-import { useQuery } from '@tanstack/react-query';
-import axios from '@/lib/axios';
-import LoadingDialog from '@/components/common/form/Loading';
 import { Controller, useForm } from 'react-hook-form';
 import Input from '@/components/ui/new-cms/Input';
 import React from 'react';
@@ -14,28 +11,10 @@ import dayjs from 'dayjs';
 interface Props {
     onSubmit: (data: SearchCondition) => Promise<void>;
     [key: string]: any;
+    wgDropdown?: {label: string, value: string}[];
 }
 
-const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword, startDate, endDate }: Props) => {
-    // Get and reproduce WORKING GROUP
-    const { data: wgApiResponse, isLoading } = useQuery({
-        queryKey: ['workingGroupApiResponse', 'searchSection'],
-        queryFn: async () => {
-            const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/filters`;
-            const response = await axios.get(apiUrl);
-
-            return response.data.data.techGroupList;
-        },
-    });
-
-    const trimmedWgDropdown =
-        wgApiResponse?.map((wg) => ({
-            value: wg.groupSeq,
-            label: wg.relatedOrg,
-        })) || [];
-
-    const wgDropdown = [{ label: '전체', value: '' }, ...trimmedWgDropdown];
-
+const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword, startDate, endDate, wgDropdown }: Props) => {
     const meetingStates = [
         { label: '전체', value: '' },
         { label: '예정', value: '예정' },
@@ -51,7 +30,7 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
 
     const classificationDropdown = [
         { label: '전체', value: '' },
-        { label: 'Face To Face', value: 'Face To Face' },
+        { label: 'Face to Face', value: 'Face to Face' },
         { label: 'Online', value: 'Online' },
     ];
     // Search Form By React Hook Form
@@ -60,8 +39,6 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
         control,
         formState: { errors },
         getValues,
-        setError,
-        clearErrors,
         trigger,
     } = useForm<SearchCondition>({
         defaultValues: {
@@ -76,12 +53,6 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
         mode: 'onChange',
     });
 
-    if (isLoading) return <LoadingDialog isLoading={true}></LoadingDialog>;
-
-    // const watchedStartDate = watch('startDate');
-    // const watchedEndDate = watch('endDate');
-
-    // @ts-ignore
     return (
         <form id={'meeting-search-form'} onSubmit={handleSubmit(onSubmit)}>
             <section className="mt-5 flex flex-[1_0_0] items-center gap-3 bg-[#ECF2FE] p-[16px_20px]">
@@ -111,7 +82,7 @@ const SearchSection = ({ onSubmit, state, groupSeq, type, isHostedByTta, keyword
                             {...field}
                             className={'h-[44px] w-[230px]'}
                             placeholder={'선택'}
-                            options={!isLoading ? wgDropdown : []}
+                            options={wgDropdown}
                             onChange={(value) => {
                                 field.onChange(value);
                                 console.log('value: ', value);

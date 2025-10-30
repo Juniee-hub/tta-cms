@@ -1,6 +1,8 @@
+'use client';
+
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-import { TDC } from '@/constants/routes';
+import { usePathname } from 'next/navigation';
 import { TapType } from '.';
 
 const baseMockData = {
@@ -20,7 +22,7 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 }));
 
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[120px]' },
+    { key: 'idx', label: 'No', width: 'w-[120px]' },
     { key: 'state', label: '신청 상태', width: 'flex-[1_0_0]' },
     { key: 'name', label: '이름', width: 'flex-[1_0_0]' },
     { key: 'user_id', label: '아이디', width: 'flex-[1_0_0]' },
@@ -30,9 +32,11 @@ const columns = [
 interface Props {
     totalCount: number;
     currentTap: TapType;
+    listData?: any;
 }
 
-const TableSection = ({ totalCount, currentTap }: Props) => {
+const TableSection = ({ totalCount, currentTap, listData = mockData }: Props) => {
+    const path = usePathname();
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -51,10 +55,10 @@ const TableSection = ({ totalCount, currentTap }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData
+                    {listData
                         .filter((data) => currentTap === '전체' || data.state === currentTap)
                         .map((data) => (
-                            <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${TDC.OPENAPI_APPLICATIONS}/${data.id}?state=${data.state}`} />
+                            <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${path}/${data.id}?state=${data.state}`} />
                         ))}
                 </tbody>
             </table>

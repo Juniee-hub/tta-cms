@@ -72,9 +72,15 @@ const ContentsSiteIntroduce = () => {
                 messageApi.open({ type: 'loading', content: '처리중입니다...', duration: 0, key: 'msg' });
                 try {
                     const editorValue = (window as any).DEXT5?.getBodyValue(editorSiteIntroduceRef.current);
-                    await axios.post(apiUrl, {
-                        content: editorValue,
-                    });
+                    await axios.post(
+                        apiUrl,
+                        { content: editorValue },
+                        {
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                        }
+                    );
                     messageApi.open({
                         type: 'success',
                         content: '처리가 완료되었습니다.',

@@ -20,6 +20,7 @@ interface Props {
     totalCount: number;
     handleCalendarView: () => void;
     mockData: any[];
+    wgDropdown: {label: string, value: number | string}[];
 }
 
 const groupScheduleListByMonth = (scheduleList: any[]) => {
@@ -35,8 +36,83 @@ const groupScheduleListByMonth = (scheduleList: any[]) => {
     return groupedSchedules;
 };
 
+const handleWgColor = (groupSeq: number) => {
+    let color: string;
+    switch (groupSeq) {
+        // == CT 계열 (Blue 기반 변형) ==
+        case 4:   // CT
+            color = '#4285F4';  // Google Blue (기본)
+            break;
+        case 29:  // CT1
+            color = '#79A6FF';  // Lighter Blue
+            break;
+        case 31:  // CT3
+            color = '#3C64A3';  // Darker Blue
+            break;
+        case 32:  // CT4
+            color = '#A6BEE4';  // Pastel Blue
+            break;
+        case 34:  // CT6
+            color = '#004C99';  // Darkest Blue
+            break;
+
+        // == RAN 계열 (Green 기반 변형) ==
+        case 6:   // RAN
+            color = '#34A853';  // Google Green (기본)
+            break;
+        case 43:  // RAN1
+            color = '#6AA84F';  // Lighter Green 1
+            break;
+        case 44:  // RAN2
+            color = '#93C47D';  // Pastel Green
+            break;
+        case 45:  // RAN3
+            color = '#27AE60';  // Emerald Green
+            break;
+        case 46:  // RAN4
+            color = '#1E8449';  // Forest Green
+            break;
+        case 47:  // RAN5
+            color = '#5C9A35';  // Olive Green
+            break;
+
+        // == SA 계열 (Yellow/Orange 기반 변형) ==
+        case 7:   // SA
+            color = '#FBBC05';  // Google Yellow (기본)
+            break;
+        case 51:  // SA1
+            color = '#F79F1F';  // Orange-Yellow
+            break;
+        case 52:  // SA2
+            color = '#F5B041';  // Light Orange
+            break;
+        case 53:  // SA3
+            color = '#DC7633';  // Rust Orange
+            break;
+        case 54:  // SA4
+            color = '#E9967A';  // Salmon Pink
+            break;
+        case 55:  // SA5
+            color = '#FFD700';  // Gold
+            break;
+        case 56:  // SA6
+            color = '#FF8C00';  // Dark Orange
+            break;
+
+        // == 기타 (Red 계열) ==
+        case 61:  // 기타
+            color = '#EA4335';  // Google Red (기본)
+            break;
+
+        // 명시되지 않은 경우
+        default:
+            color = '#999999'; // 기본 회색
+            break;
+    }
+    return color;
+}
+
 // 현재 캘린더가 보고 있는 월 기반 이벤트 추출
-// TODO : groupSeq 별 색깔 부여
 const getFullCalendarEvents = (groupedSchedules: { [key: string]: any[] }, currentDate: Date) => {
     const currentMonthKey = dayjs(currentDate).format('YYYY-MM');
 
@@ -48,15 +124,14 @@ const getFullCalendarEvents = (groupedSchedules: { [key: string]: any[] }, curre
         start: dayjs(schedule.startDate).format('YYYY-MM-DD'),
         end: dayjs(schedule.endDate).add(1, 'day').format('YYYY-MM-DD'),
         allDay: true, // 하루 종일 이벤트인 경우
-        backgroundColor: '#0B50D0', // 예시 색상
+        backgroundColor: handleWgColor(schedule.groupSeq), // 예시 색상
     }));
 
     return events;
 };
 
-const CalendarSection = ({ totalCount, handleCalendarView, mockData }: Props) => {
+const CalendarSection = ({ totalCount, handleCalendarView, mockData, wgDropdown }: Props) => {
     const path = usePathname();
-    //OLD
     const [view, setView] = useState('Monthly');
     const calendarRef = useRef<FullCalendar>(null);
     const router = useRouter();
@@ -84,7 +159,6 @@ const CalendarSection = ({ totalCount, handleCalendarView, mockData }: Props) =>
         const scheduleList = scheduleApiResponse?.data?.scheduleList || [];
         return groupScheduleListByMonth(scheduleList);
     }, [scheduleApiResponse]);
-    console.log(groupedSchedules);
     // 현재 월의 이벤트 추출
     const currentMonthEvents = useMemo(() => {
         return getFullCalendarEvents(groupedSchedules, currentDate);

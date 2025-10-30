@@ -1,9 +1,8 @@
 'use client';
 
 import Button from '@/components/ui/new-cms/Button';
-import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { useRouter } from 'next/navigation';
 import { TDC } from '@/constants/routes';
+import { useRouter } from 'next/navigation';
 
 const ALERT_MESSAGE = {
     create: '등록 하시겠습니까?',
@@ -41,7 +40,7 @@ const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
             return;
         }
         // TODO: 추후 redirect 제거 후 submit 처리는 상위 컴포넌트에서 처리
-        onRedirect();
+        // onRedirect();
     };
 
     const eventAction = (message: string) => {
@@ -52,7 +51,7 @@ const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
         }
 
         // TODO: 삭제 등 submit 이 아닌 이벤트 처리 ( api 연동 )
-        onRedirect();
+        // onRedirect();
     };
 
     const UpdateActionButton = () => {
@@ -88,9 +87,9 @@ const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
 
     return (
         <section className="mt-[34px] flex w-full items-center justify-end gap-3 self-stretch">
-            <LinkButton width="w-[120px]" fontWeight="bold" href={TDC.TERM.LIST}>
+            <Button width="w-[120px]" fontWeight="bold" onClick={() => router.back()}>
                 취소
-            </LinkButton>
+            </Button>
             <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={() => setIsPreviewModalOpen(true)}>
                 미리보기
             </Button>

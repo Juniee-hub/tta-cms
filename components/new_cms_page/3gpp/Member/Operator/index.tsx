@@ -64,7 +64,11 @@ const MemberOperator = () => {
             ...data,
         };
         submittedCondition.current = { ...formattedCondition };
-        await refetch();
+        const keywordQuery = submittedCondition.current.keyword ? `&keyword=${encodeURIComponent(submittedCondition.current.keyword)}` : "";
+        const adminTypeQuery = submittedCondition.current.adminType ? `&adminType=${encodeURIComponent(submittedCondition.current.adminType)}` : "";
+        const newUrl = `${path}?page=1${keywordQuery}${adminTypeQuery}`;
+
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {

@@ -1,11 +1,11 @@
 'use client';
-import { DragFileInput } from '@/components/new_cms/stc/input/DragFileInput';
-import WrongFileModal from '@/components/new_cms/stc/modal/WrongFileModal';
-import SectionTitle from '@/components/new_cms/stc/text/SectionTitle';
-import Button from '@/components/ui/new-cms/Button';
-import { cn } from '@/lib/utils';
-import Image from 'next/image';
 import { SetStateAction, useId, useState } from 'react';
+import { cn } from '@/lib/utils';
+import { SectionTitle } from '@/components/new_cms/stc/text';
+import Button from '@/components/ui/new-cms/Button';
+import Image from 'next/image';
+import { DragFileInput } from '@/components/new_cms/stc/input';
+import WrongFileModal from '@/components/new_cms/stc/modal/WrongFileModal';
 
 const styles = {
     ctn: `flex flex-col justify-center gap-3 grow bg-white px-6 py-5 border-b border-[#cdd1d0]`,
@@ -17,23 +17,23 @@ const styles = {
 
 const FileForm = () => {
     const CONTENT_TITLE = `일괄처리에 사용될 파일 양식`;
-    const handleDownloadForm = () => {
+    const onClickDownloadFormButton = () => {
         //TODO: 클릭 시 엑셀 형태의 양식 파일 다운로드
     };
     return (
         <div className={cn(styles.ctn)}>
             <p className={cn(styles.title)}>{CONTENT_TITLE} </p>
-            <Button width="w-[136px]" fontWeight="bold" variant="default" onClick={handleDownloadForm}>
+            <Button width="w-[136px]" fontWeight="bold" variant="default" onClick={onClickDownloadFormButton}>
                 <Image src="/assets/icon/stc/DOWNLOADBLUE.svg" alt="DOWNLOADBLUE" width={24} height={24} />
                 양식다운로드
             </Button>
         </div>
     );
 };
-interface UploadFormProps {
+interface UploadFormType {
     setIsModalOpen: React.Dispatch<SetStateAction<boolean>>;
 }
-const UploadForm = ({ setIsModalOpen }: UploadFormProps) => {
+const UploadForm = ({ setIsModalOpen }: UploadFormType) => {
     const CONTENT_TITLE = `작성한 양식 업로드`;
     const CONTENT_INNER_TITLE = `(다운로드한 양식만 업로드 가능)`;
 
