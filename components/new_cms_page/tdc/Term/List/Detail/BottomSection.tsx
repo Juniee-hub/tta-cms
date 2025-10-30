@@ -57,9 +57,9 @@ const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
     const UpdateActionButton = () => {
         return (
             <>
-                <Button width="w-[120px]" fontWeight="bold" variant="bgBlue" type="submit" onClick={(e) => handleButtonClick('update', e)}>
-                    번호유지 저장
-                </Button>
+                {/*<Button width="w-[120px]" fontWeight="bold" variant="bgBlue" type="submit" onClick={(e) => handleButtonClick('update', e)}>*/}
+                {/*    번호유지 저장*/}
+                {/*</Button>*/}
                 <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit" onClick={(e) => handleButtonClick('create', e)}>
                     개정
                 </Button>
@@ -90,9 +90,9 @@ const BottomSection = ({ state, setIsPreviewModalOpen }: Props) => {
             <Button width="w-[120px]" fontWeight="bold" onClick={() => router.back()}>
                 취소
             </Button>
-            <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={() => setIsPreviewModalOpen(true)}>
-                미리보기
-            </Button>
+            {/*<Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={() => setIsPreviewModalOpen(true)}>*/}
+            {/*    미리보기*/}
+            {/*</Button>*/}
             <div className="flex gap-3">{renderActionButton()}</div>
         </section>
     );
