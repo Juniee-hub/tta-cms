@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import TabSection from './TabSection';
-import TableSection from './TableSection';
-import { TapType } from '.';
+import ExcelIcon from '@/components/icon/new_cms/icon-excel';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Button from '@/components/ui/new-cms/Button';
-import ExcelIcon from '@/components/icon/new_cms/icon-excel';
+import { Pie } from '@ant-design/plots';
+import { useState } from 'react';
+import { TapType } from '.';
+import TableSection from './TableSection';
+import TabSection from './TabSection';
 
 //TODO: 실제 타입 정의 필요
 interface Props {
@@ -22,12 +23,37 @@ const ChartView = ({ columns, datas }: Props) => {
 
     const onSubmit = () => {};
 
+    const config = {
+        data: [
+            { type: '데이터1', value: 27 },
+            { type: '데이터2', value: 25 },
+            { type: '데이터3', value: 18 },
+            { type: '데이터4', value: 15 },
+            { type: '데이터5', value: 10 },
+            { type: '데이터6', value: 5 },
+        ],
+        angleField: 'value',
+        colorField: 'type',
+        label: {
+            text: 'value',
+            position: 'outside',
+        },
+        legend: {
+            color: {
+                title: false,
+                position: 'right',
+                rowPadding: 5,
+            },
+        },
+    };
     return (
         <>
             <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
 
             <div className="mt-4 flex h-96 gap-5">
-                <section className="h-full w-[670px] bg-blue-200"></section>
+                <section className="h-full w-[670px]">
+                    <Pie {...config} />
+                </section>
 
                 <div className="flex flex-[1_0_0] flex-col gap-5">
                     <section className="flex h-[76px] flex-[1_0_0] items-center justify-center gap-3 bg-[#ECF2FE] p-[16px_34px]">
