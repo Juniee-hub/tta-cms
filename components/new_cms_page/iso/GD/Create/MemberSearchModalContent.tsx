@@ -10,7 +10,7 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { GD } from '@/lib/data/iso/dropdown';
-import axiosInstance from '@/services/axiosInstance';
+import { memberApi } from '../../Member/api/member';
 
 interface MemberInfo {
     loginId: string;
@@ -62,52 +62,45 @@ const MemberSearchModalContent = ({ isOpen, onClose, onSelectMember }: Props) =>
     const [isSearched, setIsSearched] = useState(false);
     const renderCount = 10;
 
+    // 검색 구분 매핑 (전체:0, 이름:1, 소속:2, 직위:3, 아이디:4)
+    const getSearchValue1 = (keyword: string): string => {
+        const mapping: Record<string, string> = {
+            '전체': '0',
+            '이름': '1',
+            '소속': '2',
+            '직위': '3',
+            '아이디': '4',
+        };
+        return mapping[keyword] || '0';
+    };
+
     // 회원 목록 조회 API
     const { data, isLoading, refetch } = useQuery({
         queryKey: ['memberSearch', currentPage, searchValue, searchKeyword],
         queryFn: async () => {
-            // CORS 문제 해결을 위해 Next.js 프록시 사용
-            const endpoint = `/api/iso/memberManage/GetMemberList`;
-
-            const params: any = {
+            console.log('🔍 [Member Search] 요청 시작:', {
+                searchValue1: getSearchValue1(searchKeyword),
+                searchKeyword: searchValue,
                 page: currentPage - 1,
                 size: renderCount,
+            });
+
+            const result = await memberApi.getMemberList({
+                searchValue1: getSearchValue1(searchKeyword),
+                searchKeyword: searchValue || undefined,
+                pageNumber: currentPage - 1,
+                pageSize: renderCount,
+            });
+
+            console.log('✅ [Member Search] 응답:', {
+                totalCount: result.totalCount,
+                listLength: result.list.length,
+            });
+
+            return {
+                content: result.list,
+                totalElements: result.totalCount,
             };
-
-            // 검색어가 있는 경우에만 추가
-            if (searchValue) {
-                params.q = searchValue;
-            }
-
-            console.log('🔍 [Member Search] 요청:', params);
-
-            const response = await axiosInstance.get(endpoint, { params });
-
-            console.log('✅ [Member Search] 응답 전체:', response.data);
-            console.log('✅ [Member Search] memberList:', response.data?.result?.memberList);
-            
-            // contact와 repEmail 값 상세 로그
-            const memberList = response.data?.result?.memberList;
-            const content = memberList?.content || [];
-            const firstMember = content[0];
-            
-            console.log('✅ [Member Search] content 배열 길이:', content.length);
-            console.log('✅ [Member Search] content 전체:', content);
-            console.log('✅ [Member Search] firstMember:', firstMember);
-            
-            // 🔥 무조건 ALERT로 확인
-            alert(`검색 결과: ${content.length}개\n\n첫번째 회원: ${firstMember ? JSON.stringify(firstMember) : '없음'}`);
-            
-            if (firstMember) {
-                console.log('📧 [Member Search] 첫번째 회원 contact:', firstMember.contact);
-                console.log('📧 [Member Search] 첫번째 회원 repEmail:', firstMember.repEmail);
-                console.log('📧 [Member Search] 첫번째 회원 no:', firstMember.no);
-                console.log('📧 [Member Search] 전체 필드명:', Object.keys(firstMember));
-            } else {
-                console.log('⚠️ [Member Search] 검색 결과가 없습니다');
-            }
-
-            return response.data?.result?.memberList || { content: [], totalElements: 0 };
         },
         enabled: isSearched, // 검색 버튼을 클릭했을 때만 실행
     });

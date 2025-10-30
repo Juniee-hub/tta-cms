@@ -4,10 +4,8 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { useToast } from '@/hooks/use-toast';
 import { GDItem, useDownloadGDExcel, DownloadGDExcelParams } from './api';
-import { useIsoCmsCommonApi } from '../common/api';
 import { SearchType } from './index';
 
 interface Props {
@@ -33,14 +31,12 @@ const columns = [
 ];
 
 const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSelectedRows, loading, searchState }: Props) => {
-    const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
     const allRowIds = gdList.map((data) => data.gdId);
 
     const { toast } = useToast();
     const { downloadExcel } = useDownloadGDExcel();
-    const { insertDownloadReason } = useIsoCmsCommonApi();
 
     const handleSelectAll = () => {
         const allRowIdsString = allRowIds.map((id) => id.toString());
@@ -56,37 +52,11 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
         return;
     };
 
-    const onDownload = async (reason: string) => {
-        if (!reason || reason.trim() === '') {
-            toast({
-                title: '다운로드 사유 입력',
-                description: '다운로드 사유를 입력해주세요.',
-                variant: 'destructive',
-            });
-            return;
-        }
-
+    const onDownload = async () => {
         setIsDownloading(true);
 
         try {
-            // 1. 다운로드 사유 입력 API 호출
-            console.log('📝 [Step 1/3] 다운로드 사유 입력 중...', {
-                menu: 'GD 관리',
-                title: 'GD 목록 엑셀 다운로드',
-                downReason: reason,
-                workCode: 'E',
-            });
-
-            const reasonResult = await insertDownloadReason({
-                menu: 'GD 관리',
-                title: 'GD 목록 엑셀 다운로드',
-                downReason: reason,
-                workCode: 'E',
-            });
-
-            console.log('✅ [Step 1/3] 다운로드 사유 입력 완료:', reasonResult);
-
-            // 2. 엑셀 다운로드 API 호출
+            // 엑셀 다운로드 API 호출 (사유 입력 없이 바로 다운로드)
             const downloadParams: DownloadGDExcelParams = {
                 searchKeyword: searchState.searchValue,
                 searchValue1: searchState.searchValue1,
@@ -99,13 +69,12 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                 searchValue8: searchState.searchValue8,
             };
 
-            console.log('📥 [Step 2/3] 엑셀 다운로드 시작...', downloadParams);
+            console.log('📥 [GD Excel Download] 다운로드 시작...', downloadParams);
 
             const { blob, fileName } = await downloadExcel(downloadParams);
-            console.log('✅ [Step 2/3] 엑셀 다운로드 완료:', { fileName, blobSize: blob.size });
+            console.log('✅ [GD Excel Download] 다운로드 완료:', { fileName, blobSize: blob.size });
 
-            // 3. 파일 다운로드
-            console.log('💾 [Step 3/3] 파일 저장 시작...');
+            // 파일 다운로드
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -114,36 +83,23 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
             link.click();
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
-            console.log('✅ [Step 3/3] 파일 저장 완료');
 
             toast({
                 title: '다운로드 완료',
                 description: '엑셀 파일이 다운로드되었습니다.',
             });
-
-            setIsDownloadModalOpen(false);
         } catch (error: any) {
-            console.error('❌ [다운로드 실패]:', error);
+            console.error('❌ [GD Excel Download] 다운로드 실패:', error);
 
             // 에러 메시지 상세 분석
             let errorMessage = '엑셀 다운로드 중 오류가 발생했습니다.';
             let statusCode = error?.response?.status;
 
-            console.log('📊 [에러 분석]:', {
-                hasResponse: !!error?.response,
-                statusCode: statusCode,
-                dataType: error?.response?.data?.constructor?.name,
-                errorMessage: error?.message,
-            });
-
             // Blob 타입의 에러 데이터 처리
             if (error?.response?.data instanceof Blob) {
-                // Blob 크기가 0이면 빈 응답
                 if (error.response.data.size === 0) {
-                    console.warn('⚠️ 서버에서 빈 응답 반환');
                     if (statusCode === 500) {
-                        errorMessage =
-                            '서버 내부 오류가 발생했습니다.\n\n가능한 원인:\n1. 서버의 Excel 생성 라이브러리 설정 문제\n2. 데이터베이스 연결 오류\n3. 시스템 리소스 부족\n\n시스템 관리자에게 문의해주세요.';
+                        errorMessage = '서버 내부 오류가 발생했습니다.\n시스템 관리자에게 문의해주세요.';
                     } else if (statusCode === 400) {
                         errorMessage = '잘못된 요청입니다. 검색 조건을 확인해주세요.';
                     } else {
@@ -152,48 +108,21 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                 } else {
                     try {
                         const text = await error.response.data.text();
-                        console.log('📄 [서버 에러 응답]:', text);
-
-                        // 응답이 비어있지 않은 경우에만 JSON 파싱 시도
                         if (text && text.trim()) {
                             try {
                                 const jsonData = JSON.parse(text);
                                 if (jsonData.message) {
-                                    const serverMessage = jsonData.message;
-
-                                    // 서버 폰트/AWT 관련 오류 감지
-                                    if (
-                                        serverMessage.includes('libfreetype') ||
-                                        serverMessage.includes('fontmanager') ||
-                                        serverMessage.includes('X11FontManager') ||
-                                        serverMessage.includes('sun.awt')
-                                    ) {
-                                        errorMessage =
-                                            '서버 환경 설정 오류입니다.\n엑셀 다운로드를 위한 시스템 라이브러리(libfreetype, fontconfig 등)가 설치되지 않았습니다.\n시스템 관리자에게 문의해주세요.';
-                                    } else {
-                                        errorMessage = serverMessage;
-                                    }
+                                    errorMessage = jsonData.message;
                                 }
                             } catch (parseError) {
-                                console.warn('⚠️ JSON 파싱 실패, 원본 텍스트 사용');
-                                // JSON이 아닌 경우 텍스트 그대로 사용
                                 if (text.length < 500) {
                                     errorMessage = `서버 오류: ${text}`;
                                 } else {
                                     errorMessage = '서버 오류가 발생했습니다. 시스템 관리자에게 문의해주세요.';
                                 }
                             }
-                        } else {
-                            // 응답이 비어있는 경우
-                            if (statusCode === 500) {
-                                errorMessage = '서버 내부 오류가 발생했습니다.\n시스템 관리자에게 문의해주세요.';
-                            } else if (statusCode === 400) {
-                                errorMessage = '잘못된 요청입니다. 검색 조건을 확인해주세요.';
-                            }
                         }
                     } catch (e) {
-                        console.error('❌ [에러 메시지 파싱 실패]:', e);
-                        // 파싱 실패 시 상태 코드에 따른 기본 메시지
                         if (statusCode === 500) {
                             errorMessage = '서버 내부 오류가 발생했습니다.\n시스템 관리자에게 문의해주세요.';
                         } else if (statusCode === 400) {
@@ -202,16 +131,8 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                     }
                 }
             } else if (error?.response?.data?.message) {
-                const serverMessage = error.response.data.message;
-
-                // 서버 폰트/AWT 관련 오류 감지
-                if (serverMessage.includes('libfreetype') || serverMessage.includes('fontmanager') || serverMessage.includes('X11FontManager') || serverMessage.includes('sun.awt')) {
-                    errorMessage = '서버 환경 설정 오류입니다.\n엑셀 다운로드를 위한 시스템 라이브러리가 설치되지 않았습니다.\n시스템 관리자에게 문의해주세요.';
-                } else {
-                    errorMessage = serverMessage;
-                }
+                errorMessage = error.response.data.message;
             } else if (error?.message) {
-                // 일반 에러 메시지 처리
                 if (error.message.includes('서버에서 빈 파일')) {
                     errorMessage = '서버에서 빈 파일을 반환했습니다.\n조회된 데이터가 없거나 서버 오류가 발생했습니다.';
                 } else if (error.message.includes('timeout')) {
@@ -225,11 +146,8 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                 title: '다운로드 실패',
                 description: errorMessage,
                 variant: 'destructive',
-                duration: 5000, // 중요한 오류이므로 5초간 표시
+                duration: 5000,
             });
-
-            // 오류 발생 시에도 팝업 닫기
-            setIsDownloadModalOpen(false);
         } finally {
             setIsDownloading(false);
         }
@@ -252,7 +170,7 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold" onClick={() => setIsDownloadModalOpen(true)} disabled={isDownloading}>
+                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold" onClick={onDownload} disabled={isDownloading}>
                         {isDownloading ? '다운로드 중...' : '엑셀 저장'}
                     </Button>
                 </div>
@@ -308,7 +226,6 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                     )}
                 </tbody>
             </table>
-            <ReasonInputModal type="download" isOpen={isDownloadModalOpen} onClose={() => setIsDownloadModalOpen(false)} onSave={onDownload} />
         </section>
     );
 };

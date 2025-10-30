@@ -31,9 +31,11 @@ type ContributionRegistrantRowType = {
 interface Props {
     type: 'contributionFile' | 'contributionRegistrant' | 'agenda' | 'outcome';
     title: string;
+    data?: any[]; // API에서 가져온 데이터
+    totalCount?: number; // 총 개수
 }
 
-const SubTableSection = ({ type, title }: Props) => {
+const SubTableSection = ({ type, title, data, totalCount }: Props) => {
     const contributionFileColumns = [
         { key: 'name', label: '파일명', width: 'flex-[1_0_0]' },
         { key: 'extension', label: '확장자', width: 'flex-[1_0_0]' },
@@ -134,15 +136,21 @@ const SubTableSection = ({ type, title }: Props) => {
                 <section className="flex w-full flex-col">
                     <SubTitle>{title}</SubTitle>
                     <div className="flex w-full items-center justify-between gap-[10px]">
-                        <li className="text-[15px] text-[#58616A]">첨부파일은 최대 5개, 100MB이하만 등록 가능합니다.</li>
-                        <div className="flex items-center gap-[10px]">
-                            <Button width="w-[140px]" fontWeight="bold">
-                                ZIP파일 다운로드
-                            </Button>
-                            <Button width="w-[113px]" fontWeight="bold" variant="navy">
-                                첨부파일 등록
-                            </Button>
-                        </div>
+                        <li className="text-[15px] text-[#58616A]">
+                            {type === 'outcome' && totalCount !== undefined 
+                                ? `총 ${totalCount}개의 회의 결과가 있습니다.` 
+                                : '첨부파일은 최대 5개, 100MB이하만 등록 가능합니다.'}
+                        </li>
+                        {type !== 'outcome' && (
+                            <div className="flex items-center gap-[10px]">
+                                <Button width="w-[140px]" fontWeight="bold">
+                                    ZIP파일 다운로드
+                                </Button>
+                                <Button width="w-[113px]" fontWeight="bold" variant="navy">
+                                    첨부파일 등록
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </section>
             );
@@ -177,9 +185,32 @@ const SubTableSection = ({ type, title }: Props) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map((row, index) => {
-                            return <SubTableRowCell key={index} row={row} onClick={() => row.search && handleSearchModalOpen(index)} onDelete={() => actions.delete(index)} />;
-                        })}
+                        {type === 'outcome' && data ? (
+                            data.length === 0 ? (
+                                <tr>
+                                    <td colSpan={columns[type].length} className="h-40 text-center text-gray-500">
+                                        검색 결과가 없습니다.
+                                    </td>
+                                </tr>
+                            ) : (
+                                data.map((item, index) => {
+                                    const row = {
+                                        name: item.title || '-',
+                                        extension: item.fileInfo?.fileName?.split('.').pop() || '-',
+                                        type: '-',
+                                        size: '-',
+                                        downloadCount: '-',
+                                        download: item.fileInfo?.fileName || '-',
+                                        delete: '-',
+                                    };
+                                    return <SubTableRowCell key={index} row={row} onClick={() => {}} onDelete={() => {}} />;
+                                })
+                            )
+                        ) : (
+                            rows.map((row, index) => {
+                                return <SubTableRowCell key={index} row={row} onClick={() => row.search && handleSearchModalOpen(index)} onDelete={() => actions.delete(index)} />;
+                            })
+                        )}
                     </tbody>
                     <MemberSearchModalContent isOpen={isSearchModalOpen} onClose={() => setIsSearchModalOpen(false)} setRows={getRows} />
                 </table>

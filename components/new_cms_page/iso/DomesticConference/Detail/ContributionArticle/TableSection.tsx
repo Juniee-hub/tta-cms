@@ -1,24 +1,9 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
-type mockDataType = {
-    id: string;
-    user_id: string;
-    name: string;
-    phone: string;
-    email: string;
-    affiliation: string;
-    position: string;
-    contributionArticleCount: string;
-    contributionArticleName: string;
-    contributionArticleFile: string;
-    submissionDate: string;
-};
-
-const mockData: mockDataType[] = [];
-
 interface Props {
     totalCount: number;
+    listData: any[];
 }
 
 const columns = [
@@ -35,11 +20,11 @@ const columns = [
     { key: 'submissionDate', label: '제출일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, listData }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <h3 className="font-medium text-[#6D7882]">
-                총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
             </h3>
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
@@ -53,9 +38,20 @@ const TableSection = ({ totalCount }: Props) => {
                         })}
                     </tr>
                 </thead>
-                <tbody>{mockData.length > 0 && mockData.map((data) => <TableRowCell key={data.id} data={data} columns={columns} />)}</tbody>
+                <tbody>
+                    {listData.length > 0 ? (
+                        listData.map((data, index) => (
+                            <TableRowCell key={data.id || index} data={data} columns={columns} />
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                등록된 게시물이 없습니다.
+                            </td>
+                        </tr>
+                    )}
+                </tbody>
             </table>
-            {mockData.length === 0 && <div className="flex h-16 w-full items-center justify-center border-b border-[#E6E8EA]">등록된 게시물이 없습니다.</div>}
         </section>
     );
 };

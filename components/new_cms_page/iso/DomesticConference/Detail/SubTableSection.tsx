@@ -31,9 +31,10 @@ type ContributionRegistrantRowType = {
 interface Props {
     type: 'contributionFile' | 'contributionRegistrant' | 'agenda' | 'outcome';
     title: string;
+    data?: any;
 }
 
-const SubTableSection = ({ type, title }: Props) => {
+const SubTableSection = ({ type, title, data }: Props) => {
     const contributionFileColumns = [
         { key: 'name', label: '파일명', width: 'flex-[1_0_0]' },
         { key: 'extension', label: '확장자', width: 'flex-[1_0_0]' },

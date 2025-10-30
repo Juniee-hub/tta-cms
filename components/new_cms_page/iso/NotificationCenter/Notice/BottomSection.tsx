@@ -7,13 +7,14 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
+    pageSize: number;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, pageSize }: Props) => {
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="w-96" />
-            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} pageSize={pageSize} />
             <div className="flex gap-[10px]">
                 <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" href={ISO.NOTIFICATION_CENTER.NOTICE_CREATE}>
                     등록

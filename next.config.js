@@ -3,12 +3,51 @@ const url = new URL(process.env.NEXT_PUBLIC_BASE_URL);
 const advisorySystemUrl = new URL(process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL);
 
 const nextConfig = {
-    reactStrictMode: true,
+    reactStrictMode: false, // 개발 모드 최적화
     eslint: {
         ignoreDuringBuilds: true,
     },
     basePath: process.env.NEXT_PRE_FIX,
     assetPrefix: process.env.NEXT_PRE_FIX,
+    // Windows 파일 시스템 이슈 해결을 위한 설정
+    webpack: (config, { isServer, dev }) => {
+        // 개발 모드 최적화
+        if (dev) {
+            config.cache = {
+                type: 'filesystem',
+                buildDependencies: {
+                    config: [__filename],
+                },
+            };
+            
+            // 청크 크기 최적화
+            config.optimization = {
+                ...config.optimization,
+                splitChunks: {
+                    chunks: 'all',
+                    cacheGroups: {
+                        default: false,
+                        vendors: false,
+                    },
+                },
+            };
+        }
+        
+        // 파일 감시 비활성화 (수동 새로고침)
+        config.watchOptions = {
+            ignored: ['**/node_modules', '**/.next', '**/build_cache', '**/.git'],
+            poll: false,
+            aggregateTimeout: 300,
+        };
+        
+        // 청크 타임아웃 대폭 증가
+        config.output = {
+            ...config.output,
+            chunkLoadTimeout: 120000, // 120초로 증가
+        };
+        
+        return config;
+    },
     async redirects() {
         return [
             {

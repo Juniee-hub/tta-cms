@@ -1,6 +1,6 @@
 'use client';
 
-import { useApi } from '@/services/apiService';
+import axios from '@/lib/axios';
 
 // 다운로드 사유 입력 파라미터
 export interface InsertDownloadReasonParams {
@@ -10,18 +10,20 @@ export interface InsertDownloadReasonParams {
     workCode: string; // E: 엑셀다운로드 사유입력, I: 인설트, U: 업데이트, D: 삭제
 }
 
-// 다운로드 사유 입력 응답 (result 부분만)
-export interface InsertDownloadReasonResult {
-    resultMsg: string;
+// 다운로드 사유 입력 응답
+export interface InsertDownloadReasonResponse {
+    status: number;
+    result: {
+        resultMsg: string;
+    };
 }
 
 // 공통 API 함수들
 export const useIsoCmsCommonApi = () => {
-    const { postData } = useApi();
-
     // 다운로드 사유 입력
-    const insertDownloadReason = async (params: InsertDownloadReasonParams): Promise<InsertDownloadReasonResult> => {
+    const insertDownloadReason = async (params: InsertDownloadReasonParams): Promise<InsertDownloadReasonResponse['result']> => {
         // CORS 문제 해결을 위해 Next.js 프록시 사용
+        // /api/iso/isoCmsCommon/InsertDownloadReason → http://211.253.241.175:8050/api/v1/ISO/cms/isoCmsCommon/InsertDownloadReason
         const endpoint = `/api/iso/isoCmsCommon/InsertDownloadReason`;
 
         console.log('📝 [insertDownloadReason] 요청 시작:', {
@@ -29,12 +31,18 @@ export const useIsoCmsCommonApi = () => {
             params,
         });
 
-        // postData는 response.data.result만 반환하므로 타입을 InsertDownloadReasonResult로 지정
-        const result = await postData<InsertDownloadReasonResult>(endpoint, params);
+        // POST 요청이지만 파라미터는 query string으로 전달
+        const response = await axios.post<InsertDownloadReasonResponse>(
+            endpoint,
+            null, // body는 비어있음
+            {
+                params, // query string으로 전달
+            }
+        );
 
-        console.log('✅ [insertDownloadReason] 응답 받음:', result);
+        console.log('✅ [insertDownloadReason] 응답 받음:', response.data);
 
-        return result;
+        return response.data.result;
     };
 
     return {

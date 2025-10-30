@@ -83,6 +83,7 @@ const TableSection = ({ expertCommitteeList, totalCount, loading }: Props) => {
                             // 데이터 포맷팅
                             const formattedData = {
                                 ...data,
+                                id: data.no.toString(), // TableRowCell에서 필요한 id 추가
                                 status: formatStatus(data.status),
                                 expiredDate: formatExpiredDate(data.expiredDate),
                             };

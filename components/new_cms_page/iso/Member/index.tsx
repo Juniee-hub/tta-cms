@@ -96,6 +96,7 @@ const Member = () => {
                 listData={listData}
                 totalCount={totalCount}
                 isLoading={isLoading}
+                searchParams={searchState}
             />
             <BottomSection 
                 currentPage={currentPage} 

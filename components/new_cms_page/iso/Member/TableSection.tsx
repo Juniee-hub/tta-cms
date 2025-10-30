@@ -7,13 +7,16 @@ import Button from '@/components/ui/new-cms/Button';
 import LoadingDialog from '@/components/common/form/Loading';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { useInsertDownloadReason } from './hooks/useMember';
+import { useDownloadMemberExcel } from './hooks/useMember';
+import { useIsoCmsCommonApi } from '../common/api';
 import { MemberItem } from './api/member';
+import { SearchType } from './index';
 
 interface Props {
     listData: MemberItem[];
     totalCount: number;
     isLoading: boolean;
+    searchParams: SearchType;
 }
 
 const columns = [
@@ -29,56 +32,62 @@ const columns = [
     { key: 'useAt', label: '상태', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ listData, totalCount, isLoading }: Props) => {
+const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) => {
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
     const path = usePathname();
 
-    const { mutate: insertDownloadReason, isPending } = useInsertDownloadReason();
-
-    // Excel 다운로드 함수
-    const downloadExcel = () => {
-        const headers = columns.map((col) => col.label);
-        const rows = listData.map((item: any) => columns.map((col) => item[col.key] || ''));
-
-        const csvContent = [
-            headers.join(','), 
-            ...rows.map((row: any[]) => row.map((cell) => `"${cell}"`).join(','))
-        ].join('\n');
-
-        // UTF-8 BOM 추가 (Excel에서 한글 깨짐 방지)
-        const BOM = '\uFEFF';
-        const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.setAttribute('href', url);
-        link.setAttribute('download', `회원목록_${new Date().toISOString().split('T')[0]}.csv`);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    };
+    const { insertDownloadReason } = useIsoCmsCommonApi();
+    const { mutate: downloadExcel } = useDownloadMemberExcel();
 
     // 다운로드 처리
-    const handleDownloadWithReason = (reason: string) => {
+    const handleDownloadWithReason = async (reason: string) => {
         if (!reason.trim()) {
             alert('다운로드 사유를 입력해주세요.');
             return;
         }
 
-        insertDownloadReason(
-            { reason },
-            {
-                onSuccess: () => {
-                    downloadExcel();
-                    setIsDownloadModalOpen(false);
+        setIsDownloading(true);
+
+        try {
+            // 1. 다운로드 사유 입력
+            await insertDownloadReason({
+                menu: '회원관리 > 전체회원',
+                title: 'ISO 회원 리스트',
+                downReason: reason,
+                workCode: 'E',
+            });
+
+            console.log('✅ 다운로드 사유 입력 완료');
+
+            // 2. 엑셀 다운로드
+            downloadExcel(
+                {
+                    searchValue1: searchParams.searchValue1,
+                    searchKeyword: searchParams.searchKeyword,
+                    searchValue2: searchParams.searchValue2,
+                    searchValue3: searchParams.searchValue3,
+                    searchValue4: searchParams.searchValue4,
+                    searchValue5: searchParams.searchValue5,
                 },
-                onError: (error) => {
-                    console.error('다운로드 사유 저장 실패:', error);
-                    alert('다운로드 사유 저장에 실패했습니다.');
-                },
-            }
-        );
+                {
+                    onSuccess: () => {
+                        console.log('✅ 엑셀 다운로드 완료');
+                        setIsDownloadModalOpen(false);
+                        setIsDownloading(false);
+                    },
+                    onError: (error) => {
+                        console.error('❌ 엑셀 다운로드 실패:', error);
+                        alert('엑셀 다운로드에 실패했습니다.');
+                        setIsDownloading(false);
+                    },
+                }
+            );
+        } catch (error) {
+            console.error('❌ 다운로드 사유 저장 실패:', error);
+            alert('다운로드 사유 저장에 실패했습니다.');
+            setIsDownloading(false);
+        }
     };
 
     if (isLoading) return <LoadingDialog isLoading={true} />;
@@ -94,9 +103,9 @@ const TableSection = ({ listData, totalCount, isLoading }: Props) => {
                     fontWeight="bold" 
                     leftIcon={<NewCmsIconExcel />} 
                     onClick={() => setIsDownloadModalOpen(true)} 
-                    disabled={isPending || listData.length === 0}
+                    disabled={isDownloading || listData.length === 0}
                 >
-                    {isPending ? '처리중...' : '엑셀 저장'}
+                    {isDownloading ? '처리중...' : '엑셀 저장'}
                 </Button>
             </div>
             

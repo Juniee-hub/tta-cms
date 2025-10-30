@@ -8,16 +8,29 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
-    id?: number;
+    pageSize: number;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, pageSize }: Props) => {
+    const totalPages = Math.ceil(totalCount / pageSize);
+    
     return (
-        <section className="mt-[34px] flex justify-between self-stretch">
+        <section className="mt-[34px] flex justify-between self-stretch">      
             <div className="w-96" />
-            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            <Pagination 
+                totalPage={totalPages} 
+                currentPage={currentPage} 
+                onPageChange={onPageChange} 
+                renderCount={renderCount} 
+            />
             <div className="flex gap-[10px]">
-                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${ISO.DOMESTIC_CONFERENCE_CREATE}`}>
+                <LinkButton 
+                    width="w-[120px]" 
+                    fontWeight="bold" 
+                    variant="navy" 
+                    leftIcon={<PlusIcon className="size-5" />} 
+                    href={`${ISO.DOMESTIC_CONFERENCE_CREATE}`}
+                >
                     일정 등록
                 </LinkButton>
             </div>

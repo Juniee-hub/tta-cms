@@ -7,14 +7,22 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
+    pageSize: number;
     setIsCreate: Dispatch<SetStateAction<boolean>>;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, setIsCreate }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, pageSize, setIsCreate }: Props) => {
+    const totalPages = Math.ceil(totalCount / pageSize);
+    
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
             <div className="w-[120px]" />
-            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            <Pagination 
+                totalPage={totalPages} 
+                currentPage={currentPage} 
+                onPageChange={onPageChange} 
+                renderCount={renderCount} 
+            />
             <Button width="w-[113px]" variant="navy" fontWeight="bold" onClick={() => setIsCreate(true)}>
                 기고서 등록
             </Button>

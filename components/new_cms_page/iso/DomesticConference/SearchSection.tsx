@@ -7,8 +7,7 @@ import { DOMESTIC_CONFERENCE } from '@/lib/data/iso/dropdown';
 
 interface Props {
     searchState: SearchType;
-    onSearchChange: (key: keyof SearchType, value: string) => void;
-    onSubmit: () => void;
+    onSubmit: (searchState: SearchType) => void;
 }
 
 type DropdownItemType = {
@@ -17,11 +16,13 @@ type DropdownItemType = {
     keyword: string;
 };
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+const SearchSection = ({ searchState, onSubmit }: Props) => {
+    const [localSearchState, setLocalSearchState] = useState<SearchType>(searchState);
+    
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        committeeType: '전체',
-        specializedCommitteeType: '전체',
-        keyword: '전체',
+        committeeType: searchState.searchValue2 || '전체',
+        specializedCommitteeType: searchState.searchValue3 || '전체',
+        keyword: searchState.searchValue1 || '전체',
     });
 
     const labelHandler = (key: keyof DropdownItemType, label: string) => {
@@ -29,6 +30,15 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             return label;
         }
         return `${dropdownItems[key]}`;
+    };
+
+    const handleSubmit = () => {
+        onSubmit({
+            ...localSearchState,
+            searchValue1: dropdownItems.keyword,
+            searchValue2: dropdownItems.committeeType === '전체' ? '' : dropdownItems.committeeType,
+            searchValue3: dropdownItems.specializedCommitteeType === '전체' ? '' : dropdownItems.specializedCommitteeType,
+        });
     };
 
     return (
@@ -61,8 +71,19 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     currentValue={dropdownItems.keyword}
                     onChangeValue={(value) => setDropdownItems({ ...dropdownItems, keyword: value })}
                 />
-                <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
-                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
+                <Input 
+                    name="searchValue" 
+                    placeholder="검색어를 입력하세요." 
+                    className="flex-[1_0_0]" 
+                    value={localSearchState.searchValue} 
+                    onChange={(e) => setLocalSearchState({ ...localSearchState, searchValue: e.target.value })} 
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            handleSubmit();
+                        }
+                    }}
+                />
+                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSubmit}>
                     검색
                 </Button>
             </div>
