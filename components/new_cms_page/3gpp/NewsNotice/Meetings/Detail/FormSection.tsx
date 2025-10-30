@@ -81,11 +81,11 @@ const FormSection = ({ children, state }: Props) => {
             title: '',
             classification: '',
 
-            startDate: new Date().toISOString().split('T')[0],
+            startDate: dayjs().format('YYYY-MM-DD'),
             startDateHour: '00',
             startDateMinute: '00',
 
-            endDate: new Date().toISOString().split('T')[0],
+            endDate: dayjs().format('YYYY-MM-DD'),
             endDateHour: '00',
             endDateMinute: '00',
 
@@ -197,7 +197,9 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const validateDateRange = (startDate: Date, endDate: Date) => {
-        const isValid = dayjs(startDate).isBefore(dayjs(endDate));
+        const isEqual = dayjs(startDate).isSame(dayjs(endDate));
+        const isBefore = dayjs(startDate).isBefore(dayjs(endDate));
+        const isValid = isEqual || isBefore;
         if (!isValid) {
             setError('startDate', {
                 type: 'manual',
@@ -209,20 +211,9 @@ const FormSection = ({ children, state }: Props) => {
     };
 
     const onSubmit = async (data: any) => {
-        const reqDTO = {
-            stdScheduleId: isUpdate ? Number(stdScheduleId) : null,
-            isCanceled: data.state === '취소' ? 'Y' : 'N',
-            isHostedByTta: data.isHost ? 'Y' : 'N',
-            groupSeq: data.workingGroup,
-            title: data.title,
-            type: data.classification,
-            startDate: dayjs(`${data.startDate} ${data.startDateHour}:${data.startDateMinute}`), // TODO : 타임존 문제 해결필요, 현재 19시로 입력이 들어오면 백엔드에서 처리를 10시로 처리함 : 9시간 차이 -> UTC 차이
-            endDate: dayjs(`${data.endDate} ${data.endDateHour}:${data.endDateMinute}`),
-            location: data.place,
-            url: data.url,
-            summary: data.content,
-        };
-        if (!validateDateRange(reqDTO.startDate.toDate(), reqDTO.endDate.toDate())) {
+        const finalStartDate = `${data.startDate}T${data.startDateHour}:${data.startDateMinute}:00`;
+        const finalEndDate = `${data.endDate}T${data.endDateHour}:${data.endDateMinute}:00`;
+        if (!validateDateRange(dayjs(finalStartDate).toDate(), dayjs(finalEndDate).toDate())) {
             messageApi.open({
                 type: 'error',
                 content: '에러. 날짜를 확인해주세요.',
@@ -230,6 +221,20 @@ const FormSection = ({ children, state }: Props) => {
             });
             return;
         }
+        const reqDTO = {
+            stdScheduleId: isUpdate ? Number(stdScheduleId) : null,
+            isCanceled: data.state === '취소' ? 'Y' : 'N',
+            isHostedByTta: data.isHost ? 'Y' : 'N',
+            groupSeq: data.workingGroup,
+            title: data.title,
+            type: data.classification,
+            startDate: finalStartDate,
+            endDate: finalEndDate,
+            location: data.place,
+            url: data.url,
+            summary: data.content,
+        };
+
         const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/std-schedules/meeting/${isUpdate ? 'update' : 'create'}`;
         try {
             messageApi.open({
