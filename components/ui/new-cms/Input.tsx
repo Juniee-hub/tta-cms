@@ -9,10 +9,9 @@ interface Props {
     disabled?: boolean;
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onClick?: (e: React.MouseEvent<HTMLInputElement>) => void;
-    readOnly?: boolean;
 }
 
-const Input = ({ name, placeholder, value, defaultValue, className, disabled, onChange, onClick, readOnly = false }: Props) => {
+const Input = ({ name, placeholder, value, defaultValue, className, disabled, onChange, onClick }: Props) => {
     return (
         <input
             type="text"
@@ -29,7 +28,6 @@ const Input = ({ name, placeholder, value, defaultValue, className, disabled, on
             onChange={onChange}
             autoComplete={onClick ? 'off' : 'on'}
             onClick={onClick}
-            readOnly={readOnly}
         />
     );
 };

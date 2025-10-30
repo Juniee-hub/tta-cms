@@ -1,10 +1,10 @@
-import CheckBox from '@/components/new_cms/common/CheckBox';
-import Button from '@/components/ui/new-cms/Button';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Button from '@/components/ui/new-cms/Button';
+import CheckBox from '@/components/new_cms/common/CheckBox';
 
 interface TableRowDataType {
     id: string | number;
@@ -55,6 +55,34 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
 
     const variantHandler = (key: string) => {
         switch (key) {
+            case 'manage':
+                return (
+                    <div className="flex items-center gap-[6px]">
+                        <Button
+                            variant="red"
+                            width="w-[66px]"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                data[key].onClickDeleteButton();
+                            }}
+                            className="cursor-pointer place-self-center p-0"
+                            fontWeight="bold"
+                        >
+                            삭제
+                        </Button>
+                        <Button
+                            width="w-[66px]"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                data[key].onClickModifyButton();
+                            }}
+                            className="cursor-pointer place-self-center p-0"
+                            fontWeight="bold"
+                        >
+                            수정
+                        </Button>
+                    </div>
+                );
             case 'checkbox':
                 return <CheckBox isSelected={isSelected} id={data.id} content="" onChange={() => onSelect?.(data.id)} type="checkbox" />;
             case 'payMoney':
@@ -116,7 +144,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             case 'dragId':
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
-                        <Image src="/cms/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
                     </div>
                 );
             case 'resultView':

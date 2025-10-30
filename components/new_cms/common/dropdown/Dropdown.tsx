@@ -15,7 +15,7 @@ const Dropdown = ({ label, items, currentValue, onChangeValue, width, className 
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
-                className={`${
+                className={`${className} ${
                     width ? width : 'flex-[1_0_0]'
                 } flex items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0 ${className}`}
             >
