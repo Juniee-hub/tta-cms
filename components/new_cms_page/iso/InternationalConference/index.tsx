@@ -48,21 +48,15 @@ const InternationalConference = () => {
         [searchValue1, searchValue2, searchValue3, searchKeyword]
     );
 
-    // API 호출 파라미터 구성
-    const apiParams = useMemo(
-        () => ({
-            page: currentPage - 1, // 0-based
-            size: pageSize,
-            searchValue1: searchValue1 || undefined,
-            searchValue2: searchValue2 || undefined,
-            searchValue3: searchValue3 || undefined,
-            searchKeyword: searchKeyword || undefined,
-        }),
-        [currentPage, pageSize, searchValue1, searchValue2, searchValue3, searchKeyword]
-    );
-
-    // 국제회의 목록 조회
-    const { data: meetingData, isLoading } = useInternationalMeetingList(apiParams);
+    // API 연결 - 국제회의 목록 조회
+    const { data: meetingData, isLoading } = useInternationalMeetingList({
+        searchValue1,
+        searchValue2,
+        searchValue3,
+        searchKeyword,
+        page: currentPage - 1, // API는 0-based, UI는 1-based
+        size: pageSize,
+    });
 
     // 검색 submit 핸들러
     const handleSearchSubmit = (newSearchState: SearchType) => {

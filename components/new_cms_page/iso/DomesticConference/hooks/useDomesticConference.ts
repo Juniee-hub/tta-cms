@@ -9,6 +9,9 @@ import domesticConferenceApi, {
     InsertContributionParams,
     UpdateContributionParams,
     DeleteContributionParams,
+    UpdateMeetingAgendaParams,
+    DeleteMeetingAgendaParams,
+    DeleteMeetingResultParams,
 } from '../api/domesticConference';
 
 // 국내회의 목록 조회 훅
@@ -195,6 +198,66 @@ export const useDeleteContribution = () => {
         onError: (error) => {
             console.error('❌ [useDeleteContribution] 삭제 실패:', error);
             alert('기고서 삭제에 실패했습니다.');
+        },
+    });
+};
+
+// 회의 안건 수정 훅
+export const useUpdateMeetingAgenda = () => {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (params: UpdateMeetingAgendaParams) => domesticConferenceApi.updateMeetingAgenda(params),
+        onSuccess: (data, variables) => {
+            console.log('✅ [useUpdateMeetingAgenda] 수정 완료');
+            alert(data.result?.resultMsg || '회의 안건이 수정되었습니다.');
+            
+            // 회의 안건 캐시 무효화
+            queryClient.invalidateQueries({ queryKey: ['domesticConference', 'agenda', variables.no] });
+        },
+        onError: (error) => {
+            console.error('❌ [useUpdateMeetingAgenda] 수정 실패:', error);
+            alert('회의 안건 수정에 실패했습니다.');
+        },
+    });
+};
+
+// 회의 안건 삭제 훅
+export const useDeleteMeetingAgenda = () => {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (params: DeleteMeetingAgendaParams) => domesticConferenceApi.deleteMeetingAgenda(params),
+        onSuccess: (data, variables) => {
+            console.log('✅ [useDeleteMeetingAgenda] 삭제 완료');
+            alert(data.result?.resultMsg || '회의 안건이 삭제되었습니다.');
+            
+            // 회의 안건 캐시 무효화
+            queryClient.invalidateQueries({ queryKey: ['domesticConference', 'agenda', variables.no] });
+        },
+        onError: (error) => {
+            console.error('❌ [useDeleteMeetingAgenda] 삭제 실패:', error);
+            alert('회의 안건 삭제에 실패했습니다.');
+        },
+    });
+};
+
+// 회의 결과 삭제 훅
+export const useDeleteMeetingResult = () => {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (params: DeleteMeetingResultParams) => domesticConferenceApi.deleteMeetingResult(params),
+        onSuccess: (data, variables) => {
+            console.log('✅ [useDeleteMeetingResult] 삭제 완료');
+            alert(data.result?.resultMsg || '회의 결과가 삭제되었습니다.');
+            
+            // 회의 결과 캐시 무효화
+            queryClient.invalidateQueries({ queryKey: ['domesticConference', 'resultList', variables.no] });
+        },
+        onError: (error) => {
+            console.error('❌ [useDeleteMeetingResult] 삭제 실패:', error);
+            alert('회의 결과 삭제에 실패했습니다.');
         },
     });
 };

@@ -4,6 +4,7 @@ import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import { SearchType, DateType } from '.';
 import { DOMESTIC_STANDARD } from '@/lib/data/iso/dropdown';
+import { useState } from 'react';
 
 interface Props {
     searchState: SearchType;
@@ -13,6 +14,8 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onDateChange, onSubmit }: Props) => {
+    const [searchKeyword, setSearchKeyword] = useState(searchState.searchKeyword);
+
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== '전체' ? currentValue : label}`;
     };
@@ -28,6 +31,24 @@ const SearchSection = ({ searchState, onSearchChange, onDateChange, onSubmit }: 
     const RowDivider = () => {
         return <div className="w-full border-t bg-[#CDD1D0]" />;
     };
+
+    const handleSubmit = () => {
+        onSearchChange('searchKeyword', searchKeyword);
+        onSubmit();
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSubmit();
+        }
+    };
+
+    // 검색 대상 구분 옵션 (0=전체, 1=표준번호, 2=표준명)
+    const searchTypeOptions = [
+        { label: '전체', value: '0' },
+        { label: '표준번호', value: '1' },
+        { label: '표준명', value: '2' },
+    ];
 
     return (
         <>
@@ -83,8 +104,22 @@ const SearchSection = ({ searchState, onSearchChange, onDateChange, onSubmit }: 
                 <RowDivider />
 
                 <div className="flex flex-[1_0_0] items-center gap-3">
-                    <Input name="search" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" />
-                    <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
+                    <Dropdown
+                        label={searchTypeOptions.find(opt => opt.value === searchState.searchValue1)?.label || '전체'}
+                        items={searchTypeOptions}
+                        currentValue={searchState.searchValue1}
+                        onChangeValue={(value) => onSearchChange('searchValue1', value)}
+                        width="w-[150px]"
+                    />
+                    <Input 
+                        name="search" 
+                        placeholder="검색어를 입력하세요." 
+                        className="flex-[1_0_0]" 
+                        value={searchKeyword}
+                        onChange={(e) => setSearchKeyword(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                    />
+                    <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSubmit}>
                         검색
                     </Button>
                 </div>

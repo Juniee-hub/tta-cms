@@ -5,34 +5,34 @@ import { ISO } from '@/constants/routes';
 
 interface Props {
     isCreate: boolean;
+    onSubmit?: () => void;
+    onDelete?: () => void;
+    isLoading?: boolean;
 }
 
-const BottomSection = ({ isCreate }: Props) => {
+const BottomSection = ({ isCreate, onSubmit, onDelete, isLoading }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
         router.push(ISO.SITE_MANAGEMENT.POPUP);
     };
 
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
+    const handleSubmit = () => {
+        if (!confirm(isCreate ? '등록 하시겠습니까?' : '수정 하시겠습니까?')) {
+            return;
         }
-
-        return;
+        if (onSubmit) {
+            onSubmit();
+        }
     };
 
-    const actions = {
-        onCreate: () => {
-            onConfirm('등록 하시겠습니까?', onRedirect);
-        },
-        onUpdate: () => {
-            onConfirm('수정 하시겠습니까?', onRedirect);
-        },
-        onDelete: () => {
-            onConfirm('삭제 하시겠습니까?', onRedirect);
-        },
+    const handleDelete = () => {
+        if (!confirm('삭제 하시겠습니까?')) {
+            return;
+        }
+        if (onDelete) {
+            onDelete();
+        }
     };
 
     if (isCreate) {
@@ -41,8 +41,14 @@ const BottomSection = ({ isCreate }: Props) => {
                 <Button width="w-[120px]" fontWeight="bold" onClick={onRedirect}>
                     취소
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onCreate}>
-                    등록
+                <Button 
+                    width="w-[120px]" 
+                    fontWeight="bold" 
+                    variant="navy" 
+                    onClick={handleSubmit}
+                    disabled={isLoading}
+                >
+                    {isLoading ? '처리중...' : '등록'}
                 </Button>
             </section>
         );
@@ -54,11 +60,23 @@ const BottomSection = ({ isCreate }: Props) => {
                 목록
             </LinkButton>
             <div className="flex gap-3">
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onDelete}>
+                <Button 
+                    width="w-[120px]" 
+                    fontWeight="bold" 
+                    variant="red" 
+                    onClick={handleDelete}
+                    disabled={isLoading}
+                >
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onUpdate}>
-                    수정
+                <Button 
+                    width="w-[120px]" 
+                    fontWeight="bold" 
+                    variant="navy" 
+                    onClick={handleSubmit}
+                    disabled={isLoading}
+                >
+                    {isLoading ? '처리중...' : '수정'}
                 </Button>
             </div>
         </section>

@@ -2,61 +2,62 @@ import { useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import CheckBox from '@/components/new_cms/common/CheckBox';
+import LoadingDialog from '@/components/common/form/Loading';
 import { ISO } from '@/constants/routes';
-
-const baseMockData = {
-    id: '0',
-    title: '제목명',
-    state: '사용',
-    registerDate: 'YYYY.MM.DD HH:MM:SS',
-    order: 0,
-};
-
-const mockData = Array.from({ length: 5 }, (_, index) => ({
-    ...baseMockData,
-    id: `${baseMockData.id}${index}`,
-    order: index + 1,
-}));
+import { ContentItem } from '../api/siteManagement';
 
 interface Props {
     totalCount: number;
+    listData: ContentItem[];
+    isLoading: boolean;
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
 }
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const TableSection = ({ totalCount, listData, isLoading, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]' },
-        { key: 'id', label: 'No', width: 'w-[100px]' },
+        { key: 'bannerId', label: 'No', width: 'w-[100px]' },
         { key: 'title', label: '제목', width: 'flex-[1_0_0]' },
-        { key: 'state', label: '사용여부', width: 'w-[180px]' },
-        { key: 'registerDate', label: '등록일', width: 'w-[500px]' },
-        { key: 'order', label: '순서', width: 'w-[180px]' },
+        { key: 'activeFlag', label: '사용여부', width: 'w-[180px]' },
+        { key: 'createdDate', label: '등록일', width: 'w-[500px]' },
+        { key: 'displayOrder', label: '순서', width: 'w-[180px]' },
     ];
 
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+    const allRowIds = listData.map((data) => data.bannerId?.toString() || '');
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
 
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowIds);
         setIsAllSelected(true);
         return;
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
+    // 표시용 데이터 변환
+    const displayData = listData.map((item) => ({
+        ...item,
+        bannerId: item.bannerId || '-',
+        title: item.title || '-',
+        activeFlag: item.activeFlag === 'Y' ? '사용' : '미사용',
+        createdDate: item.createdDate ? item.createdDate.split('T')[0] : '-',
+        displayOrder: item.displayOrder || 0,
+    }));
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <div className="flex items-center gap-3">
                     <h3 className="font-medium text-[#6D7882]">
-                        총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                        총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                     </h3>
                 </div>
             </div>
@@ -80,16 +81,24 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            columns={columns}
-                            isSelected={selectedRows.includes(data.id.toString())}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            redirectUrl={`${ISO.SITE_MANAGEMENT.TOP_BANNER}/${data.id}`}
-                        />
-                    ))}
+                    {displayData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                검색 결과가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        displayData.map((data) => (
+                            <TableRowCell
+                                key={data.bannerId}
+                                data={data}
+                                columns={columns}
+                                isSelected={selectedRows.includes(data.bannerId?.toString() || '')}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                redirectUrl={`${ISO.SITE_MANAGEMENT.TOP_BANNER}/${data.bannerId}`}
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

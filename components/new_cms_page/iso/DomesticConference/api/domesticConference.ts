@@ -202,6 +202,24 @@ export interface DeleteContributionParams {
     ctbGubun?: string;
 }
 
+// 회의 안건 수정 파라미터
+export interface UpdateMeetingAgendaParams {
+    no: string | number; // 회의 목록에서 선택된 국내회의 NO
+    fileId: string | number; // 파일의 그룹 ID (COM_FILE.GROUP_ID)
+}
+
+// 회의 안건 삭제 파라미터
+export interface DeleteMeetingAgendaParams {
+    no: string | number; // 회의 목록에서 선택된 국내회의 NO
+    fileId: string | number; // 파일의 그룹 ID
+}
+
+// 회의 결과 삭제 파라미터
+export interface DeleteMeetingResultParams {
+    no: string | number; // 회의 목록에서 선택된 국내회의 NO
+    fileId: string; // 파일의 그룹 ID
+}
+
 // 회의 결과 목록 응답
 export interface MeetingResultListResponse {
     status: number;
@@ -470,6 +488,62 @@ export const domesticConferenceApi = {
         );
 
         console.log('✅ [deleteContribution] API 응답:', res.data);
+
+        return res.data;
+    },
+
+    // 회의 안건 수정
+    updateMeetingAgenda: async (params: UpdateMeetingAgendaParams): Promise<any> => {
+        console.log('📝 [updateMeetingAgenda] API 요청 시작');
+        console.log('  - URL:', `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/UpdateMeetingAgenda`);
+        console.log('  - 파라미터:', params);
+
+        const res = await axios.put(
+            `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/UpdateMeetingAgenda`,
+            null,
+            {
+                params,
+            }
+        );
+
+        console.log('✅ [updateMeetingAgenda] API 응답:', res.data);
+
+        return res.data;
+    },
+
+    // 회의 안건 삭제
+    deleteMeetingAgenda: async (params: DeleteMeetingAgendaParams): Promise<any> => {
+        console.log('🗑️ [deleteMeetingAgenda] API 요청 시작');
+        console.log('  - URL:', `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/DeleteMeetingAgenda`);
+        console.log('  - 파라미터:', params);
+
+        const res = await axios.delete(
+            `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/DeleteMeetingAgenda`,
+            {
+                params,
+            }
+        );
+
+        console.log('✅ [deleteMeetingAgenda] API 응답:', res.data);
+
+        return res.data;
+    },
+
+    // 회의 결과 삭제
+    deleteMeetingResult: async (params: DeleteMeetingResultParams): Promise<any> => {
+        console.log('🗑️ [deleteMeetingResult] API 요청 시작');
+        console.log('  - URL:', `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingResults/DeleteMeetingResult`);
+        console.log('  - 파라미터:', params);
+
+        const res = await axios.post(
+            `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingResults/DeleteMeetingResult`,
+            null,
+            {
+                params,
+            }
+        );
+
+        console.log('✅ [deleteMeetingResult] API 응답:', res.data);
 
         return res.data;
     },

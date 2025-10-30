@@ -9,64 +9,72 @@ import CheckBox from '@/components/new_cms/common/CheckBox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { ISO } from '@/constants/routes';
 import { DOMESTIC_STANDARD } from '@/lib/data/iso/dropdown';
-
-const baseMockData = {
-    id: '00',
-    specializedCommittee: 'JTC1 > JTC1',
-    standardNumber: '표준번호',
-    name: '표준명',
-    enactmentDate: 'YYYY-MM-DD',
-    revisionDate: 'YYYY-MM-DD',
-    verificationDate: 'YYYY-MM-DD',
-    state: '',
-};
-
-const stateMockData = ['제정', '개정', '확인', '폐지', '이관', '제정', '개정', '확인', '폐지', '이관'];
-
-const mockData = Array.from({ length: 10 }, (_, index) => ({
-    ...baseMockData,
-    id: `${baseMockData.id}${index}`,
-    specializedCommittee: index === 2 ? 'JTC1 > SC32' : baseMockData.specializedCommittee,
-    state: stateMockData[Math.floor(Math.random() * stateMockData.length)],
-}));
+import { NationalStandardItem, DownloadExcelParams } from './api/nationalStandard';
+import { useDownloadNationalStandardExcel } from './hooks/useNationalStandard';
 
 interface Props {
+    data: NationalStandardItem[];
+    isLoading: boolean;
     totalCount: number;
-    selectedRows: string[];
-    setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
-    handleRowSelect: (id: string) => void;
+    selectedRows: number[];
+    setSelectedRows: React.Dispatch<React.SetStateAction<number[]>>;
+    handleRowSelect: (id: number) => void;
+    searchParams: DownloadExcelParams;
 }
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const TableSection = ({ data, isLoading, totalCount, selectedRows, handleRowSelect, setSelectedRows, searchParams }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]' },
-        { key: 'id', label: 'No', width: 'w-[80px]' },
-        { key: 'specializedCommittee', label: '전문위원회', width: 'w-[180px]' },
-        { key: 'standardNumber', label: '표준번호', width: 'w-[200px]' },
-        { key: 'name', label: '표준명', width: 'w-[250px]' },
-        { key: 'enactmentDate', label: '제정일', width: 'flex-[1_0_0]' },
+        { key: 'no', label: 'No', width: 'w-[80px]' },
+        { key: 'cmtName', label: '전문위원회', width: 'w-[180px]' },
+        { key: 'stdNo', label: '표준번호', width: 'w-[200px]' },
+        { key: 'stdName', label: '표준명', width: 'w-[250px]' },
+        { key: 'enactDate', label: '제정일', width: 'flex-[1_0_0]' },
         { key: 'revisionDate', label: '개정일', width: 'flex-[1_0_0]' },
-        { key: 'verificationDate', label: '확인일', width: 'flex-[1_0_0]' },
-        { key: 'state', label: '상태', width: 'w-[170px]' },
+        { key: 'confirmDate', label: '확인일', width: 'flex-[1_0_0]' },
+        { key: 'status', label: '상태', width: 'w-[170px]' },
     ];
 
     const [versionDropdown, setVersionDropdown] = useState('1.0');
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+    const downloadExcelMutation = useDownloadNationalStandardExcel();
+    
+    const allRowIds = data.map((item) => item.no).filter((no): no is number => no !== undefined);
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
 
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowIds);
         setIsAllSelected(true);
         return;
     };
+
+    const handleExcelDownload = () => {
+        downloadExcelMutation.mutate(searchParams);
+    };
+
+    // 상태 매핑 (A:제정, B:개정, C:확인, D:폐지, E:이관)
+    const statusMap: Record<string, string> = {
+        'A': '제정',
+        'B': '개정',
+        'C': '확인',
+        'D': '폐지',
+        'E': '이관',
+    };
+
+    // 테이블 데이터 변환
+    const tableData = data.map((item) => ({
+        ...item,
+        id: item.no,
+        status: statusMap[item.status || ''] || item.status || '-',
+        enactDate: item.enactDate || '-',
+        revisionDate: item.revisionDate || '-',
+        confirmDate: item.confirmDate || '-',
+    }));
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -80,8 +88,14 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     <LinkButton leftIcon={<NewCmsIconDownload />} width="w-[148px]" fontWeight="bold" href={ISO.DOMESTIC_STANDARD_EXCEL_UPLOAD}>
                         엑셀 업로드
                     </LinkButton>
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold">
-                        엑셀 저장
+                    <Button 
+                        leftIcon={<NewCmsIconExcel />} 
+                        width="w-[133px]" 
+                        fontWeight="bold"
+                        onClick={handleExcelDownload}
+                        disabled={downloadExcelMutation.isPending}
+                    >
+                        {downloadExcelMutation.isPending ? '다운로드 중...' : '엑셀 저장'}
                     </Button>
                 </div>
             </div>
@@ -105,16 +119,30 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            columns={columns}
-                            isSelected={selectedRows.includes(data.id.toString())}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            isUnClickable
-                        />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                로딩 중...
+                            </td>
+                        </tr>
+                    ) : tableData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        tableData.map((item) => (
+                            <TableRowCell
+                                key={item.id}
+                                data={item}
+                                columns={columns}
+                                isSelected={selectedRows.includes(item.no as number)}
+                                onSelect={(id: string | number) => handleRowSelect(Number(id))}
+                                isUnClickable
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

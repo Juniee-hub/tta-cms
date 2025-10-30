@@ -5,13 +5,13 @@ import Title from '@/components/ui/new-cms/Title';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import Button from '@/components/ui/new-cms/Button';
-import FilePicker from '@/components/new_cms/common/FilePicker';
 import BottomSection from './BottomSection';
+import { useUploadExcelFile } from '../hooks/useNationalStandard';
 
 type RowType = {
-    file: string;
+    file: File | null;
+    fileName: string;
     version: string;
-    delete: string;
 };
 
 const columns = [
@@ -20,28 +20,62 @@ const columns = [
     { key: 'delete', label: '삭제', width: 'w-[86px]' },
 ];
 
-const mockData = {
-    file: '',
-    version: 'YYYY-MM-DD',
-    delete: '',
-};
-
-//TODO: 첨부파일 등록, 삭제 기능 (어떤 방식으로 추가하고 삭제하는 것인지 기획명시 x -> 추후 확인 필요 )
 const DomesticStandardExcelUpload = () => {
-    const [rows, setRows] = useState<RowType[]>([mockData]);
+    const [rows, setRows] = useState<RowType[]>([]);
+    const uploadMutation = useUploadExcelFile();
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setRows((prev) =>
+                prev.map((row, i) =>
+                    i === index
+                        ? {
+                              ...row,
+                              file,
+                              fileName: file.name,
+                              version: new Date().toISOString().split('T')[0],
+                          }
+                        : row
+                )
+            );
+        }
+    };
+
+    const handleAddFile = () => {
+        if (rows.length >= 5) {
+            alert('첨부파일은 최대 5개까지만 등록 가능합니다.');
+            return;
+        }
+        setRows((prev) => [...prev, { file: null, fileName: '', version: '' }]);
+    };
+
+    const handleDeleteFile = (index: number) => {
+        setRows((prev) => prev.filter((_, i) => i !== index));
+    };
 
     const variantHandler = (key: string, index: number, row: RowType) => {
         switch (key) {
             case 'file':
-                return <FilePicker name="file" />;
+                return (
+                    <div className="flex items-center gap-2 px-2">
+                        <input
+                            type="file"
+                            accept=".xlsx, .xls"
+                            onChange={(e) => handleFileChange(e, index)}
+                            className="w-full"
+                        />
+                        {row.fileName && <span className="text-sm text-gray-600">{row.fileName}</span>}
+                    </div>
+                );
             case 'delete':
                 return (
-                    <Button width="w-14" variant="red" fontWeight="bold">
+                    <Button width="w-14" variant="red" fontWeight="bold" onClick={() => handleDeleteFile(index)}>
                         삭제
                     </Button>
                 );
             default:
-                return row[key];
+                return row[key as keyof RowType];
         }
     };
 
@@ -65,7 +99,13 @@ const DomesticStandardExcelUpload = () => {
                 <div className="flex w-full items-center justify-between gap-[10px]">
                     <li className="text-[15px] text-[#58616A]">첨부파일은 최대 5개, 100MB이하만 등록 가능합니다.</li>
                     <div className="flex items-center gap-[10px]">
-                        <Button width="w-[113px]" fontWeight="bold" variant="navy">
+                        <Button 
+                            width="w-[113px]" 
+                            fontWeight="bold" 
+                            variant="navy"
+                            onClick={handleAddFile}
+                            disabled={rows.length >= 5}
+                        >
                             첨부파일 등록
                         </Button>
                     </div>
@@ -86,13 +126,21 @@ const DomesticStandardExcelUpload = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map((row, index) => {
-                            return <SubTableRowCell key={index} row={row} rowIndex={index} />;
-                        })}
+                        {rows.length === 0 ? (
+                            <tr>
+                                <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                    첨부파일 등록 버튼을 클릭하여 파일을 추가해주세요.
+                                </td>
+                            </tr>
+                        ) : (
+                            rows.map((row, index) => {
+                                return <SubTableRowCell key={index} row={row} rowIndex={index} />;
+                            })
+                        )}
                     </tbody>
                 </table>
             </section>
-            <BottomSection />
+            <BottomSection rows={rows} uploadMutation={uploadMutation} />
         </>
     );
 };

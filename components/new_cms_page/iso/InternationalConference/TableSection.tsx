@@ -5,10 +5,9 @@ import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import Button from '@/components/ui/new-cms/Button';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISO } from '@/constants/routes';
-import { InternationalMeetingItem } from './api/internationalConference';
 import { SearchType } from '.';
-import { useDownloadInternationalMeetingExcel } from './hooks/useInternationalConference';
 import { useIsoCmsCommonApi } from '../common/api';
+import { internationalConferenceApi, InternationalMeetingItem } from './api/internationalConference';
 import { useState } from 'react';
 
 interface Props {
@@ -20,17 +19,17 @@ interface Props {
 
 const columns = [
     { key: 'no', label: 'No', width: 'w-[60px]' },
-    { key: 'committeeType', label: '위원회 구분', width: 'flex-[1_0_0]' },
-    { key: 'specializedCommitteeType', label: '전문위원회', width: 'flex-[1_0_0]' },
-    { key: 'meetingName', label: '회의명', width: 'flex-[1_0_0]' },
+    { key: 'cmtType', label: '위원회 구분', width: 'flex-[1_0_0]' },
+    { key: 'cmtName', label: '전문위원회', width: 'flex-[1_0_0]' },
+    { key: 'confName', label: '회의명', width: 'flex-[1_0_0]' },
     { key: 'date', label: '회의기간', width: 'flex-[1_0_0]' },
-    { key: 'meetingType', label: '회의형태', width: 'flex-[1_0_0]' },
-    { key: 'region', label: '회의지역', width: 'flex-[1_0_0]' },
-    { key: 'city', label: '도시', width: 'flex-[1_0_0]' },
-    { key: 'wgGroup', label: 'WG 그룹', width: 'flex-[1_0_0]' },
-    { key: 'totalParticipants', label: '총 참여인원', width: 'w-[100px]' },
+    { key: 'confType', label: '회의형태', width: 'flex-[1_0_0]' },
+    { key: 'confAreaRef', label: '회의지역', width: 'flex-[1_0_0]' },
+    { key: 'cityName', label: '도시', width: 'flex-[1_0_0]' },
+    { key: 'wgName', label: 'WG 그룹', width: 'flex-[1_0_0]' },
+    { key: 'ptcpCount', label: '총 참여인원', width: 'w-[100px]' },
     { key: 'useAt', label: '사용여부', width: 'w-[100px]' },
-    { key: 'createdDate', label: '등록일', width: 'flex-[1_0_0]' },
+    { key: 'regDate', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
 const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) => {
@@ -38,7 +37,6 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
     const [isDownloading, setIsDownloading] = useState(false);
 
     const { insertDownloadReason } = useIsoCmsCommonApi();
-    const { mutate: downloadExcel } = useDownloadInternationalMeetingExcel();
 
     // 다운로드 처리
     const handleDownloadWithReason = async (reason: string) => {
@@ -61,29 +59,30 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
             console.log('✅ 다운로드 사유 입력 완료');
 
             // 2. 엑셀 다운로드
-            downloadExcel(
-                {
-                    searchValue1: searchParams.searchValue1,
-                    searchValue2: searchParams.searchValue2,
-                    searchValue3: searchParams.searchValue3,
-                    searchKeyword: searchParams.searchKeyword,
-                },
-                {
-                    onSuccess: () => {
-                        console.log('✅ 엑셀 다운로드 완료');
-                        setIsDownloadModalOpen(false);
-                        setIsDownloading(false);
-                    },
-                    onError: (error) => {
-                        console.error('❌ 엑셀 다운로드 실패:', error);
-                        alert('엑셀 다운로드에 실패했습니다.');
-                        setIsDownloading(false);
-                    },
-                }
-            );
+            const blob = await internationalConferenceApi.downloadExcel({
+                searchValue1: searchParams.searchValue1,
+                searchValue2: searchParams.searchValue2,
+                searchValue3: searchParams.searchValue3,
+                searchKeyword: searchParams.searchKeyword,
+            });
+
+            // 3. 파일 다운로드
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `국제회의_목록_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+
+            console.log('✅ 엑셀 다운로드 완료');
+            alert('엑셀 다운로드가 완료되었습니다.');
+            setIsDownloadModalOpen(false);
+            setIsDownloading(false);
         } catch (error) {
-            console.error('❌ 다운로드 사유 저장 실패:', error);
-            alert('다운로드 사유 저장에 실패했습니다.');
+            console.error('❌ 다운로드 실패:', error);
+            alert('다운로드에 실패했습니다.');
             setIsDownloading(false);
         }
     };
@@ -91,23 +90,32 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
     // 표시용 데이터 변환
-    const displayData = listData.map((item) => ({
-        ...item,
-        no: item.no || '-',
-        committeeType: item.committeeType || '-',
-        specializedCommitteeType: item.specializedCommitteeType || '-',
-        meetingName: item.meetingName || '-',
-        date: item.startDate && item.endDate 
-            ? `${item.startDate.split('T')[0]} ~ ${item.endDate.split('T')[0]}`
-            : '-',
-        meetingType: item.meetingType || '-',
-        region: item.region || '-',
-        city: item.city || '-',
-        wgGroup: item.wgGroup || '-',
-        totalParticipants: item.totalParticipants || 0,
-        useAt: item.useAt || '-',
-        createdDate: item.createdDate ? item.createdDate.split('T')[0] : '-',
-    }));
+    const displayData = listData.map((item) => {
+        // 날짜 형식 변환: "2024-06-17 09:00" -> "2024-06-17"
+        const formatDate = (dateStr?: string) => {
+            if (!dateStr) return '-';
+            return dateStr.split(' ')[0]; // 공백 기준으로 앞부분만 가져오기
+        };
+
+        return {
+            ...item,
+            id: item.no?.toString() || '',
+            no: item.no || '-',
+            cmtType: item.cmtType || '-',
+            cmtName: item.cmtName || '-',
+            confName: item.confName || '-',
+            date: item.confPeriodStart && item.confPeriodEnd 
+                ? `${formatDate(item.confPeriodStart)} ~ ${formatDate(item.confPeriodEnd)}`
+                : '-',
+            confType: item.confType || '-',
+            confAreaRef: item.confAreaRef || '-',
+            cityName: item.cityName || '-',
+            wgName: item.wgName || '-',
+            ptcpCount: item.ptcpCount || 0,
+            useAt: item.useAt || '-',
+            regDate: formatDate(item.regDate),
+        };
+    });
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
