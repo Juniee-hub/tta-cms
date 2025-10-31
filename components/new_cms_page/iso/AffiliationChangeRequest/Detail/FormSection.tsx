@@ -6,10 +6,12 @@ import FilePicker from '@/components/new_cms/common/FilePicker';
 import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { AFFILIATION_CHANGE_REQUEST } from '@/lib/data/iso/dropdown';
+import { AffiliationChangeRequestDetail } from '../api';
 
 interface Props {
     children: React.ReactNode;
-    state: string;
+    status: string;
+    data: AffiliationChangeRequestDetail | null | undefined;
 }
 
 type FormWrapperType = {
@@ -18,23 +20,22 @@ type FormWrapperType = {
     hasBorder?: boolean;
 };
 
-const mockData = {
-    state: '미승인',
-    name: '신청자명',
-    beforeOrganization: '기관명',
-    afterOrganization: '기관명',
-    beforePosition: '직급/직책',
-    afterPosition: '직급/직책',
-    beforePhone: '010-0000-0000',
-    afterPhone: '010-0000-0000',
-    beforeEmail: 'email@email.com',
-    afterEmail: 'email@email.com',
-    reason: '변경 사유 내용이 노출됩니다.',
-    file: new File([], '첨부파일.pdf'),
+// 상태 코드를 텍스트로 변환
+const getStatusText = (status: string) => {
+    const statusMap: { [key: string]: string } = {
+        '0': '승인대기',
+        '1': '승인',
+        '2': '미승인',
+        '3': '반려',
+        '4': '탈퇴',
+        '5': '정지',
+    };
+    return statusMap[status] || status;
 };
 
-const FormSection = ({ children, state }: Props) => {
-    const [isUnApproved, isReject] = [state === '미승인', state === '반려'];
+const FormSection = ({ children, status, data }: Props) => {
+    const statusText = getStatusText(status);
+    const [isUnApproved, isReject] = [statusText === '미승인', statusText === '반려'];
     const [emailDropdown, setEmailDropdown] = useState<string>('직접입력');
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -55,14 +56,23 @@ const FormSection = ({ children, state }: Props) => {
         return <div className={`${hasBorder ? 'border-b border-[#E6E8EA]' : ''} flex w-full text-center *:min-h-16 *:content-center ${className}`}>{children}</div>;
     };
 
+    // 데이터가 없을 경우 기본값
+    if (!data) {
+        return (
+            <form className="mt-5 flex flex-col gap-5 text-[15px]">
+                <div className="text-center text-gray-500">데이터가 없습니다.</div>
+            </form>
+        );
+    }
+
     return (
         <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
                 <FormField label="상태" labelColor="bg-[#ECF2FE]">
-                    {mockData.state}
+                    {statusText}
                 </FormField>
                 <FormField label="신청자" labelColor="bg-[#ECF2FE]">
-                    {mockData.name}
+                    {data.loginId}
                 </FormField>
             </section>
 
@@ -80,36 +90,41 @@ const FormSection = ({ children, state }: Props) => {
 
                 <FormWrapper>
                     <FormLabel label="기관명" />
-                    <h3 className="w-1/2 border-r border-[#E6E8EA]">{mockData.beforeOrganization}</h3>
-                    <h3 className="w-1/2">{mockData.afterOrganization}</h3>
+                    <h3 className="w-1/2 border-r border-[#E6E8EA]">{data.beforeDepartment || '-'}</h3>
+                    <h3 className="w-1/2">{data.afterDepartment || '-'}</h3>
                 </FormWrapper>
 
                 <FormWrapper>
                     <FormLabel label="직급/직책" />
-                    <h3 className="w-1/2 border-r border-[#E6E8EA]">{mockData.beforePosition}</h3>
-                    <h3 className="w-1/2">{mockData.afterPosition}</h3>
+                    <h3 className="w-1/2 border-r border-[#E6E8EA]">{data.beforeJobPosition || '-'}</h3>
+                    <h3 className="w-1/2">{data.afterJobPosition || '-'}</h3>
                 </FormWrapper>
 
                 <FormWrapper>
                     <FormLabel label="연락처" />
-                    <h3 className="w-[700px] border-r border-[#E6E8EA]">{mockData.beforePhone}</h3>
+                    <h3 className="w-[700px] border-r border-[#E6E8EA]">{data.beforeContact || '-'}</h3>
                     {isUnApproved ? (
                         <div className="flex w-[700px] p-[10px]">
-                            <Input name="afterPhone" placeholder="0100000000" className="w-full" />
+                            <Input name="afterContact" placeholder="0100000000" className="w-full" defaultValue={data.afterContact || ''} />
                         </div>
                     ) : (
-                        <h3 className="w-[700px]">{mockData.afterPhone}</h3>
+                        <h3 className="w-[700px]">{data.afterContact || '-'}</h3>
                     )}
                 </FormWrapper>
 
                 <FormWrapper>
                     <FormLabel label="이메일" />
-                    <h3 className="w-[700px] border-r border-[#E6E8EA]">{mockData.beforeEmail}</h3>
+                    <h3 className="w-[700px] border-r border-[#E6E8EA]">{data.beforeRepEmail || '-'}</h3>
                     {isUnApproved ? (
                         <div className="flex w-[700px] gap-[10px] p-[10px]">
-                            <Input name="afterEmailFront" className="w-[212px]" />
+                            <Input name="afterEmailFront" className="w-[212px]" defaultValue={data.afterRepEmail?.split('@')[0] || ''} />
                             <span className="items-center self-center">@</span>
-                            <Input name="afterEmailBack" className="w-[212px]" disabled={emailDropdown !== '직접입력'} defaultValue={emailDropdown === '직접입력' ? '' : emailDropdown} />
+                            <Input
+                                name="afterEmailBack"
+                                className="w-[212px]"
+                                disabled={emailDropdown !== '직접입력'}
+                                defaultValue={emailDropdown === '직접입력' ? data.afterRepEmail?.split('@')[1] || '' : emailDropdown}
+                            />
                             <Dropdown
                                 label={emailDropdown === '' ? '직접입력' : emailDropdown}
                                 width="w-[212px]"
@@ -119,28 +134,33 @@ const FormSection = ({ children, state }: Props) => {
                             />
                         </div>
                     ) : (
-                        <h3 className="w-[700px]">{mockData.afterEmail}</h3>
+                        <h3 className="w-[700px]">{data.afterRepEmail || '-'}</h3>
                     )}
                 </FormWrapper>
 
                 <FormWrapper>
                     <FormLabel label="이력사항 (첨부파일)" />
                     <div className="flex w-full p-[10px_24px]">
-                        <FilePicker name="file" selectedFiles={[mockData.file]} hasPickerButton={false} isDownloadOnly isDownload />
+                        {data.fileId ? (
+                            <FilePicker name="file" selectedFiles={[]} hasPickerButton={false} isDownloadOnly isDownload />
+                        ) : (
+                            <span className="text-gray-500">첨부파일 없음</span>
+                        )}
                     </div>
                 </FormWrapper>
                 <FormWrapper>
                     <FormLabel label="변경사유" />
-                    <div className="flex h-48 w-full p-[10px_24px]">{mockData.reason}</div>
+                    <div className="flex h-48 w-full p-[10px_24px]">{data.changeReason || '-'}</div>
                 </FormWrapper>
 
                 {isReject && (
                     <FormWrapper>
                         <FormLabel label="반려사유" />
-                        <div className="flex h-48 w-full p-[10px_24px]">{mockData.reason}</div>
+                        <div className="flex h-48 w-full p-[10px_24px]">{data.rejectReason || '반려 사유 내용이 노출됩니다.'}</div>
                     </FormWrapper>
                 )}
             </section>
+
             {children}
         </form>
     );

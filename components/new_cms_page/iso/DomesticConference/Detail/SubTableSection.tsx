@@ -31,9 +31,10 @@ type ContributionRegistrantRowType = {
 interface Props {
     type: 'contributionFile' | 'contributionRegistrant' | 'agenda' | 'outcome';
     title: string;
+    data?: any;
 }
 
-const SubTableSection = ({ type, title }: Props) => {
+const SubTableSection = ({ type, title, data }: Props) => {
     const contributionFileColumns = [
         { key: 'name', label: '파일명', width: 'flex-[1_0_0]' },
         { key: 'extension', label: '확장자', width: 'flex-[1_0_0]' },
@@ -92,7 +93,19 @@ const SubTableSection = ({ type, title }: Props) => {
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const [currentRowIndex, setCurrentRowIndex] = useState(0);
     const isFileType = type !== 'contributionRegistrant';
-    const [rows, setRows] = useState<ContributionFileRowType[] | ContributionRegistrantRowType[]>(isFileType ? contributionFileRowData : contributionRegistrantRowData);
+    
+    // API 데이터가 있으면 사용, 없으면 빈 배열로 초기화
+    const initialRows = (() => {
+        // API 데이터가 있는 경우
+        if (data && Array.isArray(data)) {
+            return data;
+        }
+        
+        // API 데이터가 없으면 빈 배열
+        return [];
+    })();
+    
+    const [rows, setRows] = useState<ContributionFileRowType[] | ContributionRegistrantRowType[]>(initialRows);
     const actions = {
         add: () => {
             setRows((prev) => {
@@ -175,9 +188,17 @@ const SubTableSection = ({ type, title }: Props) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map((row, index) => {
-                            return <SubTableRowCell key={index} row={row} onClick={() => row.search && handleSearchModalOpen(index)} onDelete={() => actions.delete(index)} />;
-                        })}
+                        {rows.length > 0 ? (
+                            rows.map((row, index) => {
+                                return <SubTableRowCell key={index} row={row} onClick={() => row.search && handleSearchModalOpen(index)} onDelete={() => actions.delete(index)} />;
+                            })
+                        ) : (
+                            <tr>
+                                <td colSpan={columns[type].length} className="h-40 text-center text-gray-500">
+                                    등록된 파일이 없습니다.
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                     <MemberSearchModalContent isOpen={isSearchModalOpen} onClose={() => setIsSearchModalOpen(false)} setRows={getRows} />
                 </table>

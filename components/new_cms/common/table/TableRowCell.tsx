@@ -15,6 +15,7 @@ interface TableRowDataType {
     state?: string;
     registerDate?: string;
     publishDate?: string;
+    [key: string]: any; // 동적 속성 허용
 }
 
 interface ColumnType {

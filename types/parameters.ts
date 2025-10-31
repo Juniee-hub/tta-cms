@@ -258,7 +258,7 @@ export interface CreateAnswersRequest {
 }
 
 export interface UpdateBoardShowFlagRequest {
-    boardId : number;
+    boardId: number;
     siteCodeId: number;
     boardType: number;
     potShowFlag: string;
@@ -316,8 +316,8 @@ export interface UserDeleteRequest {
 }
 
 export interface UserCreateRequest {
-    loginId : string;
-    name : string;
+    loginId: string;
+    name: string;
 }
 
 export interface AuditLogRequest {
@@ -695,7 +695,6 @@ export interface GetBoardSiteShowsRequest {
     boardType: number;
 }
 
-
 export interface GetBoardRequest {
     boardId: number;
     siteCodeId: number;
@@ -971,7 +970,6 @@ export interface GetStandardVariationTrendRequest {
     endYear: number;
 }
 
-
 export interface GetLoginLogsRequest {
     searchType: string;
     keyword: string | null;
@@ -1040,10 +1038,15 @@ export interface CreateCodeRequest {
 }
 
 export interface UpdateCodeRequest {
-    // upCodeId: number;
     codeId: number;
     codeNameKr: string;
     activeFlag: string;
+}
+
+export interface UpdateCodeDetailRequest {
+    noList: string;
+    useYn: string;
+    dataName: string;
 }
 
 export interface UpdateCodeDisplayOrderRequest {
@@ -1055,4 +1058,6 @@ export interface DeleteCodeRequest {
     codeId: number;
 }
 
-
+export interface DeleteCodeDetailRequest {
+    no: number;
+}

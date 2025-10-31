@@ -7,6 +7,10 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import { SPECIALIZED_COMMITTEE } from '@/lib/data/iso/dropdown';
 import InfoSection from './InfoSection';
+import { updateExpertCommittee } from '../api';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
+import { ISO } from '@/constants/routes';
 
 export type InfoDataType = {
     id: number;
@@ -21,9 +25,13 @@ export type InfoDataType = {
 interface Props {
     children: React.ReactNode;
     isCreate?: boolean;
+    committeeId: string;
 }
 
-const BasicInfoFormSection = ({ children, isCreate }: Props) => {
+const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
+    const { toast } = useToast();
+    const router = useRouter();
+
     const [dropdownItems, setDropdownItems] = useState({
         state: '선택',
         type: '선택',
@@ -51,11 +59,59 @@ const BasicInfoFormSection = ({ children, isCreate }: Props) => {
         },
     ]);
 
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
+
+        if (isCreate) {
+            // TODO: 등록 API 구현
+            toast({
+                title: '알림',
+                description: '등록 기능은 아직 구현되지 않았습니다.',
+            });
+            return;
+        }
+
+        try {
+            const formData = new FormData(e.currentTarget);
+            
+            // 드롭다운 값을 API 파라미터 값으로 변환
+            const stateReverseMap: Record<string, string> = {
+                '운영': 'A',
+                '정지': 'B',
+                '폐지': 'C',
+            };
+
+            const typeReverseMap: Record<string, string> = {
+                'JTC1': 'A',
+                'ISO': 'B',
+                'IEC': 'C',
+            };
+
+            await updateExpertCommittee({
+                idx: committeeId,
+                status: stateReverseMap[dropdownItems.state] || 'A',
+                cmtType: typeReverseMap[dropdownItems.type] || 'A',
+                cmtName: formData.get('scNo') as string,
+                cmtNameKor: formData.get('scKor') as string,
+                cmtNameEng: formData.get('scEng') as string,
+                councilRef: dropdownItems.techCouncil,
+                viewMenu: '[]', // TODO: viewMenu 처리 필요
+            });
+
+            toast({
+                title: '성공',
+                description: '전문위원회 정보가 수정되었습니다.',
+            });
+
+            // 목록으로 이동
+            router.push(ISO.SPECIALIZED_COMMITTEE);
+        } catch (error: any) {
+            toast({
+                title: '오류',
+                description: error.message || '전문위원회 수정에 실패했습니다.',
+                variant: 'destructive',
+            });
+        }
     };
 
     return (

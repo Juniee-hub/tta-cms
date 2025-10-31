@@ -26,10 +26,18 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
         setIsReleaseModalOpen(true);
     };
 
+    // 총 페이지 수 계산 (API에서 totalPages를 받지만, 계산도 가능)
+    const totalPages = Math.ceil(totalCount / renderCount);
+
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
             <div className="w-64" />
-            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            <Pagination 
+                totalPage={totalPages} 
+                currentPage={currentPage} 
+                onPageChange={onPageChange} 
+                renderCount={renderCount} 
+            />
             <div className="flex w-64 gap-3">
                 <Button width="w-[120px]" variant="red" fontWeight="bold" onClick={handleRelease}>
                     GD 해제

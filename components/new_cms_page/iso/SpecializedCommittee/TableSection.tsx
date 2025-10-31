@@ -1,48 +1,59 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { ISO } from '@/constants/routes';
+import { ExpertCommitteeItem } from './api';
+import TableEmpty from '@/components/TableEmpty';
 
 interface Props {
+    expertCommitteeList: ExpertCommitteeItem[];
     totalCount: number;
+    loading?: boolean;
 }
 
-const baseMockData = {
-    id: '0',
-    type: '',
-    viceSecretary: '미국',
-    chairperson: '미국',
-    chiefExpert: '대표 전문위원명',
-    createdAt: 'YYYY-MM-DD',
-    abolishedAt: '',
-    state: '',
-    order: '',
+// 상태 값을 한글로 변환
+const formatStatus = (status: string) => {
+    const statusMap: Record<string, string> = {
+        'A': '운영',
+        'B': '정지',
+        'C': '폐지',
+    };
+    return statusMap[status] || status;
 };
 
-const mockTypeData = ['WG11', 'WG12', 'SC2', 'SC6', 'SC7', 'SC22', 'SC24', 'SC24', 'SC27', 'SC29'];
-const mockAbolishedAtData = ['-', '-', '-', '-', '-', '-', '-', '-', 'YYYY-MM-DD', 'YYYY-MM-DD'];
-const mockStateData = ['운영', '운영', '운영', '운영', '운영', '운영', '운영', '운영', '정지', '폐지'];
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `0${i}`,
-    type: mockTypeData[i],
-    abolishedAt: mockAbolishedAtData[i],
-    state: mockStateData[i],
-}));
+// 폐지일 포맷팅 (없으면 '-' 표시)
+const formatExpiredDate = (date: string) => {
+    return date && date !== '' ? date : '-';
+};
 
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[180px]' },
-    { key: 'type', label: 'TC/SC', width: 'flex-[1_0_0]' },
-    { key: 'viceSecretary', label: '간사', width: 'flex-[1_0_0]' },
-    { key: 'chairperson', label: '의장', width: 'flex-[1_0_0]' },
-    { key: 'chiefExpert', label: '대표 전문위원', width: 'flex-[1_0_0]' },
-    { key: 'createdAt', label: '생성일', width: 'flex-[1_0_0]' },
-    { key: 'abolishedAt', label: '폐지일', width: 'flex-[1_0_0]' },
-    { key: 'state', label: '처리상태', width: 'flex-[1_0_0]' },
-    { key: 'order', label: '순서', width: 'flex-[1_0_0]' },
+    { key: 'no', label: 'No', width: 'w-[180px]' },
+    { key: 'cmtName', label: 'TC/SC', width: 'flex-[1_0_0]' },
+    { key: 'countryCode1Name', label: '간사', width: 'flex-[1_0_0]' },
+    { key: 'countryCode2Name', label: '의장', width: 'flex-[1_0_0]' },
+    { key: 'nameArr', label: '대표 전문위원', width: 'flex-[1_0_0]' },
+    { key: 'regDate', label: '생성일', width: 'flex-[1_0_0]' },
+    { key: 'expiredDate', label: '폐지일', width: 'flex-[1_0_0]' },
+    { key: 'status', label: '처리상태', width: 'flex-[1_0_0]' },
+    { key: 'sort', label: '순서', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ expertCommitteeList, totalCount, loading }: Props) => {
+    // 로딩 중일 때
+    if (loading) {
+        return (
+            <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+                <div className="flex self-stretch text-[15px]">
+                    <h3 className="font-medium text-[#6D7882]">
+                        총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                    </h3>
+                </div>
+                <div className="flex h-[400px] items-center justify-center">
+                    <span className="text-gray-500">로딩 중...</span>
+                </div>
+            </section>
+        );
+    }
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex self-stretch text-[15px]">
@@ -61,9 +72,31 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISO.SPECIALIZED_COMMITTEE}/${data.id}`} />
-                    ))}
+                    {expertCommitteeList.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length}>
+                                <TableEmpty />
+                            </td>
+                        </tr>
+                    ) : (
+                        expertCommitteeList.map((data) => {
+                            // 데이터 포맷팅
+                            const formattedData = {
+                                ...data,
+                                id: data.no.toString(), // TableRowCell에서 필요한 id 추가
+                                status: formatStatus(data.status),
+                                expiredDate: formatExpiredDate(data.expiredDate),
+                            };
+                            return (
+                                <TableRowCell 
+                                    key={data.no} 
+                                    data={formattedData} 
+                                    columns={columns} 
+                                    redirectUrl={`${ISO.SPECIALIZED_COMMITTEE}/${data.no}`} 
+                                />
+                            );
+                        })
+                    )}
                 </tbody>
             </table>
         </section>

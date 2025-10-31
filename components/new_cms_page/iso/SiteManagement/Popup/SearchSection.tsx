@@ -23,7 +23,18 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                         onChangeValue={(value) => onSearchChange('state', value)}
                         width="w-[250px]"
                     />
-                    <Input name="search" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" />
+                    <Input 
+                        name="search" 
+                        placeholder="검색어를 입력하세요." 
+                        className="flex-[1_0_0]"
+                        value={searchState.value}
+                        onChange={(e) => onSearchChange('value', e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                onSubmit();
+                            }
+                        }}
+                    />
                     <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                         검색
                     </Button>

@@ -251,12 +251,14 @@ export const useApi = () => {
   const putData = async <T>(
     url: string,
     data: Record<string, any> | FormData,
-    contentType: "application/json" | "multipart/form-data" = "application/json"
+    contentType: "application/json" | "multipart/form-data" = "application/json",
+    params?: Record<string, any>
   ): Promise<T> => {
     try {
       const headers = { "Content-Type": contentType };
       const response = await axiosInstance.put<ApiResponse<T>>(url, data, {
         headers,
+        params,
       });
       if (response.data.status === 200) {
         return response.data.result;

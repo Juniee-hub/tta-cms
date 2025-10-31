@@ -1,16 +1,24 @@
 import Pagination from '@/components/new_cms/common/Pagination';
 
 interface Props {
-    totalCount: number;
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
+    totalCount: number;
+    pageSize: number;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, pageSize }: Props) => {
+    const totalPages = Math.ceil(totalCount / pageSize);
+    
     return (
         <section className="mt-[34px] flex items-center justify-center self-stretch">
-            <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
+            <Pagination 
+                totalPage={totalPages} 
+                currentPage={currentPage} 
+                onPageChange={onPageChange} 
+                renderCount={renderCount} 
+            />
         </section>
     );
 };

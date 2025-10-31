@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -11,28 +10,12 @@ interface Props {
     onSubmit: () => void;
 }
 
-type DropdownItemType = {
-    state: string;
-    member_type: string;
-    specialized_committee_type: string;
-    affiliated_committee_type: string;
-    keyword: string;
-};
-
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        state: '전체',
-        member_type: '전체',
-        specialized_committee_type: '전체',
-        affiliated_committee_type: '전체',
-        keyword: '전체',
-    });
-
-    const labelHandler = (key: keyof DropdownItemType, label: string) => {
-        if (dropdownItems[key] === '전체') {
+    const labelHandler = (value: string, label: string) => {
+        if (!value || value === '전체' || value === '') {
             return label;
         }
-        return `${dropdownItems[key]}`;
+        return `${value}`;
     };
 
     return (
@@ -43,15 +26,15 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     label="상태"
                     width="w-[160px]"
                     items={AFFILIATION_CHANGE_REQUEST.STATE}
-                    currentValue={dropdownItems.state}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })}
+                    currentValue={searchState.status || '전체'}
+                    onChangeValue={(value) => onSearchChange('status', value)}
                 />
                 <Dropdown
-                    label={labelHandler('affiliated_committee_type', '회원구분')}
+                    label={labelHandler(searchState.memberType, '회원구분')}
                     width="w-[160px]"
                     items={AFFILIATION_CHANGE_REQUEST.MEMBER_TYPE}
-                    currentValue={dropdownItems.affiliated_committee_type}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, affiliated_committee_type: value })}
+                    currentValue={searchState.memberType || '전체'}
+                    onChangeValue={(value) => onSearchChange('memberType', value)}
                 />
             </div>
 
@@ -60,11 +43,11 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex w-full gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색</h3>
                 <Dropdown
-                    label={labelHandler('keyword', '전체')}
+                    label={labelHandler(searchState.keyword, '전체')}
                     width="w-[160px]"
                     items={AFFILIATION_CHANGE_REQUEST.KEYWORD}
-                    currentValue={dropdownItems.keyword}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, keyword: value })}
+                    currentValue={searchState.keyword || '전체'}
+                    onChangeValue={(value) => onSearchChange('keyword', value)}
                 />
                 <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
                 <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
