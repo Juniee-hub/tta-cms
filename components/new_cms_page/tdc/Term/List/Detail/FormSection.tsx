@@ -358,15 +358,15 @@ const FormSection = ({ state }: Props) => {
 
             opinion: '',
 
-            source: '',
-            sourceCategory: undefined,
-            sourceUrl: '',
+            source: data.item1,
+            sourceCategory: Number(data.item1CategoryCd),
+            sourceUrl: data.item1Url ?? '',
 
             termReview: data.item2 ?? '',
-            oldTerm: data.upWordSeq ?? '',
+            oldTerm: data.item3 ?? '',
 
             newNotice: mapNewNotice(data.item4),
-            notes: '',
+            notes: data.item5,
             changeType: mapChangeTypeFromItem2(data.item2),
         };
 
@@ -415,70 +415,77 @@ const FormSection = ({ state }: Props) => {
     const onSubmit = handleSubmit(async (values) => {
         try {
             const { newFiles, keepFiles } = splitUploadFileList(values.files || []);
-            const editorValue = (window as any).DEXT5?.getBodyValue(editorSiteFormulaRef.current);
-            // 서버 규격에 맞춘 필드 매핑
-            const payload = {
-                // ---- 필수 (주석은 추정/의미) ----
-                wordSeq: s(values.termNumber || id), // 수정 대상 용어 번호
-                wordStatusCd: codeOrEmpty(values.stateSelect), // 상태 코드 (number -> string)
-                korSubject: s(values.koTitle), // 국문 표제어
-                engSubject: s(values.enTitle), // 영문 표제어
-                chSubject: mapMainTitleToChSubject(values.mainTitle), // 대표 표제어 코드 K/E/C/A
-                divBigCd: codeOrEmpty(values.mainCategory), // 대분류 코드
-                contents: editorValue, // 수식입력 에디터
-                setDate: values.date ? values.date.format('YYYY-MM-DD') : '', // 날짜
-                memberCd: codeOrEmpty(values.committeeSelect), // 위원 코드
-                memberNm: s(values.committeeSearch), // 위원명
-                updtNm: '', // 수정자명(필요 시 주입)
+            const editorValue = (window as any).DEXT5?.getBodyValue(editorSiteFormulaRef.current) ?? '';
 
-                // ---- 선택(있으면 전송) ----
-                chnSubject: s(values.hanCharacterTitle), // 한문 표제어
-                shtSubject: s(values.abbreviation), // 약어
-                divSmlCd: codeOrEmpty(values.subCategory), // 소분류
-                sameWord: s(values.synonym), // 동의어
-                remark: s(values.note), // 비고
-                review: s(values.opinion), // 의견
-                // arrayRefSeq: values.relatedTerms?.length ? values.relatedTerms.join(',') : '', // 관련어 ID/텍스트(서버 규격대로)
-                arrayRefSeq: values.relatedTerms?.length ? values.relatedTerms : [], // 관련어 ID/텍스트(서버 규격대로)
+            // 서버 규격에 맞춘 필드 매핑 (reset에서 사용한 키와 1:1 대응)
+            const payload: Record<string, unknown> = {
+                // 기본 정보
+                wordSeq: s(values.termNumber || id),
+                wordStatusCd: codeOrEmpty(values.stateSelect),
+                chSubject: mapMainTitleToChSubject(values.mainTitle),
+
+                // 표제어
+                korSubject: s(values.koTitle),
+                chnSubject: s(values.hanCharacterTitle),
+                engSubject: s(values.enTitle),
+                shtSubject: s(values.abbreviation),
+                sameWord: s(values.synonym),
+
+                // 분류
+                divBigCd: codeOrEmpty(values.mainCategory),
+                divSmlCd: codeOrEmpty(values.subCategory),
+
+                // 본문(웹에디터)
+                contents: editorValue,
+
+                // 날짜/위원
+                setDate: values.date ? values.date.format('YYYY-MM-DD') : '',
+                memberCd: codeOrEmpty(values.committeeSelect),
+                memberNm: s(values.committeeSearch),
+
+                // 부가 필드
+                remark: s(values.note),
+                review: s(values.opinion), // 서버가 review 수신
+
+                // 관련어: 서버가 relatedWords로 내려줬으므로 업로드는 arrayRefSeq 사용
+                // (서버 스펙이 콤마문자열이 아니라 배열이면 JSON으로 보냅니다)
+                arrayRefSeq: Array.isArray(values.relatedTerms) ? values.relatedTerms : [],
+
+                // 출처/기타: reset에서 읽어온 itemN 계열로 맞춤
                 item1: s(values.source), // 출처 텍스트
-                item2: s(values.termReview), // 용어심의(원문 유지)
-                item4: values.newNotice === '예' ? 'Y' : values.newNotice === '아니오' ? 'N' : '', // 신규공지
-                upWordSeq: s(values.oldTerm), // 구DB용어
-
-                // 확장 필드(서버가 받는다면 함께 전달)
                 item1CategoryCd: codeOrEmpty(values.sourceCategory),
                 item1Url: s(values.sourceUrl),
-                notes: s(values.notes), // 참고사항(서버 키 미정 → 확장)
-                changeType: s(values.changeType), // 변동 구분(서버 키 미정 → 확장)
+                item2: s(values.termReview), // 용어심의
+                item3: s(values.oldTerm), // 구DB용어
+                item4: values.newNotice === '예' ? 'Y' : values.newNotice === '아니오' ? 'N' : 'N', // 신규공지
+                item5: s(values.notes), // 참고사항
             };
-
-            console.log('payload--->', payload);
-            // return;
 
             // FormData 조립
             const fd = new FormData();
-            // 1) 텍스트/코드 필드
+
+            // 텍스트/코드 필드: 배열/객체는 JSON으로, 나머지는 문자열로
             Object.entries(payload).forEach(([k, v]) => {
-                // 빈 문자열은 굳이 보내지 않으려면 아래 조건을 사용
-                if (v !== '') fd.append(k, String(v));
-                // fd.append(k, String(v ?? ''));
+                if (v === '' || v === undefined || v === null) return;
+
+                if ((Array.isArray(v) || typeof v === 'object') && k !== 'arrayRefSeq') {
+                    fd.append(k, new Blob([JSON.stringify(v)], { type: 'application/json' }));
+                } else {
+                    fd.append(k, String(v));
+                }
             });
 
-            // 2) 신규 업로드 파일
+            // 신규 업로드 파일
             newFiles.forEach((file) => {
                 fd.append('attachFiles', file, (file as File).name);
             });
 
-            // 3) 유지할 파일 목록(서버가 받도록 가정) - JSON 문자열로
+            // 유지 파일 목록(서버가 받는 형식: JSON)
             if (keepFiles.length) {
                 fd.append('keepFiles', new Blob([JSON.stringify(keepFiles)], { type: 'application/json' }));
             }
 
-            // 4) 수식 등 별도 객체를 JSON으로 묶어 보내고 싶다면 예시:
-            // fd.append('extra', new Blob([JSON.stringify({ formula: values.formula })], { type: 'application/json' }));
-
             const apiUrl = `${process.env.NEXT_PUBLIC_TDC_API_URL}/termList/write/${state}`;
-            // axios는 FormData 전달 시 Content-Type을 자동으로 multipart/form-data로 설정( boundary 포함 )
             await axios.post(apiUrl, fd);
 
             message.success('등록/수정이 완료되었습니다.');
@@ -504,24 +511,24 @@ const FormSection = ({ state }: Props) => {
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={onSubmit}>
             {/* 용어번호 */}
-            <FormField label="용어번호" isFullWidth={false} isRequired>
-                <Controller
-                    control={control}
-                    name="termNumber"
-                    rules={{
-                        required: '필수값 입니다',
-                    }}
-                    render={({ field, fieldState: { error } }) => (
-                        <div className={'flex w-full flex-col'}>
-                            <AntInput {...field} className="h-[44px] w-full" placeholder="용어번호를 입력해주세요." readOnly={state === 'update'} status={error ? 'error' : ''} />
-                            {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}
-                        </div>
-                    )}
-                />
-            </FormField>
+            {/*<FormField label="용어번호" isFullWidth={false} isRequired>*/}
+            {/*    <Controller*/}
+            {/*        control={control}*/}
+            {/*        name="termNumber"*/}
+            {/*        rules={{*/}
+            {/*            required: '필수값 입니다',*/}
+            {/*        }}*/}
+            {/*        render={({ field, fieldState: { error } }) => (*/}
+            {/*            <div className={'flex w-full flex-col'}>*/}
+            {/*                <AntInput {...field} className="h-[44px] w-full" placeholder="용어번호를 입력해주세요." readOnly={state === 'update'} status={error ? 'error' : ''} />*/}
+            {/*                {error && <div className="mt-1 text-sm text-red-500">{error.message}</div>}*/}
+            {/*            </div>*/}
+            {/*        )}*/}
+            {/*    />*/}
+            {/*</FormField>*/}
 
             {/* 상태 */}
-            <FormField label="상태" isFullWidth={false} isRequired>
+            <FormField label="상태" isRequired>
                 <Controller
                     control={control}
                     name="stateSelect"
@@ -547,10 +554,11 @@ const FormSection = ({ state }: Props) => {
             </FormField>
 
             {/* 대표 표제어 */}
-            <FormField label="대표 표제어">
+            <FormField label="대표 표제어" isRequired>
                 <Controller
                     control={control}
                     name="mainTitle"
+                    rules={{ required: true }}
                     render={({ field }) => (
                         <Radio.Group {...field} options={toOptions(RADIO_ITEMS.mainTitle)} optionType="button" buttonStyle="solid" onChange={(e) => field.onChange(e.target.value)} />
                     )}
@@ -843,13 +851,13 @@ const FormSection = ({ state }: Props) => {
             </FormField>
 
             {/* 변동 구분 */}
-            <FormField label="변동 구분">
-                <Controller
-                    control={control}
-                    name="changeType"
-                    render={({ field }) => <Radio.Group {...field} options={changeTypeRadioOptions} optionType="button" buttonStyle="solid" onChange={(e) => field.onChange(e.target.value)} />}
-                />
-            </FormField>
+            {/*<FormField label="변동 구분">*/}
+            {/*    <Controller*/}
+            {/*        control={control}*/}
+            {/*        name="changeType"*/}
+            {/*        render={({ field }) => <Radio.Group {...field} options={changeTypeRadioOptions} optionType="button" buttonStyle="solid" onChange={(e) => field.onChange(e.target.value)} />}*/}
+            {/*    />*/}
+            {/*</FormField>*/}
 
             {/* 하단 버튼 섹션 */}
             <BottomSection state={state} setIsPreviewModalOpen={setIsPreviewModalOpen} />

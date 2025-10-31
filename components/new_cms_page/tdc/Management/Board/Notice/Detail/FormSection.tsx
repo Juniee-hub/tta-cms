@@ -5,9 +5,9 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
 import axios from '@/lib/axios';
-import { IS_HEADER_FIXED, IS_VISIBLE } from '@/lib/data/common/dropdown'; // ['표출','미표출'], ['고정','미고정']
+import { IS_HEADER_FIXED, IS_VISIBLE } from '@/lib/data/common/dropdown';
 import { uniqId } from '@/lib/functions';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { message, Radio, Upload } from 'antd';
 import type { UploadFile } from 'antd/es/upload/interface';
 import { useParams, useRouter } from 'next/navigation';
@@ -28,6 +28,16 @@ type FormValues = {
     isHeaderFixed: string; // '고정' | '미고정'
 };
 
+// 서버가 주는 파일 객체 타입(참고)
+type ServerFile = {
+    fileId: number;
+    fileName: string;
+    filePath: string; // 예: /data/tdc/board/notice/xxx.jpg (미리보기엔 보통 downloadUrl 사용)
+    downloadUrl: string; // 예: /api/v1/TTA/popularPage/common/fileDownload?fileId=1000831
+    downloadCount: string;
+    fileType: string; // 'jpg' 등
+};
+
 const FormSection = ({ children, state }: Props) => {
     const { id } = useParams<{ id?: string }>();
     const editorIdRef = useRef(`dext5-editor_site_content${uniqId()}`);
@@ -37,6 +47,7 @@ const FormSection = ({ children, state }: Props) => {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const isUpdate = state === 'update';
     const today = new Date().toISOString().split('T')[0];
+    const queryClient = useQueryClient();
 
     // 에디터 초기화 (본문 세팅)
     const [isContentSet, setIsContentSet] = useState(false);
@@ -72,6 +83,7 @@ const FormSection = ({ children, state }: Props) => {
         handleSubmit,
         control,
         reset,
+        watch,
         formState: { isSubmitting },
     } = useForm<FormValues>({
         defaultValues: {
@@ -83,35 +95,43 @@ const FormSection = ({ children, state }: Props) => {
         },
     });
 
-    // 상세 조회(수정 모드일 때만)
+    // 상세 조회
     const { data } = useQuery({
         queryKey: ['boardNotice', id],
         queryFn: async () => {
             const { data } = await axios.get(`${process.env.NEXT_PUBLIC_TDC_API_URL}/board/cmsNoticeDetailes`, { params: { boardId: id } });
-            return data.result;
+            return data.result as {
+                boardId: number;
+                title: string;
+                content: string;
+                creator: string;
+                createdDate: string;
+                updatedDate: string;
+                viewCount: string;
+                potShowFlag: 'Y' | 'N';
+                displayYn: 'Y' | 'N';
+                displayOrder: string;
+                fileList?: ServerFile[];
+            };
         },
         enabled: !!id,
         refetchOnWindowFocus: false,
         refetchOnMount: false,
-        select: (d) => d,
     });
 
-    // 사용자 조회(수정 모드일 때만)
+    // 사용자 조회
     const loginIdUser = JSON.parse(localStorage.getItem('user') || '{}').username;
     const { data: userData } = useQuery({
         queryKey: ['userData'],
         queryFn: async () => {
-            const { data } = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/portal/cms/users/get-user-info`, {
-                loginId: loginIdUser,
-            });
+            const { data } = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/portal/cms/users/get-user-info`, { loginId: loginIdUser });
             return data.result;
         },
         refetchOnWindowFocus: false,
         refetchOnMount: false,
-        select: (d) => d,
     });
 
-    // 서버 값 → 보기 문자열 매핑(있으면 사용)
+    // 서버 값 → 보기 문자열
     const mapVisibleToLabel = (v: any): string => {
         if (v === 'Y' || v === true) return '표출';
         if (v === 'N' || v === false) return '미표출';
@@ -125,19 +145,94 @@ const FormSection = ({ children, state }: Props) => {
         return '';
     };
 
-    useEffect(() => {
-        if (!data) return;
+    // 확장자 → 대략적 MIME 추정(서버가 blob.type 제공 안 할 때 보조용)
+    const guessMimeByExt = (nameOrExt: string) => {
+        const ext = (nameOrExt.split('.').pop() || '').toLowerCase();
+        const table: Record<string, string> = {
+            jpg: 'image/jpeg',
+            jpeg: 'image/jpeg',
+            png: 'image/png',
+            gif: 'image/gif',
+            pdf: 'application/pdf',
+            doc: 'application/msword',
+            docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            xls: 'application/vnd.ms-excel',
+            xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            zip: 'application/zip',
+            txt: 'text/plain',
+        };
+        return table[ext] || 'application/octet-stream';
+    };
 
-        reset({
-            title: data.templateTitle ?? data.koTitle ?? '',
-            contents: data.templateContent ?? '',
-            files: data.fileList ?? [],
-            isVisible: mapVisibleToLabel(data.displayYn ?? data.visibleYn),
-            // 백엔드 스펙: 포트 고정 Y/N → potShowFlag
-            isHeaderFixed: mapFixedToLabel(data.potShowFlag ?? data.headerFixedYn),
+    // 개별 서버 파일(UploadFile)을 axios로 받아 File로 변환
+    const downloadServerUploadFileAsFile = async (uf: UploadFile): Promise<File | null> => {
+        // 우선순위: uf.url → uf.thumbUrl → response.downloadUrl
+        const url =
+            (typeof uf.url === 'string' && uf.url) || (typeof uf.thumbUrl === 'string' && uf.thumbUrl) || (typeof (uf.response as any)?.downloadUrl === 'string' && (uf.response as any).downloadUrl);
+
+        if (!url) return null;
+
+        try {
+            // axios 인스턴스(인증/쿠키/토큰 설정 포함)로 blob 다운로드
+            const res = await axios.get(url, { responseType: 'blob', withCredentials: true });
+            const blob: Blob = res.data;
+            const fileName = uf.name || `server-file-${Date.now()}`;
+            const type = blob.type && blob.type !== '' ? blob.type : guessMimeByExt(fileName);
+            return new File([blob], fileName, { type });
+        } catch (e) {
+            console.warn('기존 파일 다운로드 실패:', uf, e);
+            return null;
+        }
+    };
+
+    // 모든 업로드 항목(신규+서버)을 File 배열로 수집
+    const collectAllFilesForUpload = async (files: UploadFile[] = []): Promise<File[]> => {
+        const result: File[] = [];
+
+        // 1) 서버 파일(= originFileObj 없음, response.isServerFile === true)
+        const serverFilePromises = files.filter((f) => !(f as any).originFileObj && (f.response as any)?.isServerFile).map((f) => downloadServerUploadFileAsFile(f));
+
+        const serverFiles = await Promise.all(serverFilePromises);
+        serverFiles.forEach((f) => f && result.push(f));
+
+        // 2) 신규 파일(= originFileObj 존재)
+        files.forEach((f) => {
+            const raw = (f as any).originFileObj as File | undefined;
+            if (raw) result.push(raw);
         });
 
-        setEditorContent(editorIdRef, data.templateContent);
+        return result;
+    };
+
+    // ✅ 서버 fileList → UploadFile[] 매핑
+    const mapServerFilesToUploadFiles = (files?: ServerFile[]): UploadFile[] => {
+        if (!files?.length) return [];
+        const base = process.env.NEXT_PUBLIC_TDC_API_URL?.replace('/api/v1/TTA/cms', '') ?? '';
+        return files.map((f) => {
+            const fullUrl = `${base}${f.downloadUrl}`;
+            return {
+                uid: `server-${f.fileId}`,
+                name: f.fileName,
+                status: 'done',
+                url: fullUrl,
+                thumbUrl: fullUrl,
+                type: f.fileType,
+                response: { fileId: f.fileId, isServerFile: true, downloadUrl: fullUrl }, // ← 보강
+            } as UploadFile;
+        });
+    };
+
+    useEffect(() => {
+        if (!data) return;
+        reset({
+            title: data.title ?? '',
+            contents: data.content ?? '',
+            files: mapServerFilesToUploadFiles(data.fileList), // ✅ 여기!
+            isVisible: mapVisibleToLabel(data.displayYn),
+            isHeaderFixed: mapFixedToLabel(data.potShowFlag),
+        });
+
+        setEditorContent(editorIdRef, data.content);
     }, [data, reset]);
 
     // DEXT5 설정
@@ -152,64 +247,45 @@ const FormSection = ({ children, state }: Props) => {
     // 보기 문자열 → Y/N
     const toYn = (s: string) => (s === '표출' || s === '고정' ? 'Y' : s ? 'N' : '');
 
-    // ---- 등록 호출 ----
+    // 등록/수정 요청
     const createNotice = async (form: FormValues) => {
-        // 1) 에디터 본문 최신화
+        // 에디터 본문
         try {
             const DEXT5 = (window as any).DEXT5;
             if (DEXT5?.GetBodyValue) {
                 form.contents = DEXT5.GetBodyValue(editorIdRef.current) || '';
             }
-        } catch {
-            // ignore
-        }
+        } catch {}
 
-        // 2) FormData 구성
         const fd = new FormData();
         fd.append('title', form.title ?? '');
+        if (id) fd.append('boardId', id);
         fd.append('content', form.contents ?? '');
         fd.append('displayYn', toYn(form.isVisible));
         fd.append('potShowFlag', toYn(form.isHeaderFixed));
-
-        //  생성자 필요 시 세팅(토큰/프로필에서 가져오기)
         fd.append('creator', userData?.username ?? '');
+        fd.append('type', 'board');
 
-        // 에디터 이미지 메타(선택): DEXT5를 쓰면 서버에서 처리하는 경우가 많아 보통 생략 가능
-        // 필요하면 아래 주석 참고해서 값 채워주세요.
-        // fd.append('arrayEditorSavePath', '[]');
-        // fd.append('arrayEditorSaveName', '[]');
-        // fd.append('arrayEditorOrgName', '[]');
-        // fd.append('arrayEditorMimeType', '[]');
+        // // 신규 업로드만 첨부(기존 서버 파일은 originFileObj가 없음)
+        // for (const f of form.files ?? []) {
+        //     const raw = (f as any).originFileObj as File | undefined;
+        //     if (raw) fd.append('attachFiles', raw, raw.name);
+        // }
+        // ✅ 기존 서버 파일 + 신규 파일 모두 File로 만들어 append
+        const allFiles = await collectAllFilesForUpload(form.files);
+        allFiles.forEach((file) => fd.append('attachFiles', file, file.name));
 
-        // 첨부파일: antd Upload의 originFileObj 사용
-        for (const f of form.files ?? []) {
-            const raw = (f as any).originFileObj as File | undefined;
-            if (raw) fd.append('attachFiles', raw, raw.name);
-            // 수정 모드에서 서버 파일(기존 파일)은 originFileObj가 없으므로 스킵
-        }
-
-        // 3) 요청
         const url = `${process.env.NEXT_PUBLIC_TDC_API_URL}/board/${!!id ? 'cmsNoticeUpdate' : 'cmsNoticeInsert'}`;
-        // 스웨거 캡처 상 경로가 '/api/v1/TTA/cms/board/cmsNoticeInsert' 라면
-        // 환경에 맞춰 앞에 '/api/v1' 을 붙여주세요.
-        // const url = `${process.env.NEXT_PUBLIC_TDC_API_URL}/api/v1/TTA/cms/board/cmsNoticeInsert`;
-
-        await axios.post(url, fd, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-            // timeout 등 필요 시 추가
-        });
+        await axios.post(url, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
     };
 
-    // 제출
     const onSubmit = async (form: FormValues) => {
         try {
             messageApi.open({ type: 'loading', content: '등록 중입니다…', duration: 0 });
             await createNotice(form);
             messageApi.destroy();
             message.success('등록이 완료되었습니다.');
-
-            // TODO: 완료 후 이동 경로 지정
-            // router.push('/cms/board/notice'); // 목록 페이지가 있다면
+            await queryClient.invalidateQueries({ queryKey: ['boardNotice'] });
             router.back();
         } catch (err: any) {
             messageApi.destroy();
@@ -218,15 +294,36 @@ const FormSection = ({ children, state }: Props) => {
         }
     };
 
+    const handleDelete = async () => {
+        const submitData = { ...(id && { boardId: Number(id) }) };
+        messageApi.open({ type: 'loading', content: '처리중입니다.', duration: 0, key: 'msg' });
+        try {
+            const apiUrl = `${process.env.NEXT_PUBLIC_TDC_API_URL}/board/cmsNoticeDelete`;
+            await axios.post(apiUrl, submitData);
+            messageApi.open({
+                type: 'success',
+                content: '성공적으로 적용되었습니다.',
+                key: 'msg',
+                duration: 1,
+                onClose: async () => {
+                    await queryClient.invalidateQueries({ queryKey: ['boardNotice'] });
+                    router.back();
+                },
+            });
+        } catch {
+            messageApi.open({ type: 'error', content: '에러. 다시 시도해주세요.', key: 'msg' });
+        }
+    };
+
+    // ✅ Upload 미리보기: 서버 파일도 새 탭으로 열기
+    const handlePreview = async (file: UploadFile) => {
+        const url = file.url || (typeof file.thumbUrl === 'string' ? file.thumbUrl : undefined);
+        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
     return (
         <form className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit(onSubmit)}>
             {contextHolder}
-
-            {isUpdate && (
-                <FormField label="작성자">
-                    <p className="place-content-center">홍길동</p>
-                </FormField>
-            )}
 
             <FormField label="등록일">
                 <p className="place-content-center">{today}</p>
@@ -291,9 +388,6 @@ const FormSection = ({ children, state }: Props) => {
             <FormField label="내용">
                 <div className="flex w-full flex-col gap-[10px]">
                     <DEXT5Editor id={editorIdRef.current} config={config} readOnly={false} onLoaded={() => {}} />
-                    {/* <Button width="w-[120px]" variant="blue" fontWeight="bold" onClick={() => setIsPreviewOpen(true)} className="self-end">
-            미리보기
-          </Button> */}
                 </div>
             </FormField>
 
@@ -306,6 +400,8 @@ const FormSection = ({ children, state }: Props) => {
                             fileList={value}
                             beforeUpload={() => false} // 자동 업로드 방지(선택만)
                             onChange={(info) => onChange(info.fileList)}
+                            onPreview={handlePreview} // ✅ 서버 파일도 미리보기/다운로드 가능
+                            // itemRender 등을 써서 다운로드 아이콘/버튼 커스터마이즈도 가능
                         >
                             <Button width="w-[139px]" variant="allBlue" fontWeight="bold" className="cursor-pointer">
                                 파일 선택
@@ -315,8 +411,12 @@ const FormSection = ({ children, state }: Props) => {
                 />
             </FormField>
 
-            {/* 하단 버튼 영역에서 submit 트리거 */}
-            {children}
+            {children && React.isValidElement(children)
+                ? React.cloneElement(children, {
+                      //@ts-ignore
+                      onDelete: handleDelete,
+                  })
+                : children}
 
             <NoticePreviewModalContent isOpen={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} />
         </form>
