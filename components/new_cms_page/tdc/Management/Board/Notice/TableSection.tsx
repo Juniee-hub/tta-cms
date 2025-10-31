@@ -3,7 +3,9 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
-import { TDC } from '@/constants/routes';
+import axios from '@/lib/axios';
+import { useQueryClient } from '@tanstack/react-query';
+import { message } from 'antd';
 import { usePathname, useRouter } from 'next/navigation';
 
 const baseMockData = {
@@ -42,12 +44,23 @@ interface Props {
 const TableSection = ({ totalCount, listData = mockData }: Props) => {
     const path = usePathname();
     const router = useRouter();
+    const queryClient = useQueryClient();
+
     const actions = {
         update: (id: string) => {
-            router.push(`${TDC.MANAGEMENT.BOARD.NOTICE}/${id}`);
+            router.push(`${path}/${id}`);
         },
-        delete: () => {
-            onConfirm('삭제하시겠습니까?');
+        delete: async (id: string) => {
+            const confirmed = onConfirm('삭제하시겠습니까?');
+            if (!confirmed) {
+                return;
+            }
+            const url = `${process.env.NEXT_PUBLIC_TDC_API_URL}/board/cmsNoticeDelete`;
+            await axios.post(url, {
+                boardId: id,
+            });
+            message.success('처리가 완료되었습니다.');
+            await queryClient.invalidateQueries({ queryKey: ['boardNotice'] });
         },
     };
 
@@ -86,7 +99,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                                     variant="red"
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        actions.delete();
+                                        actions.delete(data.id);
                                     }}
                                 >
                                     삭제
