@@ -1,10 +1,12 @@
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import SubTableRowCell from '../SubTableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import MemberSearchModalContent, { MemberSearchModalDataType } from './MemberSearchModalContent';
+import { useIsoCmsCommonApi, FileInfo } from '@/components/new_cms_page/iso/common/api';
+import { useToast } from '@/hooks/use-toast';
 
 type ContributionFileRowType = {
     name: string;
@@ -33,9 +35,17 @@ interface Props {
     title: string;
     data?: any[]; // API에서 가져온 데이터
     totalCount?: number; // 총 개수
+    groupId?: string; // 파일 그룹 ID
+    fileId?: string; // 파일 ID (조회용)
+    onFileUpload?: (fileId: string, fileName: string) => void; // 파일 업로드 콜백
 }
 
-const SubTableSection = ({ type, title, data, totalCount }: Props) => {
+const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId, onFileUpload }: Props) => {
+    const { getFileList, uploadFile } = useIsoCmsCommonApi();
+    const { toast } = useToast();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [uploadedFiles, setUploadedFiles] = useState<FileInfo[]>([]);
+    const [isUploading, setIsUploading] = useState(false);
     const contributionFileColumns = [
         { key: 'name', label: '파일명', width: 'flex-[1_0_0]' },
         { key: 'extension', label: '확장자', width: 'flex-[1_0_0]' },
@@ -97,6 +107,82 @@ const SubTableSection = ({ type, title, data, totalCount }: Props) => {
     const [rows, setRows] = useState<ContributionFileRowType[] | ContributionRegistrantRowType[]>(
         isFileType ? contributionFileRowData : contributionRegistrantRowData
     );
+
+    // 파일 목록 조회
+    useEffect(() => {
+        const fetchFiles = async () => {
+            if ((type === 'contributionFile' || type === 'agenda') && fileId) {
+                try {
+                    const result = await getFileList({
+                        groupId,
+                        fileId,
+                    });
+                    if (result.files) {
+                        setUploadedFiles(result.files);
+                    }
+                } catch (error) {
+                    console.error('파일 목록 조회 실패:', error);
+                }
+            }
+        };
+        fetchFiles();
+    }, [type, fileId, groupId]);
+
+    // 파일 업로드 핸들러
+    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (!files || files.length === 0) return;
+
+        setIsUploading(true);
+        try {
+            for (const file of Array.from(files)) {
+                // 파일 크기 체크 (100MB)
+                if (file.size > 100 * 1024 * 1024) {
+                    toast({
+                        title: '오류',
+                        description: `${file.name}은(는) 100MB를 초과합니다.`,
+                        variant: 'destructive',
+                    });
+                    continue;
+                }
+
+                // 파일 업로드
+                const result = await uploadFile(file, groupId);
+                
+                toast({
+                    title: '성공',
+                    description: `${file.name}이(가) 업로드되었습니다.`,
+                });
+
+                // 콜백 호출
+                if (onFileUpload) {
+                    onFileUpload(result.fileId, result.fileName);
+                }
+
+                // 파일 목록 새로고침
+                if (fileId) {
+                    const updatedResult = await getFileList({ groupId, fileId });
+                    if (updatedResult.files) {
+                        setUploadedFiles(updatedResult.files);
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('파일 업로드 실패:', error);
+            toast({
+                title: '오류',
+                description: '파일 업로드 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsUploading(false);
+            // input 초기화
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
+
     const actions = {
         add: () => {
             setRows((prev) => {
@@ -114,6 +200,9 @@ const SubTableSection = ({ type, title, data, totalCount }: Props) => {
                 }
                 return (prev as ContributionRegistrantRowType[]).filter((_, index) => index !== id);
             });
+        },
+        uploadFile: () => {
+            fileInputRef.current?.click();
         },
     };
 
@@ -143,11 +232,25 @@ const SubTableSection = ({ type, title, data, totalCount }: Props) => {
                         </li>
                         {type !== 'outcome' && (
                             <div className="flex items-center gap-[10px]">
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    multiple
+                                    onChange={handleFileUpload}
+                                    style={{ display: 'none' }}
+                                    accept="*/*"
+                                />
                                 <Button width="w-[140px]" fontWeight="bold">
                                     ZIP파일 다운로드
                                 </Button>
-                                <Button width="w-[113px]" fontWeight="bold" variant="navy">
-                                    첨부파일 등록
+                                <Button 
+                                    width="w-[113px]" 
+                                    fontWeight="bold" 
+                                    variant="navy"
+                                    onClick={actions.uploadFile}
+                                    disabled={isUploading}
+                                >
+                                    {isUploading ? '업로드 중...' : '첨부파일 등록'}
                                 </Button>
                             </div>
                         )}
@@ -206,6 +309,19 @@ const SubTableSection = ({ type, title, data, totalCount }: Props) => {
                                     return <SubTableRowCell key={index} row={row} onClick={() => {}} onDelete={() => {}} />;
                                 })
                             )
+                        ) : type === 'contributionFile' && uploadedFiles.length > 0 ? (
+                            uploadedFiles.map((file, index) => {
+                                const row = {
+                                    name: file.fileName || '-',
+                                    extension: file.fileExtension || '-',
+                                    type: '-',
+                                    size: file.fileSize ? `${(file.fileSize / 1024).toFixed(2)} KB` : '-',
+                                    downloadCount: '-',
+                                    download: '-',
+                                    delete: '삭제',
+                                };
+                                return <SubTableRowCell key={index} row={row} onClick={() => {}} onDelete={() => actions.delete(index)} />;
+                            })
                         ) : (
                             rows.map((row, index) => {
                                 return <SubTableRowCell key={index} row={row} onClick={() => row.search && handleSearchModalOpen(index)} onDelete={() => actions.delete(index)} />;

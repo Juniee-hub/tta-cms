@@ -43,6 +43,7 @@ const NotificationNoticeDetail = () => {
     
     const [fileList, setFileList] = useState<FileInfo[]>([]);
     const [isLoadingFiles, setIsLoadingFiles] = useState(false);
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
     // 현재 날짜 가져오기 (YYYY-MM-DD 형식)
     const getCurrentDate = () => {
@@ -94,31 +95,53 @@ const NotificationNoticeDetail = () => {
 
     // 등록 처리
     const handleCreate = () => {
+        console.log('🔍 [handleCreate] 시작');
+        console.log('  - formData.title:', formData.title);
+        
         // DEXT5 에디터에서 내용 가져오기
         let editorContent = '';
         try {
             if ((window as any).DEXT5) {
                 editorContent = (window as any).DEXT5.getBodyValue('NotificationNoticeDetailContent') || '';
+                console.log('  - editorContent:', editorContent);
+            } else {
+                console.warn('  ⚠️ DEXT5 에디터가 초기화되지 않았습니다.');
             }
         } catch (error) {
-            console.error('에디터 내용 가져오기 실패:', error);
+            console.error('  ❌ 에디터 내용 가져오기 실패:', error);
         }
 
         if (!formData.title || !editorContent) {
+            console.error('  ❌ 필수 항목 검증 실패');
+            console.log('    - title:', formData.title);
+            console.log('    - content:', editorContent);
             alert('필수 항목을 입력해주세요.');
             return;
         }
+        
+        console.log('✅ [handleCreate] 검증 통과 - API 호출 시작');
+
+        const apiParams = {
+            siteCodeId: '4', // ISO 사이트
+            boardType: '12', // 공지사항
+            title: formData.title,
+            content: editorContent,
+            potShowFlag: formData.visible === '표출' ? 'Y' : 'N',
+            pinnedFlag: formData.topFixed === '고정' ? 'Y' : 'N',
+            secretFlag: 'N',
+            screenType: '', // 빈 값이라도 전송
+            faqClass: undefined, // FAQ가 아니므로 undefined
+            publishedDate: undefined, // 발행일시 (옵션)
+            email: undefined, // 이메일 (옵션)
+            answer: undefined, // Q&A 답변 (옵션)
+            files: selectedFiles.length > 0 ? selectedFiles : undefined, // 파일 첨부
+        };
+
+        console.log('📤 [전송할 데이터]:', apiParams);
+        console.log('  - 첨부파일 개수:', selectedFiles.length);
 
         insertBoard.mutate(
-            {
-                siteCodeId: '10', // ISO 사이트
-                boardType: '12', // 공지사항
-                title: formData.title,
-                content: editorContent,
-                potShowFlag: formData.visible === '표출' ? 'Y' : 'N',
-                pinnedFlag: formData.topFixed === '고정' ? 'Y' : 'N',
-                secretFlag: 'N',
-            },
+            apiParams,
             {
                 onSuccess: () => {
                     alert('등록되었습니다.');
@@ -245,7 +268,12 @@ const NotificationNoticeDetail = () => {
                     />
                 </FormField>
                 <FormField label="첨부파일">
-                    <FilePicker name="file" />
+                    <FilePicker 
+                        name="file" 
+                        multiple={true}
+                        selectedFiles={selectedFiles}
+                        onChange={(files) => setSelectedFiles(files)}
+                    />
                 </FormField>
             </form>
 

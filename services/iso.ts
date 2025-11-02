@@ -315,6 +315,14 @@ export interface MeetingResultParams {
     sort?: string;
 }
 
+// 회의결과 데이터 타입
+export interface MeetingResult {
+    no?: number;
+    tbCbConfRef: number;
+    fileId?: string;
+    title?: string;
+}
+
 // 국제회의 결과 목록 조회
 export const getInterMeetingResultList = async (
     params: MeetingResultParams
@@ -327,6 +335,48 @@ export const getInterMeetingResultList = async (
                 page: params.page ?? 0,
                 size: params.size ?? 10,
                 sort: params.sort,
+            },
+        }
+    );
+    return response.data;
+};
+
+// 회의결과 삽입
+export const insertMeetingResult = async (data: MeetingResult): Promise<ApiResponse<MeetingResultResponse>> => {
+    const response = await axiosInstanceISO.post(
+        '/api/v1/ISO/cms/interdomesticConference/interMeetingResults/InsertMeetingResult',
+        data,
+        {
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        }
+    );
+    return response.data;
+};
+
+// 회의결과 수정
+export const updateMeetingResult = async (data: MeetingResult): Promise<ApiResponse<MeetingResultResponse>> => {
+    const response = await axiosInstanceISO.put(
+        '/api/v1/ISO/cms/interdomesticConference/interMeetingResults/UpdateMeetingResult',
+        data,
+        {
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        }
+    );
+    return response.data;
+};
+
+// 회의결과 삭제
+export const deleteMeetingResult = async (no: number): Promise<ApiResponse<MeetingResultResponse>> => {
+    const response = await axiosInstanceISO.delete(
+        '/api/v1/ISO/cms/interdomesticConference/interMeetingResults/DeleteMeetingResult',
+        {
+            params: { no },
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
             },
         }
     );

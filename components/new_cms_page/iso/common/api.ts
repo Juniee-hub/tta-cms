@@ -90,8 +90,76 @@ export const useIsoCmsCommonApi = () => {
         return response.data.result;
     };
 
+    // 파일 업로드
+    const uploadFile = async (file: File, groupId: string = '1'): Promise<{ fileId: string; fileName: string }> => {
+        // CORS 문제 해결을 위해 Next.js 프록시 사용
+        // /api/iso/isoCmsCommon/UploadFile → http://211.253.241.175:8050/api/v1/ISO/cms/isoCmsCommon/UploadFile
+        const endpoint = `/api/iso/isoCmsCommon/UploadFile`;
+
+        console.log('📤 [uploadFile] 요청 시작:', {
+            endpoint,
+            fileName: file.name,
+            fileSize: file.size,
+            groupId,
+        });
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('groupId', groupId);
+
+        const response = await axios.post(endpoint, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+
+        console.log('✅ [uploadFile] 응답 받음:', response.data);
+
+        return response.data.result;
+    };
+
+    // 위원회 목록 조회
+    const getCommitteeList = async (params: {
+        searchKeyword?: string;
+        searchValue1?: string;
+        page?: number;
+        size?: number;
+    }): Promise<any> => {
+        // CORS 문제 해결을 위해 Next.js 프록시 사용
+        // /api/iso/isoCmsCommon/GetCommitteeList → http://211.253.241.175:8050/api/v1/ISO/cms/isoCmsCommon/GetCommitteeList
+        const endpoint = `/api/iso/isoCmsCommon/GetCommitteeList`;
+
+        console.log('👥 [getCommitteeList] 요청 시작:', {
+            endpoint,
+            params,
+        });
+
+        const cleanParams: any = {
+            page: params.page ?? 0,
+            size: params.size ?? 10,
+        };
+
+        if (params.searchKeyword) {
+            cleanParams.searchKeyword = params.searchKeyword;
+        }
+
+        if (params.searchValue1) {
+            cleanParams.searchValue1 = params.searchValue1;
+        }
+
+        const response = await axios.get(endpoint, {
+            params: cleanParams,
+        });
+
+        console.log('✅ [getCommitteeList] 응답 받음:', response.data);
+
+        return response.data.result;
+    };
+
     return {
         insertDownloadReason,
         getFileList,
+        uploadFile,
+        getCommitteeList,
     };
 };

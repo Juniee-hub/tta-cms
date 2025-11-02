@@ -396,3 +396,111 @@ export const deleteWG = async (params: DeleteWGParams): Promise<DeleteWGResponse
     throw error;
   }
 };
+
+/* ----------------------------- 📘 전문위원회 등록 ----------------------------- */
+export interface InsertExpertCommitteeParams {
+  status: string; // 위원회 상태 A:운영 B:정지 C:폐지
+  cmtType: string; // 위원회 구분 A:JTC1 B:ISO C:IEC
+  cmtName: string; // 위원회명(SC-NO)
+  cmtNameKor: string; // SC 국문
+  cmtNameEng: string; // SC 영문
+  councilRef: string; // 기술심의회 카테고리 고유번호
+  viewMenu: string; // 하위 메뉴 VIEW 배열 형식([]로 구분)
+}
+
+export interface InsertExpertCommitteeResponse {
+  status: number;
+  result: {
+    resultMsg: string;
+  };
+}
+
+export const insertExpertCommittee = async (params: InsertExpertCommitteeParams): Promise<InsertExpertCommitteeResponse['result']> => {
+  try {
+    const endpoint = `${COMMITTEE_MANAGEMENT_URL}/basicInformation/InsertExpertCommittee`;
+    
+    const response = await axios.post<InsertExpertCommitteeResponse>(
+      endpoint,
+      null,
+      { params }
+    );
+
+    if (response.data.status === 200) {
+      return response.data.result;
+    }
+
+    throw new Error(response.data.result?.resultMsg || '전문위원회 등록에 실패했습니다.');
+  } catch (error: any) {
+    console.error('전문위원회 등록 에러:', error);
+    throw error;
+  }
+};
+
+/* ----------------------------- 📘 전문위원회 삭제 ----------------------------- */
+export interface DeleteExpertCommitteeParams {
+  idx: string | number; // 전문위원회 고유번호
+}
+
+export interface DeleteExpertCommitteeResponse {
+  status: number;
+  result: {
+    resultMsg: string;
+  };
+}
+
+export const deleteExpertCommittee = async (params: DeleteExpertCommitteeParams): Promise<DeleteExpertCommitteeResponse['result']> => {
+  try {
+    const endpoint = `${COMMITTEE_MANAGEMENT_URL}/basicInformation/DeleteExpertCommittee`;
+    
+    const response = await axios.delete<DeleteExpertCommitteeResponse>(endpoint, { params });
+
+    if (response.data.status === 200) {
+      return response.data.result;
+    }
+
+    throw new Error(response.data.result?.resultMsg || '전문위원회 삭제에 실패했습니다.');
+  } catch (error: any) {
+    console.error('전문위원회 삭제 에러:', error);
+    throw error;
+  }
+};
+
+/* ----------------------------- 📘 국제의장단 엑셀 다운로드 ----------------------------- */
+export interface DownloadInternationalChairGroupExcelParams {
+  tabPos3: string; // 위원회 구분 A:JTC1 B:ISO C:IEC (required)
+  searchValue1?: string; // 검색 대상 선택 값 0:전체 1:SC약어 2:WG약어 3:간사국 4:대표전문위원명
+  searchKeyword?: string; // 검색어
+  searchValue2?: string; // 전문위원회 상태 필터 A:운영 B:정지 C:폐지
+}
+
+export const downloadInternationalChairGroupExcel = async (params: DownloadInternationalChairGroupExcelParams): Promise<Blob> => {
+  try {
+    const endpoint = `${COMMITTEE_MANAGEMENT_URL}/DownloadInternationalChairGroupExcelList`;
+    
+    const cleanParams: any = {
+      tabPos3: params.tabPos3,
+    };
+
+    if (params.searchValue1 !== undefined && params.searchValue1 !== null) {
+      cleanParams.searchValue1 = params.searchValue1;
+    }
+
+    if (params.searchKeyword && params.searchKeyword.trim() !== '') {
+      cleanParams.searchKeyword = params.searchKeyword.trim();
+    }
+
+    if (params.searchValue2 && params.searchValue2 !== '') {
+      cleanParams.searchValue2 = params.searchValue2;
+    }
+
+    const response = await axios.get(endpoint, {
+      params: cleanParams,
+      responseType: 'blob', // 엑셀 파일 다운로드를 위해 blob 타입으로 설정
+    });
+
+    return response.data;
+  } catch (error: any) {
+    console.error('국제의장단 엑셀 다운로드 에러:', error);
+    throw new Error('엑셀 다운로드에 실패했습니다.');
+  }
+};

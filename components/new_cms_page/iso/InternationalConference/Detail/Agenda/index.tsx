@@ -71,6 +71,13 @@ const InternationalConferenceDetailAgenda = () => {
                 title="회의 안건 첨부파일" 
                 data={agendaList}
                 totalCount={agendaList.length}
+                groupId="1"
+                fileId={meetingNo}
+                onFileUpload={(fileId, fileName) => {
+                    console.log('회의 안건 파일 업로드 완료:', { fileId, fileName });
+                    // 파일 목록 새로고침
+                    fetchAgendaFile();
+                }}
             />
             <BottomSection />
         </>

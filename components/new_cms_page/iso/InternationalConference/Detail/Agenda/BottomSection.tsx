@@ -44,12 +44,24 @@ const BottomSection = () => {
                 fileId: '125', // 임시값, 실제로는 파일 업로드 후 받은 ID 사용
             });
 
-            if (response.status === 200) {
+            // resultMsg에 "실패" 또는 "failed" 키워드가 있으면 실패로 간주
+            const isSuccess = response.status === 200 && 
+                              response.result?.resultMsg && 
+                              !response.result.resultMsg.includes('실패') && 
+                              !response.result.resultMsg.toLowerCase().includes('fail');
+
+            if (isSuccess) {
                 toast({
                     title: '성공',
                     description: response.result.resultMsg || '회의 안건이 저장되었습니다.',
                 });
                 router.push(ISO.INTERNATIONAL_CONFERENCE);
+            } else {
+                toast({
+                    title: '오류',
+                    description: response.result?.resultMsg || '회의 안건 저장에 실패했습니다.',
+                    variant: 'destructive',
+                });
             }
         } catch (error) {
             console.error('회의 안건 저장 실패:', error);

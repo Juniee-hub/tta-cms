@@ -9,24 +9,17 @@ import { useState } from 'react';
 interface Props {
     isCreate: boolean;
     contributionNo?: number;
+    onCreate?: () => void;
+    onUpdate?: () => void;
 }
 
-const BottomSection = ({ isCreate, contributionNo }: Props) => {
+const BottomSection = ({ isCreate, contributionNo, onCreate, onUpdate }: Props) => {
     const router = useRouter();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
 
     const onRedirect = () => {
         router.push(ISO.INTERNATIONAL_CONFERENCE);
-    };
-
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
-        }
-
-        return;
     };
 
     const handleDelete = async () => {
@@ -39,18 +32,31 @@ const BottomSection = ({ isCreate, contributionNo }: Props) => {
             return;
         }
 
-        const confirmed = window.confirm('삭제 하시겠습니까?');
+        const confirmed = window.confirm('삭제하시겠습니까?');
         if (!confirmed) return;
 
         setIsLoading(true);
         try {
             const response = await deleteContribution(contributionNo, 'A', 'A');
-            if (response.status === 200) {
+            
+            // resultMsg에 "실패" 또는 "failed" 키워드가 있으면 실패로 간주
+            const isSuccess = response.status === 200 && 
+                              response.result?.resultMsg && 
+                              !response.result.resultMsg.includes('실패') && 
+                              !response.result.resultMsg.toLowerCase().includes('fail');
+            
+            if (isSuccess) {
                 toast({
                     title: '성공',
                     description: response.result.resultMsg || '기고서가 삭제되었습니다.',
                 });
                 router.back();
+            } else {
+                toast({
+                    title: '오류',
+                    description: response.result?.resultMsg || '기고서 삭제에 실패했습니다.',
+                    variant: 'destructive',
+                });
             }
         } catch (error) {
             console.error('기고서 삭제 실패:', error);
@@ -65,12 +71,8 @@ const BottomSection = ({ isCreate, contributionNo }: Props) => {
     };
 
     const actions = {
-        onCreate: () => {
-            onConfirm('등록 하시겠습니까?', onRedirect);
-        },
-        onUpdate: () => {
-            onConfirm('수정 하시겠습니까?', onRedirect);
-        },
+        onCreate: onCreate || (() => {}),
+        onUpdate: onUpdate || (() => {}),
         onDelete: handleDelete,
     };
 

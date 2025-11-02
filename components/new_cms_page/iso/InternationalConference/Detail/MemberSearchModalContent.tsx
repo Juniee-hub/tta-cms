@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
@@ -9,6 +9,7 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { DOMESTIC_CONFERENCE } from '@/lib/data/iso/dropdown';
+import { useIsoCmsCommonApi } from '@/components/new_cms_page/iso/common/api';
 
 export type MemberSearchModalDataType = {
     id: string;
@@ -52,6 +53,8 @@ type DropdownItemType = {
 };
 
 const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
+    const { getCommitteeList } = useIsoCmsCommonApi();
+    
     const columns = [
         { key: 'id', label: 'No', width: 'w-[60px]' },
         { key: 'userId', label: '아이디', width: 'w-[120px]' },
@@ -69,10 +72,59 @@ const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
         specializedCommitteeType: '전체',
         keyword: '전체',
     });
+    const [searchKeyword, setSearchKeyword] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
-    const [totalCount, setTotalCount] = useState(30);
+    const [totalCount, setTotalCount] = useState(0);
     const [renderCount, setRenderCount] = useState(10);
+    const [committeeData, setCommitteeData] = useState<MemberSearchModalDataType[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
     let selectedRow = {} as MemberSearchModalDataType;
+
+    // 위원회 목록 조회
+    const fetchCommitteeList = async () => {
+        setIsLoading(true);
+        try {
+            const result = await getCommitteeList({
+                searchKeyword,
+                searchValue1: dropdownItems.keyword !== '전체' ? dropdownItems.keyword : undefined,
+                page: currentPage - 1,
+                size: 10,
+            });
+
+            // API 응답을 MemberSearchModalDataType 형식으로 변환
+            const formattedData = (result.content || []).map((item: any, index: number) => ({
+                id: String(item.no || index),
+                userId: item.id || '-',
+                committeeName: item.name || '-',
+                phone: item.phone || '-',
+                email: item.email || '-',
+                affiliation: item.affiliation || '-',
+                position: item.position || '-',
+                specialCommittee: item.specialCommittee || '-',
+                GD: item.gdQualification || '-',
+            }));
+
+            setCommitteeData(formattedData);
+            setTotalCount(result.totalElements || 0);
+        } catch (error) {
+            console.error('위원회 목록 조회 실패:', error);
+            setCommitteeData([]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // 모달 열릴 때 초기 데이터 로드
+    useEffect(() => {
+        if (isOpen) {
+            fetchCommitteeList();
+        }
+    }, [isOpen, currentPage]);
+
+    const handleSearch = () => {
+        setCurrentPage(1); // 검색 시 첫 페이지로 이동
+        fetchCommitteeList();
+    };
 
     const handleSelectClick = (row: MemberSearchModalDataType) => {
         setRows(row);
@@ -123,9 +175,16 @@ const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
                         name="searchValue"
                         placeholder="검색어를 입력하세요."
                         className="flex w-[360px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
+                        value={searchKeyword}
+                        onChange={(e) => setSearchKeyword(e.target.value)}
+                        onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                                handleSearch();
+                            }
+                        }}
                     />
-                    <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={() => {}}>
-                        검색
+                    <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSearch} disabled={isLoading}>
+                        {isLoading ? '검색 중...' : '검색'}
                     </Button>
                 </div>
             </section>
@@ -144,9 +203,23 @@ const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {mockData.map((data) => (
-                            <TableRowCell key={data.id} data={data} columns={columns} onClick={() => (selectedRow = data)} isUnClickable />
-                        ))}
+                        {isLoading ? (
+                            <tr>
+                                <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                    로딩 중...
+                                </td>
+                            </tr>
+                        ) : committeeData.length === 0 ? (
+                            <tr>
+                                <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                    검색 결과가 없습니다.
+                                </td>
+                            </tr>
+                        ) : (
+                            committeeData.map((data) => (
+                                <TableRowCell key={data.id} data={data} columns={columns} onClick={() => (selectedRow = data)} isUnClickable />
+                            ))
+                        )}
                     </tbody>
                 </table>
             </section>

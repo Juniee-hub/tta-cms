@@ -1,6 +1,8 @@
 import Button from '@/components/ui/new-cms/Button';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { ISO } from '@/constants/routes';
+import { deleteExpertCommittee } from '../api';
+import { useToast } from '@/hooks/use-toast';
 
 interface Props {
     isCreate: boolean;
@@ -8,30 +10,48 @@ interface Props {
 
 const BottomSection = ({ isCreate }: Props) => {
     const router = useRouter();
+    const pathname = usePathname();
+    const { toast } = useToast();
+
+    // URL에서 ID 추출
+    const pathSegments = pathname?.split('/') || [];
+    const committeeId = pathSegments[pathSegments.length - 1];
 
     const onRedirect = () => {
         router.push(ISO.SPECIALIZED_COMMITTEE);
     };
 
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
+    const handleDelete = async () => {
+        if (!window.confirm('삭제 하시겠습니까?')) {
+            return;
         }
 
-        return;
+        try {
+            await deleteExpertCommittee({ idx: committeeId });
+
+            toast({
+                title: '성공',
+                description: '전문위원회가 삭제되었습니다.',
+            });
+
+            router.push(ISO.SPECIALIZED_COMMITTEE);
+        } catch (error: any) {
+            toast({
+                title: '오류',
+                description: error.message || '전문위원회 삭제에 실패했습니다.',
+                variant: 'destructive',
+            });
+        }
     };
 
     const actions = {
         onCreate: () => {
-            onConfirm('등록 하시겠습니까?', onRedirect);
+            // 등록은 form submit으로 처리됨
         },
         onUpdate: () => {
-            onConfirm('수정 하시겠습니까?', onRedirect);
+            // 수정은 form submit으로 처리됨
         },
-        onDelete: () => {
-            onConfirm('삭제 하시겠습니까?', onRedirect);
-        },
+        onDelete: handleDelete,
     };
 
     const randerComponents = () => {

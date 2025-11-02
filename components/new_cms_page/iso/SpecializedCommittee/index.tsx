@@ -88,6 +88,8 @@ const SpecializedCommittee = () => {
                 renderCount={10} 
                 totalCount={data?.totalElements ?? 0}
                 pageSize={10}
+                currentTap={currentTap}
+                searchState={searchState}
             />
         </>
     );

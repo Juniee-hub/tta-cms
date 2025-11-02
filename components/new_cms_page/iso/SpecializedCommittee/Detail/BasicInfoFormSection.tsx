@@ -7,7 +7,7 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import { SPECIALIZED_COMMITTEE } from '@/lib/data/iso/dropdown';
 import InfoSection from './InfoSection';
-import { updateExpertCommittee } from '../api';
+import { updateExpertCommittee, insertExpertCommittee } from '../api';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { ISO } from '@/constants/routes';
@@ -62,15 +62,6 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (isCreate) {
-            // TODO: 등록 API 구현
-            toast({
-                title: '알림',
-                description: '등록 기능은 아직 구현되지 않았습니다.',
-            });
-            return;
-        }
-
         try {
             const formData = new FormData(e.currentTarget);
             
@@ -87,8 +78,7 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
                 'IEC': 'C',
             };
 
-            await updateExpertCommittee({
-                idx: committeeId,
+            const apiParams = {
                 status: stateReverseMap[dropdownItems.state] || 'A',
                 cmtType: typeReverseMap[dropdownItems.type] || 'A',
                 cmtName: formData.get('scNo') as string,
@@ -96,19 +86,35 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
                 cmtNameEng: formData.get('scEng') as string,
                 councilRef: dropdownItems.techCouncil,
                 viewMenu: '[]', // TODO: viewMenu 처리 필요
-            });
+            };
 
-            toast({
-                title: '성공',
-                description: '전문위원회 정보가 수정되었습니다.',
-            });
+            if (isCreate) {
+                // 전문위원회 등록
+                await insertExpertCommittee(apiParams);
+
+                toast({
+                    title: '성공',
+                    description: '전문위원회가 등록되었습니다.',
+                });
+            } else {
+                // 전문위원회 수정
+                await updateExpertCommittee({
+                    idx: committeeId,
+                    ...apiParams,
+                });
+
+                toast({
+                    title: '성공',
+                    description: '전문위원회 정보가 수정되었습니다.',
+                });
+            }
 
             // 목록으로 이동
             router.push(ISO.SPECIALIZED_COMMITTEE);
         } catch (error: any) {
             toast({
                 title: '오류',
-                description: error.message || '전문위원회 수정에 실패했습니다.',
+                description: error.message || `전문위원회 ${isCreate ? '등록' : '수정'}에 실패했습니다.`,
                 variant: 'destructive',
             });
         }
