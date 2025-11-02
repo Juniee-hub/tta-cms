@@ -758,7 +758,7 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/cms/menus/auth/update-menu', params);
     };
 
-    const postUpdateMenuDisplayOrderAuth = async (params: UpdateMenuDisplayOrderAuthRequest): Promise<any> => {
+    const postUpdateMenuDisplayOrderAuth = async (params: UpdateMenuDisplayOrderAuthRequest | UpdateMenuDisplayOrderAuthRequest[]): Promise<any> => {
         return postData<any>('/api/v1/cms/menus/auth/update-menu-display-order', params);
     };
 
