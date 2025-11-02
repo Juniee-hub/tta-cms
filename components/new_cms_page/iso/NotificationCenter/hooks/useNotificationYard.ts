@@ -5,8 +5,9 @@ import notificationYardApi, {
     BoardListParams,
     BoardDetailParams,
     InsertBoardParams,
+    UpdateBoardParams,
     DeleteBoardParams,
-} from '../api/type';
+} from '../api/notificationYard';
 
 // 게시판 목록 조회 훅
 export const useBoardList = (params?: BoardListParams) => {
@@ -40,6 +41,24 @@ export const useInsertBoard = () => {
         },
         onError: (error) => {
             console.error('❌ 게시판 생성 실패:', error);
+        },
+    });
+};
+
+// 게시판 수정 훅
+export const useUpdateBoard = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (params: UpdateBoardParams) => notificationYardApi.updateBoard(params),
+        onSuccess: (data, variables) => {
+            // 게시판 목록 및 상세 캐시 무효화
+            queryClient.invalidateQueries({ queryKey: ['notificationYard', 'boardList'] });
+            queryClient.invalidateQueries({ queryKey: ['notificationYard', 'boardDetail', variables.boardId] });
+            console.log('✅ 게시판 수정 성공 - 캐시 무효화');
+        },
+        onError: (error) => {
+            console.error('❌ 게시판 수정 실패:', error);
         },
     });
 };

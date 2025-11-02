@@ -7,7 +7,7 @@ import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { ISO } from '@/constants/routes';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
-import { useBoardList } from './hooks/useNotificationYard';
+import { useBoardList } from '../hooks/useNotificationYard';
 
 export interface SearchType {
     siteCodeId: string;

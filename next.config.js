@@ -62,6 +62,11 @@ const nextConfig = {
         return {
             beforeFiles: [
                 {
+                    source: '/api/proxy/web-editor',
+                    destination: `${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/portal/web-editor`,
+                    basePath: false,
+                },
+                {
                     source: '/api/proxy/:path*',
                     destination: `${process.env.NEXT_PUBLIC_BASE_URL}/api/:path*`,
                     basePath: false,

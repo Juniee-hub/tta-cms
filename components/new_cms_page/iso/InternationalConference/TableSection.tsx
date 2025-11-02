@@ -1,13 +1,15 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import LoadingDialog from '@/components/common/form/Loading';
-import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISO } from '@/constants/routes';
-import { SearchType } from '.';
+import { InternationalMeetingItem } from './api/internationalConference';
+import { useDownloadInternationalMeetingScheduleExcel, useDownloadInternationalStandardMeetingExcel } from './hooks/useInternationalConference';
 import { useIsoCmsCommonApi } from '../common/api';
-import { internationalConferenceApi, InternationalMeetingItem } from './api/internationalConference';
+import { SearchType } from '.';
+import { PlusIcon } from '@radix-ui/react-icons';
 import { useState } from 'react';
 
 interface Props {
@@ -33,13 +35,16 @@ const columns = [
 ];
 
 const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) => {
-    const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
+    const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false); // 국제 회의 일정
+    const [isStandardModalOpen, setIsStandardModalOpen] = useState(false); // 국제 표준화 위원회
     const [isDownloading, setIsDownloading] = useState(false);
 
     const { insertDownloadReason } = useIsoCmsCommonApi();
+    const { mutate: downloadScheduleExcel } = useDownloadInternationalMeetingScheduleExcel();
+    const { mutate: downloadStandardExcel } = useDownloadInternationalStandardMeetingExcel();
 
-    // 다운로드 처리
-    const handleDownloadWithReason = async (reason: string) => {
+    // 국제 회의 일정 다운로드 (파라미터 없음)
+    const handleScheduleDownload = async (reason: string) => {
         if (!reason.trim()) {
             alert('다운로드 사유를 입력해주세요.');
             return;
@@ -48,41 +53,66 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
         setIsDownloading(true);
 
         try {
-            // 1. 다운로드 사유 입력
             await insertDownloadReason({
                 menu: '전체 국제회의',
-                title: '국제회의 목록',
+                title: '국제 회의 일정',
                 downReason: reason,
                 workCode: 'E',
             });
 
-            console.log('✅ 다운로드 사유 입력 완료');
+            downloadScheduleExcel(undefined, {
+                onSuccess: () => {
+                    setIsScheduleModalOpen(false);
+                    setIsDownloading(false);
+                },
+                onError: () => {
+                    setIsDownloading(false);
+                },
+            });
+        } catch (error) {
+            console.error('❌ 다운로드 사유 저장 실패:', error);
+            alert('다운로드 사유 저장에 실패했습니다.');
+            setIsDownloading(false);
+        }
+    };
 
-            // 2. 엑셀 다운로드
-            const blob = await internationalConferenceApi.downloadExcel({
-                searchValue1: searchParams.searchValue1,
-                searchValue2: searchParams.searchValue2,
-                searchValue3: searchParams.searchValue3,
-                searchKeyword: searchParams.searchKeyword,
+    // 국제 표준화 위원회 다운로드 (검색 조건 포함)
+    const handleStandardDownload = async (reason: string) => {
+        if (!reason.trim()) {
+            alert('다운로드 사유를 입력해주세요.');
+            return;
+        }
+
+        setIsDownloading(true);
+
+        try {
+            await insertDownloadReason({
+                menu: '전체 국제회의',
+                title: '국제 표준화 위원회',
+                downReason: reason,
+                workCode: 'E',
             });
 
-            // 3. 파일 다운로드
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `국제회의_목록_${new Date().toISOString().slice(0, 10)}.xlsx`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
-
-            console.log('✅ 엑셀 다운로드 완료');
-            alert('엑셀 다운로드가 완료되었습니다.');
-            setIsDownloadModalOpen(false);
-            setIsDownloading(false);
+            downloadStandardExcel(
+                {
+                    searchValue1: searchParams.searchValue1,
+                    searchValue2: searchParams.searchValue2,
+                    searchValue3: searchParams.searchValue3,
+                    searchKeyword: searchParams.searchKeyword,
+                },
+                {
+                    onSuccess: () => {
+                        setIsStandardModalOpen(false);
+                        setIsDownloading(false);
+                    },
+                    onError: () => {
+                        setIsDownloading(false);
+                    },
+                }
+            );
         } catch (error) {
-            console.error('❌ 다운로드 실패:', error);
-            alert('다운로드에 실패했습니다.');
+            console.error('❌ 다운로드 사유 저장 실패:', error);
+            alert('다운로드 사유 저장에 실패했습니다.');
             setIsDownloading(false);
         }
     };
@@ -123,15 +153,28 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
-                <Button 
-                    width="w-[120px]" 
-                    fontWeight="bold" 
-                    leftIcon={<NewCmsIconExcel />} 
-                    onClick={() => setIsDownloadModalOpen(true)} 
-                    disabled={isDownloading || listData.length === 0}
-                >
-                    {isDownloading ? '처리중...' : '엑셀 저장'}
-                </Button>
+                <div className="flex gap-[10px]">
+                    <Button 
+                        width="w-[120px]" 
+                        fontWeight="bold"
+                        onClick={() => setIsScheduleModalOpen(true)}
+                        disabled={isDownloading}
+                    >
+                        {isDownloading ? '처리중...' : '국제 회의 일정'}
+                    </Button>
+                    <Button 
+                        width="w-[130px]" 
+                        fontWeight="bold" 
+                        variant="deepBlue"
+                        onClick={() => setIsStandardModalOpen(true)}
+                        disabled={isDownloading}
+                    >
+                        {isDownloading ? '처리중...' : '국제 표준화 위원회'}
+                    </Button>
+                    <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${ISO.INTERNATIONAL_CONFERENCE_CREATE}`}>
+                        일정 등록
+                    </LinkButton>
+                </div>
             </div>
             <table className="w-full table-fixed">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
@@ -163,11 +206,20 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                 </tbody>
             </table>
 
+            {/* 국제 회의 일정 다운로드 모달 */}
             <ReasonInputModal 
                 type="download" 
-                isOpen={isDownloadModalOpen} 
-                onClose={() => setIsDownloadModalOpen(false)} 
-                onSave={handleDownloadWithReason} 
+                isOpen={isScheduleModalOpen} 
+                onClose={() => setIsScheduleModalOpen(false)} 
+                onSave={handleScheduleDownload} 
+            />
+
+            {/* 국제 표준화 위원회 다운로드 모달 */}
+            <ReasonInputModal 
+                type="download" 
+                isOpen={isStandardModalOpen} 
+                onClose={() => setIsStandardModalOpen(false)} 
+                onSave={handleStandardDownload} 
             />
         </section>
     );

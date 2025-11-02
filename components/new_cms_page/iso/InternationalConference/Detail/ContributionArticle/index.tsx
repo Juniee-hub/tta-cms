@@ -1,19 +1,31 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import ContributionArticleDetail from './Detail';
+import { getMeetingContributionList, ContributionListItem } from '@/services/iso';
+import LoadingDialog from '@/components/common/form/Loading';
+import { useIsoCmsCommonApi, FileInfo } from '@/components/new_cms_page/iso/common/api';
 
 export interface SearchType {
     searchValue: string;
 }
 
 const InternationalConferenceDetailContributionArticle = () => {
+    const pathname = usePathname();
+    const pathParts = pathname.split('/');
+    const meetingNo = pathParts[pathParts.length - 1];
+    const { getFileList } = useIsoCmsCommonApi();
+    
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
     const [currentPage, setCurrentPage] = useState(1);
     const [isCreate, setIsCreate] = useState(false);
+    const [contributionList, setContributionList] = useState<ContributionListItem[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [fileList, setFileList] = useState<FileInfo[]>([]);
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -23,13 +35,55 @@ const InternationalConferenceDetailContributionArticle = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        setCurrentPage(pageNumber++);
+        setCurrentPage(pageNumber);
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
+    // 기고서 목록 조회
+    const fetchContributionList = async () => {
+        if (!meetingNo || meetingNo === 'create') return;
+        
+        setIsLoading(true);
+        try {
+            const response = await getMeetingContributionList(Number(meetingNo), 'A', 'A');
+            if (response.status === 200 && response.result) {
+                setContributionList(response.result.contributionList || []);
+            }
+        } catch (error) {
+            console.error('기고서 목록 조회 실패:', error);
+        } finally {
+            setIsLoading(false);
+        }
     };
+
+    // 파일 목록 조회
+    const fetchFileList = async () => {
+        if (!meetingNo || meetingNo === 'create') return;
+        
+        try {
+            const result = await getFileList({
+                groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
+                fileId: meetingNo,
+            });
+            if (result.files) {
+                setFileList(result.files);
+            }
+        } catch (error) {
+            console.error('파일 목록 조회 실패:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchContributionList();
+        fetchFileList();
+    }, [meetingNo]);
+
+    const onSubmit = () => {
+        fetchContributionList();
+    };
+
+    if (isLoading) {
+        return <LoadingDialog isLoading={true} />;
+    }
 
     if (isCreate) {
         return <ContributionArticleDetail isCreate={isCreate} />;
@@ -38,8 +92,14 @@ const InternationalConferenceDetailContributionArticle = () => {
     return (
         <>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={0} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} setIsCreate={setIsCreate} />
+            <TableSection totalCount={contributionList.length} data={contributionList} />
+            <BottomSection 
+                currentPage={currentPage} 
+                onPageChange={onPageChange} 
+                renderCount={10} 
+                totalCount={contributionList.length} 
+                setIsCreate={setIsCreate} 
+            />
         </>
     );
 };

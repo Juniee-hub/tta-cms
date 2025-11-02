@@ -93,30 +93,38 @@ export const useGetOverviewList = (params: OverviewListParams) => {
 
 /* ----------------------------- 📘 개요관리 상세 조회 ----------------------------- */
 export interface SecretaryItem {
-    name: string;
-    position: string;
-    country?: string;
-    affiliation?: string;
+    USER_NAME: string; // 성명
+    COUNTRY_CODE_NAME?: string; // 국가
+    BELONG_CODE_NAME?: string; // 소속
+    USER_REG_DATE?: string; // 등록일
+    CMT_NAME?: string; // 위원회명
+    CMT_TYPE?: string; // 위원회 타입
 }
 
 export interface ChairItem {
-    name: string;
-    position: string;
-    country?: string;
-    affiliation?: string;
-    startDate?: string;
-    endDate?: string;
+    USER_NAME: string; // 성명
+    COUNTRY_CODE_NAME?: string; // 국가
+    BELONG_CODE_NAME?: string; // 소속
+    TENURE_DAY_START?: string; // 임기 시작일
+    TENURE_DAY_END?: string; // 임기 종료일
+    USER_REG_DATE?: string; // 등록일
+    CMT_NAME?: string; // 위원회명
+    CMT_TYPE?: string; // 위원회 타입
 }
 
 export interface WGItem {
-    wgName: string;
-    wgDesc: string;
-    wgNameKo?: string;
-    wgNameEn?: string;
-    country?: string;
-    chairName?: string;
-    startDate?: string;
-    endDate?: string;
+    WG_NAME?: string; // WG 약어
+    WG_NAME_KOR?: string; // WG 국문명
+    WG_NAME_ENG?: string; // WG 영문명
+    COUNTRY_CODE_NAME?: string; // 국가
+    USER_NAME?: string; // 성명 (의장)
+    TENURE_DAY_START?: string; // 임기 시작일
+    TENURE_DAY_END?: string; // 임기 종료일
+    BELONG_CODE_NAME?: string; // 소속
+    WG_TYPE?: string; // WG 타입
+    USER_REG_DATE?: string; // 등록일
+    CMT_NAME?: string; // 위원회명
+    CMT_TYPE?: string; // 위원회 타입
 }
 
 export interface OverviewContent {

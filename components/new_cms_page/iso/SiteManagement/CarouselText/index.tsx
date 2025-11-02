@@ -48,7 +48,7 @@ const SiteManagementCarouselText = () => {
     const apiParams = useMemo(
         () => ({
             siteCodeId: '10', // ISO
-            type: 'banner',
+            type: 'carousel',
             title: searchKeyword || undefined,
             activeFlag: activeFlag || undefined,
             page: currentPage - 1,

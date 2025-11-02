@@ -9,6 +9,7 @@ import domesticConferenceApi, {
     InsertContributionParams,
     UpdateContributionParams,
     DeleteContributionParams,
+    InsertMeetingAgendaParams,
     UpdateMeetingAgendaParams,
     DeleteMeetingAgendaParams,
     DeleteMeetingResultParams,
@@ -198,6 +199,26 @@ export const useDeleteContribution = () => {
         onError: (error) => {
             console.error('❌ [useDeleteContribution] 삭제 실패:', error);
             alert('기고서 삭제에 실패했습니다.');
+        },
+    });
+};
+
+// 회의 안건 삽입 훅
+export const useInsertMeetingAgenda = () => {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (params: InsertMeetingAgendaParams) => domesticConferenceApi.insertMeetingAgenda(params),
+        onSuccess: (data, variables) => {
+            console.log('✅ [useInsertMeetingAgenda] 등록 완료');
+            alert(data.result?.resultMsg || '회의 안건이 등록되었습니다.');
+            
+            // 회의 안건 캐시 무효화
+            queryClient.invalidateQueries({ queryKey: ['domesticConference', 'agenda', variables.no] });
+        },
+        onError: (error) => {
+            console.error('❌ [useInsertMeetingAgenda] 등록 실패:', error);
+            alert('회의 안건 등록에 실패했습니다.');
         },
     });
 };

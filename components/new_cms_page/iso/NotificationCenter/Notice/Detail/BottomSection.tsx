@@ -5,9 +5,12 @@ import { ISO } from '@/constants/routes';
 
 interface Props {
     isCreate: boolean;
+    onCreate?: () => void;
+    onUpdate?: () => void;
+    onDelete?: () => void;
 }
 
-const BottomSection = ({ isCreate }: Props) => {
+const BottomSection = ({ isCreate, onCreate, onUpdate, onDelete }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
@@ -19,19 +22,23 @@ const BottomSection = ({ isCreate }: Props) => {
         if (confirmed) {
             callback();
         }
-
-        return;
     };
 
     const actions = {
         onCreate: () => {
-            onConfirm('등록 하시겠습니까?', onRedirect);
+            onConfirm('등록 하시겠습니까?', () => {
+                if (onCreate) onCreate();
+            });
         },
         onUpdate: () => {
-            onConfirm('수정 하시겠습니까?', onRedirect);
+            onConfirm('수정 하시겠습니까?', () => {
+                if (onUpdate) onUpdate();
+            });
         },
         onDelete: () => {
-            onConfirm('삭제 하시겠습니까?', onRedirect);
+            onConfirm('삭제 하시겠습니까?', () => {
+                if (onDelete) onDelete();
+            });
         },
     };
 

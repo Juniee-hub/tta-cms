@@ -215,28 +215,50 @@ export const internationalConferenceApi = {
         return res.data.result;
     },
 
-    // 엑셀 다운로드
-    downloadExcel: async (params?: DownloadExcelParams): Promise<Blob> => {
-        console.log('📥 [downloadExcel] API 요청 시작');
-        console.log('  - URL:', `${INTERNATIONAL_CONFERENCE_URL}/DownloadInternationalMeetingExcel`);
-        console.log('  - 파라미터:', params);
+    // 엑셀 다운로드 - 국제 회의 일정
+    downloadInternationalMeetingScheduleExcelList: async (): Promise<Blob> => {
+        console.log('📥 [downloadInternationalMeetingScheduleExcelList] API 요청 시작');
+        console.log('  - URL:', `${INTERNATIONAL_CONFERENCE_URL}/DownloadInternationalMeetingScheduleExcelList`);
 
-        const apiParams: any = {
-            searchValue1: params?.searchValue1 ?? 0,
-            searchValue2: params?.searchValue2 ?? '',
-            searchValue3: params?.searchValue3 ?? '',
-            searchKeyword: params?.searchKeyword ?? '',
-        };
-
-        const res = await axios.get(`${INTERNATIONAL_CONFERENCE_URL}/DownloadInternationalMeetingExcel`, {
-            params: apiParams,
+        const res = await axios.get(`${INTERNATIONAL_CONFERENCE_URL}/DownloadInternationalMeetingScheduleExcelList`, {
             responseType: 'blob',
-            paramsSerializer: {
-                indexes: null,
-            },
         });
 
-        console.log('✅ [downloadExcel] API 응답 (Blob)');
+        console.log('✅ [downloadInternationalMeetingScheduleExcelList] API 응답 받음');
+        console.log('  - Blob 크기:', res.data.size, 'bytes');
+
+        return res.data;
+    },
+
+    // 엑셀 다운로드 - 국제 표준화 위원회 (검색 조건 포함)
+    downloadInternationalStandardMeetingExcelList: async (params?: DownloadExcelParams): Promise<Blob> => {
+        const apiParams: any = {};
+
+        // 선택적 파라미터 추가 (값이 있을 때만)
+        if (params?.searchValue1 && params.searchValue1 !== '0') {
+            apiParams.searchValue1 = params.searchValue1;
+        }
+        if (params?.searchValue2) {
+            apiParams.searchValue2 = params.searchValue2;
+        }
+        if (params?.searchValue3) {
+            apiParams.searchValue3 = params.searchValue3;
+        }
+        if (params?.searchKeyword) {
+            apiParams.searchKeyword = params.searchKeyword;
+        }
+
+        console.log('📥 [downloadInternationalStandardMeetingExcelList] API 요청 시작');
+        console.log('  - URL:', `${INTERNATIONAL_CONFERENCE_URL}/DownloadInternationalMeetingExcelList`);
+        console.log('  - 파라미터:', apiParams);
+
+        const res = await axios.get(`${INTERNATIONAL_CONFERENCE_URL}/DownloadInternationalMeetingExcelList`, {
+            params: apiParams,
+            responseType: 'blob',
+        });
+
+        console.log('✅ [downloadInternationalStandardMeetingExcelList] API 응답 받음');
+        console.log('  - Blob 크기:', res.data.size, 'bytes');
 
         return res.data;
     },

@@ -37,6 +37,7 @@ export interface BoardItem {
     publishedDate?: string;
     pinnedFlag?: string;
     email?: string;
+    files?: FileInfo[];
 }
 
 // 페이지 정보
@@ -143,6 +144,21 @@ export interface InsertBoardParams {
     secretFlag?: string; // 비밀글 여부 (Y/N)
     potShowFlag?: string; // 포털 표출 여부 (Y/N)
     publishedDate?: string; // 발행일시 (yyyy-MM-dd'T'HH:mm:ss)
+}
+
+// 게시판 수정 파라미터
+export interface UpdateBoardParams {
+    boardId: string | number; // 게시판 ID (필수)
+    deleteFileIds?: number[]; // 삭제할 파일 ID 목록
+    title: string; // 게시물 제목 (필수)
+    content: string; // 게시물 내용 (필수)
+    answer?: string; // Q&A 답변 내용
+    faqClass?: string | number; // FAQ 분류 ID
+    pinnedFlag?: string; // 상단 고정 여부 (Y/N)
+    secretFlag?: string; // 비밀글 여부 (Y/N)
+    potShowFlag?: string; // 포털 표출 여부 (Y/N)
+    publishedDate?: string; // 발행일시 (yyyy-MM-dd'T'HH:mm:ss)
+    files?: File[] | string; // 파일 목록
 }
 
 // 게시판 삭제 파라미터
@@ -276,6 +292,60 @@ export const notificationYardApi = {
         });
 
         console.log('✅ [insertBoard] API 응답:', res.data);
+
+        return res.data;
+    },
+
+    // 게시판 수정
+    updateBoard: async (params: UpdateBoardParams): Promise<any> => {
+        console.log('📝 [updateBoard] API 요청 시작');
+        console.log('  - URL:', `${NOTIFICATION_YARD_URL}/UpdateBoard`);
+        console.log('  - 파라미터:', params);
+
+        const queryParams: any = {
+            boardId: params.boardId,
+            title: params.title,
+            content: params.content,
+        };
+
+        // 선택적 파라미터 추가
+        if (params.deleteFileIds && params.deleteFileIds.length > 0) {
+            queryParams.deleteFileIds = params.deleteFileIds;
+        }
+        if (params.answer) {
+            queryParams.answer = params.answer;
+        }
+        if (params.faqClass !== undefined) {
+            queryParams.faqClass = params.faqClass;
+        }
+        if (params.pinnedFlag) {
+            queryParams.pinnedFlag = params.pinnedFlag;
+        }
+        if (params.secretFlag) {
+            queryParams.secretFlag = params.secretFlag;
+        }
+        if (params.potShowFlag) {
+            queryParams.potShowFlag = params.potShowFlag;
+        }
+        if (params.publishedDate) {
+            queryParams.publishedDate = params.publishedDate;
+        }
+        if (params.files) {
+            queryParams.files = params.files;
+        }
+
+        const res = await axios.put(
+            `${NOTIFICATION_YARD_URL}/UpdateBoard`,
+            null,
+            {
+                params: queryParams,
+                paramsSerializer: {
+                    indexes: null,
+                },
+            }
+        );
+
+        console.log('✅ [updateBoard] API 응답:', res.data);
 
         return res.data;
     },

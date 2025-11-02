@@ -17,6 +17,11 @@ const DomesticConferenceDetail = () => {
     const no = params?.id as string;
     const isCreate = pathname?.split('/').pop() === 'create';
     const [currentTap, setCurrentTap] = useState<TapType>('회의 정보');
+    
+    console.log('🔍 [Detail] pathname:', pathname);
+    console.log('🔍 [Detail] params:', params);
+    console.log('🔍 [Detail] no:', no, typeof no);
+    console.log('🔍 [Detail] isCreate:', isCreate);
 
     const renderTabContent = () => {
         switch (currentTap) {

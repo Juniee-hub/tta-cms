@@ -32,9 +32,11 @@ interface Props {
     type: 'contributionFile' | 'contributionRegistrant' | 'agenda' | 'outcome';
     title: string;
     data?: any;
+    onFileUpload?: (fileId: string) => void;
+    onDelete?: () => void;
 }
 
-const SubTableSection = ({ type, title, data }: Props) => {
+const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) => {
     const contributionFileColumns = [
         { key: 'name', label: '파일명', width: 'flex-[1_0_0]' },
         { key: 'extension', label: '확장자', width: 'flex-[1_0_0]' },
@@ -106,6 +108,21 @@ const SubTableSection = ({ type, title, data }: Props) => {
     })();
     
     const [rows, setRows] = useState<ContributionFileRowType[] | ContributionRegistrantRowType[]>(initialRows);
+    
+    // 파일 업로드 핸들러 (임시)
+    const handleFileUploadClick = () => {
+        // TODO: 실제 파일 업로드 모달이나 input을 구현해야 합니다
+        // 지금은 테스트를 위해 임시 fileId를 생성합니다
+        const tempFileId = `FILE_${Date.now()}`;
+        console.log('📤 파일 업로드 시뮬레이션 - fileId:', tempFileId);
+        
+        if (onFileUpload) {
+            onFileUpload(tempFileId);
+        }
+        
+        alert('파일 업로드 기능은 구현 중입니다.\n임시 fileId: ' + tempFileId);
+    };
+    
     const actions = {
         add: () => {
             setRows((prev) => {
@@ -123,6 +140,11 @@ const SubTableSection = ({ type, title, data }: Props) => {
                 }
                 return (prev as ContributionRegistrantRowType[]).filter((_, index) => index !== id);
             });
+            
+            // 전체 삭제 (안건 삭제)
+            if (onDelete && type === 'agenda') {
+                onDelete();
+            }
         },
     };
 
@@ -150,7 +172,7 @@ const SubTableSection = ({ type, title, data }: Props) => {
                             <Button width="w-[140px]" fontWeight="bold">
                                 ZIP파일 다운로드
                             </Button>
-                            <Button width="w-[113px]" fontWeight="bold" variant="navy">
+                            <Button width="w-[113px]" fontWeight="bold" variant="navy" onClick={handleFileUploadClick}>
                                 첨부파일 등록
                             </Button>
                         </div>

@@ -7,6 +7,7 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import TabSection from './TabSection';
+// import CalendarSection from './CalendarSection';
 import { ISO } from '@/constants/routes';
 import { useDomesticMeetingList } from './hooks/useDomesticConference';
 
@@ -91,19 +92,31 @@ const DomesticConference = () => {
             <Title>전체 국내회의</Title>
             <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
             <SearchSection searchState={searchState} onSubmit={onSubmit} />
-            <TableSection 
-                totalCount={totalCount} 
-                listData={listData}
-                isLoading={isLoading}
-                searchParams={searchState}
-            />
-            <BottomSection 
-                currentPage={currentPage} 
-                onPageChange={onPageChange} 
-                renderCount={blockSize} 
-                totalCount={totalCount}
-                pageSize={pageSize}
-            />
+            {currentTap === '리스트' ? (
+                <>
+                    <TableSection 
+                        totalCount={totalCount} 
+                        listData={listData}
+                        isLoading={isLoading}
+                        searchParams={searchState}
+                    />
+                    <BottomSection 
+                        currentPage={currentPage} 
+                        onPageChange={onPageChange} 
+                        renderCount={blockSize} 
+                        totalCount={totalCount}
+                        pageSize={pageSize}
+                    />
+                </>
+            ) : (
+                <div className="mt-6 flex h-[500px] items-center justify-center text-gray-500">
+                    캘린더 뷰 (개발 중)
+                </div>
+                // <CalendarSection 
+                //     totalCount={totalCount}
+                //     listData={listData}
+                // />
+            )}
         </>
     );
 };

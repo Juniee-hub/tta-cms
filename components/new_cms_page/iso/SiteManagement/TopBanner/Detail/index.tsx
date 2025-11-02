@@ -69,7 +69,7 @@ const TopBannerDetail = () => {
         
         const params: any = {
             siteCodeId: '10', // ISO
-            type: 'carousel', // TopBanner는 carousel
+            type: 'banner',
             title: formData.titleTop,
             url: formData.url,
             openType: radioItems.url === '새창' ? 'NEW TAB' : 'CURRENT',

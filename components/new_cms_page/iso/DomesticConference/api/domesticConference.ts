@@ -3,6 +3,7 @@ import axios from '@/lib/axios';
 // CORS 문제 해결을 위해 Next.js 프록시 사용
 const API_ROOT = `/api/iso`;
 const DOMESTIC_CONFERENCE_URL = `${API_ROOT}/domesticConference`;
+const INTER_DOMESTIC_CONFERENCE_URL = `${API_ROOT}/interdomesticConference`;
 
 // 국내회의 목록 조회 파라미터
 export interface DomesticMeetingListParams {
@@ -202,16 +203,32 @@ export interface DeleteContributionParams {
     ctbGubun?: string;
 }
 
+// 회의 안건 조회 응답
+export interface MeetingAgendaItem {
+    fileId?: number;
+    groupId?: string;
+    originalName?: string;
+    ext?: string;
+    contentType?: string;
+    fileSize?: number;
+    downCnt?: number;
+}
+
+// 회의 안건 삽입 파라미터
+export interface InsertMeetingAgendaParams {
+    no: number; // 회의 목록에서 선택된 국내회의 NO
+    fileId: string; // 파일의 그룹 ID (COM_FILE.GROUP_ID)
+}
+
 // 회의 안건 수정 파라미터
 export interface UpdateMeetingAgendaParams {
-    no: string | number; // 회의 목록에서 선택된 국내회의 NO
-    fileId: string | number; // 파일의 그룹 ID (COM_FILE.GROUP_ID)
+    no: number; // 회의 목록에서 선택된 국내회의 NO
+    fileId: string; // 파일의 그룹 ID (COM_FILE.GROUP_ID)
 }
 
 // 회의 안건 삭제 파라미터
 export interface DeleteMeetingAgendaParams {
-    no: string | number; // 회의 목록에서 선택된 국내회의 NO
-    fileId: string | number; // 파일의 그룹 ID
+    no: number; // 회의 목록에서 선택된 국내회의 NO
 }
 
 // 회의 결과 삭제 파라미터
@@ -350,13 +367,13 @@ export const domesticConferenceApi = {
     },
 
     // 회의 안건 조회
-    getMeetingAgenda: async (no: string | number): Promise<any> => {
+    getMeetingAgenda: async (no: string | number): Promise<MeetingAgendaItem | null> => {
         console.log('📋 [getMeetingAgenda] API 요청 시작');
-        console.log('  - URL:', `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/GetMeetingAgenda`);
+        console.log('  - URL:', `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/GetMeetingAgenda`);
         console.log('  - no:', no);
 
-        const res = await axios.get<MeetingAgendaResponse>(
-            `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/GetMeetingAgenda`,
+        const res = await axios.get<{ status: number; result: MeetingAgendaItem }>(
+            `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/GetMeetingAgenda`,
             {
                 params: { no },
             }
@@ -365,6 +382,27 @@ export const domesticConferenceApi = {
         console.log('✅ [getMeetingAgenda] API 응답:', res.data);
 
         return res.data.result;
+    },
+
+    // 회의 안건 삽입
+    insertMeetingAgenda: async (params: InsertMeetingAgendaParams): Promise<any> => {
+        console.log('📝 [insertMeetingAgenda] API 요청 시작');
+        console.log('  - URL:', `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/InsertMeetingAgenda`);
+        console.log('  - 파라미터:', params);
+
+        const res = await axios.post(
+            `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/InsertMeetingAgenda`,
+            params,
+            {
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+            }
+        );
+
+        console.log('✅ [insertMeetingAgenda] API 응답:', res.data);
+
+        return res.data;
     },
 
     // 회의 기고서 목록 조회
@@ -495,14 +533,16 @@ export const domesticConferenceApi = {
     // 회의 안건 수정
     updateMeetingAgenda: async (params: UpdateMeetingAgendaParams): Promise<any> => {
         console.log('📝 [updateMeetingAgenda] API 요청 시작');
-        console.log('  - URL:', `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/UpdateMeetingAgenda`);
+        console.log('  - URL:', `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/UpdateMeetingAgenda`);
         console.log('  - 파라미터:', params);
 
         const res = await axios.put(
-            `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/UpdateMeetingAgenda`,
-            null,
+            `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/UpdateMeetingAgenda`,
+            params,
             {
-                params,
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
             }
         );
 
@@ -514,13 +554,16 @@ export const domesticConferenceApi = {
     // 회의 안건 삭제
     deleteMeetingAgenda: async (params: DeleteMeetingAgendaParams): Promise<any> => {
         console.log('🗑️ [deleteMeetingAgenda] API 요청 시작');
-        console.log('  - URL:', `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/DeleteMeetingAgenda`);
+        console.log('  - URL:', `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/DeleteMeetingAgenda`);
         console.log('  - 파라미터:', params);
 
         const res = await axios.delete(
-            `${DOMESTIC_CONFERENCE_URL}/DomesticMeetingAgenda/DeleteMeetingAgenda`,
+            `${INTER_DOMESTIC_CONFERENCE_URL}/interMeetingAgenda/DeleteMeetingAgenda`,
             {
-                params,
+                data: params,
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
             }
         );
 

@@ -5,7 +5,11 @@ import { useRouter } from 'next/navigation';
 import { ISO } from '@/constants/routes';
 import { useReactToPrint } from 'react-to-print';
 
-const BottomSection = () => {
+interface Props {
+    onSave?: () => void;
+}
+
+const BottomSection = ({ onSave }: Props) => {
     const router = useRouter();
     const contentRef = useRef(null);
     const handlePrint = useReactToPrint({ contentRef });
@@ -25,7 +29,11 @@ const BottomSection = () => {
 
     const actions = {
         onSave: () => {
-            onConfirm('저장 하시겠습니까?', onRedirect);
+            if (onSave) {
+                onConfirm('저장 하시겠습니까?', onSave);
+            } else {
+                onConfirm('저장 하시겠습니까?', onRedirect);
+            }
         },
     };
 

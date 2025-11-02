@@ -18,6 +18,31 @@ export interface InsertDownloadReasonResponse {
     };
 }
 
+// 파일 목록 조회 파라미터
+export interface GetFileListParams {
+    groupId: string; // 그룹 ID
+    fileId: string; // 파일 ID
+}
+
+// 파일 목록 조회 응답
+export interface FileInfo {
+    fileNo?: number;
+    fileName?: string;
+    fileSize?: number;
+    filePath?: string;
+    fileExtension?: string;
+    regDate?: string;
+    // 기타 필요한 필드들...
+}
+
+export interface GetFileListResponse {
+    status: number;
+    result: {
+        files?: FileInfo[];
+        // 기타 필요한 필드들...
+    };
+}
+
 // 공통 API 함수들
 export const useIsoCmsCommonApi = () => {
     // 다운로드 사유 입력
@@ -45,7 +70,28 @@ export const useIsoCmsCommonApi = () => {
         return response.data.result;
     };
 
+    // 파일 목록 조회
+    const getFileList = async (params: GetFileListParams): Promise<GetFileListResponse['result']> => {
+        // CORS 문제 해결을 위해 Next.js 프록시 사용
+        // /api/iso/isoCmsCommon/GetFileList → http://211.253.241.175:8050/api/v1/ISO/cms/isoCmsCommon/GetFileList
+        const endpoint = `/api/iso/isoCmsCommon/GetFileList`;
+
+        console.log('📂 [getFileList] 요청 시작:', {
+            endpoint,
+            params,
+        });
+
+        const response = await axios.get<GetFileListResponse>(endpoint, {
+            params, // query string으로 전달
+        });
+
+        console.log('✅ [getFileList] 응답 받음:', response.data);
+
+        return response.data.result;
+    };
+
     return {
         insertDownloadReason,
+        getFileList,
     };
 };

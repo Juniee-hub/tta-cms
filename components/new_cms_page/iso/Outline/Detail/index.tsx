@@ -113,9 +113,9 @@ const OutlineDetail = () => {
                                 secretaryList.map((item, idx) => (
                                     <tr key={idx}>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{String(idx + 1).padStart(3, '0')}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.country || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.affiliation || '-'}</td>
-                                        <td className="py-3 text-center text-[15px]">{item.name}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.COUNTRY_CODE_NAME || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.BELONG_CODE_NAME || '-'}</td>
+                                        <td className="py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
                                     </tr>
                                 ))
                             )}
@@ -154,12 +154,12 @@ const OutlineDetail = () => {
                                 chairList.map((item, idx) => (
                                     <tr key={idx}>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{String(idx + 1).padStart(3, '0')}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.country || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.affiliation || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.name}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.COUNTRY_CODE_NAME || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.BELONG_CODE_NAME || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
                                         <td className="py-3 text-center text-[15px]">
-                                            {item.startDate && item.endDate 
-                                                ? `${formatDate(item.startDate)} ~ ${formatDate(item.endDate)}`
+                                            {item.TENURE_DAY_START && item.TENURE_DAY_END 
+                                                ? `${formatDate(item.TENURE_DAY_START)} ~ ${formatDate(item.TENURE_DAY_END)}`
                                                 : '-'}
                                         </td>
                                     </tr>
@@ -202,14 +202,14 @@ const OutlineDetail = () => {
                                 wgList.map((item, idx) => (
                                     <tr key={idx}>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{String(idx + 1).padStart(3, '0')}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.wgName}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.wgNameKo || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.wgNameEn || item.wgDesc || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.country || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.chairName || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.WG_NAME || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.WG_NAME_KOR || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.WG_NAME_ENG || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.COUNTRY_CODE_NAME || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
                                         <td className="py-3 text-center text-[15px]">
-                                            {item.startDate && item.endDate 
-                                                ? `${formatDate(item.startDate)} ~ ${formatDate(item.endDate)}`
+                                            {item.TENURE_DAY_START && item.TENURE_DAY_END 
+                                                ? `${formatDate(item.TENURE_DAY_START)} ~ ${formatDate(item.TENURE_DAY_END)}`
                                                 : '-'}
                                         </td>
                                     </tr>

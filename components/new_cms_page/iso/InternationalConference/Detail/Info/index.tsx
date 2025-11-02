@@ -5,6 +5,8 @@ import Input from '@/components/ui/new-cms/Input';
 import { INTERNATIONAL_CONFERENCE } from '@/lib/data/iso/dropdown';
 import BottomSection from './BottomSection';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
+import { insertInternationalMeeting, InternationalMeeting } from '@/services/iso';
+import { useToast } from '@/hooks/use-toast';
 
 interface Props {
     isCreate: boolean;
@@ -22,6 +24,8 @@ interface DropdownItemType {
 }
 
 const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
+    const { toast } = useToast();
+    const [isLoading, setIsLoading] = useState(false);
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
         committee_type: '선택',
         specialized_committee_type: '선택',
@@ -33,11 +37,42 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
         state: '선택',
     });
 
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
+        
+        setIsLoading(true);
+        try {
+            const meetingData: InternationalMeeting = {
+                useAt: dropdownItems.state === '사용' ? 'Y' : 'N',
+                tbExpCmtRef: Number(dropdownItems.specialized_committee_type) || 0,
+                confName: formData.get('conferenceName') as string,
+                confPeriodStart: formData.get('conferenceDateFront') as string,
+                confPeriodEnd: formData.get('conferenceDateBack') as string,
+                confType: dropdownItems.committee_type,
+                confAreaRef: `${dropdownItems.country}-${dropdownItems.city}`,
+                ptcpPeriodStart: '',
+                ptcpPeriodEnd: '',
+            };
+
+            const response = await insertInternationalMeeting(meetingData);
+            
+            if (response.status === 200) {
+                toast({
+                    title: '성공',
+                    description: response.result.resultMsg || '회의 정보가 등록되었습니다.',
+                });
+            }
+        } catch (error) {
+            console.error('회의 정보 등록 실패:', error);
+            toast({
+                title: '오류',
+                description: '회의 정보 등록 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (

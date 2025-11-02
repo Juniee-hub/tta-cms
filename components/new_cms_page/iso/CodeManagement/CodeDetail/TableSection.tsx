@@ -55,7 +55,12 @@ const TableSection = ({ codeList, groupCodeMap, totalCount, selectedRows, handle
 
     const onCellClick = (id?: string | number, key?: string) => {
         if (key === 'categoryCode') {
-            router.push(`${ISO.CODE_MANAGEMENT.CODE_GROUP}/${id}`);
+            // id(no)로 원본 데이터를 찾아서 categoryCode를 가져옴
+            const item = codeList.find((code) => code.no === Number(id));
+            const categoryCode = item?.categoryCode;
+            if (categoryCode) {
+                router.push(`${ISO.CODE_MANAGEMENT.CODE_GROUP}/${categoryCode}`);
+            }
         }
         if (key === 'dataName') {
             router.push(`${ISO.CODE_MANAGEMENT.CODE_DETAIL}/${id}`);

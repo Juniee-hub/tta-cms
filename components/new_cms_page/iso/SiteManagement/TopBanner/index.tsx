@@ -48,7 +48,7 @@ const SiteManagementTopBanner = () => {
     const apiParams = useMemo(
         () => ({
             siteCodeId: '10', // ISO
-            type: 'carousel', // TopBanner는 carousel 타입
+            type: 'banner',
             title: searchKeyword || undefined,
             activeFlag: activeFlag || undefined,
             page: currentPage - 1,

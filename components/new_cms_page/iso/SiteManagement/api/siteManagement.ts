@@ -306,11 +306,37 @@ export const siteManagementApi = {
         console.log('  - URL:', `${SITE_MANAGEMENT_URL}/InsertContent`);
         console.log('  - 파라미터:', params);
 
+        // FormData 생성
+        const formData = new FormData();
+        
+        // 필수 필드
+        formData.append('siteCodeId', String(params.siteCodeId));
+        formData.append('type', params.type);
+        formData.append('title', params.title);
+        formData.append('url', params.url);
+        formData.append('activeFlag', params.activeFlag);
+        formData.append('displayOrder', String(params.displayOrder));
+
+        // 선택적 필드
+        if (params.openType) {
+            formData.append('openType', params.openType);
+        }
+        if (params.bannerContentList && params.bannerContentList.length > 0) {
+            params.bannerContentList.forEach((content) => {
+                formData.append('bannerContentList', content);
+            });
+        }
+        if (params.file) {
+            formData.append('file', params.file);
+        }
+
         const res = await axios.post(
             `${SITE_MANAGEMENT_URL}/InsertContent`,
-            null,
+            formData,
             {
-                params,
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
             }
         );
 
@@ -325,11 +351,39 @@ export const siteManagementApi = {
         console.log('  - URL:', `${SITE_MANAGEMENT_URL}/UpdateContent`);
         console.log('  - 파라미터:', params);
 
+        // FormData 생성
+        const formData = new FormData();
+        
+        // 필수 필드
+        formData.append('bannerId', String(params.bannerId));
+        formData.append('title', params.title);
+        formData.append('url', params.url);
+        formData.append('activeFlag', params.activeFlag);
+        formData.append('displayOrder', String(params.displayOrder));
+
+        // 선택적 필드
+        if (params.openType) {
+            formData.append('openType', params.openType);
+        }
+        if (params.bannerContentList && params.bannerContentList.length > 0) {
+            formData.append('bannerContentList', JSON.stringify(params.bannerContentList));
+        }
+        if (params.deleteContentIds && params.deleteContentIds.length > 0) {
+            params.deleteContentIds.forEach((id) => {
+                formData.append('deleteContentIds', String(id));
+            });
+        }
+        if (params.file) {
+            formData.append('file', params.file);
+        }
+
         const res = await axios.put(
             `${SITE_MANAGEMENT_URL}/UpdateContent`,
-            null,
+            formData,
             {
-                params,
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
             }
         );
 
@@ -412,11 +466,14 @@ export const siteManagementApi = {
         console.log('  - URL:', `${SITE_MANAGEMENT_URL}/InsertPopup`);
         console.log('  - 파라미터:', params);
 
+        // JSON으로 전송
         const res = await axios.post(
             `${SITE_MANAGEMENT_URL}/InsertPopup`,
-            null,
+            params,
             {
-                params,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
             }
         );
 
@@ -431,11 +488,14 @@ export const siteManagementApi = {
         console.log('  - URL:', `${SITE_MANAGEMENT_URL}/UpdatePopup`);
         console.log('  - 파라미터:', params);
 
+        // JSON으로 전송
         const res = await axios.put(
             `${SITE_MANAGEMENT_URL}/UpdatePopup`,
-            null,
+            params,
             {
-                params,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
             }
         );
 

@@ -214,6 +214,7 @@ export const deleteGroupCode = async (params: DeleteGroupCodeParams): Promise<Ap
 
 /**
  * 코드 상세 단건 조회
+ * getCodeDetails API가 존재하지 않으므로 GetCodeList를 사용하여 no로 필터링
  */
 export const getCodeDetail = async (no: string): Promise<CodeListItem | null> => {
     const response = await axios.get<CodeListResponse>('/api/iso/codeManagement/GetCodeList', {

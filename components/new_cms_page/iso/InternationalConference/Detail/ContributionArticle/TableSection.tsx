@@ -1,7 +1,8 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import { ContributionListItem } from '@/services/iso';
 
-type mockDataType = {
+type TableDataType = {
     id: string;
     user_id: string;
     name: string;
@@ -15,10 +16,9 @@ type mockDataType = {
     submissionDate: string;
 };
 
-const mockData: mockDataType[] = [];
-
 interface Props {
     totalCount: number;
+    data?: ContributionListItem[];
 }
 
 const columns = [
@@ -35,7 +35,22 @@ const columns = [
     { key: 'submissionDate', label: '제출일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ totalCount, data = [] }: Props) => {
+    // API 데이터를 테이블 형식에 맞게 변환 (API 응답 형식에 맞춤)
+    const tableData: TableDataType[] = data.map((item, index) => ({
+        id: String(item.no || index + 1),
+        user_id: item.rgstId || '-',
+        name: item.rgstName || '-',
+        phone: item.rgstContact || '-',
+        email: item.rgstRepMail || '-',
+        affiliation: item.rgstDepartmentKor || '-',
+        position: item.rgstJobPosition || '-',
+        contributionArticleCount: String(item.ctbOrder || '-'),
+        contributionArticleName: item.ctbNameKor || '-',
+        contributionArticleFile: '-',
+        submissionDate: item.submitDate || '-',
+    }));
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <h3 className="font-medium text-[#6D7882]">
@@ -53,9 +68,9 @@ const TableSection = ({ totalCount }: Props) => {
                         })}
                     </tr>
                 </thead>
-                <tbody>{mockData.length > 0 && mockData.map((data) => <TableRowCell key={data.id} data={data} columns={columns} />)}</tbody>
+                <tbody>{tableData.length > 0 && tableData.map((data) => <TableRowCell key={data.id} data={data} columns={columns} />)}</tbody>
             </table>
-            {mockData.length === 0 && <div className="flex h-16 w-full items-center justify-center border-b border-[#E6E8EA]">등록된 게시물이 없습니다.</div>}
+            {tableData.length === 0 && <div className="flex h-16 w-full items-center justify-center border-b border-[#E6E8EA]">등록된 게시물이 없습니다.</div>}
         </section>
     );
 };

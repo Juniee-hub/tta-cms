@@ -1,32 +1,36 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
-
-const baseMockData = {
-    id: '0',
-    userId: '아이디',
-    userName: '이름',
-    role: '권한',
-    registerDate: 'YYYY-MM-DD',
-};
-
-const mockData = Array.from({ length: 10 }, (_, index) => ({
-    ...baseMockData,
-    id: `${baseMockData.id}${index}`,
-}));
+import { AdminItem } from './api/adminManagement';
 
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[100px]' },
-    { key: 'userId', label: '아이디', width: 'flex-[1_0_0]' },
-    { key: 'userName', label: '이름', width: 'flex-[1_0_0]' },
-    { key: 'role', label: '권한', width: 'flex-[1_0_0]' },
-    { key: 'registerDate', label: '등록일', width: 'flex-[1_0_0]' },
+    { key: 'rowNum', label: 'No', width: 'w-[100px]' },
+    { key: 'loginId', label: '아이디', width: 'flex-[1_0_0]' },
+    { key: 'name', label: '이름', width: 'flex-[1_0_0]' },
+    { key: 'department', label: '부서', width: 'flex-[1_0_0]' },
+    { key: 'authNames', label: '권한', width: 'flex-[1_0_0]' },
+    { key: 'createdDate', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
 interface Props {
+    adminList: AdminItem[];
     totalCount: number;
+    isLoading?: boolean;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ adminList, totalCount, isLoading }: Props) => {
+    // 날짜 포맷팅 함수
+    const formatDate = (dateString: string) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return date.toISOString().split('T')[0]; // YYYY-MM-DD 형식
+    };
+
+    // 테이블 데이터 포맷팅
+    const formattedData = adminList.map((admin) => ({
+        ...admin,
+        createdDate: formatDate(admin.createdDate),
+    }));
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -49,9 +53,23 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-32 text-center">
+                                로딩 중...
+                            </td>
+                        </tr>
+                    ) : formattedData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-32 text-center">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        formattedData.map((data) => (
+                            <TableRowCell key={data.rowNum} data={data} columns={columns} isUnClickable />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

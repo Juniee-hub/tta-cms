@@ -4,24 +4,10 @@ import { useRouter } from 'next/navigation';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
+import LoadingDialog from '@/components/common/form/Loading';
 import { ISO } from '@/constants/routes';
-
-const baseMockData = {
-    id: '0',
-    status: '',
-    title: '제목명',
-    userId: 'id',
-    userName: '작성자명',
-    registerDate: 'YYYY.MM.DD',
-    isVisible: 'Y',
-    management: '',
-};
-
-const mockData = Array.from({ length: 10 }, (_, index) => ({
-    ...baseMockData,
-    id: `${baseMockData.id}${index}`,
-    status: ['답변완료', '답변대기'][index % 2],
-}));
+import { BoardItem } from '../api/notificationYard';
+import { useDeleteBoard } from '../hooks/useNotificationYard';
 
 const columns = [
     { key: 'id', label: 'No', width: 'w-[100px]' },
@@ -35,13 +21,16 @@ const columns = [
 ];
 
 interface Props {
+    listData: BoardItem[];
     totalCount: number;
+    isLoading: boolean;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ listData, totalCount, isLoading }: Props) => {
     const router = useRouter();
+    const deleteBoard = useDeleteBoard();
 
-    const onConfirm = (id: string, message: string, callback: () => void) => {
+    const onConfirm = (id: number, message: string, callback: () => void) => {
         const confirmed = window.confirm(message);
         if (confirmed) {
             callback();
@@ -49,24 +38,49 @@ const TableSection = ({ totalCount }: Props) => {
 
         return;
     };
+
     const actions = {
-        confirm: (id: string) => {
+        confirm: (id: number) => {
             router.push(`${ISO.NOTIFICATION_CENTER.QNA}/${id}`);
         },
-        register: () => {
-            router.push(ISO.NOTIFICATION_CENTER.QNA_CREATE);
-        },
-        delete: (id: string) => {
-            onConfirm(id, '삭제 하시겠습니까?', () => {});
+        delete: (id: number) => {
+            onConfirm(id, '삭제 하시겠습니까?', () => {
+                deleteBoard.mutate(
+                    { boardId: id },
+                    {
+                        onSuccess: () => {
+                            alert('삭제되었습니다.');
+                        },
+                        onError: () => {
+                            alert('삭제에 실패했습니다.');
+                        },
+                    }
+                );
+            });
         },
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
+    // 표시용 데이터 변환
+    const displayData = listData.map((item) => ({
+        id: item.boardId,
+        status: item.processStatus === 1 ? '답변완료' : '답변대기',
+        title: item.title || '-',
+        userId: item.creator || '-',
+        userName: item.creator || '-',
+        registerDate: item.createdDate ? item.createdDate.split('T')[0] : '-',
+        isVisible: item.potShowFlag || 'Y',
+        management: '',
+        processStatus: item.processStatus,
+    }));
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <div className="flex items-center gap-3">
                     <h3 className="font-medium text-[#6D7882]">
-                        총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                        총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                     </h3>
                 </div>
             </div>
@@ -83,33 +97,41 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
-                            <div className="flex items-center justify-center gap-2 *:h-10">
-                                <Button
-                                    width="w-[66px]"
-                                    fontWeight="bold"
-                                    variant="red"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        actions.delete(data.id);
-                                    }}
-                                >
-                                    삭제
-                                </Button>
-                                <Button
-                                    width="w-[80px]"
-                                    fontWeight="bold"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        data.status === '답변완료' ? actions.confirm(data.id) : actions.register();
-                                    }}
-                                >
-                                    {data.status === '답변완료' ? '답변확인' : '답변등록'}
-                                </Button>
-                            </div>
-                        </TableRowCell>
-                    ))}
+                    {displayData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                검색 결과가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        displayData.map((data) => (
+                            <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
+                                <div className="flex items-center justify-center gap-2 *:h-10">
+                                    <Button
+                                        width="w-[66px]"
+                                        fontWeight="bold"
+                                        variant="red"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            actions.delete(data.id);
+                                        }}
+                                    >
+                                        삭제
+                                    </Button>
+                                    <Button
+                                        width="w-[80px]"
+                                        fontWeight="bold"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            actions.confirm(data.id);
+                                        }}
+                                    >
+                                        {data.status === '답변완료' ? '답변확인' : '답변등록'}
+                                    </Button>
+                                </div>
+                            </TableRowCell>
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

@@ -1,32 +1,70 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { useRouter } from 'next/navigation';
 import { ISO } from '@/constants/routes';
 import { useReactToPrint } from 'react-to-print';
+import { insertMeetingAgenda } from '@/services/iso';
+import { useToast } from '@/hooks/use-toast';
 
 const BottomSection = () => {
     const router = useRouter();
+    const pathname = usePathname();
+    const { toast } = useToast();
     const contentRef = useRef(null);
     const handlePrint = useReactToPrint({ contentRef });
+    const [isLoading, setIsLoading] = useState(false);
+    
+    const pathParts = pathname.split('/');
+    const meetingNo = pathParts[pathParts.length - 1];
 
     const onRedirect = () => {
         router.push(ISO.INTERNATIONAL_CONFERENCE);
     };
 
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
+    const handleSave = async () => {
+        const confirmed = window.confirm('저장 하시겠습니까?');
+        if (!confirmed) return;
+
+        if (!meetingNo || meetingNo === 'create') {
+            toast({
+                title: '오류',
+                description: '회의 정보를 찾을 수 없습니다.',
+                variant: 'destructive',
+            });
+            return;
         }
 
-        return;
+        setIsLoading(true);
+        try {
+            // TODO: fileId는 실제 업로드된 파일 ID로 교체 필요
+            const response = await insertMeetingAgenda({
+                no: Number(meetingNo),
+                fileId: '125', // 임시값, 실제로는 파일 업로드 후 받은 ID 사용
+            });
+
+            if (response.status === 200) {
+                toast({
+                    title: '성공',
+                    description: response.result.resultMsg || '회의 안건이 저장되었습니다.',
+                });
+                router.push(ISO.INTERNATIONAL_CONFERENCE);
+            }
+        } catch (error) {
+            console.error('회의 안건 저장 실패:', error);
+            toast({
+                title: '오류',
+                description: '회의 안건 저장 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const actions = {
-        onSave: () => {
-            onConfirm('저장 하시겠습니까?', onRedirect);
-        },
+        onSave: handleSave,
     };
 
     return (

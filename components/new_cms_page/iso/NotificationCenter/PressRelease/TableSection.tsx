@@ -2,23 +2,10 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
+import LoadingDialog from '@/components/common/form/Loading';
 import { ISO } from '@/constants/routes';
-
-const baseMockData = {
-    id: '0',
-    classification: '보도자료',
-    title: '제목명',
-    userId: 'id',
-    userName: '작성자명',
-    registerDate: 'YYYY.MM.DD',
-    isVisible: 'Y',
-    management: '',
-};
-
-const mockData = Array.from({ length: 10 }, (_, index) => ({
-    ...baseMockData,
-    id: `${baseMockData.id}${index}`,
-}));
+import { BoardItem } from '../api/notificationYard';
+import { useDeleteBoard } from '../hooks/useNotificationYard';
 
 const columns = [
     { key: 'id', label: 'No', width: 'w-[100px]' },
@@ -32,10 +19,14 @@ const columns = [
 ];
 
 interface Props {
+    listData: BoardItem[];
     totalCount: number;
+    isLoading: boolean;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ listData, totalCount, isLoading }: Props) => {
+    const deleteBoard = useDeleteBoard();
+
     const onConfirm = (message: string, callback: () => void) => {
         const confirmed = window.confirm(message);
         if (confirmed) {
@@ -46,17 +37,43 @@ const TableSection = ({ totalCount }: Props) => {
     };
 
     const actions = {
-        delete: (id: string) => {
-            onConfirm('삭제 하시겠습니까?', () => {});
+        delete: (id: number) => {
+            onConfirm('삭제 하시겠습니까?', () => {
+                deleteBoard.mutate(
+                    { boardId: id },
+                    {
+                        onSuccess: () => {
+                            alert('삭제되었습니다.');
+                        },
+                        onError: () => {
+                            alert('삭제에 실패했습니다.');
+                        },
+                    }
+                );
+            });
         },
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
+    // 표시용 데이터 변환
+    const displayData = listData.map((item) => ({
+        id: item.boardId,
+        classification: '보도자료',
+        title: item.title || '-',
+        userId: item.creator || '-',
+        userName: item.creator || '-',
+        registerDate: item.createdDate ? item.createdDate.split('T')[0] : '-',
+        isVisible: item.potShowFlag || 'Y',
+        management: '',
+    }));
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <div className="flex items-center gap-3">
                     <h3 className="font-medium text-[#6D7882]">
-                        총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
+                        총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                     </h3>
                 </div>
             </div>
@@ -73,26 +90,34 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
-                            <div className="flex items-center justify-center gap-2 *:h-10">
-                                <Button
-                                    width="w-[66px]"
-                                    fontWeight="bold"
-                                    variant="red"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        actions.delete(data.id);
-                                    }}
-                                >
-                                    삭제
-                                </Button>
-                                <LinkButton width="w-[66px]" fontWeight="bold" href={`${ISO.NOTIFICATION_CENTER.PRESS_RELEASE}/${data.id}`}>
-                                    수정
-                                </LinkButton>
-                            </div>
-                        </TableRowCell>
-                    ))}
+                    {displayData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                검색 결과가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        displayData.map((data) => (
+                            <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
+                                <div className="flex items-center justify-center gap-2 *:h-10">
+                                    <Button
+                                        width="w-[66px]"
+                                        fontWeight="bold"
+                                        variant="red"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            actions.delete(data.id);
+                                        }}
+                                    >
+                                        삭제
+                                    </Button>
+                                    <LinkButton width="w-[66px]" fontWeight="bold" href={`${ISO.NOTIFICATION_CENTER.PRESS_RELEASE}/${data.id}`}>
+                                        수정
+                                    </LinkButton>
+                                </div>
+                            </TableRowCell>
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

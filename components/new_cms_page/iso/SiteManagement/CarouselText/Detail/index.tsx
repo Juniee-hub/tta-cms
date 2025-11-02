@@ -69,7 +69,7 @@ const CarouselTextDetail = () => {
         
         const params: any = {
             siteCodeId: '10', // ISO
-            type: 'banner',
+            type: 'carousel',
             title: formData.titleTop, // 첫 번째 제목을 메인 타이틀로
             url: formData.url,
             openType: radioItems.url === '새창' ? 'NEW TAB' : 'CURRENT',

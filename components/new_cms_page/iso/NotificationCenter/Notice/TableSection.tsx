@@ -4,7 +4,8 @@ import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import LoadingDialog from '@/components/common/form/Loading';
 import { ISO } from '@/constants/routes';
-import { BoardItem } from './api/type';
+import { BoardItem } from '../api/notificationYard';
+import { useDeleteBoard } from '../hooks/useNotificationYard';
 
 const columns = [
     { key: 'id', label: 'No', width: 'w-[100px]' },
@@ -25,6 +26,8 @@ interface Props {
 }
 
 const TableSection = ({ listData, totalCount, isLoading }: Props) => {
+    const deleteBoard = useDeleteBoard();
+
     const onConfirm = (message: string, callback: () => void) => {
         const confirmed = window.confirm(message);
         if (confirmed) {
@@ -37,8 +40,17 @@ const TableSection = ({ listData, totalCount, isLoading }: Props) => {
     const actions = {
         delete: (id: number) => {
             onConfirm('삭제 하시겠습니까?', () => {
-                // TODO: 삭제 API 연동
-                console.log('삭제:', id);
+                deleteBoard.mutate(
+                    { boardId: id },
+                    {
+                        onSuccess: () => {
+                            alert('삭제되었습니다.');
+                        },
+                        onError: () => {
+                            alert('삭제에 실패했습니다.');
+                        },
+                    }
+                );
             });
         },
     };

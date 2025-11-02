@@ -224,14 +224,23 @@ export const nationalStandardApi = {
         return res.data;
     },
 
-    // 엑셀 업로드
+    // 엑셀 업로드 (NotificationYard 패턴 참고)
     uploadExcelFile: async (file: File): Promise<any> => {
         console.log('📤 [uploadExcelFile] API 요청 시작');
         console.log('  - URL:', `${NATIONAL_STANDARD_URL}/UploadExcelFile`);
         console.log('  - 파일명:', file.name);
+        console.log('  - 파일 타입:', file.type);
+        console.log('  - 파일 크기:', file.size, 'bytes');
 
         const formData = new FormData();
-        formData.append('excelFile', file);
+        
+        // NotificationYard와 동일한 패턴: 파일을 FormData에 append
+        formData.append('file', file);
+
+        console.log('  - FormData 내용:');
+        for (const pair of formData.entries()) {
+            console.log('   ', pair[0], ':', pair[1]);
+        }
 
         const res = await axios.post(
             `${NATIONAL_STANDARD_URL}/UploadExcelFile`,

@@ -185,7 +185,7 @@ const SubTableSection = ({ type, title, data, totalCount }: Props) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {type === 'outcome' && data ? (
+                        {(type === 'outcome' || type === 'agenda') && data ? (
                             data.length === 0 ? (
                                 <tr>
                                     <td colSpan={columns[type].length} className="h-40 text-center text-gray-500">
@@ -195,12 +195,12 @@ const SubTableSection = ({ type, title, data, totalCount }: Props) => {
                             ) : (
                                 data.map((item, index) => {
                                     const row = {
-                                        name: item.title || '-',
-                                        extension: item.fileInfo?.fileName?.split('.').pop() || '-',
-                                        type: '-',
-                                        size: '-',
-                                        downloadCount: '-',
-                                        download: item.fileInfo?.fileName || '-',
+                                        name: item.title || item.originalName || item.fileName || '-',
+                                        extension: item.ext || (item.fileInfo?.fileName || item.originalName || '').split('.').pop() || '-',
+                                        type: item.contentType || '-',
+                                        size: item.fileSize ? `${(item.fileSize / 1024).toFixed(2)} KB` : '-',
+                                        downloadCount: String(item.downCnt || '-'),
+                                        download: item.fileInfo?.fileName || item.originalName || '-',
                                         delete: '-',
                                     };
                                     return <SubTableRowCell key={index} row={row} onClick={() => {}} onDelete={() => {}} />;

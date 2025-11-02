@@ -4,10 +4,11 @@ import LoadingDialog from '@/components/common/form/Loading';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Button from '@/components/ui/new-cms/Button';
 import { usePathname } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import CommitteeAuthorization from './CommitteeAuthorization';
 import ExpertCommitteeHistory from './ExpertCommitteeHistory';
 import { useMemberDetail } from '../hooks/useMember';
+import { useIsoCmsCommonApi, FileInfo } from '@/components/new_cms_page/iso/common/api';
 
 interface Props {
     children: React.ReactNode;
@@ -18,6 +19,7 @@ const FormSection = ({ children, state }: Props) => {
     const [isApproved, isUnApproved, isReject] = [state === '승인', state === '미승인', state === '반려'];
     const usePath = usePathname();
     const id = usePath?.split('/').slice(-1)[0];
+    const { getFileList } = useIsoCmsCommonApi();
     
     // 데이터 조회 - 새로운 API 훅 사용
     const dataFetchEnable = !!id && !isNaN(Number(id));
@@ -38,6 +40,33 @@ const FormSection = ({ children, state }: Props) => {
             checked: false,
         },
     ]);
+    
+    const [fileList, setFileList] = useState<FileInfo[]>([]);
+    const [isLoadingFiles, setIsLoadingFiles] = useState(false);
+
+    // 파일 목록 조회
+    useEffect(() => {
+        const fetchFileList = async () => {
+            if (id && dataFetchEnable) {
+                setIsLoadingFiles(true);
+                try {
+                    const result = await getFileList({
+                        groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
+                        fileId: id,
+                    });
+                    if (result.files) {
+                        setFileList(result.files);
+                    }
+                } catch (error) {
+                    console.error('파일 목록 조회 실패:', error);
+                } finally {
+                    setIsLoadingFiles(false);
+                }
+            }
+        };
+        
+        fetchFileList();
+    }, [id, dataFetchEnable]);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
