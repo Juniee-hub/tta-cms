@@ -234,8 +234,8 @@ export const internationalConferenceApi = {
     downloadInternationalStandardMeetingExcelList: async (params?: DownloadExcelParams): Promise<Blob> => {
         const apiParams: any = {};
 
-        // 선택적 파라미터 추가 (값이 있을 때만)
-        if (params?.searchValue1 && params.searchValue1 !== '0') {
+        // 선택적 파라미터 추가
+        if (params?.searchValue1) {
             apiParams.searchValue1 = params.searchValue1;
         }
         if (params?.searchValue2) {
