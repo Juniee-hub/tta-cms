@@ -1,196 +1,165 @@
 'use client';
 
+import ExcelIcon from '@/components/icon/new_cms/icon-excel';
+import '@/styles/iso-calendar.css';
+import CheckBox from '@/components/new_cms/common/CheckBox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Button from '@/components/ui/new-cms/Button';
+import LinkButton from '@/components/ui/new-cms/LinkButton';
+import { ISO } from '@/constants/routes';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import FullCalendar from '@fullcalendar/react';
-import '@/styles/newFullCalendar.css';
-import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons';
-import Image from 'next/image';
-import { usePathname, useRouter } from 'next/navigation';
+import { PlusIcon } from '@radix-ui/react-icons';
+import { addDays, addMonths, format, subDays, subMonths } from 'date-fns';
 import { useRef, useState } from 'react';
-import { InternationalMeetingItem } from './api/internationalConference';
 
-import './CalendarSection.css';
+const mockData = [
+    { color: '#b966ff', value: '기타' },
+    { color: '#ff507a', value: 'CT' },
+    { color: '#20c945', value: 'RAN' },
+    { color: '#cfdf3a', value: 'SA' },
+    { color: '#a9a9a9', value: 'CT1' },
+    { color: '#ffa125', value: 'CT3' },
+    { color: '#ff545a', value: 'CT4' },
+    { color: '#b966ff', value: 'CT6' },
+    { color: '#ff507a', value: 'RAN1' },
+    { color: '#20c945', value: 'RAN2' },
+    { color: '#cfdf3a', value: 'RAN3' },
+    { color: '#a9a9a9', value: 'RAN4' },
+    { color: '#ffa125', value: 'RAN5' },
+    { color: '#ff545a', value: 'SA1' },
+    { color: '#b966ff', value: 'SA2' },
+    { color: '#ff507a', value: 'SA3' },
+    { color: '#20c945', value: 'SA4' },
+    { color: '#cfdf3a', value: 'SA5' },
+    { color: '#a9a9a9', value: 'SA6' },
+];
 
-interface Props {
-    totalCount: number;
-    listData: InternationalMeetingItem[];
-}
+const calendarEvents = [
+    {
+        title: '📍예정/3GPP workshop on 6G',
+        start: '2025-11-10',
+        end: '2025-11-12',
+        color: '#b966ff',
+    },
+    {
+        title: '📍예정/RAN#107',
+        start: '2025-11-12',
+        end: '2025-11-15',
+        color: '#20c945',
+    },
+    {
+        title: '📍예정/SA#107',
+        start: '2025-11-12',
+        end: '2025-11-15',
+        color: '#cfdf3a',
+    },
+    {
+        title: '📍예정/SA#107',
+        start: '2025-11-12',
+        end: '2025-11-15',
+        color: '#cfdf3a',
+    },
+];
 
-const CalendarSection = ({ totalCount, listData }: Props) => {
-    const [view, setView] = useState('Monthly');
+const fixedEvents = calendarEvents.map((ev) => ({
+    ...ev,
+    start: new Date(ev.start),
+    end: addDays(new Date(ev.end), 1),
+    allDay: true,
+}));
+
+const CalendarSection = () => {
+    const [isAllSelected, setIsAllSelected] = useState(false);
+    const [currentDate, setCurrentDate] = useState(new Date());
+    const [calendarView, setCalendarView] = useState('dayGridMonth');
     const calendarRef = useRef<FullCalendar>(null);
-    const router = useRouter();
-    const path = usePathname();
-
-    const getCurrentDate = () => {
-        return calendarRef.current?.getApi().getDate() as Date;
-    };
-    const [currentDate, setCurrentDate] = useState(getCurrentDate());
-
-    const formatToKoreanMonth = (date: Date) => {
-        return new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long' }).format(date);
-    };
 
     const handlePrev = () => {
-        calendarRef.current?.getApi().prev();
-        setCurrentDate(getCurrentDate());
+        const newDate = calendarView === 'dayGridMonth' ? subMonths(currentDate, 1) : subDays(currentDate, 7);
+        setCurrentDate(newDate);
+        calendarRef.current?.getApi().gotoDate(format(newDate, 'yyyy-MM-dd'));
     };
 
     const handleNext = () => {
-        calendarRef.current?.getApi().next();
-        setCurrentDate(getCurrentDate());
+        const newDate = calendarView === 'dayGridMonth' ? addMonths(currentDate, 1) : addDays(currentDate, 7);
+        setCurrentDate(newDate);
+        calendarRef.current?.getApi().gotoDate(format(newDate, 'yyyy-MM-dd'));
     };
 
     const handleToday = () => {
-        calendarRef.current?.getApi().today();
-        setCurrentDate(getCurrentDate());
+        const newDate = new Date();
+        setCurrentDate(newDate);
+        calendarRef.current?.getApi().gotoDate(format(newDate, 'yyyy-MM-dd'));
     };
-
-    const handleChangeView = (view: string) => {
-        const calendarApi = calendarRef.current?.getApi();
-
-        if (view === 'Monthly') {
-            return calendarApi?.changeView('dayGridMonth');
-        }
-
-        return calendarApi?.changeView('dayGridWeek');
-    };
-
-    // 색 팔레트
-    const COLORS = ['#0B50D0', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4'];
-
-    // 같은 키면 항상 같은 인덱스가 나오도록 간단 해시
-    const colorIndexByKey = (key: string) => {
-        let h = 0;
-        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
-        return Math.abs(h) % COLORS.length;
-    };
-
-    const toLocalYMD = (d: Date) => {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${dd}`;
-    };
-
-    const addDays = (d: Date, days: number) => {
-        const nd = new Date(d);
-        nd.setDate(nd.getDate() + days);
-        return nd;
-    };
-
-    const ensureSeconds = (iso?: string) => (iso ? (/T\d{2}:\d{2}$/.test(iso) ? `${iso}:00` : iso) : undefined);
-
-    const toEvent = (item: InternationalMeetingItem) => {
-        const startIso = ensureSeconds(item.confPeriodStart);
-        const endIso = ensureSeconds(item.confPeriodEnd);
-
-        let start = startIso;
-        let end = endIso;
-
-        // confPeriodStart/End가 없는 경우 기본 처리
-        if (!start) {
-            return null;
-        }
-
-        const sd = start ? new Date(start) : undefined;
-        const ed = end ? new Date(end) : undefined;
-        const isMultiDay = sd && ed && toLocalYMD(sd) !== toLocalYMD(ed);
-
-        const colorKey = item.confPlace ?? '기타';
-        const color = COLORS[colorIndexByKey(String(colorKey))];
-
-        if (isMultiDay && sd && ed) {
-            // 멀티데이 이벤트
-            return {
-                id: String(item.no),
-                title: item.confName || '회의',
-                allDay: true,
-                start: toLocalYMD(sd),
-                end: toLocalYMD(addDays(ed, 1)), // exclusive end
-                backgroundColor: color,
-                borderColor: color,
-                extendedProps: {
-                    no: item.no,
-                    place: item.confPlace,
-                    realStart: start,
-                    realEnd: end,
-                },
-            };
-        }
-
-        // 같은 날 안에서만 진행되는 일정
-        return {
-            id: String(item.no),
-            title: item.confName || '회의',
-            start,
-            end,
-            backgroundColor: color,
-            borderColor: color,
-            extendedProps: {
-                no: item.no,
-                place: item.confPlace,
-            },
-        };
-    };
-
-    const events = listData.map(toEvent).filter((event) => event !== null);
 
     return (
-        <section className="mt-6 flex flex-col gap-[15px] self-stretch">
-            <div className="flex items-end justify-between self-stretch text-[15px]">
-                <h3 className="font-medium text-[#6D7882]">
-                    총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
-                </h3>
-            </div>
-            <div className="new-full-calendar">
-                <header className="mb-5 flex h-11 items-center justify-between font-bold">
+        <>
+            <section className="mt-10 flex items-end justify-end text-[15px]">
+                <Button leftIcon={<ExcelIcon />} width="w-[120px]" fontWeight="bold">
+                    엑셀 저장
+                </Button>
+            </section>
+            <section className="flex items-center gap-1 py-3">
+                <h2 className="mr-8 rounded-3xl bg-[#F3F4F6] px-5 py-3 text-lg font-bold text-[#979797]">Working Group</h2>
+                <div className="flex items-center gap-3">
                     <Dropdown
-                        label={view}
+                        label={calendarView === 'dayGridMonth' ? 'Monthly' : 'Weekly'}
                         items={['Monthly', 'Weekly']}
-                        currentValue={view}
+                        currentValue={calendarView}
                         onChangeValue={(value) => {
-                            handleChangeView(value);
-                            setView(value);
+                            setCalendarView(value === 'Monthly' ? 'dayGridMonth' : 'dayGridWeek');
+                            calendarRef.current?.getApi()?.changeView(value === 'Monthly' ? 'dayGridMonth' : 'dayGridWeek');
                         }}
-                        width="w-48"
+                        width="w-[150px]"
+                        className="flex h-11 items-center bg-[#F3F4F6]"
                     />
-                    <div className="text-4xl">{formatToKoreanMonth(currentDate)}</div>
-                    <div className="flex items-center gap-6">
-                        <ChevronLeftIcon className="size-5 cursor-pointer" onClick={handlePrev} />
-                        <div className="cursor-pointer" onClick={handleToday}>
-                            오늘
+                </div>
+                <Button width="w-[120px]" fontWeight="bold" onClick={handleToday} className="flex h-11 items-center bg-[#F3F4F6]">
+                    Today
+                </Button>
+                <Button width="w-[44px]" fontWeight="bold" onClick={handlePrev} className="flex h-11 items-center justify-center bg-[#F3F4F6] px-0">
+                    &lt;
+                </Button>
+                <Button width="w-[44px]" fontWeight="bold" onClick={handleNext} className="flex h-11 items-center justify-center bg-[#F3F4F6] px-0">
+                    &gt;
+                </Button>
+                <span className="ml-3 text-[20px] font-semibold text-[#696a6b]">{format(currentDate, 'yyyy.MM')}</span>
+            </section>
+
+            <section className="mt-10 flex justify-start gap-3 self-stretch">
+                <aside className="flex w-[200px] flex-col gap-3">
+                    <CheckBox isSelected={isAllSelected} onChange={() => setIsAllSelected(!isAllSelected)} id="all" content="View all" className="border-y py-5 *:font-semibold" />
+                    {mockData.map((item) => (
+                        <div key={item.value} className="flex items-center gap-3">
+                            <div className="size-5 rounded-full" style={{ backgroundColor: item.color }} />
+                            <p className="text-sm">{item.value}</p>
                         </div>
-                        <ChevronRightIcon className="size-5 cursor-pointer" onClick={handleNext} />
-                    </div>
-                </header>
-                <FullCalendar
-                    plugins={[dayGridPlugin]}
-                    ref={calendarRef}
-                    timeZone="local"
-                    locale="ko"
-                    initialView="dayGridMonth"
-                    headerToolbar={false}
-                    eventDisplay="block"
-                    displayEventTime={true}
-                    eventTimeFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
-                    events={events}
-                    eventClick={({ event }) => {
-                        const no = (event.extendedProps as any).no ?? event.id;
-                        const base = path.replace(/\/$/, '');
-                        router.push(`${base}/${no}`);
-                    }}
-                    dayCellContent={({ date }) => date.getDate()}
-                    height="auto"
-                />
-            </div>
-        </section>
+                    ))}
+                </aside>
+                <section className="iso-calendar flex-1">
+                    <FullCalendar
+                        ref={calendarRef}
+                        plugins={[dayGridPlugin]}
+                        initialView={calendarView}
+                        headerToolbar={false}
+                        eventDisplay="block"
+                        height="auto"
+                        events={fixedEvents}
+                        dayMaxEventRows={3}
+                        eventClick={(info) => {
+                            console.log(info);
+                        }}
+                    />
+                </section>
+            </section>
+            <section className="mt-[34px] flex justify-end self-stretch">
+                <LinkButton width="w-[120px]" fontWeight="bold" variant="navy" leftIcon={<PlusIcon className="size-5" />} href={`${ISO.INTERNATIONAL_CONFERENCE_CREATE}`}>
+                    일정 등록
+                </LinkButton>
+            </section>
+        </>
     );
 };
 
 export default CalendarSection;
-
-
-
