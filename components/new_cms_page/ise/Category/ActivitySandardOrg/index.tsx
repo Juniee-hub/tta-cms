@@ -10,6 +10,7 @@ import { ISE } from '@/constants/routes';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import CreateModalContent from './CreateModalContent';
 import EditModalContent from './EditModalContent';
+import { StandardOrg } from '../api/codeManagement';
 
 export interface SearchType {
     searchValue: string;
@@ -25,9 +26,13 @@ const ActivitySandardOrg = () => {
     });
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
+    const [selectedOrg, setSelectedOrg] = useState<StandardOrg | null>(null);
+    const [sortedOrgs, setSortedOrgs] = useState<StandardOrg[]>([]);
+    const [originalOrgs, setOriginalOrgs] = useState<StandardOrg[]>([]);
 
     const searchParams = useSearchParams();
-    const currentPage = Number(searchParams?.get('page')) || 1;
+    const currentPage = Number(searchParams?.get('page')) || 0; // 0-based
+    const pageSize = 20;
     const router = useRouter();
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
@@ -45,12 +50,16 @@ const ActivitySandardOrg = () => {
         setModalState({ ...modalState, create: true });
     };
 
-    const onClickEdit = () => {
+    const onClickEdit = (org: StandardOrg) => {
+        setSelectedOrg(org);
         setModalState({ ...modalState, edit: true });
     };
 
     const onClose = ({ modal }: { modal: 'create' | 'edit' }) => {
         setModalState({ ...modalState, [modal]: false });
+        if (modal === 'edit') {
+            setSelectedOrg(null);
+        }
     };
 
     const onStartDateChange = (value: Date) => {
@@ -66,17 +75,38 @@ const ActivitySandardOrg = () => {
         // console.log(searchState);
     };
 
+    const handleOrderChange = (newSortedOrgs: StandardOrg[], originalData: StandardOrg[]) => {
+        setSortedOrgs(newSortedOrgs);
+        setOriginalOrgs(originalData);
+    };
+
+    const handleResetOrder = () => {
+        setSortedOrgs(originalOrgs);
+    };
+
     return (
         <>
             <Title>활동표준화기구</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} onStartDateChange={onStartDateChange} onEndDateChange={onEndDateChange} />
-            <TableSection totalCount={10} onClickEdit={onClickEdit} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} onClickCreate={onClickCreate} />
+            <TableSection 
+                page={currentPage} 
+                size={pageSize} 
+                onClickEdit={onClickEdit} 
+                onOrderChange={handleOrderChange}
+                externalSortedOrgs={sortedOrgs}
+            />
+            <BottomSection 
+                currentPage={currentPage} 
+                onPageChange={onPageChange} 
+                onClickCreate={onClickCreate}
+                sortedOrgs={sortedOrgs}
+                onResetOrder={handleResetOrder}
+            />
             <ModalLayout title="신규 등록" isOpen={modalState.create} onClose={() => onClose({ modal: 'create' })}>
                 <CreateModalContent onClose={() => onClose({ modal: 'create' })} />
             </ModalLayout>
-            <ModalLayout title="활동표준화기구" isOpen={modalState.edit} onClose={() => onClose({ modal: 'edit' })}>
-                <EditModalContent onClose={() => onClose({ modal: 'edit' })} />
+            <ModalLayout title="활동표준화기구 수정" isOpen={modalState.edit} onClose={() => onClose({ modal: 'edit' })}>
+                {selectedOrg && <EditModalContent org={selectedOrg} onClose={() => onClose({ modal: 'edit' })} />}
             </ModalLayout>
         </>
     );

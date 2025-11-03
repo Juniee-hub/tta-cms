@@ -3,5 +3,6 @@
  */
 
 export * from './useExpertActivitiesQueries';
+export * from './useAdditionalActivitiesQueries';
 
 

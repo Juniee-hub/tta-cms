@@ -3,41 +3,65 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
-
-const baseMockData = {
-    id: '00',
-    surveyName: '수요조사명',
-    tripPeriod: 'YYYY-MM-DD ~\nYYYY-MM-DD',
-    meetingPeriod: 'YYYY-MM-DD ~\nYYYY-MM-DD',
-    meetingName: '회의명',
-    meetingPlace: '지역/국가/도시',
-    expert: '전문가명',
-    state: '승인',
-    createdAt: 'YYYY-MM-DD',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `00${i}`,
-}));
+import type { ActResultReport } from '../api/additionalActivities';
+import { useDownExcelActResultReportList } from '../hooks/useAdditionalActivitiesQueries';
 
 interface Props {
+    data: ActResultReport[];
     totalCount: number;
+    isLoading: boolean;
 }
 
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[60px]' },
-    { key: 'surveyName', label: '수요조사명', width: 'flex-[1_0_0]' },
-    { key: 'tripPeriod', label: '출장 기간', width: 'flex-[1_0_0]' },
-    { key: 'meetingPeriod', label: '회의 기간', width: 'flex-[1_0_0]' },
-    { key: 'meetingName', label: '회의명', width: 'flex-[1_0_0]' },
+    { key: 'id', label: 'No', width: 'w-[80px]' },
+    { key: 'expert', label: '전문가', width: 'w-[120px]' },
+    { key: 'meetingName', label: '회의명', width: 'flex-[1.5_0_0]' },
     { key: 'meetingPlace', label: '회의장소', width: 'flex-[1_0_0]' },
-    { key: 'expert', label: '전문가', width: 'flex-[1_0_0]' },
-    { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
-    { key: 'createdAt', label: '등록일', width: 'flex-[1_0_0]' },
+    { key: 'surveyName', label: '수요조사명', width: 'flex-[1.2_0_0]' },
+    { key: 'createdAt', label: '등록일', width: 'w-[140px]' },
 ];
 
-const TableSection = ({ totalCount }: Props) => {
+// 날짜 포맷팅 (ISO 8601 -> YYYY-MM-DD)
+const formatDate = (dateString: string | null) => {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+const TableSection = ({ data, totalCount, isLoading }: Props) => {
+    const excelDownloadMutation = useDownExcelActResultReportList();
+
+    // 엑셀 다운로드
+    const handleExcelDownload = async () => {
+        try {
+            const blob = await excelDownloadMutation.mutateAsync();
+            
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `활동결과보고_${new Date().toISOString().split('T')[0]}.xlsx`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('엑셀 다운로드 실패:', error);
+        }
+    };
+
+    // 테이블 표시용 데이터 변환
+    const tableData = data.map((item) => ({
+        id: item.stndMetgEntReltRptSeq.toString(),
+        expert: item.nm || '-',
+        meetingName: item.metgNm || '-',
+        meetingPlace: item.metgPlac || '-',
+        surveyName: item.dmdReshNm || '-',
+        createdAt: formatDate(item.regDd),
+    }));
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -45,7 +69,7 @@ const TableSection = ({ totalCount }: Props) => {
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold">
+                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold" onClick={handleExcelDownload}>
                         엑셀 저장
                     </Button>
                 </div>
@@ -61,9 +85,28 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} redirectUrl={`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_REPORT}/${data.id}`} />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
+                                로딩 중...
+                            </td>
+                        </tr>
+                    ) : tableData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        tableData.map((rowData) => (
+                            <TableRowCell 
+                                key={rowData.id} 
+                                data={rowData} 
+                                columns={columns} 
+                                redirectUrl={`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_REPORT}/${rowData.id}`} 
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

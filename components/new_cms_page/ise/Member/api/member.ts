@@ -16,8 +16,10 @@ import axios from '@/lib/axios';
  * 관리자 목록 조회 파라미터
  */
 export interface GetAdminListParams {
-    searchKeyword?: string;
     searchValue?: string;
+    searchCode?: string;
+    sortColumn?: string;
+    sortOrder?: string;
     page?: number;
     size?: number;
 }
@@ -26,15 +28,17 @@ export interface GetAdminListParams {
  * 관리자 정보
  */
 export interface AdminInfo {
-    adminId: string;
-    adminName: string;
-    adminEmail: string;
-    adminPhone?: string;
-    adminDept?: string;
-    adminPosition?: string;
-    useYn: 'Y' | 'N';
-    regDate: string;
-    modDate?: string;
+    rowNum: string;              // 행 번호
+    loginId: string;             // 로그인 ID
+    name: string;                // 이름
+    telephoneHead: string;       // 전화번호 앞자리
+    telephoneMid: string;        // 전화번호 중간자리
+    telephoneTail: string;       // 전화번호 뒷자리
+    department: string;          // 부서
+    authId: number;              // 권한 ID
+    createdDate: string;         // 등록일시
+    authName: string;            // 권한명(역할)
+    [key: string]: any;
 }
 
 /**
@@ -43,10 +47,23 @@ export interface AdminInfo {
 export interface GetAdminListResponse {
     status: number;
     result: {
-        admins: AdminInfo[];
-        totalCount: number;
-        totalPages: number;
-        currentPage: number;
+        adminList: {
+            content: AdminInfo[];
+            pageable: Pageable;
+            totalElements: number;
+            totalPages: number;
+            last: boolean;
+            sort: {
+                sorted: boolean;
+                unsorted: boolean;
+                empty: boolean;
+            };
+            first: boolean;
+            numberOfElements: number;
+            size: number;
+            number: number;
+            empty: boolean;
+        };
     };
 }
 
@@ -54,9 +71,10 @@ export interface GetAdminListResponse {
  * 전문가 목록 조회 파라미터
  */
 export interface GetCMSExpertListParams {
-    searchKeyword?: string;
     searchValue?: string;
-    expertStatus?: string;
+    searchCode?: string;
+    sortColumn?: string;
+    sortOrder?: string;
     page?: number;
     size?: number;
 }
@@ -65,16 +83,33 @@ export interface GetCMSExpertListParams {
  * 전문가 정보
  */
 export interface CMSExpertInfo {
-    expertId: string;
-    expertName: string;
-    expertEmail: string;
-    expertPhone?: string;
-    expertOrg?: string;
-    expertPosition?: string;
-    expertField?: string;
-    expertStatus?: string;
-    regDate: string;
-    modDate?: string;
+    expSeq: number;           // 전문가 시퀀스 (ID)
+    nm: string;               // 이름
+    pstn: string;             // 직급/직위
+    unit: string;             // 소속
+    unitOrgCd: string;        // 소속기관 구분
+    detActArea: string;       // 세부활동분야
+    eml: string;              // 이메일
+    stu: string;              // 상태 (01, 02, 03 등)
+    regDd: string;            // 등록일
+    apprDd: string | null;    // 승인일
+    regNm: string;            // 전문가 구분 (전문가, 명장, 준명장)
+}
+
+/**
+ * 페이징 정보
+ */
+export interface Pageable {
+    sort: {
+        sorted: boolean;
+        unsorted: boolean;
+        empty: boolean;
+    };
+    pageNumber: number;
+    pageSize: number;
+    offset: number;
+    paged: boolean;
+    unpaged: boolean;
 }
 
 /**
@@ -83,10 +118,23 @@ export interface CMSExpertInfo {
 export interface GetCMSExpertListResponse {
     status: number;
     result: {
-        experts: CMSExpertInfo[];
-        totalCount: number;
-        totalPages: number;
-        currentPage: number;
+        cmsExpertList: {
+            content: CMSExpertInfo[];
+            pageable: Pageable;
+            totalElements: number;
+            totalPages: number;
+            last: boolean;
+            sort: {
+                sorted: boolean;
+                unsorted: boolean;
+                empty: boolean;
+            };
+            first: boolean;
+            numberOfElements: number;
+            size: number;
+            number: number;
+            empty: boolean;
+        };
     };
 }
 
@@ -94,38 +142,73 @@ export interface GetCMSExpertListResponse {
  * 전문가 상세 조회 파라미터
  */
 export interface GetCMSExpertDetailParams {
-    expertId: string;
+    expSeq: number;
+}
+
+/**
+ * 이력 정보
+ */
+export interface ResumeInfo {
+    seq: number;              // 시퀀스
+    year: string;             // 연도
+    scho: string;             // 학교/기관
+    degr: string;             // 학위/직급
+    majrBusi: string;         // 전공/업무
+    expSeq: number;           // 전문가 시퀀스
 }
 
 /**
  * 전문가 상세 정보
  */
 export interface CMSExpertDetail {
-    expertId: string;
-    expertName: string;
-    expertEmail: string;
-    expertPhone?: string;
-    expertMobile?: string;
-    expertOrg?: string;
-    expertDept?: string;
-    expertPosition?: string;
-    expertField?: string;
-    expertStatus?: string;
-    expertAddr?: string;
-    expertAddrDetail?: string;
-    expertZipCode?: string;
-    regDate: string;
-    modDate?: string;
+    expSeq: number;                    // 전문가 시퀀스
+    frmSeq: number;                    // 서식 시퀀스
+    nm: string;                        // 성명
+    pstn: string;                      // 직위
+    rank: string;                      // 직급
+    eml: string;                       // 이메일
+    telNum: string;                    // 전화번호
+    cellNum: string;                   // 핸드폰번호
+    unit: string;                      // 소속
+    unitOrgCd: string;                 // 소속기관 구분
+    actStndOrg: string;                // 활동표준화기구
+    detActArea: string;                // 세부활동분야
+    reqDd: string;                     // 신청일자
+    reqNmSign: string;                 // 신청성명_사인
+    extrDate1: string | null;          // 추가날짜1
+    extrDate2: string | null;          // 추가날짜2
+    extrDate3: string | null;          // 추가날짜3
+    extrText1: string;                 // 추가텍스트1
+    extrText2: string;                 // 추가텍스트2
+    extrText3: string;                 // 추가텍스트3
+    extrText4: string;                 // 추가텍스트4
+    extrText5: string;                 // 추가텍스트5
+    extrTextarea1: string;             // 추가텍스트영역1
+    extrTextarea2: string;             // 추가텍스트영역2
+    extrTextarea3: string;             // 추가텍스트영역3
+    regDd: string;                     // 등록일
+    regNm: string;                     // 등록이름
+    uptDd: string;                     // 수정일
+    uptNm: string;                     // 수정이름
+    apprDd: string | null;             // 승인일
+    userId: string;                    // 유저 ID
+    stu: string;                       // 상태
+    delYn: string;                     // 삭제유무
+    fileId: number;                    // 파일 ID
+    resumeList: ResumeInfo[];          // 이력 목록
 }
 
 /**
  * 전문가 상세 조회 응답
  */
 export interface GetCMSExpertDetailResponse {
-    status: number;
-    result: {
-        expert: CMSExpertDetail;
-    };
+    status?: number;
+    result?: CMSExpertDetail;
+    // 또는 직접 CMSExpertDetail 반환할 수도 있음
+    expSeq?: number;
+    frmSeq?: number;
+    nm?: string;
+    [key: string]: any;
 }
 
 /**
@@ -196,9 +279,10 @@ export interface UpdateCMSExpertListResponse {
  * 전문가 목록 엑셀 다운로드 파라미터
  */
 export interface DownExcelCMSExpertListParams {
-    searchKeyword?: string;
     searchValue?: string;
-    expertStatus?: string;
+    searchCode?: string;
+    sortColumn?: string;
+    sortOrder?: string;
 }
 
 // ============================================================================
@@ -209,13 +293,13 @@ export interface DownExcelCMSExpertListParams {
  * ISE CMS 회원관리 API Hook
  */
 export const useIseMemberApi = () => {
-    const BASE_URL = '/api/v1/ISE/cms/memberManage';
+    const BASE_URL = `${process.env.NEXT_PUBLIC_ISE_API_URL || ''}/api/v1/ISE/cms/memberManage`;
 
     /**
      * 관리자 목록 조회
      * GET /api/v1/ISE/cms/memberManage/GetAdminList
      */
-    const getAdminList = async (params?: GetAdminListParams): Promise<GetAdminListResponse['result']> => {
+    const getAdminList = async (params?: GetAdminListParams) => {
         const endpoint = `${BASE_URL}/GetAdminList`;
 
         console.log('👨‍💼 [getAdminList] 요청 시작:', {
@@ -229,14 +313,32 @@ export const useIseMemberApi = () => {
 
         console.log('✅ [getAdminList] 응답 받음:', response.data);
 
-        return response.data.result;
+        // Swagger 응답 구조에 맞게 변환 (adminList 또는 cmsAdminList일 수 있음)
+        const adminList = response.data.result.adminList || (response.data.result as any).cmsAdminList;
+        
+        if (adminList) {
+            return {
+                admins: adminList.content,
+                totalCount: adminList.totalElements,
+                totalPages: adminList.totalPages,
+                currentPage: adminList.number,
+            };
+        }
+        
+        // 기본값 반환
+        return {
+            admins: [],
+            totalCount: 0,
+            totalPages: 0,
+            currentPage: 0,
+        };
     };
 
     /**
      * 전문가 목록 조회
      * GET /api/v1/ISE/cms/memberManage/GetCMSExpertList
      */
-    const getCMSExpertList = async (params?: GetCMSExpertListParams): Promise<GetCMSExpertListResponse['result']> => {
+    const getCMSExpertList = async (params?: GetCMSExpertListParams) => {
         const endpoint = `${BASE_URL}/GetCMSExpertList`;
 
         console.log('👥 [getCMSExpertList] 요청 시작:', {
@@ -250,7 +352,14 @@ export const useIseMemberApi = () => {
 
         console.log('✅ [getCMSExpertList] 응답 받음:', response.data);
 
-        return response.data.result;
+        // Swagger 응답 구조에 맞게 변환
+        const cmsExpertList = response.data.result.cmsExpertList;
+        return {
+            experts: cmsExpertList.content,
+            totalCount: cmsExpertList.totalElements,
+            totalPages: cmsExpertList.totalPages,
+            currentPage: cmsExpertList.number,
+        };
     };
 
     /**
@@ -262,16 +371,43 @@ export const useIseMemberApi = () => {
 
         console.log('🔍 [getCMSExpertDetail] 요청 시작:', {
             endpoint,
-            params,
+            expSeq: params.expSeq,
+            expSeqType: typeof params.expSeq,
         });
 
         const response = await axios.get<GetCMSExpertDetailResponse>(endpoint, {
-            params,
+            params: {
+                expSeq: params.expSeq
+            },
+            paramsSerializer: {
+                serialize: (params) => {
+                    // 파라미터를 직접 제어하여 숫자 타입 유지 시도
+                    const parts: string[] = [];
+                    Object.entries(params).forEach(([key, value]) => {
+                        if (value !== null && value !== undefined) {
+                            parts.push(`${key}=${value}`);
+                        }
+                    });
+                    const queryString = parts.join('&');
+                    console.log('🔧 [paramsSerializer] 생성된 쿼리 스트링:', queryString);
+                    return queryString;
+                }
+            }
         });
 
         console.log('✅ [getCMSExpertDetail] 응답 받음:', response.data);
 
-        return response.data.result.expert;
+        // API가 직접 데이터를 반환하는 경우와 result로 감싸진 경우 모두 처리
+        if (response.data.result) {
+            return response.data.result;
+        }
+        
+        // 직접 반환하는 경우 (expSeq가 있으면 직접 반환된 것)
+        if (response.data.expSeq !== undefined) {
+            return response.data as CMSExpertDetail;
+        }
+
+        throw new Error('Invalid response structure');
     };
 
     /**
@@ -329,9 +465,15 @@ export const useIseMemberApi = () => {
         const response = await axios.get(endpoint, {
             params,
             responseType: 'blob',
+            headers: {
+                'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            },
         });
 
-        console.log('✅ [downExcelCMSExpertList] 응답 받음');
+        console.log('✅ [downExcelCMSExpertList] 응답 받음:', {
+            contentType: response.headers['content-type'],
+            size: response.data.size,
+        });
 
         return response.data;
     };

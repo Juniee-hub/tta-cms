@@ -404,12 +404,12 @@ export const menuData = [
         ],
     },
     {
-        label: '국제표준전문가',
+        label: 'ISE 국제표준전문가',
         submenu: [
             {
                 label: '회원관리',
                 subSubmenu: [
-                    { label: '전문가 관리', href: ISE.MEMBER.EXPERT },
+                    { label: '전문가 관리', href: '/apps/member/expert' },
                     { label: '관리자 관리', href: ISE.MEMBER.ADMIN },
                 ],
             },

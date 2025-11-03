@@ -7,7 +7,11 @@ import { useRouter } from 'next/navigation';
 import { ISE } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 
-const BottomSection = () => {
+interface Props {
+    expertId?: string;
+}
+
+const BottomSection = ({ expertId }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const router = useRouter();
 

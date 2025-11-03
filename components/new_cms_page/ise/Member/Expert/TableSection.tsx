@@ -5,41 +5,25 @@ import TableRowCellDetail from '@/components/new_cms/common/table/TableRowCellDe
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
-import { TapType } from '.';
+import { TapType, SearchType } from '.';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { MEMBER } from '@/lib/data/ise/dropdown';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import HistoryManagementModalContent from './historyManagementModalContent';
 import { ISE } from '@/constants/routes';
-
-const baseMockData = {
-    id: '00',
-    name: '이름',
-    position: '직급',
-    affiliation: '소속',
-    affiliationType: '소속기관명',
-    activityField: '세부활동분야명',
-    email: '이메일',
-    state: 'txt',
-    type: '전문가',
-    createdAt: 'YYYY-MM-DD',
-    historyManagement: '이력',
-};
-
-const TYPE_MOCK_DATA = ['전문가', '준명장', '-', '-', '-', '-', '-', '준명장', '준명장', '준명장'];
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    type: TYPE_MOCK_DATA[i],
-    id: `00${i}`,
-}));
+import type { CMSExpertInfo } from '../api/member';
+import { useUpdateCMSExpertList, useDownExcelCMSExpertList } from '../hooks/useMemberQueries';
+import { message } from 'antd';
 
 interface Props {
+    experts: CMSExpertInfo[];
+    isLoading: boolean;
     totalCount: number;
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
     currentTap: TapType;
+    searchState: SearchType;
 }
 
 const columns = [
@@ -57,11 +41,16 @@ const columns = [
     { key: 'historyManagement', label: '이력관리', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows, currentTap }: Props) => {
+const TableSection = ({ experts, isLoading, totalCount, selectedRows, handleRowSelect, setSelectedRows, currentTap, searchState }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isHistoryManagementModalOpen, setIsHistoryManagementModalOpen] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+    const [selectedExpertId, setSelectedExpertId] = useState<number | null>(null);
+    const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
+    const updateCMSExpertListMutation = useUpdateCMSExpertList();
+    const excelDownloadMutation = useDownExcelCMSExpertList();
+
+    const allRowIds = experts.map((expert) => expert.expSeq.toString());
 
     const handleSelectAll = () => {
         const allRowIdsString = allRowIds.map((id) => id.toString());
@@ -77,20 +66,133 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
         return;
     };
 
-    const [filteredData, setFilteredData] = useState(mockData);
+    // 탭 필터링 (regNm 필드 사용)
+    const filteredExperts = currentTap === '전체' 
+        ? experts 
+        : experts.filter((expert) => expert.regNm === currentTap);
 
     useEffect(() => {
-        setFilteredData(currentTap === '전체' ? mockData : mockData.filter((data) => data.type === currentTap));
-    }, [currentTap]);
+        if (selectedRows.length === 0) {
+            setIsAllSelected(false);
+        } else if (selectedRows.length === filteredExperts.length) {
+            setIsAllSelected(true);
+        } else {
+            setIsAllSelected(false);
+        }
+    }, [selectedRows, filteredExperts.length]);
+
+    // 드롭다운 변경 핸들러 (권한 변경)
+    const handleTypeChange = async (expSeq: number, newType: string, currentType: string) => {
+        const confirmed = window.confirm(`'${newType}'로 권한을 변경하시겠습니까?`);
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            await updateCMSExpertListMutation.mutateAsync({
+                expertId: expSeq.toString(),
+                expertStatus: newType,
+            });
+            messageApi.success('권한이 변경되었습니다.');
+        } catch (error) {
+            messageApi.error('권한 변경에 실패했습니다.');
+            console.error(error);
+        }
+    };
+
+    // 엑셀 다운로드
+    const handleExcelDownload = async () => {
+        try {
+            messageApi.loading({ content: '엑셀 다운로드 중...', key: 'excel', duration: 0 });
+            
+            // 엑셀 다운로드 파라미터 (검색 조건 포함)
+            const params: any = {
+                searchValue: searchState.searchValue?.trim() || '',  // 빈 문자열이라도 전송
+                searchCode: '01',  // 기본 검색 코드 (이름 검색)
+                sortColumn: 'NM',
+                sortOrder: 'DESC',
+            };
+
+            console.log('📥 엑셀 다운로드 요청 파라미터:', params);
+            console.log('📥 전체 URL:', `${process.env.NEXT_PUBLIC_ISE_API_URL}/api/v1/ISE/cms/memberManage/DownExcelCMSExpertList`);
+
+            await excelDownloadMutation.mutateAsync(params);
+            messageApi.success({ content: '다운로드가 완료되었습니다.', key: 'excel', duration: 2 });
+        } catch (error: any) {
+            console.error('❌ 엑셀 다운로드 에러:', error);
+            
+            // 에러 상세 정보 확인
+            if (error.response) {
+                console.error('에러 응답 상태:', error.response.status);
+                console.error('에러 응답 헤더:', error.response.headers);
+                
+                // Blob 에러 응답 읽기
+                if (error.response.data instanceof Blob) {
+                    try {
+                        const text = await error.response.data.text();
+                        console.error('에러 응답 내용:', text);
+                        
+                        // JSON 파싱 시도
+                        try {
+                            const jsonError = JSON.parse(text);
+                            console.error('에러 JSON:', jsonError);
+                            messageApi.error({ 
+                                content: jsonError.message || '서버 오류가 발생했습니다.', 
+                                key: 'excel', 
+                                duration: 3 
+                            });
+                        } catch {
+                            messageApi.error({ 
+                                content: text || '서버 오류가 발생했습니다.', 
+                                key: 'excel', 
+                                duration: 3 
+                            });
+                        }
+                    } catch (blobError) {
+                        console.error('Blob 읽기 실패:', blobError);
+                        messageApi.error({ 
+                            content: '서버 오류가 발생했습니다.', 
+                            key: 'excel', 
+                            duration: 3 
+                        });
+                    }
+                } else {
+                    console.error('에러 응답 데이터:', error.response.data);
+                    messageApi.error({ 
+                        content: error.response.data?.message || `다운로드 실패: ${error.response.status}`, 
+                        key: 'excel', 
+                        duration: 3 
+                    });
+                }
+            } else {
+                messageApi.error({ 
+                    content: '다운로드 중 오류가 발생했습니다.', 
+                    key: 'excel', 
+                    duration: 2 
+                });
+            }
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+                <div className="flex items-center justify-center py-10">
+                    <p>로딩 중...</p>
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+            {contextHolder}
             <div className="flex items-end justify-between self-stretch text-[15px]">
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold">
+                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold" onClick={handleExcelDownload}>
                         엑셀 저장
                     </Button>
                 </div>
@@ -115,57 +217,164 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {filteredData.map((data, index) => {
+                    {filteredExperts.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="py-10 text-center">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        filteredExperts.map((expert, index) => {
+                            const expertId = expert.expSeq.toString();
+                            const expertType = expert.regNm; // 전문가, 명장, 준명장
+                            const hasType = expertType && expertType !== '-';
+                            
+                            // 상태 매핑 (stu 필드: 01, 02, 03)
+                            const getStatusText = (stu: string) => {
+                                const statusMap: Record<string, string> = {
+                                    '01': '신청',
+                                    '02': '승인',
+                                    '03': '미승인',
+                                };
+                                return statusMap[stu] || stu;
+                            };
+
                         return (
-                            <tr key={data.id} className="text-center">
+                                <tr key={expert.expSeq} className="text-center">
                                 {columns.map((column) => {
                                     if (column.key === 'checkbox') {
                                         return (
                                             <TableRowCellDetail key={column.key} width={column.width}>
-                                                <CheckBox isSelected={selectedRows.includes(data.id.toString())} id={data.id} onChange={() => handleRowSelect(data.id.toString())} className="w-full" />
+                                                    <CheckBox
+                                                        isSelected={selectedRows.includes(expertId)}
+                                                        id={expertId}
+                                                        onChange={() => handleRowSelect(expertId)}
+                                                        className="w-full"
+                                                    />
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'id') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {index + 1}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'name') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {expert.nm || '-'}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'position') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {expert.pstn || '-'}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'affiliation') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {expert.unit || '-'}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'affiliationType') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {expert.unitOrgCd || '-'}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'activityField') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {expert.detActArea || '-'}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'email') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {expert.eml || '-'}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'state') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {getStatusText(expert.stu)}
                                             </TableRowCellDetail>
                                         );
                                     }
-                                    if (column.key === 'type' && data.type !== '-') {
+                                        if (column.key === 'type' && hasType) {
                                         return (
                                             <TableRowCellDetail key={column.key} width={column.width}>
                                                 <Dropdown
-                                                    label={data.type}
+                                                        label={expertType}
                                                     items={MEMBER.MEMBER_TYPE.slice(1)}
-                                                    currentValue={data.type}
-                                                    onChangeValue={(value) => {
-                                                        const newData = [...filteredData];
-                                                        newData[index].type = value;
-                                                        setFilteredData(newData);
-                                                    }}
+                                                        currentValue={expertType}
+                                                        onChangeValue={(value) => handleTypeChange(expert.expSeq, value, expertType)}
                                                     className="h-10 w-full !px-3"
                                                 />
                                             </TableRowCellDetail>
                                         );
                                     }
+                                        if (column.key === 'type' && !hasType) {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width}>
+                                                    -
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        if (column.key === 'createdAt') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                    {expert.regDd ? new Date(expert.regDd).toLocaleDateString('ko-KR') : '-'}
+                                                </TableRowCellDetail>
+                                            );
+                                        }
                                     if (column.key === 'historyManagement') {
                                         return (
                                             <TableRowCellDetail key={column.key} width={column.width}>
-                                                <div className="cursor-pointer text-[#0B50D0] underline underline-offset-2" onClick={() => setIsHistoryManagementModalOpen(true)}>
+                                                    <div
+                                                        className="cursor-pointer text-[#0B50D0] underline underline-offset-2"
+                                                        onClick={() => {
+                                                            setSelectedExpertId(expert.expSeq);
+                                                            setIsHistoryManagementModalOpen(true);
+                                                        }}
+                                                    >
                                                     이력
                                                 </div>
                                             </TableRowCellDetail>
                                         );
                                     }
                                     return (
-                                        <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${data.id}`)}>
-                                            {data[column.key]}
+                                            <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
+                                                -
                                         </TableRowCellDetail>
                                     );
                                 })}
                             </tr>
                         );
-                    })}
+                        })
+                    )}
                 </tbody>
-                <ModalLayout title="이력관리" isOpen={isHistoryManagementModalOpen} onClose={() => setIsHistoryManagementModalOpen(false)} width="w-[750px]">
-                    <HistoryManagementModalContent />
-                </ModalLayout>
             </table>
+            <ModalLayout 
+                title="이력관리" 
+                isOpen={isHistoryManagementModalOpen} 
+                onClose={() => {
+                    setIsHistoryManagementModalOpen(false);
+                    setSelectedExpertId(null);
+                }} 
+                width="w-[750px]"
+            >
+                <HistoryManagementModalContent expertId={selectedExpertId} />
+            </ModalLayout>
         </section>
     );
 };

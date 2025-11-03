@@ -9,9 +9,11 @@ interface Props {
     selectedRows: string[];
     setSelectedRows: (rows: string[]) => void;
     setIsModalOpen: (open: boolean) => void;
+    onApprove: () => void;
+    onUnApprove: () => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, setIsModalOpen }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, setIsModalOpen, onApprove, onUnApprove }: Props) => {
     const onConfirm = (message: string, callback: () => void) => {
         const confirmed = window.confirm(message);
         if (confirmed) {
@@ -20,30 +22,35 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
 
         return;
     };
+
     const actions = {
         onUnApprove: () => {
             if (selectedRows.length === 0) {
+                alert('선택된 항목이 없습니다.');
                 return;
             }
-            onConfirm('미승인 하시겠습니까?', () => {
-                setSelectedRows([]);
-            });
+            onConfirm('미승인 하시겠습니까?', onUnApprove);
         },
         onReject: () => {
-            if (selectedRows.length !== 1) {
+            if (selectedRows.length === 0) {
+                alert('선택된 항목이 없습니다.');
+                return;
+            }
+            if (selectedRows.length > 1) {
+                alert('반려는 한 번에 하나의 항목만 선택할 수 있습니다.');
                 return;
             }
             setIsModalOpen(true);
         },
         onApprove: () => {
             if (selectedRows.length === 0) {
+                alert('선택된 항목이 없습니다.');
                 return;
             }
-            onConfirm('승인 하시겠습니까?', () => {
-                setSelectedRows([]);
-            });
+            onConfirm('승인 하시겠습니까?', onApprove);
         },
     };
+
     return (
         <section className="mt-[34px] flex justify-between">
             <div className="flex gap-3">

@@ -1,70 +1,120 @@
+'use client';
+
 import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
-import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Button from '@/components/ui/new-cms/Button';
-import { CATEGORY } from '@/lib/data/ise/dropdown';
+import { useInsertCode, useGetCodeGroupList } from '../hooks';
 
 interface Props {
     onClose: () => void;
 }
 
 const CreateModalContent = ({ onClose }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState({
-        codeGroup: '선택',
-        codeOldName: '선택',
-    });
+    const insertMutation = useInsertCode();
+    const { data: codeGroupData } = useGetCodeGroupList({ page: 0, size: 100 }); // 코드그룹 목록
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const [cdNm, setCdNm] = useState('');
+    const [cd, setCd] = useState('');
+    const [codeGrpSeq, setCodeGrpSeq] = useState('');
+
+    const codeGroups = codeGroupData?.content ?? [];
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
-        onClose();
-    };
 
-    const onCreate = (e: React.MouseEvent) => {
-        const confirm = window.confirm('등록하시겠습니까?');
-        if (confirm) {
+        if (!codeGrpSeq) {
+            alert('코드그룹을 선택해주세요.');
             return;
         }
 
-        e.preventDefault();
-        return;
+        if (!cd.trim()) {
+            alert('코드를 입력해주세요.');
+            return;
+        }
+
+        // 코드는 숫자 문자열이어야 함
+        if (!/^\d+$/.test(cd.trim())) {
+            alert('코드는 숫자만 입력 가능합니다.');
+            return;
+        }
+
+        if (!cdNm.trim()) {
+            alert('코드명을 입력해주세요.');
+            return;
+        }
+
+        if (!confirm('등록하시겠습니까?')) {
+            return;
+        }
+
+        try {
+            const result = await insertMutation.mutateAsync({
+                cdNm: cdNm.trim(),
+                codeGrpSeq: codeGrpSeq,
+                cd: cd.trim(),
+            });
+
+            // resultMsg로 실제 성공/실패 확인
+            if (result.resultMsg && result.resultMsg.includes('성공')) {
+                alert('등록되었습니다.');
+                onClose();
+            } else {
+                alert(result.resultMsg || '등록에 실패했습니다.');
+            }
+        } catch (error) {
+            console.error('등록 실패:', error);
+            alert('등록에 실패했습니다.');
+        }
     };
 
     return (
         <form className="w-[750px]" onSubmit={handleSubmit}>
             <section className="flex flex-wrap border-t border-[#052561] text-[15px]">
                 <FormField label="코드그룹" isRequired>
-                    <Dropdown
-                        label={dropdownItems.codeGroup}
-                        items={CATEGORY.CODE_DETAIL.CODE_GROUP_LIST}
-                        currentValue={dropdownItems.codeGroup}
-                        onChangeValue={(value) => setDropdownItems({ ...dropdownItems, codeGroup: value })}
-                    />
+                    <select 
+                        className="h-[38px] w-full rounded border border-[#D1D5DB] px-3"
+                        value={codeGrpSeq}
+                        onChange={(e) => setCodeGrpSeq(e.target.value)}
+                    >
+                        <option value="">선택</option>
+                        {codeGroups.map((group) => (
+                            <option key={group.codeGrpSeq} value={group.codeGrpSeq}>
+                                {group.codeGrpNm}
+                            </option>
+                        ))}
+                    </select>
                 </FormField>
                 <FormField label="코드" isRequired>
-                    <Input name="code" placeholder="코드 입력란입니다." />
+                    <Input 
+                        name="cd" 
+                        placeholder="숫자만 입력 가능합니다. (예: 10)" 
+                        value={cd}
+                        onChange={(e) => setCd(e.target.value)}
+                    />
                 </FormField>
                 <FormField label="코드명" isRequired>
-                    <Input name="codeName" placeholder="코드명 입력란입니다." />
-                </FormField>
-                <FormField label="(구)코드명">
-                    <Dropdown
-                        label={dropdownItems.codeOldName}
-                        items={CATEGORY.CODE_DETAIL.CODE_OLD_NAME_LIST}
-                        currentValue={dropdownItems.codeOldName}
-                        onChangeValue={(value) => setDropdownItems({ ...dropdownItems, codeOldName: value })}
+                    <Input 
+                        name="cdNm" 
+                        placeholder="코드명 입력란입니다." 
+                        value={cdNm}
+                        onChange={(e) => setCdNm(e.target.value)}
                     />
                 </FormField>
             </section>
 
             <section className="mt-5 flex justify-center gap-3">
-                <Button width="w-[108px]" fontWeight="bold" onClick={onClose}>
+                <Button width="w-[108px]" fontWeight="bold" onClick={onClose} type="button">
                     닫기
                 </Button>
-                <Button width="w-[108px]" fontWeight="bold" variant="navy" type="submit" onClick={(e: React.MouseEvent) => onCreate(e)}>
-                    등록
+                <Button 
+                    width="w-[108px]" 
+                    fontWeight="bold" 
+                    variant="navy" 
+                    type="submit"
+                    disabled={insertMutation.isPending}
+                >
+                    {insertMutation.isPending ? '등록중...' : '등록'}
                 </Button>
             </section>
         </form>

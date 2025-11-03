@@ -64,20 +64,20 @@ export const useGetCMSExpertDetail = (params: GetCMSExpertDetailParams) => {
     return useQuery({
         queryKey: memberKeys.expertDetail(params),
         queryFn: () => getCMSExpertDetail(params),
-        enabled: !!params.expertId,
+        enabled: !!params.expSeq,
     });
 };
 
 /**
  * 전문가 이력 목록 조회 Query
  */
-export const useGetCMSExpertHistoryList = (params: GetCMSExpertHistoryListParams) => {
+export const useGetCMSExpertHistoryList = (params: GetCMSExpertHistoryListParams, enabled = true) => {
     const { getCMSExpertHistoryList } = useIseMemberApi();
 
     return useQuery({
         queryKey: memberKeys.expertHistories(params),
         queryFn: () => getCMSExpertHistoryList(params),
-        enabled: !!params.expertId,
+        enabled: enabled && !!params.expertId,
     });
 };
 
@@ -94,13 +94,19 @@ export const useUpdateCMSExpertList = () => {
 
     return useMutation({
         mutationFn: (params: UpdateCMSExpertListParams) => updateCMSExpertList(params),
-        onSuccess: (data, variables) => {
-            // 전문가 목록 쿼리 무효화
-            queryClient.invalidateQueries({ queryKey: memberKeys.experts() });
+        onSuccess: async (data, variables) => {
+            // 전문가 목록 쿼리 무효화 및 즉시 refetch
+            await queryClient.invalidateQueries({ queryKey: memberKeys.experts() });
+            await queryClient.refetchQueries({ queryKey: memberKeys.experts() });
+            
             // 해당 전문가 상세 쿼리 무효화
-            queryClient.invalidateQueries({
-                queryKey: memberKeys.expertDetail({ expertId: variables.expertId }),
-            });
+            // expertId를 expSeq number로 변환
+            const expSeq = parseInt(variables.expertId, 10);
+            if (!isNaN(expSeq)) {
+                queryClient.invalidateQueries({
+                    queryKey: memberKeys.expertDetail({ expSeq }),
+                });
+            }
             // 전문가 이력 쿼리 무효화
             queryClient.invalidateQueries({
                 queryKey: memberKeys.expertHistories({ expertId: variables.expertId }),
@@ -117,16 +123,45 @@ export const useDownExcelCMSExpertList = () => {
 
     return useMutation({
         mutationFn: (params?: DownExcelCMSExpertListParams) => downExcelCMSExpertList(params),
-        onSuccess: (data) => {
+        onSuccess: (blob) => {
+            console.log('📥 엑셀 다운로드 성공, Blob 크기:', blob.size, 'bytes');
+            
+            // Blob 타입 확인
+            if (blob.type && blob.type.includes('application/json')) {
+                console.error('❌ JSON 응답을 받았습니다. 엑셀 파일이 아닙니다.');
+                // JSON 에러 메시지 읽기
+                blob.text().then(text => {
+                    console.error('에러 내용:', text);
+                });
+                return;
+            }
+
             // Blob을 다운로드
-            const url = window.URL.createObjectURL(data);
+            const url = window.URL.createObjectURL(new Blob([blob], { 
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+            }));
             const link = document.createElement('a');
             link.href = url;
-            link.download = `전문가목록_${new Date().toISOString().split('T')[0]}.xlsx`;
+            
+            const today = new Date();
+            const dateStr = today.getFullYear() + 
+                String(today.getMonth() + 1).padStart(2, '0') + 
+                String(today.getDate()).padStart(2, '0');
+            link.download = `Expert_List_${dateStr}.xlsx`;
+            
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
+            
+            // 약간의 지연 후 URL 해제
+            setTimeout(() => {
+                window.URL.revokeObjectURL(url);
+            }, 100);
+            
+            console.log('✅ 엑셀 파일 다운로드 완료');
+        },
+        onError: (error) => {
+            console.error('❌ 엑셀 다운로드 실패:', error);
         },
     });
 };

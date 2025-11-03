@@ -1,7 +1,6 @@
 import ActivitySandardOrg from '@/components/new_cms_page/ise/Category/ActivitySandardOrg';
 
-const Page = () => {
+export default function Page() {
     return <ActivitySandardOrg />;
-};
+}
 
-export default Page;

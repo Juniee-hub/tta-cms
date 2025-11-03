@@ -71,15 +71,59 @@ export interface MentoringCondition {
 // Types & Interfaces - 결과 관리
 // ============================================================================
 
+/**
+ * 결과 관리 항목 (목록용)
+ */
 export interface ResultManagement {
-    resultId: string;
+    mtrgResultSeq: number;      // 멘토링 결과 시퀀스
+    nm: string;                 // 이름
+    mtrgActBdwn: string;        // 멘토링 활동 내역
     planId?: string;
-    resultTitle: string;
-    resultContent?: string;
+    resultTitle?: string;
     submitDate?: string;
     status?: string;
-    regDate: string;
+    regDd: string;              // 등록일 (ISO 8601)
     modDate?: string;
+}
+
+/**
+ * 결과 목록 조회 파라미터
+ */
+export interface GetResultListParams {
+    mtrgActBdwn?: string;               // 멘토링 활동 내역
+    nm?: string;                        // 이름 검색어
+    orderColumn?: 'NM' | 'MTRG_ACT_BDWN' | 'REG_DD'; // 정렬 기준 컬럼명
+    orderDirection?: 'ASC' | 'DESC';    // 정렬 방향
+    page?: number;                      // Zero-based page index (0..N)
+    size?: number;                      // The size of the page to be returned
+    sort?: string[];                    // Sorting criteria
+}
+
+/**
+ * 결과 상세 조회 파라미터
+ */
+export interface GetResultDetailParams {
+    mtrgResultSeq: string;  // 멘토링 결과 시퀀스 (required)
+}
+
+/**
+ * 결과 목록 수정 파라미터
+ */
+export interface UpdateResultListParams {
+    updateResultList: Array<{
+        mtrgResultSeq?: number;
+        [key: string]: any;
+    }>;
+}
+
+/**
+ * 결과 목록 수정 응답
+ */
+export interface UpdateResultListResponse {
+    status: number;
+    result: {
+        resultMsg: string;  // 예: "결과 목록 수정에 실패하였습니다." 또는 성공 메시지
+    };
 }
 
 // ============================================================================
@@ -206,30 +250,71 @@ export const useIseAdditionalMentoringApi = () => {
     /**
      * 결과 목록 조회
      * GET /api/v1/ISE/cms/mentoringMng/resultMng/GetResultList
+     * 
+     * @param params - mtrgActBdwn, nm, orderColumn, orderDirection, page, size, sort
      */
-    const getResultList = async (params?: any) => {
+    const getResultList = async (params?: GetResultListParams) => {
         const endpoint = `${BASE_URL}/resultMng/GetResultList`;
+        
+        console.log('📋 [getResultList] 요청 시작:', {
+            endpoint,
+            params,
+        });
+
         const response = await axios.get(endpoint, { params });
+        
+        console.log('✅ [getResultList] 응답 받음:', response.data);
+
         return response.data.result;
     };
 
     /**
      * 결과 상세 조회
      * GET /api/v1/ISE/cms/mentoringMng/resultMng/GetResultDetail
+     * 
+     * @param params - mtrgResultSeq (멘토링 결과 시퀀스) - required
      */
-    const getResultDetail = async (resultId: string) => {
+    const getResultDetail = async (params: GetResultDetailParams) => {
         const endpoint = `${BASE_URL}/resultMng/GetResultDetail`;
-        const response = await axios.get(endpoint, { params: { resultId } });
+        
+        console.log('🔍 [getResultDetail] 요청 시작:', {
+            endpoint,
+            params,
+        });
+
+        const response = await axios.get(endpoint, { params });
+        
+        console.log('✅ [getResultDetail] 응답 받음:', response.data);
+
         return response.data.result;
     };
 
     /**
      * 결과 목록 수정
      * PUT /api/v1/ISE/cms/mentoringMng/resultMng/UpdateResultList
+     * 
+     * @param params - updateResultList (array[object]) - query parameter로 전송
+     * @returns { resultMsg: string }
+     * 
+     * PUT이지만 Query Parameters로 전송됨
      */
-    const updateResultList = async (params: any) => {
+    const updateResultList = async (params: UpdateResultListParams) => {
         const endpoint = `${BASE_URL}/resultMng/UpdateResultList`;
-        const response = await axios.put(endpoint, params);
+        
+        console.log('✏️ [updateResultList] 요청 시작:', {
+            endpoint,
+            params,
+        });
+
+        // PUT이지만 query parameter로 전송
+        const response = await axios.put<UpdateResultListResponse>(
+            endpoint,
+            null,
+            { params }
+        );
+        
+        console.log('✅ [updateResultList] 응답 받음:', response.data);
+
         return response.data.result;
     };
 

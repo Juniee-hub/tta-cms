@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const url = new URL(process.env.NEXT_PUBLIC_BASE_URL);
 const advisorySystemUrl = new URL(process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL);
+const iseApiUrl = process.env.NEXT_PUBLIC_ISE_API_URL ? new URL(process.env.NEXT_PUBLIC_ISE_API_URL) : null;
 
 const nextConfig = {
     reactStrictMode: false, // 개발 모드 최적화
@@ -74,6 +75,11 @@ const nextConfig = {
                 {
                     source: '/api/iso/:path*',
                     destination: `${process.env.NEXT_PUBLIC_ISO_API_URL}/api/v1/ISO/cms/:path*`,
+                    basePath: false,
+                },
+                {
+                    source: '/api/ise/:path*',
+                    destination: `${process.env.NEXT_PUBLIC_ISE_API_URL}/api/v1/ISE/cms/:path*`,
                     basePath: false,
                 },
                 {
