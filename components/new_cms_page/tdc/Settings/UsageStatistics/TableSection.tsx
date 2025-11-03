@@ -23,7 +23,7 @@ const TableSection = ({ columns, datas, height = 'h-72' }: Props) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {datas.map((data) => (
+                        {datas?.map((data) => (
                             <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
                         ))}
                     </tbody>
