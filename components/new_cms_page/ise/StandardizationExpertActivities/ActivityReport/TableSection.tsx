@@ -6,7 +6,7 @@ import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
-import { useDownExcelActResultReportList } from '../hooks';
+import { useDownExcelExpertActResultReportList as useDownExcelActResultReportList } from '../hooks';
 import type { ActResultReportInfo } from '../api/expertActivities';
 import type { SearchType, DropdownStateType } from '.';
 

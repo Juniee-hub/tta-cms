@@ -6,7 +6,7 @@ import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { useRouter } from 'next/navigation';
 import { ISE } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
-import { useUpdateTripChangeApplicationList } from '../../hooks';
+import { useUpdateExpertTripChangeApplicationList as useUpdateTripChangeApplicationList } from '../../hooks';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 interface Props {

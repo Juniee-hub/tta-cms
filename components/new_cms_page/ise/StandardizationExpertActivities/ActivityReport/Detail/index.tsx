@@ -4,7 +4,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import FileDownloadButton from '@/components/new_cms/common/FileDownloadButton';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
-import { useGetActResultReportDetail } from '../../hooks';
+import { useGetExpertActResultReportDetail as useGetActResultReportDetail } from '../../hooks';
 
 interface Props {
     seq: string;

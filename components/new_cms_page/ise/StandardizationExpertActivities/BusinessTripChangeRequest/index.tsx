@@ -9,7 +9,7 @@ import BottomSection from './BottomSection';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
-import { useGetTripChangeApplicationList, useUpdateTripChangeApplicationList } from '../hooks';
+import { useGetExpertTripChangeApplicationList as useGetTripChangeApplicationList, useUpdateExpertTripChangeApplicationList as useUpdateTripChangeApplicationList } from '../hooks';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 export interface SearchType {

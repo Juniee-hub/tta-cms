@@ -7,7 +7,7 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { ISE } from '@/constants/routes';
-import { useGetActResultReportList } from '../hooks';
+import { useGetExpertActResultReportList as useGetActResultReportList } from '../hooks';
 
 export interface SearchType {
     dmdReshNm: string;  // 수요조사명
