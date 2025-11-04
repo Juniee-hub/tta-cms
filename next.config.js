@@ -20,7 +20,7 @@ const nextConfig = {
                     config: [__filename],
                 },
             };
-            
+
             // 청크 크기 최적화
             config.optimization = {
                 ...config.optimization,
@@ -33,20 +33,20 @@ const nextConfig = {
                 },
             };
         }
-        
+
         // 파일 감시 비활성화 (수동 새로고침)
         config.watchOptions = {
             ignored: ['**/node_modules', '**/.next', '**/build_cache', '**/.git'],
             poll: false,
             aggregateTimeout: 300,
         };
-        
+
         // 청크 타임아웃 대폭 증가
         config.output = {
             ...config.output,
             chunkLoadTimeout: 120000, // 120초로 증가
         };
-        
+
         return config;
     },
     async redirects() {
@@ -70,16 +70,6 @@ const nextConfig = {
                 {
                     source: '/api/proxy/:path*',
                     destination: `${process.env.NEXT_PUBLIC_BASE_URL}/api/:path*`,
-                    basePath: false,
-                },
-                {
-                    source: '/api/iso/:path*',
-                    destination: `${process.env.NEXT_PUBLIC_ISO_API_URL}/api/v1/ISO/cms/:path*`,
-                    basePath: false,
-                },
-                {
-                    source: '/api/ise/:path*',
-                    destination: `${process.env.NEXT_PUBLIC_ISE_API_URL}/api/v1/ISE/cms/:path*`,
                     basePath: false,
                 },
                 {
