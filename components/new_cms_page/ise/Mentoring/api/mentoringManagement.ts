@@ -13,31 +13,47 @@ import axios from '@/lib/axios';
 // ============================================================================
 
 /**
- * 계획 목록 조회 파라미터
+ * 페이지네이션 정보
  */
-export interface GetPlanListParams {
-    searchKeyword?: string;
-    searchValue?: string;
-    planStatus?: string;
-    startDate?: string;
-    endDate?: string;
-    page?: number;
-    size?: number;
+export interface Pageable {
+    sort: {
+        sorted: boolean;
+        unsorted: boolean;
+        empty: boolean;
+    };
+    pageNumber: number;
+    pageSize: number;
+    offset: number;
+    paged: boolean;
+    unpaged: boolean;
 }
 
 /**
- * 계획 정보
+ * 계획 목록 조회 파라미터
+ */
+export interface GetPlanListParams {
+    searchCond?: 'MTOR_NM' | 'MTRG_DET_AREA' | 'ACTAREA' | 'NULL';  // 검색 조건
+    searchText?: string;                // 검색어
+    searchGrp?: string;                 // 코드 그룹 검색 (26: 멘토링 구분, 27: 대분류)
+    searchCd?: string;                  // 코드값 필터
+    orderColumn?: 'MTOR_NM' | 'REG_DD'; // 정렬 컬럼
+    orderDirection?: 'ASC' | 'DESC';    // 정렬 방향
+    searchStndOrg?: string;             // 표준화 기구 검색 (표준화 기구 코드)
+    page?: number;                      // Zero-based page index (0..N)
+    size?: number;                      // The size of the page to be returned
+    sort?: string[];                    // Sorting criteria
+}
+
+/**
+ * 계획 정보 (목록용)
  */
 export interface PlanInfo {
-    planId: string;
-    planTitle: string;
-    planType?: string;
-    planStatus?: string;
-    planStartDate?: string;
-    planEndDate?: string;
-    mentorName?: string;
-    menteeName?: string;
-    regDate: string;
+    mtrgPlanSeq: number;        // 멘토링 계획 시퀀스
+    mentorName?: string;        // 멘토 성명
+    menteeName?: string;        // 멘티 성명
+    planTitle?: string;         // 계획 제목
+    planStatus?: string;        // 계획 상태
+    regDd: string;              // 등록일 (ISO 8601)
     modDate?: string;
 }
 
@@ -47,10 +63,23 @@ export interface PlanInfo {
 export interface GetPlanListResponse {
     status: number;
     result: {
-        plans: PlanInfo[];
-        totalCount: number;
-        totalPages: number;
-        currentPage: number;
+        planList: {
+            content: PlanInfo[];
+            pageable: Pageable;
+            totalElements: number;
+            totalPages: number;
+            last: boolean;
+            sort: {
+                sorted: boolean;
+                unsorted: boolean;
+                empty: boolean;
+            };
+            first: boolean;
+            numberOfElements: number;
+            size: number;
+            number: number;
+            empty: boolean;
+        };
     };
 }
 
@@ -58,14 +87,14 @@ export interface GetPlanListResponse {
  * 계획 상세 조회 파라미터
  */
 export interface GetPlanDetailParams {
-    planId: string;
+    mtrgPlanSeq: string;  // 멘토링 계획 시퀀스 (required)
 }
 
 /**
  * 계획 상세 정보
  */
 export interface PlanDetail {
-    planId: string;
+    mtrgPlanSeq: number;
     planTitle: string;
     planContent?: string;
     planType?: string;
@@ -87,24 +116,17 @@ export interface PlanDetail {
  */
 export interface GetPlanDetailResponse {
     status: number;
-    result: {
-        plan: PlanDetail;
-    };
+    result: PlanDetail | null;  // null일 수 있음
 }
 
 /**
  * 계획 목록 수정 파라미터
  */
 export interface UpdatePlanListParams {
-    planId: string;
-    planTitle?: string;
-    planContent?: string;
-    planType?: string;
-    planStatus?: string;
-    planStartDate?: string;
-    planEndDate?: string;
-    mentorId?: string;
-    menteeId?: string;
+    updatePlanList: Array<{
+        mtrgPlanSeq?: number;
+        [key: string]: any;
+    }>;
 }
 
 /**
@@ -114,7 +136,6 @@ export interface UpdatePlanListResponse {
     status: number;
     result: {
         resultMsg: string;
-        planId: string;
     };
 }
 
@@ -122,11 +143,13 @@ export interface UpdatePlanListResponse {
  * 계획 목록 엑셀 다운로드 파라미터
  */
 export interface DownExcelPlanListParams {
-    searchKeyword?: string;
-    searchValue?: string;
-    planStatus?: string;
-    startDate?: string;
-    endDate?: string;
+    searchCond?: 'MTOR_NM' | 'MTRG_DET_AREA' | 'ACTAREA' | 'NULL';  // 검색 조건
+    searchText?: string;                // 검색어
+    searchGrp?: string;                 // 코드 그룹 검색 (26: 멘토링 구분, 27: 대분류)
+    searchCd?: string;                  // 코드값 필터
+    orderColumn?: 'MTOR_NM' | 'REG_DD'; // 정렬 컬럼
+    orderDirection?: 'ASC' | 'DESC';    // 정렬 방향
+    searchStndOrg?: string;             // 표준화 기구 검색 (표준화 기구 코드)
 }
 
 // ============================================================================
@@ -142,8 +165,11 @@ export const useIseMentoringManagementApi = () => {
     /**
      * 계획 목록 조회
      * GET /api/v1/ISE/cms/mentoringMng/planMng/GetPlanList
+     * 
+     * @param params - searchCond, searchText, searchGrp, searchCd, orderColumn, orderDirection, searchStndOrg, page, size
+     * @returns planList (Spring Data Page 객체)
      */
-    const getPlanList = async (params?: GetPlanListParams): Promise<GetPlanListResponse['result']> => {
+    const getPlanList = async (params?: GetPlanListParams) => {
         const endpoint = `${BASE_URL}/GetPlanList`;
 
         console.log('📋 [getPlanList] 요청 시작:', {
@@ -157,14 +183,17 @@ export const useIseMentoringManagementApi = () => {
 
         console.log('✅ [getPlanList] 응답 받음:', response.data);
 
-        return response.data.result;
+        return response.data.result.planList;
     };
 
     /**
      * 계획 상세 조회
      * GET /api/v1/ISE/cms/mentoringMng/planMng/GetPlanDetail
+     * 
+     * @param params - mtrgPlanSeq (멘토링 계획 시퀀스) - required
+     * @returns PlanDetail | null
      */
-    const getPlanDetail = async (params: GetPlanDetailParams): Promise<PlanDetail> => {
+    const getPlanDetail = async (params: GetPlanDetailParams): Promise<PlanDetail | null> => {
         const endpoint = `${BASE_URL}/GetPlanDetail`;
 
         console.log('🔍 [getPlanDetail] 요청 시작:', {
@@ -178,12 +207,17 @@ export const useIseMentoringManagementApi = () => {
 
         console.log('✅ [getPlanDetail] 응답 받음:', response.data);
 
-        return response.data.result.plan;
+        return response.data.result;
     };
 
     /**
      * 계획 목록 수정
      * PUT /api/v1/ISE/cms/mentoringMng/planMng/UpdatePlanList
+     * 
+     * @param params - updatePlanList (array[object]) - query parameter로 전송
+     * @returns { resultMsg: string }
+     * 
+     * PUT이지만 Query Parameters로 전송됨
      */
     const updatePlanList = async (params: UpdatePlanListParams): Promise<UpdatePlanListResponse['result']> => {
         const endpoint = `${BASE_URL}/UpdatePlanList`;
@@ -193,7 +227,12 @@ export const useIseMentoringManagementApi = () => {
             params,
         });
 
-        const response = await axios.put<UpdatePlanListResponse>(endpoint, params);
+        // PUT이지만 query parameter로 전송
+        const response = await axios.put<UpdatePlanListResponse>(
+            endpoint,
+            null,
+            { params }
+        );
 
         console.log('✅ [updatePlanList] 응답 받음:', response.data);
 
@@ -203,6 +242,8 @@ export const useIseMentoringManagementApi = () => {
     /**
      * 계획 목록 엑셀 다운로드
      * GET /api/v1/ISE/cms/mentoringMng/planMng/DownExcelPlanList
+     * 
+     * @param params - searchCond, searchText, searchGrp, searchCd, orderColumn, orderDirection, searchStndOrg
      */
     const downExcelPlanList = async (params?: DownExcelPlanListParams): Promise<Blob> => {
         const endpoint = `${BASE_URL}/DownExcelPlanList`;

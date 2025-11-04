@@ -3,6 +3,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import TabSection from './GradeModalTapSection';
+import { useInsertPositionStandard, useUpdatePositionStandard } from '@/components/new_cms_page/ise/Category/hooks';
 
 interface Props {
     type: 'create' | 'edit';
@@ -22,11 +23,15 @@ const columns = [
 ];
 
 const GradeModalContent = ({ type, onClose }: Props) => {
+    // API hooks
+    const insertMutation = useInsertPositionStandard();
+    const updateMutation = useUpdatePositionStandard();
+
     const [currentTap, setCurrentTap] = useState<TapType>('책임급');
     const [rowData, setRowData] = useState([
-        { grade: '가', dailyAllowance: '348', mealAllowance: '348', subTotal: '348', accommodationAllowance: '348', total: '348' },
-        { grade: '나', dailyAllowance: '348', mealAllowance: '348', subTotal: '348', accommodationAllowance: '348', total: '348' },
-        { grade: '다', dailyAllowance: '348', mealAllowance: '348', subTotal: '348', accommodationAllowance: '348', total: '348' },
+        { grade: '가', dailyAllowance: '0', mealAllowance: '0', subTotal: '0', accommodationAllowance: '0', total: '0' },
+        { grade: '나', dailyAllowance: '0', mealAllowance: '0', subTotal: '0', accommodationAllowance: '0', total: '0' },
+        { grade: '다', dailyAllowance: '0', mealAllowance: '0', subTotal: '0', accommodationAllowance: '0', total: '0' },
     ]);
 
     const renderTableElement = (data: string, key: string, width: string, grade: string) => {
@@ -56,19 +61,61 @@ const GradeModalContent = ({ type, onClose }: Props) => {
     };
 
     const onInputChange = (key: string, value: string, grade: string) => {
-        setRowData(rowData.map((row) => (row.grade === grade ? { ...row, [key]: value } : row)));
+        setRowData(rowData.map((row) => {
+            if (row.grade === grade) {
+                const updatedRow = { ...row, [key]: value };
+                
+                // 소계와 합계 자동 계산
+                const daily = parseFloat(updatedRow.dailyAllowance) || 0;
+                const meal = parseFloat(updatedRow.mealAllowance) || 0;
+                const accommodation = parseFloat(updatedRow.accommodationAllowance) || 0;
+                
+                updatedRow.subTotal = String(daily + meal);
+                updatedRow.total = String(daily + meal + accommodation);
+                
+                return updatedRow;
+            }
+            return row;
+        }));
     };
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        
         if (!confirm('저장하시겠습니까?')) {
-            e.preventDefault();
             return;
         }
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        const { university, nationalPublic, government, enterprise } = Object.fromEntries(formData);
-        // 생성, 수정시 console.log('FormData:', { university, nationalPublic, government, enterprise, rowData });
-        onClose();
+
+        try {
+            const formData = new FormData(e.currentTarget);
+            const { university, nationalPublic, government, enterprise } = Object.fromEntries(formData);
+
+            // API 형식으로 데이터 변환
+            const positionStandardData = {
+                lel: currentTap, // 레벨 (책임급/선임급)
+                universityCriteria: university as string,
+                nationalResearchInstCriteria: nationalPublic as string,
+                govResearchInstCriteria: government as string,
+                companyCriteria: enterprise as string,
+            };
+
+            if (type === 'create') {
+                await insertMutation.mutateAsync({
+                    insertPositionStandardList: [positionStandardData],
+                });
+                alert('등록되었습니다.');
+            } else {
+                await updateMutation.mutateAsync({
+                    updatePositionStandardList: [positionStandardData],
+                });
+                alert('수정되었습니다.');
+            }
+
+            onClose();
+        } catch (error) {
+            console.error('저장 실패:', error);
+            alert('저장에 실패했습니다.');
+        }
     };
 
     return (

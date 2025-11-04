@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { FFW, ISO, TDC, THREE_GPP } from '@/constants/routes';
+import { FFW, ISO, TDC, THREE_GPP, ISE } from '@/constants/routes';
 
 interface MenuItem {
     id: string;
@@ -466,5 +466,10 @@ export default Sidebar;
         id: '1',
         label: '회원 관리',
         href: ISO.MEMBER.LIST,
+    },
+    {
+        id: '2',
+        label: '전문가 관리자자',
+        href: ISE.MEMBER.EXPERT,
     },
 */

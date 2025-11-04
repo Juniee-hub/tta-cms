@@ -103,7 +103,7 @@ const FilePicker = ({
                     </div>
                 )}
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex w-full flex-wrap gap-3">
                     <input ref={fileInputRef} type="file" name={name} accept={accept} onChange={handleFileChange} className="hidden" disabled={isDisabled} />
                     {hasPickerButton && (
                         <Button width="w-[139px]" variant="allBlue" fontWeight="bold" onClick={handleButtonClick} className={isDisabled ? 'cursor-default' : 'cursor-pointer'}>
@@ -112,25 +112,25 @@ const FilePicker = ({
                     )}
 
                     {files.length > 0 ? (
-                        files.map((file) => (
-                            <>
+                        files.map((file, index) => (
+                            <React.Fragment key={`${file.name}-${index}`}>
                                 {isDownload ? (
                                     <Button
                                         width="w-fit"
                                         variant="fileDownloadBlue"
                                         fontWeight="bold"
-                                        className={`${className} cursor-default px-4`}
+                                        className={`${className} cursor-default px-4 max-w-full`}
                                         onClose={isDownloadOnly ? undefined : () => handleRemoveFile(file.name)}
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124]" />}
+                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
                                     >
-                                        <div className="flex items-center gap-2">
-                                            {file.name}
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <span className="truncate">{file.name}</span>
                                             <Image
                                                 src="/assets/newIcon/download.svg"
                                                 alt="download icon"
                                                 width={12}
                                                 height={13.5}
-                                                className="ml-5 flex-shrink-0 cursor-pointer"
+                                                className="ml-2 flex-shrink-0 cursor-pointer"
                                                 onClick={() => handleDownload(file)}
                                             />
                                         </div>
@@ -140,14 +140,14 @@ const FilePicker = ({
                                         width="w-fit"
                                         variant="bgGray"
                                         fontWeight="bold"
-                                        className="cursor-default px-4"
+                                        className="cursor-default px-4 max-w-full"
                                         onClose={() => handleRemoveFile(file.name)}
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} />}
+                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="flex-shrink-0" />}
                                     >
-                                        {file.name}
+                                        <span className="truncate">{file.name}</span>
                                     </Button>
                                 )}
-                            </>
+                            </React.Fragment>
                         ))
                     ) : (
                         <p className="place-content-center">선택된 파일 없음</p>

@@ -1,40 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import FormField from '@/components/new_cms/common/form/FormField';
-import RadioBox from '@/components/new_cms/common/RadioBox';
+import RadioBox from '@/components/new_cms/common/RadioBox/index';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import NewCmsIconToggleActive from '@/components/icon/new_cms/icon-toggleActive';
 import NewCmsIconToggleDefault from '@/components/icon/new_cms/icon-toggleDefault';
 import BottomSection from '@/components/new_cms_page/ise/Member/Expert/Detail/BottomSection';
-
-const mockData = {
-    default: {
-        userId: 'YYYY-MM-DD',
-        homepage: 'url',
-        name: '이름',
-        position: '직위',
-        email: '이메일 주소',
-        capital: '0',
-    },
-    ict: {
-        name: '김다은',
-        affiliation: '퓨처플랫폼',
-        position: '직위',
-        positionType: '직급',
-        category: '중소·중견기업',
-        phone: '010-1234-5678',
-        email: 'tta@co.kr',
-    },
-
-    ict_category: {
-        type: '이동통신',
-        name: 'txt',
-    },
-};
+import { useGetCMSExpertDetail } from '../../hooks/useMemberQueries';
 
 const ExpertManagementDetail = () => {
+    const pathname = usePathname();
+    const expertId = pathname?.split('/').slice(-1)[0] || '';
+    const expSeq = parseInt(expertId, 10);
+
+    // 전문가 상세 조회
+    const { data: expertDetail, isLoading } = useGetCMSExpertDetail({ expSeq });
     const ictAffilationType = ['중소·중견기업', '대기업', '연구기관', '학교', '기타'];
     const ictCategory = ['이동통신', '네트워크', '방송', '전파위성', '기반SW 컴퓨팅', '융합 SW', '디지털콘텐츠', '정보보호', '스마트서비스', '창조융합'];
     const [isTranslations, setIsTranslations] = useState({
@@ -50,6 +33,29 @@ const ExpertManagementDetail = () => {
     const handleTranslation = (key: string) => {
         setIsTranslations({ ...isTranslations, [key]: !isTranslations[key] });
     };
+
+    useEffect(() => {
+        if (expertDetail) {
+            // 전문가 상세 데이터로 폼 초기화
+            // 실제 API 응답 구조에 맞게 조정 필요
+        }
+    }, [expertDetail]);
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center py-10">
+                <p>로딩 중...</p>
+            </div>
+        );
+    }
+
+    if (!expertDetail) {
+        return (
+            <div className="flex items-center justify-center py-10">
+                <p>전문가 정보를 찾을 수 없습니다.</p>
+            </div>
+        );
+    }
 
     const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
     const files = [mockFile];
@@ -76,25 +82,24 @@ const ExpertManagementDetail = () => {
                 </div>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE]" label="User ID" isFullWidth={false}>
-                        {mockData.default.userId}
+                        {expertDetail.userId || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE]" label="홈페이지" isFullWidth={false}>
-                        {mockData.default.homepage}
+                        -
                     </FormField>
 
                     <FormField labelColor="bg-[#ECF2FE]" label="이름" isFullWidth={false}>
-                        {mockData.default.name}
+                        {expertDetail.nm || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE]" label="직위" isFullWidth={false}>
-                        {mockData.default.position}
+                        {expertDetail.pstn || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE]" label="이메일 주소" isFullWidth={false}>
-                        {mockData.default.email}
+                        {expertDetail.eml || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE]" label="자본금" isFullWidth={false}>
                         <div className="flex w-full justify-end">
-                            {Number(mockData.default.capital).toLocaleString()}
-                            <p className="ml-2 font-semibold text-[#052561]">백만원</p>
+                            -
                         </div>
                     </FormField>
                 </div>
@@ -105,34 +110,35 @@ const ExpertManagementDetail = () => {
                 <li className="ml-5 mt-5 text-lg font-semibold">인적사항</li>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="성명" isFullWidth={false}>
-                        {mockData.ict.name}
+                        {expertDetail.nm || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="소속" isFullWidth={false}>
-                        {mockData.ict.affiliation}
+                        {expertDetail.unit || '-'}
                     </FormField>
 
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="직위" isFullWidth={false}>
-                        {mockData.ict.position}
+                        {expertDetail.pstn || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="직급" isFullWidth={false}>
-                        {mockData.ict.positionType}
+                        {expertDetail.rank || '-'}
                     </FormField>
 
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="소속기관 구분">
                         <RadioBox
                             name="ictAffilationType"
                             datas={ictAffilationType}
-                            checkedValue={radioItems.ictAffilationType || mockData.ict.category}
+                            checkedValue={expertDetail.unitOrgCd || radioItems.ictAffilationType}
                             onChange={(e) => setRadioItems({ ...radioItems, ictAffilationType: e.target.value })}
                             className="!gap-10"
+                            isDisabled
                         />
                     </FormField>
 
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="연락처" isFullWidth={false}>
-                        {mockData.ict.phone}
+                        {expertDetail.telNum || expertDetail.cellNum || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="이메일" isFullWidth={false}>
-                        {mockData.ict.email}
+                        {expertDetail.eml || '-'}
                     </FormField>
                 </div>
             </section>
@@ -144,13 +150,14 @@ const ExpertManagementDetail = () => {
                         <RadioBox
                             name="ictCategory"
                             datas={ictCategory}
-                            checkedValue={radioItems.ictCategory || mockData.ict_category.type}
+                            checkedValue={expertDetail.detActArea || radioItems.ictCategory || ''}
                             onChange={(e) => setRadioItems({ ...radioItems, ictCategory: e.target.value })}
                             className="grid grid-cols-5 gap-3"
+                            isDisabled
                         />
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="활동표준화기구">
-                        {mockData.ict_category.name}
+                        {expertDetail.actStndOrg || '-'}
                     </FormField>
                 </div>
             </section>
@@ -163,7 +170,7 @@ const ExpertManagementDetail = () => {
                 </div>
             </section>
 
-            <BottomSection />
+            <BottomSection expertId={expertId} />
         </>
     );
 };

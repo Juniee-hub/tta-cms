@@ -5,6 +5,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Button from '@/components/ui/new-cms/Button';
 import CheckBox from '@/components/new_cms/common/CheckBox';
+import IconDragHandle from '@/components/icon/new_cms/icon-drag-handle';
 
 interface TableRowDataType {
     id: string | number;
@@ -145,7 +146,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             case 'dragId':
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
-                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                        <IconDragHandle width={20} height={20} />
                     </div>
                 );
             case 'resultView':

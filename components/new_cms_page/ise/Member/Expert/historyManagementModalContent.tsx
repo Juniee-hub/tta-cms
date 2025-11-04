@@ -1,19 +1,12 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
-import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
+import TableRowCellDetail from '@/components/new_cms/common/table/TableRowCellDetail';
 import Pagination from '@/components/new_cms/common/Pagination';
+import { useGetCMSExpertHistoryList } from '../hooks/useMemberQueries';
 
-const baseMockData = {
-    id: '000',
-    affiliation: '소속',
-    approvalDate: 'YYYY-MM-DD',
-    type: '명장',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `00${i}`,
-}));
+interface Props {
+    expertId: number | null;
+}
 
 const columns = [
     { key: 'id', label: '이력번호', width: 'flex-[1_0_0]' },
@@ -22,12 +15,42 @@ const columns = [
     { key: 'type', label: '구분', width: 'flex-[1_0_0]' },
 ];
 
-const HistoryManagementModalContent = () => {
+const HistoryManagementModalContent = ({ expertId }: Props) => {
     const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 10;
+
+    // API 파라미터 구성
+    const apiParams = useMemo(() => {
+        if (!expertId) return null;
+        return {
+            expertId: expertId.toString(),
+            page: currentPage - 1,
+            size: pageSize,
+        };
+    }, [expertId, currentPage, pageSize]);
+
+    // 이력 목록 조회
+    const { data: historyData, isLoading } = useGetCMSExpertHistoryList(
+        apiParams || { expertId: '', page: 0, size: 10 },
+        !!apiParams
+    );
 
     const onPageChange = (page: number) => {
         setCurrentPage(page);
     };
+
+    const histories = historyData?.histories || [];
+    const totalCount = historyData?.totalCount || 0;
+    const totalPages = historyData?.totalPages || 0;
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center py-10">
+                <p>로딩 중...</p>
+            </div>
+        );
+    }
+
     return (
         <>
             <table className="w-[710px] table-fixed">
@@ -41,13 +64,39 @@ const HistoryManagementModalContent = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
-                    ))}
+                    {histories.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="py-10 text-center">
+                                이력 데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        histories.map((history) => (
+                            <tr key={history.historyId} className="text-center">
+                                <TableRowCellDetail width={columns[0].width}>
+                                    {history.historyId}
+                                </TableRowCellDetail>
+                                <TableRowCellDetail width={columns[1].width}>
+                                    {history.historyContent || '-'}
+                                </TableRowCellDetail>
+                                <TableRowCellDetail width={columns[2].width}>
+                                    {history.historyDate ? new Date(history.historyDate).toLocaleDateString('ko-KR') : '-'}
+                                </TableRowCellDetail>
+                                <TableRowCellDetail width={columns[3].width}>
+                                    {history.historyType || '-'}
+                                </TableRowCellDetail>
+                            </tr>
+                        ))
+                    )}
                 </tbody>
             </table>
             <section className="mt-[34px] flex items-center justify-center self-stretch">
-                <Pagination totalPage={30} currentPage={currentPage} renderCount={10} onPageChange={onPageChange} />
+                <Pagination 
+                    totalPage={totalPages} 
+                    currentPage={currentPage} 
+                    renderCount={pageSize} 
+                    onPageChange={onPageChange} 
+                />
             </section>
         </>
     );

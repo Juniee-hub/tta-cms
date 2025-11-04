@@ -9,6 +9,8 @@ import BottomSection from './BottomSection';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
+import { useGetTripExpensesApplicationList, useUpdateTripExpensesApplicationList } from '../hooks/useAdditionalActivitiesQueries';
+import { useToast } from '@/hooks/use-toast';
 
 export interface SearchType {
     searchValue: string;
@@ -19,10 +21,24 @@ const ParticipationExpenseRequest = () => {
         searchValue: '',
     });
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const router = useRouter();
+    const { toast } = useToast();
+
+    // 참가경비 신청 목록 조회
+    const { data: listData, isLoading } = useGetTripExpensesApplicationList({
+        nm: searchState.searchValue || undefined,
+        sortField: 'REG_DD',
+        sortDirection: 'DESC',
+        page: currentPage - 1,
+        size: 20,
+    });
+
+    // 참가경비 신청 수정
+    const updateMutation = useUpdateTripExpensesApplicationList();
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -39,36 +55,65 @@ const ParticipationExpenseRequest = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
-    const onSaveReject = () => {
-        const isConfirmed = window.confirm('저장 하시겠습니까?');
-        if (isConfirmed) {
-            //TODO: 저장 기능 추가
+    const onSaveReject = async (reason: string) => {
+        if (!reason.trim()) {
+            toast({
+                title: '오류',
+                description: '반려 사유를 입력해주세요.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        try {
+            // TODO: 실제로는 반려 API를 호출하고 reason도 함께 전송해야 합니다
+            await updateMutation.mutateAsync({
+                updateList: selectedRows.map(id => ({ stndMetgEntEpnReqSeq: Number(id) })),
+            });
+
+            toast({
+                title: '성공',
+                description: '반려 처리가 완료되었습니다.',
+                variant: 'default',
+            });
+
             setIsModalOpen(false);
             setSelectedRows([]);
+        } catch (error) {
+            console.error('반려 처리 실패:', error);
         }
-        return;
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = () => {
-        // console.log(searchState);
+        // 검색어 변경 시 1페이지로 이동
+        router.push(`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.PARTICIPATION_EXPENSE_REQUEST}?page=1`);
     };
+
+    const totalCount = listData?.totalElements || 0;
+    const totalPages = listData?.totalPages || 0;
 
     return (
         <>
             <Title>참가경비 신청</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={10} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
+            <TableSection 
+                data={listData?.content || []} 
+                totalCount={totalCount} 
+                selectedRows={selectedRows} 
+                setSelectedRows={setSelectedRows} 
+                handleRowSelect={handleRowSelect}
+                isLoading={isLoading}
+            />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={10}
-                totalCount={30}
+                renderCount={20}
+                totalCount={totalPages}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
             />
-            <ModalLayout title="전문가 소속기관 관리" isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+            <ModalLayout title="참가경비 신청" isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
                 <ReasonInputModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={onSaveReject} />
             </ModalLayout>
         </>

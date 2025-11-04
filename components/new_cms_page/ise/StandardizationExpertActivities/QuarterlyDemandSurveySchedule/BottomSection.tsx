@@ -10,27 +10,20 @@ interface Props {
     renderCount: number;
     selectedRows: string[];
     setSelectedRows: (rows: string[]) => void;
+    onDelete: () => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows }: Props) => {
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
-        }
-
-        return;
-    };
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, onDelete }: Props) => {
     const actions = {
         onDelete: () => {
             if (selectedRows.length === 0) {
+                alert('선택된 항목이 없습니다.');
                 return;
             }
-            onConfirm('삭제 하시겠습니까?', () => {
-                setSelectedRows([]);
-            });
+            onDelete();
         },
     };
+
     return (
         <section className="mt-[34px] flex justify-between">
             <div className="flex gap-3" />
