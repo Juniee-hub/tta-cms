@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import ModalLayout from './ModalLayout';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import Button from '@/components/ui/new-cms/Button';
@@ -8,37 +7,41 @@ interface Props {
     isOpen: boolean;
     onClose: () => void;
     width?: string;
-    onSave?: (reason: string) => void;
+    onSave?: () => void;
+    reason?: string;
+    onReasonChange?: (reason: string) => void;
 }
-
-//TODO: 저장시 각 사용처에 따른 api 호출 필요
 
 const reasonType = {
     reject: {
         title: '반려 사유',
         placeholder: '반려 사유를 입력해주세요.',
-        accessButtonText: '저장',
+        accessButtonText: '확인',
     },
     download: {
         title: '다운로드 사유',
-        placeholder: '',
+        placeholder: '다운로드 사유를 입력해주세요.',
         accessButtonText: '제출',
     },
 };
 
-const ReasonInputModal = ({ type = 'reject', isOpen, onSave, onClose, width = 'w-[750px]' }: Props) => {
+const ReasonInputModal = ({ type = 'reject', isOpen, onSave, onClose, width = 'w-[750px]', reason = '', onReasonChange }: Props) => {
     const { title, placeholder, accessButtonText } = reasonType[type];
-    const [reason, setReason] = useState('');
 
     const handleSave = () => {
-        if (onSave) {
-            onSave(reason);
+        if (!reason?.trim()) {
+            alert('사유를 입력해주세요.');
+            return;
         }
-        setReason(''); // 저장 후 초기화
+        if (onSave) {
+            onSave();
+        }
     };
 
     const handleClose = () => {
-        setReason(''); // 닫을 때 초기화
+        if (onReasonChange) {
+            onReasonChange(''); // 닫을 때 초기화
+        }
         onClose();
     };
 
@@ -49,7 +52,7 @@ const ReasonInputModal = ({ type = 'reject', isOpen, onSave, onClose, width = 'w
                 placeholder={placeholder} 
                 height="h-[240px]" 
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={(e) => onReasonChange?.(e.target.value)}
             />
             <div className="flex justify-center gap-[10px] pt-6">
                 <Button width="w-[108px]" fontWeight="bold" variant="default" onClick={handleClose}>

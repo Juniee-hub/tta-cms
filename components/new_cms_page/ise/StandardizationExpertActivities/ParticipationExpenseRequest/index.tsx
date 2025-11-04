@@ -6,7 +6,6 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
 import { useGetTripExpensesApplicationList, useUpdateTripExpensesApplicationList } from '../hooks/useAdditionalActivitiesQueries';
@@ -22,6 +21,7 @@ const ParticipationExpenseRequest = () => {
     });
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [rejectReason, setRejectReason] = useState('');
 
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -55,8 +55,8 @@ const ParticipationExpenseRequest = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
-    const onSaveReject = async (reason: string) => {
-        if (!reason.trim()) {
+    const onSaveReject = async () => {
+        if (!rejectReason.trim()) {
             toast({
                 title: '오류',
                 description: '반려 사유를 입력해주세요.',
@@ -79,6 +79,7 @@ const ParticipationExpenseRequest = () => {
 
             setIsModalOpen(false);
             setSelectedRows([]);
+            setRejectReason(''); // 초기화
         } catch (error) {
             console.error('반려 처리 실패:', error);
         }
@@ -113,9 +114,13 @@ const ParticipationExpenseRequest = () => {
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
             />
-            <ModalLayout title="참가경비 신청" isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-                <ReasonInputModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={onSaveReject} />
-            </ModalLayout>
+            <ReasonInputModal 
+                isOpen={isModalOpen} 
+                onClose={() => { setIsModalOpen(false); setRejectReason(''); }} 
+                onSave={onSaveReject}
+                reason={rejectReason}
+                onReasonChange={setRejectReason}
+            />
         </>
     );
 };

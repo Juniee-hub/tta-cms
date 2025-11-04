@@ -7,6 +7,8 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { ISE } from '@/constants/routes';
+import { BOARD_TYPES, SITE_CODES } from '../api/board';
+import { useGetBoardList } from '../hooks/useBoardQueries';
 
 export interface SearchType {
     searchValue: string;
@@ -20,6 +22,16 @@ const BoardQNA = () => {
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
+
+    // API 호출
+    const { data, isLoading, error } = useGetBoardList({
+        siteCodeId: SITE_CODES.EXPERT,     // 8: 국제표준전문가
+        boardType: BOARD_TYPES.QNA,        // 14: Q&A
+        page: currentPage - 1,              // 0-based pagination
+        size: 10,
+        searchType: 'title',
+        keyword: searchState.searchValue || undefined,
+    });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -36,17 +48,36 @@ const BoardQNA = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
-    // TODO: 추후 검색 기능 추가 시 사용
     const onSubmit = () => {
-        // console.log(searchState);
+        // 검색 시 1페이지로 이동
+        router.push(`${ISE.BOARD.QNA}?page=1`);
     };
+
+    const boardList = data?.result?.boardList?.content || [];
+    const totalElements = data?.result?.boardList?.totalElements || 0;
+    const totalPages = data?.result?.boardList?.totalPages || 0;
 
     return (
         <>
             <Title>Q&A 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection totalCount={10} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} selectedRows={selectedRows} setSelectedRows={setSelectedRows} />
+            <TableSection 
+                totalCount={totalElements} 
+                boardList={boardList}
+                isLoading={isLoading}
+                selectedRows={selectedRows} 
+                setSelectedRows={setSelectedRows} 
+                handleRowSelect={handleRowSelect} 
+            />
+            <BottomSection 
+                currentPage={currentPage} 
+                onPageChange={onPageChange} 
+                renderCount={boardList.length} 
+                totalCount={totalElements}
+                totalPages={totalPages}
+                selectedRows={selectedRows} 
+                setSelectedRows={setSelectedRows} 
+            />
         </>
     );
 };

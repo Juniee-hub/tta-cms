@@ -9,41 +9,34 @@ interface Props {
     selectedRows: string[];
     setSelectedRows: (rows: string[]) => void;
     setIsModalOpen: (open: boolean) => void;
+    onStatusUpdate: (status: '01' | '02' | '03') => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, setIsModalOpen }: Props) => {
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
-        }
-
-        return;
-    };
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setIsModalOpen, onStatusUpdate }: Props) => {
     const actions = {
         onUnApprove: () => {
             if (selectedRows.length === 0) {
+                alert('선택된 항목이 없습니다.');
                 return;
             }
-            onConfirm('미승인 하시겠습니까?', () => {
-                setSelectedRows([]);
-            });
+            onStatusUpdate('01'); // 01: 대기 (미승인)
         },
         onReject: () => {
-            if (selectedRows.length !== 1) {
+            if (selectedRows.length === 0) {
+                alert('선택된 항목이 없습니다.');
                 return;
             }
             setIsModalOpen(true);
         },
         onApprove: () => {
             if (selectedRows.length === 0) {
+                alert('선택된 항목이 없습니다.');
                 return;
             }
-            onConfirm('승인 하시겠습니까?', () => {
-                setSelectedRows([]);
-            });
+            onStatusUpdate('02'); // 02: 승인
         },
     };
+
     return (
         <section className="mt-[34px] flex justify-between">
             <div className="flex gap-3">

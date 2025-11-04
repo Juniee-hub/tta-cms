@@ -7,8 +7,11 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import TabSection from './TabSection';
+import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
-import { useGetCMSExpertList } from '../hooks/useMemberQueries';
+import { useGetCMSExpertList, useUpdateCMSExpertList } from '../hooks/useMemberQueries';
+import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { message } from 'antd';
 
 export interface SearchType {
     searchValue: string;
@@ -27,6 +30,12 @@ const ExpertManagement = () => {
     const pageSize = 10;
     const router = useRouter();
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
+    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+    const [rejectReason, setRejectReason] = useState('');
+    const [messageApi, contextHolder] = message.useMessage();
+
+    const updateCMSExpertListMutation = useUpdateCMSExpertList();
+    const insertRejectReasonMutation = useInsertRejectReason();
 
     // API 파라미터 구성
     const apiParams = useMemo(() => {
@@ -84,11 +93,41 @@ const ExpertManagement = () => {
         router.push(`${ISE.MEMBER.EXPERT}?${params.toString()}`);
     };
 
+    const onSaveReject = async () => {
+        try {
+            // 1. 반려 사유 저장
+            await insertRejectReasonMutation.mutateAsync({
+                targetKey: selectedRows[0], // 반려는 1건만 가능
+                rejectReason: rejectReason,
+                menuId: 'MEMBER_EXPERT',
+                targetTable: 'ISE_TB_EXP',
+                stuBefore: '01', // 신청
+                stuAfter: '03', // 미승인 (반려)
+            });
+
+            // 2. 상태 업데이트
+            await updateCMSExpertListMutation.mutateAsync({
+                expertId: selectedRows[0],
+                expertStatus: '03', // 미승인
+            });
+
+            messageApi.success('반려되었습니다.');
+            setIsRejectModalOpen(false);
+            setSelectedRows([]);
+            setRejectReason('');
+        } catch (error: any) {
+            console.error('반려 실패:', error);
+            const errorMessage = error?.message || '반려에 실패했습니다.';
+            messageApi.error(errorMessage);
+        }
+    };
+
     const totalCount = expertListData?.totalCount || 0;
     const experts = expertListData?.experts || [];
 
     return (
         <>
+            {contextHolder}
             <Title>전문가 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
@@ -110,6 +149,19 @@ const ExpertManagement = () => {
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 searchState={searchState}
+                setIsRejectModalOpen={setIsRejectModalOpen}
+                rejectReason={rejectReason}
+                onSaveReject={onSaveReject}
+            />
+            <ReasonInputModal
+                isOpen={isRejectModalOpen}
+                onClose={() => {
+                    setIsRejectModalOpen(false);
+                    setRejectReason('');
+                }}
+                onSave={onSaveReject}
+                reason={rejectReason}
+                onReasonChange={setRejectReason}
             />
         </>
     );

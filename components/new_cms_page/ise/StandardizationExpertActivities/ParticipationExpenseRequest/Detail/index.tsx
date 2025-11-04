@@ -1,29 +1,52 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import FormField from '@/components/new_cms/common/form/FormField';
-import FilePicker from '@/components/new_cms/common/FilePicker';
+import FileDownloadButton from '@/components/new_cms/common/FileDownloadButton';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
-
-const mockData = {
-    applicant: {
-        name: '김다은',
-        position: '직위',
-        affiliation: '퓨처플랫폼',
-    },
-    applicationContent: {
-        meetingOrganization: 'IUT-T SG13',
-        meetingName: 'test',
-        technologyType: '6대 디지털 혁신 기술분야',
-        period: '2024.08.06',
-        businessTripPeriod: '2024.08.26 (3박4일)',
-        meetingPlace: '지역/국가/도시',
-    },
-};
+import { useGetTripExpensesApplicationDetail } from '../../hooks/useAdditionalActivitiesQueries';
 
 const ParticipationExpenseRequestDetail = () => {
-    const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
-    const files = [mockFile];
+    const params = useParams();
+    const id = params?.id as string;
+
+    // 참가경비 신청 상세 조회
+    const { data: detailData, isLoading, error } = useGetTripExpensesApplicationDetail({
+        stndMetgEntEpnReqSeq: id,
+    });
+
+    if (isLoading) {
+        return (
+            <>
+                <Title>참가경비 신청</Title>
+                <div className="mt-5 text-center">로딩 중...</div>
+            </>
+        );
+    }
+
+    if (error || !detailData) {
+        return (
+            <>
+                <Title>참가경비 신청</Title>
+                <div className="mt-5 text-center text-red-500">
+                    데이터를 불러오는데 실패했습니다.
+                </div>
+            </>
+        );
+    }
+
+    // 날짜 포맷 함수
+    const formatDate = (dateStr: string) => {
+        if (!dateStr) return '-';
+        return dateStr.split('T')[0];
+    };
+
+    // 날짜 범위 포맷 함수
+    const formatDateRange = (start: string, end: string) => {
+        if (!start || !end) return '-';
+        return `${formatDate(start)} ~ ${formatDate(end)}`;
+    };
 
     return (
         <>
@@ -33,13 +56,13 @@ const ParticipationExpenseRequestDetail = () => {
                 <li className="ml-5 mt-5 text-base font-semibold">신청자</li>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="성명" isFullWidth={false}>
-                        {mockData.applicant.name}
+                        {detailData.nm || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="직위" isFullWidth={false}>
-                        {mockData.applicant.position}
+                        {detailData.pstn || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="소속">
-                        {mockData.applicant.affiliation}
+                        {detailData.unit || '-'}
                     </FormField>
                 </div>
             </section>
@@ -48,22 +71,22 @@ const ParticipationExpenseRequestDetail = () => {
                 <li className="ml-5 mt-5 text-base font-semibold">신청내용</li>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="회의체" isFullWidth={false}>
-                        {mockData.applicationContent.meetingOrganization}
+                        {detailData.metgOrg || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="회의명" isFullWidth={false}>
-                        {mockData.applicationContent.meetingName}
+                        {detailData.metgNm || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="기술분야">
-                        {mockData.applicationContent.technologyType}
+                        {detailData.technologyType || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="회의기간" isFullWidth={false}>
-                        {mockData.applicationContent.period}
+                        {formatDateRange(detailData.metgPerdDd1, detailData.metgPerdDd2)}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="출장기간" isFullWidth={false}>
-                        {mockData.applicationContent.businessTripPeriod}
+                        {formatDateRange(detailData.perdDd1, detailData.perdDd2)}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="회의장소">
-                        {mockData.applicationContent.meetingPlace}
+                        {detailData.metgPlac || '-'}
                     </FormField>
                 </div>
             </section>
@@ -71,10 +94,10 @@ const ParticipationExpenseRequestDetail = () => {
             <section className="mt-5">
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
-                        <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
+                        <FileDownloadButton fileId={detailData.fileId} type="common" />
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE]" label="개인계좌 지급 신청">
-                        <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
+                        <FileDownloadButton fileId={detailData.personalAccountFileId} type="common" />
                     </FormField>
                 </div>
             </section>

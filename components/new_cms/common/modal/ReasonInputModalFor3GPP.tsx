@@ -1,7 +1,7 @@
 import ModalLayout from './ModalLayout';
 import Button from '@/components/ui/new-cms/Button';
 import React from 'react';
-import Input from '@/components/ui/new-cms/Input';
+import Textarea from '@/components/ui/new-cms/Textarea';
 
 interface Props {
     type?: 'reject' | 'download';
@@ -10,7 +10,7 @@ interface Props {
     width?: string;
     onSave?: () => void;
     reason: string;
-    handleReasonChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    handleReasonChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
     isError: boolean;
     setIsError: (flag: boolean) => void;
 }

@@ -604,7 +604,7 @@ export interface StandardOrgMutationResponse {
  * ISE CMS 카테고리 관리 -> 활동표준화기구 API Hook
  */
 export const useIseStandardOrgApi = () => {
-    const BASE_URL = '/api/ise/categoryManage/standardOrg';
+    const BASE_URL = '/api/v1/ISE/cms/categoryManage/standardOrg';
 
     /**
      * 활동표준화기구 목록 조회

@@ -8,29 +8,12 @@ import CheckBox from '@/components/new_cms/common/CheckBox';
 import NewCmsIconSecret from '@/components/icon/new_cms/icon-secret';
 import NewCmsIconAlarm from '@/components/icon/new_cms/icon-alarm';
 import { ISE } from '@/constants/routes';
-
-const baseMockData = {
-    id: '00',
-    title: '제목',
-    isSecret: false,
-    isNotice: false,
-    file: '첨부파일.dpt',
-    writer: '작성자',
-    registerDate: 'YYYY-MM-DD',
-    isVisible: '노출',
-    viewCount: 'n회',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `00${i}`,
-    isSecret: i === 0 ? true : false,
-    isNotice: i === 1 ? true : false,
-    isVisible: i === 0 ? '노출' : '미노출',
-}));
+import { BoardItem } from '../api/board';
 
 interface Props {
     totalCount: number;
+    boardList: BoardItem[];
+    isLoading: boolean;
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
@@ -47,23 +30,35 @@ const columns = [
     { key: 'viewCount', label: '조회수', width: 'w-[120px]' },
 ];
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+    const allRowIds = boardList.map((data) => data.boardId.toString());
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
 
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowIds);
         setIsAllSelected(true);
         return;
     };
+
+    // API 데이터를 테이블에 맞게 변환
+    const transformedData = boardList.map((item) => ({
+        id: item.boardId.toString(),
+        title: item.title,
+        isSecret: item.secretFlag === 'Y',
+        isNotice: false, // pinnedFlag는 API 응답에 없지만 필요시 추가
+        file: item.hasFile === 'Y' ? item.fileName || '첨부파일' : '',
+        writer: item.creator,
+        registerDate: new Date(item.createdDate).toLocaleDateString('ko-KR'),
+        isVisible: item.potShowFlag === 'Y' ? '노출' : item.potShowFlag === 'N' ? '미노출' : '미노출',
+        viewCount: `${item.viewCount}회`,
+        boardId: item.boardId,
+    }));
 
     const customVariantHandler = (key: string, data: any, isSelected: boolean, onSelect: (id: string | number) => void) => {
         switch (key) {
@@ -72,18 +67,26 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
             case 'title':
                 return (
                     <p className="flex items-center justify-center gap-2 text-[15px] font-normal text-[#1e2124]">
-                        {data.isSecret && <NewCmsIconSecret className="relative bottom-[2px]" />} {data.isNotice && <NewCmsIconAlarm className="relative bottom-[2px]" />} {data[key]}
+                        {data.isSecret && <NewCmsIconSecret className="relative bottom-[2px]" />} 
+                        {data.isNotice && <NewCmsIconAlarm className="relative bottom-[2px]" />} 
+                        {data[key]}
                     </p>
                 );
             case 'file':
                 return (
                     <div className="flex justify-center gap-2">
-                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
-                        {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
+                        {data[key] && (
+                            <>
+                                <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                                <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>
+                            </>
+                        )}
                     </div>
                 );
             case 'isVisible':
-                return data.isVisible === '노출' ? <p className="text-[15px] font-medium text-[#0B50D0]">노출</p> : <p className="text-[15px] font-medium text-[#D65C66]">미노출</p>;
+                return data.isVisible === '노출' ? 
+                    <p className="text-[15px] font-medium text-[#0B50D0]">노출</p> : 
+                    <p className="text-[15px] font-medium text-[#D65C66]">미노출</p>;
             default:
                 return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
         }
@@ -116,15 +119,29 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            columns={columns}
-                            redirectUrl={`${ISE.BOARD.NOTICE}/${data.id}`}
-                            customVariantHandler={(key) => customVariantHandler(key, data, selectedRows.includes(data.id.toString()), (id: string | number) => handleRowSelect(id.toString()))}
-                        />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="py-10 text-center text-[15px] text-[#6D7882]">
+                                데이터를 불러오는 중...
+                            </td>
+                        </tr>
+                    ) : transformedData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="py-10 text-center text-[15px] text-[#6D7882]">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        transformedData.map((data) => (
+                            <TableRowCell
+                                key={data.id}
+                                data={data}
+                                columns={columns}
+                                redirectUrl={`${ISE.BOARD.NOTICE}/${data.boardId}`}
+                                customVariantHandler={(key) => customVariantHandler(key, data, selectedRows.includes(data.id), (id: string | number) => handleRowSelect(id.toString()))}
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

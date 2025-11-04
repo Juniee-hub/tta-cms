@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -7,27 +6,55 @@ import { MENTORING } from '@/lib/data/ise/dropdown';
 
 interface Props {
     searchState: SearchType;
-    onSearchChange: (key: keyof SearchType, value: string) => void;
+    onSearchChange: (key: keyof SearchType, value: string | number) => void;
     onSubmit: () => void;
 }
 
-type DropdownItemType = {
-    sortCount: string;
-    sortType: string;
-    sortOption: string;
-    type: string;
-};
-
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        sortCount: '10개',
-        sortType: '전문가 이름',
-        sortOption: '내림차순',
-        type: '전체',
-    });
+    // 드롭다운 옵션 매핑
+    const sortCountMap: Record<string, number> = {
+        '10개': 10,
+        '20개': 20,
+        '40개': 40,
+    };
 
-    const labelHandler = (label: string, currentValue: string) => {
-        return `${currentValue !== '선택' ? currentValue : label}`;
+    const sortTypeMap: Record<string, 'NM' | 'MTRG_ACT_BDWN' | 'REG_DD'> = {
+        '전문가 이름': 'NM',
+        '멘토링 활동 내역': 'MTRG_ACT_BDWN',
+    };
+
+    const sortOptionMap: Record<string, 'ASC' | 'DESC'> = {
+        '오름차순': 'ASC',
+        '내림차순': 'DESC',
+    };
+
+    const searchTypeMap: Record<string, 'NM' | 'MTRG_ACT_BDWN' | 'ALL'> = {
+        '전체': 'ALL',
+        '전문가 이름': 'NM',
+        '멘토링 활동 내역': 'MTRG_ACT_BDWN',
+    };
+
+    // 역매핑 (표시용)
+    const getCurrentSortCount = () => {
+        return Object.keys(sortCountMap).find(key => sortCountMap[key] === searchState.size) || '10개';
+    };
+
+    const getCurrentSortType = () => {
+        return Object.keys(sortTypeMap).find(key => sortTypeMap[key] === searchState.orderColumn) || '전문가 이름';
+    };
+
+    const getCurrentSortOption = () => {
+        return Object.keys(sortOptionMap).find(key => sortOptionMap[key] === searchState.orderDirection) || '내림차순';
+    };
+
+    const getCurrentSearchType = () => {
+        return Object.keys(searchTypeMap).find(key => searchTypeMap[key] === searchState.searchType) || '전체';
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            onSubmit();
+        }
     };
 
     return (
@@ -35,25 +62,25 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">정렬</h3>
                 <Dropdown
-                    label={dropdownItems.sortCount}
+                    label={getCurrentSortCount()}
                     width="w-[160px]"
                     items={MENTORING.SORT_COUNT}
-                    currentValue={dropdownItems.sortCount}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortCount: value })}
+                    currentValue={getCurrentSortCount()}
+                    onChangeValue={(value) => onSearchChange('size', sortCountMap[value])}
                 />
                 <Dropdown
-                    label={dropdownItems.sortType}
+                    label={getCurrentSortType()}
                     width="w-[160px]"
                     items={MENTORING.RESULT.SORT_TYPE}
-                    currentValue={dropdownItems.sortType}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
+                    currentValue={getCurrentSortType()}
+                    onChangeValue={(value) => onSearchChange('orderColumn', sortTypeMap[value])}
                 />
                 <Dropdown
-                    label={dropdownItems.sortOption}
+                    label={getCurrentSortOption()}
                     width="w-[160px]"
                     items={MENTORING.SORT_OPTION}
-                    currentValue={dropdownItems.sortOption}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
+                    currentValue={getCurrentSortOption()}
+                    onChangeValue={(value) => onSearchChange('orderDirection', sortOptionMap[value])}
                 />
             </div>
 
@@ -62,13 +89,20 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex w-full gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색</h3>
                 <Dropdown
-                    label={dropdownItems.type}
+                    label={getCurrentSearchType()}
                     width="w-[160px]"
                     items={MENTORING.RESULT.TYPE}
-                    currentValue={dropdownItems.type}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, type: value })}
+                    currentValue={getCurrentSearchType()}
+                    onChangeValue={(value) => onSearchChange('searchType', searchTypeMap[value])}
                 />
-                <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
+                <Input 
+                    name="searchValue" 
+                    placeholder="검색어를 입력하세요." 
+                    className="flex-[1_0_0]" 
+                    value={searchState.searchValue} 
+                    onChange={(e) => onSearchChange('searchValue', e.target.value)}
+                    onKeyPress={handleKeyPress}
+                />
                 <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                     검색
                 </Button>

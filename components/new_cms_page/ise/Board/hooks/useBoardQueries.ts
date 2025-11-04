@@ -2,7 +2,13 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-    useIseBoardApi,
+    getBoardList,
+    getBoardDetail,
+    createBoardPost,
+    updateCmsBoard,
+    insertAnswer,
+    updateAnswer,
+    downloadBoardFile,
     type GetBoardListParams,
     type GetBoardDetailParams,
     type CreateBoardPostParams,
@@ -22,7 +28,7 @@ import {
 
 export const boardKeys = {
     all: ['ise', 'board'] as const,
-    lists: (params?: GetBoardListParams) => [...boardKeys.all, 'list', params] as const,
+    lists: (params?: Partial<GetBoardListParams>) => [...boardKeys.all, 'list', params] as const,
     detail: (params: GetBoardDetailParams) => [...boardKeys.all, 'detail', params] as const,
 };
 
@@ -33,25 +39,22 @@ export const boardKeys = {
 /**
  * 게시판 목록 조회 Query
  */
-export const useGetBoardList = (params?: GetBoardListParams) => {
-    const { getBoardList } = useIseBoardApi();
-
+export const useGetBoardList = (params: GetBoardListParams, enabled: boolean = true) => {
     return useQuery({
         queryKey: boardKeys.lists(params),
         queryFn: () => getBoardList(params),
+        enabled,
     });
 };
 
 /**
  * 게시판 상세 조회 Query
  */
-export const useGetBoardDetail = (params: GetBoardDetailParams) => {
-    const { getBoardDetail } = useIseBoardApi();
-
+export const useGetBoardDetail = (params: GetBoardDetailParams, enabled: boolean = true) => {
     return useQuery({
         queryKey: boardKeys.detail(params),
         queryFn: () => getBoardDetail(params),
-        enabled: !!params.boardId,
+        enabled: enabled && !!params.boardId,
     });
 };
 
@@ -63,7 +66,6 @@ export const useGetBoardDetail = (params: GetBoardDetailParams) => {
  * 게시판 내용 삽입 Mutation
  */
 export const useCreateBoardPost = () => {
-    const { createBoardPost } = useIseBoardApi();
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -71,7 +73,10 @@ export const useCreateBoardPost = () => {
         onSuccess: (data, variables) => {
             // 게시판 목록 쿼리 무효화
             queryClient.invalidateQueries({
-                queryKey: boardKeys.lists({ boardType: variables.boardType }),
+                queryKey: boardKeys.lists({ 
+                    siteCodeId: variables.siteCodeId.toString(), 
+                    boardType: variables.boardType.toString() 
+                }),
             });
         },
     });
@@ -81,7 +86,6 @@ export const useCreateBoardPost = () => {
  * 게시판 수정 Mutation
  */
 export const useUpdateCmsBoard = () => {
-    const { updateCmsBoard } = useIseBoardApi();
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -101,7 +105,6 @@ export const useUpdateCmsBoard = () => {
  * 답변 삽입 Mutation
  */
 export const useInsertAnswer = () => {
-    const { insertAnswer } = useIseBoardApi();
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -121,15 +124,16 @@ export const useInsertAnswer = () => {
  * 답변 수정 Mutation
  */
 export const useUpdateAnswer = () => {
-    const { updateAnswer } = useIseBoardApi();
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: (params: UpdateAnswerParams) => updateAnswer(params),
-        onSuccess: () => {
+        onSuccess: (data, variables) => {
             // 게시판 목록 및 상세 쿼리 무효화
             queryClient.invalidateQueries({ queryKey: boardKeys.lists() });
-            queryClient.invalidateQueries({ queryKey: boardKeys.all });
+            queryClient.invalidateQueries({
+                queryKey: boardKeys.detail({ boardId: variables.boardId }),
+            });
         },
     });
 };
@@ -138,16 +142,17 @@ export const useUpdateAnswer = () => {
  * 게시판 파일 다운로드 Mutation
  */
 export const useDownloadBoardFile = () => {
-    const { downloadBoardFile } = useIseBoardApi();
-
     return useMutation({
         mutationFn: (params: DownloadBoardFileParams) => downloadBoardFile(params),
-        onSuccess: (data, variables) => {
+        onSuccess: (blob, variables) => {
             // Blob을 다운로드
-            const url = window.URL.createObjectURL(data);
+            const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = variables.fileName || 'download';
+            
+            // 파일명 추출 (응답 헤더에서 가져오는 게 이상적이지만, 임시로 기본값 사용)
+            link.download = `file_${variables.fileId || variables.groupId || 'download'}`;
+            
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

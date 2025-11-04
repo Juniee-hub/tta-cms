@@ -99,6 +99,35 @@ export interface GetTripExpensesApplicationDetailParams {
 }
 
 /**
+ * 출장 경비 신청 상세 정보
+ */
+export interface TripExpensesApplicationDetail {
+    stndMetgEntEpnReqSeq: number;   // 국제표준화회의 참가 경비 신청서 시퀀스
+    nm: string;                      // 성명
+    pstn: string;                    // 직위
+    unit: string;                    // 소속
+    metgOrg: string;                 // 회의체
+    metgNm: string;                  // 회의명
+    technologyType: string;          // 기술분야
+    metgPerdDd1: string;             // 회의 기간 시작일 (ISO 8601)
+    metgPerdDd2: string;             // 회의 기간 종료일 (ISO 8601)
+    perdDd1: string;                 // 출장 기간 시작일 (ISO 8601)
+    perdDd2: string;                 // 출장 기간 종료일 (ISO 8601)
+    metgPlac: string;                // 회의 장소
+    fileId?: number;                 // 첨부파일 ID
+    personalAccountFileId?: number;  // 개인계좌 지급 신청 파일 ID
+    [key: string]: any;              // 기타 필드들
+}
+
+/**
+ * 출장 경비 신청 상세 조회 응답
+ */
+export interface GetTripExpensesApplicationDetailResponse {
+    status: number;
+    result: TripExpensesApplicationDetail;
+}
+
+/**
  * 엑셀 다운로드 파라미터
  */
 export interface DownExcelTripExpensesApplicationListParams {
@@ -985,8 +1014,9 @@ export const useIseAdditionalActivitiesApi = () => {
      * GET /api/v1/ISE/cms/standardExpertAct/tripExpensesApplication/GetTripExpensesApplicationDetail
      * 
      * @param params - stndMetgEntEpnReqSeq (국제표준화회의 참가 경비 신청서 시퀀스) - required
+     * @returns TripExpensesApplicationDetail
      */
-    const getTripExpensesApplicationDetail = async (params: GetTripExpensesApplicationDetailParams) => {
+    const getTripExpensesApplicationDetail = async (params: GetTripExpensesApplicationDetailParams): Promise<TripExpensesApplicationDetail> => {
         const endpoint = `${BASE_URL}/tripExpensesApplication/GetTripExpensesApplicationDetail`;
         
         console.log('🔍 [getTripExpensesApplicationDetail] 요청 시작:', {
@@ -994,7 +1024,7 @@ export const useIseAdditionalActivitiesApi = () => {
             params,
         });
 
-        const response = await axios.get(endpoint, { params });
+        const response = await axios.get<GetTripExpensesApplicationDetailResponse>(endpoint, { params });
         
         console.log('✅ [getTripExpensesApplicationDetail] 응답 받음:', response.data);
 

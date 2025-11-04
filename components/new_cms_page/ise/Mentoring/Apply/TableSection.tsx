@@ -1,35 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
-
-const baseMockData = {
-    id: '00',
-    category: '이름',
-    subCategory: '소분류명',
-    targetStandardizationOrg: '목표 표준화기구',
-    type: 'Level1 회의 참가 준비',
-    name: '이름',
-    mentor: '멘토명',
-    state: '신청',
-    approvalDate: 'YYYY-MM-DD',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `00${i}`,
-}));
+import { ApplyInfo } from '../api/mentoringApply';
+import { SearchType } from './index';
+import { useDownExcelApplyList } from '../hooks';
 
 interface Props {
+    data: ApplyInfo[];
+    isLoading: boolean;
     totalCount: number;
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
+    searchState: SearchType;
 }
 
 const columns = [
@@ -45,23 +34,56 @@ const columns = [
     { key: 'approvalDate', label: '승인일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const TableSection = ({ data, isLoading, totalCount, selectedRows, handleRowSelect, setSelectedRows, searchState }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+    const downExcelMutation = useDownExcelApplyList();
+
+    const allRowIds = data.map((item) => item.mtrgReqSeq.toString());
+
+    useEffect(() => {
+        setIsAllSelected(allRowIds.length > 0 && allRowIds.every((id) => selectedRows.includes(id)));
+    }, [selectedRows, allRowIds]);
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
 
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowIds);
         setIsAllSelected(true);
-        return;
     };
+
+    const handleExcelDownload = async () => {
+        try {
+            await downExcelMutation.mutateAsync({
+                searchCond: searchState.searchCond,
+                searchText: searchState.searchText,
+                searchGrp: searchState.searchGrp,
+                searchCd: searchState.searchCd,
+                orderColumn: searchState.orderColumn,
+                orderDirection: searchState.orderDirection,
+                searchStndOrg: searchState.searchStndOrg,
+            });
+        } catch (error) {
+            console.error('엑셀 다운로드 실패:', error);
+            alert('엑셀 다운로드에 실패했습니다.');
+        }
+    };
+
+    // API 데이터를 테이블 형식으로 변환
+    const tableData = data.map((item) => ({
+        id: item.mtrgReqSeq.toString(),
+        category: item.actarea || '-',
+        subCategory: item.detArea || '-',
+        targetStandardizationOrg: item.stndOrg || '-', // stndOrg 필드 사용
+        type: item.mtrglv || '-',
+        name: item.nm || '-',
+        mentor: item.wish || '-', // wish 필드 - 멘토명
+        state: item.stu || '-',
+        approvalDate: item.reqDd ? new Date(item.reqDd).toLocaleDateString('ko-KR') : '-', // reqDd - 승인일
+    }));
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -70,8 +92,14 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold">
-                        엑셀 저장
+                    <Button 
+                        leftIcon={<NewCmsIconExcel />} 
+                        width="w-[133px]" 
+                        fontWeight="bold"
+                        onClick={handleExcelDownload}
+                        disabled={downExcelMutation.isPending}
+                    >
+                        {downExcelMutation.isPending ? '다운로드 중...' : '엑셀 저장'}
                     </Button>
                 </div>
             </div>
@@ -95,23 +123,37 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => {
-                        const [typeEmphasize, ...type] = data.type.split(' ');
-                        return (
-                            <TableRowCell
-                                key={data.id}
-                                data={data}
-                                columns={columns}
-                                isSelected={selectedRows.includes(data.id.toString())}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                                redirectUrl={`${ISE.MENTORING.APPLY}/${data.id}`}
-                            >
-                                <p>
-                                    <span className="text-[#0B50D0]">{typeEmphasize}</span> {type.join(' ')}
-                                </p>
-                            </TableRowCell>
-                        );
-                    })}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-[300px] text-center">
+                                로딩 중...
+                            </td>
+                        </tr>
+                    ) : tableData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-[300px] text-center">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        tableData.map((item) => {
+                            const [typeEmphasize, ...type] = item.type.split(' ');
+                            return (
+                                <TableRowCell
+                                    key={item.id}
+                                    data={item}
+                                    columns={columns}
+                                    isSelected={selectedRows.includes(item.id)}
+                                    onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                    redirectUrl={`${ISE.MENTORING.APPLY}/${item.id}`}
+                                >
+                                    <p>
+                                        <span className="text-[#0B50D0]">{typeEmphasize}</span> {type.join(' ')}
+                                    </p>
+                                </TableRowCell>
+                            );
+                        })
+                    )}
                 </tbody>
             </table>
         </section>

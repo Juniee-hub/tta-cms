@@ -22,6 +22,7 @@ const BusinessTripActivityApplication = () => {
     });
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [rejectReason, setRejectReason] = useState('');
 
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -100,8 +101,8 @@ const BusinessTripActivityApplication = () => {
     };
 
     // 반려 처리
-    const onSaveReject = async (reason: string) => {
-        if (!reason.trim()) {
+    const onSaveReject = async () => {
+        if (!rejectReason.trim()) {
             toast({
                 title: '오류',
                 description: '반려 사유를 입력해주세요.',
@@ -126,6 +127,7 @@ const BusinessTripActivityApplication = () => {
 
             setIsModalOpen(false);
             setSelectedRows([]);
+            setRejectReason('');
         } catch (error) {
             console.error('반려 처리 실패:', error);
         }
@@ -162,9 +164,16 @@ const BusinessTripActivityApplication = () => {
                 onApprove={onApprove}
                 onUnApprove={onUnApprove}
             />
-            <ModalLayout title="출장신청 수요조사 활동신청" isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-                <ReasonInputModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={onSaveReject} />
-            </ModalLayout>
+            <ReasonInputModal 
+                isOpen={isModalOpen} 
+                onClose={() => {
+                    setIsModalOpen(false);
+                    setRejectReason('');
+                }} 
+                onSave={onSaveReject}
+                reason={rejectReason}
+                onReasonChange={setRejectReason}
+            />
         </>
     );
 };

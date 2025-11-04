@@ -259,6 +259,7 @@ export interface UpdateCMSExpertListParams {
     expertPosition?: string;
     expertField?: string;
     expertStatus?: string;
+    expertType?: string;  // 전문가 구분 (전문가, 명장, 준명장) - regNm 필드
     expertAddr?: string;
     expertAddrDetail?: string;
     expertZipCode?: string;
@@ -447,7 +448,13 @@ export const useIseMemberApi = () => {
 
         console.log('✅ [updateCMSExpertList] 응답 받음:', response.data);
 
-        return response.data.result;
+        // resultMsg에 "실패"가 포함되어 있으면 에러로 처리
+        const result = response.data.result;
+        if (result.resultMsg && result.resultMsg.includes('실패')) {
+            throw new Error(result.resultMsg);
+        }
+
+        return result;
     };
 
     /**

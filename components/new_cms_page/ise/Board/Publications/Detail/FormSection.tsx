@@ -1,52 +1,133 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import RadioBox from '@/components/new_cms/common/RadioBox';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import FilePicker from '@/components/new_cms/common/FilePicker';
+import BoardFileDownload from '../../components/BoardFileDownload';
+import { BoardDetail, BOARD_TYPES, SITE_CODES } from '../../api/board';
+import { useUpdateCmsBoard, useCreateBoardPost } from '../../hooks/useBoardQueries';
+import { useRouter } from 'next/navigation';
+import { ISE } from '@/constants/routes';
 
 const IS_VISIBLE = ['노출', '미노출'];
-const mockData = {
-    registerDate: 'YYYY-MM-DD HH:MM:SS',
-    writer: '작성자명',
-};
 
-const FormSection = ({ state }: { state: string }) => {
-    const isCreate = state === 'create';
+interface Props {
+    boardDetail?: BoardDetail;
+    isCreateMode?: boolean;
+}
+
+const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
+    const router = useRouter();
+    const updateMutation = useUpdateCmsBoard();
+    const createMutation = useCreateBoardPost();
+    
     const [radioItem, setRadioItem] = useState({
         isVisible: '',
     });
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요 ( dropdown 값 전달 필요 )
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const [formData, setFormData] = useState({
+        title: '',
+        content: '',
+    });
+
+    // boardDetail이 로드되면 폼 초기화
+    useEffect(() => {
+        if (boardDetail) {
+            setFormData({
+                title: boardDetail.title || '',
+                content: boardDetail.content || '',
+            });
+            setRadioItem({
+                isVisible: boardDetail.potShowFlag === 'Y' ? '노출' : '미노출',
+            });
+        }
+    }, [boardDetail]);
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
+        
+        try {
+            if (isCreateMode) {
+                await createMutation.mutateAsync({
+                    title: formData.title,
+                    content: formData.content,
+                    potShowFlag: radioItem.isVisible === '노출' ? 'Y' : 'N',
+                    siteCodeId: Number(SITE_CODES.EXPERT),
+                    boardType: Number(BOARD_TYPES.PUBLICATIONS),
+                    screenType: 'CMS',
+                });
+                
+                alert('등록되었습니다.');
+                router.push(ISE.BOARD.PUBLICATIONS);
+            } else {
+                if (!boardDetail) return;
+                
+                await updateMutation.mutateAsync({
+                    boardId: boardDetail.boardId,
+                    title: formData.title,
+                    content: formData.content,
+                    potShowFlag: radioItem.isVisible === '노출' ? 'Y' : 'N',
+                });
+                
+                alert('수정되었습니다.');
+                router.push(ISE.BOARD.PUBLICATIONS);
+            }
+        } catch (error) {
+            console.error('저장 실패:', error);
+            alert('저장에 실패했습니다.');
+        }
     };
 
     return (
         <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
-                <FormField label="제목">
-                    <Input name="title" placeholder="제목 입력란입니다." className="w-[520px]" />
+                <FormField label="제목" isRequired>
+                    <Input 
+                        name="title" 
+                        placeholder="제목 입력란입니다." 
+                        className="w-[520px]" 
+                        value={formData.title}
+                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    />
                 </FormField>
                 <FormField label="노출 여부" isRequired>
                     <RadioBox name="isVisible" datas={IS_VISIBLE} checkedValue={radioItem.isVisible} onChange={(e) => setRadioItem({ ...radioItem, isVisible: e.target.value })} />
                 </FormField>
                 <FormField label="내용">
-                    <Textarea name="content" placeholder="내용 입력란입니다." />
+                    <Textarea 
+                        name="content" 
+                        placeholder="내용 입력란입니다." 
+                        value={formData.content}
+                        onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                    />
                 </FormField>
                 <FormField label="첨부파일">
-                    <FilePicker name="files" multiple />
+                    <FilePicker name="files" multiple description="첨부파일 총 5개 까지 가능합니다. 파일당 10MB 제한" />
                 </FormField>
-                {!isCreate && (
-                    <>
-                        <FormField label="등록일">{mockData.registerDate}</FormField>
-                        <FormField label="작성자">{mockData.writer}</FormField>
-                    </>
+                {boardDetail?.files && boardDetail.files.length > 0 && (
+                    <FormField label="기존 첨부파일">
+                        <BoardFileDownload files={boardDetail.files} boardId={boardDetail.boardId} />
+                    </FormField>
                 )}
             </section>
+            <div className="flex justify-end gap-3">
+                <button
+                    type="button"
+                    onClick={() => router.back()}
+                    className="rounded bg-gray-500 px-6 py-2 text-white hover:bg-gray-600"
+                >
+                    취소
+                </button>
+                <button
+                    type="submit"
+                    disabled={updateMutation.isPending || createMutation.isPending}
+                    className="rounded bg-[#0B50D0] px-6 py-2 text-white hover:bg-[#093d9f] disabled:bg-gray-400"
+                >
+                    {(updateMutation.isPending || createMutation.isPending) ? '저장 중...' : (isCreateMode ? '등록' : '저장')}
+                </button>
+            </div>
         </form>
     );
 };

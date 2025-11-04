@@ -75,13 +75,16 @@ export const useDownCMSFile = () => {
         mutationFn: (params: DownCMSFileParams & { fileName?: string }) => downCMSFile(params),
         onSuccess: (data, variables) => {
             // Blob을 다운로드
-            const url = window.URL.createObjectURL(data);
+            const url = window.URL.createObjectURL(data.blob);
             const link = document.createElement('a');
             link.href = url;
             
-            // 파일명 결정: fileName이 있으면 사용, 없으면 type 기반으로 생성
-            let fileName = variables.fileName || 'download';
-            if (!variables.fileName) {
+            // 파일명 결정: 
+            // 1. 수동으로 전달된 fileName 사용
+            // 2. Content-Disposition 헤더에서 추출한 파일명 사용
+            // 3. 둘 다 없으면 기본 파일명 생성
+            let fileName = variables.fileName || data.filename;
+            if (!fileName || fileName === 'download') {
                 const timestamp = new Date().toISOString().split('T')[0];
                 fileName = `${variables.type}_${timestamp}`;
                 if (variables.type.includes('Zip')) {
@@ -93,7 +96,16 @@ export const useDownCMSFile = () => {
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
+            
+            // URL 해제 (약간의 지연 후)
+            setTimeout(() => {
+                window.URL.revokeObjectURL(url);
+            }, 100);
+            
+            console.log('✅ 파일 다운로드 완료:', fileName);
+        },
+        onError: (error) => {
+            console.error('❌ 파일 다운로드 실패:', error);
         },
     });
 };

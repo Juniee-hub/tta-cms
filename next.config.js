@@ -77,6 +77,15 @@ const nextConfig = {
                     destination: `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/:path*`,
                     basePath: false,
                 },
+                ...(iseApiUrl
+                    ? [
+                          {
+                              source: '/api/v1/ISE/:path*',
+                              destination: `${process.env.NEXT_PUBLIC_ISE_API_URL}/api/v1/ISE/:path*`,
+                              basePath: false,
+                          },
+                      ]
+                    : []),
             ],
         };
     },

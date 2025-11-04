@@ -49,12 +49,15 @@ export interface GetPlanListParams {
  */
 export interface PlanInfo {
     mtrgPlanSeq: number;        // 멘토링 계획 시퀀스
-    mentorName?: string;        // 멘토 성명
-    menteeName?: string;        // 멘티 성명
-    planTitle?: string;         // 계획 제목
-    planStatus?: string;        // 계획 상태
-    regDd: string;              // 등록일 (ISO 8601)
-    modDate?: string;
+    actarea?: string;           // 대분류 (활동 영역)
+    mtrgDetArea?: string;       // 세부 분야
+    stndOrg?: string;           // 목표 표준화기구
+    mtrglv?: string;            // 멘토링 구분
+    mtorNm?: string;            // 멘토 이름
+    stu?: string;               // 상태 (01: 대기, 02: 승인, 03: 반려)
+    reqDd?: string;             // 신청일자 (등록일)
+    regDd?: string;             // 등록일 (ISO 8601)
+    modDate?: string;           // 수정일
 }
 
 /**

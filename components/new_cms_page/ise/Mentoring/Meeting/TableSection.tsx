@@ -1,32 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
-
-const baseMockData = {
-    id: '00',
-    mentoringType: '멘티-멘토 + 멘토링',
-    title: '제목명',
-    writer: '작성자',
-    state: '승인',
-    createdAt: 'YYYY-MM-DD',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `00${i}`,
-}));
+import { MeetingInfo } from '../api/mentoringMeeting';
 
 interface Props {
+    data: MeetingInfo[];
     totalCount: number;
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
+    isLoading: boolean;
 }
 
 const columns = [
@@ -39,22 +28,72 @@ const columns = [
     { key: 'createdAt', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSelectedRows, isLoading }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+
+    // 상태 코드를 한글로 변환
+    const getStateLabel = (stu?: string) => {
+        switch (stu) {
+            case '01':
+                return '대기';
+            case '02':
+                return '승인';
+            case '03':
+                return '반려';
+            default:
+                return '대기';
+        }
+    };
+
+    // 날짜 포맷팅 (ISO 8601 -> YYYY-MM-DD)
+    const formatDate = (dateString?: string) => {
+        if (!dateString) return '-';
+        try {
+            const date = new Date(dateString);
+            return date.toISOString().split('T')[0];
+        } catch {
+            return '-';
+        }
+    };
+
+    // 테이블 데이터 변환
+    const tableData = data.map((meeting, index) => ({
+        id: meeting.mtrgCommSeq.toString(),
+        no: index + 1,
+        mentoringType: meeting.mtrgRoomNm || '-',
+        title: meeting.sj || '-',
+        writer: meeting.regNm || '-',
+        state: getStateLabel(meeting.stu),
+        createdAt: formatDate(meeting.regDd),
+    }));
+
+    const allRowIds = tableData.map((item) => item.id);
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
 
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowIds);
         setIsAllSelected(true);
         return;
+    };
+
+    // 선택 상태 동기화
+    useEffect(() => {
+        if (allRowIds.length === 0) {
+            setIsAllSelected(false);
+            return;
+        }
+        const allSelected = allRowIds.every((id) => selectedRows.includes(id));
+        setIsAllSelected(allSelected);
+    }, [selectedRows, allRowIds]);
+
+    const handleExcelDownload = () => {
+        // TODO: 엑셀 다운로드 API 연결
+        alert('엑셀 다운로드 기능은 추후 구현 예정입니다.');
     };
 
     return (
@@ -64,7 +103,12 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold">
+                    <Button 
+                        leftIcon={<NewCmsIconExcel />} 
+                        width="w-[133px]" 
+                        fontWeight="bold"
+                        onClick={handleExcelDownload}
+                    >
                         엑셀 저장
                     </Button>
                 </div>
@@ -76,7 +120,14 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                             if (column.key === 'checkbox') {
                                 return (
                                     <TableHeaderCell key={column.key} width={column.width}>
-                                        <CheckBox isSelected={isAllSelected} id={0} content="" onChange={handleSelectAll} className="w-full" />
+                                        <CheckBox 
+                                            isSelected={isAllSelected} 
+                                            id={0} 
+                                            content="" 
+                                            onChange={handleSelectAll} 
+                                            className="w-full"
+                                            disabled={tableData.length === 0}
+                                        />
                                     </TableHeaderCell>
                                 );
                             }
@@ -89,16 +140,30 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            columns={columns}
-                            isSelected={selectedRows.includes(data.id.toString())}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            redirectUrl={`${ISE.MENTORING.MEETING}/${data.id}`}
-                        />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="py-8 text-center text-[15px] text-[#6D7882]">
+                                로딩 중...
+                            </td>
+                        </tr>
+                    ) : tableData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="py-8 text-center text-[15px] text-[#6D7882]">
+                                검색 결과가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        tableData.map((item) => (
+                            <TableRowCell
+                                key={item.id}
+                                data={item}
+                                columns={columns}
+                                isSelected={selectedRows.includes(item.id)}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                redirectUrl={`${ISE.MENTORING.MEETING}/${item.id}`}
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

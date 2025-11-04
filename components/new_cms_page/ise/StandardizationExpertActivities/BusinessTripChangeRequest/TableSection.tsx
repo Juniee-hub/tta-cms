@@ -1,32 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
-
-const baseMockData = {
-    id: '00',
-    surveyName: '수요조사명',
-    tripPeriod: 'YYYY-MM-DD ~\nYYYY-MM-DD',
-    meetingPeriod: 'YYYY-MM-DD ~\nYYYY-MM-DD',
-    meetingName: '회의명',
-    meetingPlace: '지역/국가/도시',
-    expert: '전문가명',
-    state: '승인',
-    createdAt: 'YYYY-MM-DD',
-};
-
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `00${i}`,
-}));
+import type { TripChangeApplicationInfo } from '../api/expertActivities';
 
 interface Props {
+    data: TripChangeApplicationInfo[];
     totalCount: number;
+    isLoading: boolean;
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
@@ -34,34 +20,75 @@ interface Props {
 
 const columns = [
     { key: 'checkbox', label: '', width: 'w-[60px]' },
-    { key: 'id', label: 'No', width: 'w-[60px]' },
-    { key: 'surveyName', label: '수요조사명', width: 'flex-[1_0_0]' },
+    { key: 'seq', label: 'No', width: 'w-[60px]' },
+    { key: 'dmdReshNm', label: '수요조사명', width: 'flex-[1_0_0]' },
     { key: 'tripPeriod', label: '출장 기간', width: 'flex-[1_0_0]' },
     { key: 'meetingPeriod', label: '회의 기간', width: 'flex-[1_0_0]' },
-    { key: 'meetingName', label: '회의명', width: 'flex-[1_0_0]' },
-    { key: 'meetingPlace', label: '회의장소', width: 'flex-[1_0_0]' },
-    { key: 'expert', label: '전문가', width: 'flex-[1_0_0]' },
-    { key: 'state', label: '상태', width: 'flex-[1_0_0]' },
-    { key: 'createdAt', label: '등록일', width: 'flex-[1_0_0]' },
+    { key: 'metgNm', label: '회의명', width: 'flex-[1_0_0]' },
+    { key: 'metgPlac', label: '회의장소', width: 'flex-[1_0_0]' },
+    { key: 'nm', label: '전문가', width: 'flex-[1_0_0]' },
+    { key: 'schdStu', label: '상태', width: 'flex-[1_0_0]' },
+    { key: 'regDd', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
+const formatDate = (dateString?: string) => {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\. /g, '-').replace('.', '');
+};
+
+const formatDateRange = (startDate?: string, endDate?: string) => {
+    if (!startDate || !endDate) return '-';
+    return `${formatDate(startDate)} ~ ${formatDate(endDate)}`;
+};
+
+const getStatusText = (status: string) => {
+    switch (status) {
+        case '01':
+            return '대기';
+        case '02':
+            return '승인';
+        case '03':
+            return '반려';
+        default:
+            return status;
+    }
+};
+
+const TableSection = ({ data, totalCount, isLoading, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = mockData.map((data) => data.id);
+    const allRowIds = data.map((item) => item.seq.toString());
+
+    useEffect(() => {
+        setIsAllSelected(allRowIds.length > 0 && allRowIds.every(id => selectedRows.includes(id)));
+    }, [selectedRows, allRowIds]);
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
-            setIsAllSelected(false);
-            return;
+        } else {
+            setSelectedRows(allRowIds);
         }
-
-        setSelectedRows(allRowIdsString);
-        setIsAllSelected(true);
-        return;
     };
+
+    const transformedData = data.map((item) => ({
+        ...item,
+        id: item.seq.toString(),
+        tripPeriod: formatDateRange(item.perdDd1, item.perdDd2),
+        meetingPeriod: formatDateRange(item.metgPerdDd1, item.metgPerdDd2),
+        schdStu: getStatusText(item.schdStu),
+        regDd: formatDate(item.regDd),
+    }));
+
+    if (isLoading) {
+        return (
+            <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+                <div className="flex items-center justify-center py-10">
+                    <p className="text-[#6D7882]">로딩 중...</p>
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -95,16 +122,24 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell
-                            key={data.id}
-                            data={data}
-                            columns={columns}
-                            isSelected={selectedRows.includes(data.id.toString())}
-                            onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                            redirectUrl={`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.BUSINESS_TRIP_CHANGE_REQUEST}/${data.id}`}
-                        />
-                    ))}
+                    {transformedData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="py-10 text-center text-[#6D7882]">
+                                데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        transformedData.map((item) => (
+                            <TableRowCell
+                                key={item.id}
+                                data={item}
+                                columns={columns}
+                                isSelected={selectedRows.includes(item.id)}
+                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                redirectUrl={`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.BUSINESS_TRIP_CHANGE_REQUEST}/${item.seq}`}
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

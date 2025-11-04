@@ -1,55 +1,67 @@
-import { useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import { SearchType } from '.';
-import { STANDARDIZATION_EXPERT_ACTIVITIES } from '@/lib/data/ise/dropdown';
+import { SearchType, DropdownStateType } from '.';
 
 interface Props {
     searchState: SearchType;
+    dropdownState: DropdownStateType;
     onSearchChange: (key: keyof SearchType, value: string) => void;
+    onDropdownChange: (key: keyof DropdownStateType, value: string) => void;
     onSubmit: () => void;
 }
 
-type DropdownItemType = {
-    sortCount: string;
-    sortType: string;
-    sortOption: string;
-    type: string;
-};
+const SORT_COUNT_OPTIONS = ['10', '20', '30', '50', '100'];
+const SORT_FIELD_OPTIONS = [
+    { label: '수요조사명', value: 'DMD_RESH_NM' },
+    { label: '등록일', value: 'REG_DD' },
+];
+const SORT_DIRECTION_OPTIONS = [
+    { label: '오름차순', value: 'ASC' },
+    { label: '내림차순', value: 'DESC' },
+];
+const SEARCH_TYPE_OPTIONS = [
+    { label: '수요조사명', value: 'dmdReshNm' },
+    { label: '회의명', value: 'metgNm' },
+    { label: '회의장소', value: 'metgPlac' },
+    { label: '성명', value: 'nm' },
+];
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        sortCount: '10개',
-        sortType: '등록일시',
-        sortOption: '내림차순',
-        type: '전체',
-    });
+const SearchSection = ({ searchState, dropdownState, onSearchChange, onDropdownChange, onSubmit }: Props) => {
+    const currentSearchTypeLabel = SEARCH_TYPE_OPTIONS.find(opt => opt.value === dropdownState.searchType)?.label || '수요조사명';
+    const currentSortFieldLabel = SORT_FIELD_OPTIONS.find(opt => opt.value === dropdownState.sortField)?.label || '등록일';
+    const currentSortDirectionLabel = SORT_DIRECTION_OPTIONS.find(opt => opt.value === dropdownState.sortDirection)?.label || '내림차순';
 
     return (
         <section className="mt-4 flex flex-[1_0_0] flex-col items-start justify-start gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">정렬</h3>
                 <Dropdown
-                    label={dropdownItems.sortCount}
+                    label={`${dropdownState.sortCount}개`}
                     width="w-[160px]"
-                    items={STANDARDIZATION_EXPERT_ACTIVITIES.SORT_COUNT}
-                    currentValue={dropdownItems.sortCount}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortCount: value })}
+                    items={SORT_COUNT_OPTIONS.map(count => `${count}개`)}
+                    currentValue={`${dropdownState.sortCount}개`}
+                    onChangeValue={(value) => onDropdownChange('sortCount', value.replace('개', ''))}
                 />
                 <Dropdown
-                    label={dropdownItems.sortType}
+                    label={currentSortFieldLabel}
                     width="w-[160px]"
-                    items={STANDARDIZATION_EXPERT_ACTIVITIES.PARTICIPATION_EXPENSE_REQUEST.SORT_TYPE}
-                    currentValue={dropdownItems.sortType}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
+                    items={SORT_FIELD_OPTIONS.map(opt => opt.label)}
+                    currentValue={currentSortFieldLabel}
+                    onChangeValue={(label) => {
+                        const option = SORT_FIELD_OPTIONS.find(opt => opt.label === label);
+                        if (option) onDropdownChange('sortField', option.value);
+                    }}
                 />
                 <Dropdown
-                    label={dropdownItems.sortOption}
+                    label={currentSortDirectionLabel}
                     width="w-[160px]"
-                    items={STANDARDIZATION_EXPERT_ACTIVITIES.SORT_OPTION}
-                    currentValue={dropdownItems.sortOption}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
+                    items={SORT_DIRECTION_OPTIONS.map(opt => opt.label)}
+                    currentValue={currentSortDirectionLabel}
+                    onChangeValue={(label) => {
+                        const option = SORT_DIRECTION_OPTIONS.find(opt => opt.label === label);
+                        if (option) onDropdownChange('sortDirection', option.value as 'ASC' | 'DESC');
+                    }}
                 />
             </div>
 
@@ -58,13 +70,22 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex w-full gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색</h3>
                 <Dropdown
-                    label={dropdownItems.type}
+                    label={currentSearchTypeLabel}
                     width="w-[160px]"
-                    items={STANDARDIZATION_EXPERT_ACTIVITIES.PARTICIPATION_EXPENSE_REQUEST.TYPE}
-                    currentValue={dropdownItems.type}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, type: value })}
+                    items={SEARCH_TYPE_OPTIONS.map(opt => opt.label)}
+                    currentValue={currentSearchTypeLabel}
+                    onChangeValue={(label) => {
+                        const option = SEARCH_TYPE_OPTIONS.find(opt => opt.label === label);
+                        if (option) onDropdownChange('searchType', option.value as keyof SearchType);
+                    }}
                 />
-                <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
+                <Input 
+                    name="searchValue" 
+                    placeholder="검색어를 입력하세요." 
+                    className="flex-[1_0_0]" 
+                    value={searchState[dropdownState.searchType]} 
+                    onChange={(e) => onSearchChange(dropdownState.searchType, e.target.value)} 
+                />
                 <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                     검색
                 </Button>

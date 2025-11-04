@@ -1,26 +1,47 @@
 'use client';
 
+import { useParams, usePathname } from 'next/navigation';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import NewCmsIconSecret from '@/components/icon/new_cms/icon-secret';
-
-const mockData = {
-    title: '제목',
-    writer: '작성자',
-    email: '이메일',
-    registerDate: 'YYYY-MM-DD HH:MM:SS',
-    isSecret: true,
-    viewCount: 'n회',
-    likeCount: 'n회',
-    content: 'txt',
-    adminName: 'txt(답변내용을 작성한 관리자명이 노출됩니다.)',
-};
+import { useGetBoardDetail } from '../../hooks/useBoardQueries';
 
 const BoardQNADetail = () => {
-    const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
-    const files = [mockFile];
+    const params = useParams();
+    const pathname = usePathname();
+    const boardId = params?.id as string;
+    
+    // 게시글 상세 정보 조회
+    const { data, isLoading, error } = useGetBoardDetail(
+        { boardId },
+        !!boardId
+    );
+
+    const boardDetail = data?.result;
+
+    if (isLoading) {
+        return (
+            <>
+                <Title>Q&A 관리</Title>
+                <div className="py-10 text-center text-[15px] text-[#6D7882]">
+                    데이터를 불러오는 중...
+                </div>
+            </>
+        );
+    }
+
+    if (error || !boardDetail) {
+        return (
+            <>
+                <Title>Q&A 관리</Title>
+                <div className="py-10 text-center text-[15px] text-[#D65C66]">
+                    오류가 발생했습니다.
+                </div>
+            </>
+        );
+    }
 
     return (
         <>
@@ -28,20 +49,20 @@ const BoardQNADetail = () => {
 
             <section className="mt-4 flex flex-col border-t border-[#052561] text-[15px]">
                 <FormField labelColor="bg-[#ECF2FE]" label="제목">
-                    {mockData.title}
+                    {boardDetail.title}
                 </FormField>
                 <FormField labelColor="bg-[#ECF2FE]" label="작성자">
-                    {mockData.writer}
+                    {boardDetail.creator}
                 </FormField>
                 <FormField labelColor="bg-[#ECF2FE]" label="이메일">
-                    {mockData.email}
+                    {boardDetail.email || '-'}
                 </FormField>
                 <FormField labelColor="bg-[#ECF2FE]" label="작성일">
-                    {mockData.registerDate}
+                    {new Date(boardDetail.createdDate).toLocaleString('ko-KR')}
                 </FormField>
                 <FormField labelColor="bg-[#ECF2FE]" label="비밀 게시글">
                     <p>
-                        {mockData.isSecret ? (
+                        {boardDetail.secretFlag === 'Y' ? (
                             <span className="flex items-center gap-2">
                                 <NewCmsIconSecret className="relative bottom-[2px]" /> 비밀 게시글
                             </span>
@@ -51,22 +72,23 @@ const BoardQNADetail = () => {
                     </p>
                 </FormField>
                 <FormField labelColor="bg-[#ECF2FE]" label="조회수">
-                    {mockData.viewCount}
+                    {boardDetail.viewCount}회
                 </FormField>
-                <FormField labelColor="bg-[#ECF2FE]" label="좋아요">
-                    {mockData.likeCount}
+                <FormField labelColor="bg-[#ECF2FE]" label="내용" className="min-h-[100px]">
+                    <div className="whitespace-pre-wrap">{boardDetail.content}</div>
                 </FormField>
-                <FormField labelColor="bg-[#ECF2FE]" label="내용" className="h-[100px]">
-                    {mockData.content}
-                </FormField>
-                <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
-                    <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
-                </FormField>
-                <FormField labelColor="bg-[#ECF2FE]" label="처리자">
-                    {mockData.adminName}
-                </FormField>
+                {boardDetail.files && boardDetail.files.length > 0 && (
+                    <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
+                        <BoardFileDownload files={boardDetail.files} boardId={boardId} />
+                    </FormField>
+                )}
+                {boardDetail.answerInfo && (
+                    <FormField labelColor="bg-[#ECF2FE]" label="답변">
+                        <div className="whitespace-pre-wrap">{boardDetail.answerInfo.answer}</div>
+                    </FormField>
+                )}
             </section>
-            <BottomSection adminName={mockData.adminName} />
+            <BottomSection adminName={boardDetail.updater} />
         </>
     );
 };

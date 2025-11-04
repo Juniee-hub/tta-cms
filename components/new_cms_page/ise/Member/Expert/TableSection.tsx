@@ -81,9 +81,9 @@ const TableSection = ({ experts, isLoading, totalCount, selectedRows, handleRowS
         }
     }, [selectedRows, filteredExperts.length]);
 
-    // 드롭다운 변경 핸들러 (권한 변경)
+    // 드롭다운 변경 핸들러 (구분 변경: 전문가, 명장, 준명장)
     const handleTypeChange = async (expSeq: number, newType: string, currentType: string) => {
-        const confirmed = window.confirm(`'${newType}'로 권한을 변경하시겠습니까?`);
+        const confirmed = window.confirm(`'${newType}'로 구분을 변경하시겠습니까?`);
         if (!confirmed) {
             return;
         }
@@ -91,11 +91,12 @@ const TableSection = ({ experts, isLoading, totalCount, selectedRows, handleRowS
         try {
             await updateCMSExpertListMutation.mutateAsync({
                 expertId: expSeq.toString(),
-                expertStatus: newType,
+                expertType: newType, // regNm 필드 업데이트
             });
-            messageApi.success('권한이 변경되었습니다.');
-        } catch (error) {
-            messageApi.error('권한 변경에 실패했습니다.');
+            messageApi.success('구분이 변경되었습니다.');
+        } catch (error: any) {
+            const errorMessage = error?.message || '구분 변경에 실패했습니다.';
+            messageApi.error(errorMessage);
             console.error(error);
         }
     };

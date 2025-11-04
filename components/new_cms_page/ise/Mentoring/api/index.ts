@@ -4,5 +4,7 @@
 
 export * from './mentoringManagement';
 export * from './additionalMentoring';
+export * from './mentoringMeeting';
+export * from './mentoringResult';
 
 

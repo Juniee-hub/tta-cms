@@ -1,66 +1,96 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
-import type { ActResultReport } from '../api/additionalActivities';
-import { useDownExcelActResultReportList } from '../hooks/useAdditionalActivitiesQueries';
+import { useDownExcelActResultReportList } from '../hooks';
+import type { ActResultReportInfo } from '../api/expertActivities';
+import type { SearchType, DropdownStateType } from '.';
 
 interface Props {
-    data: ActResultReport[];
+    data: ActResultReportInfo[];
     totalCount: number;
     isLoading: boolean;
+    searchState: SearchType;
+    dropdownState: DropdownStateType;
 }
 
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[80px]' },
-    { key: 'expert', label: '전문가', width: 'w-[120px]' },
-    { key: 'meetingName', label: '회의명', width: 'flex-[1.5_0_0]' },
-    { key: 'meetingPlace', label: '회의장소', width: 'flex-[1_0_0]' },
-    { key: 'surveyName', label: '수요조사명', width: 'flex-[1.2_0_0]' },
-    { key: 'createdAt', label: '등록일', width: 'w-[140px]' },
+    { key: 'stndMetgEntReltRptSeq', label: 'No', width: 'w-[60px]' },
+    { key: 'dmdReshNm', label: '수요조사명', width: 'flex-[1_0_0]' },
+    { key: 'tripPeriod', label: '출장 기간', width: 'flex-[1_0_0]' },
+    { key: 'meetingPeriod', label: '회의 기간', width: 'flex-[1_0_0]' },
+    { key: 'metgNm', label: '회의명', width: 'flex-[1_0_0]' },
+    { key: 'metgPlac', label: '회의장소', width: 'flex-[1_0_0]' },
+    { key: 'nm', label: '전문가', width: 'flex-[1_0_0]' },
+    { key: 'stu', label: '상태', width: 'flex-[1_0_0]' },
+    { key: 'regDd', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
-// 날짜 포맷팅 (ISO 8601 -> YYYY-MM-DD)
-const formatDate = (dateString: string | null) => {
+const formatDate = (dateString?: string) => {
     if (!dateString) return '-';
     const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return date.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\. /g, '-').replace('.', '');
 };
 
-const TableSection = ({ data, totalCount, isLoading }: Props) => {
-    const excelDownloadMutation = useDownExcelActResultReportList();
+const formatDateRange = (startDate?: string, endDate?: string) => {
+    if (!startDate || !endDate) return '-';
+    return `${formatDate(startDate)} ~ ${formatDate(endDate)}`;
+};
 
-    // 엑셀 다운로드
-    const handleExcelDownload = async () => {
-        try {
-            const blob = await excelDownloadMutation.mutateAsync();
-            
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `활동결과보고_${new Date().toISOString().split('T')[0]}.xlsx`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
-        } catch (error) {
-            console.error('엑셀 다운로드 실패:', error);
-        }
+const getStatusText = (status: string) => {
+    switch (status) {
+        case '01':
+            return '대기';
+        case '02':
+            return '승인';
+        case '03':
+            return '반려';
+        default:
+            return status;
+    }
+};
+
+const TableSection = ({ data, totalCount, isLoading, searchState, dropdownState }: Props) => {
+    const router = useRouter();
+    const downExcelMutation = useDownExcelActResultReportList();
+
+    const transformedData = data.map((item) => ({
+        ...item,
+        id: item.stndMetgEntReltRptSeq.toString(),
+        tripPeriod: formatDateRange(item.perdDd1, item.perdDd2),
+        meetingPeriod: formatDateRange(item.metgPerdDd1, item.metgPerdDd2),
+        stu: getStatusText(item.stu),
+        regDd: formatDate(item.regDd),
+    }));
+
+    const handleExcelDownload = () => {
+        downExcelMutation.mutate({
+            dmdReshNm: searchState.dmdReshNm || undefined,
+            metgNm: searchState.metgNm || undefined,
+            metgPlac: searchState.metgPlac || undefined,
+            nm: searchState.nm || undefined,
+            sortField: dropdownState.sortField,
+            sortDirection: dropdownState.sortDirection,
+        });
     };
 
-    // 테이블 표시용 데이터 변환
-    const tableData = data.map((item) => ({
-        id: item.stndMetgEntReltRptSeq.toString(),
-        expert: item.nm || '-',
-        meetingName: item.metgNm || '-',
-        meetingPlace: item.metgPlac || '-',
-        surveyName: item.dmdReshNm || '-',
-        createdAt: formatDate(item.regDd),
-    }));
+    const handleRowClick = (seq: number) => {
+        router.push(`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_REPORT}/${seq}`);
+    };
+
+    if (isLoading) {
+        return (
+            <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+                <div className="flex items-center justify-center py-10">
+                    <p className="text-[#6D7882]">로딩 중...</p>
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -69,8 +99,14 @@ const TableSection = ({ data, totalCount, isLoading }: Props) => {
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconExcel />} width="w-[133px]" fontWeight="bold" onClick={handleExcelDownload}>
-                        엑셀 저장
+                    <Button 
+                        leftIcon={<NewCmsIconExcel />} 
+                        width="w-[133px]" 
+                        fontWeight="bold"
+                        onClick={handleExcelDownload}
+                        disabled={downExcelMutation.isPending}
+                    >
+                        {downExcelMutation.isPending ? '다운로드 중...' : '엑셀 저장'}
                     </Button>
                 </div>
             </div>
@@ -85,25 +121,19 @@ const TableSection = ({ data, totalCount, isLoading }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {isLoading ? (
+                    {transformedData.length === 0 ? (
                         <tr>
-                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
-                                로딩 중...
-                            </td>
-                        </tr>
-                    ) : tableData.length === 0 ? (
-                        <tr>
-                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
+                            <td colSpan={columns.length} className="py-10 text-center text-[#6D7882]">
                                 데이터가 없습니다.
                             </td>
                         </tr>
                     ) : (
-                        tableData.map((rowData) => (
-                            <TableRowCell 
-                                key={rowData.id} 
-                                data={rowData} 
-                                columns={columns} 
-                                redirectUrl={`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ACTIVITY_REPORT}/${rowData.id}`} 
+                        transformedData.map((item) => (
+                            <TableRowCell
+                                key={item.id}
+                                data={item}
+                                columns={columns}
+                                onClick={() => handleRowClick(item.stndMetgEntReltRptSeq)}
                             />
                         ))
                     )}

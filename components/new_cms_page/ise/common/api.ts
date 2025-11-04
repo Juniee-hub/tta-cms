@@ -126,9 +126,9 @@ export const useIseCmsCommonApi = () => {
      * GET /api/v1/ISE/cms/iseCmsCommon/DownCMSFile
      * 
      * @param params - fileId, groupId, type (board/common/boardZip/commonZip), boardId (type이 boardZip일 경우 필수)
-     * @returns Blob (파일 데이터)
+     * @returns { blob: Blob, filename: string } - 파일 데이터와 파일명
      */
-    const downCMSFile = async (params: DownCMSFileParams): Promise<Blob> => {
+    const downCMSFile = async (params: DownCMSFileParams): Promise<{ blob: Blob; filename: string }> => {
         const endpoint = `${BASE_URL}/DownCMSFile`;
 
         console.log('📥 [downCMSFile] 요청 시작:', {
@@ -144,11 +144,31 @@ export const useIseCmsCommonApi = () => {
         const response = await axios.get(endpoint, {
             params,
             responseType: 'blob',
+            headers: {
+                'Accept': 'application/octet-stream, application/json',
+            },
         });
 
-        console.log('✅ [downCMSFile] 응답 받음');
+        console.log('✅ [downCMSFile] 응답 받음:', {
+            contentType: response.headers['content-type'],
+            contentDisposition: response.headers['content-disposition'],
+        });
 
-        return response.data;
+        // Content-Disposition 헤더에서 파일명 추출
+        let filename = 'download';
+        const contentDisposition = response.headers['content-disposition'];
+        if (contentDisposition) {
+            // filename*=UTF-8''파일명.ext 형식 처리
+            const filenameMatch = contentDisposition.match(/filename\*=UTF-8''(.+)|filename="?(.+?)"?$/);
+            if (filenameMatch) {
+                filename = decodeURIComponent(filenameMatch[1] || filenameMatch[2]);
+            }
+        }
+
+        return {
+            blob: response.data,
+            filename,
+        };
     };
 
     /**

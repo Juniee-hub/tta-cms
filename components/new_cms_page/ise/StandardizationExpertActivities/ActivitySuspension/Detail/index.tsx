@@ -1,26 +1,51 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
-
-const mockData = {
-    applicationDate: 'YYYY-MM-DD HH:MM:SS',
-    approvalDate: '~ / YYYY-MM-DD HH:MM:SS',
-    applicant: {
-        name: 'test',
-        affiliation: 'test',
-        position: 'test',
-        phone: 'test',
-        email: 'test@co.kr',
-        reason: 'txt',
-    },
-};
+import { useGetActStopDetail } from '../../hooks/useExpertActivitiesQueries';
 
 const ActivitySuspensionDetail = () => {
-    const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
-    const files = [mockFile];
+    const params = useParams();
+    const expDropReqSeq = params?.id as string;
+
+    const { data: detailData, isLoading } = useGetActStopDetail({ expDropReqSeq });
+
+    if (isLoading) {
+        return (
+            <div className="flex h-[400px] items-center justify-center">
+                <p>로딩 중...</p>
+            </div>
+        );
+    }
+
+    if (!detailData) {
+        return (
+            <div className="flex h-[400px] items-center justify-center">
+                <p>데이터를 찾을 수 없습니다.</p>
+            </div>
+        );
+    }
+
+    // 날짜 포맷팅
+    const formatDate = (dateString: string | null) => {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        return date.toLocaleString('ko-KR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+        });
+    };
+
+    // 첨부파일 처리 (fileId가 있을 경우)
+    const files: File[] = [];
+    // TODO: 실제 파일 다운로드 구현 필요
 
     return (
         <>
@@ -28,10 +53,10 @@ const ActivitySuspensionDetail = () => {
                 <Title>활동중지</Title>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE]" label="전문가 신청일">
-                        {mockData.applicationDate}
+                        {formatDate(detailData.reqDd)}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE]" label="승인일">
-                        {mockData.approvalDate}
+                        {formatDate(detailData.apprDd)}
                     </FormField>
                 </div>
             </section>
@@ -41,35 +66,58 @@ const ActivitySuspensionDetail = () => {
                 <li className="ml-5 mt-5 text-base font-semibold">신청인</li>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="성명">
-                        {mockData.applicant.name}
+                        {detailData.nm || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="소속">
-                        {mockData.applicant.affiliation}
+                        {detailData.unit || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="직위">
-                        {mockData.applicant.position}
+                        {detailData.pstn || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="연락처">
-                        {mockData.applicant.phone}
+                        {detailData.telNum || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="이메일">
-                        {mockData.applicant.email}
+                        {detailData.eml || '-'}
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="활동중단 사유" className="h-[140px]">
-                        {mockData.applicant.reason}
+                        {detailData.actStopResn || '-'}
                     </FormField>
                 </div>
             </section>
 
             <section className="mt-5">
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
-                    <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
-                        <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
+                    <FormField labelColor="bg-[#ECF2FE]" label="요청일">
+                        {formatDate(detailData.reqDd)}
+                    </FormField>
+                    <FormField labelColor="bg-[#ECF2FE]" label="요청자 서명">
+                        {detailData.reqNmSign || '-'}
+                    </FormField>
+                    <FormField labelColor="bg-[#ECF2FE]" label="요청 기관 책임자">
+                        {detailData.reqUnitOrgChf || '-'}
                     </FormField>
                 </div>
             </section>
 
-            <BottomSection />
+            {detailData.fileId && (
+                <section className="mt-5">
+                    <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
+                        <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
+                            <FilePicker 
+                                name="files" 
+                                isDisabled 
+                                selectedFiles={files} 
+                                hasPickerButton={false} 
+                                isDownloadOnly 
+                                isDownload 
+                            />
+                        </FormField>
+                    </div>
+                </section>
+            )}
+
+            <BottomSection expDropReqSeq={expDropReqSeq} />
         </>
     );
 };
