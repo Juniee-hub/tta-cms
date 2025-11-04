@@ -29,15 +29,15 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[120px]' },
-    { key: 'documentNumber', label: '문헌번호', width: 'w-[140px]' },
-    { key: 'techDocumentCode', label: '기술문헌 종류코드', width: 'w-[120px]' },
-    { key: 'techDocumentDetailCode', label: '기술문헌\n하위 종류코드', width: 'w-[120px]' },
-    { key: 'techDocumentNumber', label: '기술문헌 번호', width: 'w-[140px]' },
-    { key: 'techDocumentVersion', label: '버전명', width: 'w-[120px]' },
+    { key: 'docNum', label: '문서 번호', width: 'w-[140px]' },
+    { key: 'typeName', label: '문서 유형', width: 'w-[120px]' },
+    { key: 'subTypeName', label: '하위 유형', width: 'w-[120px]' },
+    { key: 'specNum', label: '규격 번호', width: 'w-[140px]' },
+    { key: 'version', label: '규격 버전', width: 'w-[120px]' },
     { key: 'title', label: '문헌명', width: 'w-full' },
-    { key: 'author', label: '출처/저자', width: 'w-[200px]' },
-    { key: 'publishDate', label: '발행일', width: 'w-[160px]' },
-    { key: 'registerDate', label: '등록일', width: 'w-[160px]' },
+    { key: 'source', label: '출처/저자', width: 'w-[200px]' },
+    { key: 'publishedAt', label: '발행일', width: 'w-[160px]' },
+    { key: 'createdDate', label: '등록일', width: 'w-[160px]' },
 ];
 
 interface Props {

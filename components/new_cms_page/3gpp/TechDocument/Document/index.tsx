@@ -7,38 +7,25 @@ import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import BottomSection from './BottomSection';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 
 dayjs.extend(utc);
 
-export interface SearchType {
-    category: string;
-    workingGroup: string;
-    classification: string;
-    searchValue: string;
-}
-
 export type FormData = {
-    documentNumber: string;
-    standardNumber: string;
-    standardVersion: string;
-    startDate: Date | null;
-    endDate: Date | null;
-    searchValue: string;
-    category: string | null;
-    workingGroup: string | null;
-    classification: string | null;
+    typeSeq: number | null
+    groupSeq: number | null;
+    fileType: string | null;
+    docNum: string;
+    specNum: string;
+    version: string;
+    startDate: string | null;
+    endDate: string | null;
+    keyword: string;
 };
 const TechDocument = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        category: '',
-        workingGroup: '',
-        classification: '',
-        searchValue: '',
-    });
     const path = usePathname();
 
     const pageSize = 10;
@@ -62,27 +49,23 @@ const TechDocument = () => {
                 params: {
                     page: currentPage ? currentPage - 1 : 0,
                     size: pageSize,
-                    ...(searchState.searchValue && { keyword: searchState.searchValue }),
-
-                    //TODO: 추후 parameter 값 변경 가능성있음
-                    // 문서번호
-                    ...(submittedKeyword.current.documentNumber && { docNum: submittedKeyword.current.documentNumber }),
-                    // 규격번호
-                    ...(submittedKeyword.current.standardNumber && { groupSeq: submittedKeyword.current.standardNumber }),
+                    // 문서 유형(코드)
+                    ...(submittedKeyword.current.typeSeq && { typeSeq: submittedKeyword.current.typeSeq }),
+                    // 담당 그룹(코드)
+                    ...(submittedKeyword.current.groupSeq && { groupSeq: submittedKeyword.current.groupSeq }),
+                    // 파일 형태
+                    ...(submittedKeyword.current.fileType && { fileType: submittedKeyword.current.fileType }),
+                    // 문서 번호
+                    ...(submittedKeyword.current.docNum && { docNum: submittedKeyword.current.docNum }),
+                    // 규격 번호
+                    ...(submittedKeyword.current.specNum && { specNum: submittedKeyword.current.specNum }),
                     // 규격버전
-                    ...(submittedKeyword.current.standardVersion && { version: submittedKeyword.current.standardVersion }),
-                    // 문헌유형
-                    ...(submittedKeyword.current.category && { title: submittedKeyword.current.category }),
-                    // 담당그룹
-                    ...(submittedKeyword.current.workingGroup && { workItem: submittedKeyword.current.workingGroup }),
-                    // 파일형태
-                    ...(submittedKeyword.current.classification && { classification: submittedKeyword.current.classification }),
+                    ...(submittedKeyword.current.version && { version: submittedKeyword.current.version }),
                     // 등록일
-                    ...(submittedKeyword.current.startDate && dayjs(submittedKeyword.current.startDate).isValid() && { startPublishedAt: submittedKeyword.current.startDate }),
-                    ...(submittedKeyword.current.endDate && dayjs(submittedKeyword.current.endDate).isValid() && { endPublishedAt: submittedKeyword.current.endDate }),
-
+                    ...(submittedKeyword.current.startDate && dayjs(submittedKeyword.current.startDate).isValid() && { startDate: submittedKeyword.current.startDate }),
+                    ...(submittedKeyword.current.endDate && dayjs(submittedKeyword.current.endDate).isValid() && { endDate: submittedKeyword.current.endDate }),
                     // 검색어
-                    ...(submittedKeyword.current.searchValue && { title: submittedKeyword.current.searchValue }),
+                    ...(submittedKeyword.current.keyword && { keyword: submittedKeyword.current.keyword }),
                 },
             });
             return returnData.data.data.techDocDetailList;
@@ -93,21 +76,21 @@ const TechDocument = () => {
     const transformedData = useMemo(() => {
         if (!rawData || !rawData.content) return [];
 
-        return rawData.content.map((item: any, index: number) => ({
-            ...item,
-            id: rawData.totalElements - (currentPage - 1) * pageSize - index,
+        return rawData.content.map((item: any) => ({
+            id: item.rowNum,
             docSeq: item.docSeq,
-            registerDate: dayjs(item.createdDate).format('YYYY-MM-DD'),
-
-            documentNumber: item.docNum,
-            techDocumentCode: item.typeName,
-            techDocumentDetailCode: item.subTypeName,
-            techDocumentNumber: item.docNum,
-            techDocumentVersion: item.version,
-            author: item.source,
-            publishDate: dayjs(item.publishedAt).format('YYYY-MM-DD'),
+            docNum: item.docNum,
+            typeSeq: item.typeSeq,
+            typeName: item.typeName,
+            subTypeName: item.subTypeName,
+            specNum: item.specNum,
+            version: item.version,
+            title: item.title,
+            source: item.source,
+            publishedAt: item.publishedAt,
+            createdDate: item.createdDate,
         }));
-    }, [currentPage, rawData]);
+    }, [rawData]);
 
     // 검색 기능 추가
     const onSubmit = async (data: FormData) => {
@@ -117,9 +100,20 @@ const TechDocument = () => {
             endDate: data.endDate ? dayjs(data.endDate).format('YYYY-MM-DD') : null,
         };
 
-        // @ts-ignore
         submittedKeyword.current = { ...formattedData };
-        await refetch();
+
+        const keywordQuery = submittedKeyword.current.keyword ? `&keyword=${encodeURIComponent(submittedKeyword.current.keyword)}` : '';
+        const endDateQuery = submittedKeyword.current.endDate ? `&endDate=${encodeURIComponent(submittedKeyword.current.endDate)}` : '';
+        const startDateQuery = submittedKeyword.current.startDate ? `&startDate=${encodeURIComponent(submittedKeyword.current.startDate)}` : '';
+        const versionQuery = submittedKeyword.current.version ? `&version=${encodeURIComponent(submittedKeyword.current.version)}` : '';
+        const specNumQuery = submittedKeyword.current.specNum ? `&specNum=${encodeURIComponent(submittedKeyword.current.specNum)}` : '';
+        const docNumQuery = submittedKeyword.current.docNum ? `&docNum=${encodeURIComponent(submittedKeyword.current.docNum)}` : '';
+        const fileTypeQuery = submittedKeyword.current.fileType ? `&fileType=${encodeURIComponent(submittedKeyword.current.fileType)}` : '';
+        const groupSeqQuery = submittedKeyword.current.groupSeq ? `&groupSeq=${encodeURIComponent(submittedKeyword.current.groupSeq)}` : '';
+        const typeSeqQuery = submittedKeyword.current.typeSeq ? `&typeSeq=${encodeURIComponent(submittedKeyword.current.typeSeq)}` : '';
+
+        const newUrl = `${path}?page=1${keywordQuery}${endDateQuery}${startDateQuery}${versionQuery}${specNumQuery}${docNumQuery}${fileTypeQuery}${groupSeqQuery}${typeSeqQuery}`;
+        router.push(newUrl);
     };
 
     const onPageChange = (pageNumber: number) => {
