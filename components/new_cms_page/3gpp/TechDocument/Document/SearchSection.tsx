@@ -41,7 +41,7 @@ const SearchSection = ({ onSubmit, typeSeq, groupSeq, fileType, docNum, specNum,
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
             <section className="mt-5 flex flex-[1_0_0] items-center gap-5 bg-[#ECF2FE] p-[16px_20px] text-[15px] font-bold">
-                <h3 className="h-11 content-center">문서 유형</h3>
+                <h3 className="h-11 content-center">기술문헌 종류</h3>
                 <Controller
                     name="typeSeq"
                     control={control}
@@ -56,7 +56,7 @@ const SearchSection = ({ onSubmit, typeSeq, groupSeq, fileType, docNum, specNum,
                 />
 
                 <div className="h-10 w-[1px] bg-[#D9D9D9]" />
-                <h3>담당 그룹</h3>
+                <h3>워킹 그룹</h3>
                 <Controller
                     name="groupSeq"
                     control={control}
@@ -88,15 +88,15 @@ const SearchSection = ({ onSubmit, typeSeq, groupSeq, fileType, docNum, specNum,
             <RowLineBar />
 
             <section className="flex flex-[1_0_0] items-center gap-5 bg-[#ECF2FE] p-[16px_20px] text-[15px] font-bold ">
-                <h3>문서 번호</h3>
+                <h3>문헌 번호</h3>
                 <Controller name="docNum" control={control} render={({ field }) => <Input {...field} className="w-[300px]" />} />
 
                 <div className="h-10 w-[1px] bg-[#D9D9D9]" />
-                <h3>규격 번호</h3>
+                <h3>기술 문헌 번호</h3>
                 <Controller name="specNum" control={control} render={({ field }) => <Input {...field} className="w-[300px]" />} />
 
                 <div className="h-10 w-[1px] bg-[#D9D9D9]" />
-                <h3>규격 버전</h3>
+                <h3>버전명</h3>
                 <Controller name="version" control={control} render={({ field }) => <Input {...field} className="w-[300px]" />} />
             </section>
             <RowLineBar />
