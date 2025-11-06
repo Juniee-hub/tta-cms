@@ -22,14 +22,14 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
 
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]', onClick: onMoveDetail },
-        { key: 'id', label: 'No.', width: 'w-[100px]', onClick: onMoveDetail },
-        { key: 'num', label: '제안번호', width: 'w-[200px]', onClick: onMoveDetail },
-        { key: 'sort', label: '표준종류', width: 'w-[130px]', onClick: onMoveDetail },
-        { key: 'linkText', label: '제안표준명', width: 'w-[400px]', onClick: onMoveDetail },
-        { key: 'date', label: '제안일자', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'rn', label: 'No.', width: 'w-[100px]', onClick: onMoveDetail },
+        { key: 'proposeNo', label: '제안번호', width: 'w-[200px]', onClick: onMoveDetail },
+        { key: 'stdSectionName', label: '표준종류', width: 'w-[130px]', onClick: onMoveDetail },
+        { key: 'proposeName', label: '제안표준명', width: 'w-[400px]', onClick: onMoveDetail },
+        { key: 'entryDate', label: '제안일자', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'entryName', label: '제안자명', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
     ];
 
     const onClickUploadAllButton = () => {

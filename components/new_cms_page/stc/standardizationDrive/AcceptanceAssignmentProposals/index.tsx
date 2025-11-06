@@ -1,24 +1,37 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
+import SearchSection, { DROPDOWN_ITEMS } from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
-    cate: string;
     searchValue: string;
+    cate: string
+}
+
+interface TableDataType {
+    totalCount: number
 }
 
 const TITLE = `과제제안접수처리`;
 
 const AcceptanceAssignmentProposals = () => {
+    const pageSize = 10;
+
     const [searchState, setSearchState] = useState<SearchType>({
         cate: `선택`,
         searchValue: ``,
     });
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    })
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -27,9 +40,44 @@ const AcceptanceAssignmentProposals = () => {
         }));
     };
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
+
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
+
+    const {
+        data: standardSubmitProposalApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-submit-proposal-list', currentPage],
+        queryFn: async () => {
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+            }
+
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                search,
+                data: searchState.searchValue
+            });
+
+
+            setTableData({
+
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
 
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
@@ -42,131 +90,36 @@ const AcceptanceAssignmentProposals = () => {
     };
 
     const onSubmit = () => {
-        // TODO: 추후 검색 기능 추가 시 사용
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            num: '표준',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '기술보고서',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '기술규격',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '표준',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '기술보고서',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '기술규격',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '표준',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '기술보고서',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '기술규격',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-        {
-            num: '표준',
-            sort: '00000000',
-            linkText: { data: `제안표준명 00`, link: `/stc/standardizationDrive/acceptanceAssignmentProposals/detail` },
-            date: `YYYY-MM-DD`,
-            org: `관련 표준화위원회`,
-            name: `홍길동`,
-            status: `보완요청`,
-        },
-    ];
+    const ids = (standardSubmitProposalApiResponse ?? []).map((item) => item.pk);
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
 
-    const ids = mockDataWithId.map((item) => item.id);
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection
-                mockData={mockDataWithId}
+                mockData={standardSubmitProposalApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={10}
+                totalCount={tableData.totalCount}
             />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
                 renderCount={10}
-                totalCount={30}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
                 selectedRows={selectedRows}
                 ids={ids}
                 onClickSelectAllButton={onClickSelectAllButton}
