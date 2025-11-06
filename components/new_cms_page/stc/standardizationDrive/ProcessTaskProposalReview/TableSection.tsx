@@ -17,15 +17,15 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
     const router = useRouter();
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[60px]', className: `text-center` },
-        { key: 'num', label: '제안번호', width: 'w-full', className: `text-center` },
-        { key: 'sort', label: '표준종류', width: 'w-full', className: `text-center` },
-        { key: 'title', label: '제안표준명', width: 'w-full', className: `text-center` },
-        { key: 'date', label: '제안일자', width: 'w-full', className: `text-center` },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'name', label: '제안자명', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
-        { key: 'review', label: '검토', width: 'w-full', className: `text-center ` },
+        { key: 'rn', label: 'No.', width: 'w-[60px]', className: `text-center` },
+        { key: 'proposeNo', label: '제안번호', width: 'w-full', className: `text-center` },
+        { key: 'stdSectionName', label: '표준종류', width: 'w-full', className: `text-center` },
+        { key: 'proposeName', label: '제안표준명', width: 'w-full', className: `text-center` },
+        { key: 'entryDate', label: '제안일자', width: 'w-full', className: `text-center` },
+        { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: 'entryName', label: '제안자명', width: 'w-full', className: `text-center` },
+        { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center` },
+        { key: 'pk', label: '검토', width: 'w-full', className: `text-center ` },
     ];
 
     const onClickSaveExcelButton = () => {
