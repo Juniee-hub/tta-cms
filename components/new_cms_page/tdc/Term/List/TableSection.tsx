@@ -1,12 +1,11 @@
 'use client';
 
 import NewCmsIconDownload from '@/components/icon/new_cms/icon-download';
-import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import CheckBox from '@/components/new_cms/common/CheckBox';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Button from '@/components/ui/new-cms/Button';
-import LinkButton from '@/components/ui/new-cms/LinkButton';
+// import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import TermInfoModalContent from './TermInfoModalContent';
@@ -35,9 +34,11 @@ interface Props {
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void; // id 기준
     listData?: Row[];
+    allExcelDownLoad?: () => void;
+    selectedExcelDownLoad?: () => void;
 }
 
-const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows, listData = mockData }: Props) => {
+const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRows, listData = mockData, allExcelDownLoad, selectedExcelDownLoad }: Props) => {
     const path = usePathname();
     const router = useRouter();
 
@@ -79,6 +80,22 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
         setIsAllSelected(true);
     };
 
+    const handleExcelDownLoad = () => {
+        if (allExcelDownLoad) {
+            allExcelDownLoad();
+        }
+    };
+
+    const handleExcelDownLoadSelected = () => {
+        if (selectedRows.length < 1) {
+            alert('다운로드 할 데이터를 선택해주세요');
+            return;
+        }
+        if (selectedExcelDownLoad) {
+            selectedExcelDownLoad();
+        }
+    };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -86,24 +103,27 @@ const TableSection = ({ totalCount, selectedRows, handleRowSelect, setSelectedRo
                     총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button leftIcon={<NewCmsIconDownload />} width="w-[148px]" fontWeight="bold">
+                    <Button leftIcon={<NewCmsIconDownload />} width="w-[148px]" fontWeight="bold" onClick={handleExcelDownLoad}>
                         전체 다운로드
                     </Button>
-                    <Button leftIcon={<NewCmsIconDownload isSelectDownload />} width="w-[148px]" fontWeight="bold">
-                        선택 다운로드
-                    </Button>
-                    <LinkButton
-                        leftIcon={<NewCmsIconExcel />}
-                        width="w-[133px]"
-                        fontWeight="bold"
-                        href={'#'}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            router.push(`${path}/file-upload`);
-                        }}
-                    >
-                        엑셀 업로드
-                    </LinkButton>
+                    {selectedRows.length > 0 && (
+                        <Button leftIcon={<NewCmsIconDownload isSelectDownload />} width="w-[148px]" fontWeight="bold" onClick={handleExcelDownLoadSelected}>
+                            선택 다운로드
+                        </Button>
+                    )}
+
+                    {/*<LinkButton*/}
+                    {/*    leftIcon={<NewCmsIconExcel />}*/}
+                    {/*    width="w-[133px]"*/}
+                    {/*    fontWeight="bold"*/}
+                    {/*    href={'#'}*/}
+                    {/*    onClick={(e) => {*/}
+                    {/*        e.preventDefault();*/}
+                    {/*        router.push(`${path}/file-upload`);*/}
+                    {/*    }}*/}
+                    {/*>*/}
+                    {/*    엑셀 업로드*/}
+                    {/*</LinkButton>*/}
                 </div>
             </div>
 
