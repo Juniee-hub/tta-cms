@@ -17,7 +17,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 const { Link: ALink, Text } = Typography;
 
-type Props = { onClose: () => void };
+type Props = {
+    onClose: () => void,
+    uploadType: string,
+};
 
 type KipoItem = {
     kipoDocSeq: number;
@@ -69,6 +72,7 @@ type Row = {
 
 const BASE = process.env.NEXT_PUBLIC_3GPP_API_URL as string;
 const UPLOAD_URL = `${BASE}/documents/kipo/create`;
+const XML_UPLOAD_URL = `${BASE}/documents/create-files`;
 const LIST_URL = `${BASE}/documents/kipo`;
 const EXTRACT_URL = `${BASE}/documents/kipo/extract`;
 
@@ -139,7 +143,7 @@ const downloadFailureZip = async (row: Row) => {
     }
 };
 
-const UploadHuge = ({ onClose }: Props) => {
+const UploadHuge = ({ onClose, uploadType }: Props) => {
     const [fileList, setFileList] = useState<UploadFile[]>([]);
     const [submitting, setSubmitting] = useState(false);
 
@@ -228,10 +232,19 @@ const UploadHuge = ({ onClose }: Props) => {
                 const blob = f.originFileObj;
                 if (!blob) continue;
                 const formData = new FormData();
-                formData.append('file', blob, f.name);
-                await axios.post(UPLOAD_URL, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' },
-                });
+                if(uploadType === 'xml') {
+                    formData.append('files', blob, f.name);
+
+                    await axios.post(XML_UPLOAD_URL, formData, {
+                        headers: { 'Content-Type': 'multipart/form-data' },
+                    });
+                } else {
+                    formData.append('file', blob, f.name);
+
+                    await axios.post(UPLOAD_URL, formData, {
+                        headers: { 'Content-Type': 'multipart/form-data' },
+                    });
+                }
             }
             message.success('업로드가 완료되었습니다.');
             setFileList([]);

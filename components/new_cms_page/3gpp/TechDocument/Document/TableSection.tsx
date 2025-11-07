@@ -53,6 +53,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedData, setSelectedData] = useState<any>(null);
     const [modalTitle, setModalTitle] = useState<string>();
+    const [uploadType, setUploadType] = useState<string>('zip');
 
     const handleCancel = () => {
         setSelectedData(null);
@@ -73,6 +74,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                         onClick={() => {
                             setModalTitle('압축파일 등록');
                             setIsModalOpen(true);
+                            setUploadType('zip');
                         }}
                     >
                         압축파일 등록
@@ -84,6 +86,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                         onClick={() => {
                             setModalTitle('XML파일 등록');
                             setIsModalOpen(true);
+                            setUploadType('xml');
                         }}
                     >
                         XML 파일 등록
@@ -107,7 +110,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                 </tbody>
             </table>
             <ModalLayout isOpen={isModalOpen} onClose={() => handleCancel()} title={modalTitle}>
-                <UploadHuge onClose={() => handleCancel()} />
+                <UploadHuge onClose={() => handleCancel()} uploadType={uploadType} />
             </ModalLayout>
         </section>
     );
