@@ -29,15 +29,15 @@ const mockData = Array.from({ length: 10 }, (_, i) => ({
 
 const columns = [
     { key: 'id', label: 'No.', width: 'w-[120px]' },
-    { key: 'documentNumber', label: '문헌번호', width: 'w-[140px]' },
-    { key: 'techDocumentCode', label: '기술문헌 종류코드', width: 'w-[120px]' },
-    { key: 'techDocumentDetailCode', label: '기술문헌\n하위 종류코드', width: 'w-[120px]' },
-    { key: 'techDocumentNumber', label: '기술문헌 번호', width: 'w-[140px]' },
-    { key: 'techDocumentVersion', label: '버전명', width: 'w-[120px]' },
+    { key: 'docNum', label: '문헌 번호', width: 'w-[140px]' },
+    { key: 'typeName', label: '기술문헌 종류', width: 'w-[120px]' },
+    { key: 'subTypeName', label: '하위 유형', width: 'w-[120px]' },
+    { key: 'specNum', label: '기술 문헌 번호', width: 'w-[140px]' },
+    { key: 'version', label: '버전명', width: 'w-[120px]' },
     { key: 'title', label: '문헌명', width: 'w-full' },
-    { key: 'author', label: '출처/저자', width: 'w-[200px]' },
-    { key: 'publishDate', label: '발행일', width: 'w-[160px]' },
-    { key: 'registerDate', label: '등록일', width: 'w-[160px]' },
+    { key: 'source', label: '출처/저자', width: 'w-[200px]' },
+    { key: 'publishedAt', label: '공개일자', width: 'w-[160px]' },
+    { key: 'createdDate', label: '등록일', width: 'w-[160px]' },
 ];
 
 interface Props {
@@ -53,6 +53,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedData, setSelectedData] = useState<any>(null);
     const [modalTitle, setModalTitle] = useState<string>();
+    const [uploadType, setUploadType] = useState<string>('zip');
 
     const handleCancel = () => {
         setSelectedData(null);
@@ -73,6 +74,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                         onClick={() => {
                             setModalTitle('압축파일 등록');
                             setIsModalOpen(true);
+                            setUploadType('zip');
                         }}
                     >
                         압축파일 등록
@@ -84,6 +86,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                         onClick={() => {
                             setModalTitle('XML파일 등록');
                             setIsModalOpen(true);
+                            setUploadType('xml');
                         }}
                     >
                         XML 파일 등록
@@ -107,7 +110,7 @@ const TableSection = ({ totalCount, listData = mockData }: Props) => {
                 </tbody>
             </table>
             <ModalLayout isOpen={isModalOpen} onClose={() => handleCancel()} title={modalTitle}>
-                <UploadHuge onClose={() => handleCancel()} />
+                <UploadHuge onClose={() => handleCancel()} uploadType={uploadType} />
             </ModalLayout>
         </section>
     );

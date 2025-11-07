@@ -5,13 +5,13 @@ import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import axios from '@/lib/axios';
 import { TECH_DOCUMENT } from '@/lib/data/3gpp/dropdown';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, DatePicker, Input, message, Select, Upload } from 'antd';
-import locale from 'antd/es/date-picker/locale/ko_KR';
+import { Button, Input, message, Select, Upload } from 'antd';
 import dayjs from 'dayjs';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { PropsWithChildren, useEffect, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import '@/components/new_cms/bpt/modal/EditModal.css';
+import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
 interface Props {
     state?: string;
@@ -22,27 +22,33 @@ type DocFile = {
     originalName: string;
     newName: string;
     url: string; // e.g. /download/documents/1759842677099.pdf
+    savePath: string;
     extension: string;
+    fileSeq: number;
 };
 
 type DocumentDetail = {
-    docSeq: number;
-    kindSeq: number | null;
+    // 필수 입력 필드
     typeSeq: number | null;
     subTypeSeq: number | null;
     groupSeq: number | null;
     workGroup: string | null;
+    title: string | null;
     docNum: string | null;
     specNum: string | null;
-    title: string | null;
-    version: string | null;
-    release: string | null;
     publishedAt: string | null; // 'YYYY-MM-DD'
+    ftpPath: string | null; // 올바른 디렉토리 구조인지 검증 필요, 파일명.확장자 까지 full path 필요
+    // 기타 표출 필드
     source: string | null;
+    version: string | null;
     meetingNum: string | null;
     workItem: string | null;
     abstracts: string | null;
-    kindName: string | null; // e.g. 'MEETING'
+    // 미표출 문서 정보
+    docSeq: number | null;
+    // kindSeq: number | null;
+    // release: string | null;
+    // kindName: string | null; // e.g. 'MEETING'
     typeName: string | null; // e.g. 'LS'
     subTypeName: string | null; // e.g. 'LS'
     groupName: string | null; // e.g. '기타'
@@ -56,12 +62,18 @@ type DocumentDetail = {
     files?: any;
 };
 
+enum VALIDATION_MESSAGE {
+    REQUIRED = '필수값입니다.',
+    VERSION = '버전 형식이 올바르지 않습니다. (예: 19.0)',
+    FTP_PATH = '경로 형식이 올바르지 않습니다.',
+}
+
 const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
     const isUpdate = state === 'update';
     const [messageApi, contextHolder] = message.useMessage();
     const router = useRouter();
     const usePath = usePathname();
-    const releaseId = usePath?.split('/').slice(-1)[0];
+    const docSeq = usePath?.split('/').slice(-1)[0];
     const queryClient = useQueryClient();
 
     const {
@@ -71,29 +83,32 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
         formState: { errors },
     } = useForm({
         defaultValues: {
-            state: null as string | null,
-            stateDetail: null as string | null,
-            workingGroup: null as string | null,
+            typeSeq: null as number | null,
+            subTypeSeq: null as number | null,
+            groupSeq: null as number | null,
+            workGroup: null as string | null,
             title: '',
-            documentNumber: '',
-            author: '',
-            techDocumentNumber: '',
-            techDocumentVersion: '',
-            meetingDocumentNumber: '',
-            publishDate: null as any, // dayjs | null
+            docNum: '',
+            specNum: '',
+            publishedAt: '',
+            ftpPath: '',
+            source: '',
+            version: '',
+            meetingNum: '',
             workItem: '',
-            ftp: '',
             abstracts: '',
+            docSeq: null as number | null,
+
             pdf: null as File | null,
             word: null as File | null,
         },
     });
 
-    const dataFetchEnable = !!releaseId && !isNaN(Number(releaseId));
+    const dataFetchEnable = !!docSeq && !isNaN(Number(docSeq));
     const { data: rawData, isLoading } = useQuery({
-        queryKey: ['documents', 'detail', releaseId],
+        queryKey: ['documents', 'detail', docSeq],
         queryFn: async (): Promise<DocumentDetail> => {
-            const res = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/documents/${releaseId}`);
+            const res = await axios(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/documents/${docSeq}`);
             return res.data.data;
         },
         enabled: dataFetchEnable,
@@ -101,28 +116,18 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
 
     // 옵션 목록 (성능/가독성용 메모)
     const categoryOptions = useMemo(
-        () =>
-            TECH_DOCUMENT.CATEGORY.slice(1).map((item: string) => ({
-                value: item,
-                label: item,
-            })),
-        []
+        () => TECH_DOCUMENT.CATEGORY.slice(1)
+        , []
     );
     const categoryDetailOptions = useMemo(
         () =>
-            TECH_DOCUMENT.CATEGORY_DETAIL.map((item: string) => ({
-                value: item,
-                label: item,
-            })),
-        []
+            TECH_DOCUMENT.CATEGORY_DETAIL.slice(1)
+        , []
     );
     const workingOptions = useMemo(
         () =>
-            TECH_DOCUMENT.WORKING.map((item: string) => ({
-                value: item,
-                label: item,
-            })),
-        []
+            TECH_DOCUMENT.WORKING.slice(1)
+        , []
     );
 
     const safeJoinUrl = (base?: string, path?: string) => {
@@ -135,55 +140,53 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
     useEffect(() => {
         if (!rawData || isLoading) return;
 
-        const d = rawData;
-
-        const mappedState = d.kindName ?? null; // 기술문헌 종류
-        // 하위 종류: typeName 우선, 없으면 subTypeName
-        const mappedStateDetail = d.typeName ?? d.subTypeName ?? null;
-
-        // 워킹 그룹: 옵션에 없는 값이면 null 처리
-        const wgCandidate = d.groupName ?? d.workGroup ?? null;
-        const wgInOptions = wgCandidate && workingOptions.find((o) => o.value === wgCandidate) ? wgCandidate : null;
-
+        let ftpPath = '';
+        if(rawData?.file?.ftp) {
+            ftpPath = rawData.file?.ftp?.savePath +'/'+ rawData.file?.ftp?.originalName;
+        }
         reset({
-            state: mappedState,
-            stateDetail: mappedStateDetail,
-            workingGroup: wgInOptions,
-            title: d.title ?? '',
-            documentNumber: d.docNum ?? '',
-            author: d.source ?? '',
-            techDocumentNumber: d.specNum ?? '',
-            techDocumentVersion: d.version ?? '',
-            meetingDocumentNumber: d.meetingNum ?? '',
-            publishDate: d.publishedAt ? dayjs(d.publishedAt, 'YYYY-MM-DD') : null,
-            workItem: d.workItem ?? '',
-            ftp: d.file?.ftp?.url ?? '',
-            abstracts: d.abstracts ?? '',
-            pdf: null,
-            word: null,
+            docSeq: rawData.docSeq,
+            typeSeq: rawData.typeSeq,
+            subTypeSeq: rawData.subTypeSeq,
+            groupSeq: rawData.groupSeq,
+            title: rawData.title?? '',
+            docNum: rawData.docNum ?? '',
+            source: rawData.source ?? '',
+            specNum: rawData.specNum ?? '',
+            version: rawData.version ?? '',
+            meetingNum: rawData.meetingNum ?? '',
+            publishedAt: rawData.publishedAt ? dayjs(rawData.publishedAt).format('YYYY-MM-DD') : '',
+            workItem: rawData.workItem ?? '',
+            ftpPath: ftpPath,
+            abstracts: rawData.abstracts ?? '',
+            // pdf: rawData.file?.pdf?.url ?? null,
+            // pdf: null,
+            // word: null,
         });
-    }, [rawData, isLoading, reset, workingOptions]);
+    }, [rawData, isLoading, reset]);
 
     const onSubmit = async (data: any) => {
         const formData = new FormData();
 
-        formData.append('state', data.state);
-        formData.append('stateDetail', data.stateDetail);
-        formData.append('workGroup', data.workingGroup);
-        formData.append('title', data.title);
-        formData.append('docNum', data.documentNumber);
-        formData.append('source', data.author);
-        formData.append('specNum', data.techDocumentNumber);
-        formData.append('version', data.techDocumentVersion);
-        formData.append('meetingNum', data.meetingDocumentNumber);
-
-        if (data.publishDate) {
-            formData.append('publishedAt', dayjs(data.publishDate).format('YYYY-MM-DD'));
+        const reqDTO = {
+            docSeq: data.docSeq,
+            typeSeq: data.typeSeq,
+            subTypeSeq: data.subTypeSeq,
+            groupSeq: data.groupSeq,
+            workGroup: workingOptions.find((option) => option.value === data.groupSeq)?.label,
+            title: data.title,
+            docNum: data.docNum,
+            source: data.source,
+            specNum: data.specNum,
+            version: data.version,
+            meetingNum: data.meetingNum,
+            publishedAt: data.publishedAt,
+            workItem: data.workItem,
+            ftpPath: data.ftpPath === '' ? null : data.ftpPath,
+            abstracts: data.abstracts,
         }
-
-        formData.append('workItem', data.workItem);
-        formData.append('ftp', data.ftp);
-        formData.append('abstracts', data.abstracts);
+        const reqDTOBlob = new Blob([JSON.stringify(reqDTO)], { type: 'application/json' });
+        formData.append('reqDTO', reqDTOBlob);
 
         if (data.pdf instanceof File) {
             formData.append('pdf', data.pdf);
@@ -192,9 +195,15 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
             formData.append('word', data.word);
         }
 
+        const apiUrl = `${process.env.NEXT_PUBLIC_3GPP_API_URL}/documents/${isUpdate ? `${docSeq}` : 'create'}`;
         try {
             messageApi.open({ type: 'loading', content: '처리중입니다.', duration: 0, key: 'msg' });
-            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/documents/create`, formData);
+            await axios.post(apiUrl, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
             messageApi.open({
                 type: 'success',
                 content: '성공적으로 적용되었습니다.',
@@ -206,6 +215,7 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
                     router.back();
                 },
             });
+
         } catch (error) {
             console.error('Error creating document:', error);
             messageApi.open({ type: 'error', content: '에러. 다시 시도해주세요.', key: 'msg' });
@@ -214,10 +224,10 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
     };
 
     const handleDelete = async () => {
-        if (!releaseId) return;
+        if (!docSeq) return;
         try {
             messageApi.open({ type: 'loading', content: '삭제중입니다...', duration: 0, key: 'msg' });
-            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/documents/delete`, { docSeq: releaseId });
+            await axios.post(`${process.env.NEXT_PUBLIC_3GPP_API_URL}/documents/delete`, {docSeq: docSeq});
             messageApi.open({
                 type: 'success',
                 content: '삭제가 완료되었습니다.',
@@ -240,29 +250,29 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
     // 현재 파일 표시용(조회값 기반)
     const currentPdf = rawData?.file?.pdf ?? null;
     const currentWord = rawData?.file?.word ?? rawData?.file?.org ?? null; // 서버가 word 또는 org로 줄 수 있음
-    const downloadBase = process.env.NEXT_PUBLIC_3GPP_API_URL; // 동일 호스트로 가정
+    const downloadBase = process.env.NEXT_PUBLIC_3GPP_API_URL?.replace("/cms", "/3gpp/files") || ''; // 동일 호스트로 가정
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 flex flex-wrap border-t border-[#052561] text-[15px]" id="release-form">
             {contextHolder}
-
-            <FormField label="기술문헌 종류" isRequired isFullWidth={false}>
+            <FormField label="기술문헌 종류 | 하위 유형" isRequired isFullWidth={false}>
                 <div className="flex w-full gap-3">
                     <div className="flex-1">
                         <Controller
                             control={control}
-                            name="state"
+                            name={"typeSeq"}
                             rules={{ required: '필수 값 입니다.' }}
                             render={({ field }) => <Select {...field} placeholder="기술문헌 종류" className="w-full" options={categoryOptions} />}
                         />
-                        {renderError('state')}
+                        {renderError('typeSeq')}
                     </div>
                     <div className="flex-1">
                         <Controller
                             control={control}
-                            name="stateDetail"
-                            render={({ field }) => <Select {...field} placeholder="기술문헌 하위 종류" className="w-full" options={categoryDetailOptions} />}
+                            name={"subTypeSeq"}
+                            render={({ field }) => <Select {...field} placeholder="하위 유형" className="w-full" options={categoryDetailOptions} />}
                         />
+                        {renderError('subTypeSeq')}
                     </div>
                 </div>
             </FormField>
@@ -270,66 +280,107 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
             <FormField label="워킹 그룹" isRequired isFullWidth={false}>
                 <Controller
                     control={control}
-                    name="workingGroup"
+                    name={"groupSeq"}
                     rules={{ required: '필수 값 입니다.' }}
                     render={({ field }) => <Select {...field} placeholder="워킹 그룹" className="w-full" options={workingOptions} />}
                 />
-                {renderError('workingGroup')}
+                {renderError('groupSeq')}
             </FormField>
 
-            <FormField label="문헌명" isRequired isFullWidth={false}>
-                <Controller control={control} name="title" rules={{ required: '필수 값 입니다.' }} render={({ field }) => <Input {...field} placeholder="문헌 제목 입력란입니다." />} />
+            <FormField label="제목" isRequired isFullWidth={false}>
+                <Controller
+                    control={control}
+                    name={"title"}
+                    rules={{ required: '필수 값 입니다.' }}
+                    render={({ field }) => <Input {...field} placeholder="문헌 제목 입력란입니다." />}
+                />
                 {renderError('title')}
             </FormField>
 
-            <FormField label="문헌 번호" isRequired isFullWidth={false}>
-                <Controller control={control} name="documentNumber" rules={{ required: '필수 값 입니다.' }} render={({ field }) => <Input {...field} placeholder="문헌 번호 입력란입니다." />} />
-                {renderError('documentNumber')}
+            <FormField label="문헌번호" isRequired isFullWidth={false}>
+                <Controller control={control}
+                            name={"docNum"}
+                            rules={{ required: '필수 값 입니다.' }}
+                            render={({ field }) => <Input {...field} placeholder="문헌 번호 입력란입니다." />}
+                />
+                {renderError('docNum')}
             </FormField>
 
             <FormField label="출처/저자" isFullWidth={false}>
-                <Controller control={control} name="author" render={({ field }) => <Input {...field} placeholder="출처/저자 입력란입니다." />} />
-            </FormField>
-
-            <FormField label="기술문헌 번호" isRequired isFullWidth={false}>
                 <Controller
                     control={control}
-                    name="techDocumentNumber"
+                    name={"source"}
+                    render={({ field }) => <Input {...field} placeholder="출처/저자 입력란입니다." />}
+                />
+            </FormField>
+
+            <FormField label="기술 문헌 번호" isRequired isFullWidth={false}>
+                <Controller
+                    control={control}
+                    name={"specNum"}
                     rules={{ required: '필수 값 입니다.' }}
                     render={({ field }) => <Input {...field} placeholder="기술문헌 번호 입력란입니다." />}
                 />
-                {renderError('techDocumentNumber')}
+                {renderError('specNum')}
             </FormField>
 
             <FormField label="버전명" isFullWidth={false}>
-                <Controller control={control} name="techDocumentVersion" render={({ field }) => <Input {...field} placeholder="버전명 입력란입니다." />} />
+                <Controller
+                    control={control}
+                    name={"version"}
+                    render={({ field }) => <Input {...field} placeholder="버전명 입력란입니다." />}
+                />
             </FormField>
 
-            <FormField label="회의문서 번호" isFullWidth={false}>
-                <Controller control={control} name="meetingDocumentNumber" render={({ field }) => <Input {...field} placeholder="회의문서 번호 입력란입니다." />} />
+            <FormField label="회의 문서 번호" isFullWidth={false}>
+                <Controller
+                    control={control}
+                    name={"meetingNum"}
+                    render={({ field }) => <Input {...field} placeholder="회의문서 번호 입력란입니다." />}
+                />
             </FormField>
 
             <FormField label="공개일자" isRequired isFullWidth={false}>
                 <Controller
                     control={control}
-                    name="publishDate"
+                    name={"publishedAt"}
                     rules={{ required: '필수 값 입니다.' }}
                     render={({ field }) => (
-                        <DatePicker locale={locale} className="w-full" onChange={(date) => field.onChange(date)} value={field.value ? dayjs(field.value) : null} format="YYYY-MM-DD" />
+                        <InputCalendar
+                            name={"publishedAt"}
+                            value={field.value}
+                            width={'w-full h-[45px]'}
+                            onChange={(value) => {
+                                field.onChange(dayjs(value).format('YYYY-MM-DD'));
+                            }}
+                        />
                     )}
                 />
-                {renderError('publishDate')}
+                {renderError('publishedAt')}
             </FormField>
 
             <FormField label="기술분야 (Work item)" isFullWidth={false}>
                 <Controller control={control} name="workItem" render={({ field }) => <Input {...field} placeholder="기술분야 입력란입니다." />} />
             </FormField>
 
-            <FormField label="FTP" isRequired>
+            <FormField label="FTP" >
                 <div className="flex w-full flex-col gap-2">
-                    <Controller control={control} name="ftp" rules={{ required: '필수 값 입니다.' }} render={({ field }) => <Input {...field} placeholder="FTP 경로 입력란입니다." />} />
-                    {renderError('ftp')}
-                    <li className="text-[15px] text-[#58616A]">입력 예시) /3GPP/tsg_ran/WG4_Radio/TSGR4_98_e/Docs/R4-2103595</li>
+                    <Controller control={control}
+                                name={"ftpPath"}
+                                rules={{
+                                    validate: (value) => {
+                                        if(!value) return true;
+                                        const regex = /^\/([\w-]+\/?)*[\w-]+\.[a-zA-Z0-9]+$/;
+                                        if(!regex.test(value)) {
+                                            return VALIDATION_MESSAGE.FTP_PATH;
+                                        }
+                                        return true;
+                                    },
+                                }}
+                                render={({ field }) => <Input {...field} placeholder="FTP 경로 입력란입니다." />}
+                    />
+                    {renderError('ftpPath')}
+                    <span className="text-[15px] text-[#58616A]">입력 예시) /data/3gpp/documents/ftp/test.docx</span>
                 </div>
             </FormField>
 
@@ -341,7 +392,7 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
                             {currentPdf?.url && (
                                 <div className="mb-2 text-sm text-[#58616A]">
                                     현재 파일:&nbsp;
-                                    <a className="underline" href={safeJoinUrl(downloadBase, currentPdf.url)} target="_blank" rel="noreferrer">
+                                    <a className="underline" href={safeJoinUrl(downloadBase, `${currentPdf.fileSeq}/tech-docs`)} target="_blank" rel="noreferrer">
                                         {currentPdf.originalName || currentPdf.newName}
                                     </a>
                                 </div>
@@ -370,7 +421,7 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
                             {currentWord?.url && (
                                 <div className="mb-2 text-sm text-[#58616A]">
                                     현재 파일:&nbsp;
-                                    <a className="underline" href={safeJoinUrl(downloadBase, currentWord.url)} target="_blank" rel="noreferrer">
+                                    <a className="underline" href={safeJoinUrl(downloadBase, `${currentWord.fileSeq}/tech-docs`)} target="_blank" rel="noreferrer">
                                         {currentWord.originalName || currentWord.newName}
                                     </a>
                                 </div>
@@ -397,7 +448,11 @@ const FormSection = ({ children, state }: PropsWithChildren<Props>) => {
             </FormField>
 
             <FormField label="ABSTRACTS">
-                <Controller control={control} name="abstracts" render={({ field }) => <Input.TextArea {...field} rows={4} placeholder="요약 내용 입력" />} />
+                <Controller
+                    control={control}
+                    name={"abstracts"}
+                    render={({ field }) => <Input.TextArea {...field} rows={4} placeholder="요약 내용 입력" />}
+                />
             </FormField>
 
             {children && React.isValidElement(children)

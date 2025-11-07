@@ -20,7 +20,7 @@ export type SearchCondition = {
 
 const ArchiveWhitePapers = () => {
     const path = usePathname();
-    const pageSize = 2;
+    const pageSize = 10;
     const blockSize = 10;
 
     const searchParams = useSearchParams();
