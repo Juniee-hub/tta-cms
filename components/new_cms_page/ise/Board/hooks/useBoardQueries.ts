@@ -17,6 +17,8 @@ import {
     type UpdateAnswerParams,
     type DownloadBoardFileParams,
 } from '../api/board';
+import { useGetCMSFileList as useGetCommonFileList, useDownCMSFile as useDownCommonFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import type { GetCMSFileListParams } from '@/components/new_cms_page/ise/common/api';
 
 /**
  * ISE CMS 알림마당 React Query Hooks
@@ -30,6 +32,7 @@ export const boardKeys = {
     all: ['ise', 'board'] as const,
     lists: (params?: Partial<GetBoardListParams>) => [...boardKeys.all, 'list', params] as const,
     detail: (params: GetBoardDetailParams) => [...boardKeys.all, 'detail', params] as const,
+    files: (refId: string | number) => [...boardKeys.all, 'files', refId] as const,
 };
 
 // ============================================================================
@@ -44,6 +47,14 @@ export const useGetBoardList = (params: GetBoardListParams, enabled: boolean = t
         queryKey: boardKeys.lists(params),
         queryFn: () => getBoardList(params),
         enabled,
+        retry: (failureCount, error: any) => {
+            // 401 에러(인증 실패)인 경우 재시도하지 않음
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            // 그 외의 경우 최대 3번까지 재시도
+            return failureCount < 3;
+        },
     });
 };
 
@@ -55,6 +66,14 @@ export const useGetBoardDetail = (params: GetBoardDetailParams, enabled: boolean
         queryKey: boardKeys.detail(params),
         queryFn: () => getBoardDetail(params),
         enabled: enabled && !!params.boardId,
+        retry: (failureCount, error: any) => {
+            // 401 에러(인증 실패)인 경우 재시도하지 않음
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            // 그 외의 경우 최대 3번까지 재시도
+            return failureCount < 3;
+        },
     });
 };
 
@@ -161,5 +180,15 @@ export const useDownloadBoardFile = () => {
     });
 };
 
+/**
+ * CMS 공통 파일 목록 조회 Query
+ * @deprecated 공통 API 사용: useGetCMSFileList from '@/components/new_cms_page/ise/common/hooks/useCommonQueries'
+ */
+export const useGetCMSFileList = useGetCommonFileList;
 
+/**
+ * CMS 공통 파일 다운로드 Mutation
+ * @deprecated 공통 API 사용: useDownCMSFile from '@/components/new_cms_page/ise/common/hooks/useCommonQueries'
+ */
+export const useDownCMSFile = useDownCommonFile;
 

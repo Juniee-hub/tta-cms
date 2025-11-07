@@ -866,10 +866,18 @@ export interface GetExpertsOrganMngDetailResponse {
 }
 
 /**
+ * 전문가소속기관 목록 수정 아이템
+ */
+export interface ExpertsOrganMngUpdateItem {
+    expUnitOrgUptReqSeq: number;  // 전문가 소속기관 변경 신청서 시퀀스
+    stu: string;                   // 상태 (01: 대기, 02: 승인, 03: 반려)
+}
+
+/**
  * 전문가소속기관 목록 수정 파라미터
  */
 export interface UpdateExpertsOrganMngListParams {
-    updateList: string;  // 수정 대상 목록 (required) - 시퀀스 번호
+    updateList: ExpertsOrganMngUpdateItem[];  // 수정 대상 목록 (required)
 }
 
 /**
@@ -1012,25 +1020,28 @@ export const useIseExpertActivitiesApi = () => {
      * 전문가소속기관 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/expertsOrganMng/UpdateExpertsOrganMngList
      * 
-     * @param params - updateList (수정 대상 목록 - 시퀀스 번호) - required
+     * @param params - updateList (수정 대상 목록 배열) - required
      * @returns { resultMsg: string }
      * 
-     * PUT이지만 Query Parameters로 전송됨
+     * Request Body로 JSON 전송
      */
     const updateExpertsOrganMngList = async (params: UpdateExpertsOrganMngListParams): Promise<UpdateExpertsOrganMngListResponse['result']> => {
         const endpoint = `${BASE_URL}/expertsOrganMng/UpdateExpertsOrganMngList`;
 
         console.log('✏️ [updateExpertsOrganMngList] 요청 시작:', {
             endpoint,
-            params,
+            body: params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put<UpdateExpertsOrganMngListResponse>(
-            endpoint,
-            null,
-            { params }
-        );
+        // Request Body로 JSON 전송
+        const response = await axios({
+            method: 'PUT',
+            url: endpoint,
+            data: params,
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        });
 
         console.log('✅ [updateExpertsOrganMngList] 응답 받음:', response.data);
 

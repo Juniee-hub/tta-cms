@@ -86,10 +86,7 @@ const QuarterlyDemandSurveySchedule = () => {
                 }
             }
 
-            console.log('✅ 모든 삭제 완료 - 페이지 새로고침');
-
-            // 삭제 후 현재 페이지 새로고침
-            router.refresh();
+            console.log('✅ 모든 삭제 완료');
 
             // 결과에 따라 다른 메시지 표시
             if (hasError) {

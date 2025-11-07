@@ -1,10 +1,14 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import FormField from '@/components/new_cms/common/form/FormField';
-import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
+import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import Button from '@/components/ui/new-cms/Button';
+import Image from 'next/image';
 
+// TODO: 나중에 실제 API로 교체 예정
 const mockData = {
     applicant: {
         name: '김다은',
@@ -22,8 +26,25 @@ const mockData = {
 };
 
 const BusinessTripActivityApplicationDetail = () => {
-    const mockFile = new File([new Blob(['hello world'], { type: 'image/jpeg' })], '첨부파일.jpg', { type: 'image/jpeg' });
-    const files = [mockFile];
+    const params = useParams();
+    const id = params?.id as string;
+
+    // TODO: 실제 fileId를 API에서 받아와야 함
+    // 파일 목록 조회
+    const { data: fileListData } = useGetCMSFileList({
+        fileId: '0', // 실제 fileId로 교체 필요
+    });
+
+    // 파일 다운로드
+    const downloadMutation = useDownCMSFile();
+
+    const handleFileDownload = (fileId: string, fileName: string) => {
+        downloadMutation.mutate({
+            fileId,
+            type: 'common',
+            fileName,
+        });
+    };
 
     return (
         <>
@@ -71,12 +92,41 @@ const BusinessTripActivityApplicationDetail = () => {
             <section className="mt-5">
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
-                        <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
+                        <div className="flex flex-wrap gap-3">
+                            {fileListData && fileListData.length > 0 ? (
+                                fileListData.map((file) => (
+                                    <Button
+                                        key={file.fileSeq}
+                                        width="w-fit"
+                                        variant="fileDownloadBlue"
+                                        fontWeight="bold"
+                                        className="cursor-default px-4 max-w-full"
+                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
+                                    >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <span className="truncate">{file.orgnFileNm}</span>
+                                            <Image
+                                                src="/assets/newIcon/download.svg"
+                                                alt="download icon"
+                                                width={12}
+                                                height={13.5}
+                                                className="ml-2 flex-shrink-0 cursor-pointer"
+                                                onClick={() => handleFileDownload(file.fileSeq.toString(), file.orgnFileNm)}
+                                            />
+                                        </div>
+                                    </Button>
+                                ))
+                            ) : (
+                                <p className="place-content-center text-[#6D7882]">첨부파일 없음</p>
+                            )}
+                        </div>
                     </FormField>
                 </div>
             </section>
 
-            <BottomSection />
+            <BottomSection 
+                interStndMetgActPlanSeq={id || ''}
+            />
         </>
     );
 };

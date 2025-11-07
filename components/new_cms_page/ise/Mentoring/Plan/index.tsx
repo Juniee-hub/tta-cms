@@ -9,6 +9,7 @@ import BottomSection from './BottomSection';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
 import { useIseMentoringManagementApi, PlanInfo } from '../api/mentoringManagement';
+import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 export interface SearchType {
     searchValue: string;
@@ -41,6 +42,7 @@ const MentoringPlan = () => {
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
     const { getPlanList, updatePlanList } = useIseMentoringManagementApi();
+    const insertRejectReasonMutation = useInsertRejectReason();
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -63,16 +65,22 @@ const MentoringPlan = () => {
             return;
         }
         
+        if (selectedRows.length === 0) {
+            alert('선택된 항목이 없습니다.');
+            return;
+        }
+        
         const isConfirmed = window.confirm('저장 하시겠습니까?');
         if (isConfirmed) {
             try {
-                // 반려 처리 (03: 반려)
-                // TODO: useInsertRejectReason을 사용하여 반려사유도 저장해야 함
-                await updatePlanList({
-                    updatePlanList: selectedRows.map(id => ({
-                        mtrgPlanSeq: parseInt(id),
-                        stu: '03',
-                    })),
+                // 반려 사유 저장 (반려 사유 API만 호출, 상태 변경은 API에서 처리)
+                await insertRejectReasonMutation.mutateAsync({
+                    targetKey: selectedRows[0], // 반려는 1건만 가능
+                    rejectReason: rejectReason,
+                    menuId: 'MENTORING_PLAN',
+                    targetTable: 'ISE_TB_MTRG_PLAN',
+                    stuBefore: '01',
+                    stuAfter: '03', // 03: 반려
                 });
                 
                 alert('반려되었습니다.');

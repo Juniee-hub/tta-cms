@@ -3,10 +3,10 @@
 import { useParams } from 'next/navigation';
 import FormLabel from '@/components/new_cms/common/form/FormLabel';
 import FormField from '@/components/new_cms/common/form/FormField';
-import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetAnnualActivityPlanDetail } from '../../hooks/useAdditionalActivitiesQueries';
+import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 // 날짜 포맷팅 (ISO 8601 -> YYYY.MM.DD)
 const formatDate = (dateString: string | null) => {
@@ -26,6 +26,26 @@ const AnnualActivityPlanDetail = () => {
     const { data: detailData, isLoading } = useGetAnnualActivityPlanDetail({
         yyActPlanSeq,
     });
+
+    // fileId 가져오기 (baseData 또는 detailData에서)
+    const fileId = (detailData as any)?.annualActivityPlanDetailBASEDTO?.fileId || (detailData as any)?.fileId || '';
+    
+    // 파일 목록 조회
+    const { data: fileList } = useGetCMSFileList({ 
+        fileId 
+    });
+    
+    // 파일 다운로드
+    const downloadMutation = useDownCMSFile();
+
+    const handleFileDownload = (fileInfo: { fileId: number; originalName: string; groupId: number }) => {
+        downloadMutation.mutate({
+            fileId: String(fileInfo.fileId),
+            groupId: String(fileInfo.groupId),
+            type: 'common',
+            fileName: fileInfo.originalName,
+        });
+    };
 
     const SubFormField = ({ label, value }: { label: string; value: string }) => {
         return (
@@ -53,9 +73,6 @@ const AnnualActivityPlanDetail = () => {
 
     const baseData = detailData.annualActivityPlanDetailBASEDTO;
     const planList = detailData.annualActivityPlanDetailPLANDTOList || [];
-
-    // TODO: 실제 파일 데이터로 교체 필요
-    const files: File[] = [];
 
     return (
         <>
@@ -126,12 +143,38 @@ const AnnualActivityPlanDetail = () => {
             <section className="mt-5">
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
-                        <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
+                        {fileList && fileList.length > 0 ? (
+                            <div className="flex flex-col gap-2 p-2">
+                                {fileList.map((file) => (
+                                    <div key={file.fileId} className="flex items-center gap-2">
+                                        <span className="text-[#1E2124]">{file.originalName}</span>
+                                        <button
+                                            onClick={() => handleFileDownload({
+                                                fileId: file.fileId,
+                                                originalName: file.originalName,
+                                                groupId: file.groupId,
+                                            })}
+                                            className="text-[#0B50D0] hover:underline"
+                                            disabled={downloadMutation.isPending}
+                                        >
+                                            {downloadMutation.isPending ? '다운로드 중...' : '다운로드'}
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="p-2 text-center text-[#6D7882]">
+                                첨부파일이 없습니다.
+                            </div>
+                        )}
                     </FormField>
                 </div>
             </section>
 
-            <BottomSection />
+            <BottomSection 
+                yyActPlanSeq={yyActPlanSeq}
+                fileId={fileId}
+            />
         </>
     );
 };

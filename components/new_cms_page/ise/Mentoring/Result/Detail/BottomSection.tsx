@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ISE } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { useUpdateResultList } from '../../hooks';
+import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 interface Props {
     mtrgResultSeq: string;
@@ -18,6 +19,7 @@ const BottomSection = ({ mtrgResultSeq, refetch }: Props) => {
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
     const updateResultMutation = useUpdateResultList();
+    const insertRejectReasonMutation = useInsertRejectReason();
 
     const onRedirect = () => {
         router.push(ISE.MENTORING.RESULT);
@@ -78,35 +80,35 @@ const BottomSection = ({ mtrgResultSeq, refetch }: Props) => {
                 );
             });
         },
-        onSaveReject: () => {
+        onSaveReject: async () => {
             if (!rejectReason.trim()) {
                 alert('반려 사유를 입력해주세요.');
                 return;
             }
 
-            onConfirm('반려 하시겠습니까?', () => {
-                const updateData = [{
-                    stu: '03', // 반려
-                    mtrgResultSeq: mtrgResultSeq,
-                    userId: 'admin', // TODO: 실제 사용자 ID로 변경 필요
-                }];
+            const confirmed = window.confirm('반려 하시겠습니까?');
+            if (confirmed) {
+                try {
+                    // 반려 사유 저장 (반려 사유 API만 호출, 상태 변경은 API에서 처리)
+                    await insertRejectReasonMutation.mutateAsync({
+                        targetKey: mtrgResultSeq,
+                        rejectReason: rejectReason,
+                        menuId: 'MENTORING_RESULT',
+                        targetTable: 'ISE_TB_MTRG_RESULT',
+                        stuBefore: '01',
+                        stuAfter: '03', // 03: 반려
+                    });
 
-                updateResultMutation.mutate(
-                    { updateResultList: updateData },
-                    {
-                        onSuccess: () => {
-                            alert('반려되었습니다.');
-                            setIsRejectModalOpen(false);
-                            setRejectReason('');
-                            refetch();
-                            onRedirect();
-                        },
-                        onError: () => {
-                            alert('반려 처리 중 오류가 발생했습니다.');
-                        },
-                    }
-                );
-            });
+                    alert('반려되었습니다.');
+                    setIsRejectModalOpen(false);
+                    setRejectReason('');
+                    refetch();
+                    onRedirect();
+                } catch (error) {
+                    console.error('반려 처리 실패:', error);
+                    alert('반려 처리 중 오류가 발생했습니다.');
+                }
+            }
         },
         onPdf: () => {
             // TODO: PDF 다운로드 기능 구현
