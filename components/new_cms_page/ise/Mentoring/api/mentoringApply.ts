@@ -367,8 +367,20 @@ export const useIseMentoringApplyApi = () => {
 
         const response = await axios.put<UpdateApplyListResponse>(
             endpoint,
-            null,
-            { params: queryParams }
+            undefined,  // null 대신 undefined 사용
+            { 
+                params: queryParams,
+                headers: {
+                    'Content-Type': undefined  // Content-Type 헤더 제거
+                },
+                transformRequest: [(data, headers) => {
+                    // Content-Type 헤더 완전히 제거
+                    if (headers) {
+                        delete headers['Content-Type'];
+                    }
+                    return data;
+                }]
+            }
         );
 
         console.log('✅ [updateApplyList] 응답 받음:', response.data);

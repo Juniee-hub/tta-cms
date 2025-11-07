@@ -8,7 +8,7 @@ import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
-import { useGetApplyList, useUpdateApplyList } from '../hooks';
+import { useGetApplyList } from '../hooks';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 export interface SearchType {
@@ -46,7 +46,6 @@ const MentoringApply = () => {
         page: currentPage - 1, // 0-based index
     });
 
-    const updateMutation = useUpdateApplyList();
     const insertRejectReasonMutation = useInsertRejectReason();
 
     const handleSearchChange = useCallback((key: keyof SearchType, value: string | number) => {
@@ -66,7 +65,7 @@ const MentoringApply = () => {
 
     const onSaveReject = async () => {
         try {
-            // 1. 반려 사유 저장
+            // 반려 사유 저장 (반려 사유 API만 호출, 상태 변경은 API에서 처리)
             await insertRejectReasonMutation.mutateAsync({
                 targetKey: selectedRows[0], // 반려는 1건만 가능
                 rejectReason: rejectReason,
@@ -74,14 +73,6 @@ const MentoringApply = () => {
                 targetTable: 'ISE_TB_MTRG_REQ',
                 stuBefore: '01',
                 stuAfter: '04', // 멘토링은 04가 반려
-            });
-
-            // 2. 상태 업데이트
-            await updateMutation.mutateAsync({
-                updateApplyList: selectedRows.map((seq) => ({
-                    stu: '04', // 반려 (멘토링은 04)
-                    mtrgReqSeq: seq,
-                })),
             });
 
             alert('반려되었습니다.');
@@ -123,6 +114,7 @@ const MentoringApply = () => {
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
+                refetch={refetch}
             />
             <ReasonInputModal 
                 isOpen={isModalOpen} 

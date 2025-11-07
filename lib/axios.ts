@@ -7,17 +7,22 @@ function getTokenFromCookie(): string | null {
     return match ? decodeURIComponent(match[1]) : null;
 }
 
-const api = axios.create({});
+const api = axios.create({
+    headers: {
+        common: {
+            'Content-Type': 'application/json;charset=UTF-8',
+        },
+    },
+});
 
 // 요청 인터셉터: Authorization 헤더만 자동 설정
 api.interceptors.request.use((config) => {
     const token = getTokenFromCookie();
     if (token) {
-        // @ts-ignore
-        config.headers = {
-            ...config.headers,
-            Authorization: `Bearer ${token}`,
-        };
+        // AxiosHeaders의 set 메서드 사용 (기존 헤더 보존)
+        if (config.headers) {
+            config.headers.set('Authorization', `Bearer ${token}`);
+        }
     }
     return config;
 });

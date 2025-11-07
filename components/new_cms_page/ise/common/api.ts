@@ -240,11 +240,17 @@ export const useIseCmsCommonApi = () => {
             params,
         });
 
-        // POST지만 query parameter로 전송
+        // POST지만 query parameter로 전송하고 body는 빈 문자열
+        // Content-Type을 명시적으로 설정하지 않거나 text/plain으로 설정
         const response = await axios.post<InsertRejectReasonResponse>(
             endpoint,
-            null,
-            { params }
+            '',
+            { 
+                params,
+                headers: {
+                    'Content-Type': 'text/plain;charset=UTF-8'
+                }
+            }
         );
 
         console.log('✅ [insertRejectReason] 응답 받음:', response.data);

@@ -10,9 +10,10 @@ interface Props {
     selectedRows: string[];
     setSelectedRows: (rows: string[]) => void;
     setIsModalOpen: (open: boolean) => void;
+    refetch?: () => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, setIsModalOpen }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, setIsModalOpen, refetch }: Props) => {
     const updateMutation = useUpdateApplyList();
 
     const onConfirm = (message: string, callback: () => void) => {
@@ -38,6 +39,10 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
                     });
                     alert('미승인되었습니다.');
                     setSelectedRows([]);
+                    // 목록 새로고침
+                    if (refetch) {
+                        refetch();
+                    }
                 } catch (error) {
                     console.error('미승인 실패:', error);
                     alert('미승인에 실패했습니다.');
@@ -70,6 +75,10 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
                     });
                     alert('승인되었습니다.');
                     setSelectedRows([]);
+                    // 목록 새로고침
+                    if (refetch) {
+                        refetch();
+                    }
                 } catch (error) {
                     console.error('승인 실패:', error);
                     alert('승인에 실패했습니다.');

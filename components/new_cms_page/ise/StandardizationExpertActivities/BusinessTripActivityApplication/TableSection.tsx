@@ -17,6 +17,8 @@ interface Props {
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
     isLoading: boolean;
+    searchText?: string;
+    dmdReshSsnSeq?: string;
 }
 
 const columns = [
@@ -40,7 +42,7 @@ const formatDate = (dateString: string | null) => {
     return `${year}-${month}-${day}`;
 };
 
-const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSelectedRows, isLoading }: Props) => {
+const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSelectedRows, isLoading, searchText, dmdReshSsnSeq }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const excelDownloadMutation = useDownExcelDemandSurveyActMngList();
 
@@ -69,7 +71,12 @@ const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSele
     // 엑셀 다운로드
     const handleExcelDownload = async () => {
         try {
-            const blob = await excelDownloadMutation.mutateAsync();
+            const blob = await excelDownloadMutation.mutateAsync({
+                searchText: searchText,
+                dmdReshSsnSeq: dmdReshSsnSeq,
+                orderColumn: 'REG_DD',
+                orderDirection: 'DESC',
+            });
             
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');

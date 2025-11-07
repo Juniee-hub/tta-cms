@@ -6,6 +6,7 @@ import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import NewCmsIconSecret from '@/components/icon/new_cms/icon-secret';
+import BoardFileDownload from '../../components/BoardFileDownload';
 import { useGetBoardDetail } from '../../hooks/useBoardQueries';
 
 const BoardQNADetail = () => {
@@ -88,7 +89,11 @@ const BoardQNADetail = () => {
                     </FormField>
                 )}
             </section>
-            <BottomSection adminName={boardDetail.updater} />
+            <BottomSection 
+                adminName={boardDetail.updater} 
+                boardId={boardId}
+                existingAnswer={boardDetail.answerInfo?.answer}
+            />
         </>
     );
 };

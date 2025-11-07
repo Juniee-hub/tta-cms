@@ -45,6 +45,12 @@ export const useGetAnnualActivityPlanList = (params?: GetAnnualActivityPlanListP
         queryKey: ['annualActivityPlanList', params],
         queryFn: () => api.getAnnualActivityPlanList(params),
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 };
 
@@ -59,6 +65,12 @@ export const useGetAnnualActivityPlanDetail = (params: GetAnnualActivityPlanDeta
         queryFn: () => api.getAnnualActivityPlanDetail(params),
         enabled: !!params.yyActPlanSeq,
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 };
 
@@ -76,6 +88,12 @@ export const useGetDemandSurveyScheduleMngList = (params?: GetDemandSurveySchedu
         queryKey: ['demandSurveyScheduleMngList', params],
         queryFn: () => api.getDemandSurveyScheduleMngList(params),
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 };
 
@@ -90,6 +108,12 @@ export const useGetDemandSurveyScheduleMngDetail = (params: GetDemandSurveySched
         queryFn: () => api.getDemandSurveyScheduleMngDetail(params),
         enabled: !!params.dmdReshSsnSeq,
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 };
 
@@ -135,12 +159,9 @@ export const useDeleteDemandSurveyScheduleMngList = () => {
 
     return useMutation({
         mutationFn: (params: DeleteDemandSurveyScheduleMngListParams) => api.deleteDemandSurveyScheduleMngList(params),
-        onSuccess: async () => {
-            console.log('🔄 삭제 성공 - 캐시 무효화 및 강제 refetch');
-            // 목록 조회 쿼리 무효화하여 재조회
-            await queryClient.invalidateQueries({ queryKey: ['demandSurveyScheduleMngList'] });
-            // 강제로 refetch
-            await queryClient.refetchQueries({ queryKey: ['demandSurveyScheduleMngList'] });
+        onSuccess: () => {
+            // 목록 조회 쿼리 무효화하여 재조회 (invalidateQueries만으로 충분)
+            queryClient.invalidateQueries({ queryKey: ['demandSurveyScheduleMngList'] });
         },
     });
 };
@@ -170,6 +191,12 @@ export const useGetDemandSurveyActMngList = (params?: GetDemandSurveyActMngListP
         queryKey: ['demandSurveyActMngList', params],
         queryFn: () => api.getDemandSurveyActMngList(params),
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 };
 
@@ -184,6 +211,12 @@ export const useGetDemandSurveyActMngDetail = (params: GetDemandSurveyActMngDeta
         queryFn: () => api.getDemandSurveyActMngDetail(params),
         enabled: !!params.dmdReshSsnSeq && !!params.expSeq && !!params.interStndMetgActPlanSeq,
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 };
 

@@ -1035,7 +1035,7 @@ export const useIseAdditionalActivitiesApi = () => {
      * 출장 경비 신청 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/tripExpensesApplication/UpdateTripExpensesApplicationList
      * 
-     * @param params - updateList (array[object]) - query parameter로 전송
+     * @param params - updateList (array[object]) - Request Body로 전송
      * @returns { resultMsg: string }
      */
     const updateTripExpensesApplicationList = async (params: UpdateTripExpensesApplicationListParams) => {
@@ -1046,12 +1046,8 @@ export const useIseAdditionalActivitiesApi = () => {
             params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put<UpdateTripExpensesApplicationListResponse>(
-            endpoint,
-            null,
-            { params }
-        );
+        // PUT - Request Body로 전송
+        const response = await axios.put<UpdateTripExpensesApplicationListResponse>(endpoint, params);
         
         console.log('✅ [updateTripExpensesApplicationList] 응답 받음:', response.data);
 
@@ -1206,7 +1202,7 @@ export const useIseAdditionalActivitiesApi = () => {
      * 활동 중지 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/actStop/UpdateActStopList
      * 
-     * @param params - updateList (array[object]) - query parameter로 전송
+     * @param params - updateList (array[object]) - Request Body로 전송
      */
     const updateActStopList = async (params: UpdateActStopListParams) => {
         const endpoint = `${BASE_URL}/actStop/UpdateActStopList`;
@@ -1216,8 +1212,8 @@ export const useIseAdditionalActivitiesApi = () => {
             params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put(endpoint, null, { params });
+        // PUT - Request Body로 전송
+        const response = await axios.put(endpoint, params);
         
         console.log('✅ [updateActStopList] 응답 받음:', response.data);
 
@@ -1300,7 +1296,7 @@ export const useIseAdditionalActivitiesApi = () => {
      * 출장신청 수요조사 활동 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/demandSurveyActMng/UpdateDemandSurveyActMngList
      * 
-     * @param params - updateList (array[object]) - query parameter로 전송
+     * @param params - updateList (array[object]) - Request Body로 전송
      * @returns { resultMsg: string }
      */
     const updateDemandSurveyActMngList = async (params: UpdateDemandSurveyActMngListParams) => {
@@ -1311,8 +1307,8 @@ export const useIseAdditionalActivitiesApi = () => {
             params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put(endpoint, null, { params });
+        // PUT - Request Body로 전송
+        const response = await axios.put(endpoint, params);
         
         console.log('✅ [updateDemandSurveyActMngList] 응답 받음:', response.data);
 
@@ -1395,7 +1391,7 @@ export const useIseAdditionalActivitiesApi = () => {
      * 출장 변경 신청 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/tripChangeApplication/UpdateTripChangeApplicationList
      * 
-     * @param params - updateList (array[object]) - query parameter로 전송
+     * @param params - updateList (array[object]) - Request Body로 전송
      * @returns { resultMsg: string }
      */
     const updateTripChangeApplicationList = async (params: UpdateTripChangeApplicationListParams) => {
@@ -1406,8 +1402,8 @@ export const useIseAdditionalActivitiesApi = () => {
             params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put(endpoint, null, { params });
+        // PUT - Request Body로 전송
+        const response = await axios.put(endpoint, params);
         
         console.log('✅ [updateTripChangeApplicationList] 응답 받음:', response.data);
 
@@ -1520,7 +1516,7 @@ export const useIseAdditionalActivitiesApi = () => {
      * 분기별 수요조사 일정 목록 삭제
      * DELETE /api/v1/ISE/cms/standardExpertAct/demandSurveyScheduleMng/DeleteDemandSurveyScheduleMngList
      * 
-     * @param params - dmdReshSsnSeq (required) - query parameter로 전송
+     * @param params - dmdReshSsnSeq (required) - Request Body로 JSON 전송
      * @returns { resultMsg: string }
      */
     const deleteDemandSurveyScheduleMngList = async (params: DeleteDemandSurveyScheduleMngListParams) => {
@@ -1528,10 +1524,20 @@ export const useIseAdditionalActivitiesApi = () => {
         
         console.log('🗑️ [deleteDemandSurveyScheduleMngList] 요청 시작:', {
             endpoint,
-            params,
+            body: { deleteList: [params] },
         });
 
-        const response = await axios.delete(endpoint, { params });
+        // DELETE 요청에 Request Body로 JSON 전송
+        const response = await axios({
+            method: 'DELETE',
+            url: endpoint,
+            data: {
+                deleteList: [params]
+            },
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        });
         
         console.log('✅ [deleteDemandSurveyScheduleMngList] 응답 받음:', response.data);
 

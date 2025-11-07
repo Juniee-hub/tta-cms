@@ -9,6 +9,7 @@ import axios from 'axios';
  */
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_ISE_API_URL || 'http://211.253.241.175:8030'}/api/v1/ISE/cms/board`;
+const COMMON_BASE_URL = `${process.env.NEXT_PUBLIC_ISE_API_URL || 'http://211.253.241.175:8030'}/api/v1/ISE/cms/iseCmsCommon`;
 
 // ============================================================================
 // Types & Interfaces
@@ -286,6 +287,19 @@ export interface DownloadBoardFileParams {
     boardId?: string | number;    // type이 boardZip일 경우 필수
 }
 
+/**
+ * CMS 파일 정보 (Board 전용)
+ */
+export interface CMSFile {
+    fileId: number;
+    refId: number;
+    fileName: string;
+    fileSize: number;
+    filePath: string;
+    fileExtension?: string;
+    createdDate?: string;
+}
+
 // ============================================================================
 // API Functions
 // ============================================================================
@@ -527,5 +541,9 @@ export const updateCmsBoard = async (params: UpdateCmsBoardParams): Promise<Upda
     return response.data;
 };
 
-
+/**
+ * 공통 API 사용 안내:
+ * - GetCMSFileList: components/new_cms_page/ise/common/api.ts의 getCMSFileList 사용
+ * - DownCMSFile: components/new_cms_page/ise/common/api.ts의 downCMSFile 사용
+ */
 

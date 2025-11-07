@@ -85,7 +85,11 @@ const BoardCertificatesDetail = () => {
                     {boardDetail.processStatus === 17 ? '발급완료' : '미완료'}
                 </FormField>
             </section>
-            <BottomSection adminName={boardDetail.updater} />
+            <BottomSection 
+                adminName={boardDetail.updater} 
+                boardId={boardId}
+                existingAnswer={boardDetail.answerInfo?.answer}
+            />
         </>
     );
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useIseStatisticsApi, type GetStatisticsParams } from '../api/statistics';
+import { useIseStatisticsApi, type GetDemandGraphParams, type GetExpenseGraphParams, type GetExpertSupportGraphParams } from '../api/statistics';
 
 /**
  * ISE CMS 통계관리 React Query Hooks
@@ -14,12 +14,12 @@ import { useIseStatisticsApi, type GetStatisticsParams } from '../api/statistics
 export const statisticsKeys = {
     all: ['ise', 'statistics'] as const,
     years: () => [...statisticsKeys.all, 'years'] as const,
-    demand: (params?: GetStatisticsParams) => [...statisticsKeys.all, 'demand', params] as const,
-    expense: (params?: GetStatisticsParams) => [...statisticsKeys.all, 'expense', params] as const,
-    expert: (params?: GetStatisticsParams) => [...statisticsKeys.all, 'expert', params] as const,
-    expertSupport: (params?: GetStatisticsParams) => [...statisticsKeys.all, 'expertSupport', params] as const,
-    mentoring: (params?: GetStatisticsParams) => [...statisticsKeys.all, 'mentoring', params] as const,
-    result: (params?: GetStatisticsParams) => [...statisticsKeys.all, 'result', params] as const,
+    demand: (params?: GetDemandGraphParams) => [...statisticsKeys.all, 'demand', params] as const,
+    expense: (params?: GetExpenseGraphParams) => [...statisticsKeys.all, 'expense', params] as const,
+    expert: () => [...statisticsKeys.all, 'expert'] as const,
+    expertSupport: (params?: GetExpertSupportGraphParams) => [...statisticsKeys.all, 'expertSupport', params] as const,
+    mentoring: () => [...statisticsKeys.all, 'mentoring'] as const,
+    result: () => [...statisticsKeys.all, 'result'] as const,
 };
 
 // ============================================================================
@@ -43,38 +43,40 @@ export const useGetCmsYearList = () => {
 /**
  * 수요조사 통계 Query
  */
-export const useGetDemandGraph = (params?: GetStatisticsParams) => {
+export const useGetDemandGraph = (params?: GetDemandGraphParams, enabled: boolean = true) => {
     const { getDemandGraph } = useIseStatisticsApi();
 
     return useQuery({
         queryKey: statisticsKeys.demand(params),
         queryFn: () => getDemandGraph(params),
         staleTime: 5 * 60 * 1000, // 5분
+        enabled,
     });
 };
 
 /**
  * 출장 경비 사전사후 통계 Query
  */
-export const useGetExpenseGraph = (params?: GetStatisticsParams) => {
+export const useGetExpenseGraph = (params?: GetExpenseGraphParams, enabled: boolean = true) => {
     const { getExpenseGraph } = useIseStatisticsApi();
 
     return useQuery({
         queryKey: statisticsKeys.expense(params),
         queryFn: () => getExpenseGraph(params),
         staleTime: 5 * 60 * 1000, // 5분
+        enabled,
     });
 };
 
 /**
  * 전문가 통계 Query
  */
-export const useGetExpertGraph = (params?: GetStatisticsParams) => {
+export const useGetExpertGraph = () => {
     const { getExpertGraph } = useIseStatisticsApi();
 
     return useQuery({
-        queryKey: statisticsKeys.expert(params),
-        queryFn: () => getExpertGraph(params),
+        queryKey: statisticsKeys.expert(),
+        queryFn: () => getExpertGraph(),
         staleTime: 5 * 60 * 1000, // 5분
     });
 };
@@ -82,25 +84,26 @@ export const useGetExpertGraph = (params?: GetStatisticsParams) => {
 /**
  * 전문가 지원 통계 Query
  */
-export const useGetExpertSupportGraph = (params?: GetStatisticsParams) => {
+export const useGetExpertSupportGraph = (params?: GetExpertSupportGraphParams, enabled: boolean = true) => {
     const { getExpertSupportGraph } = useIseStatisticsApi();
 
     return useQuery({
         queryKey: statisticsKeys.expertSupport(params),
         queryFn: () => getExpertSupportGraph(params),
         staleTime: 5 * 60 * 1000, // 5분
+        enabled,
     });
 };
 
 /**
  * 멘토링 통계 Query
  */
-export const useGetMentoringGraph = (params?: GetStatisticsParams) => {
+export const useGetMentoringGraph = () => {
     const { getMentoringGraph } = useIseStatisticsApi();
 
     return useQuery({
-        queryKey: statisticsKeys.mentoring(params),
-        queryFn: () => getMentoringGraph(params),
+        queryKey: statisticsKeys.mentoring(),
+        queryFn: () => getMentoringGraph(),
         staleTime: 5 * 60 * 1000, // 5분
     });
 };
@@ -108,12 +111,12 @@ export const useGetMentoringGraph = (params?: GetStatisticsParams) => {
 /**
  * 결과 보고서 통계 Query
  */
-export const useGetResultGraph = (params?: GetStatisticsParams) => {
+export const useGetResultGraph = () => {
     const { getResultGraph } = useIseStatisticsApi();
 
     return useQuery({
-        queryKey: statisticsKeys.result(params),
-        queryFn: () => getResultGraph(params),
+        queryKey: statisticsKeys.result(),
+        queryFn: () => getResultGraph(),
         staleTime: 5 * 60 * 1000, // 5분
     });
 };
