@@ -1,16 +1,7 @@
 'use client';
 
 import axios from '@/lib/axios';
-import {
-    CloseOutlined,
-    DeleteOutlined,
-    DownloadOutlined,
-    InboxOutlined,
-    MinusCircleOutlined,
-    PlayCircleOutlined,
-    ReloadOutlined,
-    UploadOutlined
-} from '@ant-design/icons';
+import { CloseOutlined, DeleteOutlined, DownloadOutlined, InboxOutlined, MinusCircleOutlined, PlayCircleOutlined, ReloadOutlined, UploadOutlined } from '@ant-design/icons';
 import { Button, message, Space, Table, Tag, Tooltip, Typography, Upload, UploadFile, UploadProps } from 'antd';
 import dayjs from 'dayjs';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -18,8 +9,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 const { Link: ALink, Text } = Typography;
 
 type Props = {
-    onClose: () => void,
-    uploadType: string,
+    onClose: () => void;
+    uploadType: string;
 };
 
 type KipoItem = {
@@ -191,6 +182,8 @@ const UploadHuge = ({ onClose, uploadType }: Props) => {
     );
 
     const fetchList = async (page1 = page, size1 = pageSize) => {
+        if (uploadType === 'xml') return;
+
         try {
             setLoadingList(true);
             const params = { page: page1 - 1, size: size1 };
@@ -232,7 +225,7 @@ const UploadHuge = ({ onClose, uploadType }: Props) => {
                 const blob = f.originFileObj;
                 if (!blob) continue;
                 const formData = new FormData();
-                if(uploadType === 'xml') {
+                if (uploadType === 'xml') {
                     formData.append('files', blob, f.name);
 
                     await axios.post(XML_UPLOAD_URL, formData, {
@@ -368,6 +361,25 @@ const UploadHuge = ({ onClose, uploadType }: Props) => {
         // 부모 모달에서 body에 overflow:auto를 주었기 때문에,
         // 내부 섹션은 일반 레이아웃만 잡아도 스크롤이 잘 동작합니다.
         <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {uploadType === 'zip' ? (
+                <div className=" place-self-start px-5 text-[15px] font-normal">
+                    <li>압축 파일을 드래그&드롭하여 등록해주세요.</li>
+                    <li>압축 파일의 구성은 특허청에서 전달 받은 폴더 구조를 벗어나면 안되며, 확장자 ZIP으로 압축하여 등록해주세요.</li>
+                    <li>파일 업로드 및 파싱에 다소 시간이 소요 되니 화면을 벗어 나지 마십시오.</li>
+                </div>
+            ) : (
+                <div className=" place-self-start px-5 text-[15px] font-normal">
+                    <li>XML 파일로 문서 정보 등록</li>
+                    <li>TDOC_NUM 기준으로 동일한 경우 기존 정보 업데이트 처리 됩니다.</li>
+                    <li>한번에 등록 가능한 파일의 개수는 ###개 입니다.</li>
+                    <li>파일 업로드 및 파싱에 다소 시간이 소요 되니 화면을 벗어 나지 마십시오</li>
+                    <li>파일 업로드 완료 후 업로드 및 DB 저장 처리 결과를 팝업 노출하며 성공한 파일의 경우는 정상 DB저장 되며 실패한 파일은 예외 처리 됩니다.</li>
+                    <li>실패한 파일만 모아 다시 시도해주세요.</li>
+                    <li>Docx, pdf 파일의 등록은 TDOC_NUM. 확장자 형식으로 파일을 저장하고 특정 경로에 직접 등록하여야 합니다.</li>
+                    <p>예) 파일 업로드 PATH additionalDocument/년도/월, 년도 및 월은 문서 공개일자에서 년도와 월에 해당합니다.</p>
+                </div>
+            )}
+
             <div style={{ flex: '0 0 auto' }}>
                 <Upload.Dragger {...uploadProps} style={{ padding: 16 }}>
                     <p className="ant-upload-drag-icon">
@@ -395,32 +407,34 @@ const UploadHuge = ({ onClose, uploadType }: Props) => {
                 </Space>
             </div>
 
-            <div style={{ flex: '1 1 auto', minHeight: 0 }}>
-                <Table<Row>
-                    rowKey="key"
-                    columns={columns}
-                    dataSource={rows}
-                    size="middle"
-                    sticky
-                    loading={loadingList && !rows.length}
-                    scroll={{ y: tableY, x: true }}
-                    pagination={{
-                        current: page,
-                        pageSize,
-                        total,
-                        showSizeChanger: true,
-                        pageSizeOptions: [5, 10, 20, 50],
-                        onChange: async (p, s) => {
-                            setPage(p);
-                            setPageSize(s);
-                            await fetchList(p, s);
-                        },
-                    }}
-                    locale={{
-                        emptyText: rows.length ? '표시할 데이터가 없습니다.' : '업로드 후 또는 새로고침 시 업로드 이력이 표시됩니다.',
-                    }}
-                />
-            </div>
+            {uploadType === 'zip' && (
+                <div style={{ flex: '1 1 auto', minHeight: 0 }}>
+                    <Table<Row>
+                        rowKey="key"
+                        columns={columns}
+                        dataSource={rows}
+                        size="middle"
+                        sticky
+                        loading={loadingList && !rows.length}
+                        scroll={{ y: tableY, x: true }}
+                        pagination={{
+                            current: page,
+                            pageSize,
+                            total,
+                            showSizeChanger: true,
+                            pageSizeOptions: [5, 10, 20, 50],
+                            onChange: async (p, s) => {
+                                setPage(p);
+                                setPageSize(s);
+                                await fetchList(p, s);
+                            },
+                        }}
+                        locale={{
+                            emptyText: rows.length ? '표시할 데이터가 없습니다.' : '업로드 후 또는 새로고침 시 업로드 이력이 표시됩니다.',
+                        }}
+                    />
+                </div>
+            )}
         </section>
     );
 };
