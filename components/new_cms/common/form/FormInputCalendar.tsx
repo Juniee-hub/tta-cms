@@ -8,18 +8,20 @@ import 'flatpickr/dist/themes/light.css';
 
 interface Props {
     name: string;
-    defaultValue?: string;
+    defaultValue?: string | Date | null;
     disabled?: boolean;
     width?: string;
     onChange?: (value: Date | null) => void;
-    value?: string;
+    value?: string | Date | null;
 }
 
 const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name, onChange, value }: Props) => {
+    const selectedValue = value ?? defaultValue ?? undefined;
+
     return (
         <div className={`${width} relative cursor-pointer`}>
             <Flatpickr
-                value={defaultValue || value}
+                value={selectedValue}
                 name={name}
                 options={{
                     dateFormat: 'Y.m.d',

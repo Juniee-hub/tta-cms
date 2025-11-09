@@ -47,6 +47,34 @@ export interface MemberListResponse {
     list: MemberItem[];
 }
 
+export interface ExpertCommitteeHistoryParams {
+    userId: string;
+    pageNumber?: number;
+    pageSize?: number;
+    sort?: string;
+}
+
+export interface ExpertCommitteeHistoryItem {
+    id: number | string;
+    specializedCommitteeName?: string;
+    affiliatedCommitteeName?: string;
+    wgName?: string;
+    position?: string;
+    state?: string;
+    appointmentDate?: string;
+    dismissalDate?: string | null;
+    [key: string]: any;
+}
+
+export interface ExpertCommitteeHistoryResponse {
+    totalCount: number;
+    list: ExpertCommitteeHistoryItem[];
+    pageInfo: {
+        pageNumber: number;
+        pageSize: number;
+    };
+}
+
 export interface MemberDetailParams {
     no: string | number; // 회원 고유 식별 번호
 }
@@ -145,6 +173,50 @@ export const memberApi = {
         return {
             totalCount: total,
             list: content,
+        };
+    },
+
+    getExpertCommitteeHistoryList: async (params: ExpertCommitteeHistoryParams): Promise<ExpertCommitteeHistoryResponse> => {
+        if (!params?.userId) {
+            throw new Error('userId는 필수 값입니다.');
+        }
+
+        const apiParams = {
+            userId: params.userId,
+            page: params.pageNumber ?? 0,
+            size: params.pageSize ?? 10,
+            sort: params.sort ?? 'string',
+        };
+
+        console.log('API 요청 URL:', `${MEMBER_MANAGE_URL}/GetExpertCommitteeHistoryList`);
+        console.log('API 요청 파라미터:', apiParams);
+
+        const res = await axios.get(`${MEMBER_MANAGE_URL}/GetExpertCommitteeHistoryList`, {
+            params: apiParams,
+            paramsSerializer: {
+                indexes: null,
+            },
+        });
+
+        console.log('API 응답:', res.data);
+
+        const page = res.data?.result?.committeeHistoryList ?? {};
+        const content: any[] = Array.isArray(page?.content) ? page.content : [];
+        const total = typeof page?.totalElements === 'number' ? page.totalElements : content.length;
+        const offset = typeof page?.pageable?.offset === 'number' ? page.pageable.offset : apiParams.page * apiParams.size;
+
+        const list = content.map((item, index) => ({
+            id: item?.id ?? offset + index + 1,
+            ...item,
+        }));
+
+        return {
+            totalCount: total,
+            list,
+            pageInfo: {
+                pageNumber: typeof page?.pageable?.pageNumber === 'number' ? page.pageable.pageNumber : apiParams.page,
+                pageSize: typeof page?.pageable?.pageSize === 'number' ? page.pageable.pageSize : apiParams.size,
+            },
         };
     },
 

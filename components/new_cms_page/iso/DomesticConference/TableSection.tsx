@@ -31,16 +31,29 @@ const columns = [
     { key: 'regDate', label: '등록일', width: 'w-[100px]' },
 ];
 
+const COMMITTEE_VALUE_TO_LABEL: Record<string, string> = {
+    A: 'JTC1',
+    B: 'ISO',
+    C: 'IEC',
+};
+const USE_AT_VALUE_TO_LABEL: Record<string, string> = {
+    Y: '사용',
+    N: '미사용',
+};
+
 const TableSection = ({ totalCount, listData, isLoading, searchParams }: Props) => {
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
+    const [downloadReason, setDownloadReason] = useState('');
 
     const { insertDownloadReason } = useIsoCmsCommonApi();
     const { mutate: downloadExcel } = useDownloadDomesticMeetingExcel();
 
     // 다운로드 처리
-    const handleDownloadWithReason = async (reason: string) => {
-        if (!reason.trim()) {
+    const handleDownloadWithReason = async () => {
+        const reason = downloadReason.trim();
+
+        if (!reason) {
             alert('다운로드 사유를 입력해주세요.');
             return;
         }
@@ -70,6 +83,7 @@ const TableSection = ({ totalCount, listData, isLoading, searchParams }: Props) 
                     onSuccess: () => {
                         console.log('✅ 엑셀 다운로드 완료');
                         setIsDownloadModalOpen(false);
+                        setDownloadReason('');
                         setIsDownloading(false);
                     },
                     onError: (error) => {
@@ -84,6 +98,16 @@ const TableSection = ({ totalCount, listData, isLoading, searchParams }: Props) 
             alert('다운로드 사유 저장에 실패했습니다.');
             setIsDownloading(false);
         }
+    };
+
+    const handleOpenModal = () => {
+        setDownloadReason('');
+        setIsDownloadModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setDownloadReason('');
+        setIsDownloadModalOpen(false);
     };
 
     if (isLoading) return <LoadingDialog isLoading={true} />;
@@ -103,7 +127,7 @@ const TableSection = ({ totalCount, listData, isLoading, searchParams }: Props) 
     const displayData = listData.map((item) => ({
         ...item,
         no: item.no || '-',
-        cmtType: item.cmtType || '-',
+        cmtType: COMMITTEE_VALUE_TO_LABEL[item.cmtType ?? ''] || item.cmtType || '-',
         cmtName: item.cmtName || '-',
         confName: item.confName || '-',
         confType: getConfTypeName(item.confType),
@@ -114,7 +138,7 @@ const TableSection = ({ totalCount, listData, isLoading, searchParams }: Props) 
                 : '-',
         confPlace: item.confPlace || '-',
         ptcpCount: item.ptcpCount !== undefined ? `${item.ptcpCount}명` : '-',
-        useAt: item.useAt || '-',
+        useAt: USE_AT_VALUE_TO_LABEL[item.useAt ?? ''] || item.useAt || '-',
         regDate: item.regDate || '-',
     }));
 
@@ -129,7 +153,7 @@ const TableSection = ({ totalCount, listData, isLoading, searchParams }: Props) 
                         leftIcon={<ExcelIcon />} 
                         width="w-[120px]" 
                         fontWeight="bold"
-                        onClick={() => setIsDownloadModalOpen(true)}
+                        onClick={handleOpenModal}
                         disabled={isDownloading || listData.length === 0}
                     >
                         {isDownloading ? '처리중...' : '엑셀 저장'}
@@ -169,8 +193,10 @@ const TableSection = ({ totalCount, listData, isLoading, searchParams }: Props) 
             <ReasonInputModal 
                 type="download" 
                 isOpen={isDownloadModalOpen} 
-                onClose={() => setIsDownloadModalOpen(false)} 
+                onClose={handleCloseModal} 
                 onSave={handleDownloadWithReason} 
+                reason={downloadReason}
+                onReasonChange={setDownloadReason}
             />
         </section>
     );

@@ -1,84 +1,227 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { usePathname, useParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import FormField from '@/components/new_cms/common/form/FormField';
 import BottomSection from './BottomSection';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import { FormField as ExistingFormField } from '@/components/common/form/FormField';
-import { useIsoCmsCommonApi, FileInfo } from '@/components/new_cms_page/iso/common/api';
+import Input from '@/components/ui/new-cms/Input';
+import { useBoardDetail, useDeleteBoard, useInsertBoard, useUpdateBoard } from '../../hooks/useNotificationYard';
+import { ISO } from '@/constants/routes';
+
+const ISO_SITE_CODE_ID = '10';
+const BOARD_TYPE_QNA = '14';
 
 const NotificationQNADetail = () => {
+    const router = useRouter();
     const pathname = usePathname();
     const params = useParams();
-    const id = params?.id as string;
+    const boardId = params?.id as string;
     const isCreate = pathname?.split('/').pop() === 'create';
-    const { getFileList } = useIsoCmsCommonApi();
-    
-    const editFormData = {
-        content: '',
-    };
-    
-    const [fileList, setFileList] = useState<FileInfo[]>([]);
-    const [isLoadingFiles, setIsLoadingFiles] = useState(false);
-    
-    // 파일 목록 조회
+
+    const [formData, setFormData] = useState({
+        title: '',
+        question: '',
+        email: '',
+        answer: '',
+        createdDate: '',
+        creator: '',
+        potShowFlag: 'Y',
+        pinnedFlag: 'N',
+        secretFlag: 'N',
+    });
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+
+    const { data: boardDetail, isLoading } = useBoardDetail({
+        boardId: boardId || '',
+        siteCodeId: ISO_SITE_CODE_ID,
+        boardType: BOARD_TYPE_QNA,
+    });
+    const insertBoard = useInsertBoard();
+    const updateBoard = useUpdateBoard();
+    const deleteBoard = useDeleteBoard();
+
     useEffect(() => {
-        const fetchFileList = async () => {
-            if (!isCreate && id) {
-                setIsLoadingFiles(true);
-                try {
-                    const result = await getFileList({
-                        groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
-                        fileId: id,
-                    });
-                    if (result.files) {
-                        setFileList(result.files);
-                    }
-                } catch (error) {
-                    console.error('파일 목록 조회 실패:', error);
-                } finally {
-                    setIsLoadingFiles(false);
-                }
+        if (boardDetail && !isCreate) {
+            setFormData((prev) => ({
+                ...prev,
+                title: boardDetail.title || '',
+                question: boardDetail.content || '',
+                email: boardDetail.email || '',
+                answer: boardDetail.answerInfo?.answer || '',
+                createdDate: boardDetail.createdDate || '',
+                creator: boardDetail.creator || '',
+                potShowFlag: boardDetail.potShowFlag || 'Y',
+                pinnedFlag: boardDetail.pinnedFlag || 'N',
+                secretFlag: boardDetail.secretFlag || 'N',
+            }));
+        }
+    }, [boardDetail, isCreate]);
+
+    const getEditorContent = () => {
+        let editorContent = '';
+        try {
+            if ((window as any).DEXT5) {
+                editorContent = (window as any).DEXT5.getBodyValue('NotificationQNADetailContent') || '';
+            } else {
+                console.warn('DEXT5 에디터가 초기화되지 않았습니다.');
             }
-        };
-        
-        fetchFileList();
-    }, [isCreate, id]);
-    
-    //TODO: 폼 제출 시 등록, 수정 등 api 호출 필요
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
+        } catch (error) {
+            console.error('에디터 내용 가져오기 실패:', error);
+        }
+        return editorContent;
     };
+
+    const handleCreate = () => {
+        const editorContent = getEditorContent();
+        if (!formData.title || !formData.question) {
+            alert('필수 항목을 입력해주세요.');
+            return;
+        }
+
+        insertBoard.mutate(
+            {
+                siteCodeId: ISO_SITE_CODE_ID,
+                boardType: BOARD_TYPE_QNA,
+                title: formData.title,
+                content: formData.question,
+                email: formData.email || undefined,
+                answer: editorContent || undefined,
+                potShowFlag: formData.potShowFlag,
+                pinnedFlag: formData.pinnedFlag,
+                secretFlag: formData.secretFlag,
+                files: selectedFiles.length ? selectedFiles : undefined,
+            },
+            {
+                onSuccess: () => {
+                    alert('등록되었습니다.');
+                    router.push(ISO.NOTIFICATION_CENTER.QNA);
+                },
+                onError: (error) => {
+                    console.error('등록 실패:', error);
+                    alert('등록에 실패했습니다.');
+                },
+            }
+        );
+    };
+
+    const handleUpdate = () => {
+        const editorContent = getEditorContent();
+        if (!formData.title || !formData.question) {
+            alert('필수 항목을 입력해주세요.');
+            return;
+        }
+
+        updateBoard.mutate(
+            {
+                boardId,
+                title: formData.title,
+                content: formData.question,
+                answer: editorContent,
+                potShowFlag: formData.potShowFlag,
+                pinnedFlag: formData.pinnedFlag,
+                secretFlag: formData.secretFlag,
+                files: selectedFiles.length ? selectedFiles : undefined,
+            },
+            {
+                onSuccess: () => {
+                    alert('수정되었습니다.');
+                    router.push(ISO.NOTIFICATION_CENTER.QNA);
+                },
+                onError: (error) => {
+                    console.error('수정 실패:', error);
+                    alert('수정에 실패했습니다.');
+                },
+            }
+        );
+    };
+
+    const handleDelete = () => {
+        deleteBoard.mutate(
+            { boardId },
+            {
+                onSuccess: () => {
+                    alert('삭제되었습니다.');
+                    router.push(ISO.NOTIFICATION_CENTER.QNA);
+                },
+                onError: (error) => {
+                    console.error('삭제 실패:', error);
+                    alert('삭제에 실패했습니다.');
+                },
+            }
+        );
+    };
+
+    const formattedDate = useMemo(() => {
+        if (isCreate) {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        return formData.createdDate ? formData.createdDate.split('T')[0] : '-';
+    }, [formData.createdDate, isCreate]);
+
+    if (!isCreate && isLoading) {
+        return <div>로딩 중...</div>;
+    }
 
     return (
         <>
-            <SubTitle className="text-[15px]">Q&A {isCreate ? '답변 등록' : '수정'}</SubTitle>
-            <form className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={handleSubmit}>
-                <FormField label="등록일">YYYY-MM-DD</FormField>
-                <FormField label="제목">제목</FormField>
+            <SubTitle className="text-[15px]">Q&A {isCreate ? '등록' : '수정'}</SubTitle>
+            <form className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]" onSubmit={(e) => e.preventDefault()}>
+                <FormField label="등록일">{formattedDate}</FormField>
+                <FormField label="제목" isRequired>
+                    {isCreate ? (
+                        <Input
+                            name="title"
+                            placeholder="제목 입력란입니다."
+                            value={formData.title}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                        />
+                    ) : (
+                        formData.title || '-'
+                    )}
+                </FormField>
                 <FormField label="작성자 ID" isFullWidth={false}>
-                    작성자 ID
+                    {formData.creator || '-'}
                 </FormField>
                 <FormField label="이메일" isFullWidth={false}>
-                    email@email.com
+                    <Input
+                        name="email"
+                        placeholder="이메일을 입력하세요."
+                        value={formData.email}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                        disabled={!isCreate}
+                    />
                 </FormField>
-                <FormField label="내용">
-                    <h3 className="h-[130px]">사용자 질문 내용</h3>
+                <FormField label="내용" isRequired>
+                    {isCreate ? (
+                        <Textarea
+                            name="question"
+                            placeholder="질문 내용을 입력하세요."
+                            height="h-[200px]"
+                            value={formData.question}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, question: e.target.value }))}
+                        />
+                    ) : (
+                        <div
+                            className="min-h-[130px] whitespace-pre-wrap rounded-md border border-[#E1E5EB] bg-[#F8FAFC] px-5 py-4 text-[15px] text-[#1E2124]"
+                            dangerouslySetInnerHTML={{ __html: formData.question || '' }}
+                        />
+                    )}
                 </FormField>
-                <FormField label="답변" isRequired>
+                <FormField label="답변">
                     <ExistingFormField.WebEditor
                         label=""
                         site="newCms"
                         minWidth=""
-                        value={editFormData.content || ''}
+                        value={formData.answer}
                         editorConfig={{
                             id: 'NotificationQNADetailContent',
-                            initData: editFormData.content || '',
+                            initData: formData.answer,
                         }}
                         newCmsConfig={{
                             Height: '250px',
@@ -87,11 +230,11 @@ const NotificationQNADetail = () => {
                     />
                 </FormField>
                 <FormField label="첨부파일">
-                    <FilePicker name="file" />
+                    <FilePicker name="file" multiple selectedFiles={selectedFiles} onChange={(files) => setSelectedFiles(files)} />
                 </FormField>
             </form>
 
-            <BottomSection isCreate={isCreate} />
+            <BottomSection isCreate={isCreate} onCreate={handleCreate} onUpdate={handleUpdate} onDelete={handleDelete} />
         </>
     );
 };

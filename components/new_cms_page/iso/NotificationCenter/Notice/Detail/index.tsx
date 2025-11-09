@@ -13,6 +13,9 @@ import { useBoardDetail, useInsertBoard, useUpdateBoard, useDeleteBoard } from '
 import { ISO } from '@/constants/routes';
 import { useIsoCmsCommonApi, FileInfo } from '@/components/new_cms_page/iso/common/api';
 
+const ISO_SITE_CODE_ID = '10';
+const BOARD_TYPE_NOTICE = '12';
+
 const NotificationNoticeDetail = () => {
     const pathname = usePathname();
     const params = useParams();
@@ -27,6 +30,8 @@ const NotificationNoticeDetail = () => {
     // 수정 모드일 때 데이터 로드
     const { data: boardDetail, isLoading } = useBoardDetail({
         boardId: boardId || '',
+        siteCodeId: ISO_SITE_CODE_ID,
+        boardType: BOARD_TYPE_NOTICE,
     });
 
     // API Mutations
@@ -122,8 +127,8 @@ const NotificationNoticeDetail = () => {
         console.log('✅ [handleCreate] 검증 통과 - API 호출 시작');
 
         const apiParams = {
-            siteCodeId: '4', // ISO 사이트
-            boardType: '12', // 공지사항
+            siteCodeId: ISO_SITE_CODE_ID,
+            boardType: BOARD_TYPE_NOTICE,
             title: formData.title,
             content: editorContent,
             potShowFlag: formData.visible === '표출' ? 'Y' : 'N',

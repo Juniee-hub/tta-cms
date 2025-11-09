@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -10,34 +10,58 @@ interface Props {
     onSubmit: (searchState: SearchType) => void;
 }
 
-type DropdownItemType = {
-    committeeType: string;
-    specializedCommitteeType: string;
-    keyword: string;
+const DEFAULT_OPTION = '전체';
+
+const KEYWORD_LABEL_TO_VALUE: Record<string, string> = {
+    [DEFAULT_OPTION]: '0',
+    회의명: '1',
+    회의장소: '2',
+    첨부파일명: '3',
+    회의내용: '4',
 };
+const KEYWORD_VALUE_TO_LABEL = Object.entries(KEYWORD_LABEL_TO_VALUE).reduce<Record<string, string>>((acc, [label, value]) => {
+    acc[value] = label;
+    return acc;
+}, {});
+
+const COMMITTEE_LABEL_TO_VALUE: Record<string, string> = {
+    [DEFAULT_OPTION]: '',
+    JTC1: 'A',
+    ISO: 'B',
+    IEC: 'C',
+};
+const COMMITTEE_VALUE_TO_LABEL = Object.entries(COMMITTEE_LABEL_TO_VALUE).reduce<Record<string, string>>((acc, [label, value]) => {
+    acc[value] = label;
+    return acc;
+}, {});
+
+const withDefault = (value: string) => (value === DEFAULT_OPTION ? '' : value);
 
 const SearchSection = ({ searchState, onSubmit }: Props) => {
-    const [localSearchState, setLocalSearchState] = useState<SearchType>(searchState);
-    
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        committeeType: searchState.searchValue2 || '전체',
-        specializedCommitteeType: searchState.searchValue3 || '전체',
-        keyword: searchState.searchValue1 || '전체',
-    });
+    const [committeeType, setCommitteeType] = useState<string>(
+        COMMITTEE_VALUE_TO_LABEL[searchState.searchValue2 ?? ''] ?? DEFAULT_OPTION
+    );
+    const [specializedCommitteeType, setSpecializedCommitteeType] = useState<string>(
+        searchState.searchValue3 || DEFAULT_OPTION
+    );
+    const [keywordType, setKeywordType] = useState<string>(
+        KEYWORD_VALUE_TO_LABEL[searchState.searchValue1 ?? '0'] ?? DEFAULT_OPTION
+    );
+    const [keyword, setKeyword] = useState<string>(searchState.searchValue ?? '');
 
-    const labelHandler = (key: keyof DropdownItemType, label: string) => {
-        if (dropdownItems[key] === '전체') {
-            return label;
-        }
-        return `${dropdownItems[key]}`;
-    };
+    useEffect(() => {
+        setCommitteeType(COMMITTEE_VALUE_TO_LABEL[searchState.searchValue2 ?? ''] ?? DEFAULT_OPTION);
+        setSpecializedCommitteeType(searchState.searchValue3 || DEFAULT_OPTION);
+        setKeywordType(KEYWORD_VALUE_TO_LABEL[searchState.searchValue1 ?? '0'] ?? DEFAULT_OPTION);
+        setKeyword(searchState.searchValue ?? '');
+    }, [searchState]);
 
     const handleSubmit = () => {
         onSubmit({
-            ...localSearchState,
-            searchValue1: dropdownItems.keyword,
-            searchValue2: dropdownItems.committeeType === '전체' ? '' : dropdownItems.committeeType,
-            searchValue3: dropdownItems.specializedCommitteeType === '전체' ? '' : dropdownItems.specializedCommitteeType,
+            searchValue1: KEYWORD_LABEL_TO_VALUE[keywordType] ?? '0',
+            searchValue2: COMMITTEE_LABEL_TO_VALUE[committeeType] ?? '',
+            searchValue3: withDefault(specializedCommitteeType),
+            searchValue: keyword.trim(),
         });
     };
 
@@ -46,18 +70,18 @@ const SearchSection = ({ searchState, onSubmit }: Props) => {
             <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색조건</h3>
                 <Dropdown
-                    label={labelHandler('committeeType', '위원회 구분')}
+                    label="위원회 구분"
                     width="w-[250px]"
                     items={DOMESTIC_CONFERENCE.COMMITTEE_TYPE}
-                    currentValue={dropdownItems.committeeType}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, committeeType: value })}
+                    currentValue={committeeType}
+                    onChangeValue={setCommitteeType}
                 />
                 <Dropdown
-                    label={labelHandler('specializedCommitteeType', '전문위원회')}
+                    label="전문위원회"
                     width="w-[250px]"
                     items={DOMESTIC_CONFERENCE.SPECIALIZED_COMMITTEE_TYPE}
-                    currentValue={dropdownItems.specializedCommitteeType}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, specializedCommitteeType: value })}
+                    currentValue={specializedCommitteeType}
+                    onChangeValue={setSpecializedCommitteeType}
                 />
             </div>
 
@@ -65,18 +89,18 @@ const SearchSection = ({ searchState, onSubmit }: Props) => {
 
             <div className="flex w-full gap-[10px] *:h-11">
                 <Dropdown
-                    label={labelHandler('keyword', '전체')}
+                    label="검색 구분"
                     width="w-[250px]"
                     items={DOMESTIC_CONFERENCE.KEYWORD}
-                    currentValue={dropdownItems.keyword}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, keyword: value })}
+                    currentValue={keywordType}
+                    onChangeValue={setKeywordType}
                 />
-                <Input 
-                    name="searchValue" 
-                    placeholder="검색어를 입력하세요." 
-                    className="flex-[1_0_0]" 
-                    value={localSearchState.searchValue} 
-                    onChange={(e) => setLocalSearchState({ ...localSearchState, searchValue: e.target.value })} 
+                <Input
+                    name="searchValue"
+                    placeholder="검색어를 입력하세요."
+                    className="flex-[1_0_0]"
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                             handleSubmit();

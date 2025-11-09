@@ -39,7 +39,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, pag
             const blob = await downloadInternationalChairGroupExcel({
                 tabPos3: TAP_TO_API_VALUE[currentTap],
                 searchValue1: searchState.searchValue1,
-                searchKeyword: searchState.searchValue,
+                searchKeyword: searchState.searchKeyword,
                 searchValue2: searchState.searchValue2,
             });
 

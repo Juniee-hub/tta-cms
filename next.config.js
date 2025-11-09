@@ -2,6 +2,9 @@
 const url = new URL(process.env.NEXT_PUBLIC_BASE_URL);
 const advisorySystemUrl = new URL(process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL);
 const iseApiUrl = process.env.NEXT_PUBLIC_ISE_API_URL ? new URL(process.env.NEXT_PUBLIC_ISE_API_URL) : null;
+const isoCmsApiUrl = process.env.NEXT_PUBLIC_ISO_CMS_API_URL
+    ? new URL(process.env.NEXT_PUBLIC_ISO_CMS_API_URL)
+    : new URL('http://211.253.241.175:8050');
 
 const nextConfig = {
     reactStrictMode: false, // 개발 모드 최적화
@@ -75,6 +78,11 @@ const nextConfig = {
                 {
                     source: '/api/advisory/:path*',
                     destination: `${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/:path*`,
+                    basePath: false,
+                },
+                {
+                    source: '/api/iso/:path*',
+                    destination: `${isoCmsApiUrl.origin}/api/v1/ISO/cms/:path*`,
                     basePath: false,
                 },
                 ...(iseApiUrl

@@ -1,40 +1,37 @@
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 
-const baseMockData = {
-    id: '0',
-    privacyId: '아이디',
-    privacyName: '이름',
-    userID: '아이디',
-    userName: '이름',
-    task: '수정',
-    purpose: '회원정보 변경',
-    ip: '00.00.00.00',
-    checkDate: 'YYYY-MM-DD HH:MM:SS',
-};
-
-const mockData = Array.from({ length: 10 }, (_, index) => ({
-    ...baseMockData,
-    id: `${baseMockData.id}${index}`,
-}));
-
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[100px]' },
-    { key: 'privacyId', label: '정보주체 ID', width: 'flex-[1_0_0]' },
-    { key: 'privacyName', label: '정보주체 이름', width: 'flex-[1_0_0]' },
-    { key: 'userID', label: '취급자 정보 ID', width: 'flex-[1_0_0]' },
-    { key: 'userName', label: '취급자 정보 이름', width: 'flex-[1_0_0]' },
+    { key: 'rowNumber', label: 'No', width: 'w-[100px]' },
+    { key: 'infoSubjectId', label: '정보주체 ID', width: 'flex-[1_0_0]' },
+    { key: 'infoSubjectName', label: '정보주체 이름', width: 'flex-[1_0_0]' },
+    { key: 'handlerId', label: '취급자 정보 ID', width: 'flex-[1_0_0]' },
+    { key: 'handlerName', label: '취급자 정보 이름', width: 'flex-[1_0_0]' },
     { key: 'task', label: '수행업무', width: 'flex-[1_0_0]' },
     { key: 'purpose', label: '목적', width: 'flex-[1_0_0]' },
-    { key: 'ip', label: '접속 IP', width: 'flex-[1_0_0]' },
-    { key: 'checkDate', label: '확인일', width: 'w-[250px]' },
+    { key: 'accessIp', label: '접속 IP', width: 'flex-[1_0_0]' },
+    { key: 'performDate', label: '확인일', width: 'w-[250px]' },
 ];
 
 interface Props {
+    data: {
+        id: string;
+        rowNumber: string;
+        infoSubjectId: string;
+        infoSubjectName: string;
+        handlerId: string;
+        handlerName: string;
+        task: string;
+        purpose: string;
+        accessIp: string;
+        performDate: string;
+    }[];
     totalCount: number;
+    isLoading?: boolean;
+    isError?: boolean;
 }
 
-const TableSection = ({ totalCount }: Props) => {
+const TableSection = ({ data, totalCount, isLoading, isError }: Props) => {
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -55,9 +52,39 @@ const TableSection = ({ totalCount }: Props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
-                    ))}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center">
+                                <div className="flex items-center justify-center">
+                                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#0B50D0] border-t-transparent"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    ) : isError ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
+                                데이터를 불러오는 중 오류가 발생했습니다.
+                            </td>
+                        </tr>
+                    ) : data.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-[#6D7882]">
+                                조회된 데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        data.map((row) => (
+                            <TableRowCell
+                                key={row.id}
+                                data={{
+                                    id: row.id,
+                                    ...row,
+                                }}
+                                columns={columns}
+                                isUnClickable
+                            />
+                        ))
+                    )}
                 </tbody>
             </table>
         </section>

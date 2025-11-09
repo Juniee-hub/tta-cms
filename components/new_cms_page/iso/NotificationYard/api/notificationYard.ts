@@ -80,6 +80,8 @@ export interface BoardListResponse {
 // 게시판 상세 조회 파라미터
 export interface BoardDetailParams {
     boardId: string | number; // 게시판 ID
+    siteCodeId?: string | number; // 사이트 코드 ID
+    boardType?: string | number; // 게시판 유형
 }
 
 // 파일 정보
@@ -161,8 +163,8 @@ export const notificationYardApi = {
     getBoardList: async (params?: BoardListParams): Promise<BoardListResponse['result']> => {
         // 필수 파라미터에 기본값 설정
         const apiParams: any = {
-            siteCodeId: params?.siteCodeId ?? 1, // 기본값: 1 (ISO)
-            boardType: params?.boardType ?? 1, // 기본값: 1 (공지사항)
+            siteCodeId: params?.siteCodeId ?? 10, // 기본값: 10 (ISO)
+            boardType: params?.boardType ?? 12, // 기본값: 12 (공지사항)
             page: params?.page ?? 0,
             size: params?.size ?? 20,
         };
@@ -206,10 +208,19 @@ export const notificationYardApi = {
         console.log('  - URL:', `${NOTIFICATION_YARD_URL}/GetBoardDetails`);
         console.log('  - 파라미터:', params);
 
+        const detailParams: Record<string, string | number> = {
+            boardId: params.boardId,
+        };
+
+        if (params.siteCodeId !== undefined) {
+            detailParams.siteCodeId = params.siteCodeId;
+        }
+        if (params.boardType !== undefined) {
+            detailParams.boardType = params.boardType;
+        }
+
         const res = await axios.get<BoardDetailResponse>(`${NOTIFICATION_YARD_URL}/GetBoardDetails`, {
-            params: {
-                boardId: params.boardId,
-            },
+            params: detailParams,
         });
 
         console.log('✅ [getBoardDetail] API 응답:', res.data);

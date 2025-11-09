@@ -1,17 +1,19 @@
 'use client';
 
-import { useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import FilePicker from '@/components/new_cms/common/FilePicker';
 import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
-import { AFFILIATION_CHANGE_REQUEST } from '@/lib/data/iso/dropdown';
 import { AffiliationChangeRequestDetail } from '../api';
+import { AffiliationChangeRequestFormValues } from './types';
 
 interface Props {
     children: React.ReactNode;
     status: string;
     data: AffiliationChangeRequestDetail | null | undefined;
+    formValues: AffiliationChangeRequestFormValues;
+    onFormChange: (updates: Partial<AffiliationChangeRequestFormValues>) => void;
+    emailOptions: string[];
 }
 
 type FormWrapperType = {
@@ -33,16 +35,10 @@ const getStatusText = (status: string) => {
     return statusMap[status] || status;
 };
 
-const FormSection = ({ children, status, data }: Props) => {
+const FormSection = ({ children, status, data, formValues, onFormChange, emailOptions }: Props) => {
     const statusText = getStatusText(status);
-    const [isUnApproved, isReject] = [statusText === '미승인', statusText === '반려'];
-    const [emailDropdown, setEmailDropdown] = useState<string>('직접입력');
-
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        console.log('FormData:', Object.fromEntries(formData));
-    };
+    const isEditable = statusText === '승인대기' || statusText === '미승인';
+    const isReject = statusText === '반려';
 
     const FormLabel = ({ label }: { label: string }) => {
         return (
@@ -59,14 +55,14 @@ const FormSection = ({ children, status, data }: Props) => {
     // 데이터가 없을 경우 기본값
     if (!data) {
         return (
-            <form className="mt-5 flex flex-col gap-5 text-[15px]">
+            <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={(e) => e.preventDefault()}>
                 <div className="text-center text-gray-500">데이터가 없습니다.</div>
             </form>
         );
     }
 
     return (
-        <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
+        <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={(e) => e.preventDefault()}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
                 <FormField label="상태" labelColor="bg-[#ECF2FE]">
                     {statusText}
@@ -103,9 +99,15 @@ const FormSection = ({ children, status, data }: Props) => {
                 <FormWrapper>
                     <FormLabel label="연락처" />
                     <h3 className="w-[700px] border-r border-[#E6E8EA]">{data.beforeContact || '-'}</h3>
-                    {isUnApproved ? (
+                    {isEditable ? (
                         <div className="flex w-[700px] p-[10px]">
-                            <Input name="afterContact" placeholder="0100000000" className="w-full" defaultValue={data.afterContact || ''} />
+                            <Input
+                                name="afterContact"
+                                placeholder="0100000000"
+                                className="w-full"
+                                value={formValues.afterContact}
+                                onChange={(e) => onFormChange({ afterContact: e.target.value })}
+                            />
                         </div>
                     ) : (
                         <h3 className="w-[700px]">{data.afterContact || '-'}</h3>
@@ -115,22 +117,33 @@ const FormSection = ({ children, status, data }: Props) => {
                 <FormWrapper>
                     <FormLabel label="이메일" />
                     <h3 className="w-[700px] border-r border-[#E6E8EA]">{data.beforeRepEmail || '-'}</h3>
-                    {isUnApproved ? (
+                    {isEditable ? (
                         <div className="flex w-[700px] gap-[10px] p-[10px]">
-                            <Input name="afterEmailFront" className="w-[212px]" defaultValue={data.afterRepEmail?.split('@')[0] || ''} />
+                            <Input
+                                name="afterEmailFront"
+                                className="w-[212px]"
+                                value={formValues.emailFront}
+                                onChange={(e) => onFormChange({ emailFront: e.target.value })}
+                            />
                             <span className="items-center self-center">@</span>
                             <Input
                                 name="afterEmailBack"
                                 className="w-[212px]"
-                                disabled={emailDropdown !== '직접입력'}
-                                defaultValue={emailDropdown === '직접입력' ? data.afterRepEmail?.split('@')[1] || '' : emailDropdown}
+                                disabled={formValues.emailDomain !== '직접입력'}
+                                value={formValues.emailDomain === '직접입력' ? formValues.emailBack : formValues.emailDomain}
+                                onChange={(e) => onFormChange({ emailBack: e.target.value })}
                             />
                             <Dropdown
-                                label={emailDropdown === '' ? '직접입력' : emailDropdown}
+                                label={formValues.emailDomain || '직접입력'}
                                 width="w-[212px]"
-                                items={AFFILIATION_CHANGE_REQUEST.EMAIL}
-                                currentValue={emailDropdown}
-                                onChangeValue={(value) => setEmailDropdown(value)}
+                                items={emailOptions}
+                                currentValue={formValues.emailDomain}
+                                onChangeValue={(value) =>
+                                    onFormChange({
+                                        emailDomain: value,
+                                        emailBack: value === '직접입력' ? '' : value,
+                                    })
+                                }
                             />
                         </div>
                     ) : (

@@ -350,6 +350,7 @@ export const updateAffiliationChangeRequest = async (
                 contact: params.contact,
                 repEmail: params.repEmail,
                 status: params.status,
+                rejectReason: params.rejectReason,
             },
         });
 

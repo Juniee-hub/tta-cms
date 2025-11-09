@@ -21,7 +21,7 @@ export const useBoardList = (params?: BoardListParams) => {
 // 게시판 상세 조회 훅
 export const useBoardDetail = (params: BoardDetailParams) => {
     return useQuery({
-        queryKey: ['notificationYard', 'boardDetail', params.boardId],
+        queryKey: ['notificationYard', 'boardDetail', params.boardId, params.siteCodeId, params.boardType],
         queryFn: () => notificationYardApi.getBoardDetail(params),
         enabled: !!params.boardId,
         staleTime: 1000 * 60 * 5, // 5분

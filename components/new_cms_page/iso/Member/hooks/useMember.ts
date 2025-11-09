@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import memberApi, { MemberListParams, MemberDetailParams, DownloadMemberExcelParams } from '../api/member';
+import memberApi, {
+    MemberListParams,
+    MemberDetailParams,
+    DownloadMemberExcelParams,
+    ExpertCommitteeHistoryParams,
+} from '../api/member';
 
 // 회원 목록 조회 Hook
 export const useMemberList = (params?: MemberListParams) => {
@@ -80,6 +85,26 @@ export const useDownloadMemberExcel = () => {
             console.error('❌ [useDownloadMemberExcel] 엑셀 다운로드 실패:', error);
             alert('엑셀 다운로드에 실패했습니다.');
         },
+    });
+};
+
+// 전문 위원회 이력 조회 Hook
+export const useExpertCommitteeHistoryList = (params: ExpertCommitteeHistoryParams, enabled: boolean = true) => {
+    const queryKey = [
+        'expertCommitteeHistoryList',
+        params.userId,
+        params.pageNumber ?? 0,
+        params.pageSize ?? 10,
+        params.sort ?? 'string',
+    ];
+
+    return useQuery({
+        queryKey,
+        queryFn: () => memberApi.getExpertCommitteeHistoryList(params),
+        enabled: enabled && !!params.userId,
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 10,
+        keepPreviousData: true,
     });
 };
 

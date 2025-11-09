@@ -105,6 +105,8 @@ export interface DomesticMeetingDetailResponse {
 // 국내회의 수정 파라미터
 export interface UpdateDomesticMeetingParams {
     no?: number;
+    useAt?: string;
+    tbExpCmtRef?: number;
     cmtType?: string;
     cmtName?: string;
     confName?: string;
@@ -113,9 +115,8 @@ export interface UpdateDomesticMeetingParams {
     confPeriodEnd?: string;
     confPlace?: string;
     ptcpCount?: number;
-    ptcpTerm?: string;
-    ctbTerm?: string;
-    useAt?: string;
+    ptcpPeriodStart?: string;
+    ptcpPeriodEnd?: string;
 }
 
 // 회의 안건 조회 응답

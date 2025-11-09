@@ -1,17 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import TabSection from './TabSection';
-import { ISO } from '@/constants/routes';
 import { useGetOverviewList } from './api';
 
 export interface SearchType {
-    searchValue: string;
+    specializedCommittee: string;
+    searchKeyword: string;
 }
 
 export type TapType = 'JTC1' | 'ISO' | 'IEC';
@@ -27,37 +27,76 @@ const getCmtType = (tapType: TapType): 'A' | 'B' | 'C' => {
 };
 
 const Outline = () => {
-    const [currentTap, setCurrentTap] = useState<TapType>('JTC1');
-    const [searchState, setSearchState] = useState<SearchType>({
-        searchValue: '',
-    });
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const path = usePathname();
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
+    const tapParam = searchParams?.get('tap');
+    const initialTap = tapParam === 'ISO' || tapParam === 'IEC' || tapParam === 'JTC1' ? (tapParam as TapType) : 'JTC1';
+    const [currentTap, setCurrentTap] = useState<TapType>(initialTap);
+
+    useEffect(() => {
+        if (initialTap !== currentTap) {
+            setCurrentTap(initialTap);
+        }
+    }, [initialTap, currentTap]);
+
+    const searchKeywordParam = searchParams?.get('searchKeyword') || '';
+    const specializedCommitteeParam = searchParams?.get('committee') || '전체';
+
+    const searchState = useMemo<SearchType>(() => ({
+        specializedCommittee: specializedCommitteeParam,
+        searchKeyword: searchKeywordParam,
+    }), [specializedCommitteeParam, searchKeywordParam]);
+
+    const handleSearchSubmit = (newSearchState: SearchType) => {
+        const params = new URLSearchParams(searchParams?.toString());
+        params.set('page', '1');
+
+        if (newSearchState.searchKeyword) {
+            params.set('searchKeyword', newSearchState.searchKeyword);
+        } else {
+            params.delete('searchKeyword');
+        }
+
+        if (newSearchState.specializedCommittee && newSearchState.specializedCommittee !== '전체') {
+            params.set('committee', newSearchState.specializedCommittee);
+        } else {
+            params.delete('committee');
+        }
+
+        const queryString = params.toString();
+        router.push(queryString ? `${path}?${queryString}` : path);
     };
 
-    const searchParams = useSearchParams();
+    const handleTabChange = (tap: TapType) => {
+        setCurrentTap(tap);
+        const params = new URLSearchParams(searchParams?.toString());
+        params.set('tap', tap);
+        params.set('page', '1');
+        const queryString = params.toString();
+        router.push(queryString ? `${path}?${queryString}` : path);
+    };
+
     const currentPage = Number(searchParams?.get('page')) || 1;
-    const router = useRouter();
 
     // API 호출
-    const { data, isLoading, isError } = useGetOverviewList({
+    const apiParams = useMemo(() => ({
         cmtType: getCmtType(currentTap),
         page: currentPage - 1, // API는 0부터 시작
         size: 10,
         sort: 'no,desc',
-    });
+        searchKeyword: searchKeywordParam || undefined,
+        specializedCommittee: specializedCommitteeParam !== '전체' ? specializedCommitteeParam : undefined,
+    }), [currentPage, currentTap, searchKeywordParam, specializedCommitteeParam]);
+
+    const { data, isLoading, isError } = useGetOverviewList(apiParams);
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISO.OUTLINE}?page=${pageNumber}`);
-    };
-
-    // TODO: 추후 검색 기능 추가 시 사용
-    const onSubmit = () => {
-        // console.log(searchState);
+        const params = new URLSearchParams(searchParams?.toString());
+        params.set('page', pageNumber.toString());
+        const queryString = params.toString();
+        router.push(queryString ? `${path}?${queryString}` : path);
     };
 
     const overviewList = data?.overviewList?.content || [];
@@ -67,8 +106,8 @@ const Outline = () => {
     return (
         <>
             <Title>개요 관리</Title>
-            <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <TabSection currentTap={currentTap} onTapChange={handleTabChange} />
+            <SearchSection searchState={searchState} onSubmit={handleSearchSubmit} />
             <TableSection 
                 data={overviewList} 
                 totalCount={totalCount} 

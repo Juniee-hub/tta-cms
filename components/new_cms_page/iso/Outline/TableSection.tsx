@@ -57,25 +57,21 @@ const TableSection = ({ data, totalCount, isLoading, isError }: Props) => {
                         </tr>
                     ) : (
                         data.map((item) => {
-                            // cmtName에서 숫자 추출 (예: "SC 2" → "2", "WG11" → "11")
-                            const extractNumber = (name: string) => {
-                                const match = name.match(/\d+/);
-                                return match ? match[0] : item.no.toString();
-                            };
-                            
-                            const tbExpCmtRef = extractNumber(item.cmtName);
-                            
+                            const detailId = item.no ?? item.contentId ?? null;
+                            const redirectUrl = detailId !== null && detailId !== undefined ? `${ISO.OUTLINE}/${detailId}` : undefined;
+
                             return (
-                                <TableRowCell 
-                                    key={item.no} 
+                                <TableRowCell
+                                    key={detailId ?? `overview-${item.no}`}
                                     data={{
-                                        id: item.no,
+                                        id: detailId ?? item.no,
                                         no: item.no.toString().padStart(3, '0'),
                                         cmtName: item.cmtName,
                                         content: item.content || '-',
-                                    }} 
-                                    columns={columns} 
-                                    redirectUrl={`${ISO.OUTLINE}/${tbExpCmtRef}`} 
+                                    }}
+                                    columns={columns}
+                                    redirectUrl={redirectUrl}
+                                    isUnClickable={!redirectUrl}
                                 />
                             );
                         })

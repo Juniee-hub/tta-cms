@@ -27,10 +27,10 @@ const CarouselTextDetail = () => {
         order: '',
     });
     const [radioItems, setRadioItems] = useState({
-        state: '',
-        url: '',
+        state: '사용',
+        url: '새창',
     });
-    const urlRadioItems = ['새창', '현재창'];
+    const urlRadioItems = ['새창'];
     const stateRadioItems = ['사용', '미사용'];
 
     // 컨텐츠 상세 조회
@@ -56,7 +56,7 @@ const CarouselTextDetail = () => {
             });
             setRadioItems({
                 state: contentData.activeFlag === 'Y' ? '사용' : '미사용',
-                url: contentData.openType === 'NEW TAB' ? '새창' : '현재창',
+                url: '새창',
             });
         }
     }, [contentData, isCreate]);
@@ -65,6 +65,11 @@ const CarouselTextDetail = () => {
 
     // 등록/수정 핸들러
     const handleSubmit = () => {
+        if (!formData.url.trim()) {
+            alert('URL은 필수 값입니다.');
+            return;
+        }
+
         const bannerContentList = [formData.titleTop, formData.titleMiddle, formData.titleBottom].filter(Boolean);
         
         const params: any = {
@@ -72,7 +77,7 @@ const CarouselTextDetail = () => {
             type: 'carousel',
             title: formData.titleTop, // 첫 번째 제목을 메인 타이틀로
             url: formData.url,
-            openType: radioItems.url === '새창' ? 'NEW TAB' : 'CURRENT',
+            openType: 'NEW TAB',
             activeFlag: radioItems.state === '사용' ? 'Y' : 'N',
             displayOrder: formData.order ? Number(formData.order) : 1,
             bannerContentList,

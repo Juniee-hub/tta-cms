@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import dayjs from 'dayjs';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Input from '@/components/ui/new-cms/Input';
@@ -7,6 +8,8 @@ import BottomSection from './BottomSection';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import LoadingDialog from '@/components/common/form/Loading';
 import { useDomesticMeetingDetail, useUpdateDomesticMeeting } from '../../hooks/useDomesticConference';
+import { UpdateDomesticMeetingParams } from '../../api/domesticConference';
+import { useIsoCmsCommonApi } from '@/components/new_cms_page/iso/common/api';
 
 interface Props {
     isCreate: boolean;
@@ -21,80 +24,268 @@ interface DropdownItemType {
     state: string;
 }
 
+const DEFAULT_SELECT = '선택';
+const COMMITTEE_LABEL_TO_VALUE: Record<string, string> = {
+    [DEFAULT_SELECT]: '',
+    전체: '',
+    JTC1: 'A',
+    ISO: 'B',
+    IEC: 'C',
+};
+const COMMITTEE_VALUE_TO_LABEL = Object.entries(COMMITTEE_LABEL_TO_VALUE).reduce<Record<string, string>>((acc, [label, value]) => {
+    if (value && !acc[value]) {
+        acc[value] = label;
+    }
+    return acc;
+}, {});
+const STATE_LABEL_TO_VALUE: Record<string, string> = {
+    사용: 'Y',
+    미사용: 'N',
+};
+const STATE_VALUE_TO_LABEL: Record<string, string> = {
+    Y: '사용',
+    N: '미사용',
+};
+const CONF_TYPE_LABEL_TO_VALUE: Record<string, string> = {
+    [DEFAULT_SELECT]: '',
+    대면: 'A',
+    원격: 'B',
+    서면: 'C',
+};
+const CONF_TYPE_VALUE_TO_LABEL: Record<string, string> = {
+    A: '대면',
+    B: '원격',
+    C: '서면',
+};
+
+const COMMITTEE_ITEMS = [DEFAULT_SELECT, ...DOMESTIC_CONFERENCE.COMMITTEE_TYPE.filter((item) => item !== '전체')];
+const SPECIALIZED_COMMITTEE_ITEMS = [
+    DEFAULT_SELECT,
+    ...DOMESTIC_CONFERENCE.SPECIALIZED_COMMITTEE_TYPE.filter((item) => item !== '전체'),
+];
+const WG_ITEMS = [DEFAULT_SELECT, ...DOMESTIC_CONFERENCE.WG];
+const CONFERENCE_TYPE_ITEMS = [DEFAULT_SELECT, ...DOMESTIC_CONFERENCE.CONFERENCE_TYPE];
+
+const formatDateForApi = (value: Date | null) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm') : undefined);
+
 const DomesticConferenceDetailInfo = ({ isCreate, no }: Props) => {
     const { data: detailData, isLoading } = useDomesticMeetingDetail(no, !isCreate);
     const { mutate: updateMeeting, isPending: isUpdating } = useUpdateDomesticMeeting();
-    
+    const { getCommitteeList } = useIsoCmsCommonApi();
+
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        committee_type: '선택',
-        specialized_committee_type: '선택',
-        wg: '선택',
-        conference_type: '선택',
-        state: '선택',
+        committee_type: DEFAULT_SELECT,
+        specialized_committee_type: DEFAULT_SELECT,
+        wg: DEFAULT_SELECT,
+        conference_type: DEFAULT_SELECT,
+        state: '사용',
     });
+    const [specializedCommitteeOptions, setSpecializedCommitteeOptions] = useState<{ id: number; label: string }[]>([]);
+    const [selectedCommitteeId, setSelectedCommitteeId] = useState<number | undefined>(undefined);
+    const [isCommitteeLoading, setIsCommitteeLoading] = useState(false);
 
     const [formValues, setFormValues] = useState({
         confName: '',
         confPlace: '',
         ptcpCount: '',
     });
+    const specializedDropdownItems = useMemo(
+        () => [DEFAULT_SELECT, ...specializedCommitteeOptions.map((item) => item.label)],
+        [specializedCommitteeOptions]
+    );
 
-    // 상세 데이터 로드 시 폼에 채우기
+    const [regDate, setRegDate] = useState('');
+    const [confPeriodStart, setConfPeriodStart] = useState<Date | null>(null);
+    const [confPeriodEnd, setConfPeriodEnd] = useState<Date | null>(null);
+    const [ptcpTermDate, setPtcpTermDate] = useState<Date | null>(null);
+    const [ctbTermDate, setCtbTermDate] = useState<Date | null>(null);
+
+    const formatDateTime = useMemo(() => {
+        const pad = (value: number) => value.toString().padStart(2, '0');
+        return (date: Date) => {
+            const year = date.getFullYear();
+            const month = pad(date.getMonth() + 1);
+            const day = pad(date.getDate());
+            const hours = pad(date.getHours());
+            const minutes = pad(date.getMinutes());
+            const seconds = pad(date.getSeconds());
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        };
+    }, []);
+
     useEffect(() => {
         if (detailData && !isCreate) {
             setDropdownItems({
-                committee_type: detailData.cmtType || '선택',
-                specialized_committee_type: detailData.cmtName || '선택',
-                wg: '선택', // WG 정보는 API 응답에 없음
-                conference_type: getConfTypeName(detailData.confType) || '선택',
-                state: detailData.useAt === 'Y' ? '사용' : '미사용',
+                committee_type: COMMITTEE_VALUE_TO_LABEL[detailData.cmtType ?? ''] ?? detailData.cmtType ?? DEFAULT_SELECT,
+                specialized_committee_type: detailData.cmtName || DEFAULT_SELECT,
+                wg: DEFAULT_SELECT,
+                conference_type: detailData.confType ? CONF_TYPE_VALUE_TO_LABEL[detailData.confType] ?? DEFAULT_SELECT : DEFAULT_SELECT,
+                state: STATE_VALUE_TO_LABEL[detailData.useAt ?? ''] ?? '사용',
             });
-            
             setFormValues({
                 confName: detailData.confName || '',
                 confPlace: detailData.confPlace || '',
                 ptcpCount: detailData.ptcpCount?.toString() || '',
             });
+            setRegDate(detailData.regDate || '');
+            setConfPeriodStart(detailData.confPeriodStart ? new Date(detailData.confPeriodStart) : null);
+            setConfPeriodEnd(detailData.confPeriodEnd ? new Date(detailData.confPeriodEnd) : null);
+            setPtcpTermDate(detailData.ptcpTerm ? new Date(detailData.ptcpTerm) : null);
+            setCtbTermDate(detailData.ctbTerm ? new Date(detailData.ctbTerm) : null);
+        } else if (isCreate) {
+            setDropdownItems({
+                committee_type: DEFAULT_SELECT,
+                specialized_committee_type: DEFAULT_SELECT,
+                wg: DEFAULT_SELECT,
+                conference_type: DEFAULT_SELECT,
+                state: '사용',
+            });
+            setRegDate(formatDateTime(new Date()));
+            setConfPeriodStart(null);
+            setConfPeriodEnd(null);
+            setPtcpTermDate(null);
+            setCtbTermDate(null);
         }
-    }, [detailData, isCreate]);
+    }, [detailData, isCreate, formatDateTime]);
 
-    const getConfTypeName = (confType: string | undefined) => {
-        if (!confType) return '선택';
-        switch (confType) {
-            case 'A': return '대면';
-            case 'B': return '원격';
-            case 'C': return '서면';
-            default: return confType;
-        }
-    };
+    useEffect(() => {
+        const committeeLabel = dropdownItems.committee_type;
+        const committeeCode = COMMITTEE_LABEL_TO_VALUE[committeeLabel];
 
-    const getConfTypeCode = (confTypeName: string) => {
-        switch (confTypeName) {
-            case '대면': return 'A';
-            case '원격': return 'B';
-            case '서면': return 'C';
-            default: return confTypeName;
-        }
-    };
-
-    // 폼 제출 핸들러
-    const handleSubmit = () => {
-        if (!confirm('수정하시겠습니까?')) {
+        if (!committeeCode) {
+            setSpecializedCommitteeOptions([]);
+            setSelectedCommitteeId(undefined);
             return;
         }
 
-        const params = {
-            no: Number(no),
-            cmtType: dropdownItems.committee_type !== '선택' ? dropdownItems.committee_type : undefined,
-            cmtName: dropdownItems.specialized_committee_type !== '선택' ? dropdownItems.specialized_committee_type : undefined,
-            confName: formValues.confName,
-            confType: getConfTypeCode(dropdownItems.conference_type),
-            confPlace: formValues.confPlace,
-            ptcpCount: formValues.ptcpCount ? Number(formValues.ptcpCount) : undefined,
-            useAt: dropdownItems.state === '사용' ? 'Y' : 'N',
+        let ignore = false;
+
+        const fetchCommittees = async () => {
+            setIsCommitteeLoading(true);
+            try {
+                const { list } = await getCommitteeList({
+                    cmtType: committeeCode,
+                    page: 0,
+                    size: 200,
+                });
+
+                if (ignore) {
+                    return;
+                }
+
+                const options = list
+                    .filter((item) => item.cmtName)
+                    .map((item) => ({
+                        id: item.no ?? 0,
+                        label: item.cmtName ?? '',
+                    }));
+
+                setSpecializedCommitteeOptions(options);
+            } catch (error) {
+                if (!ignore) {
+                    console.error('전문위원회 목록 조회 실패:', error);
+                    setSpecializedCommitteeOptions([]);
+                }
+            } finally {
+                if (!ignore) {
+                    setIsCommitteeLoading(false);
+                }
+            }
         };
 
-        updateMeeting(params);
+        fetchCommittees();
+
+        return () => {
+            ignore = true;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dropdownItems.committee_type]);
+
+    useEffect(() => {
+        if (dropdownItems.specialized_committee_type === DEFAULT_SELECT) {
+            setSelectedCommitteeId(undefined);
+            return;
+        }
+
+        const matched = specializedCommitteeOptions.find(
+            (option) => option.label === dropdownItems.specialized_committee_type
+        );
+        setSelectedCommitteeId(matched?.id);
+    }, [dropdownItems.specialized_committee_type, specializedCommitteeOptions]);
+
+    const getConfTypeCode = (confTypeName: string) => {
+        const code = CONF_TYPE_LABEL_TO_VALUE[confTypeName];
+        return code || undefined;
+    };
+
+    const handleSubmit = () => {
+        const confirmMessage = isCreate ? '등록하시겠습니까?' : '수정하시겠습니까?';
+        if (!confirm(confirmMessage)) {
+            return;
+        }
+
+        const committeeCode = COMMITTEE_LABEL_TO_VALUE[dropdownItems.committee_type] || undefined;
+        const confTypeCode = getConfTypeCode(dropdownItems.conference_type);
+        const stateCode = STATE_LABEL_TO_VALUE[dropdownItems.state] ?? 'Y';
+        const numericNo = no && !Number.isNaN(Number(no)) ? Number(no) : undefined;
+        const sanitizedConfName = formValues.confName.trim();
+        const sanitizedConfPlace = formValues.confPlace.trim();
+
+        if (!committeeCode) {
+            alert('위원회 구분을 선택해주세요.');
+            return;
+        }
+
+        if (!sanitizedConfName) {
+            alert('회의명을 입력해주세요.');
+            return;
+        }
+
+        if (!selectedCommitteeId) {
+            alert('전문위원회를 선택해주세요.');
+            return;
+        }
+
+        if (!confPeriodStart || !confPeriodEnd) {
+            alert('회의 일시를 모두 선택해주세요.');
+            return;
+        }
+
+        if (!confTypeCode) {
+            alert('회의 형태를 선택해주세요.');
+            return;
+        }
+
+        const params: UpdateDomesticMeetingParams = {
+            cmtType: committeeCode,
+            cmtName:
+                dropdownItems.specialized_committee_type !== DEFAULT_SELECT
+                    ? dropdownItems.specialized_committee_type
+                    : undefined,
+            tbExpCmtRef: selectedCommitteeId,
+            confName: sanitizedConfName,
+            confType: confTypeCode,
+            confPlace: sanitizedConfPlace || undefined,
+            confPeriodStart: formatDateForApi(confPeriodStart),
+            confPeriodEnd: formatDateForApi(confPeriodEnd),
+            ptcpCount: formValues.ptcpCount ? Number(formValues.ptcpCount) : undefined,
+            ptcpPeriodStart: formatDateForApi(ptcpTermDate),
+            ptcpPeriodEnd: formatDateForApi(ctbTermDate),
+            useAt: stateCode,
+        };
+
+        if (!isCreate && typeof numericNo === 'number') {
+            params.no = numericNo;
+        }
+
+        const sanitizedParams = Object.entries(params).reduce<UpdateDomesticMeetingParams>((acc, [key, value]) => {
+            if (value !== undefined && value !== '') {
+                acc[key as keyof UpdateDomesticMeetingParams] = value;
+            }
+            return acc;
+        }, {} as UpdateDomesticMeetingParams);
+
+        updateMeeting(sanitizedParams);
     };
 
     if (isLoading) return <LoadingDialog isLoading={true} />;
@@ -104,112 +295,124 @@ const DomesticConferenceDetailInfo = ({ isCreate, no }: Props) => {
             <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                 <FormField label="위원회 구분">
                     <Dropdown
-                        label={dropdownItems.committee_type}
-                        items={DOMESTIC_CONFERENCE.COMMITTEE_TYPE.slice(1)}
+                        label="위원회 구분"
+                        items={COMMITTEE_ITEMS}
                         currentValue={dropdownItems.committee_type}
-                        onChangeValue={(value) => setDropdownItems({ ...dropdownItems, committee_type: value })}
+                        onChangeValue={(value) =>
+                            setDropdownItems((prev) => ({
+                                ...prev,
+                                committee_type: value,
+                                specialized_committee_type: DEFAULT_SELECT,
+                            }))
+                        }
                         width="w-[520px]"
                     />
                 </FormField>
                 <FormField label="전문위원회">
                     <Dropdown
-                        label={dropdownItems.specialized_committee_type}
-                        items={DOMESTIC_CONFERENCE.SPECIALIZED_COMMITTEE_TYPE.slice(1)}
+                        label={isCommitteeLoading ? '전문위원회(로딩 중)' : '전문위원회'}
+                        items={specializedDropdownItems}
                         currentValue={dropdownItems.specialized_committee_type}
-                        onChangeValue={(value) => setDropdownItems({ ...dropdownItems, specialized_committee_type: value })}
+                        onChangeValue={(value) =>
+                            setDropdownItems((prev) => ({ ...prev, specialized_committee_type: value }))
+                        }
                         width="w-[520px]"
                     />
                 </FormField>
                 <FormField label="WG 구분">
                     <Dropdown
-                        label={dropdownItems.wg}
-                        items={DOMESTIC_CONFERENCE.WG}
+                        label="WG 구분"
+                        items={WG_ITEMS}
                         currentValue={dropdownItems.wg}
-                        onChangeValue={(value) => setDropdownItems({ ...dropdownItems, wg: value })}
+                        onChangeValue={(value) => setDropdownItems((prev) => ({ ...prev, wg: value }))}
                         width="w-[520px]"
                     />
                 </FormField>
                 <FormField label="회의명">
-                    <Input 
-                        name="conferenceName" 
-                        placeholder="회의명 입력란입니다." 
+                    <Input
+                        name="conferenceName"
+                        placeholder="회의명 입력란입니다."
                         className="w-[520px]"
                         value={formValues.confName}
-                        onChange={(e) => setFormValues({ ...formValues, confName: e.target.value })}
+                        onChange={(e) => setFormValues((prev) => ({ ...prev, confName: e.target.value }))}
                     />
                 </FormField>
                 <FormField label="회의 형태">
                     <Dropdown
-                        label={dropdownItems.conference_type}
-                        items={DOMESTIC_CONFERENCE.CONFERENCE_TYPE}
+                        label="회의 형태"
+                        items={CONFERENCE_TYPE_ITEMS}
                         currentValue={dropdownItems.conference_type}
-                        onChangeValue={(value) => setDropdownItems({ ...dropdownItems, conference_type: value })}
+                        onChangeValue={(value) => setDropdownItems((prev) => ({ ...prev, conference_type: value }))}
                         width="w-[520px]"
                     />
                 </FormField>
                 <FormField label="회의 일시">
                     <div className="flex items-center gap-[10px]">
-                        <FormInputCalendar 
-                            name="conferenceDateFront" 
+                        <FormInputCalendar
+                            name="conferenceDateFront"
                             width="w-[250px]"
-                            value={detailData?.confPeriodStart ? new Date(detailData.confPeriodStart) : undefined}
+                            value={confPeriodStart}
+                            onChange={setConfPeriodStart}
                         />
                         ~
-                        <FormInputCalendar 
-                            name="conferenceDateBack" 
+                        <FormInputCalendar
+                            name="conferenceDateBack"
                             width="w-[250px]"
-                            value={detailData?.confPeriodEnd ? new Date(detailData.confPeriodEnd) : undefined}
+                            value={confPeriodEnd}
+                            onChange={setConfPeriodEnd}
                         />
                     </div>
                 </FormField>
                 <FormField label="회의장소">
-                    <Input 
-                        name="conferencePlace" 
-                        placeholder="회의장소 입력란입니다." 
+                    <Input
+                        name="conferencePlace"
+                        placeholder="회의장소 입력란입니다."
                         className="w-[520px]"
                         value={formValues.confPlace}
-                        onChange={(e) => setFormValues({ ...formValues, confPlace: e.target.value })}
+                        onChange={(e) => setFormValues((prev) => ({ ...prev, confPlace: e.target.value }))}
                     />
                 </FormField>
                 <FormField label="총 참여인원">
-                    <Input 
-                        name="totalParticipants" 
-                        placeholder="총 참여인원 입력란입니다." 
+                    <Input
+                        name="totalParticipants"
+                        placeholder="총 참여인원 입력란입니다."
                         className="w-[520px]"
                         value={formValues.ptcpCount}
-                        onChange={(e) => setFormValues({ ...formValues, ptcpCount: e.target.value })}
+                        onChange={(e) => setFormValues((prev) => ({ ...prev, ptcpCount: e.target.value }))}
                     />
                 </FormField>
                 <FormField label="참여 및 기고서 마감일">
                     <div className="flex items-center gap-[10px]">
-                        <FormInputCalendar 
-                            name="reportDeadlineFront" 
+                        <FormInputCalendar
+                            name="reportDeadlineFront"
                             width="w-[250px]"
-                            value={detailData?.ptcpTerm ? new Date(detailData.ptcpTerm) : undefined}
+                            value={ptcpTermDate}
+                            onChange={setPtcpTermDate}
                         />
                         ~
-                        <FormInputCalendar 
-                            name="reportDeadlineBack" 
+                        <FormInputCalendar
+                            name="reportDeadlineBack"
                             width="w-[250px]"
-                            value={detailData?.ctbTerm ? new Date(detailData.ctbTerm) : undefined}
+                            value={ctbTermDate}
+                            onChange={setCtbTermDate}
                         />
                     </div>
                 </FormField>
                 <FormField label="사용여부">
                     <Dropdown
-                        label={dropdownItems.state}
+                        label="사용여부"
                         items={DOMESTIC_CONFERENCE.STATE}
                         currentValue={dropdownItems.state}
-                        onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })}
+                        onChangeValue={(value) => setDropdownItems((prev) => ({ ...prev, state: value }))}
                         width="w-[520px]"
                     />
                 </FormField>
                 <FormField label="등록일">
-                    <Input 
-                        name="registrationDate" 
-                        placeholder="YYYY-MM-DD HH:MM:SS" 
+                    <Input
+                        name="registrationDate"
+                        placeholder="YYYY-MM-DD HH:MM:SS"
                         className="w-[520px]"
-                        value={detailData?.regDate || ''}
+                        value={regDate}
                         disabled
                     />
                 </FormField>

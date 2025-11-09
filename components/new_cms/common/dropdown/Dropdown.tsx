@@ -12,15 +12,18 @@ interface Props {
 }
 
 const Dropdown = ({ label, items, currentValue, onChangeValue, width, className }: Props) => {
+    const displayValue = currentValue?.toString().trim() !== '' ? currentValue : '';
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
-                className={`${className} ${
-                    width ? width : 'flex-[1_0_0]'
-                } flex items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0 ${className}`}
+                className={`${className ?? ''} ${width ? width : 'flex-[1_0_0]'} flex items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0`.trim()}
             >
-                {label}
-                <ChevronDownIcon className="ml-2 size-5 text-black" />
+                <span className="truncate text-left">
+                    {label}
+                    {displayValue ? `: ${displayValue}` : ''}
+                </span>
+                <ChevronDownIcon className="ml-2 size-5 flex-shrink-0 text-black" />
             </DropdownMenuTrigger>
             <DropdownMenuContent className="max-h-[245px] min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto bg-white">
                 {items.map((item) => {
@@ -28,7 +31,10 @@ const Dropdown = ({ label, items, currentValue, onChangeValue, width, className 
                     return (
                         <DropdownMenuItem
                             key={item}
-                            className={cn(isLineBreak ? 'whitespace-pre-line break-keep' : 'whitespace-nowrap', `${item === label || item === currentValue ? 'bg-[#ECF2FE]' : ''} cursor-pointer`)}
+                            className={cn(
+                                isLineBreak ? 'whitespace-pre-line break-keep' : 'whitespace-nowrap',
+                                `${item === currentValue ? 'bg-[#ECF2FE]' : ''} cursor-pointer`
+                            )}
                             onClick={() => onChangeValue(item)}
                         >
                             {item}

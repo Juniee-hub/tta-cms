@@ -3,7 +3,7 @@ const BASE_PATH = {
     FFW: '/ffw',
     THREE_GPP: '/3gpp',
     TDC: '/tdc',
-    ISO: '/iso',
+    ISO: '/apps/ISO',
     ISE: '/ise',
     STC: '/stc',
 } as const;

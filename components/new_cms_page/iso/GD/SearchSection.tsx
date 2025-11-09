@@ -1,9 +1,7 @@
-import { useState, useEffect } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { SearchType } from '.';
-import { GD } from '@/lib/data/iso/dropdown';
 
 interface Props {
     searchState: SearchType;
@@ -23,7 +21,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     // 회원구분 옵션
     const memberTypeOptions = [
         { value: '', label: '전체' },
-        { value: 'U', label: '일반회원' },
+        { value: 'G', label: '대표 전문위원' },
+        { value: 'U', label: '전문위원' },
         { value: 'A', label: '관리자' },
     ];
 

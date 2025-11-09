@@ -35,6 +35,7 @@ const columns = [
 const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) => {
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
+    const [downloadReason, setDownloadReason] = useState('');
     const path = usePathname();
 
     const { insertDownloadReason } = useIsoCmsCommonApi();
@@ -74,6 +75,7 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                     onSuccess: () => {
                         console.log('✅ 엑셀 다운로드 완료');
                         setIsDownloadModalOpen(false);
+                        setDownloadReason('');
                         setIsDownloading(false);
                     },
                     onError: (error) => {
@@ -90,6 +92,20 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
         }
     };
 
+    const handleOpenModal = () => {
+        setDownloadReason('');
+        setIsDownloadModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setDownloadReason('');
+        setIsDownloadModalOpen(false);
+    };
+
+    const handleConfirmDownload = () => {
+        handleDownloadWithReason(downloadReason);
+    };
+
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
@@ -102,7 +118,7 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                     width="w-[120px]" 
                     fontWeight="bold" 
                     leftIcon={<NewCmsIconExcel />} 
-                    onClick={() => setIsDownloadModalOpen(true)} 
+                    onClick={handleOpenModal} 
                     disabled={isDownloading || listData.length === 0}
                 >
                     {isDownloading ? '처리중...' : '엑셀 저장'}
@@ -142,8 +158,10 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
             <ReasonInputModal 
                 type="download" 
                 isOpen={isDownloadModalOpen} 
-                onClose={() => setIsDownloadModalOpen(false)} 
-                onSave={handleDownloadWithReason} 
+                onClose={handleCloseModal} 
+                onSave={handleConfirmDownload} 
+                reason={downloadReason}
+                onReasonChange={setDownloadReason}
             />
         </section>
     );
