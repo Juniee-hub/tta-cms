@@ -89,7 +89,7 @@ const StatisticsExpertSupport = ({ title }: Props) => {
                     </div>
                 )}
 
-                {hasSearched && !isLoading && !error && data && data.length > 0 && (
+                {hasSearched && !isLoading && !error && Array.isArray(data) && data.length > 0 && (
                     <div>
                         <h3 className="mb-4 text-lg font-bold">전문가 지원 통계</h3>
                         
@@ -144,7 +144,7 @@ const StatisticsExpertSupport = ({ title }: Props) => {
                     </div>
                 )}
 
-                {hasSearched && !isLoading && !error && (!data || data.length === 0) && (
+                {hasSearched && !isLoading && !error && (!Array.isArray(data) || data.length === 0) && (
                     <div className="flex h-[400px] items-center justify-center">
                         <p className="text-gray-500">해당 조건에 대한 데이터가 없습니다.</p>
                     </div>

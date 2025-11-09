@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -51,8 +52,9 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
         return Object.keys(searchTypeMap).find(key => searchTypeMap[key] === searchState.searchType) || '전체';
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
             onSubmit();
         }
     };
@@ -101,7 +103,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     className="flex-[1_0_0]" 
                     value={searchState.searchValue} 
                     onChange={(e) => onSearchChange('searchValue', e.target.value)}
-                    onKeyPress={handleKeyPress}
+                    onKeyDown={handleKeyDown}
                 />
                 <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                     검색

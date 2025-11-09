@@ -8,6 +8,7 @@ import BottomSection from './BottomSection';
 import { useGetMeetingDetail } from '../../hooks';
 import { ISE } from '@/constants/routes';
 import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
@@ -17,6 +18,15 @@ const MentoringMeetingDetail = () => {
 
     // 회의 상세 정보 조회
     const { data: meetingDetail, isLoading, refetch } = useGetMeetingDetail({ mtrgCommSeq }, !!mtrgCommSeq);
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!meetingDetail?.sj) {
+                return '멘토링 회의 현황 관리';
+            }
+            return `멘토링회의_${meetingDetail.sj}`;
+        },
+    });
 
     // 파일 목록 조회
     const { data: fileList } = useGetCMSFileList({ 
@@ -89,6 +99,7 @@ const MentoringMeetingDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <Title>멘토링 회의 현황 관리</Title>
 
             <div className="mt-4 flex flex-col border-t border-[#052561] text-[15px]">
@@ -124,7 +135,7 @@ const MentoringMeetingDetail = () => {
                                         variant="fileDownloadBlue"
                                         fontWeight="bold"
                                         className="cursor-pointer px-4 max-w-full"
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
+                                        leftIcon={<Image src="/cms/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
                                         onClick={() => handleFileDownload({
                                             fileId: file.fileId,
                                             originalName: file.originalName,
@@ -135,7 +146,7 @@ const MentoringMeetingDetail = () => {
                                         <div className="flex items-center gap-2 min-w-0">
                                             <span className="truncate">{file.originalName}</span>
                                             <Image
-                                                src="/assets/newIcon/download.svg"
+                                                src="/cms/assets/newIcon/download.svg"
                                                 alt="download icon"
                                                 width={12}
                                                 height={13.5}
@@ -152,7 +163,8 @@ const MentoringMeetingDetail = () => {
                     </FormField>
                 )}
             </div>
-            <BottomSection mtrgCommSeq={mtrgCommSeq} refetch={refetch} />
+            </div>
+            <BottomSection mtrgCommSeq={mtrgCommSeq} refetch={refetch} onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

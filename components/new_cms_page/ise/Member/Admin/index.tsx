@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
@@ -11,39 +11,96 @@ import { useGetAdminList } from '../hooks/useMemberQueries';
 
 export interface SearchType {
     searchValue: string;
+    sortCount: '10개' | '20개' | '40개';
+    sortType: '등록일시' | '관리자아이디';
+    sortOption: '내림차순' | '오름차순';
+    type: '전체' | '아이디' | '이름' | '이메일';
+    adminRole: string;
+    state: string;
 }
 
+const DEFAULT_SEARCH_STATE: SearchType = {
+    searchValue: '',
+    sortCount: '10개',
+    sortType: '등록일시',
+    sortOption: '내림차순',
+    type: '전체',
+    adminRole: '역할',
+    state: '상태',
+};
+
+const SORT_COUNT_MAP: Record<SearchType['sortCount'], number> = {
+    '10개': 10,
+    '20개': 20,
+    '40개': 40,
+};
+
+const SORT_COLUMN_MAP: Record<SearchType['sortType'], string> = {
+    '등록일시': 'REG_DD',
+    '관리자아이디': 'LOGIN_ID',
+};
+
+const SORT_ORDER_MAP: Record<SearchType['sortOption'], 'ASC' | 'DESC'> = {
+    '내림차순': 'DESC',
+    '오름차순': 'ASC',
+};
+
+const SEARCH_CODE_MAP: Record<SearchType['type'], string | undefined> = {
+    '전체': undefined,
+    '아이디': '01',
+    '이름': '02',
+    '이메일': '03',
+};
+
+const SEARCH_KEYWORD_MAP: Record<SearchType['type'], string | undefined> = {
+    '전체': undefined,
+    '아이디': 'LOGIN_ID',
+    '이름': 'NM',
+    '이메일': 'EML',
+};
+
 const AdminManagement = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        searchValue: '',
-    });
+    const [searchState, setSearchState] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
+    const [submittedFilters, setSubmittedFilters] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
 
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
-    const pageSize = 10;
     const router = useRouter();
+
+    const pageSize = SORT_COUNT_MAP[submittedFilters.sortCount];
 
     // API 파라미터 구성
     const apiParams = useMemo(() => {
-        const params: any = {
+        const params: Record<string, unknown> = {
             page: currentPage - 1,
             size: pageSize,
-            sortColumn: 'NM', // 기본 정렬: 이름
-            sortOrder: 'DESC', // 기본 정렬 순서: 내림차순
+            sortColumn: SORT_COLUMN_MAP[submittedFilters.sortType] ?? 'REG_DD',
+            sortOrder: SORT_ORDER_MAP[submittedFilters.sortOption],
         };
 
-        if (searchState.searchValue) {
-            params.searchValue = searchState.searchValue;
-            params.searchCode = '01'; // 기본 검색 코드
+        const trimmedSearchValue = submittedFilters.searchValue.trim();
+        if (trimmedSearchValue) {
+            params.searchValue = trimmedSearchValue;
+
+            const searchCode = SEARCH_CODE_MAP[submittedFilters.type];
+            const searchKeyword = SEARCH_KEYWORD_MAP[submittedFilters.type];
+
+            if (searchCode) {
+                params.searchCode = searchCode;
+            }
+
+            if (searchKeyword) {
+                params.searchKeyword = searchKeyword;
+            }
         }
 
         return params;
-    }, [currentPage, pageSize, searchState.searchValue]);
+    }, [currentPage, pageSize, submittedFilters]);
 
     // 관리자 목록 조회
     const { data: adminListData, isLoading } = useGetAdminList(apiParams);
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
+    const handleSearchChange = <K extends keyof SearchType>(key: K, value: SearchType[K]) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
@@ -53,19 +110,14 @@ const AdminManagement = () => {
     const onPageChange = (pageNumber: number) => {
         const params = new URLSearchParams();
         params.set('page', pageNumber.toString());
-        if (searchState.searchValue) {
-            params.set('searchValue', searchState.searchValue);
-        }
         router.push(`${ISE.MEMBER.ADMIN}?${params.toString()}`);
     };
 
     const onSubmit = () => {
-        // 검색 시 첫 페이지로 이동
+        setSubmittedFilters({ ...searchState });
+
         const params = new URLSearchParams();
         params.set('page', '1');
-        if (searchState.searchValue) {
-            params.set('searchValue', searchState.searchValue);
-        }
         router.push(`${ISE.MEMBER.ADMIN}?${params.toString()}`);
     };
 

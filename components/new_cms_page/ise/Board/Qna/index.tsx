@@ -55,8 +55,6 @@ const BoardQNA = () => {
 
     const boardList = data?.result?.boardList?.content || [];
     const totalElements = data?.result?.boardList?.totalElements || 0;
-    const totalPages = data?.result?.boardList?.totalPages || 0;
-
     return (
         <>
             <Title>Q&A 관리</Title>
@@ -74,9 +72,9 @@ const BoardQNA = () => {
                 onPageChange={onPageChange} 
                 renderCount={boardList.length} 
                 totalCount={totalElements}
-                totalPages={totalPages}
                 selectedRows={selectedRows} 
                 setSelectedRows={setSelectedRows} 
+                boardList={boardList}
             />
         </>
     );

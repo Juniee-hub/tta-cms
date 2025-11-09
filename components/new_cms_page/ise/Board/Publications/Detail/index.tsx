@@ -10,6 +10,7 @@ const BoardPublicationsDetail = () => {
     const params = useParams();
     const pathname = usePathname();
     const boardId = params?.id as string;
+    const formId = 'publications-detail-form';
     
     // /create 경로인지 확인하여 생성 모드 판별
     const isCreateMode = pathname?.includes('/create') || false;
@@ -27,7 +28,7 @@ const BoardPublicationsDetail = () => {
         return (
             <section>
                 <Title>발간물 관리</Title>
-                <FormSection isCreateMode={true} />
+                <FormSection isCreateMode={true} formId={formId} />
             </section>
         );
     }
@@ -46,8 +47,8 @@ const BoardPublicationsDetail = () => {
                 </div>
             ) : (
                 <>
-                    <FormSection boardDetail={boardDetail} isCreateMode={false} />
-                    <BottomSection boardId={boardId} />
+                    <FormSection boardDetail={boardDetail} isCreateMode={false} formId={formId} />
+                    <BottomSection formId={formId} />
                 </>
             )}
         </section>

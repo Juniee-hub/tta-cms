@@ -9,6 +9,7 @@ import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
 import type { TripExpensesApplication } from '../api/additionalActivities';
 import { useDownExcelTripExpensesApplicationList } from '../hooks/useAdditionalActivitiesQueries';
+import { getParticipationExpenseStatusLabel } from './statuses';
 
 interface Props {
     data: TripExpensesApplication[];
@@ -93,7 +94,7 @@ const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSele
         meetingName: item.metgNm || '-',
         meetingPlace: item.metgPlac || '-',
         expert: item.nm || '-',
-        state: item.stu || '-',
+        state: getParticipationExpenseStatusLabel(item.stu),
         createdAt: formatDate(item.regDd),
     }));
 

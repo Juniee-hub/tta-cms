@@ -6,6 +6,7 @@ import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetExpertsOrganMngDetail } from '../../hooks/useExpertActivitiesQueries';
 import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 // 날짜 포맷팅 (ISO 8601 -> YYYY-MM-DD HH:mm:ss)
 const formatDateTime = (dateString: string | null) => {
@@ -27,6 +28,16 @@ const ExpertOrgDetail = () => {
     // 전문가소속기관 상세 조회
     const { data: detailData, isLoading } = useGetExpertsOrganMngDetail({
         expUnitOrgUptReqSeq,
+    });
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detailData) {
+                return '전문가 소속기관 관리';
+            }
+            const applicant = detailData.reqNm ? `_${detailData.reqNm}` : '';
+            return `전문가소속기관관리${applicant}`;
+        },
     });
 
     // 파일 목록 조회
@@ -73,6 +84,7 @@ const ExpertOrgDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>전문가 소속기관 관리</Title>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
@@ -143,8 +155,9 @@ const ExpertOrgDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection detailData={detailData} />
+            <BottomSection detailData={detailData} onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

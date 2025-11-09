@@ -9,6 +9,7 @@ import EmailSendingModalContent from '@/components/new_cms/common/modal/EmailSen
 import { useGetDemandSurveyScheduleMngDetail } from '../../hooks/useAdditionalActivitiesQueries';
 
 const QuarterlyDemandSurveyScheduleDetail = () => {
+    const FORM_ID = 'quarterly-demand-survey-schedule-form';
     const params = useParams();
     const pathname = usePathname();
     
@@ -40,8 +41,9 @@ const QuarterlyDemandSurveyScheduleDetail = () => {
                 detailData={!isCreatePage ? detailData : undefined} 
                 isCreatePage={isCreatePage}
                 dmdReshSsnSeq={!isCreatePage ? dmdReshSsnSeq : undefined}
+                formId={FORM_ID}
             />
-            <BottomSection state={dmdReshSsnSeq || 'create'} setIsEmailSendingModalOpen={setIsEmailSendingModalOpen} />
+            <BottomSection state={dmdReshSsnSeq || 'create'} setIsEmailSendingModalOpen={setIsEmailSendingModalOpen} formId={FORM_ID} />
             <EmailSendingModalContent isOpen={isEmailSendingModalOpen} onClose={() => setIsEmailSendingModalOpen(false)} />
         </section>
     );

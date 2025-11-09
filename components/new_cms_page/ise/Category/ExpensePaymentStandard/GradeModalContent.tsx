@@ -1,16 +1,42 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import TabSection from './GradeModalTapSection';
 import { useInsertPositionStandard, useUpdatePositionStandard } from '@/components/new_cms_page/ise/Category/hooks';
+import type { PositionStandardDisplayItem } from './PositionAllowanceSection';
+
+export type TapType = string;
 
 interface Props {
     type: 'create' | 'edit';
     onClose: () => void;
+    initialTap?: TapType;
+    initialPositionData?: Record<TapType, PositionStandardDisplayItem>;
+    availableLevels?: string[];
+    onAfterSave?: () => void | Promise<void>;
 }
 
-export type TapType = '책임급' | '선임급';
+type FormValues = {
+    university: string;
+    nationalPublic: string;
+    government: string;
+    enterprise: string;
+};
+
+const createEmptyFormValues = (): FormValues => ({
+    university: '',
+    nationalPublic: '',
+    government: '',
+    enterprise: '',
+});
+
+const toFormValues = (data?: PositionStandardDisplayItem): FormValues => ({
+    university: data?.universityCriteria ?? '',
+    nationalPublic: data?.nationalResearchInstCriteria ?? '',
+    government: data?.govResearchInstCriteria ?? '',
+    enterprise: data?.companyCriteria ?? '',
+});
 
 const columns = [
     { key: 'label', label: '', width: 'w-[210px]' },
@@ -22,17 +48,101 @@ const columns = [
     { key: 'total', label: '계', width: 'flex-[1_0_0]' },
 ];
 
-const GradeModalContent = ({ type, onClose }: Props) => {
+const toApiCompatiblePayload = (data?: PositionStandardDisplayItem) => {
+    if (!data) return {};
+    return Object.entries(data).reduce<Record<string, any>>((acc, [key, value]) => {
+        if (value !== null && value !== undefined) {
+            acc[key] = value;
+        }
+        return acc;
+    }, {});
+};
+
+const GradeModalContent = ({ type, onClose, initialTap = '', initialPositionData = {}, availableLevels = [], onAfterSave }: Props) => {
     // API hooks
     const insertMutation = useInsertPositionStandard();
     const updateMutation = useUpdatePositionStandard();
 
-    const [currentTap, setCurrentTap] = useState<TapType>('책임급');
+    const tabs = useMemo(() => {
+        if (availableLevels.length > 0) return availableLevels;
+        const levelsFromData = Object.keys(initialPositionData ?? {}).filter(Boolean);
+        if (levelsFromData.length > 0) return levelsFromData;
+        return ['책임급', '선임급']; // 기본값(응답 없을 때만)
+    }, [availableLevels, initialPositionData]);
+
+    const fallbackTap = useMemo(() => {
+        if (initialTap && tabs.includes(initialTap)) {
+            return initialTap;
+        }
+        return tabs[0] ?? '';
+    }, [initialTap, tabs]);
+
+    const [currentTap, setCurrentTap] = useState<string>(fallbackTap);
     const [rowData, setRowData] = useState([
         { grade: '가', dailyAllowance: '0', mealAllowance: '0', subTotal: '0', accommodationAllowance: '0', total: '0' },
         { grade: '나', dailyAllowance: '0', mealAllowance: '0', subTotal: '0', accommodationAllowance: '0', total: '0' },
         { grade: '다', dailyAllowance: '0', mealAllowance: '0', subTotal: '0', accommodationAllowance: '0', total: '0' },
     ]);
+
+    const buildInitialFormValues = useCallback((): Record<string, FormValues> => {
+        const next: Record<string, FormValues> = {};
+
+        if (tabs.length === 0) {
+            next[''] = createEmptyFormValues();
+            return next;
+        }
+
+        tabs.forEach((level) => {
+            if (type === 'edit' && initialPositionData && initialPositionData[level]) {
+                next[level] = toFormValues(initialPositionData[level]);
+            } else {
+                next[level] = createEmptyFormValues();
+            }
+        });
+
+        return next;
+    }, [initialPositionData, tabs, type]);
+
+    const [formValues, setFormValues] = useState<Record<string, FormValues>>(buildInitialFormValues);
+
+    useEffect(() => {
+        setFormValues(buildInitialFormValues());
+    }, [buildInitialFormValues]);
+
+    useEffect(() => {
+        setCurrentTap((prev) => {
+            if (prev && tabs.includes(prev)) {
+                return prev;
+            }
+            return fallbackTap;
+        });
+    }, [fallbackTap, tabs]);
+
+    // 🔥 추가: formValues 변경 추적 (디버깅용)
+    useEffect(() => {
+        console.log('📝 [GradeModalContent] formValues 업데이트:', formValues);
+    }, [formValues]);
+
+    // 🔥 추가: currentTap 변경 추적
+    useEffect(() => {
+        console.log('🔄 [GradeModalContent] currentTap 변경:', currentTap, '현재 폼 값:', formValues[currentTap]);
+    }, [currentTap, formValues]);
+
+    const currentForm = formValues[currentTap] ?? createEmptyFormValues();
+
+    const handleFormValueChange = (field: keyof FormValues, value: string) => {
+        if (!currentTap) {
+            return;
+        }
+
+        setFormValues((prev) => ({
+            ...prev,
+            [currentTap]: {
+                ...(prev[currentTap] ?? createEmptyFormValues()),
+                [field]: value,
+            },
+        }));
+    };
 
     const renderTableElement = (data: string, key: string, width: string, grade: string) => {
         const inputKey = ['dailyAllowance', 'mealAllowance', 'accommodationAllowance'];
@@ -81,63 +191,154 @@ const GradeModalContent = ({ type, onClose }: Props) => {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        
-        if (!confirm('저장하시겠습니까?')) {
+      
+        if (!currentTap) {
+            alert('편집할 등급을 선택해주세요.');
             return;
         }
-
+    
+        // 🔥 수정: 현재 탭의 폼 데이터 검증
+        const currentFormData = formValues[currentTap] ?? createEmptyFormValues();
+        
+        console.log('💾 [저장 시도]', {
+            currentTap,
+            currentFormData,
+            type,
+            allFormValues: formValues
+        });
+    
+        // 🔥 추가: 필수 입력 검증
+        if (!currentFormData.university && !currentFormData.nationalPublic && 
+            !currentFormData.government && !currentFormData.enterprise) {
+            alert('최소 하나 이상의 항목을 입력해주세요.');
+            return;
+        }
+    
+        const confirmMsg = type === 'create' ? '등급을 추가하시겠습니까?' : '저장하시겠습니까?';
+        if (!confirm(confirmMsg)) return;
+      
         try {
-            const formData = new FormData(e.currentTarget);
-            const { university, nationalPublic, government, enterprise } = Object.fromEntries(formData);
-
-            // API 형식으로 데이터 변환
+        const baseData = initialPositionData?.[currentTap];
+        const sanitizedBaseData = type === 'edit' ? toApiCompatiblePayload(baseData) : {};
+            // 폼 → API 데이터
             const positionStandardData = {
-                lel: currentTap, // 레벨 (책임급/선임급)
-                universityCriteria: university as string,
-                nationalResearchInstCriteria: nationalPublic as string,
-                govResearchInstCriteria: government as string,
-                companyCriteria: enterprise as string,
+                ...sanitizedBaseData,
+                lel: (baseData?.lel ?? currentTap) || currentTap,
+                universityCriteria: currentFormData.university || '',
+                nationalResearchInstCriteria: currentFormData.nationalPublic || '',
+                govResearchInstCriteria: currentFormData.government || '',
+                companyCriteria: currentFormData.enterprise || '',
             };
-
+    
+            console.log('📤 [API 전송 데이터]', positionStandardData);
+      
             if (type === 'create') {
-                await insertMutation.mutateAsync({
+                const result = await insertMutation.mutateAsync({
                     insertPositionStandardList: [positionStandardData],
                 });
-                alert('등록되었습니다.');
+                console.log('✅ [등록 성공]', result);
             } else {
-                await updateMutation.mutateAsync({
+                const result = await updateMutation.mutateAsync({
                     updatePositionStandardList: [positionStandardData],
                 });
-                alert('수정되었습니다.');
+                console.log('✅ [수정 성공]', result);
             }
-
+      
+            // 🔥 수정: 저장 성공 후 처리
+            console.log('🔄 [refetch 시작]');
+            
+            if (onAfterSave) {
+                await onAfterSave(); // refetch 실행
+                console.log('✅ [refetch 완료]');
+            }
+            
+            alert(type === 'create' ? '등록되었습니다.' : '수정되었습니다.');
+            
             onClose();
         } catch (error) {
-            console.error('저장 실패:', error);
-            alert('저장에 실패했습니다.');
+            console.error('❌ [저장 실패]:', error);
+            
+            // 🔥 추가: 상세 에러 메시지
+            if (error instanceof Error) {
+                alert(`저장에 실패했습니다.\n${error.message}`);
+            } else {
+                alert('저장에 실패했습니다.');
+            }
         }
     };
 
+    // 🔥 추가: 디버깅을 위한 현재 상태 표시
+    console.log('🎯 [GradeModalContent 렌더링]', {
+        type,
+        currentTap,
+        tabs,
+        currentForm,
+        allFormValues: formValues
+    });
+
     return (
         <form onSubmit={handleSubmit}>
-            {type === 'edit' && (
+            {type === 'edit' && tabs.length > 0 && (
                 <section className="mb-6">
-                    <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
+                    <TabSection 
+                        currentTap={currentTap} 
+                        onTapChange={(newTap) => {
+                            console.log('🔄 탭 변경:', currentTap, '→', newTap);
+                            setCurrentTap(newTap);
+                        }} 
+                        tabs={tabs} 
+                    />
                 </section>
             )}
 
             <section className="flex flex-wrap border-t border-[#052561] text-[15px]">
                 <FormField label="대학" isRequired>
-                    <Input name="university" placeholder="대학 입력란입니다." className="w-[470px]" />
+                    <Input
+                        name="university"
+                        placeholder="대학 입력란입니다."
+                        className="w-[470px]"
+                        value={currentForm.university}
+                        onChange={(e) => {
+                            console.log('✏️ [대학 입력]', e.target.value);
+                            handleFormValueChange('university', e.target.value);
+                        }}
+                    />
                 </FormField>
                 <FormField label="국 · 공립 연구 기관" isRequired>
-                    <Input name="nationalPublic" placeholder="국 · 공립 연구 기관 입력란입니다." className="w-[470px]" />
+                    <Input
+                        name="nationalPublic"
+                        placeholder="국 · 공립 연구 기관 입력란입니다."
+                        className="w-[470px]"
+                        value={currentForm.nationalPublic}
+                        onChange={(e) => {
+                            console.log('✏️ [국공립 입력]', e.target.value);
+                            handleFormValueChange('nationalPublic', e.target.value);
+                        }}
+                    />
                 </FormField>
                 <FormField label="정부출연 연구기관" isRequired>
-                    <Input name="government" placeholder="정부출연 연구기관 입력란입니다." className="w-[470px]" />
+                    <Input
+                        name="government"
+                        placeholder="정부출연 연구기관 입력란입니다."
+                        className="w-[470px]"
+                        value={currentForm.government}
+                        onChange={(e) => {
+                            console.log('✏️ [정부출연 입력]', e.target.value);
+                            handleFormValueChange('government', e.target.value);
+                        }}
+                    />
                 </FormField>
                 <FormField label="기업체" isRequired>
-                    <Input name="enterprise" placeholder="기업체 입력란입니다." className="w-[470px]" />
+                    <Input
+                        name="enterprise"
+                        placeholder="기업체 입력란입니다."
+                        className="w-[470px]"
+                        value={currentForm.enterprise}
+                        onChange={(e) => {
+                            console.log('✏️ [기업체 입력]', e.target.value);
+                            handleFormValueChange('enterprise', e.target.value);
+                        }}
+                    />
                 </FormField>
             </section>
 

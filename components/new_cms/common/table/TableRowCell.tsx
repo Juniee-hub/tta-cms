@@ -130,14 +130,14 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
             case 'previewSrc': {
                 return (
                     <div className="flex justify-center gap-3">
-                        <Image src={data[key] || '/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
+                        <Image src={data[key] || '/cms/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
                     </div>
                 );
             }
             case 'file':
                 return (
                     <div className="flex justify-center gap-2">
-                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                        <Image src="/cms/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
                         {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
                     </div>
                 );
@@ -216,31 +216,36 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
 
     return (
         <tr onClick={handleRedirect} ref={setNodeRef} style={style}>
-            {columns.map((column) => (
-                <td
-                    key={column.key}
-                    onClick={(e) => {
-                        if (column.key === 'checkbox') {
-                            e.stopPropagation();
-                            return;
-                        }
-                        if (column.onClick) {
-                            e.stopPropagation();
-                            column.onClick();
-                            return;
-                        }
-                        if (onClick) {
-                            e.stopPropagation();
-                            onClick(data.id, column.key);
-                        }
-                    }}
-                    className={`${column.width} ${isCenter(column.width)} ${
-                        isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
-                    } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`}
-                >
-                    {customVariantHandler ? customVariantHandler(column.key) : variantHandler(column.key)}
-                </td>
-            ))}
+            {columns.map((column) => {
+                const customContent = customVariantHandler?.(column.key);
+                const cellContent = customContent !== undefined && customContent !== null ? customContent : variantHandler(column.key);
+
+                return (
+                    <td
+                        key={column.key}
+                        onClick={(e) => {
+                            if (column.key === 'checkbox') {
+                                e.stopPropagation();
+                                return;
+                            }
+                            if (column.onClick) {
+                                e.stopPropagation();
+                                column.onClick();
+                                return;
+                            }
+                            if (onClick) {
+                                e.stopPropagation();
+                                onClick(data.id, column.key);
+                            }
+                        }}
+                        className={`${column.width} ${isCenter(column.width)} ${
+                            isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
+                        } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`}
+                    >
+                        {cellContent}
+                    </td>
+                );
+            })}
         </tr>
     );
 };

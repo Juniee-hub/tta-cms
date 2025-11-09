@@ -12,9 +12,11 @@ import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hook
 interface Props {
     mtrgCommSeq: string;
     refetch: () => void;
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
 }
 
-const BottomSection = ({ mtrgCommSeq, refetch }: Props) => {
+const BottomSection = ({ mtrgCommSeq, refetch, onPdf, isPdfLoading = false }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
@@ -111,8 +113,12 @@ const BottomSection = ({ mtrgCommSeq, refetch }: Props) => {
             }
         },
         onPdf: () => {
-            // TODO: PDF 다운로드 기능 구현
-            alert('PDF 다운로드 기능은 추후 구현 예정입니다.');
+            if (isPdfLoading) return;
+            if (onPdf) {
+                onPdf();
+                return;
+            }
+            alert('PDF 출력 대상이 준비되지 않았습니다.');
         },
     };
 
@@ -127,8 +133,9 @@ const BottomSection = ({ mtrgCommSeq, refetch }: Props) => {
                     fontWeight="bold" 
                     variant="blue"
                     onClick={actions.onPdf}
+                    disabled={isPdfLoading}
                 >
-                    PDF
+                    {isPdfLoading ? 'PDF 생성 중...' : 'PDF'}
                 </Button>
             </div>
             <div className="flex gap-3">

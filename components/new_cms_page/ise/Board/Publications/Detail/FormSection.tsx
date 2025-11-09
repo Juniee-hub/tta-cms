@@ -17,9 +17,10 @@ const IS_VISIBLE = ['노출', '미노출'];
 interface Props {
     boardDetail?: BoardDetail;
     isCreateMode?: boolean;
+    formId?: string;
 }
 
-const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
+const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications-detail-form' }: Props) => {
     const router = useRouter();
     const updateMutation = useUpdateCmsBoard();
     const createMutation = useCreateBoardPost();
@@ -76,12 +77,13 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
             }
         } catch (error) {
             console.error('저장 실패:', error);
-            alert('저장에 실패했습니다.');
+            const errorMessage = error instanceof Error ? error.message : '저장에 실패했습니다.';
+            alert(errorMessage);
         }
     };
 
     return (
-        <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
+        <form id={formId} className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
                 <FormField label="제목" isRequired>
                     <Input 
@@ -112,22 +114,24 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
                     </FormField>
                 )}
             </section>
-            <div className="flex justify-end gap-3">
-                <button
-                    type="button"
-                    onClick={() => router.back()}
-                    className="rounded bg-gray-500 px-6 py-2 text-white hover:bg-gray-600"
-                >
-                    취소
-                </button>
-                <button
-                    type="submit"
-                    disabled={updateMutation.isPending || createMutation.isPending}
-                    className="rounded bg-[#0B50D0] px-6 py-2 text-white hover:bg-[#093d9f] disabled:bg-gray-400"
-                >
-                    {(updateMutation.isPending || createMutation.isPending) ? '저장 중...' : (isCreateMode ? '등록' : '저장')}
-                </button>
-            </div>
+            {isCreateMode && (
+                <div className="flex justify-end gap-3">
+                    <button
+                        type="button"
+                        onClick={() => router.back()}
+                        className="rounded bg-gray-500 px-6 py-2 text-white hover:bg-gray-600"
+                    >
+                        취소
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={updateMutation.isPending || createMutation.isPending}
+                        className="rounded bg-[#0B50D0] px-6 py-2 text-white hover:bg-[#093d9f] disabled:bg-gray-400"
+                    >
+                        {(updateMutation.isPending || createMutation.isPending) ? '저장 중...' : '등록'}
+                    </button>
+                </div>
+            )}
         </form>
     );
 };

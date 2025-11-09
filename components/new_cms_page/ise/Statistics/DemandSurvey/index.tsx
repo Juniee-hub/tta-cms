@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import Title from '@/components/ui/new-cms/Title';
 import Button from '@/components/ui/new-cms/Button';
@@ -22,14 +22,18 @@ const StatisticsDemandSurvey = ({ title }: Props) => {
 
     const { data, isLoading, error } = useGetDemandGraph(searchParams);
 
-    const handleSearch = () => {
+    const handleSearch = useCallback(() => {
         if (startDate && endDate) {
             setSearchParams({
                 startdd: startDate.format('YYYY-MM-DD'),
                 enddd: endDate.format('YYYY-MM-DD'),
             });
         }
-    };
+    }, [startDate, endDate]);
+
+    const formatPickerValue = useCallback((date: Dayjs | null) => {
+        return date ? date.format('YYYY.MM.DD') : undefined;
+    }, []);
 
     return (
         <>
@@ -38,18 +42,18 @@ const StatisticsDemandSurvey = ({ title }: Props) => {
                 <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                     <h3 className="w-[52px] place-content-center text-[15px] font-bold">기간</h3>
                     <div className="flex items-center gap-[10px]">
-                        <FormInputCalendar 
-                            name="startDate" 
-                            value={startDate}
-                            onChange={(value) => setStartDate(value)} 
-                            width="w-[250px]" 
+                        <FormInputCalendar
+                            name="startDate"
+                            value={formatPickerValue(startDate)}
+                            onChange={(value) => setStartDate(value ? dayjs(value) : null)}
+                            width="w-[250px]"
                         />
                         ~
-                        <FormInputCalendar 
-                            name="endDate" 
-                            value={endDate}
-                            onChange={(value) => setEndDate(value)} 
-                            width="w-[250px]" 
+                        <FormInputCalendar
+                            name="endDate"
+                            value={formatPickerValue(endDate)}
+                            onChange={(value) => setEndDate(value ? dayjs(value) : null)}
+                            width="w-[250px]"
                         />
                     </div>
                     <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSearch}>

@@ -1,6 +1,6 @@
 import Pagination from '@/components/new_cms/common/Pagination';
 import Button from '@/components/ui/new-cms/Button';
-import { useIseExpertActivitiesApi } from '@/components/new_cms_page/ise/StandardizationExpertActivities/api/expertActivities';
+import { useIseMentoringManagementApi } from '../api/mentoringManagement';
 
 interface Props {
     totalCount: number;
@@ -14,8 +14,20 @@ interface Props {
     refetchData: () => void;
 }
 
+const extractPlanSeqFromRowKey = (rowKey: string) => {
+    if (!rowKey) return NaN;
+    const [seq] = rowKey.split('__');
+    const parsed = Number(seq);
+    return Number.isNaN(parsed) ? NaN : parsed;
+};
+
 const BottomSection = ({ totalCount, totalPages, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, setIsModalOpen, refetchData }: Props) => {
-    const { updatePlanList } = useIseExpertActivitiesApi();
+    const { updatePlanList } = useIseMentoringManagementApi();
+
+    const isSuccessResponse = (message?: string) => {
+        if (!message) return true;
+        return message.includes('성공') || message.includes('완료') || message.includes('성공적으로');
+    };
 
     const onConfirm = (message: string, callback: () => void) => {
         const confirmed = window.confirm(message);
@@ -26,20 +38,37 @@ const BottomSection = ({ totalCount, totalPages, currentPage, onPageChange, rend
         return;
     };
 
-    const handleStatusUpdate = async (status: string) => {
+    const handleStatusUpdate = async (status: string, statusName: string) => {
         try {
-            // UpdatePlanList API 호출
-            // API 명세에 따라 파라미터 구조를 조정해야 할 수 있습니다
-            await updatePlanList({
-                updateList: selectedRows.map(id => ({
-                    mtrgPlanSeq: parseInt(id),
+            const planSeqs = Array.from(
+                new Set(
+                    selectedRows
+                        .map(extractPlanSeqFromRowKey)
+                        .filter((seq) => Number.isInteger(seq))
+                )
+            );
+
+            if (planSeqs.length === 0) {
+                alert('선택된 항목 정보를 확인할 수 없습니다.');
+                return;
+            }
+
+            const result = await updatePlanList({
+                updatePlanList: planSeqs.map((seq) => ({
+                    mtrgPlanSeq: seq,
                     stu: status,
                 })),
             });
-            
-            alert('상태가 변경되었습니다.');
-            setSelectedRows([]);
-            refetchData();
+
+            const success = isSuccessResponse(result?.resultMsg);
+
+            if (success) {
+                setSelectedRows([]);
+                refetchData();
+                return;
+            }
+
+            alert(result?.resultMsg || `${statusName} 처리에 실패했습니다.`);
         } catch (error) {
             console.error('상태 변경 실패:', error);
             alert('상태 변경에 실패했습니다.');
@@ -52,8 +81,8 @@ const BottomSection = ({ totalCount, totalPages, currentPage, onPageChange, rend
                 alert('선택된 항목이 없습니다.');
                 return;
             }
-            onConfirm('미승인 하시겠습니까?', () => {
-                handleStatusUpdate('01'); // 01: 대기
+            onConfirm('비승인 하시겠습니까?', () => {
+                handleStatusUpdate('01', '비승인');
             });
         },
         onReject: () => {
@@ -69,7 +98,7 @@ const BottomSection = ({ totalCount, totalPages, currentPage, onPageChange, rend
                 return;
             }
             onConfirm('승인 하시겠습니까?', () => {
-                handleStatusUpdate('02'); // 02: 승인
+                handleStatusUpdate('02', '승인');
             });
         },
     };
@@ -77,7 +106,7 @@ const BottomSection = ({ totalCount, totalPages, currentPage, onPageChange, rend
         <section className="mt-[34px] flex justify-between">
             <div className="flex gap-3">
                 <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onUnApprove}>
-                    미승인
+                    비승인
                 </Button>
             </div>
             <Pagination totalPage={totalPages} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />

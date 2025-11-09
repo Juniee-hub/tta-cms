@@ -11,9 +11,11 @@ import { useToast } from '@/hooks/use-toast';
 
 interface Props {
     interStndMetgActPlanSeq: string;
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
 }
 
-const BottomSection = ({ interStndMetgActPlanSeq }: Props) => {
+const BottomSection = ({ interStndMetgActPlanSeq, onPdf, isPdfLoading = false }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
@@ -107,8 +109,24 @@ const BottomSection = ({ interStndMetgActPlanSeq }: Props) => {
                 <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.STANDARDIZATION_EXPERT_ACTIVITIES.BUSINESS_TRIP_ACTIVITY_APPLICATION}>
                     목록
                 </LinkButton>
-                <Button width="w-[120px]" fontWeight="bold" variant="blue">
-                    PDF
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="blue"
+                    onClick={() => {
+                        if (isPdfLoading) return;
+                        if (onPdf) {
+                            onPdf();
+                            return;
+                        }
+                        toast({
+                            title: '알림',
+                            description: 'PDF 출력 대상이 준비되지 않았습니다.',
+                        });
+                    }}
+                    disabled={isPdfLoading}
+                >
+                    {isPdfLoading ? 'PDF 생성 중...' : 'PDF'}
                 </Button>
             </div>
             <div className="flex gap-3">

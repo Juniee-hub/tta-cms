@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { closestCenter, DndContext, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
@@ -13,10 +13,17 @@ import { GetStandardOrgListParams, StandardOrg } from '../api/codeManagement';
 
 interface Props {
     page?: number;
-    size?: number;
+    filters: {
+        searchValue: string;
+        sortCount: string;
+        sortOption: '내림차순' | '오름차순';
+        startDate: string | null;
+        endDate: string | null;
+    };
     onClickEdit: (org: StandardOrg) => void;
     onOrderChange: (sortedOrgs: StandardOrg[], originalOrgs: StandardOrg[]) => void;
     externalSortedOrgs?: StandardOrg[];
+    onMetaChange?: (meta: { totalCount: number; totalPages: number; currentPage: number }) => void;
 }
 
 const columns = [
@@ -28,30 +35,129 @@ const columns = [
     { key: 'dragId', label: '순서', width: 'w-[150px]' },
 ];
 
-const TableSection = ({ page = 0, size = 20, onClickEdit, onOrderChange, externalSortedOrgs }: Props) => {
-    const params: GetStandardOrgListParams = {
-        page,
-        size,
-    };
+const MAX_FETCH_SIZE = 1000;
 
-    const { data: standardOrgData, isLoading, error } = useGetStandardOrgList(params);
+const parseDateInput = (value?: string | null) => {
+    if (!value) return null;
+    const normalized = value.replace(/\./g, '-');
+    const date = new Date(`${normalized}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const normalizeRegDate = (value?: string | null) => {
+    if (!value) return null;
+    const normalized = value.replace(' ', 'T');
+    const date = new Date(normalized);
+    return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const TableSection = ({ page = 0, filters, onClickEdit, onOrderChange, externalSortedOrgs, onMetaChange }: Props) => {
+    const safePage = page < 0 ? 0 : page;
+    const pageSize = Number(filters.sortCount.replace('개', '')) || 20;
+    const searchValue = filters.searchValue?.trim() ?? '';
+    const startDate = parseDateInput(filters.startDate);
+    const endDate = parseDateInput(filters.endDate);
+    const endDateInclusive = endDate ? new Date(endDate.getTime() + 24 * 60 * 60 * 1000 - 1) : null;
+    const sortAscending = filters.sortOption === '오름차순';
+    const needsClientFilter = Boolean(searchValue || startDate || endDate);
+
+    const requestParams: GetStandardOrgListParams = useMemo(() => {
+        const params: GetStandardOrgListParams = {
+            page: needsClientFilter ? 0 : safePage,
+            size: needsClientFilter ? MAX_FETCH_SIZE : pageSize,
+            sortDirection: sortAscending ? 'ASC' : 'DESC',
+        };
+
+        if (!needsClientFilter) {
+            if (searchValue) {
+                params.searchValue = searchValue;
+                params.searchKeyword = 'orgNm';
+            }
+            if (filters.startDate) {
+                params.startDate = filters.startDate.replace(/\./g, '-');
+            }
+            if (filters.endDate) {
+                params.endDate = filters.endDate.replace(/\./g, '-');
+            }
+        }
+
+        return params;
+    }, [needsClientFilter, safePage, pageSize, sortAscending, searchValue, filters.startDate, filters.endDate]);
+
+    const { data: standardOrgData, isLoading, error } = useGetStandardOrgList(requestParams);
     const { mutate: downloadExcel, isPending: isDownloading } = useDownExcelStandardOrgList();
 
-    const totalCount = standardOrgData?.totalElements ?? 0;
-    const standardOrgs = standardOrgData?.content ?? [];
+    const baseOrgs = standardOrgData?.content ?? [];
+    const totalElements = standardOrgData?.totalElements ?? 0;
+    const totalPagesFromApi = standardOrgData?.totalPages ?? 1;
+
+    const filteredOrgs = useMemo(() => {
+        return baseOrgs.filter((org) => {
+            const matchesSearch = !searchValue || (org.orgNm ?? '').toLowerCase().includes(searchValue.toLowerCase());
+
+            if (!startDate && !endDate) {
+                return matchesSearch;
+            }
+
+            const regDate = normalizeRegDate(org.regDd);
+            if (!regDate) {
+                return false;
+            }
+
+            if (startDate && regDate < startDate) {
+                return false;
+            }
+
+            if (endDateInclusive && regDate > endDateInclusive) {
+                return false;
+            }
+
+            return matchesSearch;
+        });
+    }, [baseOrgs, searchValue, startDate, endDateInclusive]);
+
+    const sortedFilteredOrgs = useMemo(() => {
+        const list = [...filteredOrgs];
+        list.sort((a, b) => {
+            const dateA = normalizeRegDate(a.regDd)?.getTime() ?? 0;
+            const dateB = normalizeRegDate(b.regDd)?.getTime() ?? 0;
+
+            if (dateA === dateB) {
+                return (a.seq ?? 0) - (b.seq ?? 0);
+            }
+
+            return sortAscending ? dateA - dateB : dateB - dateA;
+        });
+        return list;
+    }, [filteredOrgs, sortAscending]);
+
+    const usingClientFilter = needsClientFilter;
+    const totalCount = usingClientFilter ? sortedFilteredOrgs.length : totalElements;
+    const totalPages = Math.max(1, usingClientFilter ? Math.ceil(totalCount / pageSize) : totalPagesFromApi);
+    const effectivePage = Math.min(safePage, totalPages - 1);
+
+    const pagedOrgs = useMemo(() => {
+        if (usingClientFilter) {
+            const startIndex = effectivePage * pageSize;
+            return sortedFilteredOrgs.slice(startIndex, startIndex + pageSize);
+        }
+        return sortedFilteredOrgs;
+    }, [usingClientFilter, sortedFilteredOrgs, effectivePage, pageSize]);
 
     // 순서 정렬용 state
-    const [sortedOrgs, setSortedOrgs] = useState(standardOrgs);
+    const [sortedOrgs, setSortedOrgs] = useState<StandardOrg[]>(pagedOrgs);
 
     // 데이터가 변경되면 sortedOrgs 업데이트
     useEffect(() => {
-        setSortedOrgs(standardOrgs);
-        // 원본 데이터도 부모에게 전달
-        if (standardOrgs.length > 0) {
-            onOrderChange(standardOrgs, standardOrgs);
-        }
+        setSortedOrgs(pagedOrgs);
+        onOrderChange(pagedOrgs, pagedOrgs);
+        onMetaChange?.({
+            totalCount,
+            totalPages,
+            currentPage: effectivePage,
+        });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [standardOrgs]);
+    }, [pagedOrgs, totalCount, totalPages, pageSize, effectivePage]);
 
     // 외부에서 순서가 변경되면 (리셋 등) 내부 state 업데이트
     useEffect(() => {
@@ -78,7 +184,7 @@ const TableSection = ({ page = 0, size = 20, onClickEdit, onOrderChange, externa
     const tableData = sortedOrgs.map((item, index) => ({
         ...item,
         id: item.seq.toString(),
-        no: (page * size) + index + 1,
+        no: (effectivePage * pageSize) + index + 1,
         stndOrgText: getStndOrgText(item.stndOrg),
         regDd: item.regDd ? item.regDd.replace('T', ' ').substring(0, 19) : '-',
     }));
@@ -91,7 +197,7 @@ const TableSection = ({ page = 0, size = 20, onClickEdit, onOrderChange, externa
             const newSortedOrgs = arrayMove(sortedOrgs, oldIndex, newIndex);
             setSortedOrgs(newSortedOrgs);
             // 부모에게 변경된 순서 전달
-            onOrderChange(newSortedOrgs, standardOrgs);
+            onOrderChange(newSortedOrgs, sortedOrgs);
         }
     };
 
@@ -152,7 +258,7 @@ const TableSection = ({ page = 0, size = 20, onClickEdit, onOrderChange, externa
                         <tbody>
                             {tableData.length > 0 ? (
                                 tableData.map((data) => {
-                                    const originalData = standardOrgs.find(org => org.seq === data.seq);
+                                    const originalData = sortedOrgs.find(org => org.seq === data.seq);
                                     return (
                                         <TableRowCell key={data.id} data={data} columns={columns} isUnClickable>
                                             <div className="flex items-center justify-center gap-2">

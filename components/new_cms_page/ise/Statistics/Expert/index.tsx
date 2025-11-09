@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import Title from '@/components/ui/new-cms/Title';
 import Button from '@/components/ui/new-cms/Button';
@@ -28,10 +28,12 @@ const StatisticsExpert = ({ title }: Props) => {
     // 년도 목록이 로드되면 기본 시작/종료 년도 설정
     useEffect(() => {
         if (yearData && yearData.length > 0) {
-            const years = yearData.map((item) => item.dd).sort();
-            const minYear = years[years.length - 1]; // 가장 오래된 년도
-            const maxYear = years[0]; // 가장 최근 년도
-            
+            const years = yearData
+                .map((item) => item.dd)
+                .sort((a, b) => Number(a) - Number(b));
+            const minYear = years[0];
+            const maxYear = years[years.length - 1];
+
             setStartDate(dayjs(`${minYear}-01-01`));
             setEndDate(dayjs(`${maxYear}-12-31`));
             setFilterStartYear(minYear);
@@ -41,12 +43,16 @@ const StatisticsExpert = ({ title }: Props) => {
 
     const tabs: TabType[] = ['활동표준기구', '의장단현황', '전문가현황', '공/사표준기구', '세부활동분야', '소속기관'];
 
-    const handleSearch = () => {
+    const handleSearch = useCallback(() => {
         if (startDate && endDate) {
             setFilterStartYear(startDate.format('YYYY'));
             setFilterEndYear(endDate.format('YYYY'));
         }
-    };
+    }, [startDate, endDate]);
+
+    const formatPickerValue = useCallback((date: Dayjs | null) => {
+        return date ? date.format('YYYY.MM.DD') : undefined;
+    }, []);
 
     // 기간에 따라 데이터 필터링
     const filteredData = useMemo(() => {
@@ -324,18 +330,18 @@ const StatisticsExpert = ({ title }: Props) => {
                 <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                     <h3 className="w-[52px] place-content-center text-[15px] font-bold">기간</h3>
                     <div className="flex items-center gap-[10px]">
-                        <FormInputCalendar 
-                            name="startDate" 
-                            value={startDate}
-                            onChange={(value) => setStartDate(value)} 
-                            width="w-[250px]" 
+                        <FormInputCalendar
+                            name="startDate"
+                            value={formatPickerValue(startDate)}
+                            onChange={(value) => setStartDate(value ? dayjs(value) : null)}
+                            width="w-[250px]"
                         />
                         ~
-                        <FormInputCalendar 
-                            name="endDate" 
-                            value={endDate}
-                            onChange={(value) => setEndDate(value)} 
-                            width="w-[250px]" 
+                        <FormInputCalendar
+                            name="endDate"
+                            value={formatPickerValue(endDate)}
+                            onChange={(value) => setEndDate(value ? dayjs(value) : null)}
+                            width="w-[250px]"
                         />
                     </div>
                     <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSearch}>

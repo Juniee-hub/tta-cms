@@ -1,13 +1,15 @@
+import type { MouseEvent } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { useRouter } from 'next/navigation';
 import { ISE } from '@/constants/routes';
 
 interface Props {
-    state: string;
+    state?: 'create' | 'detail';
+    formId: string;
 }
 
-const BottomSection = ({ state }: Props) => {
+const BottomSection = ({ state = 'detail', formId }: Props) => {
     const isCreate = state === 'create';
     const router = useRouter();
 
@@ -15,7 +17,21 @@ const BottomSection = ({ state }: Props) => {
         router.push(ISE.BOARD.PUBLICATIONS);
     };
 
-    const onConfirm = (message: string, callback: () => void, e?: React.MouseEvent) => {
+    const submitForm = () => {
+        const formElement = document.getElementById(formId) as HTMLFormElement | null;
+        if (!formElement) {
+            console.error(`폼 요소를 찾을 수 없습니다. formId: ${formId}`);
+            return;
+        }
+
+        if (typeof formElement.requestSubmit === 'function') {
+            formElement.requestSubmit();
+        } else {
+            formElement.submit();
+        }
+    };
+
+    const onConfirm = (message: string, callback: () => void, e?: MouseEvent<HTMLButtonElement>) => {
         const confirmed = window.confirm(message);
         if (confirmed) {
             return callback();
@@ -26,11 +42,11 @@ const BottomSection = ({ state }: Props) => {
     };
 
     const actions = {
-        onCreate: (e: React.MouseEvent) => {
-            onConfirm('등록 하시겠습니까?', onRedirect, e);
+        onCreate: (e: MouseEvent<HTMLButtonElement>) => {
+            onConfirm('등록 하시겠습니까?', submitForm, e);
         },
-        onUpdate: (e: React.MouseEvent) => {
-            onConfirm('수정 하시겠습니까?', onRedirect, e);
+        onUpdate: (e: MouseEvent<HTMLButtonElement>) => {
+            onConfirm('수정 하시겠습니까?', submitForm, e);
         },
         onDelete: () => {
             onConfirm('삭제 하시겠습니까?', onRedirect);
@@ -44,7 +60,7 @@ const BottomSection = ({ state }: Props) => {
                     <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.BOARD.PUBLICATIONS}>
                         취소
                     </LinkButton>
-                    <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy" onClick={(e: React.MouseEvent) => actions.onCreate(e)}>
+                    <Button width="w-[120px]" fontWeight="bold" type="button" variant="navy" onClick={actions.onCreate}>
                         등록
                     </Button>
                 </div>
@@ -60,7 +76,7 @@ const BottomSection = ({ state }: Props) => {
                     <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onDelete}>
                         삭제
                     </Button>
-                    <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy" onClick={(e: React.MouseEvent) => actions.onUpdate(e)}>
+                    <Button width="w-[120px]" fontWeight="bold" type="button" variant="navy" onClick={actions.onUpdate}>
                         수정
                     </Button>
                 </div>

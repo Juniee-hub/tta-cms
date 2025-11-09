@@ -116,9 +116,10 @@ export interface GetResultDetailResponse {
  */
 export interface UpdateResultListParams {
     updateResultList: Array<{
-        stu: string;              // 상태 (01: 대기, 02: 승인, 03: 반려)
-        mtrgResultSeq: string;    // 결과 시퀀스
-        userId: string;           // 사용자 ID
+        stu: '01' | '02' | '03';   // 상태 (01: 대기, 02: 승인, 03: 반려)
+        mtrgResultSeq: number;     // 결과 시퀀스
+        apprDd?: string | null;    // 승인 일시
+        apprId?: string;           // 승인자 ID
     }>;
 }
 
@@ -195,25 +196,22 @@ export const useIseMentoringResultApi = () => {
      * 결과 목록 수정
      * PUT /api/v1/ISE/cms/mentoringMng/resultMng/UpdateResultList
      * 
-     * @param params - updateResultList (array[object]) - query parameter로 전송
+     * @param params - updateResultList (array[object]) - Request Body(JSON) 전송
      * @returns { resultMsg?: string }
-     * 
-     * PUT이지만 Query Parameters로 전송됨
      */
     const updateResultList = async (params: UpdateResultListParams): Promise<UpdateResultListResponse['result']> => {
         const endpoint = `${BASE_URL}/UpdateResultList`;
 
         console.log('✏️ [updateResultList] 요청 시작:', {
             endpoint,
-            params,
+            body: params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put<UpdateResultListResponse>(
-            endpoint,
-            null,
-            { params }
-        );
+        const response = await axios.put<UpdateResultListResponse>(endpoint, params, {
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        });
 
         console.log('✅ [updateResultList] 응답 받음:', response.data);
 

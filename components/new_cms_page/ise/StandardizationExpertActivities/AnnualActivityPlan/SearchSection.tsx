@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -11,45 +10,37 @@ interface Props {
     onSubmit: () => void;
 }
 
-type DropdownItemType = {
-    sortCount: string;
-    sortType: string;
-    sortOption: string;
-    type: string;
-};
-
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        sortCount: '10개',
-        sortType: '등록일시',
-        sortOption: '내림차순',
-        type: '전체',
-    });
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            onSubmit();
+        }
+    };
 
     return (
         <section className="mt-4 flex flex-[1_0_0] flex-col items-start justify-start gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">정렬</h3>
                 <Dropdown
-                    label={dropdownItems.sortCount}
+                    label={searchState.sortCount}
                     width="w-[160px]"
                     items={STANDARDIZATION_EXPERT_ACTIVITIES.SORT_COUNT}
-                    currentValue={dropdownItems.sortCount}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortCount: value })}
+                    currentValue={searchState.sortCount}
+                    onChangeValue={(value) => onSearchChange('sortCount', value)}
                 />
                 <Dropdown
-                    label={dropdownItems.sortType}
+                    label={searchState.sortType}
                     width="w-[160px]"
                     items={STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_ACTIVITY_PLAN.SORT_TYPE}
-                    currentValue={dropdownItems.sortType}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortType: value })}
+                    currentValue={searchState.sortType}
+                    onChangeValue={(value) => onSearchChange('sortType', value)}
                 />
                 <Dropdown
-                    label={dropdownItems.sortOption}
+                    label={searchState.sortOption}
                     width="w-[160px]"
                     items={STANDARDIZATION_EXPERT_ACTIVITIES.SORT_OPTION}
-                    currentValue={dropdownItems.sortOption}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
+                    currentValue={searchState.sortOption}
+                    onChangeValue={(value) => onSearchChange('sortOption', value)}
                 />
             </div>
 
@@ -58,13 +49,20 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex w-full gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색조건</h3>
                 <Dropdown
-                    label={dropdownItems.type}
+                    label={searchState.type}
                     width="w-[160px]"
                     items={STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_ACTIVITY_PLAN.TYPE}
-                    currentValue={dropdownItems.type}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, type: value })}
+                    currentValue={searchState.type}
+                    onChangeValue={(value) => onSearchChange('type', value)}
                 />
-                <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
+                <Input
+                    name="searchValue"
+                    placeholder="검색어를 입력하세요."
+                    className="flex-[1_0_0]"
+                    value={searchState.searchValue}
+                    onChange={(e) => onSearchChange('searchValue', e.target.value)}
+                    onKeyDown={handleKeyPress}
+                />
                 <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                     검색
                 </Button>

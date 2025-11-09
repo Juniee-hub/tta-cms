@@ -6,6 +6,8 @@ import FileDownloadButton from '@/components/new_cms/common/FileDownloadButton';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetTripExpensesApplicationDetail } from '../../hooks/useAdditionalActivitiesQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
+import { getParticipationExpenseStatusLabel } from '../statuses';
 
 const ParticipationExpenseRequestDetail = () => {
     const params = useParams();
@@ -14,6 +16,15 @@ const ParticipationExpenseRequestDetail = () => {
     // 참가경비 신청 상세 조회
     const { data: detailData, isLoading, error } = useGetTripExpensesApplicationDetail({
         stndMetgEntEpnReqSeq: id,
+    });
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detailData?.nm) {
+                return '참가경비 신청';
+            }
+            return `참가경비_${detailData.nm}`;
+        },
     });
 
     if (isLoading) {
@@ -50,6 +61,7 @@ const ParticipationExpenseRequestDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>참가경비 신청</Title>
                 <h3 className="mt-5 text-lg font-semibold">국제표준화회의 참가 경비 신청서</h3>
@@ -63,6 +75,9 @@ const ParticipationExpenseRequestDetail = () => {
                     </FormField>
                     <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="소속">
                         {detailData.unit || '-'}
+                    </FormField>
+                    <FormField labelColor="bg-[#ECF2FE] text-[#052561]" label="처리상태" isFullWidth={false}>
+                        {getParticipationExpenseStatusLabel(detailData.stu)}
                     </FormField>
                 </div>
             </section>
@@ -101,8 +116,14 @@ const ParticipationExpenseRequestDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection />
+            <BottomSection 
+                requestSeq={detailData.stndMetgEntEpnReqSeq}
+                currentStatus={detailData.stu}
+                onPdf={handlePrint} 
+                isPdfLoading={isProcessing} 
+            />
         </>
     );
 };

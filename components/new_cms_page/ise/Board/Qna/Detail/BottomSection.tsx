@@ -11,9 +11,10 @@ interface Props {
     adminName?: string;
     boardId?: string | number;
     existingAnswer?: string;
+    answerId?: number;
 }
 
-const BottomSection = ({ adminName, boardId, existingAnswer }: Props) => {
+const BottomSection = ({ adminName, boardId, existingAnswer, answerId }: Props) => {
     const [isStateModalOpen, setIsStateModalOpen] = useState(false);
     
     const actions = {
@@ -42,6 +43,7 @@ const BottomSection = ({ adminName, boardId, existingAnswer }: Props) => {
                     selectedRowAdminName={adminName || ''} 
                     boardId={boardId}
                     existingAnswer={existingAnswer}
+                    answerId={answerId}
                 />
             </ModalLayout>
         </section>

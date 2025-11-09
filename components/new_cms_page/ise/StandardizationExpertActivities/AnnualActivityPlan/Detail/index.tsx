@@ -7,6 +7,7 @@ import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetAnnualActivityPlanDetail } from '../../hooks/useAdditionalActivitiesQueries';
 import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 // 날짜 포맷팅 (ISO 8601 -> YYYY.MM.DD)
 const formatDate = (dateString: string | null) => {
@@ -47,6 +48,17 @@ const AnnualActivityPlanDetail = () => {
         });
     };
 
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            const base = (detailData as any)?.annualActivityPlanDetailBASEDTO;
+            if (!base) {
+                return '연간 활동 계획서';
+            }
+            const name = base.nm ? `_${base.nm}` : '';
+            return `연간활동계획서${name}`;
+        },
+    });
+
     const SubFormField = ({ label, value }: { label: string; value: string }) => {
         return (
             <FormField labelColor="bg-[#ECF2FE]" label={label} className="text-[15px] text-[#052561]">
@@ -76,6 +88,7 @@ const AnnualActivityPlanDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>연간 활동 계획서</Title>
                 <li className="ml-5 mt-5 text-lg font-semibold">ICT 국제표준화전문가 {baseData.yy}년 활동보고 및 계획서</li>
@@ -170,10 +183,13 @@ const AnnualActivityPlanDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
             <BottomSection 
                 yyActPlanSeq={yyActPlanSeq}
                 fileId={fileId}
+                onPdf={handlePrint}
+                isPdfLoading={isProcessing}
             />
         </>
     );

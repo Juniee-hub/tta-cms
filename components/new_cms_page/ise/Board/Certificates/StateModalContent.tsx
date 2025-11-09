@@ -12,9 +12,10 @@ interface Props {
     selectedRowAdminName: string;
     boardId?: string | number;
     existingAnswer?: string;
+    answerId?: number;
 }
 
-const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, existingAnswer }: Props) => {
+const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, existingAnswer, answerId }: Props) => {
     const [answer, setAnswer] = useState(existingAnswer || '');
     const insertAnswerMutation = useInsertAnswer();
     const updateAnswerMutation = useUpdateAnswer();
@@ -31,17 +32,19 @@ const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, exi
         }
 
         try {
-            if (existingAnswer) {
-                // 답변 수정
+            const numericBoardId = typeof boardId === 'string' ? parseInt(boardId, 10) : boardId;
+            const isValidAnswerId = typeof answerId === 'number' && !Number.isNaN(answerId);
+
+            if (isValidAnswerId) {
                 await updateAnswerMutation.mutateAsync({
-                    boardId: typeof boardId === 'string' ? parseInt(boardId) : boardId,
+                    boardId: numericBoardId,
+                    answerId,
                     answer,
                 });
                 alert('답변이 수정되었습니다.');
             } else {
-                // 답변 삽입
                 await insertAnswerMutation.mutateAsync({
-                    boardId: typeof boardId === 'string' ? parseInt(boardId) : boardId,
+                    boardId: numericBoardId,
                     answer,
                 });
                 alert('답변이 등록되었습니다.');

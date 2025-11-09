@@ -9,6 +9,7 @@ import {
     type GetCMSExpertHistoryListParams,
     type UpdateCMSExpertListParams,
     type DownExcelCMSExpertListParams,
+    type CMSExpertInfo,
 } from '../api/member';
 
 /**
@@ -19,12 +20,15 @@ import {
 // Query Keys
 // ============================================================================
 
+const memberBaseKey = ['ise', 'member'] as const;
+
 export const memberKeys = {
-    all: ['ise', 'member'] as const,
-    admins: (params?: GetAdminListParams) => [...memberKeys.all, 'admins', params] as const,
-    experts: (params?: GetCMSExpertListParams) => [...memberKeys.all, 'experts', params] as const,
-    expertDetail: (params: GetCMSExpertDetailParams) => [...memberKeys.all, 'expert', params] as const,
-    expertHistories: (params: GetCMSExpertHistoryListParams) => [...memberKeys.all, 'expertHistories', params] as const,
+    all: memberBaseKey,
+    admins: (params?: GetAdminListParams) => [...memberBaseKey, 'admins', params] as const,
+    expertsRoot: () => [...memberBaseKey, 'experts'] as const,
+    experts: (params?: GetCMSExpertListParams) => [...memberBaseKey, 'experts', params] as const,
+    expertDetail: (params: GetCMSExpertDetailParams) => [...memberBaseKey, 'expert', params] as const,
+    expertHistories: (params: GetCMSExpertHistoryListParams) => [...memberBaseKey, 'expertHistories', params] as const,
 };
 
 // ============================================================================
@@ -96,21 +100,106 @@ export const useUpdateCMSExpertList = () => {
         mutationFn: (params: UpdateCMSExpertListParams) => updateCMSExpertList(params),
         onSuccess: async (data, variables) => {
             // 전문가 목록 쿼리 무효화 및 즉시 refetch
-            await queryClient.invalidateQueries({ queryKey: memberKeys.experts() });
-            await queryClient.refetchQueries({ queryKey: memberKeys.experts() });
+            await queryClient.invalidateQueries({ queryKey: memberKeys.expertsRoot() });
+            await queryClient.refetchQueries({ queryKey: memberKeys.expertsRoot() });
             
-            // 해당 전문가 상세 쿼리 무효화
-            // expertId를 expSeq number로 변환
-            const expSeq = parseInt(variables.expertId, 10);
-            if (!isNaN(expSeq)) {
-                queryClient.invalidateQueries({
-                    queryKey: memberKeys.expertDetail({ expSeq }),
+            // 상세/이력 쿼리 무효화 대상 ID 수집
+            const expertIds = new Set<string>();
+
+            if (variables.expertId) {
+                expertIds.add(variables.expertId);
+            }
+
+            if (variables.updateCMSExpertList) {
+                variables.updateCMSExpertList.forEach((item) => {
+                    if (typeof item.expSeq === 'number') {
+                        expertIds.add(item.expSeq.toString());
+                    }
                 });
             }
-            // 전문가 이력 쿼리 무효화
-            queryClient.invalidateQueries({
-                queryKey: memberKeys.expertHistories({ expertId: variables.expertId }),
+
+            expertIds.forEach((expertId) => {
+                const expSeq = parseInt(expertId, 10);
+                if (!isNaN(expSeq)) {
+                    queryClient.invalidateQueries({
+                        queryKey: memberKeys.expertDetail({ expSeq }),
+                    });
+                }
+
+                if (expertId) {
+                    queryClient.invalidateQueries({
+                        queryKey: memberKeys.expertHistories({ expertId }),
+                    });
+                }
             });
+
+            const updateTargetMap = new Map<number, Partial<CMSExpertInfo>>();
+
+            if (variables.updateCMSExpertList) {
+                variables.updateCMSExpertList.forEach((item) => {
+                    if (typeof item.expSeq !== 'number') {
+                        return;
+                    }
+
+                    const changes: Partial<CMSExpertInfo> = {};
+
+                    if (item.stu) {
+                        changes.stu = item.stu;
+                    }
+
+                    if (item.regNm) {
+                        changes.regNm = item.regNm;
+                    }
+
+                    if (Object.keys(changes).length > 0) {
+                        updateTargetMap.set(item.expSeq, {
+                            ...(updateTargetMap.get(item.expSeq) || {}),
+                            ...changes,
+                        });
+                    }
+                });
+            }
+
+            if (variables.expertId) {
+                const parsedExpertId = parseInt(variables.expertId, 10);
+                if (!Number.isNaN(parsedExpertId) && variables.expertType) {
+                    updateTargetMap.set(parsedExpertId, {
+                        ...(updateTargetMap.get(parsedExpertId) || {}),
+                        regNm: variables.expertType,
+                    });
+                }
+            }
+
+            if (updateTargetMap.size > 0) {
+                const expertQueries = queryClient.getQueriesData<{ experts: CMSExpertInfo[] }>({ queryKey: memberKeys.expertsRoot() });
+
+                expertQueries.forEach(([queryKey, queryData]) => {
+                    if (!queryData || !Array.isArray(queryData.experts)) {
+                        return;
+                    }
+
+                    let isUpdated = false;
+                    const updatedExperts = queryData.experts.map((expert) => {
+                        const updates = updateTargetMap.get(expert.expSeq);
+                        if (!updates) {
+                            return expert;
+                        }
+
+                        isUpdated = true;
+                        return {
+                            ...expert,
+                            ...updates,
+                        };
+                    });
+
+                    if (isUpdated) {
+                        queryClient.setQueryData(queryKey, {
+                            ...queryData,
+                            experts: updatedExperts,
+                        });
+                    }
+                });
+            }
         },
     });
 };

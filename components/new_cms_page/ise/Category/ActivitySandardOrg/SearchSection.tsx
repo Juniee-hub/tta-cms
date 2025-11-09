@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 import Button from '@/components/ui/new-cms/Button';
@@ -8,49 +7,47 @@ import { CATEGORY } from '@/lib/data/ise/dropdown';
 
 interface Props {
     searchState: SearchType;
-    onSearchChange: (key: keyof SearchType, value: string) => void;
+    onSearchChange: (key: keyof SearchType, value: string | null) => void;
     onSubmit: () => void;
     onStartDateChange: (value: Date) => void;
     onEndDateChange: (value: Date) => void;
 }
 
-type DropdownItemType = {
-    sortCount: string;
-    sortOption: string;
-    type: string;
-};
-
 const SearchSection = ({ searchState, onSearchChange, onSubmit, onStartDateChange, onEndDateChange }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        sortCount: '10개',
-        sortOption: '내림차순',
-        type: '전체',
-    });
-
     return (
         <section className="mt-4 flex flex-[1_0_0] flex-col items-start justify-start gap-3 bg-[#ECF2FE] p-[16px_34px]">
             <div className="flex flex-[1_0_0] gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">정렬</h3>
                 <Dropdown
-                    label={dropdownItems.sortCount}
+                    label={searchState.sortCount}
                     width="w-[160px]"
                     items={CATEGORY.SORT_COUNT}
-                    currentValue={dropdownItems.sortCount}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortCount: value })}
+                    currentValue={searchState.sortCount}
+                    onChangeValue={(value) => onSearchChange('sortCount', value)}
                 />
                 <Dropdown
-                    label={dropdownItems.sortOption}
+                    label={searchState.sortOption}
                     width="w-[160px]"
                     items={CATEGORY.SORT_OPTION}
-                    currentValue={dropdownItems.sortOption}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, sortOption: value })}
+                    currentValue={searchState.sortOption}
+                    onChangeValue={(value) => onSearchChange('sortOption', value)}
                 />
                 <div className="mx-5 h-10 w-[1px] bg-[#D9D9D9]" />
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">등록일</h3>
                 <div className="flex items-center gap-[10px]">
-                    <InputCalendar name="startDate" width="w-[200px]" onChange={(value) => onStartDateChange(value)} />
+                    <InputCalendar
+                        name="startDate"
+                        width="w-[200px]"
+                        value={searchState.startDate || ''}
+                        onChange={(value) => onStartDateChange(value)}
+                    />
                     ~
-                    <InputCalendar name="endDate" width="w-[200px]" onChange={(value) => onEndDateChange(value)} />
+                    <InputCalendar
+                        name="endDate"
+                        width="w-[200px]"
+                        value={searchState.endDate || ''}
+                        onChange={(value) => onEndDateChange(value)}
+                    />
                 </div>
             </div>
 

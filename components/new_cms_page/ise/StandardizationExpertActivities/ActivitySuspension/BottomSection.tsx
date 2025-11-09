@@ -1,6 +1,18 @@
 import Pagination from '@/components/new_cms/common/Pagination';
 import Button from '@/components/ui/new-cms/Button';
 import { useUpdateActStopList } from '../hooks/useExpertActivitiesQueries';
+import { useToast } from '@/hooks/use-toast';
+
+const getCurrentTimestamp = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
 
 interface Props {
     totalCount: number;
@@ -12,8 +24,17 @@ interface Props {
     setIsModalOpen: (open: boolean) => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows, setSelectedRows, setIsModalOpen }: Props) => {
+const BottomSection = ({
+    totalCount,
+    currentPage,
+    onPageChange,
+    renderCount,
+    selectedRows,
+    setSelectedRows,
+    setIsModalOpen,
+}: Props) => {
     const updateMutation = useUpdateActStopList();
+    const { toast } = useToast();
 
     const onConfirm = (message: string, callback: () => void) => {
         const confirmed = window.confirm(message);
@@ -22,58 +43,75 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
         }
     };
 
-    const actions = {
-        onUnApprove: async () => {
-            if (selectedRows.length === 0) {
-                alert('선택된 항목이 없습니다.');
+    const ensureSelectionExists = () => {
+        if (selectedRows.length === 0) {
+            toast({
+                title: '안내',
+                description: '선택된 항목이 없습니다.',
+            });
+            return false;
+        }
+
+        return true;
+    };
+
+const handleUpdate = async (status: '01' | '02', successDefaultMessage: string) => {
+        try {
+            if (!ensureSelectionExists()) {
                 return;
             }
-            onConfirm('미승인 하시겠습니까?', async () => {
-                try {
-                    await updateMutation.mutateAsync({
-                        actStopList: selectedRows.map((seq) => ({
-                            stu: '01', // 미승인 (대기)
-                            expDropReqSeq: seq,
-                        })),
-                    });
-                    alert('미승인되었습니다.');
-                    setSelectedRows([]);
-                } catch (error) {
-                    console.error('미승인 실패:', error);
-                    alert('미승인에 실패했습니다.');
-                }
+
+            const updateList = selectedRows.map((seq) => ({
+                stu: status,
+                expDropReqSeq: seq,
+            apprDd: status === '02' ? getCurrentTimestamp() : null,
+            }));
+
+            const result = await updateMutation.mutateAsync({ actStopList: updateList });
+
+            const isSuccess = result?.resultMsg?.includes('성공') || result?.resultMsg?.includes('완료');
+
+            toast({
+                title: isSuccess ? '성공' : '실패',
+                description: result?.resultMsg || `${successDefaultMessage} 처리가 완료되었습니다.`,
+                variant: isSuccess ? 'default' : 'destructive',
+            });
+
+            if (isSuccess) {
+                setSelectedRows([]);
+            }
+        } catch (error) {
+            console.error(`${successDefaultMessage} 실패:`, error);
+            toast({
+                title: '오류',
+                description: `${successDefaultMessage} 처리 중 오류가 발생했습니다.`,
+                variant: 'destructive',
+            });
+        }
+    };
+
+    const actions = {
+    onUnApprove: () => {
+            if (!ensureSelectionExists()) return;
+            onConfirm('미승인 하시겠습니까?', () => {
+            void handleUpdate('01', '미승인');
             });
         },
         onReject: () => {
-            if (selectedRows.length === 0) {
-                alert('선택된 항목이 없습니다.');
-                return;
-            }
+            if (!ensureSelectionExists()) return;
             if (selectedRows.length !== 1) {
-                alert('반려는 한 건씩만 가능합니다.');
+                toast({
+                    title: '안내',
+                    description: '반려는 한 건씩만 가능합니다.',
+                });
                 return;
             }
             setIsModalOpen(true);
         },
-        onApprove: async () => {
-            if (selectedRows.length === 0) {
-                alert('선택된 항목이 없습니다.');
-                return;
-            }
-            onConfirm('승인 하시겠습니까?', async () => {
-                try {
-                    await updateMutation.mutateAsync({
-                        actStopList: selectedRows.map((seq) => ({
-                            stu: '02', // 승인
-                            expDropReqSeq: seq,
-                        })),
-                    });
-                    alert('승인되었습니다.');
-                    setSelectedRows([]);
-                } catch (error) {
-                    console.error('승인 실패:', error);
-                    alert('승인에 실패했습니다.');
-                }
+    onApprove: () => {
+            if (!ensureSelectionExists()) return;
+            onConfirm('승인 하시겠습니까?', () => {
+            void handleUpdate('02', '승인');
             });
         },
     };

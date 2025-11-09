@@ -44,15 +44,9 @@ api.interceptors.response.use(
         }
 
         // 토큰 재발급 응답 처리 (status 201)
+        // 주의: 201은 정상 응답일 수도 있으므로, 재시도하지 않고 원래 응답을 반환
+        // refresh-token이 필요한 경우는 별도로 처리해야 함
         if (response.status === 201) {
-            // 토큰 재발급 요청
-            fetch(process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/cms/users/refresh-token', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-
             const bearer_token = response.headers['authorization']?.split('Bearer ')[1];
             if (bearer_token) {
                 setCookie(null, 'cms_token', bearer_token, {
@@ -60,10 +54,8 @@ api.interceptors.response.use(
                     path: '/',
                 });
             }
-
-            // 원래 요청 재시도
-            const config = response.config;
-            return api(config);
+            // 원래 응답 반환 (재시도하지 않음)
+            return response;
         }
 
         return response;

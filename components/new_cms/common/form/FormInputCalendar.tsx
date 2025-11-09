@@ -11,7 +11,7 @@ interface Props {
     defaultValue?: string;
     disabled?: boolean;
     width?: string;
-    onChange?: (value: Date) => void;
+    onChange?: (value: Date | null) => void;
     value?: string;
 }
 
@@ -26,7 +26,7 @@ const FormInputCalendar = ({ defaultValue, disabled, width = 'w-full', name, onC
                     locale: Korean,
                     clickOpens: disabled ? false : true,
                     onChange: (date) => {
-                        onChange?.(date[0]);
+                        onChange?.(date[0] ?? null);
                     },
                 }}
                 className={`${

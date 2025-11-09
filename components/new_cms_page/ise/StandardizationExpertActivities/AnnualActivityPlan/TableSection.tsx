@@ -7,6 +7,8 @@ interface Props {
     data: AnnualActivityPlan[];
     totalCount: number;
     isLoading: boolean;
+    page: number;
+    pageSize: number;
 }
 
 const columns = [
@@ -27,10 +29,11 @@ const formatDate = (dateString: string | null) => {
     return `${year}-${month}-${day}`;
 };
 
-const TableSection = ({ data, totalCount, isLoading }: Props) => {
+const TableSection = ({ data, totalCount, isLoading, page, pageSize }: Props) => {
     // 테이블 표시용 데이터 변환
     const tableData = data.map((item) => ({
         id: item.yyActPlanSeq.toString(),
+        rowNumber: (item as unknown as { rowNum?: number }).rowNum ?? null,
         year: item.yy || '-',
         name: item.nm || '-',
         affiliation: item.unit || '-',
@@ -68,12 +71,22 @@ const TableSection = ({ data, totalCount, isLoading }: Props) => {
                             </td>
                         </tr>
                     ) : (
-                        tableData.map((rowData) => (
+                        tableData.map((rowData, rowIndex) => (
                             <TableRowCell
                                 key={rowData.id}
                                 data={rowData}
                                 columns={columns}
                                 redirectUrl={`${ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_ACTIVITY_PLAN}/${rowData.id}`}
+                                customVariantHandler={(key) => {
+                                    if (key === 'id') {
+                                        const displayNumber =
+                                            rowData.rowNumber !== null && rowData.rowNumber !== undefined
+                                                ? rowData.rowNumber
+                                                : page * pageSize + rowIndex + 1;
+                                        return displayNumber;
+                                    }
+                                    return undefined;
+                                }}
                             />
                         ))
                     )}

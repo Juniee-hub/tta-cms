@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
@@ -10,6 +10,8 @@ import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal
 import { ISE } from '@/constants/routes';
 import { useGetResultList, useUpdateResultList } from '../hooks';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useToast } from '@/hooks/use-toast';
+import type { GetResultListParams, UpdateResultListParams } from '../api/mentoringResult';
 
 export interface SearchType {
     searchValue: string;
@@ -19,39 +21,91 @@ export interface SearchType {
     size: number;
 }
 
+const DEFAULT_SEARCH_STATE: SearchType = {
+    searchValue: '',
+    searchType: 'ALL',
+    orderColumn: 'NM',
+    orderDirection: 'DESC',
+    size: 10,
+};
+
+const SEARCH_FIELD_MAP: Record<Exclude<SearchType['searchType'], 'ALL'>, 'nm' | 'mtrgActBdwn'> = {
+    NM: 'nm',
+    MTRG_ACT_BDWN: 'mtrgActBdwn',
+};
+
 const MentoringResult = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        searchValue: '',
-        searchType: 'ALL',
-        orderColumn: 'NM',
-        orderDirection: 'DESC',
-        size: 10,
-    });
+    const [searchState, setSearchState] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
+    const [submittedFilters, setSubmittedFilters] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
+    const { toast } = useToast();
 
     // API 쿼리 파라미터 구성
-    const queryParams = {
-        nm: searchState.searchType === 'NM' ? searchState.searchValue : undefined,
-        mtrgActBdwn: searchState.searchType === 'MTRG_ACT_BDWN' ? searchState.searchValue : undefined,
-        orderColumn: searchState.orderColumn,
-        orderDirection: searchState.orderDirection,
-        page: currentPage - 1, // Zero-based page index
-        size: searchState.size,
-    };
+    const trimmedSearchValue = submittedFilters.searchValue.trim();
+    const searchFieldKey =
+        submittedFilters.searchType === 'ALL' ? undefined : SEARCH_FIELD_MAP[submittedFilters.searchType];
+
+    const queryParams = useMemo(() => {
+        const baseParams: GetResultListParams = {
+            orderColumn: submittedFilters.orderColumn,
+            orderDirection: submittedFilters.orderDirection,
+            page: currentPage - 1, // Zero-based page index
+            size: submittedFilters.size,
+        };
+
+        // ✅ 검색어가 있을 때만 필터 적용
+        if (trimmedSearchValue && searchFieldKey) {
+            baseParams[searchFieldKey] = trimmedSearchValue;
+        }
+
+        console.log('📋 [MentoringResult] API 쿼리 파라미터:', baseParams);
+
+        return baseParams;
+    }, [
+        currentPage,
+        trimmedSearchValue,
+        searchFieldKey,
+        submittedFilters.orderColumn,
+        submittedFilters.orderDirection,
+        submittedFilters.size,
+    ]);
 
     // 결과 목록 조회
     const { data: resultData, isLoading, refetch } = useGetResultList(queryParams);
+    
+    // ✅ API 응답 로깅
+    console.log('📊 [MentoringResult] API 응답:', {
+        content: resultData?.content,
+        totalElements: resultData?.totalElements,
+        totalPages: resultData?.totalPages,
+    });
+
+    // ✅ 각 항목의 mtrgResultSeq 출력
+    if (resultData?.content && resultData.content.length > 0) {
+        const availableData = resultData.content.map(item => ({
+            seq: item.mtrgResultSeq,
+            name: item.nm,
+            status: item.stu,
+            date: item.regDd
+        }));
+        console.log('📋 [MentoringResult] 사용 가능한 mtrgResultSeq 목록:', availableData);
+        console.table(availableData); // 테이블 형태로 출력
+    } else {
+        console.warn('⚠️ [MentoringResult] content가 비어있습니다. 검색 조건을 확인하세요.');
+    }
     
     // 결과 목록 수정 mutation
     const updateResultMutation = useUpdateResultList();
     
     // 반려사유 입력 mutation
     const insertRejectReasonMutation = useInsertRejectReason();
+
+    const pageSize = submittedFilters.size;
 
     const handleSearchChange = (key: keyof SearchType, value: string | number) => {
         setSearchState((prev) => ({
@@ -68,14 +122,27 @@ const MentoringResult = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
+    const isSuccessResponse = (message?: string) => {
+        if (!message) return true;
+        return message.includes('성공') || message.includes('완료') || message.includes('성공적으로');
+    };
+
     const onSaveReject = async () => {
         if (!rejectReason.trim()) {
-            alert('반려 사유를 입력해주세요.');
+            toast({
+                title: '오류',
+                description: '반려 사유를 입력해주세요.',
+                variant: 'destructive',
+            });
             return;
         }
 
         if (selectedRows.length === 0) {
-            alert('선택된 항목이 없습니다.');
+            toast({
+                title: '오류',
+                description: '선택된 항목이 없습니다.',
+                variant: 'destructive',
+            });
             return;
         }
 
@@ -92,20 +159,45 @@ const MentoringResult = () => {
                     stuAfter: '03', // 03: 반려
                 });
 
-                alert('반려되었습니다.');
+                const updateParams: UpdateResultListParams = {
+                    updateResultList: [{
+                        mtrgResultSeq: Number(selectedRows[0]),
+                        stu: '03',
+                        apprDd: null,
+                    }],
+                };
+
+                const result = await updateResultMutation.mutateAsync(updateParams);
+                const success = isSuccessResponse(result?.resultMsg);
+
+                toast({
+                    title: success ? '성공' : '실패',
+                    description: result?.resultMsg || '반려 처리를 완료했습니다.',
+                    variant: success ? 'default' : 'destructive',
+                });
+
+                if (!success) {
+                    return;
+                }
+
                 setIsModalOpen(false);
                 setSelectedRows([]);
                 setRejectReason('');
                 refetch();
             } catch (error) {
                 console.error('반려 처리 실패:', error);
-                alert('반려 처리 중 오류가 발생했습니다.');
+                toast({
+                    title: '오류',
+                    description: '반려 처리 중 오류가 발생했습니다.',
+                    variant: 'destructive',
+                });
             }
         }
     };
 
     const onSubmit = () => {
-        // 페이지를 1로 리셋하고 검색
+        setSubmittedFilters({ ...searchState });
+        setSelectedRows([]);
         router.push(`${ISE.MENTORING.RESULT}?page=1`);
     };
 
@@ -114,8 +206,10 @@ const MentoringResult = () => {
         setSelectedRows([]);
     }, [currentPage]);
 
-    const totalCount = resultData?.totalElements || 0;
-    const totalPages = resultData?.totalPages || 0;
+    // ✅ 클라이언트 사이드 필터링 제거 - 서버 데이터를 그대로 사용
+    const displayContent = resultData?.content || [];
+    const totalCountFromServer = resultData?.totalElements || 0;
+    const totalPagesFromServer = resultData?.totalPages || 0;
 
     return (
         <>
@@ -125,9 +219,9 @@ const MentoringResult = () => {
                 onSearchChange={handleSearchChange} 
                 onSubmit={onSubmit} 
             />
-            <TableSection 
-                data={resultData?.content || []}
-                totalCount={totalCount}
+            <TableSection
+                data={displayContent}
+                totalCount={totalCountFromServer}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 handleRowSelect={handleRowSelect}
@@ -136,8 +230,8 @@ const MentoringResult = () => {
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={searchState.size}
-                totalCount={totalPages}
+                renderCount={submittedFilters.size}
+                totalCount={totalPagesFromServer}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
@@ -151,7 +245,7 @@ const MentoringResult = () => {
                 }} 
                 onSave={onSaveReject}
                 reason={rejectReason}
-                setReason={setRejectReason}
+                onReasonChange={setRejectReason}
             />
         </>
     );

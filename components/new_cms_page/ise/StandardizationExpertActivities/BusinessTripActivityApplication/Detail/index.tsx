@@ -5,6 +5,7 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
@@ -29,6 +30,12 @@ const BusinessTripActivityApplicationDetail = () => {
     const params = useParams();
     const id = params?.id as string;
 
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            return `출장신청활동_${id ?? ''}`;
+        },
+    });
+
     // TODO: 실제 fileId를 API에서 받아와야 함
     // 파일 목록 조회
     const { data: fileListData } = useGetCMSFileList({
@@ -48,6 +55,7 @@ const BusinessTripActivityApplicationDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>출장신청 수요조사 활동신청</Title>
                 <h3 className="mt-5 text-lg font-semibold">국제표준화회의 주요 활동 계획</h3>
@@ -101,12 +109,12 @@ const BusinessTripActivityApplicationDetail = () => {
                                         variant="fileDownloadBlue"
                                         fontWeight="bold"
                                         className="cursor-default px-4 max-w-full"
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
+                                        leftIcon={<Image src="/cms/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
                                     >
                                         <div className="flex items-center gap-2 min-w-0">
                                             <span className="truncate">{file.orgnFileNm}</span>
                                             <Image
-                                                src="/assets/newIcon/download.svg"
+                                                src="/cms/assets/newIcon/download.svg"
                                                 alt="download icon"
                                                 width={12}
                                                 height={13.5}
@@ -123,9 +131,12 @@ const BusinessTripActivityApplicationDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
             <BottomSection 
                 interStndMetgActPlanSeq={id || ''}
+                onPdf={handlePrint}
+                isPdfLoading={isProcessing}
             />
         </>
     );

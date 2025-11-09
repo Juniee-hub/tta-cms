@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
@@ -12,24 +12,43 @@ import { useGetBoardList } from '../hooks/useBoardQueries';
 
 export interface SearchType {
     searchValue: string;
+    sortCount: '10개' | '20개' | '40개';
+    sortOption: '내림차순' | '오름차순';
+    sortType: '등록일시' | '제목' | '조회순';
+    searchField: '전체' | '제목' | '작성자';
 }
 
 const BoardNotice = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
+        sortCount: '10개',
+        sortOption: '내림차순',
+        sortType: '등록일시',
+        searchField: '전체',
     });
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    // API 호출
+    const pageSize = useMemo(() => parseInt(searchState.sortCount.replace('개', ''), 10) || 10, [searchState.sortCount]);
+    const searchTypeParam = useMemo(() => {
+        switch (searchState.searchField) {
+            case '제목':
+                return 'title';
+            case '작성자':
+                return 'regNm';
+            default:
+                return undefined;
+        }
+    }, [searchState.searchField]);
+
     const { data, isLoading, error } = useGetBoardList({
         siteCodeId: SITE_CODES.EXPERT,     // 8: 국제표준전문가
         boardType: BOARD_TYPES.NOTICE,     // 12: 공지사항
-        page: currentPage - 1,              // 0-based pagination
-        size: 10,
-        searchType: 'title',
+        page: currentPage - 1,             // 0-based pagination
+        size: pageSize,
+        searchType: searchTypeParam,
         keyword: searchState.searchValue || undefined,
     });
 
@@ -72,7 +91,6 @@ const BoardNotice = () => {
             <BottomSection 
                 currentPage={currentPage} 
                 onPageChange={onPageChange} 
-                renderCount={boardList.length} 
                 totalCount={totalElements}
                 totalPages={totalPages}
                 selectedRows={selectedRows} 

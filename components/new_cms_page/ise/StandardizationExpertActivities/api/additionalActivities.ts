@@ -106,6 +106,7 @@ export interface TripExpensesApplicationDetail {
     nm: string;                      // 성명
     pstn: string;                    // 직위
     unit: string;                    // 소속
+    stu?: string;                    // 상태 코드 (01: 미승인, 02: 승인, 03: 반려)
     metgOrg: string;                 // 회의체
     metgNm: string;                  // 회의명
     technologyType: string;          // 기술분야
@@ -368,7 +369,7 @@ export interface GetActStopDetailResponse {
  * 활동 중지 목록 수정 파라미터
  */
 export interface UpdateActStopListParams {
-    updateList: Array<{
+    actStopList: Array<{
         expDropReqSeq?: number;
         [key: string]: any;
     }>;
@@ -609,13 +610,41 @@ export interface TripChangeApplication {
  */
 export interface TripChangeApplicationDetail {
     seq: number;                        // 출장일정 변경, 철회 신청서 시퀀스
+    expSeq: number;                     // 전문가 시퀀스
+    frmSeq: number;                     // 양식 시퀀스
     dmdReshNm: string;                  // 수요조사명
     metgNm: string;                     // 회의명
     metgPlac: string;                   // 회의 장소
+    reqStu: string;                     // 요청 상태
     nm: string;                         // 전문가명
+    unit: string;                       // 소속
+    pstn: string;                       // 직급
+    rank: string;                       // 직책
+    telNum: string;                     // 연락처
+    eml: string;                        // 이메일
+    entMetgNm: string;                  // 참가 회의명
     schdStu: string;                    // 상태
+    uptBefDd1: string;                  // 변경 전 시작일 (ISO 8601)
+    uptBefDd2: string;                  // 변경 전 종료일 (ISO 8601)
+    uptAftDd1: string;                  // 변경 후 시작일 (ISO 8601)
+    uptAftDd2: string;                  // 변경 후 종료일 (ISO 8601)
+    uptBefAtkt?: string;                // 변경 전 항공권
+    uptBefAtktCnlComs?: number;         // 변경 전 항공권 취소 수수료
+    uptBefAtktUptComs?: number;         // 변경 전 항공권 변경 수수료
+    uptBefAtktHdlComs?: number;         // 변경 전 항공권 처리 수수료
+    uptBefIsureEpn?: number;            // 변경 전 보험료
+    uptBefStayEpn?: number;             // 변경 전 숙박비
+    uptAftAtkt?: string;                // 변경 후 항공권
+    uptAftAtktCnlComs?: number;         // 변경 후 항공권 취소 수수료
+    uptAftAtktUptComs?: number;         // 변경 후 항공권 변경 수수료
+    uptAftAtktHdlComs?: number;         // 변경 후 항공권 처리 수수료
+    uptAftIsureEpn?: number;            // 변경 후 보험료
+    uptAftStayEpn?: number;             // 변경 후 숙박비
+    reqDd?: string;                     // 요청일 (ISO 8601)
+    reqNmSign?: string;                 // 요청자 서명/이름
+    stndMetgEntEpnReqSeq?: number;      // 표준화 회의 참가 경비 요청서 시퀀스
+    fileId: string | null;              // 첨부파일 ID
     regDd: string;                      // 등록일 (ISO 8601)
-    // 기타 상세 필드들...
 }
 
 /**
@@ -787,11 +816,12 @@ export interface InsertDemandSurveyScheduleMngResponse {
  * 분기별 수요조사 일정 수정 파라미터
  */
 export interface UpdateDemandSurveyScheduleMngParams {
+    dmdReshNm: string;              // 수요조사명 (required)
     perdDd1: string;                // 기간 시작일 (required)
     perdDd2: string;                // 기간 종료일 (required)
     stu: string;                    // 상태코드 (required)
     dmdReshSsnSeq: string;          // 수요조사 회차 순번 (required)
-    userId?: string;                // 사용자 ID
+    userId: string;                 // 사용자 ID (required)
 }
 
 /**
@@ -931,6 +961,10 @@ export interface AnnualActivityPlanDetail {
  */
 export interface GetAnnualActivityPlanListParams {
     loginId?: string;               // 회원 로그인 ID로 검색
+    nm?: string;                    // 성명으로 검색
+    unit?: string;                  // 소속으로 검색
+    yy?: string;                    // 연도로 검색
+    keyword?: string;               // 통합 검색어
     sort?: string;                  // 정렬 옵션 (NM_ASC, NM_DESC, REG_DD_ASC, REG_DD_DESC)
     page?: number;                  // Zero-based page index (0..N)
     size?: number;                  // The size of the page to be returned
@@ -1489,7 +1523,7 @@ export const useIseAdditionalActivitiesApi = () => {
      * 분기별 수요조사 일정 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/demandSurveyScheduleMng/UpdateDemandSurveyScheduleMng
      * 
-     * @param params - perdDd1, perdDd2, stu, dmdReshSsnSeq (모두 required) - query parameter로 전송
+     * @param params - dmdReshNm, perdDd1, perdDd2, stu, dmdReshSsnSeq, userId (모두 required) - Request Body(JSON)로 전송
      * @returns { resultMsg: string }
      */
     const updateDemandSurveyScheduleMng = async (params: UpdateDemandSurveyScheduleMngParams): Promise<UpdateDemandSurveyScheduleMngResponse['result']> => {
@@ -1500,11 +1534,14 @@ export const useIseAdditionalActivitiesApi = () => {
             params,
         });
 
-        // PUT이지만 query parameter로 전송
         const response = await axios.put<UpdateDemandSurveyScheduleMngResponse>(
             endpoint,
-            null,
-            { params }
+            params,
+            {
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+            }
         );
         
         console.log('✅ [updateDemandSurveyScheduleMng] 응답 받음:', response.data);

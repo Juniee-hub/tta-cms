@@ -5,12 +5,22 @@ import FormField from '@/components/new_cms/common/form/FormField';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetMandatoryPerformanceDetail } from '../../hooks/useExpertActivitiesQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 const PerformanceRecordsDetail = () => {
     const params = useParams();
     const seq = params?.id as string;
 
     const { data: detailData, isLoading } = useGetMandatoryPerformanceDetail({ seq });
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detailData?.stndOrgNm) {
+                return '수임실적';
+            }
+            return `수임실적_${detailData.stndOrgNm}`;
+        },
+    });
 
     if (isLoading) {
         return (
@@ -49,6 +59,7 @@ const PerformanceRecordsDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>수임실적</Title>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
@@ -80,8 +91,9 @@ const PerformanceRecordsDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection seq={seq} />
+            <BottomSection seq={seq} currentStatus={detailData.stu} onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

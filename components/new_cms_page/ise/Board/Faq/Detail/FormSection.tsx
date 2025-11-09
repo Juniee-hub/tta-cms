@@ -89,7 +89,8 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
             }
         } catch (error) {
             console.error('저장 실패:', error);
-            alert('저장에 실패했습니다.');
+            const errorMessage = error instanceof Error ? error.message : '저장에 실패했습니다.';
+            alert(errorMessage);
         }
     };
 

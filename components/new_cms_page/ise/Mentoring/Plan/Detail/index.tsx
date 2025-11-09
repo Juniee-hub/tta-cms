@@ -9,6 +9,7 @@ import CheckBox from '@/components/new_cms/common/CheckBox';
 import BottomSection from './BottomSection';
 import { useIseExpertActivitiesApi, PlanDetail } from '@/components/new_cms_page/ise/StandardizationExpertActivities/api/expertActivities';
 import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 
@@ -60,6 +61,16 @@ const MentoringPlanDetail = () => {
         fetchPlanDetail();
     }, [id]);
 
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!planDetail) {
+                return '멘토링 계획 관리';
+            }
+            const mentor = planDetail.mtorNm ? `_${planDetail.mtorNm}` : '';
+            return `멘토링계획${mentor}`;
+        },
+    });
+
     if (isLoading) {
         return (
             <div className="flex h-[400px] items-center justify-center">
@@ -95,6 +106,7 @@ const MentoringPlanDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>멘토링 계획 관리</Title>
 
@@ -192,7 +204,7 @@ const MentoringPlanDetail = () => {
                                         variant="fileDownloadBlue"
                                         fontWeight="bold"
                                         className="cursor-pointer px-4 max-w-full"
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
+                                        leftIcon={<Image src="/cms/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
                                         onClick={() => handleFileDownload({
                                             fileId: file.fileId,
                                             originalName: file.originalName,
@@ -203,7 +215,7 @@ const MentoringPlanDetail = () => {
                                         <div className="flex items-center gap-2 min-w-0">
                                             <span className="truncate">{file.originalName}</span>
                                             <Image
-                                                src="/assets/newIcon/download.svg"
+                                                src="/cms/assets/newIcon/download.svg"
                                                 alt="download icon"
                                                 width={12}
                                                 height={13.5}
@@ -220,8 +232,9 @@ const MentoringPlanDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection />
+            <BottomSection onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

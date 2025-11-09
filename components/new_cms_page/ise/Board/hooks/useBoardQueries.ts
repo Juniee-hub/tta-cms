@@ -91,12 +91,7 @@ export const useCreateBoardPost = () => {
         mutationFn: (params: CreateBoardPostParams) => createBoardPost(params),
         onSuccess: (data, variables) => {
             // 게시판 목록 쿼리 무효화
-            queryClient.invalidateQueries({
-                queryKey: boardKeys.lists({ 
-                    siteCodeId: variables.siteCodeId.toString(), 
-                    boardType: variables.boardType.toString() 
-                }),
-            });
+            queryClient.invalidateQueries({ queryKey: boardKeys.all });
         },
     });
 };
@@ -111,10 +106,10 @@ export const useUpdateCmsBoard = () => {
         mutationFn: (params: UpdateCmsBoardParams) => updateCmsBoard(params),
         onSuccess: (data, variables) => {
             // 게시판 목록 쿼리 무효화
-            queryClient.invalidateQueries({ queryKey: boardKeys.lists() });
+            queryClient.invalidateQueries({ queryKey: boardKeys.all });
             // 해당 게시판 상세 쿼리 무효화
             queryClient.invalidateQueries({
-                queryKey: boardKeys.detail({ boardId: variables.boardId }),
+                queryKey: boardKeys.detail({ boardId: variables.boardId?.toString?.() ?? variables.boardId }),
             });
         },
     });
@@ -130,10 +125,10 @@ export const useInsertAnswer = () => {
         mutationFn: (params: InsertAnswerParams) => insertAnswer(params),
         onSuccess: (data, variables) => {
             // 게시판 목록 쿼리 무효화
-            queryClient.invalidateQueries({ queryKey: boardKeys.lists() });
+            queryClient.invalidateQueries({ queryKey: boardKeys.all });
             // 해당 게시판 상세 쿼리 무효화
             queryClient.invalidateQueries({
-                queryKey: boardKeys.detail({ boardId: variables.boardId }),
+                queryKey: boardKeys.detail({ boardId: variables.boardId?.toString?.() ?? variables.boardId }),
             });
         },
     });
@@ -149,9 +144,9 @@ export const useUpdateAnswer = () => {
         mutationFn: (params: UpdateAnswerParams) => updateAnswer(params),
         onSuccess: (data, variables) => {
             // 게시판 목록 및 상세 쿼리 무효화
-            queryClient.invalidateQueries({ queryKey: boardKeys.lists() });
+            queryClient.invalidateQueries({ queryKey: boardKeys.all });
             queryClient.invalidateQueries({
-                queryKey: boardKeys.detail({ boardId: variables.boardId }),
+                queryKey: boardKeys.detail({ boardId: variables.boardId?.toString?.() ?? variables.boardId }),
             });
         },
     });

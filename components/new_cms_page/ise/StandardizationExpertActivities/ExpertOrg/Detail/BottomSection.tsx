@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
@@ -10,28 +9,41 @@ import { useToast } from '@/hooks/use-toast';
 import { useUpdateExpertsOrganMngList } from '../../hooks/useExpertActivitiesQueries';
 import { useInsertRejectReason } from '../../../common/hooks/useCommonQueries';
 import type { ExpertsOrganMngDetail } from '../../api/expertActivities';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface Props {
     detailData: ExpertsOrganMngDetail;
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
 }
 
-const BottomSection = ({ detailData }: Props) => {
+const BottomSection = ({ detailData, onPdf, isPdfLoading = false }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
-    const router = useRouter();
     const { toast } = useToast();
 
     // API Mutations
     const updateMutation = useUpdateExpertsOrganMngList();
     const insertRejectReasonMutation = useInsertRejectReason();
+    const queryClient = useQueryClient();
 
-    const handlePDF = () => {
-        // TODO: PDF 다운로드 기능 구현
-        console.log('PDF 다운로드');
+    const getCurrentTimestamp = () => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
     };
 
-    const onRedirect = () => {
-        router.push(ISE.STANDARDIZATION_EXPERT_ACTIVITIES.EXPERT_ORG);
+    const handlePDF = () => {
+        if (onPdf) {
+            onPdf();
+            return;
+        }
+        console.warn('PDF 출력 핸들러가 연결되어 있지 않습니다.');
     };
 
     // 승인 처리
@@ -45,7 +57,8 @@ const BottomSection = ({ detailData }: Props) => {
             const result = await updateMutation.mutateAsync({
                 updateList: [{
                     expUnitOrgUptReqSeq: detailData.expUnitOrgUptReqSeq,
-                    stu: '02' // 승인
+                    stu: '02', // 승인
+                    apprDd: getCurrentTimestamp(),
                 }]
             });
 
@@ -58,7 +71,7 @@ const BottomSection = ({ detailData }: Props) => {
             });
 
             if (isSuccess) {
-                setTimeout(() => onRedirect(), 1000);
+                queryClient.invalidateQueries({ queryKey: ['expertsOrganMngDetail', detailData.expUnitOrgUptReqSeq] });
             }
         } catch (error) {
             console.error('승인 처리 실패:', error);
@@ -81,7 +94,8 @@ const BottomSection = ({ detailData }: Props) => {
             const result = await updateMutation.mutateAsync({
                 updateList: [{
                     expUnitOrgUptReqSeq: detailData.expUnitOrgUptReqSeq,
-                    stu: '01' // 대기 (미승인)
+                    stu: '01', // 미승인
+                    apprDd: null,
                 }]
             });
 
@@ -94,7 +108,7 @@ const BottomSection = ({ detailData }: Props) => {
             });
 
             if (isSuccess) {
-                setTimeout(() => onRedirect(), 1000);
+                queryClient.invalidateQueries({ queryKey: ['expertsOrganMngDetail', detailData.expUnitOrgUptReqSeq] });
             }
         } catch (error) {
             console.error('미승인 처리 실패:', error);
@@ -125,7 +139,7 @@ const BottomSection = ({ detailData }: Props) => {
                 targetTable: 'TBL_EXP_UNIT_ORG_UPT_REQ',
                 targetKey: String(detailData.expUnitOrgUptReqSeq),
                 rejectReason: rejectReason,
-                stuBefore: '01', // 대기
+                stuBefore: '01', // 미승인
                 stuAfter: '03', // 반려
             });
 
@@ -133,7 +147,8 @@ const BottomSection = ({ detailData }: Props) => {
             const result = await updateMutation.mutateAsync({
                 updateList: [{
                     expUnitOrgUptReqSeq: detailData.expUnitOrgUptReqSeq,
-                    stu: '03' // 반려
+                    stu: '03', // 반려
+                    apprDd: null,
                 }]
             });
 
@@ -148,7 +163,7 @@ const BottomSection = ({ detailData }: Props) => {
             if (isSuccess) {
                 setIsRejectModalOpen(false);
                 setRejectReason('');
-                setTimeout(() => onRedirect(), 1000);
+                queryClient.invalidateQueries({ queryKey: ['expertsOrganMngDetail', detailData.expUnitOrgUptReqSeq] });
             }
         } catch (error) {
             console.error('반려 처리 실패:', error);
@@ -167,8 +182,8 @@ const BottomSection = ({ detailData }: Props) => {
                     <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.STANDARDIZATION_EXPERT_ACTIVITIES.EXPERT_ORG}>
                         목록
                     </LinkButton>
-                    <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handlePDF}>
-                        PDF
+                    <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handlePDF} disabled={isPdfLoading}>
+                        {isPdfLoading ? 'PDF 생성 중...' : 'PDF'}
                     </Button>
                 </div>
                 <div className="flex gap-3">

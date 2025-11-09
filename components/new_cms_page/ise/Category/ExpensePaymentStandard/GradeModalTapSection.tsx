@@ -1,14 +1,14 @@
 import Button from '@/components/ui/new-cms/Button';
-import { TapType } from './GradeModalContent';
 
 interface Props {
-    currentTap: TapType;
-    onTapChange: (tap: TapType) => void;
+    currentTap: string;
+    onTapChange: (tap: string) => void;
+    tabs: string[];
 }
 
 interface TabCellProps {
     label: string;
-    currentTap: TapType;
+    currentTap: string;
     onClick: () => void;
 }
 
@@ -25,11 +25,16 @@ const TabCell = ({ label, onClick, currentTap }: TabCellProps) => {
     );
 };
 
-const TabSection = ({ currentTap, onTapChange }: Props) => {
+const TabSection = ({ currentTap, onTapChange, tabs }: Props) => {
+    if (tabs.length === 0) {
+        return null;
+    }
+
     return (
         <section className="flex items-center justify-start self-stretch">
-            <TabCell label="책임급" onClick={() => onTapChange('책임급')} currentTap={currentTap} />
-            <TabCell label="선임급" onClick={() => onTapChange('선임급')} currentTap={currentTap} />
+            {tabs.map((label) => (
+                <TabCell key={label} label={label} onClick={() => onTapChange(label)} currentTap={currentTap} />
+            ))}
         </section>
     );
 };

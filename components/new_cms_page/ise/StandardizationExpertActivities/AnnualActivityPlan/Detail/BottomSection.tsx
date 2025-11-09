@@ -9,13 +9,20 @@ import { useToast } from '@/hooks/use-toast';
 interface Props {
     yyActPlanSeq: string;
     fileId: string;
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
 }
 
-const BottomSection = ({ yyActPlanSeq, fileId }: Props) => {
+const BottomSection = ({ yyActPlanSeq, fileId, onPdf, isPdfLoading = false }: Props) => {
     const { toast } = useToast();
     const downloadMutation = useDownCMSFile();
 
     const handlePDF = () => {
+        if (onPdf) {
+            onPdf();
+            return;
+        }
+
         if (!fileId) {
             toast({
                 title: '알림',
@@ -34,20 +41,21 @@ const BottomSection = ({ yyActPlanSeq, fileId }: Props) => {
         });
     };
 
+    const isPrinting = !!onPdf;
+    const isDisabled = (!isPrinting && (!fileId || downloadMutation.isPending)) || isPdfLoading;
+
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <div className="flex gap-3">
                 <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.STANDARDIZATION_EXPERT_ACTIVITIES.ANNUAL_ACTIVITY_PLAN}>
                     목록
                 </LinkButton>
-                <Button 
-                    width="w-[120px]" 
-                    fontWeight="bold" 
-                    variant="blue"
-                    onClick={handlePDF}
-                    disabled={!fileId || downloadMutation.isPending}
-                >
-                    {downloadMutation.isPending ? 'PDF 다운로드 중...' : 'PDF'}
+                <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={handlePDF} disabled={isDisabled}>
+                    {isPdfLoading
+                        ? 'PDF 생성 중...'
+                        : downloadMutation.isPending && !isPrinting
+                        ? 'PDF 다운로드 중...'
+                        : 'PDF'}
                 </Button>
             </div>
         </section>

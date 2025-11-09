@@ -93,6 +93,7 @@ const BoardQNADetail = () => {
                 adminName={boardDetail.updater} 
                 boardId={boardId}
                 existingAnswer={boardDetail.answerInfo?.answer}
+                answerId={boardDetail.answerInfo?.answerId}
             />
         </>
     );

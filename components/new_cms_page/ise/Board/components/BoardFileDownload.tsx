@@ -75,7 +75,7 @@ const BoardFileDownload = ({ files, boardId, downloadType = 'board' }: Props) =>
                     onClick={() => handleDownload(file)}
                 >
                     <Image 
-                        src="/assets/newIcon/file.svg" 
+                        src="/cms/assets/newIcon/file.svg" 
                         alt="file icon" 
                         width={20} 
                         height={20} 
@@ -88,7 +88,7 @@ const BoardFileDownload = ({ files, boardId, downloadType = 'board' }: Props) =>
                         <span className="text-xs text-gray-500 flex-shrink-0">(다운로드 중...)</span>
                     ) : (
                         <Image
-                            src="/assets/newIcon/download.svg"
+                            src="/cms/assets/newIcon/download.svg"
                             alt="download icon"
                             width={12}
                             height={13.5}

@@ -100,14 +100,14 @@ const TableRowCellFor3GPP = ({ data, isSelected = false, onSelect, columns, clas
             case 'previewSrc': {
                 return (
                     <div className="flex justify-center gap-3">
-                        <Image src={data[key] || '/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
+                        <Image src={data[key] || '/cms/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
                     </div>
                 );
             }
             case 'file':
                 return (
                     <div className="flex justify-center gap-2">
-                        <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                        <Image src="/cms/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
                         {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
                     </div>
                 );
@@ -116,7 +116,7 @@ const TableRowCellFor3GPP = ({ data, isSelected = false, onSelect, columns, clas
             case 'dragId':
                 return (
                     <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
-                        <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                        <Image src="/cms/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
                     </div>
                 );
             case 'resultView':

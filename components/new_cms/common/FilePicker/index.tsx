@@ -98,7 +98,7 @@ const FilePicker = ({
                         {previewUrl ? (
                             <Image src={previewUrl} alt="previewa" width={200} height={200} className="object-cover" />
                         ) : (
-                            <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
+                            <Image src="/cms/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
                         )}
                     </div>
                 )}
@@ -118,7 +118,7 @@ const FilePicker = ({
                                 className="flex items-center gap-2 px-4 py-2 border border-[#D4D4D4] rounded bg-white hover:bg-gray-50 max-w-full min-w-0"
                             >
                                 <Image 
-                                    src="/assets/newIcon/file.svg" 
+                                    src="/cms/assets/newIcon/file.svg" 
                                     alt="file icon" 
                                     width={20} 
                                     height={20} 
@@ -129,7 +129,7 @@ const FilePicker = ({
                                 </span>
                                 {isDownload && (
                                     <Image
-                                        src="/assets/newIcon/download.svg"
+                                        src="/cms/assets/newIcon/download.svg"
                                         alt="download icon"
                                         width={12}
                                         height={13.5}

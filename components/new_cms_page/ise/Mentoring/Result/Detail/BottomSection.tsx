@@ -3,26 +3,70 @@
 import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { useRouter } from 'next/navigation';
 import { ISE } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { useUpdateResultList } from '../../hooks';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useToast } from '@/hooks/use-toast';
+import type { UpdateResultListParams } from '../../api/mentoringResult';
+import { useQueryClient } from '@tanstack/react-query';
+import { mentoringResultKeys } from '../../hooks/useMentoringResultQueries';
 
 interface Props {
     mtrgResultSeq: string;
-    refetch: () => void;
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
+    onRefetch?: () => void;
 }
 
-const BottomSection = ({ mtrgResultSeq, refetch }: Props) => {
+const BottomSection = ({ mtrgResultSeq, onPdf, isPdfLoading = false, onRefetch }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
-    const router = useRouter();
     const updateResultMutation = useUpdateResultList();
     const insertRejectReasonMutation = useInsertRejectReason();
+    const { toast } = useToast();
+    const queryClient = useQueryClient();
 
-    const onRedirect = () => {
-        router.push(ISE.MENTORING.RESULT);
+    const isSuccessResponse = (message?: string) => {
+        if (!message) return true;
+        return message.includes('성공') || message.includes('완료') || message.includes('성공적으로');
+    };
+
+    const getCurrentTimestamp = () => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    };
+
+    const handleUpdate = async (params: UpdateResultListParams, successMessage: string) => {
+        try {
+            const result = await updateResultMutation.mutateAsync(params);
+            const success = isSuccessResponse(result?.resultMsg);
+
+            toast({
+                title: success ? '성공' : '실패',
+                description: result?.resultMsg || successMessage,
+                variant: success ? 'default' : 'destructive',
+            });
+
+            if (success) {
+                queryClient.invalidateQueries({ queryKey: mentoringResultKeys.detail({ mtrgResultSeq }) });
+                queryClient.invalidateQueries({ queryKey: mentoringResultKeys.all });
+                onRefetch?.();
+            }
+        } catch (error) {
+            console.error('[MentoringResultDetail] 상태 변경 실패:', error);
+            toast({
+                title: '오류',
+                description: '처리 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
+        }
     };
 
     const onConfirm = (message: string, callback: () => void) => {
@@ -36,53 +80,37 @@ const BottomSection = ({ mtrgResultSeq, refetch }: Props) => {
     const actions = {
         onUnApprove: () => {
             onConfirm('미승인 하시겠습니까?', () => {
-                const updateData = [{
-                    stu: '01', // 미승인(대기)
-                    mtrgResultSeq: mtrgResultSeq,
-                    userId: 'admin', // TODO: 실제 사용자 ID로 변경 필요
-                }];
+                const updateData: UpdateResultListParams = {
+                    updateResultList: [{
+                        stu: '01',
+                        mtrgResultSeq: Number(mtrgResultSeq),
+                        apprDd: null,
+                    }],
+                };
 
-                updateResultMutation.mutate(
-                    { updateResultList: updateData },
-                    {
-                        onSuccess: () => {
-                            alert('미승인 처리되었습니다.');
-                            refetch();
-                            onRedirect();
-                        },
-                        onError: () => {
-                            alert('미승인 처리 중 오류가 발생했습니다.');
-                        },
-                    }
-                );
+                void handleUpdate(updateData, '미승인 처리되었습니다.');
             });
         },
         onApprove: () => {
             onConfirm('승인 하시겠습니까?', () => {
-                const updateData = [{
-                    stu: '02', // 승인
-                    mtrgResultSeq: mtrgResultSeq,
-                    userId: 'admin', // TODO: 실제 사용자 ID로 변경 필요
-                }];
+                const updateData: UpdateResultListParams = {
+                    updateResultList: [{
+                        stu: '02',
+                        mtrgResultSeq: Number(mtrgResultSeq),
+                        apprDd: getCurrentTimestamp(),
+                    }],
+                };
 
-                updateResultMutation.mutate(
-                    { updateResultList: updateData },
-                    {
-                        onSuccess: () => {
-                            alert('승인되었습니다.');
-                            refetch();
-                            onRedirect();
-                        },
-                        onError: () => {
-                            alert('승인 처리 중 오류가 발생했습니다.');
-                        },
-                    }
-                );
+                void handleUpdate(updateData, '승인되었습니다.');
             });
         },
         onSaveReject: async () => {
             if (!rejectReason.trim()) {
-                alert('반려 사유를 입력해주세요.');
+                toast({
+                    title: '오류',
+                    description: '반려 사유를 입력해주세요.',
+                    variant: 'destructive',
+                });
                 return;
             }
 
@@ -99,20 +127,52 @@ const BottomSection = ({ mtrgResultSeq, refetch }: Props) => {
                         stuAfter: '03', // 03: 반려
                     });
 
-                    alert('반려되었습니다.');
+                    const updateData: UpdateResultListParams = {
+                        updateResultList: [{
+                            stu: '03',
+                            mtrgResultSeq: Number(mtrgResultSeq),
+                            apprDd: null,
+                        }],
+                    };
+
+                    const result = await updateResultMutation.mutateAsync(updateData);
+                    const success = isSuccessResponse(result?.resultMsg);
+
+                    toast({
+                        title: success ? '성공' : '실패',
+                        description: result?.resultMsg || '반려 처리를 완료했습니다.',
+                        variant: success ? 'default' : 'destructive',
+                    });
+
+                    if (!success) {
+                        return;
+                    }
+
                     setIsRejectModalOpen(false);
                     setRejectReason('');
-                    refetch();
-                    onRedirect();
+                    queryClient.invalidateQueries({ queryKey: mentoringResultKeys.detail({ mtrgResultSeq }) });
+                    queryClient.invalidateQueries({ queryKey: mentoringResultKeys.all });
+                    onRefetch?.();
                 } catch (error) {
                     console.error('반려 처리 실패:', error);
-                    alert('반려 처리 중 오류가 발생했습니다.');
+                    toast({
+                        title: '오류',
+                        description: '반려 처리 중 오류가 발생했습니다.',
+                        variant: 'destructive',
+                    });
                 }
             }
         },
         onPdf: () => {
-            // TODO: PDF 다운로드 기능 구현
-            alert('PDF 다운로드 기능은 추후 구현 예정입니다.');
+            if (isPdfLoading) return;
+            if (onPdf) {
+                onPdf();
+                return;
+            }
+            toast({
+                title: '안내',
+                description: 'PDF 출력 대상이 준비되지 않았습니다.',
+            });
         },
     };
 
@@ -127,8 +187,9 @@ const BottomSection = ({ mtrgResultSeq, refetch }: Props) => {
                     fontWeight="bold" 
                     variant="blue"
                     onClick={actions.onPdf}
+                    disabled={isPdfLoading}
                 >
-                    PDF
+                    {isPdfLoading ? 'PDF 생성 중...' : 'PDF'}
                 </Button>
             </div>
             <div className="flex gap-3">
@@ -168,7 +229,7 @@ const BottomSection = ({ mtrgResultSeq, refetch }: Props) => {
                 }} 
                 onSave={actions.onSaveReject}
                 reason={rejectReason}
-                setReason={setRejectReason}
+                onReasonChange={setRejectReason}
             />
         </section>
     );

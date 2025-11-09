@@ -7,7 +7,6 @@ import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FormSubField from '@/components/new_cms/common/form/FormSubField';
 import InputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import Button from '@/components/ui/new-cms/Button';
 import { STANDARDIZATION_EXPERT_ACTIVITIES } from '@/lib/data/ise/dropdown';
 import { useInsertDemandSurveyScheduleMng, useUpdateDemandSurveyScheduleMng } from '../../hooks/useAdditionalActivitiesQueries';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +17,7 @@ interface Props {
     detailData?: DemandSurveyScheduleMngDetail;
     isCreatePage: boolean;
     dmdReshSsnSeq?: string;
+    formId: string;
 }
 
 const DATE_HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
@@ -51,7 +51,7 @@ const REVERSE_STATUS_MAP: Record<string, string> = {
     '10': '결과메일발송',
 };
 
-const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq }: Props) => {
+const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq, formId }: Props) => {
     const [surveyName, setSurveyName] = useState('');
     const [startDate, setStartDate] = useState<Date | undefined>();
     const [endDate, setEndDate] = useState<Date | undefined>();
@@ -157,6 +157,7 @@ const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq }: Props) => {
                 }
 
                 const result = await updateMutation.mutateAsync({
+                    dmdReshNm: surveyName,
                     perdDd1: formatDateToAPI(startDate),
                     perdDd2: formatDateToAPI(endDate),
                     stu: statusCode,
@@ -176,7 +177,7 @@ const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq }: Props) => {
     };
 
     return (
-        <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
+        <form id={formId} className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
                 <FormField label="수요 조사명" isRequired>
                     <Input 
@@ -213,17 +214,6 @@ const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq }: Props) => {
                         onChangeValue={(value) => setStatusDropdown(value)}
                     />
                 </FormField>
-            </section>
-            <section className="flex justify-end gap-3">
-                <Button 
-                    width="w-[120px]" 
-                    fontWeight="bold" 
-                    variant="navy" 
-                    type="submit"
-                    disabled={insertMutation.isPending || updateMutation.isPending}
-                >
-                    {insertMutation.isPending || updateMutation.isPending ? '저장 중...' : '저장'}
-                </Button>
             </section>
         </form>
     );

@@ -356,23 +356,25 @@ export const useIseCodeManagementApi = () => {
     const getCodeList = async (params: GetCodeListParams = {}): Promise<GetCodeListResponse['result']['codeList']> => {
         const endpoint = `${BASE_URL}/GetCodeList`;
 
-        const queryParams = {
-            page: params.page ?? 0,
-            size: params.size ?? 20,
-            ...(params.searchValue && { searchValue: params.searchValue }),
-            ...(params.sort && { sort: params.sort }),
-        };
-
-        console.log('📋 [getCodeList] 요청 시작:', { endpoint, queryParams });
-
         const response = await axios.get<GetCodeListResponse>(endpoint, {
-            params: queryParams,
+            params: {
+                'reqDTO.searchValue': params.searchValue ?? '',
+                'reqDTO.sort': params.sort ?? '',
+                'pageable.page': params.page ?? 0,
+                'pageable.size': params.size ?? 20,
+                ...(params.sort
+                    ? {
+                          'pageable.sort': params.sort,
+                      }
+                    : {}),
+            },
+            headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         });
 
-        console.log('✅ [getCodeList] 응답 받음:', response.data);
-
+        // 서버 래핑 형태가 {status, result: { codeList }} 라는 현재 타입 정의를 따른다고 가정
         return response.data.result.codeList;
     };
+      
 
     /**
      * 코드 상세 조회
@@ -555,6 +557,11 @@ export interface GetStandardOrgDetailResponse {
 export interface GetStandardOrgListParams {
     page?: number;
     size?: number;
+    searchValue?: string;
+    searchKeyword?: string;
+    startDate?: string;
+    endDate?: string;
+    sortDirection?: 'ASC' | 'DESC';
 }
 
 /**
@@ -616,10 +623,30 @@ export const useIseStandardOrgApi = () => {
     const getStandardOrgList = async (params: GetStandardOrgListParams = {}): Promise<GetStandardOrgListResponse['result']['standardOrgList']> => {
         const endpoint = `${BASE_URL}/GetStandardOrgList`;
 
-        const queryParams = {
+        const queryParams: Record<string, string | number> = {
             page: params.page ?? 0,
             size: params.size ?? 20,
         };
+
+        if (params.searchValue) {
+            queryParams.searchValue = params.searchValue;
+        }
+
+        if (params.searchKeyword) {
+            queryParams.searchKeyword = params.searchKeyword;
+        }
+
+        if (params.startDate) {
+            queryParams.startDate = params.startDate;
+        }
+
+        if (params.endDate) {
+            queryParams.endDate = params.endDate;
+        }
+
+        if (params.sortDirection) {
+            queryParams.sortDirection = params.sortDirection;
+        }
 
         console.log('📋 [getStandardOrgList] 요청 시작:', { endpoint, queryParams });
 

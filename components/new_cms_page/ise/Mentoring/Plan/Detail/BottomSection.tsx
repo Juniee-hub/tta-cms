@@ -9,7 +9,12 @@ import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal
 import { useIseMentoringManagementApi } from '../../api/mentoringManagement';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
-const BottomSection = () => {
+interface Props {
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
+}
+
+const BottomSection = ({ onPdf, isPdfLoading = false }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
@@ -17,6 +22,11 @@ const BottomSection = () => {
     const id = params?.id as string;
     const { updatePlanList } = useIseMentoringManagementApi();
     const insertRejectReasonMutation = useInsertRejectReason();
+
+    const isSuccessResponse = (message?: string) => {
+        if (!message) return true;
+        return message.includes('성공') || message.includes('완료') || message.includes('성공적으로');
+    };
 
     const onRedirect = () => {
         router.push(ISE.MENTORING.PLAN);
@@ -33,15 +43,21 @@ const BottomSection = () => {
 
     const handleStatusUpdate = async (status: string, statusName: string) => {
         try {
-            await updatePlanList({
+            const result = await updatePlanList({
                 updatePlanList: [{
-                    mtrgPlanSeq: parseInt(id),
+                    mtrgPlanSeq: parseInt(id, 10),
                     stu: status,
                 }],
             });
-            
-            alert(`${statusName} 처리되었습니다.`);
-            onRedirect();
+
+            const success = isSuccessResponse(result?.resultMsg);
+
+            if (success) {
+                onRedirect();
+                return;
+            }
+
+            alert(result?.resultMsg || `${statusName} 처리에 실패했습니다.`);
         } catch (error) {
             console.error(`${statusName} 처리 실패:`, error);
             alert(`${statusName} 처리에 실패했습니다.`);
@@ -50,8 +66,8 @@ const BottomSection = () => {
 
     const actions = {
         onUnApprove: () => {
-            onConfirm('미승인 하시겠습니까?', () => {
-                handleStatusUpdate('01', '미승인'); // 01: 대기
+            onConfirm('비승인 하시겠습니까?', () => {
+                handleStatusUpdate('01', '비승인'); // 01: 비승인
             });
         },
         onApprove: () => {
@@ -77,11 +93,24 @@ const BottomSection = () => {
                         stuBefore: '01',
                         stuAfter: '03', // 03: 반려
                     });
-                    
-                    alert('반려되었습니다.');
-                    setIsRejectModalOpen(false);
-                    setRejectReason('');
-                    onRedirect();
+
+                    const result = await updatePlanList({
+                        updatePlanList: [{
+                            mtrgPlanSeq: parseInt(id, 10),
+                            stu: '03',
+                        }],
+                    });
+
+                    const success = isSuccessResponse(result?.resultMsg);
+
+                    if (success) {
+                        setIsRejectModalOpen(false);
+                        setRejectReason('');
+                        onRedirect();
+                        return;
+                    }
+
+                    alert(result?.resultMsg || '반려에 실패했습니다.');
                 } catch (error) {
                     console.error('반려 처리 실패:', error);
                     alert('반려 처리에 실패했습니다.');
@@ -96,13 +125,26 @@ const BottomSection = () => {
                 <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.MENTORING.PLAN}>
                     목록
                 </LinkButton>
-                <Button width="w-[120px]" fontWeight="bold" variant="blue">
-                    PDF
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="blue"
+                    onClick={() => {
+                        if (isPdfLoading) return;
+                        if (onPdf) {
+                            onPdf();
+                            return;
+                        }
+                        alert('PDF 출력 대상이 준비되지 않았습니다.');
+                    }}
+                    disabled={isPdfLoading}
+                >
+                    {isPdfLoading ? 'PDF 생성 중...' : 'PDF'}
                 </Button>
             </div>
             <div className="flex gap-3">
                 <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onUnApprove}>
-                    미승인
+                    비승인
                 </Button>
                 <Button width="w-[120px]" fontWeight="bold" variant="blue" onClick={() => setIsRejectModalOpen(true)}>
                     반려
