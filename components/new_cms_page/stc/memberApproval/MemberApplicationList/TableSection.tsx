@@ -15,14 +15,14 @@ interface Props {
 const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
-        { key: '사업참가자명', label: '사업참가자명', width: 'w-[200px]', className: `text-center` },
+        { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center` },
+        { key: 'companyName', label: '사업참가자명', width: 'w-[200px]', className: `text-center` },
         { key: 'event', label: '성명', width: 'w-[100px]', className: `text-center` },
-        { key: '직책', label: '직책', width: 'w-[140px]', className: `text-center` },
-        { key: '신청 위원회', label: '신청 위원회', width: 'w-[270px]', className: `text-center` },
-        { key: '구분', label: '구분', width: 'w-[140px]', className: `text-center` },
-        { key: '신청내용', label: '신청내용', width: 'w-[100px]', className: `text-center` },
-        { key: '신청일', label: '신청일', width: 'w-[200px]', className: `text-center` },
+        { key: 'position', label: '직책', width: 'w-[140px]', className: `text-center` },
+        { key: 'commitName', label: '신청 위원회', width: 'w-[270px]', className: `text-center` },
+        { key: 'returnPositionNm', label: '구분', width: 'w-[140px]', className: `text-center` },
+        { key: 'changeSectionNm', label: '신청내용', width: 'w-[100px]', className: `text-center` },
+        { key: 'recommendDate', label: '신청일', width: 'w-[200px]', className: `text-center` },
         { key: 'isProcessed', label: '처리여부', width: 'w-[270px]', className: `text-center` },
     ];
     const onClickSaveExcelButton = () => {

@@ -6,17 +6,33 @@ import Title from '@/components/ui/new-cms/Title';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import MemberApprovalInfoModal from '@/components/new_cms/stc/modal/MemberApprovalInfoModal';
+import { mutationOptions, useMutation, useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     cate: string;
     searchValue: string;
 }
 
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `위원 신청 목록`;
 
 const MemberApplicationList = () => {
+    const pageSize = 10;
+
     const [isModalOpen, onOpenModal] = useState(false);
+    const [peCode, setPeCode] = useState();
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    })
+
+
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
@@ -35,154 +51,106 @@ const MemberApplicationList = () => {
         router.push(`/stc/memberApproval/memberApplicationList?page=${pageNumber}`);
     };
 
-    function onClickRejectButton() {
-        if (window.confirm('거부하시겠습니까?')) {
-            //TODO: 메일 발송 모듈 팝업
+    const { mutateAsync: updateState } = useMutation({
+        mutationFn: async (data: {
+            pk: string,
+            yn: 'Y' | 'N' | 'D'
+        }) => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/committee/committee-approval/save`;
+            const response = await axios.post(apiUrl, data)
+            return response.data;
+
         }
-    }
-    function onClickDeleteButton() {
-        if (window.confirm('삭제하시겠습니까?')) {
-            //TODO: 삭제 이벤트 추가
-        }
-    }
-    function onClickApprovalButton() {
-        if (window.confirm('승인하시겠습니까?')) {
-            //TODO: 승인 이벤트 추가
+    })
+
+
+    async function updateStateClick(pk: string, yn: 'Y' | 'N' | 'D') {
+        let state = yn === 'Y' ? '승인' : yn === 'N' ? '거부' : '삭제'
+
+        const confirm = window.confirm(`${state}하시겠습니까?`)
+        if (!confirm) return;
+
+        try {
+            await updateState({
+                pk,
+                yn
+            })
+
+            await refetch();
+
+            alert(`${state}되었습니다.`)
+        } catch (error) {
+            alert(`${state}에 실패했했습니다.`)
         }
     }
 
-    const mockData = [
-        {
-            사업참가자명: `대구대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '전문위원',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `일반위원`,
-            신청내용: `신청`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `호서대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '단장',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `참관인`,
-            신청내용: `탈퇴`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `아주대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '책임',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `일반위원`,
-            신청내용: `신청`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `안전행정부`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '팀장',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `참관인`,
-            신청내용: `탈퇴`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `대구대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '전문위원',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `일반위원`,
-            신청내용: `신청`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `대구대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '전문위원',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `참관인`,
-            신청내용: `탈퇴`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `대구대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '수석',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `일반위원`,
-            신청내용: `신청`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `대구대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '프로',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `참관인`,
-            신청내용: `탈퇴`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `대구대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '전문위원',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `일반위원`,
-            신청내용: `신청`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-        {
-            사업참가자명: `대구대학교`,
-            event: { data: `홍길동`, onClick: () => onOpenModal(true), className: `font-normal` },
-            직책: '대표',
-            '신청 위원회': `CPS 프로젝트그룹(PG609)`,
-            구분: `참관인`,
-            신청내용: `탈퇴`,
-            신청일: `YYYY-MM-DD`,
-            isProcessed: { onReject: onClickRejectButton, onDelete: onClickDeleteButton, onApprove: onClickApprovalButton },
-        },
-    ];
+    const {
+        data: committeeApprovalList,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['committee', 'committee-approval', 'list', currentPage],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/committee/committee-approval/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+            });
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
 
-    const ids = mockDataWithId.map((item) => item.id);
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.map((item,) => ({
+            ...item,
+            event: {
+                text: item.korName,
+                onClick: () => {
+                    onOpenModal(true)
+                    setPeCode(item.peCode)
+                },
+                className: 'font-normal'
+            },
+            isProcessed: {
+                onReject: () => updateStateClick(item.pk, 'N'),
+                onDelete: () => updateStateClick(item.pk, 'D'),
+                onApprove: () => updateStateClick(item.pk, 'Y'),
+            },
+            id: item.pk
+        })),
+    });
+
+
+    const ids = (committeeApprovalList ?? []).map((item) => item.pk);
+
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
 
     return (
         <>
             <Title>{TITLE}</Title>
             <TableSection
-                mockData={mockDataWithId}
+                mockData={committeeApprovalList ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={10}
+                totalCount={tableData.totalCount}
             />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={10}
-                totalCount={30}
+                renderCount={pageSize}
                 ids={ids}
+                totalCount={Math.ceil(tableData.totalCount / pageSize) ?? 1}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
             />
-            {isModalOpen && <MemberApprovalInfoModal onClose={() => onOpenModal(false)} />}
+            {isModalOpen && peCode && <MemberApprovalInfoModal peCode={peCode} onClose={() => onOpenModal(false)} />}
         </>
     );
 };
