@@ -6,6 +6,10 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import DetailTableSection from './DetailTableSection';
 import BottomSection from './BottomSection';
+import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     org: string;
@@ -15,6 +19,31 @@ export interface SearchType {
 const TITLE = `참가자입력`;
 
 const EnterParticipantsDetail = () => {
+    const searchParams = useSearchParams();
+    const pk = searchParams.get('pk')
+    const commitCode = searchParams.get('commitCode')
+    const year = searchParams.get('year')
+    const meetingSdate = searchParams.get('meetingSdate')
+
+    // 상세 api 호출
+    const {
+        data: participantRegistrationDetail,
+        isLoading
+    } = useQuery({
+        queryKey: ['meeting', 'participant-registration', 'detail', pk, commitCode, year, meetingSdate],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/meeting/participant-registration/dtl`;
+            const response = await axios.post(apiUrl, {
+                pk,
+                year,
+                commitCode,
+                meetingSdate
+            });
+
+            return response.data.body;
+        },
+    });
+
     const [searchState, setSearchState] = useState<SearchType>({
         org: `위원회선택`,
         year: `YYYY년도 회의`,
@@ -144,6 +173,9 @@ const EnterParticipantsDetail = () => {
         ...item,
         id: '0' + idx,
     }));
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
 
     return (
         <>
