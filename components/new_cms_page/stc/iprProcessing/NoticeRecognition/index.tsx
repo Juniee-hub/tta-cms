@@ -107,7 +107,7 @@ const NoticeRecognition = () => {
         },
         select: (data) => data.body.list.map((item) => ({
             ...item,
-            id: item.pk
+            id: item.rn
         })),
     });
 
