@@ -7,7 +7,12 @@ import { SearchMemberModal } from '@/components/new_cms/stc/modal';
 
 const TITLE = ` 연락책임자`;
 
-export default function ContactOfficerSection() {
+interface Props {
+    adoptTaskDetail: any
+}
+export default function ContactOfficerSection({
+    adoptTaskDetail
+}: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [data, setData] = useState(`성명 (표출)`);
     const onClickResetButton = () => {
