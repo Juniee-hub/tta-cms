@@ -3,12 +3,16 @@
 import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
 import { SectionTitle } from '@/components/new_cms/stc/text';
 
-export default function MainTableSection() {
+interface Props {
+    iprPromiseDetail: any;
+}
+
+export default function MainTableSection({ iprPromiseDetail }: Props) {
     const TableTop = () => {
         const TABLE_DATA_TOP = [
             {
                 title: { width: 'w-[210px]', title: `지식재산권자`, className: `font-semibold` },
-                content: <DataContent>세종대학교산학협력단</DataContent>,
+                content: <DataContent>{iprPromiseDetail?.capName}</DataContent>,
             },
             {
                 title: { width: 'w-[210px]', title: `연락처`, className: `font-semibold` },
@@ -16,22 +20,22 @@ export default function MainTableSection() {
                     <>
                         <RowContainer className="gap-[12px]">
                             <GrayLabelContent label="성명(또는 부서)" className="w-[140px]">
-                                <DataContent>홍길동</DataContent>
+                                <DataContent>{iprPromiseDetail?.submitName}</DataContent>
                             </GrayLabelContent>
                         </RowContainer>
                         <RowContainer className="gap-[12px]">
                             <GrayLabelContent label="주소" className="w-[140px]">
-                                <DataContent>0000 서울특별시</DataContent>
+                                <DataContent>{iprPromiseDetail?.address}</DataContent>
                             </GrayLabelContent>
                         </RowContainer>
                         <RowContainer className="gap-[12px]">
                             <GrayLabelContent label="전화번호" className="w-[140px]">
-                                <DataContent>010-0000-0000</DataContent>
+                                <DataContent>{iprPromiseDetail?.tel}</DataContent>
                             </GrayLabelContent>
                         </RowContainer>
                         <RowContainer className="gap-[12px]" noBorder={true}>
                             <GrayLabelContent label="이메일" className="w-[140px]">
-                                <DataContent>email@email.com</DataContent>
+                                <DataContent>{iprPromiseDetail?.email}</DataContent>
                             </GrayLabelContent>
                         </RowContainer>
                     </>
@@ -41,17 +45,17 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `표준번호/표준화과제번호`, className: `font-semibold` },
-                    content: <DataContent>HEVC/H.265 코덱 기반 영상 관심 영역 암·복호화 방법</DataContent>,
+                    content: <DataContent>{iprPromiseDetail?.stdNo}</DataContent>,
                 },
                 {
                     title: { width: 'w-[210px]', title: `표준화과제등의 제목`, className: `font-semibold` },
-                    content: <DataContent>0000-A0000</DataContent>,
+                    content: <DataContent>{iprPromiseDetail?.stdname}</DataContent>,
                 },
             ],
 
             {
                 title: { width: 'w-[210px]', title: `실시조건`, className: `font-semibold` },
-                content: <DataContent>나. 지식재산권을 합리적 조건하에 비차별적으로 실시하도록 하여</DataContent>,
+                content: <DataContent>{iprPromiseDetail?.permitCondition}</DataContent>,
             },
         ];
 
