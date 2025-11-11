@@ -5,12 +5,16 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
+
 
 export interface SearchType {
     standardSort: string;
     lang: string;
     standardNum: string;
-    taskCode: string;
+    subjectCode: string;
     korStandardName: string;
     enactmentRevisionClassification: string;
     engStandardName: string;
@@ -33,16 +37,23 @@ export interface SearchType {
     informationCommunicationSortTechnologyDomainMidText: string;
 }
 
+
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `정보통신단체표준`;
 
 const StandardsInformationCommunicationOrganizations = () => {
+    const pageSize = 10;
+
     const searchParams = useSearchParams();
     const router = useRouter();
     const initialSearchState = {
         standardSort: `표준`,
         lang: `국문`,
         standardNum: ``,
-        taskCode: ``,
+        subjectCode: ``,
         korStandardName: ``,
         enactmentRevisionClassification: `선택`,
         engStandardName: ``,
@@ -64,7 +75,13 @@ const StandardsInformationCommunicationOrganizations = () => {
         informationCommunicationSortTechnologyDomainMidCate: ``,
         informationCommunicationSortTechnologyDomainMidText: ``,
     };
+
     const [searchState, setSearchState] = useState<SearchType>(initialSearchState);
+
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    });
 
     const onSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
@@ -75,6 +92,28 @@ const StandardsInformationCommunicationOrganizations = () => {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const currentPage = Number(searchParams?.get('page')) || 1;
 
+
+
+    const { mutateAsync: downloadExcel } = useMutation({
+        mutationFn: async () => {
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/association-standard/list/excel1`, {
+                pageSize,
+                currentPage
+            })
+            return (await response).data;
+        }
+    })
+
+
+    const { mutateAsync: downloadExcelIncludeTask } = useMutation({
+        mutationFn: async () => {
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/association-standard/list/excel2`, {
+                pageSize,
+                currentPage,
+            })
+            return (await response).data;
+        }
+    })
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
@@ -87,6 +126,7 @@ const StandardsInformationCommunicationOrganizations = () => {
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
+        refetch();
     };
 
     function onResetSearchState() {
@@ -97,110 +137,56 @@ const StandardsInformationCommunicationOrganizations = () => {
         router.push(`/stc/standardizationDrive/standardsInformationCommunicationOrganizations?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            standardNum: 'TTAR-00.0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `정보통신단체표준 작성지침(기술보고서)` },
-            date: `YYYY-MM-DD`,
-            pg: `SPC.`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAE.IE-000.\n00nn-0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)` },
-            date: `YYYY-MM-DD`,
-            pg: `PG000`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAR-00.0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `정보통신단체표준 작성지침(기술보고서)` },
-            date: `YYYY-MM-DD`,
-            pg: `SPC.`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAE.IE-000.\n00nn-0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)` },
-            date: `YYYY-MM-DD`,
-            pg: `PG000`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAR-00.0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `정보통신단체표준 작성지침(기술보고서)` },
-            date: `YYYY-MM-DD`,
-            pg: `SPC.`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAE.IE-000.\n00nn-0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)` },
-            date: `YYYY-MM-DD`,
-            pg: `PG000`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAR-00.0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `정보통신단체표준 작성지침(기술보고서)` },
-            date: `YYYY-MM-DD`,
-            pg: `SPC.`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAE.IE-000.\n00nn-0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)` },
-            date: `YYYY-MM-DD`,
-            pg: `PG000`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAR-00.0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `정보통신단체표준 작성지침(기술보고서)` },
-            date: `YYYY-MM-DD`,
-            pg: `SPC.`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-        {
-            standardNum: 'TTAE.IE-000.\n00nn-0000',
-            linkText: { link: `/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail`, data: `향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)` },
-            date: `YYYY-MM-DD`,
-            pg: `PG000`,
-            manageNum: `TTA000000`,
-            sfq: `000`,
-        },
-    ];
+    const {
+        data: standardAssociationStandardApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-association-standard-list', currentPage],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/association-standard/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+            });
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
 
-    const ids = mockDataWithId.map((item) => item.id);
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
+    const ids = (standardAssociationStandardApiResponse ?? []).map((item) => item.pk);
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} onReset={onResetSearchState} />
             <TableSection
-                mockData={mockDataWithId}
+                mockData={standardAssociationStandardApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={10}
+                onDownloadExcel={downloadExcel}
+                onDownloadExcelIncludeTask={downloadExcelIncludeTask}
+                totalCount={tableData.totalCount}
             />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={pageSize}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
+            />
         </>
     );
 };

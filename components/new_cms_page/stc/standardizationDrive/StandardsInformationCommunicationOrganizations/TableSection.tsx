@@ -10,25 +10,29 @@ interface Props {
     onClickRowSelectButton: (id: string) => void;
     onClickSelectAllButton: (id: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onDownloadExcel: () => void
+    onDownloadExcelIncludeTask: () => void
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, onDownloadExcel, onDownloadExcelIncludeTask, totalCount }: Props) => {
     const columns = [
-        { key: 'id', label: 'No.', width: 'w-[120px]', className: `text-center` },
-        { key: 'standardNum', label: '표준번호', width: 'w-[200px]', className: `text-center whitespace-pre-wrap` },
-        { key: 'linkText', label: '표준명', width: 'w-[520px]', className: `text-center` },
-        { key: 'date', label: '제개정일', width: 'w-[200px]', className: `text-center` },
-        { key: 'pg', label: '담당PG', width: 'w-[200px]', className: `text-center` },
-        { key: 'manageNum', label: '관리번호', width: 'w-[180px]', className: `text-center` },
-        { key: 'sfq', label: 'SFQ', width: 'w-full', className: `text-center` },
+        { key: 'rn', label: 'No.', width: 'w-[120px]', className: `text-center` },
+        { key: 'standardNo', label: '표준번호', width: 'w-[200px]', className: `text-center whitespace-pre-wrap` },
+        { key: 'korStandard', label: '표준명', width: 'w-[520px]', className: `text-center` },
+        { key: 'publishDate', label: '제개정일', width: 'w-[200px]', className: `text-center` },
+        { key: 'cCommitCodeSub', label: '담당PG', width: 'w-[200px]', className: `text-center` },
+        { key: 'managementNo', label: '관리번호', width: 'w-[180px]', className: `text-center` },
+        { key: 'managementSeq', label: 'SFQ', width: 'w-full', className: `text-center` },
     ];
 
     const onClickSaveExcelButton = () => {
         //TODO:  검색결과 엑셀 다운로드
+        onDownloadExcel();
     };
     const onClickSaveExcelIncludeTaskButton = () => {
         //TODO: 검색결과(과제포함) 엑셀 다운로드
+        onDownloadExcelIncludeTask();
     };
 
     return (
@@ -94,7 +98,9 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
+                                redirectUrl={`/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail?standardNo=${data.standardNo}&managementNo=${data.managementNo}&managementSeq=${data.managementSeq}`}
                             />
+
                         );
                     })}
                 </tbody>

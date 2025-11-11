@@ -18,6 +18,8 @@ interface Props {
     onReset: () => void;
 }
 
+
+
 const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props) => {
     const [isOpen, setIsOpen] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -107,7 +109,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit, onReset }: Props
                     <span className={cn(styles.verticalBar)}></span>
                     <div className={cn(styles.flexColGap20, 'w-[477px]')}>
                         <Label text="과제코드" className="font-bold" width="min-w-[90px]" />
-                        <Input name="과제코드" value={searchState.taskCode} onChange={(e) => onSearchChange('taskCode', e.currentTarget.value)} className="min-w-[387px]" />
+                        <Input name="과제코드" value={searchState.subjectCode} onChange={(e) => onSearchChange('subjectCode', e.currentTarget.value)} className="min-w-[387px]" />
                     </div>
                 </div>
                 <div className={cn(styles.flexColGap20, styles.borderBottom, styles.pb)}>
