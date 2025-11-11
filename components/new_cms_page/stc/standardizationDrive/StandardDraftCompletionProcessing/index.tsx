@@ -2,23 +2,37 @@
 import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
+import SearchSection, { DROPDOWN_ITEMS } from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     cate: string;
     searchValue: string;
 }
 
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `표준초안완료처리`;
 
 const StandardDraftCompletionProcessing = () => {
+    const pageSize = 10;
+
     const searchParams = useSearchParams();
     const router = useRouter();
+
     const [searchState, setSearchState] = useState<SearchType>({
         cate: `선택`,
         searchValue: ``,
+    });
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
     });
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
@@ -27,8 +41,10 @@ const StandardDraftCompletionProcessing = () => {
             [key]: value,
         }));
     };
+
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const currentPage = Number(searchParams?.get('page')) || 1;
+
 
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
@@ -41,116 +57,71 @@ const StandardDraftCompletionProcessing = () => {
     };
 
     const onSubmit = () => {
-        // TODO: 추후 검색 기능 추가 시 사용
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/standardizationDrive/standardDraftCompletionProcessing?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            taskNum: '00000000',
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
+
+    // 리스트 조회회
+    const {
+        data: standardCompleteDraftApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-complete-draft-list', currentPage],
+        queryFn: async () => {
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+            }
+
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/complete-draft/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                search,
+                data: searchState.searchValue
+            });
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+
+            return response.data;
         },
-        {
-            taskNum: '00000000',
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
 
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
+    const ids = (standardCompleteDraftApiResponse ?? []).map((item) => item.pk);
 
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-
-            초안명: `제안표준명 00`,
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-    ];
-
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
-
-    const ids = mockDataWithId.map((item) => item.id);
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection
-                mockData={mockDataWithId}
+                mockData={standardCompleteDraftApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={10}
+
+                totalCount={tableData.totalCount}
             />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={pageSize}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
+            />
         </>
     );
 };
