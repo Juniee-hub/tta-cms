@@ -1,6 +1,13 @@
+'use client';
 import { TitleLeftTable, ContentContainer, BlueLabelContent, DataContent } from '@/components/new_cms/stc/table';
 
-export default function NameSection() {
+interface Props {
+    proposalDetail: any;
+}
+
+export default function NameSection({
+    proposalDetail
+}: Props) {
     const TABLE_DATA = [
         {
             title: { width: 'w-[210px]', title: `표준화 과제명` },
@@ -8,12 +15,12 @@ export default function NameSection() {
                 <>
                     <ContentContainer>
                         <BlueLabelContent label="국문">
-                            <DataContent>표준화과제명 국문 예시 텍스트</DataContent>
+                            <DataContent>{proposalDetail?.stdName ?? ''}</DataContent>
                         </BlueLabelContent>
                     </ContentContainer>
                     <ContentContainer isBorder={false}>
                         <BlueLabelContent label="영문">
-                            <DataContent>표준화과제명 영문 예시 텍스트</DataContent>
+                            <DataContent>{proposalDetail?.stdName ?? ''}</DataContent>
                         </BlueLabelContent>
                     </ContentContainer>
                 </>

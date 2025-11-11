@@ -8,9 +8,10 @@ const TITLE = `검토결과`;
 
 interface Props {
     propel: string | null;
+    proposalDetail: any
 }
 
-export default function ResultSection({ propel }: Props) {
+export default function ResultSection({ propel, proposalDetail }: Props) {
     const RADIO_DATA = [
         { value: '추진필요', label: '추진필요' },
         { value: '추진불필요', label: '추진불필요' },
@@ -40,12 +41,12 @@ export default function ResultSection({ propel }: Props) {
     ];
     const TABLE_DATA_PROPEL = {
         title: { width: 'w-[210px]', title: `추진 불필요 사유` },
-        content: <DataContent>추진 불필요 사유 텍스트</DataContent>,
+        content: <DataContent>{proposalDetail?.reason}</DataContent>,
     };
     const TABLE_DATA_ATTACH = [
         {
             title: { width: 'w-[210px]', title: `표준화 과제 분류` },
-            content: <DataContent>제정 / 국문 / 기술보고서 / 일반과제</DataContent>,
+            content: <DataContent>{proposalDetail?.stepSection}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `적용범위` },
@@ -98,7 +99,7 @@ export default function ResultSection({ propel }: Props) {
         },
         {
             title: { width: 'w-[210px]', title: `표준의 중요도` },
-            content: <DataContent>보통</DataContent>,
+            content: <DataContent>{proposalDetail?.importance ?? '-'}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `담당 프로젝트 그룹` },
