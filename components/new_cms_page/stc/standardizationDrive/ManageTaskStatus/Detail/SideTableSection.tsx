@@ -3,7 +3,10 @@ import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 import { SingleFileInput } from '@/components/new_cms/common/form/FileInput';
 import Input from '@/components/ui/new-cms/Input';
 
-export default function SideTableSection() {
+interface Props {
+    taskProgressDetail?: any
+}
+export default function SideTableSection({ taskProgressDetail }: Props) {
     const styles = { ctn: `w-[508px] h-auto self-start  flex flex-col gap-2.5 bg-white p-5 rounded-[10px] shadow-lg` };
 
     const ScrollSection = () => {

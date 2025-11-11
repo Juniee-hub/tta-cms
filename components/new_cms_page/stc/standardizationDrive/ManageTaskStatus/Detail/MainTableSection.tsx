@@ -11,7 +11,10 @@ import Textarea from '@/components/ui/new-cms/Textarea';
 import { RadioInput } from '@/components/new_cms/stc/input';
 import { TitleLeftTable, DataContent, RowContainer, BlueLabelContent, ContentContainer, TitleLeftTableTitleCell } from '@/components/new_cms/stc/table';
 
-export default function MainTableSection() {
+interface Props {
+    taskProgressDetail?: any
+}
+export default function MainTableSection({ taskProgressDetail }: Props) {
     const params = useSearchParams();
 
     interface MainEditorType {
@@ -51,7 +54,7 @@ export default function MainTableSection() {
             setEditors((prev) => prev.map((e) => (e.id === id ? { ...e, [key]: value } : e)));
         };
 
-        const onClickSearchOrgButton = () => {};
+        const onClickSearchOrgButton = () => { };
 
         const APPLICABLE_CLASSIFICATION_RADIO_DATA = [
             { value: '고유표준', label: '고유표준' },

@@ -11,6 +11,7 @@ export default function BottomSection() {
     const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+
     const onClickListButton = () => {
         router.push('/stc/standardizationDrive/manageTaskStatus');
     };
