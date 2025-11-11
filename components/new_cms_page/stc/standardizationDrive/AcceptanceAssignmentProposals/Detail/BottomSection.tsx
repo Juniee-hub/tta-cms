@@ -1,10 +1,14 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
-import { AddRequestModal, HistoryModal, PrintModal } from '@/components/new_cms/stc/modal';
+import { AddRequestModal, PrintModal, HistoryModal } from '@/components/new_cms/stc/modal';
 import { BottomContainer } from '@/components/new_cms/stc/container';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import { PrintData } from '@/components/new_cms/stc/modal/PrintModal';
+
 
 export default function BottomSection() {
     const router = useRouter();
@@ -12,18 +16,101 @@ export default function BottomSection() {
     const [isAddRequestModalOpen, setIsAddRequestModalOpen] = useState(false);
     const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
+    const [printData, setPrintData] = useState<PrintData>();
+
+    const searchParams = useSearchParams();
+    const pk = searchParams.get('pk');
+    const proposeNo = searchParams.get('proposeNo');
+
+    // 일괄출력
+    const {
+        data: proposalDetailDescPrint,
+    } = useQuery({
+        queryKey: ['standard-submit-proposal-detail-desc-print', pk, proposeNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl/desc/print`;
+            const response = await axios.post(apiUrl, {
+                pk,
+                proposeNo,
+                // 상세조회
+                printSel: 'propose'
+            });
+
+            return response.data.body;
+        },
+    });
+
+    // 이력관리
+    const {
+        data: proposalDetailHistory,
+    } = useQuery({
+        queryKey: ['standard-submit-proposal-detail-history', pk, proposeNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl/history`;
+            const response = await axios.post(apiUrl, {
+                pk,
+                proposeNo,
+                // 상세조회
+                printSel: 'propose'
+            });
+
+            return response.data.body;
+        },
+        select: (data) => data.historyList.map((item) => ({
+            ...item,
+            state: item.dealingName,
+            date: item.chuchuDate,
+            content: item.content,
+            id: item.primarykeyField
+        })),
+    });
+
+
+    // 일괄출력을 위한 데이터 초기화
+    useEffect(() => {
+        if (!proposalDetailDescPrint) return;
+
+        setPrintData({
+            comName: proposalDetailDescPrint.comName,
+            proposeMan: proposalDetailDescPrint.proposeMan,
+            tel: proposalDetailDescPrint.proposeTel,
+            fax: proposalDetailDescPrint.proposeFax,
+            email: proposalDetailDescPrint.email,
+            address: proposalDetailDescPrint.proposeAddress,
+            krName: proposalDetailDescPrint.proposeName,
+            enName: proposalDetailDescPrint.proposeNameEng,
+            kindStd: proposalDetailDescPrint.kindStd,
+            nameType: '-',
+            related: '-',
+            infoName: '',
+            infoDate: '',
+            logoDate: '',
+            logoToName: '',
+            proposeDate: proposalDetailDescPrint.proposeDate,
+            entryName: proposalDetailDescPrint.entryName,
+        })
+
+    }, [proposalDetailDescPrint])
+
+
+
+
     const onClickListButton = () => {
         router.push('/stc/standardizationDrive/acceptanceAssignmentProposals');
     };
+
     const onClickAddRequestButton = () => {
         setIsAddRequestModalOpen(true);
     };
+
     const onOpenPrintModal = () => {
         setIsPrintModalOpen(true);
     };
+
     const onOpenHistoryModal = () => {
         setIsHistoryModalOpen(true);
     };
+
     const onClickDeleteButton = () => {
         if (window.confirm('삭제하시겠습니까?')) {
             //TODO: 해당 데이터 삭제
@@ -39,6 +126,7 @@ export default function BottomSection() {
             //TODO: 저장 (연락책임자, 관리자용(신청방법) 저장용으로 상태값 변경 X
         }
     };
+
     return (
         <>
             <BottomContainer
@@ -79,8 +167,8 @@ export default function BottomSection() {
             />
 
             {isAddRequestModalOpen && <AddRequestModal onClose={setIsAddRequestModalOpen} />}
-            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} />}
-            {isPrintModalOpen && <PrintModal onClose={setIsPrintModalOpen} />}
+            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} list={proposalDetailHistory} />}
+            {isPrintModalOpen && printData && <PrintModal printData={printData} onClose={setIsPrintModalOpen} />}
         </>
     );
 }
