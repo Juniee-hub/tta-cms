@@ -3,15 +3,29 @@
 import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
+import SearchSection, { CATE_DROPDOWN_ITEMS } from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     org: string;
     size: string;
     cate: string;
     searchValue: string;
+}
+
+interface SearchParamsStateType {
+    pageSize: number
+    search?: string
+    data?: string
+    commitCode?: string
+}
+
+interface TableDataType {
+    totalCount: number
 }
 
 const TITLE = `회의일정`;
@@ -22,6 +36,14 @@ const RegisterMeetingSchedule = () => {
         size: `10`,
         cate: `회의번호`,
         searchValue: ``,
+    });
+
+    const [searchParamsState, setSearchParamsState] = useState<SearchParamsStateType>({
+        pageSize: 10,
+    })
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
     });
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
@@ -37,120 +59,60 @@ const RegisterMeetingSchedule = () => {
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
+        const search = CATE_DROPDOWN_ITEMS.find((item) => item.label === searchState.cate);
+
+        setSearchParamsState({
+            pageSize: Number(searchState.size),
+            search: search?.value,
+            data: searchState.searchValue
+        })
+
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/committeeMeeting/registerMeetingSchedule?page=${pageNumber}`);
     };
 
-    function onMoveDetail() {
-        router.push('/stc/committeeMeeting/registerMeetingSchedule/modify');
-    }
 
-    const mockData = [
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `온라인(예정)`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `TTA 9-A 회의실 또는 ETRI 서울사부소`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `TTA`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `한국통신학회`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `TTA 지하1층 스튜디오 회의장`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `스페이스쉐어 서울역센터`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `ETRI 서울사무소`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `온라인 전자회의`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `온라인(예정)`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            회의차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의구분: `정기회의`,
-            회의장소: `TTA 9-A 회의실TTA 9-A 회의실`,
-            회의종류: `대면회의`,
-            onClick: onMoveDetail,
-        },
-    ];
+    // table api 호출
+    const {
+        data: mettingList,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard', 'meeting', 'list', { ...searchParamsState }],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/meeting/list`;
+            const response = await axios.post(apiUrl, {
+                currentPage,
+                ...searchParamsState
+            });
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            preiod: `${item.meetingSdate}~${item.meetingEdate}`,
+            id: item.pk
+        })),
+    });
+
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
-            <TableSection mockData={mockDataWithId} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TableSection mockData={mettingList ?? []} totalCount={tableData?.totalCount} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={searchParamsState.pageSize} totalCount={Math.ceil(tableData.totalCount / searchParamsState.pageSize)} />
         </>
     );
 };

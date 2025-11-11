@@ -5,6 +5,7 @@ import Button from '@/components/ui/new-cms/Button';
 import Label from '@/components/new_cms/common/form/Label';
 import Input from '@/components/ui/new-cms/Input';
 
+// TODO: 위원회 코드 조회? 연결
 const ORG_DROPDOWN_ITEMS = [
     '표준총회(TA)',
     '운영위원회(CC)',
@@ -37,7 +38,17 @@ const ORG_DROPDOWN_ITEMS = [
     `드론시스템 프로젝트그룹(PG428)`,
 ];
 
-const CATE_DROPDOWN_ITEMS = ['회의번호', '회의차수', '회의장소'];
+export const CATE_DROPDOWN_ITEMS = [{
+    label: '회의번호',
+    value: 'm.meeting_no',
+}, {
+    label: '회의차수',
+    value: 'm.meeting_chasu'
+}, {
+    label: '회의장소',
+    value: 'm.meeting_kein'
+}];
+
 
 interface Props {
     searchState: SearchType;
@@ -65,7 +76,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Input className="w-[110px]" name="리스트 수" value={searchState.size} onChange={(e) => onSearchChange('size', e.currentTarget.value)} />
                 <Dropdown
                     label={onChangeDropdownLabel('위원회선택', searchState.cate)}
-                    items={CATE_DROPDOWN_ITEMS}
+                    items={CATE_DROPDOWN_ITEMS.map((item) => item.label)}
                     currentValue={searchState.cate}
                     onChangeValue={(value) => onSearchChange('cate', value)}
                     className="min-w-[250px] max-w-[250px]"
