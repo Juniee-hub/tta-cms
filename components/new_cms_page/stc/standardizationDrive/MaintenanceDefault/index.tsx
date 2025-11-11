@@ -6,6 +6,9 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     standardClassification: string;
@@ -13,20 +16,33 @@ export interface SearchType {
     yearDate?: Date;
     isOnlyMaintenance: boolean;
     finalClassification: string;
-    size: string;
+    size: number;
 }
+
+
+interface TableDataType {
+    totalCount: number
+}
+
 
 const TITLE = `유지보수`;
 
 const MaintenanceDefault = () => {
+    const [pageSize, setPageSize] = useState<number>(10);
     const [searchState, setSearchState] = useState<SearchType>({
         standardClassification: `일반표준`,
         yearCate: `선택`,
         yearDate: undefined,
         isOnlyMaintenance: false,
         finalClassification: `최종표준만보기`,
-        size: `100`,
+        size: 10,
     });
+
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    });
+
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -34,7 +50,6 @@ const MaintenanceDefault = () => {
             [key]: value,
         }));
     };
-    const totalNum = 30;
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -52,7 +67,10 @@ const MaintenanceDefault = () => {
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
+        setPageSize(searchState.size)
+        refetch();
     };
+
     function onClickResetButton() {
         setSearchState({
             standardClassification: `일반표준`,
@@ -60,7 +78,7 @@ const MaintenanceDefault = () => {
             yearDate: undefined,
             isOnlyMaintenance: false,
             finalClassification: `최종표준만보기`,
-            size: `100`,
+            size: 100
         });
     }
 
@@ -68,120 +86,60 @@ const MaintenanceDefault = () => {
         router.push(`/stc/standardizationDrive/maintenanceDefault?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '정보통신단체표준 작성지침(기술보고서)',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `SPC.`,
-            현담당PG: `SPC.`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '정보통신 단체 표준 개정안',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '정보통신 기술 동향 보고서',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '정보통신 신기술 가이드라인',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '정보통신 표준화 계획서',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00.0000',
-            제개정구분: '제정',
-            표준명: '향상된 무선랜 브로드캐스트 서비스 (IEEE Std 000. 00nn-0000)',
-            '제/개정일': `YYYY-MM-DD`,
-            제정PG: `PG000`,
-            현담당PG: `PG000`,
-        },
-    ];
+    const {
+        data: standardMaintenanceTargetApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-maintenance-target-list', currentPage, pageSize],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/maintenance/target/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize: pageSize,
+                currentPage
+            });
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
 
-    const ids = mockDataWithId.map((item) => item.id);
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
+    const ids = (standardMaintenanceTargetApiResponse ?? []).map((item) => item.pk);
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection totalNum={totalNum} searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} onReset={onClickResetButton} />
+            <SearchSection
+                totalNum={tableData.totalCount}
+                searchState={searchState}
+                onSearchChange={onSearchChange}
+                onSubmit={onSubmit}
+                onReset={onClickResetButton}
+            />
             <TableSection
-                mockData={mockDataWithId}
+                mockData={standardMaintenanceTargetApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={totalNum}
+                totalCount={tableData.totalCount}
             />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={totalNum} />
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={10}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
+            />
         </>
     );
 };

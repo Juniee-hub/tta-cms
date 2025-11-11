@@ -84,7 +84,7 @@ const SearchSection = ({ totalNum, searchState, onSearchChange, onSubmit, onRese
                 </div>
                 <div className="flex items-center  gap-[20px] border-b-[1px] border-b-[#d9d9d9] pb-2.5">
                     <Label text="리스트 수" width="w-[60px]" className="whitespace-nowrap font-bold" />
-                    <Input name="리스트 수" onChange={(value) => onSearchChange('size', value.currentTarget.value)} value={searchState.size} className="w-[250px]" />
+                    <Input name="리스트 수" onChange={(value) => onSearchChange('size', value.currentTarget.value)} value={searchState.size.toString()} className="w-[250px]" />
                     <span className={cn(styles.horizontalBar)}></span>
                     <div className="flex items-center gap-[10px]">
                         <Label text="Total" width="w-[60px]" className="font-bold" />

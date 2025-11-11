@@ -16,14 +16,15 @@ interface Props {
 const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center` },
-        { key: '표준구분', label: '표준구분', width: 'w-[110px]', className: `text-center` },
-        { key: '표준번호', label: '표준번호', width: 'w-[170px]', className: `text-center` },
-        { key: '제개정구분', label: '제개정구분', width: 'w-[150px]', className: `text-center` },
-        { key: '표준명', label: '표준명', width: 'w-[660px]', className: `text-center` },
-        { key: '제/개정일', label: '제/개정일', width: 'w-[150px]', className: `text-center` },
-        { key: '제정PG', label: '제정PG', width: 'w-[140px]', className: `text-center` },
-        { key: '현담당PG', label: '현담당PG', width: 'w-[140px]', className: `text-center` },
+        { key: 'stdSection', label: '표준구분', width: 'w-[110px]', className: `text-center` },
+        { key: 'standardNo', label: '표준번호', width: 'w-[170px]', className: `text-center` },
+        { key: 'section', label: '제개정구분', width: 'w-[150px]', className: `text-center` },
+        { key: 'korStandard', label: '표준명', width: 'w-[660px]', className: `text-center` },
+        { key: 'publishDate', label: '제/개정일', width: 'w-[150px]', className: `text-center` },
+        { key: '', label: '제정PG', width: 'w-[140px]', className: `text-center` },
+        { key: '', label: '현담당PG', width: 'w-[140px]', className: `text-center` },
     ];
+
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
     };
