@@ -111,7 +111,6 @@ const WrittenCommitment = () => {
         })),
     });
 
-    const ids = (iprPromiseList ?? []).map((item) => item.pk);
 
     if (isLoading) return <LoadingDialog isLoading={true} />;
 

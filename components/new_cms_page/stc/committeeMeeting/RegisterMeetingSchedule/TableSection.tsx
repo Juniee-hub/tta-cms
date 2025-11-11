@@ -15,7 +15,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
         { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center` },
         { key: 'meetingNo', label: '회의번호', width: 'w-[150px]', className: `text-center` },
         { key: 'meetingChasu', label: '회의차수', width: 'w-[150px]', className: `text-center` },
-        { key: 'preiod', label: '회의기간', width: 'w-[560px]', className: `text-center` },
+        { key: 'period', label: '회의기간', width: 'w-[560px]', className: `text-center` },
         { key: 'meetingSection', label: '회의구분', width: 'w-[150px]', className: `text-center` },
         { key: 'meetingPlace', label: '회의장소', width: 'w-[320px]', className: `text-center` },
         { key: 'meetingKind', label: '회의종류', width: 'w-[150px]', className: `text-center` },

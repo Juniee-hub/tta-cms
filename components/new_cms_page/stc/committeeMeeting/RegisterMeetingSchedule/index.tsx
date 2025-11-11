@@ -98,7 +98,7 @@ const RegisterMeetingSchedule = () => {
         },
         select: (data) => data.body.list.map((item) => ({
             ...item,
-            preiod: `${item.meetingSdate}~${item.meetingEdate}`,
+            period: `${item.meetingSdate}~${item.meetingEdate}`,
             id: item.rn
         })),
     });
